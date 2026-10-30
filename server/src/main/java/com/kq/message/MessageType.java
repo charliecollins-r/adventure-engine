@@ -1,0 +1,18 @@
+package com.kq.message;
+
+public enum MessageType {
+    CREATE_GAME,
+    JOIN_GAME,
+    SELECT_ROLE,
+    PLAYER_MOVE,
+    PLAYER_INTERACT,
+    GAME_STATE,
+    PLAYER_JOINED,
+    PLAYER_LEFT,
+    INTERACTION_RESULT,
+    NOISE_ALERT,
+    GAME_OVER,
+    INVENTORY_UPDATE,
+    OBJECT_UPDATE,
+    ERROR
+}

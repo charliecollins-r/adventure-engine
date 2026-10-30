@@ -1,0 +1,16 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  background-color: #0d0d0d;
+}
+
+body {
+  font-family: "Georgia", "Times New Roman", serif;
+  color: #a09040;
+}
