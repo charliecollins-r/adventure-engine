@@ -21,6 +21,7 @@ export interface Setting {
   ambient_text: string;
   room_style: RoomStyle;
   ambient_audio?: string | string[];
+  intro_text?: string[];
 }
 
 export interface View {
@@ -30,6 +31,8 @@ export interface View {
   objects: string[];
   back_label?: string;
   room_animation?: string;
+  hints?: ViewHint[];
+  character?: CharacterPlacement;
 }
 
 export interface Position {
@@ -79,11 +82,19 @@ export interface Effect {
   seconds?: number;
   effects?: Effect[];
   cue?: string;
+  image?: string;
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
   then?: Effect[];
   else?: Effect[];
+  sprite_set?: string;
+  facing?: 'down' | 'left' | 'right' | 'up';
+  x?: number;
+  y?: number;
+  frame?: number;
+  flip_h?: boolean;
+  sound?: string;
 }
 
 export interface Interaction {
@@ -119,6 +130,7 @@ export interface Item {
   name: string;
   description: string;
   icon: string;
+  icon_file?: string;
   examine: ItemExamine[];
 }
 
@@ -218,6 +230,35 @@ export interface LoseCondition {
   conditions?: Condition[];
 }
 
+export interface ViewHint {
+  text: string;
+  when: Condition[];
+}
+
+export interface SpriteSet {
+  file: string;
+  columns: number;
+  rows: number;
+  frame_rate?: number;
+  directions?: ('down' | 'left' | 'right' | 'up')[];
+}
+
+export interface CharacterConfig {
+  sprite_sets: Record<string, SpriteSet>;
+  frame_width: number;
+  frame_height: number;
+  scale?: number;
+}
+
+export interface CharacterPlacement {
+  x: number;
+  y: number;
+  facing?: 'down' | 'left' | 'right' | 'up';
+  sprite_set: string;
+  frame?: number;
+  flip_h?: boolean;
+}
+
 export interface Hint {
   id: string;
   after_seconds: number;
@@ -249,6 +290,7 @@ export interface Scenario {
   lose_conditions?: LoseCondition[];
   hints?: Hint[];
   solution_paths?: SolutionPath[];
+  character?: CharacterConfig;
 }
 
 export interface GameOverResult {

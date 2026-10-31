@@ -27,6 +27,7 @@ A **JSON-driven point-and-click adventure game engine** — "no-code adventure g
 │   │   │   ├── ScenarioPlayer.tsx    ← Main game orchestrator
 │   │   │   ├── ScenarioLoader.tsx    ← Scenario selection screen
 │   │   │   ├── GameView.tsx          ← Renders background + object hotspots + animations
+│   │   │   ├── CharacterSprite.tsx   ← Sierra-style sprite sheet character renderer
 │   │   │   ├── VerbBar.tsx           ← Verb selection (look, move, hand, talk)
 │   │   │   ├── InventoryPanel.tsx    ← Item display and selection
 │   │   │   ├── MessagePanel.tsx      ← Story text display
@@ -48,13 +49,17 @@ A **JSON-driven point-and-click adventure game engine** — "no-code adventure g
 │   │   ├── design.md
 │   │   ├── deep-design.md
 │   │   ├── audio/                    ←   Ambient audio tracks
-│   │   └── backgrounds/              ←   11 Act 1 backgrounds
+│   │   ├── backgrounds/              ←   11 Act 1 backgrounds
+│   │   ├── closeups/                 ←   Detail images for show_closeup effect
+│   │   └── sprites/                  ←   Character sprite sheets
 │   └── ... (15 scenarios total, 13 with JSONs, 2 design-only)
 ├── docs/
 │   ├── SCENARIO_SCHEMA.md            ← THE schema spec (1700+ lines) — full JSON reference
 │   ├── ARCHITECTURE.md               ← Engine internals (diagrams, data flow)
 │   ├── SPATIAL_MOVEMENT_DESIGN.md    ← Deferred post-MVP spatial system design
 │   └── images/                       ← Screenshots for README
+├── tools/
+│   └── splice-sprites.mjs            ← Node.js sprite sheet splicing utility
 ├── ADVENTURE_BUILDER.md               ← Third-party developer guide (KEEP IN SYNC)
 ├── TECHNICAL_DEEP_DIVE.md             ← Engine internals deep reference (KEEP IN SYNC)
 └── .gitignore
@@ -74,6 +79,7 @@ When you contribute to this project, follow these rules:
 6. **Update "Current State"** section below when completing work
 7. **Never let docs drift from reality** — if you see something outdated, fix it
 8. **Everything must be schema-driven** — never hardcode scenario-specific behavior in the engine. All game logic comes from the JSON. A third-party dev must be able to create a complete scenario package without writing code.
+9. **Maintain hotspot positioning accuracy** — when adding or modifying object positions in any scenario JSON: (a) check the actual background image dimensions, (b) apply the correct conversion formula (`json_x = img_x × (960/IMG_W)`, `json_y = img_y × (720/IMG_H)`), (c) validate bounds (`x+w ≤ 960`, `y+h ≤ 720`), (d) verify with debug mode when possible. Position is **top-left corner** of the hotspot box. See ADVENTURE_BUILDER.md "Coordinate System" for the full guide.
 
 ---
 
@@ -103,9 +109,11 @@ When you contribute to this project, follow these rules:
 The complete schema is in `docs/SCENARIO_SCHEMA.md` (1700+ lines). Key concepts:
 
 ### Coordinate System
-- **960x720 coordinate space** — object positions are center-point on this grid (origin at top-left)
-- Background images can be any resolution (1920x1080 recommended); the engine scales to fit
-- The render viewport is 960x540 pixels; the engine maps 960x720 coordinates to this viewport
+- **960x720 coordinate space** — object `position` is the **top-left corner** of the hotspot box (origin at top-left)
+- Background images can be any resolution (1376x768 and 1920x1080 are common); rendered with `object-fit: cover`
+- The render viewport is 960x540 pixels; scaling: `SCALE_X = 1.0`, `SCALE_Y = 0.75`
+- **Image-to-JSON conversion**: `json_x = img_pixel_x × (960 / IMG_W)`, `json_y = img_pixel_y × (720 / IMG_H)`
+- **Bounds rule**: `position.x + size.width ≤ 960` and `position.y + size.height ≤ 720`
 
 ### Views
 Screens/locations. Each has a background key, optional background_file, and a list of object IDs. Views can be "closeup" sub-views (e.g., zoom into a desk).
@@ -132,7 +140,7 @@ The engine falls back from `hand` to `take` for backwards compatibility with old
 `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `noise_above`, `noise_below`, `phase_is`, `time_after`, `time_before`, `item_count`, `is_hiding`, `not_hiding`, `killer_is` + composites: `any_of`, `all_of`
 
 ### Effect Types (20+)
-`message`, `random_message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `set_view`, `add_noise`, `set_noise`, `show_object`, `hide_object`, `game_over`, `advance_phase`, `start_hiding`, `stop_hiding`, `transform_item`, `trigger_event`, `visual_cue`, `play_sound`, `delay_then`, `conditional_effect`
+`message`, `random_message`, `set_flag`, `set_state`, `add_item`, `remove_item`, `set_view`, `add_noise`, `set_noise`, `show_object`, `hide_object`, `set_animation`, `show_closeup`, `game_over`, `advance_phase`, `start_hiding`, `stop_hiding`, `transform_item`, `trigger_event`, `visual_cue`, `play_sound`, `delay_then`, `conditional_effect`, `set_character`
 
 ### Other Systems
 - **Items**: Inventory objects with examine interactions
@@ -144,7 +152,23 @@ The engine falls back from `hand` to `take` for backwards compatibility with old
 - **Events**: Timer/condition-triggered narrative beats
 - **Win/Lose Conditions**: Flag/state checks that end the game
 - **Hints**: Progressive help system
+- **Character Sprites**: Sierra-style sprite sheet rendering on backgrounds
 - **30 Design Patterns**: Documented reusable puzzle patterns
+
+### Character Sprite System
+Optional `character` config at scenario root defines available sprite sets (walk cycles, poses) with frame dimensions and scale. Each view can include a `character` placement specifying position (960x720 coords), facing direction, sprite set, and optional static frame. The `set_character` effect changes character state dynamically (e.g., switch from scared to idle after a puzzle). Sprite sheets use CSS background-position rendering with `image-rendering: pixelated` for crisp pixel art.
+
+```json
+"character": {
+  "sprite_sets": {
+    "idle": { "file": "sprites/walk.png", "columns": 4, "rows": 4, "frame_rate": 0, "directions": ["down","left","right","up"] },
+    "walk": { "file": "sprites/walk.png", "columns": 4, "rows": 4, "frame_rate": 6, "directions": ["down","left","right","up"] }
+  },
+  "frame_width": 64, "frame_height": 64, "scale": 2
+}
+```
+
+Per-view placement: `"character": { "x": 480, "y": 550, "facing": "down", "sprite_set": "idle", "frame": 0 }`
 
 ---
 
@@ -185,7 +209,7 @@ All 20+ effect types have real implementations. Remaining no-ops:
 | Events system | 13/13 | HIGH |
 | Puzzle widgets | 13/13 | HIGH |
 | Killer AI | 13/13 | MEDIUM |
-| Hints | defined | LOW |
+| ~~Hints~~ | ~~defined~~ | **DONE** — per-view progressive hints |
 
 ---
 
@@ -261,6 +285,14 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
 - **Hotspot animation system**: CSS glimmer/pulse animations driven by `visual.animation` in schema. Applied to key Harvest objects.
 - **Response shorthand**: Interactions can use `response` string instead of `then` effects array for simple messages.
 - **Navigation routing corrected**: Feeding Station is secondary hub (4 exits), Processing Lab and Security Hub are dead ends.
+- **Animation suppression**: `set_animation` effect clears glimmer/pulse on completed objects so they stop drawing attention after the player has collected items or gained knowledge from them.
+- **Closeup overlay system**: `show_closeup` effect displays a framed detail image in a dismissable overlay. Images stored in scenario `closeups/` subfolder. First use: Specimen Archive pod wall shows close-up of preserved alien specimens.
+- **Hotspot positioning guide**: Comprehensive documentation across ADVENTURE_BUILDER.md, TECHNICAL_DEEP_DIVE.md, SCENARIO_SCHEMA.md, and CLAUDE.md covering image-to-coordinate conversion formulas, worked examples, debug mode workflow, common mistakes, and an AI agent checklist. Self-maintenance rule #9 requires verifying positions against actual background image dimensions.
+- **Progressive hint system**: Per-view `hints` array on each view in the scenario JSON. Engine evaluates conditions in order and returns the last matching hint (most specific). Floating "?" button at bottom-right of viewport shows hints as message overlay. Implemented in ScenarioEngine.getHint(), ScenarioPlayer, and documented in SCENARIO_SCHEMA.md and ADVENTURE_BUILDER.md.
+- **Auto-load campaign**: App.tsx auto-loads The Harvest (no scenario picker menu). IntroSequence has "skip intro" link near "click to continue" prompt.
+- **Immersive HUD**: Messages overlay on the game viewport (semi-transparent backdrop) instead of a dedicated panel below. Inventory is a collapsible drawer with "Items" toggle tab at bottom-left. Hint "?" button floats at bottom-right. Ambient text shows subtly when idle. Inventory auto-opens on item pickup. No UI elements below the viewport — full immersion.
+- **Starting puzzle fix**: Stasis pod starts open (matches background art). Player scavenges wreckage instead of "breaking out." specimen_tag_hook now visible from start.
+- **Character sprite system**: Sierra-style sprite sheet rendering on top of backgrounds. `CharacterSprite` component uses CSS background-position to show frames from sprite sheets. Supports animated walk cycles and static poses. Per-view character placement in scenario JSON. Dynamic state changes via `set_character` effect. Sprite sheets go in scenario `sprites/` subfolder. Splicing tool at `tools/splice-sprites.mjs`. The Harvest has character placements for all 10 Act 1 views — awaiting sprite sheet image files.
 
 ---
 

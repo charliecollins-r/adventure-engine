@@ -8,6 +8,7 @@ import type {
   Interaction,
   InteractionResult,
   GameOverResult,
+  CharacterPlacement,
 } from './types';
 
 export class ScenarioEngine {
@@ -16,6 +17,7 @@ export class ScenarioEngine {
   private flags: Record<string, string>;
   private objectStates: Record<string, string>;
   private objectVisibility: Record<string, boolean>;
+  private objectAnimations: Record<string, string>;
   private inventory: string[];
   private _noiseLevel: number;
   private _messages: string[];
@@ -23,6 +25,9 @@ export class ScenarioEngine {
   private _gameOver: GameOverResult | null;
   private _currentPhaseId: string | null;
   private _isHiding: boolean;
+  private _closeupImage: string | null;
+  private _characterOverride: Partial<CharacterPlacement> | null;
+  private _pendingSounds: string[];
 
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
@@ -33,6 +38,7 @@ export class ScenarioEngine {
     this.flags = { ...scenario.flags };
     this.objectStates = {};
     this.objectVisibility = {};
+    this.objectAnimations = {};
     this.inventory = [];
     this._noiseLevel = 0;
     this._messages = [];
@@ -40,6 +46,9 @@ export class ScenarioEngine {
     this._gameOver = null;
     this._currentPhaseId = scenario.phases?.[0]?.id ?? null;
     this._isHiding = false;
+    this._closeupImage = null;
+    this._characterOverride = null;
+    this._pendingSounds = [];
 
     this.objectIndex = new Map();
     for (const obj of scenario.objects) {
@@ -89,11 +98,27 @@ export class ScenarioEngine {
       if (this.objectVisibility[objId] !== false) {
         const obj = this.objectIndex.get(objId);
         if (obj) {
-          objects.push(obj);
+          const animOverride = this.objectAnimations[objId];
+          if (animOverride !== undefined) {
+            objects.push({
+              ...obj,
+              visual: { ...obj.visual, animation: animOverride || undefined },
+            });
+          } else {
+            objects.push(obj);
+          }
         }
       }
     }
     return objects;
+  }
+
+  getCharacterPlacement(): CharacterPlacement | null {
+    const view = this.getCurrentView();
+    const base = view.character;
+    if (!base && !this._characterOverride) return null;
+    if (!base) return this._characterOverride as CharacterPlacement;
+    return { ...base, ...this._characterOverride };
   }
 
   getObjectState(objectId: string): string {
@@ -200,6 +225,7 @@ export class ScenarioEngine {
     }
 
     this._messages = [];
+    this._pendingSounds = [];
 
     const obj = this.objectIndex.get(objectId);
     if (!obj) {
@@ -347,6 +373,35 @@ export class ScenarioEngine {
     this._messages = [];
   }
 
+  getCloseupImage(): string | null {
+    return this._closeupImage;
+  }
+
+  dismissCloseup(): void {
+    this._closeupImage = null;
+  }
+
+  getPendingSounds(): string[] {
+    return this._pendingSounds;
+  }
+
+  clearPendingSounds(): void {
+    this._pendingSounds = [];
+  }
+
+  getHint(): string | null {
+    const view = this.getCurrentView();
+    if (!view.hints || view.hints.length === 0) return null;
+
+    let best: string | null = null;
+    for (const hint of view.hints) {
+      if (this.evaluateConditions(hint.when)) {
+        best = hint.text;
+      }
+    }
+    return best;
+  }
+
   decayNoise(amount: number): void {
     this._noiseLevel = Math.max(0, this._noiseLevel - amount);
   }
@@ -485,6 +540,18 @@ export class ScenarioEngine {
           }
           break;
 
+        case 'set_animation':
+          if (e.object) {
+            this.objectAnimations[e.object] = e.value ?? '';
+          }
+          break;
+
+        case 'show_closeup':
+          if (e.image) {
+            this._closeupImage = e.image;
+          }
+          break;
+
         case 'game_over':
           this._gameOver = {
             won: e.result === 'win',
@@ -545,8 +612,23 @@ export class ScenarioEngine {
           }
           break;
 
-        case 'visual_cue':
+        case 'set_character': {
+          const overrides: Partial<CharacterPlacement> = {};
+          if (e.sprite_set) overrides.sprite_set = e.sprite_set;
+          if (e.facing) overrides.facing = e.facing;
+          if (e.x !== undefined) overrides.x = e.x;
+          if (e.y !== undefined) overrides.y = e.y;
+          if (e.frame !== undefined) overrides.frame = e.frame;
+          if (e.flip_h !== undefined) overrides.flip_h = e.flip_h;
+          this._characterOverride = { ...this._characterOverride, ...overrides };
+          break;
+        }
+
         case 'play_sound':
+          if (e.sound) this._pendingSounds.push(e.sound);
+          break;
+
+        case 'visual_cue':
         case 'trigger_event':
           break;
       }
@@ -581,21 +663,54 @@ export class ScenarioEngine {
     }
   }
 
+  private static pick(pool: string[]): string {
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   private getDefaultFailMessage(verb: string, objectName: string): string {
     switch (verb) {
       case 'move':
-        return `You can't go that way.`;
+        return ScenarioEngine.pick([
+          `You can't go that way.`,
+          `That doesn't lead anywhere.`,
+          `There's no passage through ${objectName}.`,
+          `${objectName} isn't an exit.`,
+        ]);
       case 'hand':
-        return `You can't do anything useful with ${objectName} right now.`;
+        return ScenarioEngine.pick([
+          `You can't do anything useful with ${objectName} right now.`,
+          `${objectName} doesn't budge.`,
+          `You reach for ${objectName}, but nothing happens.`,
+          `Touching ${objectName} accomplishes nothing.`,
+          `You prod ${objectName}. Nothing useful comes of it.`,
+        ]);
       case 'take':
-        return `You can't take ${objectName}.`;
+        return ScenarioEngine.pick([
+          `You can't take ${objectName}.`,
+          `${objectName} won't come loose.`,
+          `You tug at ${objectName}, but it's firmly in place.`,
+        ]);
       case 'talk':
-        return `Talking to ${objectName} doesn't accomplish anything.`;
+        return ScenarioEngine.pick([
+          `Talking to ${objectName} doesn't accomplish anything.`,
+          `${objectName} has nothing to say.`,
+          `You mutter at ${objectName}. Unsurprisingly, no response.`,
+          `${objectName} remains silent.`,
+        ]);
       case 'use':
       case 'use_item':
-        return `That doesn't seem to work.`;
+        return ScenarioEngine.pick([
+          `That doesn't seem to work.`,
+          `That combination doesn't do anything useful.`,
+          `You try, but nothing happens.`,
+          `Those two things don't go together.`,
+        ]);
       default:
-        return `Nothing happens.`;
+        return ScenarioEngine.pick([
+          `Nothing happens.`,
+          `That doesn't do anything.`,
+          `Nothing useful comes of that.`,
+        ]);
     }
   }
 }

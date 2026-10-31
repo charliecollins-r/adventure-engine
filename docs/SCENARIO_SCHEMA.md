@@ -81,7 +81,7 @@ my-scenario/
   thumbnail.png          # 320x240 preview for scenario browser
 ```
 
-Background images can be any resolution (1920x1080 recommended for HD art). The engine scales them to fill the view canvas. **Object positions use a 960x720 coordinate space** (origin at top-left). The engine maps this coordinate space to the rendered viewport. Closeup views use the same coordinate space. Thumbnail is 320x240 for the scenario selection screen.
+Background images can be any resolution (1376x768 and 1920x1080 are common). The engine renders them with `object-fit: cover` inside a 960x540 pixel viewport. **Object positions use a 960x720 coordinate space** (origin at top-left). Position is the **top-left corner** of the hotspot box, not the center. The engine maps to the viewport with `SCALE_X = 1.0` (no horizontal change) and `SCALE_Y = 0.75` (vertical compression). To convert image pixel coordinates to JSON: `json_x = img_x × (960 / IMG_W)`, `json_y = img_y × (720 / IMG_H)`. Bounds: `x + width ≤ 960`, `y + height ≤ 720`. See `docs/HOTSPOT_POSITIONING_GUIDE.md` for the full conversion workflow and `ADVENTURE_BUILDER.md` for the builder guide. Closeup views use the same coordinate space. Thumbnail is 320x240 for the scenario selection screen.
 
 ---
 
@@ -193,6 +193,24 @@ Views define what the player sees. The main view is always the room. Closeup vie
 | `background_file` | string | yes | Relative path to the background image file. |
 | `objects` | string[] | yes | IDs of objects visible in this view. |
 | `back_label` | string | no | Label for the "go back" action. Only on non-main views. |
+| `hints` | ViewHint[] | no | Progressive hints for this view (see below). |
+
+### View Hints
+
+Each view can have a `hints` array that provides progressive guidance to the player. When the player requests a hint, the engine evaluates each hint's `when` conditions in order and returns the **last** matching hint — so hints should be ordered from general to specific. As the player progresses (sets flags, collects items), more specific hints become active.
+
+```json
+"hints": [
+  { "text": "Look around carefully. There might be something useful here.", "when": [] },
+  { "text": "The desk drawer looks like it could be opened.", "when": [{"type": "flag_is", "flag": "room_searched", "value": "true"}] },
+  { "text": "Try using the key on the desk drawer.", "when": [{"type": "has_item", "item": "brass_key"}] }
+]
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `text` | string | yes | The hint text shown to the player. |
+| `when` | Condition[] | yes | Conditions that must ALL be true for this hint to be active. Empty array `[]` means always active. |
 
 If `views` is omitted, a default main view is created containing all objects, using `room_style` for rendering.
 
@@ -392,8 +410,8 @@ World objects are everything the player can see and interact with in the game wo
 | `id` | string | yes | Unique object identifier. |
 | `name` | string | yes | Display name on hover/interaction. |
 | `description` | string | no | Brief description for accessibility/tooltips. |
-| `position` | `{x, y}` | yes | Top-left position in the 960x720 coordinate space. |
-| `size` | `{width, height}` | yes | Clickable region dimensions. |
+| `position` | `{x, y}` | yes | **Top-left corner** of the hotspot box in the 960x720 coordinate space. Convert from image pixels: `json_x = img_x × (960/IMG_W)`, `json_y = img_y × (720/IMG_H)`. Must satisfy `x + size.width ≤ 960`, `y + size.height ≤ 720`. |
+| `size` | `{width, height}` | yes | Clickable region dimensions in the 960x720 space. Minimum ~25×20 recommended for usability. |
 | `visual` | object | no | Fallback rendering when no background image. |
 | `visual.color` | string | no | Fill color (hex). |
 | `visual.stroke_color` | string | no | Border color (hex). |
@@ -636,6 +654,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `set_state` | `object`, `state` | Change an object's state. |
 | `show_object` | `object` | Make a hidden object visible. |
 | `hide_object` | `object` | Make a visible object disappear. |
+| `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` clears the animation (stops glimmer/pulse). |
 | `set_flag` | `flag`, `value` | Set a global flag. |
 | `add_noise` | `amount` | Add to noise level (clamped 0-100). |
 | `set_noise` | `level` | Set noise to exact value. |
@@ -646,6 +665,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `transform_item` | `from`, `to` | Replace one inventory item with another. |
 | `trigger_event` | `event` | Manually fire a named event. |
 | `visual_cue` | `cue` | Client-side visual effect: `"shake"`, `"flash"`, `"flicker"`, `"dim"`, `"red_pulse"` |
+| `show_closeup` | `image` | Show a framed close-up image overlay. Path relative to scenario folder (e.g. `"closeups/specimen_jars.webp"`). Player clicks to dismiss. |
 | `set_view` | `view` | Switch to a different view (closeup or back to main). |
 | `play_sound` | `sound` | Play a named sound effect (from a standard library). |
 | `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. |

@@ -1,13 +1,16 @@
-import { useState, useEffect, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import { AmbientCanvas } from './AmbientCanvas';
+import { CharacterSprite } from './CharacterSprite';
 
 interface GameViewProps {
   engine: ScenarioEngine;
   activeVerb: string;
   selectedItem: string | null;
+  debugMode: boolean;
   onObjectClick: (objectId: string) => void;
-  onBackClick: () => void;
   onEmptyClick?: () => void;
+  onCycleVerb?: () => void;
 }
 
 const VIEW_WIDTH = 960;
@@ -17,12 +20,21 @@ const COORD_SPACE_H = 720;
 const SCALE_X = VIEW_WIDTH / COORD_SPACE_W;
 const SCALE_Y = VIEW_HEIGHT / COORD_SPACE_H;
 
+function svgCursor(svg: string, hotX: number, hotY: number, fallback: string): string {
+  return `url("data:image/svg+xml,${svg}") ${hotX} ${hotY}, ${fallback}`;
+}
+
 const VERB_CURSORS: Record<string, string> = {
-  look: 'help',
-  move: 'crosshair',
-  hand: 'pointer',
-  talk: 'text',
+  look: svgCursor("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M2 16Q16 4 30 16Q16 28 2 16Z' fill='%23c0a030' stroke='%23000' stroke-width='2'/><circle cx='16' cy='16' r='5' fill='%231a1008'/><circle cx='14.5' cy='14' r='1.8' fill='%23fff'/></svg>", 16, 16, 'help'),
+  move: svgCursor("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><ellipse cx='10' cy='9' rx='5' ry='8' fill='%23c0a030' stroke='%23000' stroke-width='2' transform='rotate(-15 10 9)'/><ellipse cx='22' cy='22' rx='5' ry='8' fill='%23c0a030' stroke='%23000' stroke-width='2' transform='rotate(-15 22 22)'/></svg>", 16, 28, 'crosshair'),
+  hand: svgCursor("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><rect x='6' y='14' width='20' height='15' rx='4' fill='%23c0a030' stroke='%23000' stroke-width='1.5'/><rect x='7' y='3' width='5' height='14' rx='2.5' fill='%23c0a030' stroke='%23000' stroke-width='1.5'/><rect x='13.5' y='1' width='5' height='15' rx='2.5' fill='%23c0a030' stroke='%23000' stroke-width='1.5'/><rect x='20' y='3' width='5' height='14' rx='2.5' fill='%23c0a030' stroke='%23000' stroke-width='1.5'/></svg>", 16, 2, 'pointer'),
+  talk: svgCursor("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M8 3L24 3Q29 3 29 8L29 14Q29 19 24 19L19 19L10 28L12 19L8 19Q3 19 3 14L3 8Q3 3 8 3Z' fill='%23c0a030' stroke='%23000' stroke-width='2' stroke-linejoin='round'/></svg>", 10, 28, 'text'),
 };
+
+const USE_ITEM_CURSOR = svgCursor(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M16 2L18 13L29 16L18 19L16 30L14 19L3 16L14 13Z' fill='%23c0a030' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/></svg>",
+  16, 16, 'crosshair',
+);
 
 const styles: Record<string, CSSProperties> = {
   viewport: {
@@ -33,21 +45,6 @@ const styles: Record<string, CSSProperties> = {
     margin: '0 auto',
     border: '2px solid #2a2018',
     borderRadius: '2px',
-  },
-  backButton: {
-    position: 'absolute',
-    bottom: '10px',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    padding: '6px 20px',
-    fontSize: '12px',
-    fontFamily: '"Georgia", serif',
-    color: '#c0a030',
-    backgroundColor: 'rgba(20, 16, 10, 0.85)',
-    border: '1px solid #3a2a18',
-    borderRadius: '3px',
-    cursor: 'pointer',
-    zIndex: 10,
   },
   objectLabel: {
     position: 'absolute',
@@ -68,53 +65,52 @@ function objectHotspotStyle(
   y: number,
   w: number,
   h: number,
-  color: string,
   hovered: boolean,
   cursor: string,
-  hasBackground: boolean,
+  isNav: boolean,
+  debugMode: boolean,
 ): CSSProperties {
-  return {
+  const base: CSSProperties = {
     position: 'absolute',
     left: `${x * SCALE_X}px`,
     top: `${y * SCALE_Y}px`,
     width: `${w * SCALE_X}px`,
     height: `${h * SCALE_Y}px`,
-    backgroundColor: hasBackground ? 'transparent' : color,
-    opacity: hasBackground ? (hovered ? 0.3 : 0) : (hovered ? 0.6 : 0.35),
-    border: hovered ? '2px solid #c0a030' : '2px solid transparent',
+    backgroundColor: 'transparent',
+    opacity: 1,
+    border: '2px solid transparent',
     borderRadius: '2px',
     cursor,
-    transition: 'opacity 0.15s ease, border-color 0.15s ease',
+    transition: 'border-color 0.15s ease',
     boxSizing: 'border-box',
   };
+  if (debugMode) {
+    base.border = `2px solid ${isNav ? 'rgba(220,50,50,0.7)' : 'rgba(192,160,48,0.4)'}`;
+    base.backgroundColor = isNav ? 'rgba(220,50,50,0.06)' : 'rgba(192,160,48,0.06)';
+  }
+  if (hovered && debugMode) {
+    base.border = `2px solid ${isNav ? '#4a90d9' : '#c0a030'}`;
+  }
+  return base;
 }
 
 const ANIMATION_KEYFRAMES = `
-@keyframes hotspot-glimmer {
-  0%, 100% { box-shadow: none; }
-  15% { box-shadow: inset 0 0 8px 2px rgba(200, 220, 255, 0.3); }
-  30% { box-shadow: none; }
-  45% { box-shadow: inset 0 0 4px 1px rgba(200, 220, 255, 0.15); }
-  55% { box-shadow: none; }
+@keyframes glint-flash {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  8% { opacity: 1; transform: scale(1) rotate(15deg); }
+  12% { opacity: 0.6; transform: scale(0.8) rotate(20deg); }
+  16% { opacity: 0; transform: scale(0.3) rotate(25deg); }
+  30% { opacity: 0; }
+  34% { opacity: 0.5; transform: scale(0.6) rotate(-10deg); }
+  37% { opacity: 0; transform: scale(0.3) rotate(-5deg); }
 }
-@keyframes hotspot-pulse {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 0.35; }
+@keyframes screen-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
 }
-@keyframes ambient-flicker {
-  0%, 100% { opacity: 0; }
-  20% { opacity: 0.03; }
-  40% { opacity: 0; }
-  60% { opacity: 0.05; }
-  80% { opacity: 0.02; }
-}
-@keyframes ambient-breathe {
-  0%, 100% { opacity: 0.04; }
-  50% { opacity: 0.08; }
-}
-@keyframes ambient-scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+@keyframes room-fade-in {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 `;
 
@@ -127,48 +123,42 @@ function injectAnimationStyles() {
   document.head.appendChild(el);
 }
 
-const AMBIENT_STYLES: Record<string, CSSProperties> = {
-  flicker: {
-    position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-    background: 'radial-gradient(ellipse at 50% 30%, rgba(100, 200, 150, 0.15), transparent 70%)',
-    animation: 'ambient-flicker 8s ease-in-out infinite',
-    pointerEvents: 'none', zIndex: 1,
-  },
-  breathe: {
-    position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-    background: 'radial-gradient(ellipse at 50% 50%, rgba(80, 120, 180, 0.12), transparent 60%)',
-    animation: 'ambient-breathe 10s ease-in-out infinite',
-    pointerEvents: 'none', zIndex: 1,
-  },
-  scan: {
-    position: 'absolute', top: 0, left: 0, width: '100%', height: '200%',
-    background: 'linear-gradient(180deg, transparent 40%, rgba(100, 220, 160, 0.04) 50%, transparent 60%)',
-    animation: 'ambient-scan 12s linear infinite',
-    pointerEvents: 'none', zIndex: 1,
-  },
-};
 
 export function GameView({
   engine,
   activeVerb,
   selectedItem,
+  debugMode,
   onObjectClick,
-  onBackClick,
   onEmptyClick,
+  onCycleVerb,
 }: GameViewProps) {
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const prevViewRef = useRef<string | null>(null);
 
   useEffect(() => { injectAnimationStyles(); }, []);
 
+  const currentViewId = engine.getCurrentView().id;
+  useEffect(() => {
+    if (prevViewRef.current !== null && prevViewRef.current !== currentViewId) {
+      setTransitioning(true);
+      const timer = setTimeout(() => setTransitioning(false), 1800);
+      prevViewRef.current = currentViewId;
+      return () => clearTimeout(timer);
+    }
+    prevViewRef.current = currentViewId;
+  }, [currentViewId]);
+
   const view = engine.getCurrentView();
   const objects = engine.getVisibleObjects();
-  const viewStack = engine.getViewStack();
+
   const bgColor = engine.getBackgroundColor();
   const bgFile = engine.getBackgroundFile();
   const scenarioId = engine.getScenario().metadata.id;
-  const cursor = VERB_CURSORS[activeVerb] ?? 'default';
-
-  const roomAnimation = view.room_animation;
+  const cursor = selectedItem
+    ? USE_ITEM_CURSOR
+    : VERB_CURSORS[activeVerb] ?? 'default';
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
@@ -177,10 +167,14 @@ export function GameView({
   const handleViewportClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     const isObject = target.closest('[data-object-hotspot]');
-    const isBackButton = target.closest('[data-back-button]');
-    if (!isObject && !isBackButton && onEmptyClick) {
+    if (!isObject && onEmptyClick) {
       onEmptyClick();
     }
+  };
+
+  const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    if (onCycleVerb) onCycleVerb();
   };
 
   return (
@@ -191,6 +185,7 @@ export function GameView({
         cursor,
       }}
       onClick={handleViewportClick}
+      onContextMenu={handleContextMenu}
     >
       {/* Background image */}
       {bgFile && (
@@ -205,14 +200,24 @@ export function GameView({
             width: '100%',
             height: '100%',
             objectFit: 'cover',
+            pointerEvents: 'none',
             zIndex: 0,
           }}
         />
       )}
 
-      {/* Ambient room animation overlay */}
-      {roomAnimation && AMBIENT_STYLES[roomAnimation] && (
-        <div style={AMBIENT_STYLES[roomAnimation]} />
+      {/* Canvas-based ambient lighting */}
+      <AmbientCanvas viewId={view.id} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+
+      {/* Character sprite */}
+      {engine.getScenario().character && engine.getCharacterPlacement() && (
+        <CharacterSprite
+          config={engine.getScenario().character!}
+          placement={engine.getCharacterPlacement()!}
+          scenarioId={scenarioId}
+          scaleX={SCALE_X}
+          scaleY={SCALE_Y}
+        />
       )}
 
       {/* Cursor action label */}
@@ -236,64 +241,91 @@ export function GameView({
         const isHovered = hoveredObject === obj.id;
         const isNav = obj.id.startsWith('nav_');
         const animation = obj.visual.animation;
-        const hasAnim = !!animation && !isHovered;
         const hotspotStyle = objectHotspotStyle(
           obj.position.x,
           obj.position.y,
           obj.size.width,
           obj.size.height,
-          obj.visual.color,
           isHovered,
           cursor,
-          !!bgFile,
+          isNav,
+          debugMode,
         );
-        if (hasAnim) {
-          hotspotStyle.opacity = 1;
-          hotspotStyle.backgroundColor = 'transparent';
-        }
-        const animStyle: CSSProperties = {};
-        if (animation === 'glimmer' && !isHovered) {
-          animStyle.animation = 'hotspot-glimmer 6s ease-in-out infinite';
-        } else if (animation === 'pulse' && !isHovered) {
-          animStyle.animation = 'hotspot-pulse 3s ease-in-out infinite';
-        }
+        const showGlint = animation === 'glimmer' && !isHovered;
+        const showGlow = animation === 'pulse' && !isHovered;
         return (
           <div
             key={obj.id}
             data-object-hotspot
             style={{
               ...hotspotStyle,
-              position: 'absolute',
               zIndex: isNav ? 2 : 1,
-              border: isHovered
-                ? `2px solid ${isNav ? '#4a90d9' : '#c0a030'}`
-                : '2px solid transparent',
-              ...animStyle,
+              overflow: 'visible',
             }}
             onClick={() => onObjectClick(obj.id)}
             onMouseEnter={() => setHoveredObject(obj.id)}
             onMouseLeave={() => setHoveredObject(null)}
           >
-            {isHovered && <div style={styles.objectLabel}>{obj.visual.label}</div>}
+            {showGlint && (
+              <div style={{ position: 'absolute', top: '30%', left: '40%', width: '0px', height: '0px', pointerEvents: 'none', animation: 'glint-flash 8s ease-in-out infinite' }}>
+                <div style={{
+                  position: 'absolute', top: '-6px', left: '-1px', width: '2px', height: '12px',
+                  background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.95), transparent)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-1px', left: '-6px', width: '12px', height: '2px',
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-4px', left: '-4px', width: '8px', height: '8px',
+                  transform: 'rotate(45deg)',
+                  background: 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(200,230,255,0.7) 40%, transparent 70%)',
+                }} />
+                <div style={{
+                  position: 'absolute', top: '-8px', left: '-8px', width: '16px', height: '16px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(200,220,255,0.3) 0%, transparent 70%)',
+                }} />
+              </div>
+            )}
+            {showGlow && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '6px',
+                  height: '6px',
+                  marginTop: '-3px',
+                  marginLeft: '-3px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(140,220,180,0.8) 0%, rgba(100,200,150,0.3) 40%, transparent 70%)',
+                  boxShadow: '0 0 8px 4px rgba(100,200,150,0.2)',
+                  animation: 'screen-glow 4s ease-in-out infinite',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            {isHovered && debugMode && <div style={styles.objectLabel}>{obj.visual.label}</div>}
           </div>
         );
       })}
 
-      {/* Back button */}
-      {(view.back_label || viewStack.length > 0) && (
-        <button
-          data-back-button
-          style={styles.backButton}
-          onClick={onBackClick}
-          onMouseEnter={(e) => {
-            (e.target as HTMLElement).style.borderColor = '#c0a030';
+      {/* Room transition overlay */}
+      {transitioning && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            backgroundColor: '#000',
+            animation: 'room-fade-in 1800ms ease-out forwards',
+            pointerEvents: 'none',
+            zIndex: 20,
           }}
-          onMouseLeave={(e) => {
-            (e.target as HTMLElement).style.borderColor = '#3a2a18';
-          }}
-        >
-          {view.back_label ?? '< Back'}
-        </button>
+        />
       )}
     </div>
   );
