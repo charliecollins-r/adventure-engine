@@ -2,15 +2,18 @@ import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
 import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
+import { SpriteObject } from './SpriteObject';
 
 interface GameViewProps {
   engine: ScenarioEngine;
   activeVerb: string;
   selectedItem: string | null;
   debugMode: boolean;
+  walkthroughHighlights?: string[];
   onObjectClick: (objectId: string) => void;
   onEmptyClick?: () => void;
   onCycleVerb?: () => void;
+  onNavigateBack?: () => void;
 }
 
 const VIEW_WIDTH = 960;
@@ -112,6 +115,14 @@ const ANIMATION_KEYFRAMES = `
   0% { opacity: 1; }
   100% { opacity: 0; }
 }
+@keyframes wt-ring-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.6; }
+}
+@keyframes wt-arrow-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 `;
 
 let stylesInjected = false;
@@ -129,9 +140,11 @@ export function GameView({
   activeVerb,
   selectedItem,
   debugMode,
+  walkthroughHighlights,
   onObjectClick,
   onEmptyClick,
   onCycleVerb,
+  onNavigateBack,
 }: GameViewProps) {
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
@@ -199,7 +212,7 @@ export function GameView({
             left: 0,
             width: '100%',
             height: '100%',
-            objectFit: 'cover',
+            objectFit: view.background_fit ?? 'cover',
             pointerEvents: 'none',
             zIndex: 0,
           }}
@@ -217,6 +230,8 @@ export function GameView({
           scenarioId={scenarioId}
           scaleX={SCALE_X}
           scaleY={SCALE_Y}
+          cursor={cursor}
+          onObjectClick={onObjectClick}
         />
       )}
 
@@ -236,8 +251,58 @@ export function GameView({
         {cursorLabel}
       </div>
 
+      {/* Back navigation bar — only on views with explicit back_label */}
+      {engine.getBackLabel() && (
+        <div
+          data-object-hotspot
+          onClick={(e) => { e.stopPropagation(); onNavigateBack?.(); }}
+          style={{
+            position: 'absolute',
+            top: '8px',
+            left: '8px',
+            zIndex: 12,
+            padding: '4px 14px',
+            fontSize: '12px',
+            fontFamily: '"Georgia", serif',
+            color: '#c0a030',
+            backgroundColor: 'rgba(13, 13, 10, 0.7)',
+            border: '1px solid rgba(192, 160, 48, 0.3)',
+            borderRadius: '3px',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            letterSpacing: '1px',
+            transition: 'background-color 0.2s ease, border-color 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
+          }}
+        >
+          &#x25C0; {engine.getBackLabel() ?? 'Back'}
+        </div>
+      )}
+
       {/* Object hotspots */}
       {objects.map((obj) => {
+        if (obj.sprite) {
+          return (
+            <SpriteObject
+              key={obj.id}
+              sprite={obj.sprite}
+              scenarioId={scenarioId}
+              x={obj.position.x}
+              y={obj.position.y}
+              scaleX={SCALE_X}
+              scaleY={SCALE_Y}
+              cursor={cursor}
+              onClick={() => onObjectClick(obj.id)}
+            />
+          );
+        }
         const isHovered = hoveredObject === obj.id;
         const isNav = obj.id.startsWith('nav_');
         const animation = obj.visual.animation;
@@ -310,6 +375,65 @@ export function GameView({
           </div>
         );
       })}
+
+      {/* Walkthrough highlight rings */}
+      {walkthroughHighlights && walkthroughHighlights.length > 0 && objects
+        .filter(obj => walkthroughHighlights.includes(obj.id))
+        .map(obj => {
+          const cx = (obj.position.x + obj.size.width / 2) * SCALE_X;
+          const cy = (obj.position.y + obj.size.height / 2) * SCALE_Y;
+          const radius = Math.max(obj.size.width * SCALE_X, obj.size.height * SCALE_Y) * 0.7;
+          return (
+            <div key={`wt-${obj.id}`} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 15 }}>
+              <div style={{
+                position: 'absolute',
+                left: `${cx}px`,
+                top: `${cy}px`,
+                width: `${radius}px`,
+                height: `${radius}px`,
+                borderRadius: '50%',
+                border: '3px solid rgba(255, 60, 60, 0.9)',
+                boxShadow: '0 0 12px 4px rgba(255, 60, 60, 0.3), inset 0 0 8px 2px rgba(255, 60, 60, 0.1)',
+                animation: 'wt-ring-pulse 1.5s ease-in-out infinite',
+                pointerEvents: 'none',
+              }} />
+              <div style={{
+                position: 'absolute',
+                left: `${cx}px`,
+                top: `${cy - radius / 2 - 18}px`,
+                transform: 'translateX(-50%)',
+                fontSize: '18px',
+                lineHeight: '1',
+                animation: 'wt-arrow-bob 1s ease-in-out infinite',
+                pointerEvents: 'none',
+                filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.8))',
+              }}>
+                <span style={{ color: 'rgba(255, 60, 60, 0.95)' }}>&#x25BC;</span>
+              </div>
+            </div>
+          );
+        })
+      }
+
+      {/* Room name label */}
+      {view.name && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '26px',
+            right: '10px',
+            fontSize: '11px',
+            fontFamily: '"Georgia", serif',
+            color: 'rgba(192, 160, 48, 0.5)',
+            zIndex: 10,
+            pointerEvents: 'none',
+            letterSpacing: '1px',
+            textShadow: '0 1px 4px rgba(0, 0, 0, 0.9)',
+          }}
+        >
+          {view.name}
+        </div>
+      )}
 
       {/* Room transition overlay */}
       {transitioning && (

@@ -26,8 +26,10 @@ export interface Setting {
 
 export interface View {
   id: string;
+  name?: string;
   background_key: string;
   background_file?: string;
+  background_fit?: 'cover' | 'contain';
   objects: string[];
   back_label?: string;
   room_animation?: string;
@@ -65,6 +67,12 @@ export interface Condition {
   conditions?: Condition[];
 }
 
+export interface DialogueChoice {
+  label: string;
+  when?: Condition[];
+  then: Effect[];
+}
+
 export interface Effect {
   type: string;
   text?: string;
@@ -94,6 +102,8 @@ export interface Effect {
   y?: number;
   frame?: number;
   flip_h?: boolean;
+  prompt?: string;
+  choices?: DialogueChoice[];
   sound?: string;
 }
 
@@ -106,6 +116,16 @@ export interface Interaction {
   noise?: number;
 }
 
+export interface ObjectSprite {
+  file: string;
+  frame_width: number;
+  frame_height: number;
+  columns: number;
+  rows: number;
+  frame_rate: number;
+  scale: number;
+}
+
 export interface ScenarioObject {
   id: string;
   name: string;
@@ -116,6 +136,7 @@ export interface ScenarioObject {
   initial_state: string;
   initially_visible: boolean;
   hiding_spot?: boolean;
+  sprite?: ObjectSprite;
   interactions: Interaction[];
 }
 
@@ -241,6 +262,7 @@ export interface SpriteSet {
   rows: number;
   frame_rate?: number;
   directions?: ('down' | 'left' | 'right' | 'up')[];
+  loop?: boolean;
 }
 
 export interface CharacterConfig {
@@ -257,6 +279,7 @@ export interface CharacterPlacement {
   sprite_set: string;
   frame?: number;
   flip_h?: boolean;
+  object_id?: string;
 }
 
 export interface Hint {

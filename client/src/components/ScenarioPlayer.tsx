@@ -6,6 +6,7 @@ import { IntroSequence } from './IntroSequence';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { CloseupOverlay } from './CloseupOverlay';
+import { DialogueOverlay } from './DialogueOverlay';
 import { EyeOpenTransition } from './EyeOpenTransition';
 
 interface ScenarioPlayerProps {
@@ -187,16 +188,39 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const [muted, setMuted] = useState(false);
   const [debugMode, setDebugMode] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [walkthroughHighlights, setWalkthroughHighlights] = useState<string[]>([]);
   const audioRefs = useRef<HTMLAudioElement[]>([]);
 
   const engine = engineRef.current;
+  (window as unknown as Record<string, unknown>).__engine = engine;
+  (window as unknown as Record<string, unknown>).__bump = bump;
+  (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
+  (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
 
   useEffect(() => {
     if (!showIntro && !eyeOpen) {
+      const hasStandup = !!scenario.character?.sprite_sets?.['standup'];
+      if (hasStandup) {
+        engine.setCharacterOverride({ sprite_set: 'standup' });
+        bump();
+      }
       const timer = setTimeout(() => setEyeOpen(true), 50);
       return () => clearTimeout(timer);
     }
-  }, [showIntro, eyeOpen]);
+  }, [showIntro, eyeOpen, engine, bump, scenario]);
+
+  useEffect(() => {
+    if (!eyeOpen) return;
+    const standupSet = scenario.character?.sprite_sets?.['standup'];
+    if (!standupSet) return;
+    const frameRate = standupSet.frame_rate || 3;
+    const duration = (standupSet.columns / frameRate) * 1000 + 200;
+    const timer = setTimeout(() => {
+      engine.setCharacterOverride({ sprite_set: 'idle' });
+      bump();
+    }, duration);
+    return () => clearTimeout(timer);
+  }, [eyeOpen, engine, bump, scenario]);
 
   useEffect(() => {
     const raw = scenario.setting.ambient_audio;
@@ -262,6 +286,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const count = engine.getInventory().length;
     if (prevItemCount.current >= 0 && count > prevItemCount.current) {
       setInventoryOpen(true);
+      playSound('audio/item_pickup.wav');
     }
     prevItemCount.current = count;
   });
@@ -379,6 +404,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     bump();
   }, [scenario, bump]);
 
+  const handleNavigateBack = useCallback(() => {
+    engine.navigateBack();
+    playSound('audio/door_open_close.wav');
+    bump();
+  }, [engine, bump, playSound]);
+
   const handleHint = useCallback(() => {
     const hint = engine.getHint();
     if (hint) {
@@ -389,11 +420,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     bump();
   }, [engine, bump]);
 
+  const handleDialogueSelect = useCallback(
+    (index: number) => {
+      engine.selectDialogueChoice(index);
+      playPendingSounds();
+      bump();
+    },
+    [engine, bump, playPendingSounds],
+  );
+
   const messages = engine.getMessages();
   const inventory = engine.getInventory();
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
   const closeupImage = engine.getCloseupImage();
+  const dialogue = engine.getDialogue();
   const ambientText = scenario.setting.ambient_text;
 
   const handleCloseupDismiss = useCallback(() => {
@@ -472,9 +513,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           activeVerb={activeVerb}
           selectedItem={selectedItem}
           debugMode={debugMode}
+          walkthroughHighlights={walkthroughHighlights}
           onObjectClick={handleObjectClick}
           onEmptyClick={handleEmptyClick}
           onCycleVerb={handleCycleVerb}
+          onNavigateBack={handleNavigateBack}
         />
 
         {/* Bottom HUD overlay */}
@@ -556,6 +599,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         <CloseupOverlay
           imageSrc={`/scenarios/${scenario.metadata.id}/${closeupImage}`}
           onClose={handleCloseupDismiss}
+        />
+      )}
+
+      {/* Dialogue choice overlay */}
+      {dialogue && (
+        <DialogueOverlay
+          prompt={dialogue.prompt}
+          choices={dialogue.choices}
+          onSelect={handleDialogueSelect}
         />
       )}
 

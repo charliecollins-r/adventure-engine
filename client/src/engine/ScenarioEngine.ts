@@ -9,6 +9,7 @@ import type {
   InteractionResult,
   GameOverResult,
   CharacterPlacement,
+  DialogueChoice,
 } from './types';
 
 export class ScenarioEngine {
@@ -28,6 +29,8 @@ export class ScenarioEngine {
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   private _pendingSounds: string[];
+  private _dialoguePrompt: string | null;
+  private _dialogueChoices: DialogueChoice[];
 
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
@@ -49,6 +52,8 @@ export class ScenarioEngine {
     this._closeupImage = null;
     this._characterOverride = null;
     this._pendingSounds = [];
+    this._dialoguePrompt = null;
+    this._dialogueChoices = [];
 
     this.objectIndex = new Map();
     for (const obj of scenario.objects) {
@@ -116,9 +121,12 @@ export class ScenarioEngine {
   getCharacterPlacement(): CharacterPlacement | null {
     const view = this.getCurrentView();
     const base = view.character;
-    if (!base && !this._characterOverride) return null;
-    if (!base) return this._characterOverride as CharacterPlacement;
+    if (!base) return null;
     return { ...base, ...this._characterOverride };
+  }
+
+  setCharacterOverride(overrides: Partial<CharacterPlacement> | null): void {
+    this._characterOverride = overrides;
   }
 
   getObjectState(objectId: string): string {
@@ -381,6 +389,31 @@ export class ScenarioEngine {
     this._closeupImage = null;
   }
 
+  getDialogue(): { prompt: string; choices: DialogueChoice[] } | null {
+    if (!this._dialoguePrompt) return null;
+    const available = this._dialogueChoices.filter(
+      c => !c.when || this.evaluateConditions(c.when)
+    );
+    return { prompt: this._dialoguePrompt, choices: available };
+  }
+
+  selectDialogueChoice(index: number): string[] {
+    const dialogue = this.getDialogue();
+    if (!dialogue || index < 0 || index >= dialogue.choices.length) return [];
+    const choice = dialogue.choices[index];
+    this._dialoguePrompt = null;
+    this._dialogueChoices = [];
+    this._messages = [];
+    const messages = this.applyEffects(choice.then);
+    this.checkGameEndConditions();
+    return messages;
+  }
+
+  dismissDialogue(): void {
+    this._dialoguePrompt = null;
+    this._dialogueChoices = [];
+  }
+
   getPendingSounds(): string[] {
     return this._pendingSounds;
   }
@@ -421,8 +454,8 @@ export class ScenarioEngine {
     return null;
   }
 
-  private evaluateConditions(conditions: Condition[]): boolean {
-    if (conditions.length === 0) return true;
+  private evaluateConditions(conditions: Condition[] | undefined): boolean {
+    if (!conditions || conditions.length === 0) return true;
 
     for (const c of conditions) {
       if (!this.evaluateCondition(c)) return false;
@@ -433,9 +466,9 @@ export class ScenarioEngine {
   private evaluateCondition(c: Condition): boolean {
     switch (c.type) {
       case 'flag_is':
-        return this.flags[c.flag!] === c.value;
+        return this.flags[c.flag!] === (c.value ?? 'true');
       case 'flag_not':
-        return this.flags[c.flag!] !== c.value;
+        return this.flags[c.flag!] !== (c.value ?? 'true');
       case 'object_state':
         return this.objectStates[c.object!] === c.state;
       case 'has_item':
@@ -626,6 +659,13 @@ export class ScenarioEngine {
 
         case 'play_sound':
           if (e.sound) this._pendingSounds.push(e.sound);
+          break;
+
+        case 'show_dialogue':
+          if (e.prompt && e.choices) {
+            this._dialoguePrompt = e.prompt;
+            this._dialogueChoices = e.choices;
+          }
           break;
 
         case 'visual_cue':
