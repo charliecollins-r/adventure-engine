@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { ScenarioEngine } from '../engine/ScenarioEngine';
+import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
 import { IntroSequence } from './IntroSequence';
 import { InventoryPanel } from './InventoryPanel';
@@ -197,30 +198,30 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
 
+  const [standingUp, setStandingUp] = useState(false);
+
   useEffect(() => {
     if (!showIntro && !eyeOpen) {
       const hasStandup = !!scenario.character?.sprite_sets?.['standup'];
       if (hasStandup) {
-        engine.setCharacterOverride({ sprite_set: 'standup' });
+        engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
         bump();
       }
-      const timer = setTimeout(() => setEyeOpen(true), 50);
-      return () => clearTimeout(timer);
+      setEyeOpen(true);
     }
   }, [showIntro, eyeOpen, engine, bump, scenario]);
 
   useEffect(() => {
-    if (!eyeOpen) return;
-    const standupSet = scenario.character?.sprite_sets?.['standup'];
-    if (!standupSet) return;
-    const frameRate = standupSet.frame_rate || 3;
-    const duration = (standupSet.columns / frameRate) * 1000 + 200;
+    if (!eyeOpen || standingUp) return;
+    const hasStandup = !!scenario.character?.sprite_sets?.['standup'];
+    if (!hasStandup) return;
     const timer = setTimeout(() => {
-      engine.setCharacterOverride({ sprite_set: 'idle' });
+      engine.setCharacterOverride({ sprite_set: 'standup' });
       bump();
-    }, duration);
+      setStandingUp(true);
+    }, 5000);
     return () => clearTimeout(timer);
-  }, [eyeOpen, engine, bump, scenario]);
+  }, [eyeOpen, standingUp, engine, bump, scenario]);
 
   useEffect(() => {
     const raw = scenario.setting.ambient_audio;
@@ -231,7 +232,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const elements: HTMLAudioElement[] = [];
 
     for (const file of files) {
-      const audio = new Audio(`/scenarios/${scenarioId}/${file}`);
+      const audio = new Audio(resolveAsset(scenarioId, file));
       audio.loop = true;
       audio.volume = 0.35;
       audio.play().catch(() => {});
@@ -256,15 +257,49 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const scenarioId = scenario.metadata.id;
 
+  const voiceRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopVoice = useCallback(() => {
+    if (voiceRef.current) {
+      voiceRef.current.pause();
+      voiceRef.current = null;
+    }
+  }, []);
+
   const playSound = useCallback(
     (file: string) => {
       if (muted) return;
-      const audio = new Audio(`/scenarios/${scenarioId}/${file}`);
-      audio.volume = 0.5;
+      const isVoice = file.includes('voice/');
+      const audio = new Audio(resolveAsset(scenarioId, file));
+      audio.volume = isVoice ? 0.9 : 0.5;
+      if (isVoice) {
+        stopVoice();
+        voiceRef.current = audio;
+        audio.onended = () => { voiceRef.current = null; };
+      }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted],
+    [scenarioId, muted, stopVoice],
   );
+
+  useEffect(() => {
+    if (!eyeOpen) return;
+    const introVoice = scenario.setting.sounds?.intro_voice;
+    if (introVoice) playSound(introVoice);
+  }, [eyeOpen, playSound, scenario]);
+
+  useEffect(() => {
+    if (!standingUp) return;
+    const standupSet = scenario.character?.sprite_sets?.['standup'];
+    if (!standupSet) return;
+    const frameRate = standupSet.frame_rate || 3;
+    const duration = (standupSet.columns / frameRate) * 1000 + 200;
+    const timer = setTimeout(() => {
+      engine.setCharacterOverride({ sprite_set: 'idle' });
+      bump();
+    }, duration);
+    return () => clearTimeout(timer);
+  }, [standingUp, engine, bump, scenario]);
 
   const playPendingSounds = useCallback(() => {
     const sounds = engine.getPendingSounds();
@@ -276,7 +311,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => {
     const currentView = engine.currentViewId;
     if (prevViewRef.current !== currentView) {
-      playSound('audio/door_open_close.wav');
+      const transitionSound = scenario.setting.sounds?.room_transition;
+      if (transitionSound) playSound(transitionSound);
       prevViewRef.current = currentView;
     }
   });
@@ -286,7 +322,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const count = engine.getInventory().length;
     if (prevItemCount.current >= 0 && count > prevItemCount.current) {
       setInventoryOpen(true);
-      playSound('audio/item_pickup.wav');
+      const pickupSound = scenario.setting.sounds?.item_pickup;
+      if (pickupSound) playSound(pickupSound);
     }
     prevItemCount.current = count;
   });
@@ -392,9 +429,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   );
 
   const handleDismiss = useCallback(() => {
+    stopVoice();
     engine.dismissMessages();
     bump();
-  }, [engine, bump]);
+  }, [engine, bump, stopVoice]);
 
   const handleRestart = useCallback(() => {
     engineRef.current = new ScenarioEngine(scenario);
@@ -406,9 +444,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const handleNavigateBack = useCallback(() => {
     engine.navigateBack();
-    playSound('audio/door_open_close.wav');
+    const transitionSound = scenario.setting.sounds?.room_transition;
+    if (transitionSound) playSound(transitionSound);
     bump();
-  }, [engine, bump, playSound]);
+  }, [engine, bump, playSound, scenario]);
 
   const handleHint = useCallback(() => {
     const hint = engine.getHint();
@@ -597,7 +636,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       {/* Closeup overlay */}
       {closeupImage && (
         <CloseupOverlay
-          imageSrc={`/scenarios/${scenario.metadata.id}/${closeupImage}`}
+          imageSrc={resolveAsset(scenario.metadata.id, closeupImage)}
           onClose={handleCloseupDismiss}
         />
       )}
