@@ -59,6 +59,7 @@ export interface View {
   hints?: ViewHint[];
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
+  ambient_audio?: string | string[];
 }
 
 export interface Position {
@@ -162,6 +163,7 @@ export interface ScenarioObject {
   initially_visible: boolean;
   hiding_spot?: boolean;
   sprite?: ObjectSprite;
+  shadow?: CharacterShadow;
   interactions: Interaction[];
 }
 
@@ -297,6 +299,7 @@ export interface CharacterShadow {
   height?: number;
   opacity?: number;
   color?: string;
+  skew_x?: number;
 }
 
 export interface CharacterConfig {
@@ -315,6 +318,7 @@ export interface CharacterPlacement {
   frame?: number;
   flip_h?: boolean;
   object_id?: string;
+  shadow?: CharacterShadow;
 }
 
 export interface Hint {
