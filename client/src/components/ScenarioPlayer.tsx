@@ -111,13 +111,11 @@ const styles: Record<string, CSSProperties> = {
     padding: '0 4px',
   },
   inventoryTab: {
-    pointerEvents: 'auto' as const,
     padding: '3px 12px',
     fontSize: '11px',
     fontFamily: 'monospace',
-    backgroundColor: 'rgba(13, 13, 10, 0.6)',
+    backgroundColor: 'transparent',
     border: 'none',
-    borderRadius: '0 0 3px 3px',
     cursor: 'pointer',
     letterSpacing: '1px',
     transition: 'color 0.2s ease',
@@ -218,6 +216,39 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
 
   const [standingUp, setStandingUp] = useState(() => dev.skipIntro);
+  const [introVoiceDurationMs, setIntroVoiceDurationMs] = useState<number | null>(null);
+
+  const standupSet = scenario.character?.sprite_sets?.['standup'];
+  const standupAnimMs = standupSet
+    ? ((standupSet.columns ?? 1) / (standupSet.frame_rate || 3)) * 1000 + 200
+    : 0;
+
+  const hasIntroVoice = !!scenario.setting.sounds?.intro_voice;
+  const voiceDurationValid = introVoiceDurationMs != null && introVoiceDurationMs > 0;
+  const timingReady = !hasIntroVoice || introVoiceDurationMs != null;
+
+  const standupDelayMs = voiceDurationValid
+    ? Math.max(introVoiceDurationMs - standupAnimMs, 2000)
+    : (standupSet ? 3000 : 0);
+  const fadeDurationMs = standupSet
+    ? standupDelayMs + standupAnimMs
+    : (voiceDurationValid ? introVoiceDurationMs : 4000);
+
+  useEffect(() => {
+    const introVoicePath = scenario.setting.sounds?.intro_voice;
+    if (!introVoicePath) return;
+    const audio = new Audio(resolveAsset(scenario.metadata.id, introVoicePath));
+    const onMeta = () => {
+      const dur = audio.duration * 1000;
+      if (Number.isFinite(dur) && dur > 0) {
+        setIntroVoiceDurationMs(dur);
+      } else {
+        setIntroVoiceDurationMs(-1);
+      }
+    };
+    audio.addEventListener('loadedmetadata', onMeta);
+    return () => audio.removeEventListener('loadedmetadata', onMeta);
+  }, [scenario]);
 
   useEffect(() => {
     if (dev.startView) {
@@ -227,27 +258,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!showIntro && !eyeOpen) {
-      const hasStandup = !!scenario.character?.sprite_sets?.['standup'];
-      if (hasStandup) {
+    if (!showIntro && !eyeOpen && timingReady) {
+      if (standupSet) {
         engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
         bump();
       }
       setEyeOpen(true);
     }
-  }, [showIntro, eyeOpen, engine, bump, scenario]);
+  }, [showIntro, eyeOpen, engine, bump, scenario, standupSet, timingReady]);
 
   useEffect(() => {
-    if (!eyeOpen || standingUp) return;
-    const hasStandup = !!scenario.character?.sprite_sets?.['standup'];
-    if (!hasStandup) return;
+    if (!eyeOpen || standingUp || !standupSet) return;
     const timer = setTimeout(() => {
       engine.setCharacterOverride({ sprite_set: 'standup' });
       bump();
       setStandingUp(true);
-    }, 10000);
+    }, standupDelayMs);
     return () => clearTimeout(timer);
-  }, [eyeOpen, standingUp, engine, bump, scenario]);
+  }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
   const prevAudioKey = useRef<string>('');
   useEffect(() => {
@@ -342,6 +370,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => {
     const currentView = engine.currentViewId;
     if (prevViewRef.current !== currentView) {
+      stopVoice();
       const transitionSound = scenario.setting.sounds?.room_transition;
       if (transitionSound) playSound(transitionSound);
       prevViewRef.current = currentView;
@@ -361,16 +390,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const handleObjectClick = useCallback(
     (objectId: string) => {
+      const invBefore = new Set(engine.getInventory().map((i) => i.id));
       if (selectedItem) {
         engine.interact(objectId, 'use_item', selectedItem);
         setSelectedItem(null);
       } else {
         engine.interact(objectId, activeVerb);
       }
+      const invAfter = new Set(engine.getInventory().map((i) => i.id));
+      const itemConsumed = [...invBefore].some((id) => !invAfter.has(id));
+      const itemTransformed = [...invAfter].some((id) => !invBefore.has(id));
+      if (itemConsumed || itemTransformed) {
+        const useSound = scenario.setting.sounds?.item_pickup;
+        if (useSound) playSound(useSound);
+      }
       playPendingSounds();
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, playPendingSounds],
+    [engine, activeVerb, selectedItem, bump, playPendingSounds, playSound, scenario],
   );
 
   const handleEmptyClick = useCallback(() => {
@@ -632,47 +669,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onNavigateBack={handleNavigateBack}
         />
 
-        {/* Bottom HUD overlay */}
+        {/* Bottom HUD overlay — hint button only */}
         <div style={styles.bottomHud}>
-          {/* Collapsible inventory tray */}
-          <div
-            style={{
-              overflow: 'hidden',
-              maxHeight: inventoryOpen ? '54px' : '0',
-              transition: 'max-height 0.3s ease',
-              pointerEvents: 'auto' as const,
-              backgroundColor: 'rgba(13, 13, 10, 0.92)',
-              backdropFilter: 'blur(4px)',
-              borderTop: inventoryOpen ? '1px solid rgba(42, 32, 24, 0.4)' : 'none',
-            }}
-          >
-            <InventoryPanel
-              items={inventory}
-              selectedItem={selectedItem}
-              scenarioId={scenario.metadata.id}
-              onItemSelect={handleItemSelect}
-              onItemExamine={handleItemExamine}
-            />
-          </div>
-
-          {/* Tab row: inventory toggle + hint */}
           <div style={styles.tabRow}>
-            <button
-              style={{
-                ...styles.inventoryTab,
-                color: inventoryOpen ? '#c0a030' : '#5a4a30',
-              }}
-              onClick={() => setInventoryOpen((o) => !o)}
-              onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.color = '#c0a030';
-              }}
-              onMouseLeave={(e) => {
-                if (!inventoryOpen) (e.target as HTMLElement).style.color = '#5a4a30';
-              }}
-            >
-              {inventoryOpen ? '▾' : '▸'} Items
-              {inventory.length > 0 ? ` (${inventory.length})` : ''}
-            </button>
+            <div />
             <button
               style={{ ...styles.hintTab, color: '#5a4a30' }}
               onClick={handleHint}
@@ -689,22 +689,68 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         </div>
 
         {/* Eye-open animation scoped to viewport */}
-        {!skipEyeTransition && <EyeOpenTransition active={eyeOpen} />}
+        {!skipEyeTransition && <EyeOpenTransition active={eyeOpen} durationMs={fadeDurationMs} />}
       </div>
 
-      {/* Text feedback below viewport */}
-      {messages.length > 0 ? (
-        <div style={styles.messagePanel} onClick={handleDismiss}>
-          {messages.map((msg, i) => (
-            <p key={i} style={styles.messageText}>
-              {msg}
-            </p>
-          ))}
-          <div style={styles.dismissHint}>click to dismiss</div>
+      {/* Inventory + text feedback below viewport */}
+      <div style={{ width: '960px', backgroundColor: '#0d0d0a' }}>
+        {/* Inventory toggle tab */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0 4px',
+          borderTop: '1px solid #2a2018',
+        }}>
+          <button
+            style={{
+              ...styles.inventoryTab,
+              color: inventoryOpen ? '#c0a030' : '#5a4a30',
+            }}
+            onClick={() => setInventoryOpen((o) => !o)}
+            onMouseEnter={(e) => {
+              (e.target as HTMLElement).style.color = '#c0a030';
+            }}
+            onMouseLeave={(e) => {
+              if (!inventoryOpen) (e.target as HTMLElement).style.color = '#5a4a30';
+            }}
+          >
+            {inventoryOpen ? '▾' : '▸'} Items
+            {inventory.length > 0 ? ` (${inventory.length})` : ''}
+          </button>
         </div>
-      ) : ambientText ? (
-        <div style={styles.ambientPanel}>{ambientText}</div>
-      ) : null}
+        {/* Collapsible inventory tray */}
+        <div
+          style={{
+            overflow: 'hidden',
+            maxHeight: inventoryOpen ? '54px' : '0',
+            transition: 'max-height 0.3s ease',
+            backgroundColor: '#0d0d0a',
+            borderBottom: inventoryOpen ? '1px solid rgba(42, 32, 24, 0.4)' : 'none',
+          }}
+        >
+          <InventoryPanel
+            items={inventory}
+            selectedItem={selectedItem}
+            scenarioId={scenario.metadata.id}
+            onItemSelect={handleItemSelect}
+            onItemExamine={handleItemExamine}
+          />
+        </div>
+        {/* Messages or ambient text */}
+        {messages.length > 0 ? (
+          <div style={{ ...styles.messagePanel, width: '100%' }} onClick={handleDismiss}>
+            {messages.map((msg, i) => (
+              <p key={i} style={styles.messageText}>
+                {msg}
+              </p>
+            ))}
+            <div style={styles.dismissHint}>click to dismiss</div>
+          </div>
+        ) : ambientText ? (
+          <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
+        ) : null}
+      </div>
 
       {/* Closeup overlay */}
       {closeupImage && (
