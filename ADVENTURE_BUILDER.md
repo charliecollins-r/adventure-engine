@@ -781,12 +781,14 @@ Effects change the game world. They execute in order within a `then` array.
 | `add_item` | `item` | Add item to inventory |
 | `remove_item` | `item` | Remove item from inventory |
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
-| `set_view` | `view` | Navigate to a different view |
+| `set_view` | `view`, `at`?, `sound`? | Navigate to a different view (`sound`: this move's transition sound, `null` = silent) |
+| `add_score` | `points`, `id`? | Award points (once per `id`). Set `setting.max_score` to show "Score: x of max". |
+| `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
 | `show_object` | `object` | Make a hidden object visible |
 | `hide_object` | `object` | Make an object invisible |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
-| `game_over` | `result` (`"win"`/`"lose"`), `reason` | End the game |
+| `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`? | End the game. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | — | Player enters hiding |
 | `stop_hiding` | — | Player leaves hiding |
@@ -802,13 +804,15 @@ Effects change the game world. They execute in order within a `then` array.
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
+**Atmosphere fields** (all optional, see SCENARIO_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
+
 ### Advanced Effects
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
-| `trigger_event` | `event` | Fire a named event (planned) |
+| `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
 | `visual_cue` | `cue` | Visual effect: `"shake"`, `"flash"`, `"flicker"` (planned) |
 
 ### Examples
@@ -1271,6 +1275,23 @@ Design notes:
 
 Full reference: [SCENARIO_SCHEMA.md → Puzzle Widgets](docs/SCENARIO_SCHEMA.md#puzzle-widgets). Dials, combination locks, toggle panels and sequence puzzles are specified there but not implemented yet.
 
+### First-Play Tutorial
+
+Teach new players the controls with a few tips that advance as they do things:
+
+```json
+"setting": {
+  "tutorial": { "steps": [
+    { "text": "Right-click to change what your cursor does: Look, Move, Hand and Talk.", "done_when": "verb_changed" },
+    { "text": "With the Move cursor, click the floor to walk there.", "done_when": "walked" },
+    { "text": "Hand picks things up. Try the tag on your pod.", "done_when": "item_taken" },
+    { "text": "Stuck? The ? button gives a hint.", "done_when": "next" }
+  ] }
+}
+```
+
+`done_when` is one of `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (a button). Veterans click **Skip tutorial**; the choice is remembered. Write each tip so it can be done in your starting room. Test it with `?skipIntro&tutorial` in the URL.
+
 ### Dialogue Choices
 
 The `show_dialogue` effect pauses play and shows a list of choices. Each choice has a `label`, optional `when` conditions (the choice is hidden unless they pass), and its own `then` effects:
@@ -1319,13 +1340,45 @@ The player character is an optional root-level `character` block of named sprite
 
 Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheets](#creating-sprite-sheets) and [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
+### Walkable Areas (click-to-walk)
+
+Give a view a floor and the player can walk around it, King's Quest V style: **Move** on the floor walks there, **Hand** or an item walks over to the object and then acts, **Move** on a door walks to it and then goes through, and **Look**/**Talk** just turn him to face it. Views without a floor keep the character standing still, so walking is entirely optional and per view.
+
+```json
+"walk_area": {
+  "floor":   [[200, 524], [300, 520], [700, 520], [780, 548], [780, 592], [200, 592], [160, 566]],
+  "blocked": [ [[490, 470], [668, 470], [668, 622], [490, 622]] ]
+}
+```
+
+- **`floor`**: the outline of the floor as `[x, y]` points (960x720 space), in order around the edge. **`blocked`** (optional): outlines inside the floor he walks around, such as a table. **`depth_scale`** (optional): `{ "far_y": 450, "far": 0.7, "near_y": 720, "near": 1 }` shrinks him as he walks away from the camera.
+- **Draw it, don't type it**: open the visual editor (`/editor.html`, dev server running), pick the view, open the **Floor** tab, click points around the floor, drag to adjust, right-click to delete. The player stands under your mouse (and on the point you drag) and turns red off the floor; **Show sample figures** scatters him across the whole floor. **Save to scenario.json** writes the floor into the file, refreshes the arrival spots into that room and shows what the validator says about it (or use **Copy JSON** and paste it yourself). The **Export** tab includes floor edits too, alongside moved hotspots, sprites and shadows.
+- **Only open floor**: the character is always drawn over the background, so the painting can never hide him. If the floor reaches behind a table, cabinet, pipe or pod, he looks like he is standing on it. Trace only open floor, with room for his whole body, and let exits sit off the floor (clicking one walks him to the nearest floor point). Full rule: SCENARIO_SCHEMA → Walkable Areas.
+- **Check it**: `node tools/preview-hotspots.mjs scenario.json <view> --grid` draws the floor on the painting, and `--clean --ghosts` draws his sprite at sample spots across it (every figure must look like it stands on the floor); `node tools/validate-scenario.mjs` checks outlines, start spots and that every object can be reached.
+- **Where he stands for an object** is automatic (the floor point nearest the bottom of its hotspot or sprite). Override with `"walk_to": { "x": 525, "y": 640, "facing": "down" }`, or `"walk_to": false` to use it from anywhere.
+- **Arriving by the right door**: `set_view` takes `"at": { "x": 120, "y": 640, "facing": "right" }`. `node tools/arrival-spots.mjs scenario.json --write` fills these in for every door automatically (it puts him by the exit that leads back).
+- **Draw order**: he's drawn in front of or behind sprite objects by where his feet are. Set `"draw_order": "front"` on the `character` block to always draw him on top, or give a flat object (a floor grate) `"layer": "floor"` and a foreground object `"layer": "front"`.
+- **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
+- **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
+- **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
+
+Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
+
 ### Killer AI *(Planned)*
 
 An AI antagonist that patrols, responds to noise, searches for the player, and has configurable personality dialogue. Define the killer in the `killer` object with base behavior (check intervals, noise thresholds), search behavior (thoroughness, evidence awareness), and personality (approach/search/catch dialogue). See [SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) for full configuration.
 
-### Events *(Planned)*
+### Events
 
-Named events triggered by conditions or timers. Use for narrative beats — a phone ringing after 90 seconds, lights flickering when the player enters a phase, the killer discovering an empty chair.
+Named events triggered by conditions. Each has an `id`, a `trigger` (any condition, including `all_of`/`any_of`), `one_shot`, and `effects`. The engine checks them after every player action and fires an event when its trigger *becomes* true; a repeating (`one_shot: false`) event fires again only after the trigger was false in between. Timer triggers (`time_after`, `time_before`) are not implemented yet and are skipped.
+
+```json
+{ "id": "noise_listening", "trigger": { "type": "noise_above", "threshold": 49 }, "one_shot": false,
+  "effects": [ { "type": "message", "text": "Somewhere above you, the footsteps stop. Something is listening." },
+               { "type": "play_sound", "sound": "curator" } ] }
+```
+
+**Noise, guards and hiding** is the main use today: loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
 
 ### View Hints
 

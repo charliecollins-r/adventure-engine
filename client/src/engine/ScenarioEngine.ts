@@ -1,4 +1,8 @@
+import { facingFromDelta, nearestFloorPoint } from './walkable';
 import type {
+  Facing,
+  StandPoint,
+  WalkArea,
   Scenario,
   View,
   ScenarioObject,
@@ -13,6 +17,16 @@ import type {
   PuzzleWidget,
   WidgetSubmitResult,
 } from './types';
+
+/** Opaque engine state from ScenarioEngine.snapshot(). */
+export interface EngineSnapshot {
+  view: string; flags: Record<string, string>; objectStates: Record<string, string>; objectVisibility: Record<string, boolean>;
+  objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
+  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
+  characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
+  widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
+  score: number; scoredIds: string[];
+}
 
 export class ScenarioEngine {
   private scenario: Scenario;
@@ -30,6 +44,12 @@ export class ScenarioEngine {
   private _isHiding: boolean;
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
+  /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
+  private _characterPos: StandPoint | null = null;
+  /** Character position at each viewHistory entry, so leaving a close-up puts him back where he stood. */
+  private posHistory: (StandPoint | null)[] = [];
+  private eventsFired = new Set<string>();
+  private eventsActive = new Set<string>();
   private _pendingSounds: string[];
   private _dialoguePrompt: string | null;
   private _dialogueChoices: DialogueChoice[];
@@ -37,6 +57,14 @@ export class ScenarioEngine {
   private widgetAttempts: Record<string, number>;
   private solvedWidgets: Record<string, boolean>;
   private equippedItems: Map<string, string>;
+  /** Bumped by restore(): delayed effects scheduled before an undo are dropped. */
+  private epoch = 0;
+  private _score = 0;
+  private scoredIds = new Set<string>();
+  /** The transition sound chosen by the last set_view (undefined = use the view's default). */
+  private _transitionSound: string | null | undefined = undefined;
+  /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
+  private animationRuns: Record<string, number> = {};
 
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
@@ -132,7 +160,88 @@ export class ScenarioEngine {
     const view = this.getCurrentView();
     const base = view.character;
     if (!base) return null;
-    return { ...base, ...this._characterOverride };
+    const placed = { ...base, ...this._characterOverride };
+    if (this._characterPos) {
+      placed.x = this._characterPos.x;
+      placed.y = this._characterPos.y;
+      if (this._characterPos.facing) placed.facing = this._characterPos.facing;
+    }
+    return placed;
+  }
+
+  // ── Walking (docs/WALKABLE_AREAS.md) ──────────────────────────────────────
+
+  /** The current view's walk area, or null if this view doesn't walk (no floor, or no character shown). */
+  getWalkArea(): WalkArea | null {
+    const view = this.getCurrentView();
+    if (!view.walk_area || !view.character || !this.scenario.character) return null;
+    if (!Array.isArray(view.walk_area.floor) || view.walk_area.floor.length < 3) return null;
+    return view.walk_area;
+  }
+
+  /** Record where the character now stands in the current view (called when a walk ends). */
+  setCharacterPosition(pos: StandPoint | null): void {
+    this._characterPos = pos ? { x: pos.x, y: pos.y, ...(pos.facing ? { facing: pos.facing } : {}) } : null;
+  }
+
+  getCharacterPosition(): StandPoint | null {
+    return this._characterPos ? { ...this._characterPos } : null;
+  }
+
+  /**
+   * Is this object a way out (a door, a vent)? True if any of its Move interactions can change the
+   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction;
+   * Move on anything else just walks to the clicked spot.
+   */
+  isExit(objectId: string): boolean {
+    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    if (!obj) return false;
+    const leads = (effects: Effect[] | undefined): boolean =>
+      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else));
+    return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
+  }
+
+  /** Does this object have any interaction for `verb`? */
+  hasInteraction(objectId: string, verb: string): boolean {
+    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    return !!obj && (obj.interactions ?? []).some((i) => i.verb === verb);
+  }
+
+  /** The point to face when looking at or using an object: the centre of its sprite or hotspot. */
+  getObjectFocus(objectId: string): { x: number; y: number } | null {
+    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    if (!obj) return null;
+    if (obj.sprite) {
+      const h = (obj.sprite.frame_height * (obj.sprite.scale ?? 1)) / 0.75; // screen px -> 720-space
+      return { x: obj.position.x, y: obj.position.y - h / 2 };
+    }
+    return { x: obj.position.x + obj.size.width / 2, y: obj.position.y + obj.size.height / 2 };
+  }
+
+  /**
+   * Where the character should stand to Hand/Use/Move an object in the current walking view,
+   * or null if he should interact from where he is (no walk area, or walk_to: false).
+   */
+  getApproach(objectId: string): StandPoint | null {
+    const area = this.getWalkArea();
+    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    if (!area || !obj || obj.walk_to === false) return null;
+    let stand: { x: number; y: number };
+    let facing: Facing | undefined;
+    if (obj.walk_to) {
+      stand = nearestFloorPoint(area, obj.walk_to);
+      facing = obj.walk_to.facing;
+    } else {
+      const anchor = obj.sprite
+        ? { x: obj.position.x, y: obj.position.y }
+        : { x: obj.position.x + obj.size.width / 2, y: obj.position.y + obj.size.height };
+      stand = nearestFloorPoint(area, anchor);
+    }
+    if (!facing) {
+      const f = this.getObjectFocus(objectId)!;
+      facing = facingFromDelta(f.x - stand.x, f.y - stand.y);
+    }
+    return { x: stand.x, y: stand.y, facing };
   }
 
   setCharacterOverride(overrides: Partial<CharacterPlacement> | null): void {
@@ -309,16 +418,36 @@ export class ScenarioEngine {
     if (!view) return;
 
     this.viewHistory.push(this._currentViewId);
+    this.posHistory.push(this._characterPos);
     this._currentViewId = viewId;
+    this._characterPos = null;
     this._messages = [];
   }
 
   navigateBack(): void {
     const previous = this.viewHistory.pop();
+    const prevPos = this.posHistory.pop() ?? null;
     if (previous) {
       this._currentViewId = previous;
+      this._characterPos = prevPos;
       this._messages = [];
     }
+  }
+
+  getScore(): number { return this._score; }
+
+  /** The transition sound the last set_view asked for, once (undefined = use the view's default). */
+  takeTransitionSound(): string | null | undefined {
+    const s = this._transitionSound; this._transitionSound = undefined; return s;
+  }
+
+  /** Changes each time play_animation restarts this object's sprite. */
+  getAnimationRun(objectId: string): number { return this.animationRuns[objectId] ?? 0; }
+
+  /** The view's lighting now: the first lighting_variants entry whose conditions hold, else ambient_lighting. */
+  getLighting(view: { ambient_lighting?: unknown; lighting_variants?: { when: Condition[]; lighting: unknown }[] } = this.getCurrentView()) {
+    const v = (view.lighting_variants ?? []).find((x) => this.evaluateConditions(x.when));
+    return (v ? v.lighting : view.ambient_lighting) as View['ambient_lighting'];
   }
 
   combineItems(itemA: string, itemB: string): InteractionResult {
@@ -659,9 +788,28 @@ export class ScenarioEngine {
           break;
 
         case 'set_view':
+          this._activeWidgetId = null; // moving to another view closes any open puzzle widget
           if (e.view) {
             this.viewHistory.push(this._currentViewId);
+    this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
+            this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
+            this._transitionSound = 'sound' in e ? (e.sound ?? null) : undefined;
+            const decay = this.scenario.setting.noise_decay ?? 0;
+            if (decay > 0) this._noiseLevel = Math.max(0, this._noiseLevel - decay);
+          }
+          break;
+
+        case 'add_score':
+          if (e.id && this.scoredIds.has(e.id)) break;
+          if (e.id) this.scoredIds.add(e.id);
+          this._score += e.points ?? 0;
+          break;
+
+        case 'play_animation':
+          if (e.object) {
+            this.objectVisibility[e.object] = true;
+            this.animationRuns[e.object] = (this.animationRuns[e.object] ?? 0) + 1;
           }
           break;
 
@@ -702,6 +850,7 @@ export class ScenarioEngine {
             won: e.result === 'win',
             conditionId: 'effect_triggered',
             text: e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
+            ...(e.title ? { title: e.title } : {}),
           };
           break;
 
@@ -728,7 +877,9 @@ export class ScenarioEngine {
           if (e.effects) {
             const delayMs = (e.seconds ?? 0) * 1000;
             const delayedEffects = e.effects;
+            const epoch = this.epoch;
             setTimeout(() => {
+              if (epoch !== this.epoch) return;
               const delayMessages = this.applyEffects(delayedEffects);
               this._messages.push(...delayMessages);
               this.checkGameEndConditions();
@@ -798,7 +949,61 @@ export class ScenarioEngine {
     return messages;
   }
 
+  /**
+   * Condition-triggered events (scenario.events): after every player action, an event whose trigger
+   * has just become true runs its effects. one_shot events run at most once; others run again each
+   * time their trigger becomes true after having been false. Time-based triggers (time_after,
+   * time_before) are not evaluated here.
+   */
+  private runEvents(): void {
+    for (const ev of this.scenario.events ?? []) {
+      const t = ev.trigger as Condition | undefined;
+      if (!t || typeof t.type !== 'string' || t.type.startsWith('time_')) continue;
+      if (ev.one_shot && this.eventsFired.has(ev.id)) continue;
+      const on = this.evaluateConditions([t]);
+      if (on && !this.eventsActive.has(ev.id)) {
+        this.eventsActive.add(ev.id);
+        this.eventsFired.add(ev.id);
+        this.applyEffects(ev.effects ?? []);
+        if (this._gameOver) return;
+      } else if (!on) {
+        this.eventsActive.delete(ev.id);
+      }
+    }
+  }
+
+  /**
+   * Everything a player action can change, as plain data (for "undo last move" after a death).
+   * Messages, dialogue, close-ups and open widgets are transient and not included.
+   */
+  snapshot(): EngineSnapshot {
+    return structuredClone({
+      view: this._currentViewId, flags: this.flags, objectStates: this.objectStates, objectVisibility: this.objectVisibility,
+      objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
+      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
+      characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
+      widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
+      score: this._score, scoredIds: [...this.scoredIds],
+    });
+  }
+
+  /** Put the game back exactly as it was when `snapshot()` was taken. */
+  restore(snap: EngineSnapshot): void {
+    const s = structuredClone(snap);
+    this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
+    this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
+    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._characterOverride = s.characterOverride;
+    this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
+    this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
+    this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
+    this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
+    this._activeWidgetId = null; this._closeupImage = null;
+    this.epoch++;
+  }
+
   private checkGameEndConditions(): void {
+    if (this._gameOver) return;
+    this.runEvents();
     if (this._gameOver) return;
 
     for (const wc of this.scenario.win_conditions ?? []) {

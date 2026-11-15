@@ -10,23 +10,24 @@ junction hints are (re)written in place, so running twice is safe. Afterwards:
 re-draw the map (scripts/draw_vent_map.py), then run tools/validate-scenario.mjs
 and tools/softlock-search.mjs. Conventions: see vent-maze-design.md.
 """
-import json, sys, collections, copy
+import json, re, sys, collections, copy
 p = sys.argv[1]
 s = json.load(open(p))
 # idempotent: drop previously generated maze content before rebuilding
 s['views'] = [v for v in s['views'] if not v['id'].startswith('act1_vent_maze_')]
-s['objects'] = [o for o in s['objects'] if not (o['id'].startswith('nav_vent_maze_') or o['id'] == 'vent_maze_sealed_grate')]
+s['objects'] = [o for o in s['objects'] if not (o['id'].startswith('nav_vent_maze_') or o['id'].startswith('vent_maze_sealed_grate'))]
 O = {o['id']: o for o in s['objects']}
 V = {v['id']: v for v in s['views']}
 I = {i['id']: i for i in s['items']}
 
-CELLS = {'ENTRY': ((2,0),'N'), 'J': ((2,1),'WES'), 'A': ((1,1),'NE'), 'B': ((1,2),'NWS'), 'C': ((0,2),'NE'),
-         'D': ((0,3),'ES'), 'E': ((1,3),'NWS'), 'F': ((1,4),'NES'), 'GAS': ((1,5),'NS'), 'FAN': ((1,6),'NS'),
-         'EXIT': ((1,7),'S'), 'G': ((3,1),'NW'), 'H': ((3,2),'NES'), 'I': ((4,2),'NW'), 'COLL': ((4,3),'S'),
-         'K': ((3,3),'NWS'), 'L': ((3,4),'S'), 'M': ((2,3),'NE'), 'N': ((2,4),'WS')}
+# The layout lives in vent_maze_grid.json, written by design_vent_maze.py (v3: KQ-desert hard).
+import os
+_grid = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vent_maze_grid.json')))
+CELLS = {k: (tuple(v[0]), v[1]) for k, v in _grid['cells'].items()}
+PURGE = set(_grid['purge'])   # deadly exhaust ducts: moving into one is a game over
 SPECIAL = {'ENTRY': 'act1_ventilation_shaft', 'J': 'act1_vent_junction', 'GAS': 'act1_vent_gas_chamber',
            'FAN': 'act1_vent_fan_room', 'EXIT': 'act1_vent_exit', 'COLL': 'act1_vent_collapsed'}
-GENERIC = [c for c in CELLS if c not in SPECIAL]
+GENERIC = [c for c in CELLS if c not in SPECIAL and c not in PURGE]
 vid = lambda c: SPECIAL.get(c, f'act1_vent_maze_{c.lower()}')
 D = {'N': (0,1), 'S': (0,-1), 'E': (1,0), 'W': (-1,0)}
 pos = {v[0]: k for k, v in CELLS.items()}
@@ -34,15 +35,19 @@ nbr = lambda c, d: pos[(CELLS[c][0][0]+D[d][0], CELLS[c][0][1]+D[d][1])]
 WORD = {'N': 'north', 'S': 'south', 'E': 'east', 'W': 'west'}
 SCREEN = {'N': 'straight ahead', 'W': 'left', 'E': 'right', 'S': 'back'}
 
-# shortest-path direction toward the gas chamber (what the map tells you)
-dist = {'GAS': 0}; q = collections.deque(['GAS'])
-while q:
-    c = q.popleft()
+# Shortest-path direction toward the gas chamber, avoiding purge ducts. Only shown once the player
+# has copied the escaped prisoner's scratched route (flag vent_route_known).
+_dist = {'GAS': 0}; _q = collections.deque(['GAS'])
+def _links(c):
     for d in CELLS[c][1]:
-        n = nbr(c, d) if (CELLS[c][0][0]+D[d][0], CELLS[c][0][1]+D[d][1]) in pos else None
-        if n and n not in dist: dist[n] = dist[c]+1; q.append(n)
+        p2 = (CELLS[c][0][0] + D[d][0], CELLS[c][0][1] + D[d][1])
+        if p2 in pos and pos[p2] not in PURGE: yield d, pos[p2]
+while _q:
+    c = _q.popleft()
+    for d, n in _links(c):
+        if n not in _dist: _dist[n] = _dist[c] + 1; _q.append(n)
 def toward_gas(c):
-    return min((d for d in CELLS[c][1] if (CELLS[c][0][0]+D[d][0], CELLS[c][0][1]+D[d][1]) in pos), key=lambda d: dist[nbr(c, d)])
+    return min((d for d, n in _links(c) if n in _dist), key=lambda d: _dist[nbr(c, d)])
 
 def frame(c):
     o = set(CELLS[c][1]) - {'S'}
@@ -50,23 +55,31 @@ def frame(c):
 BOX = {'lf': {'N': (380,210,220,255), 'W': (95,187,205,347)}, 'rf': {'N': (360,210,220,255), 'E': (660,187,205,347)},
        'lt': {'W': (95,187,205,347)}, 'rt': {'E': (660,187,205,347)}, 'de': {}}
 CHAR_X = {'lf': 560, 'rf': 400, 'lt': 560, 'rt': 400, 'de': 480}
+# Walkable floor shared by every duct frame (they are edits of one painting): see docs/WALKABLE_AREAS.md
+DUCT_FLOOR = [[336, 528], [336, 688], [624, 688], [624, 528], [697, 528], [658, 515], [302, 515], [263, 528]]
 SOUTH = (150, 660, 660, 60)
 LABEL = {'N': '↑ Ahead', 'W': '← Left', 'E': 'Right →', 'S': '↓ Back'}
 LOOK = {'N': 'The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it.',
         'W': 'A side duct opens in the left wall, round and black.',
         'E': 'A side duct opens in the right wall, round and black.',
         'S': 'The duct behind you. Every stretch of this place looks the same from here.'}
+PURGE_LOOK = 'Scalding air gusts out of this duct in slow pulses, and the metal around its mouth is scorched black. Something vents through here, hard.'
+PURGE_MOVE = 'You crawl into the scorched duct. Halfway in, the metal starts to tick and shudder. Then the purge cycle fires.'
+PURGE_DEATH = "The duct breathes out. Unfortunately, you're in it. A wall of superheated exhaust clears the vent the way it always has. Next time, LOOK before you crawl: purge ducts glow with heat and are scorched black."
 
 def msg(t): return {'type': 'message', 'text': t}
 def nav_obj(c, d, box):
     t = nbr(c, d); x, y, w, h = box
+    deadly = t in PURGE
+    move = ([msg(PURGE_MOVE), {'type': 'game_over', 'result': 'lose', 'reason': PURGE_DEATH, 'title': 'Purged'}] if deadly
+            else [{'type': 'set_view', 'view': vid(t)}])
     return {'id': f'nav_vent_maze_{c.lower()}_{WORD[d]}', 'name': f'Duct ({SCREEN[d]})',
             'description': f'A duct leading {WORD[d]}.', 'position': {'x': x, 'y': y}, 'size': {'width': w, 'height': h},
             'visual': {'color': 'rgba(100, 130, 200, 0.2)', 'label': LABEL[d], 'nav': True},
             'initial_state': 'default', 'initially_visible': True,
             'interactions': [
-                {'verb': 'look', 'when': [], 'then': [msg(LOOK[d])]},
-                {'verb': 'move', 'when': [], 'then': [{'type': 'set_view', 'view': vid(t)}]},
+                {'verb': 'look', 'when': [], 'then': [msg(PURGE_LOOK if deadly else LOOK[d])]},
+                {'verb': 'move', 'when': [], 'then': move},
                 {'verb': 'hand', 'when': [], 'then': [msg('Cold ribbed metal, slick with condensation. It hums faintly under your palm.')]},
                 {'verb': 'talk', 'when': [], 'then': [msg('Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful.')]}]}
 
@@ -78,7 +91,7 @@ for c in GENERIC:
     for d, box in BOX[f].items(): objs.append(nav_obj(c, d, box))
     if 'S' in CELLS[c][1]: objs.append(nav_obj(c, 'S', SOUTH))
     if f == 'de':
-        objs.append({'id': 'vent_maze_sealed_grate', 'name': 'Sealed Grate', 'description': 'A heavy grate bolted over a sealed vent.',
+        objs.append({'id': f'vent_maze_sealed_grate_{c.lower()}', 'name': 'Sealed Grate', 'description': 'A heavy grate bolted over a sealed vent.',
                      'position': {'x': 395, 'y': 220}, 'size': {'width': 175, 'height': 253},
                      'visual': {'color': 'rgba(120, 100, 80, 0.2)', 'label': 'Grate'}, 'initial_state': 'default', 'initially_visible': True,
                      'interactions': [
@@ -87,15 +100,24 @@ for c in GENERIC:
                          {'verb': 'talk', 'when': [], 'then': [msg('"Wrong way," you tell yourself. The duct agrees.')]},
                          {'verb': 'move', 'when': [], 'response': "It's bolted shut. You'll have to go back.", 'then': []}]})
     lights = copy.deepcopy(lights_base)
+    # Purge ducts glow: a pulsing orange heat haze in the mouth of every deadly duct, so the danger is visible.
+    for o in objs:
+        if any(e.get('title') == 'Purged' for it in o['interactions'] for e in it.get('then', [])):
+            px, py = o['position']['x'] + o['size']['width'] / 2, o['position']['y'] + o['size']['height'] / 2
+            lights.append({'x': round(px / 960, 3), 'y': round(py / 720, 3), 'radius': 0.16, 'color': [255, 110, 20], 'pulse_speed': 1.1, 'pulse_amount': 0.45, 'alpha': 0.42})
     if 'N' in CELLS[c][1]:
         lights.append({'x': 0.51 if f == 'lf' else 0.49, 'y': 0.47, 'radius': 0.13, 'color': [60, 170, 150], 'pulse_speed': 0.25, 'pulse_amount': 0.2, 'alpha': 0.12, 'phase': 0.6})
-    way = toward_gas(c)
-    hints = [{'text': "These ducts all look the same. Without something to map them with, it would be easy to go in circles.", 'when': []},
-             {'text': f"Your scratched map says: from here, go {SCREEN[way]} ({WORD[way]}). The skull marks the gas, so have the helmet before you go that far.",
+    hints = [{'text': "These ducts all look the same. Without a map it is easy to go in circles, and some ducts here vent scalding exhaust.", 'when': []},
+             {'text': "Your map is north-up, and it doesn't show where you are: count every turn you make from the junction. Ahead is north, left is west, right is east. Small skulls mark purge ducts: never crawl into one.",
               'when': [{'type': 'has_item', 'item': 'ventilation_map'}]}]
+    if c in _dist:
+        way = toward_gas(c)
+        hints.append({'text': f"The prisoner's scratched route says: from here, go {SCREEN[way]} ({WORD[way]}).",
+                      'when': [{'type': 'flag_is', 'flag': 'vent_route_known', 'value': 'true'}]})
     new_views.append({'id': vid(c), 'name': 'Air Ducts', 'background_key': vid(c), 'background_file': f'backgrounds/act1_vent_maze_{f}.webp',
-                      'objects': [o['id'] for o in objs], 'room_animation': 'flicker', 'hints': hints,
+                      'objects': [o['id'] for o in objs], 'room_animation': 'flicker', 'hints': hints, 'enter_sound': 'crawl', 'music': 'audio/music_ducts.mp3',
                       'character': {'x': CHAR_X[f], 'y': 650, 'facing': 'up', 'sprite_set': 'idle', 'object_id': 'goblin_self'},
+                      'walk_area': {'floor': DUCT_FLOOR},
                       'ambient_lighting': {'lights': lights, 'flicker': True}})
     new_objs += objs
 
@@ -114,21 +136,23 @@ def retarget(oid, view, move_text=None, look=None):
             for e in it.get('then', []):
                 if e.get('type') == 'message' and key in look: e['text'] = look[key]
 
-retarget('nav_act1_vent_junction_to_act1_vent_gas_chamber', vid('A'),
+AT = {v[0]: k for k, v in CELLS.items()}
+JX, JY = CELLS['J'][0]; GX, GY = CELLS['GAS'][0]; CX, CY = CELLS['COLL'][0]
+retarget('nav_act1_vent_junction_to_act1_vent_gas_chamber', vid(AT[(JX - 1, JY)]),
          'You crawl into the left tunnel. It opens into more ducts, ribbed and red and all alike. Somewhere ahead, the air has a faint chemical tang.',
          {'nomap': 'The left tunnel. A faint yellowish haze curls out of it, and the air from it smells sharp and chemical.',
-          'map': "Your map marks WEST, this way, as the route: straight on north after it, toward a scratched skull. The skull means the air goes bad. You'll want protection."})
-retarget('nav_act1_vent_junction_to_act1_vent_collapsed', vid('G'),
+          'map': "West, on your map. The ducts beyond branch and loop back on themselves."})
+retarget('nav_act1_vent_junction_to_act1_vent_collapsed', vid(AT[(JX + 1, JY)]),
          'You squeeze into the right tunnel. It branches almost at once into ducts that all look the same.',
          {'nomap': 'The right tunnel is darker. The air from it is stale and still.',
-          'map': 'Your map shows the EAST ducts winding the long way round. Off to one side an X is gouged deep: something there, at the end of a branch.'})
+          'map': 'East, on your map. More ducts, more branches.'})
 O['nav_act1_vent_junction_to_act1_vent_gas_chamber']['name'] = 'West Duct'
 O['nav_act1_vent_junction_to_act1_vent_collapsed']['name'] = 'East Duct'
-retarget('nav_act1_vent_gas_to_act1_vent_junction', vid('F'), 'You retreat from the gas, back into the ducts. The air clears as you crawl.')
+retarget('nav_act1_vent_gas_to_act1_vent_junction', vid(AT[(GX, GY - 1)]), 'You retreat from the gas, back into the ducts. The air clears as you crawl.')
 O['nav_act1_vent_gas_to_act1_vent_junction']['name'] = 'Back to the Ducts'
 for it in O['nav_act1_vent_gas_to_act1_vent_junction']['interactions']:
     if it['verb'] == 'look': it['then'] = [msg('The duct back the way you came. The air is cleaner in that direction.')]
-retarget('nav_act1_vent_collapsed_to_act1_vent_junction', vid('I'), 'You back out of the dead end and into the ducts again.')
+retarget('nav_act1_vent_collapsed_to_act1_vent_junction', vid(AT[(CX, CY - 1)]), 'You back out of the dead end and into the ducts again.')
 O['nav_act1_vent_collapsed_to_act1_vent_junction']['name'] = 'Back to the Ducts'
 for it in O['nav_act1_vent_collapsed_to_act1_vent_junction']['interactions']:
     if it['verb'] == 'look': it['then'] = [msg('The duct back the way you came.')]
@@ -136,7 +160,7 @@ for it in O['nav_act1_vent_collapsed_to_act1_vent_junction']['interactions']:
 # junction hints use compass words too
 for h in V['act1_vent_junction']['hints']:
     if any(c.get('item') == 'ventilation_map' and c['type'] == 'has_item' for c in h['when']):
-        h['text'] = "Your map says WEST (the left tunnel), then straight north. The skull scratched near the end means bad air: have the helmet."
+        h['text'] = "The map is north-up and has no 'you are here': count your turns from this junction. Left is west, right is east. The big skull near the top marks bad air on the way out (have the helmet); small skulls are purge ducts."
     if not h['when']:
         h['text'] = 'Two ways into the ducts. Beyond this junction they all look alike. A map would help, and the air currents might give you a clue.'
 
@@ -145,8 +169,11 @@ m = I['ventilation_map']
 m['description'] = 'A scratched metal plate mapping the ventilation ducts, north at the top. Look at it to read it.'
 m['examine'] = [{'verb': 'look', 'when': [], 'then': [
     {'type': 'show_closeup', 'image': 'closeups/vent_map.webp'},
-    msg("A scratched map of the ducts, north at the top. From the junction, arrows run WEST, then straight NORTH past a skull, a fan, and a box: the way out. A loop of ducts hangs off to the west, a long way round winds through the east, a deep X marks the end of one eastern branch, and three gouged bars mark a dead end.")]}]
+    msg("A scratched map of the ducts, north at the top. Dozens of ducts branch, loop and dead-end. The junction is marked with tally scratches at the bottom. Far up one side are a skull, a fan and a box: bad air, the fan, the way out. Small skulls are scratched over three side ducts, an X is gouged at the end of one branch, and short bars close off the dead ends. Nothing marks where you are.")]}]
 
-open(p, 'w').write(json.dumps(s, indent=2, ensure_ascii=False) + '\n')
+# Canonical format: json indent=2, but [x, y] number pairs (floor points) stay on one line.
+out = json.dumps(s, indent=2, ensure_ascii=False)
+out = re.sub(r'\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]', r'[\1, \2]', out)
+open(p, 'w').write(out + '\n')
 print('views added', len(new_views), 'objects added', len(new_objs))
-print({c: (frame(c), toward_gas(c)) for c in GENERIC})
+print({c: frame(c) for c in GENERIC})

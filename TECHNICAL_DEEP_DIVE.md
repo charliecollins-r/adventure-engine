@@ -144,6 +144,8 @@ All state is exposed through read-only getter methods. The engine never hands ou
 |--------|-----------|---------|
 | `interact` | `(objectId, verb, itemId?) → InteractionResult` | Primary game action — resolve verb + object + conditions → effects |
 | `navigateToView` | `(viewId) → void` | Push current view to stack and move to new view |
+| `getWalkArea` / `getApproach` / `isExit` | `() → WalkArea \| null`, `(objectId) → StandPoint \| null`, `(objectId) → boolean` | Click-to-walk queries (see Walking) |
+| `setCharacterPosition` | `(pos \| null) → void` | Where the character stands in the current view after a walk |
 | `navigateBack` | `() → void` | Pop view stack and return to previous view |
 | `combineItems` | `(itemA, itemB) → InteractionResult` | Attempt to combine two inventory items |
 | `examineItem` | `(itemId, verb?) → InteractionResult` | Use a verb on an inventory item |
@@ -268,7 +270,9 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `set_view` | `view` | Navigate to a different view (pushes current to history stack) | Implemented |
+| `set_view` | `view`, `at`?, `sound`? | Navigate to a different view (pushes current to history stack); applies `setting.noise_decay`; records `sound` for `takeTransitionSound()` | Implemented |
+| `add_score` | `points`, `id`? | Add to the score (`getScore()`); with `id` only once (`scoredIds`, in snapshots) | Implemented |
+| `play_animation` | `object` | Show the object and bump `getAnimationRun(id)`; GameView keys the sprite on it, so it restarts | Implemented |
 | `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` | Override the character placement for the rest of the session (e.g. swap to a helmet sprite set) | Implemented |
 
 **Noise:**
@@ -309,7 +313,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | Type | Purpose | Status |
 |------|---------|--------|
 | `visual_cue` | Screen effects (flicker, shake) | No-op |
-| `trigger_event` | Activate a scenario event | No-op (needs events system) |
+| `trigger_event` | Activate a scenario event | No-op (condition-triggered events run automatically) |
 
 ### Recursive Effects
 
@@ -494,6 +498,16 @@ App
     └── DevPanel (?dev, side-by-side)
 ```
 
+### Walking (click-to-walk)
+
+Views with a `walk_area` let the character walk (spec: `docs/SCENARIO_SCHEMA.md` → Walkable Areas; design: `docs/WALKABLE_AREAS.md`). Three layers, each testable on its own:
+
+- **`engine/walkable.ts`** (pure geometry): `isOnFloor`, `nearestFloorPoint`, `segmentOnFloor`, `findPath` (exact shortest path in a polygon with holes: a visibility graph over the outline corners, searched with Dijkstra; vertex-to-vertex visibility is cached per area), `pointAlong`, `depthScaleAt`, `facingFromDelta`, `resolveFacing` (maps a wanted facing onto the rows a sprite set has: `left` mirrors `right`, a missing `up` falls back to sideways), `outlineProblems`. Points on an outline count as floor. Tests: `walkable.test.ts` (hand-built cases with exact answers, 10,000 random routes checked to stay on the floor, 750 compared with a brute-force grid search).
+- **Engine** (`ScenarioEngine`): `getWalkArea()`, `setCharacterPosition()` / `getCharacterPosition()` (per view; reset on `set_view` unless it has `at`, reset by `navigateToView`, and restored by `navigateBack` from a position stack kept beside the view history, so leaving a close-up puts him back where he stood), `getApproach(objectId)` (stand point from `walk_to` or the floor point nearest the object's bottom-centre, plus a facing toward it), `isExit(objectId)` (any Move interaction that can `set_view` or `game_over`), `getObjectFocus()`. `getCharacterPlacement()` merges view placement, `set_character` override and the walked position. Tests: `ScenarioEngine.walk.test.ts`.
+- **UI** (`ScenarioPlayer` + `GameView`): `GameView` reports every click's position in 960x720 space (`onClickPoint`, in the capture phase) and passes empty clicks with their point. `ScenarioPlayer` routes clicks: Look/Talk turn in place and run; Move on a non-exit walks to the click; Hand, items and Move on exits walk to `getApproach()` and run on arrival. The walk controller animates along `findPath()` with `requestAnimationFrame` (speed × depth scale, facing per leg, the sprite set's `walk` set), commits the end position to the engine, then runs the pending interaction; a view change cancels it. In walking views `GameView` draws sprite objects and the character in one layer (`z-index` 4) whose children are sorted by base y; the character only takes clicks when his placement's `object_id` names a real object.
+
+Browser test: `scenarios/the-harvest/scripts/playthrough/walk.cjs` walks to random floor points in every Act 1 walking view (checking the end point and that every animation frame is on the floor) and checks the behaviours above.
+
 ### ScenarioPlayer — The Orchestrator
 
 **File:** `client/src/components/ScenarioPlayer.tsx`
@@ -583,12 +597,15 @@ A color-coded progress bar showing noise level 0-100:
 
 **File:** `client/src/components/ScenarioLoader.tsx`
 
-The scenario selection screen:
+The main menu:
 
 1. Fetches `scenarios/manifest.json` (a list of scenario folder IDs), then each scenario's metadata
-2. If the manifest lists exactly one scenario, loads it straight away (the current MVP setup: only `the-harvest`)
-3. Otherwise displays cards in a responsive grid with title, description, difficulty, and estimated time; clicking a card fetches the full `scenario.json` and calls `onLoad(scenario)`
-4. **Custom scenario upload** — a file input button lets users load any `.json` file directly (and is the only option if there is no manifest)
+2. **Play**: a card per scenario with title, description, difficulty and estimated time; clicking one fetches the full `scenario.json` and calls `onLoad(scenario)`
+3. **Steam Workshop**: three placeholder cards (browse, subscribed, publish), marked "Coming soon", where the Workshop integration will go
+4. **Your own adventure**: a file input that loads any `.json` scenario (the only option if there is no manifest)
+5. On the first visit only, `?play=<id>` starts that scenario directly, and the developer parameters `?dev`, `?skipIntro` and `?view` start the first scenario (the test harness relies on this). Leaving a game always returns to the menu.
+
+**Undo last move.** `ScenarioEngine.snapshot()` returns every piece of state a player action can change as plain data, and `restore(snap)` puts it back (delayed `delay_then` effects scheduled before the undo are dropped through an epoch counter). `ScenarioPlayer` takes a snapshot before each interaction, combination, dialogue choice and keypad entry. A lose screen offers **Undo last move** (unless `setting.allow_undo` is false), **Restart** and **Main menu**; a win screen offers **Play again** and **Main menu**. Tests: `ScenarioEngine.undo.test.ts`.
 
 ### Data Flow Summary
 
@@ -754,7 +771,7 @@ Or multiple layered tracks:
 
 An empty array `[]` means dead silence. When navigating between views with different audio, the engine crossfades — stopping the old tracks and starting the new ones. Views without an `ambient_audio` field inherit the scenario-level default.
 
-**Sound effects** — optional `setting.sounds` object with paths for `room_transition`, `item_pickup`, and `intro_voice`. The engine plays these on the corresponding events:
+**Sound effects** — optional `setting.sounds` object with paths for `room_transition`, `item_pickup`, `intro_voice`, `noise` (any noise jump of 3+) and `combine` (a successful combination; defaults to `item_pickup`). The engine plays these on the corresponding events:
 
 ```json
 {
@@ -975,7 +992,7 @@ All 20+ effect types have implementations. Remaining no-ops:
 
 | System | Used By | Priority | Notes |
 |--------|---------|----------|-------|
-| Events system | 13/13 | HIGH | Timed/conditional narrative beats |
+| Events system | 13/13 | HIGH | Condition triggers done; timed triggers need a game clock |
 | Puzzle widgets | 13/13 | HIGH | `keypad` overlay implemented (`KeypadWidget.tsx`, `open_widget`, `widget_solved`); dials, toggles and sequence puzzles still TODO |
 | Killer AI | 13/13 | MEDIUM | Patrol, detection, search, personality |
 | `time_after` condition | 13/13 | HIGH (with events) | Needs game clock |
@@ -1017,7 +1034,7 @@ cd server && mvn spring-boot:run
 | `client/src/engine/types.ts` | All TypeScript interfaces matching the JSON schema |
 | `client/src/engine/ScenarioEngine.ts` | Core game engine — state machine |
 | `client/src/components/ScenarioPlayer.tsx` | Top-level game orchestrator |
-| `client/src/components/ScenarioLoader.tsx` | Scenario selection screen |
+| `client/src/components/ScenarioLoader.tsx` | Main menu: play, Steam Workshop placeholders, load your own |
 | `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL |
 | `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
@@ -1028,6 +1045,7 @@ cd server && mvn spring-boot:run
 | `client/src/components/CloseupOverlay.tsx` | `show_closeup` image overlay |
 | `client/src/components/DialogueOverlay.tsx` | `show_dialogue` choice modal |
 | `client/src/components/KeypadWidget.tsx` | Keypad puzzle widget overlay |
+| `client/src/components/TutorialCoach.tsx` | First-play tips from `setting.tutorial`; `ScenarioPlayer` advances them via `tutorialEvent(trigger)` from its verb, walk, interaction, inventory and hint handlers |
 | `client/src/components/IntroSequence.tsx` | Paged intro text |
 | `client/src/components/EyeOpenTransition.tsx` | Fade-from-black on game start |
 | `client/src/components/NoiseIndicator.tsx` | Noise level meter |
@@ -1095,9 +1113,9 @@ cd server && mvn spring-boot:run
 
 ## Future Systems
 
-### Events System (HIGH PRIORITY)
+### Events System (condition triggers DONE, timers TODO)
 
-Timed and condition-triggered narrative beats. Events have a trigger (timer or condition check), can be one-shot or repeating, and fire a list of effects. All 13 scenarios define events. Needs a game clock and a tick loop.
+`ScenarioEngine.runEvents()` runs at the start of `checkGameEndConditions()`, i.e. after every player action. It evaluates each event's trigger with `evaluateConditions`, fires on a false→true edge (`eventsActive` remembers which triggers were true last time) and records `one_shot` events in `eventsFired`. Effects run through the normal `applyEffect` path, so an event can message, play sounds, set flags, show objects or end the game. Triggers whose type starts with `time_` are skipped (unknown condition types evaluate true, which would fire them at once); they need a game clock and tick loop. `trigger_event` is still a no-op. Tests: `ScenarioEngine.events.test.ts`.
 
 ### Puzzle Widgets (HIGH PRIORITY)
 

@@ -27,7 +27,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     while (q.length) { const c = q.shift(); if (c === target) break; for (const [nav, to] of EDGES[c] || []) if (!(to in prev)) { prev[to] = [c, nav]; q.push(to); } }
     if (!(target in prev)) { await L.go(g, target); view = target; return; }
     const path = []; for (let c = target; prev[c]; c = prev[c][0]) path.unshift(prev[c][1]);
-    for (const nav of path) { await L.A(g, 'move', nav); await L.dismiss(g); await g.p.waitForTimeout(250); }
+    for (const nav of path) { await L.A(g, 'move', nav); await L.dismiss(g); await g.p.waitForTimeout(250); if (await L.clearCutaways(g)) rec('cutaway', 'curator glimpse', 'stepped back out'); }
     view = target; await g.p.waitForTimeout(300);
   };
   const PARENT = { act1_lab_terminal_closeup: 'act1_processing_lab', act1_security_closeup: 'act1_security_hub', act1_cataloguer_closeup: 'act1_stasis_hold' };
@@ -79,26 +79,29 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     // 9. Terminal + override
     await go('act1_processing_lab'); await shot('15a_lab_drag_marks'); await go('act1_containment_corridor'); await go('act1_processing_lab'); await shot('15b_lab_growth');
     await A('look', 'corridor_drag_marks'); await A('look', 'corridor_organic_growth'); await U('pod_glass_shard', 'corridor_organic_growth'); await U('cat_hair', 'examination_tables');
-    await A('look', 'lab_startup_display'); view = 'act1_lab_terminal_closeup'; await keypad(['fern', 'curl', 'sprout', 'thorn']); rec('keypad', 'correct', await L.msg(g)); await L.dismiss(g);
+    await A('look', 'lab_startup_display'); view = 'act1_lab_terminal_closeup'; await keypad(['fern', 'curl', 'sprout', 'sprout']); rec('keypad', 'correct', await L.msg(g)); await L.dismiss(g);
     await A('look', 'lab_terminal_screen');
     await go('act1_security_hub'); await A('look', 'security_console'); view = 'act1_security_closeup'; await shot('16_security_closeup_armed'); await A('look', 'sec_closeup_override_button'); await A('hand', 'sec_closeup_override_button');
     // 10. Vents
     await go('act1_containment_corridor'); await A('move', 'vent_cover'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');
     await A('move', 'nav_act1_vent_entry_to_act1_vent_junction'); view = 'act1_vent_junction'; await shot('18_vent_junction'); await lookAll(view); await L.hint(g, 'junction');
-    // side trip: skeleton arm  g -> h -> i -> collapsed
-    for (const [nav, v] of [['nav_act1_vent_junction_to_act1_vent_collapsed', 'act1_vent_maze_g'], ['nav_vent_maze_g_north', 'act1_vent_maze_h'], ['nav_vent_maze_h_east', 'act1_vent_maze_i'], ['nav_vent_maze_i_north', 'act1_vent_collapsed']]) { await A('move', nav); view = v; }
+    // side trip to the skeleton (route computed from vent_maze_grid.json)
+    for (const st of L.mazeRoute('J', 'COLL')) { await A('move', st.nav); view = st.view; }
     await shot('19_vent_collapsed'); await lookAll(view); await A('hand', 'collapsed_skeleton'); await A('hand', 'collapsed_skeleton');
-    for (const [nav, v] of [['nav_act1_vent_collapsed_to_act1_vent_junction', 'act1_vent_maze_i'], ['nav_vent_maze_i_west', 'act1_vent_maze_h'], ['nav_vent_maze_h_south', 'act1_vent_maze_g'], ['nav_vent_maze_g_west', 'act1_vent_junction']]) { await A('move', nav); view = v; }
-    // main route: junction -> a -> b -> e -> f -> gas
-    for (const [nav, v] of [['nav_act1_vent_junction_to_act1_vent_gas_chamber', 'act1_vent_maze_a'], ['nav_vent_maze_a_north', 'act1_vent_maze_b'], ['nav_vent_maze_b_north', 'act1_vent_maze_e'], ['nav_vent_maze_e_north', 'act1_vent_maze_f']]) { await A('move', nav); view = v; await L.hint(g, v); }
-    await A('move', 'nav_vent_maze_f_north'); view = 'act1_vent_gas_chamber'; await shot('20_vent_gas'); await lookAll(view);
+    for (const st of L.mazeRoute('COLL', 'J')) { await A('move', st.nav); view = st.view; }
+    // main route to the gas chamber (computed; the last step enters the gas)
+    { const r = L.mazeRoute('J', 'GAS'); for (const st of r.slice(0, -1)) { await A('move', st.nav); view = st.view; } await L.hint(g, view); globalThis.__lastNav = r[r.length - 1].nav; }
+    await A('move', globalThis.__lastNav); view = 'act1_vent_gas_chamber'; await shot('20_vent_gas'); await lookAll(view);
     await A('move', 'nav_act1_vent_gas_to_act1_vent_fan_room'); view = 'act1_vent_fan_room'; await shot('21_vent_fan'); await lookAll(view);
     await U('surgical_probe', 'fan_mechanism'); await shot('22_vent_fan_jammed');
     await A('move', 'vent_fan'); view = 'act1_vent_exit'; await shot('23_vent_exit'); await lookAll(view);
     await A('move', 'exit_hatch'); view = 'act1_airlock_bay'; await shot('24_airlock_bay'); await lookAll(view);
-    await U('containment_key_card', 'airlock_override_panel'); await shot('25_airlock_done'); await L.hint(g, 'airlock end');
-    await A('look', 'airlock_override_panel'); await A('hand', 'airlock_override_panel'); await A('hand', 'blast_doors');
+    await L.hint(g, 'airlock end'); await A('hand', 'airlock_override_panel'); await A('hand', 'blast_doors');
+    await U('containment_key_card', 'airlock_override_panel'); view = 'act1_earth_closeup'; await shot('25_earth');
+    await A('look', 'earth_closeup_window'); await g.p.waitForTimeout(900); await shot('26_act_end');
+    const endText = await g.p.evaluate(() => document.body.innerText);
+    rec('ending', 'act 1', /End of Act 1/i.test(endText) ? 'END OF ACT 1 SCREEN ' + ((endText.match(/Score: \d+ of \d+/) || [''])[0]) : null);
   } catch (e) { console.log('ERR at', view, e.message.split('\n')[0]); }
   for (const l of g.log) if (l.startsWith('[HINT')) LOG.push({ view: 'hint', verb: 'hint', target: l.slice(6, l.indexOf(']')), text: l.slice(l.indexOf(']') + 2) });
   fs.writeFileSync('full_log.json', JSON.stringify(LOG, null, 1));

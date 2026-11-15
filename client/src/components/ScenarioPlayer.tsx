@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import type { Scenario } from '../engine/types';
-import { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { CharacterPlacement, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
+import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
+import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
 import { IntroSequence } from './IntroSequence';
@@ -11,6 +12,7 @@ import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget } from './KeypadWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
+import { TutorialCoach } from './TutorialCoach';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -161,6 +163,8 @@ const styles: Record<string, CSSProperties> = {
     maxWidth: '500px',
     lineHeight: '1.6',
   },
+  score: { fontSize: '11px', fontFamily: 'monospace', color: '#8a7a5a', letterSpacing: '1px', marginLeft: '12px' },
+  gameOverScore: { fontSize: '0.9rem', fontFamily: '"Georgia", serif', color: '#c0a030', marginTop: '-16px', marginBottom: '24px', letterSpacing: '1px' },
   gameOverButtons: {
     display: 'flex',
     gap: '16px',
@@ -190,6 +194,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       skipIntro: params.has('skipIntro') || !!params.get('view') || isDev,
       debug: params.has('debug') || isDev,
       isDev,
+      forceTutorial: params.has('tutorial'),
     };
   })());
 
@@ -206,6 +211,31 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const [muted, setMuted] = useState(false);
   const [debugMode, setDebugMode] = useState(() => dev.debug);
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [combinedOnce, setCombinedOnce] = useState(false);
+  /** The game as it was just before the player's latest action ("Undo last move" on a death screen). */
+  const undoRef = useRef<EngineSnapshot | null>(null);
+
+  // ── First-play tutorial (setting.tutorial) ────────────────────────────────
+  const tutorialSteps = scenario.setting.tutorial?.steps ?? [];
+  const tutorialKey = `kq-tutorial-done:${scenario.metadata.id}`;
+  const [tutIndex, setTutIndex] = useState<number | null>(null);
+  const tutRef = useRef<number | null>(null);
+  tutRef.current = tutIndex;
+  const finishTutorial = useCallback(() => {
+    setTutIndex(null);
+    try { localStorage.setItem(tutorialKey, '1'); } catch { /* storage unavailable: just hide it */ }
+  }, [tutorialKey]);
+  const advanceTutorial = useCallback(() => {
+    const i = tutRef.current;
+    if (i === null) return;
+    if (i + 1 >= tutorialSteps.length) finishTutorial();
+    else setTutIndex(i + 1);
+  }, [tutorialSteps.length, finishTutorial]);
+  /** Tell the tutorial the player just did something; the current tip moves on if it was waiting for that. */
+  const tutorialEvent = useCallback((t: TutorialTrigger) => {
+    const i = tutRef.current;
+    if (i !== null && tutorialSteps[i]?.done_when === t) advanceTutorial();
+  }, [tutorialSteps, advanceTutorial]);
   const [walkthroughHighlights, setWalkthroughHighlights] = useState<string[]>([]);
   const [devPanelOpen, setDevPanelOpen] = useState(() => dev.isDev);
   const audioRefs = useRef<HTMLAudioElement[]>([]);
@@ -309,10 +339,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     audioRefs.current = elements;
   });
 
+  // Music: its own channel. It only changes when the track does, so it carries on across rooms.
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+  const musicFile = (() => { const v = engine.getCurrentView(); return v.music !== undefined ? v.music : scenario.setting.music ?? null; })();
+  useEffect(() => {
+    const cur = musicRef.current;
+    if (cur && cur.dataset.file === (musicFile ?? '')) return;
+    if (cur) { cur.pause(); cur.src = ''; musicRef.current = null; }
+    if (!musicFile || showIntro) return;
+    const a = new Audio(resolveAsset(scenario.metadata.id, musicFile));
+    a.dataset.file = musicFile; a.loop = true; a.volume = scenario.setting.music_volume ?? 0.3; a.muted = muted;
+    a.play().catch(() => {});
+    musicRef.current = a;
+  }, [musicFile, showIntro, muted, scenario]);
+  useEffect(() => () => { musicRef.current?.pause(); }, []);
+
   useEffect(() => {
     for (const a of audioRefs.current) {
       a.muted = muted;
     }
+    if (musicRef.current) musicRef.current.muted = muted;
   }, [muted]);
 
   const scenarioId = scenario.metadata.id;
@@ -372,16 +418,49 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const currentView = engine.currentViewId;
     if (prevViewRef.current !== currentView) {
       stopVoice();
-      const transitionSound = scenario.setting.sounds?.room_transition;
-      if (transitionSound) playSound(transitionSound);
+      // set_view's own `sound`, else the new view's enter_sound, else setting.sounds.room_transition (null/"" = silent)
+      const asked = engine.takeTransitionSound();
+      const enter = engine.getCurrentView().enter_sound;
+      const s = asked !== undefined ? asked : enter !== undefined ? enter : scenario.setting.sounds?.room_transition;
+      if (s) playSound(scenario.setting.sounds?.[s] ?? s);
       prevViewRef.current = currentView;
     }
+  });
+
+  useEffect(() => {
+    if (showIntro || !tutorialSteps.length) return;
+    if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
+    let done = false;
+    try { done = !dev.forceTutorial && localStorage.getItem(tutorialKey) === '1'; } catch { /* no storage */ }
+    if (done) return;
+    const t = setTimeout(() => setTutIndex((i) => (i === null ? 0 : i)), 1500);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showIntro]);
+  useEffect(() => { if (inventoryOpen) tutorialEvent('items_opened'); }, [inventoryOpen, tutIndex, tutorialEvent]);
+
+  // A loud action is heard: play setting.sounds.noise when the noise level jumps by 3 or more.
+  const prevNoise = useRef(0);
+  useEffect(() => {
+    const n = engine.getNoiseLevel();
+    const loud = scenario.setting.sounds?.noise;
+    if (loud && n >= prevNoise.current + (scenario.setting.noise_sound_min ?? 3)) playSound(loud);
+    prevNoise.current = n;
+  });
+
+  // Points: a short sting when the score rises (setting.sounds.score, else discovery).
+  const prevScore = useRef(0);
+  useEffect(() => {
+    const sc = engine.getScore();
+    if (sc > prevScore.current) { const s = scenario.setting.sounds?.score ?? scenario.setting.sounds?.discovery; if (s) playSound(s); }
+    prevScore.current = sc;
   });
 
   const prevItemCount = useRef(-1);
   useEffect(() => {
     const count = engine.getInventory().length;
     if (prevItemCount.current >= 0 && count > prevItemCount.current) {
+      tutorialEvent('item_taken');
       setInventoryOpen(true);
       const pickupSound = scenario.setting.sounds?.item_pickup;
       if (pickupSound) playSound(pickupSound);
@@ -389,15 +468,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     prevItemCount.current = count;
   });
 
-  const handleObjectClick = useCallback(
-    (objectId: string) => {
+  /** Run an interaction now (also used when a walk arrives). */
+  const runInteraction = useCallback(
+    (objectId: string, verb: string, itemId?: string) => {
+      if (!engine.isGameOver()) undoRef.current = engine.snapshot();
       const invBefore = new Set(engine.getInventory().map((i) => i.id));
-      if (selectedItem) {
-        engine.interact(objectId, 'use_item', selectedItem);
-        setSelectedItem(null);
-      } else {
-        engine.interact(objectId, activeVerb);
-      }
+      if (verb === 'use_item' && itemId) engine.interact(objectId, 'use_item', itemId);
+      else engine.interact(objectId, verb);
+      if (verb === 'look') tutorialEvent('looked');
+      else if (verb === 'hand') tutorialEvent('handled');
+      else if (verb === 'talk') tutorialEvent('talked');
       const invAfter = new Set(engine.getInventory().map((i) => i.id));
       const itemConsumed = [...invBefore].some((id) => !invAfter.has(id));
       const itemTransformed = [...invAfter].some((id) => !invBefore.has(id));
@@ -408,10 +488,219 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       playPendingSounds();
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, playPendingSounds, playSound, scenario],
+    [engine, bump, playPendingSounds, playSound, scenario, tutorialEvent],
+  );
+  const runRef = useRef(runInteraction);
+  runRef.current = runInteraction;
+
+  // ── Walking (docs/WALKABLE_AREAS.md) ─────────────────────────────────────
+  // The engine stores where the character stands; this animates him along a route and runs the
+  // pending interaction on arrival. Views without a walk_area never get here.
+  interface WalkJob {
+    path: Pt[];
+    travelled: number;
+    last: number;
+    viewId: string;
+    area: WalkArea;
+    walkSet: string;
+    pending: { objectId: string; verb: string; itemId?: string } | null;
+    finalFacing?: Facing;
+    stepAt: number;
+    walkTime: number;
+    lastFrame: number;
+    shown: number;
+  }
+  const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
+  const walkRef = useRef<WalkJob | null>(null);
+  const rafRef = useRef(0);
+  const clickPointRef = useRef<{ x: number; y: number } | null>(null);
+
+  /** The walk area if the character can walk right now (not during the intro stand-up or after death). */
+  const walkableNow = useCallback((): WalkArea | null => {
+    const area = engine.getWalkArea();
+    const p = engine.getCharacterPlacement();
+    if (!area || !p || p.sprite_set === 'standup' || engine.isGameOver()) return null;
+    return area;
+  }, [engine]);
+
+  const directionsOf = (set: string) => scenario.character?.sprite_sets[set]?.directions;
+
+  // Footsteps (character.footsteps, overridden per view by walk_area.footsteps; false = silent)
+  const lastStepRef = useRef(-1);
+  const stepConfig = (area: WalkArea, walkSet: string) => {
+    const cfg = area.footsteps === false ? null : (area.footsteps ?? scenario.character?.footsteps ?? null);
+    if (!cfg || !cfg.sounds?.length) return null;
+    const fr = scenario.character?.sprite_sets[walkSet]?.frame_rate || 6;
+    return { ...cfg, interval: cfg.interval ?? 2 / fr };
+  };
+  const playStep = (cfg: { sounds: string[]; volume?: number }) => {
+    if (muted) return;
+    let i = Math.floor(Math.random() * cfg.sounds.length);
+    if (cfg.sounds.length > 1 && i === lastStepRef.current) i = (i + 1) % cfg.sounds.length;
+    lastStepRef.current = i;
+    const a = new Audio(resolveAsset(scenario.metadata.id, cfg.sounds[i]));
+    a.volume = Math.max(0, Math.min(1, (cfg.volume ?? 0.4) * (0.85 + Math.random() * 0.15)));
+    (a as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = false;
+    a.playbackRate = 0.94 + Math.random() * 0.12;
+    a.play().catch(() => {});
+  };
+
+  /** Stop walking where he is (his current spot becomes his position). */
+  const stopWalk = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    const job = walkRef.current;
+    walkRef.current = null;
+    if (job && pose && pose.x !== undefined && pose.y !== undefined && engine.getCurrentView().id === job.viewId) {
+      engine.setCharacterPosition({ x: pose.x, y: pose.y, facing: pose.facing });
+    }
+    setPose(null);
+  }, [engine, pose]);
+
+  const finishWalk = useCallback((job: WalkJob) => {
+    const end = job.path[job.path.length - 1];
+    const prev = job.path.length > 1 ? job.path[job.path.length - 2] : end;
+    const dx = end.x - prev.x;
+    const idle = engine.getCharacterPlacement()?.sprite_set ?? '';
+    const want = job.finalFacing ?? (job.path.length > 1 ? facingFromDelta(dx, end.y - prev.y) : engine.getCharacterPlacement()?.facing ?? 'right');
+    engine.setCharacterPosition({ x: end.x, y: end.y, facing: resolveFacing(want, directionsOf(idle), dx) });
+    walkRef.current = null;
+    setPose(null);
+    if (job.pending) runRef.current(job.pending.objectId, job.pending.verb, job.pending.itemId);
+    else bump();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, bump, scenario]);
+
+  const tick = useCallback((now: number) => {
+    const job = walkRef.current;
+    if (!job) return;
+    if (engine.getCurrentView().id !== job.viewId || engine.isGameOver()) {
+      walkRef.current = null;
+      setPose(null);
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0, (now - job.last) / 1000));
+    job.last = now;
+    const here = pointAlong(job.path, job.travelled).pt;
+    const speed = (scenario.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y);
+    job.travelled += speed * dt;
+    job.walkTime += dt;
+    const steps = stepConfig(job.area, job.walkSet);
+    const ws = scenario.character?.sprite_sets[job.walkSet];
+    const motion = scenario.character?.walk_motion ?? 'paced';
+    const synced = motion !== 'smooth' && !!ws && (ws.frame_rate ?? 0) > 0;
+    let shownAt = job.travelled;
+    let frame: number | undefined;
+    if (synced) {
+      // The walk-cycle frame and the footsteps share one clock with the movement.
+      const cols = ws!.columns, phase = job.walkTime * ws!.frame_rate!, frameNo = Math.floor(phase);
+      if (frameNo !== job.lastFrame) {
+        job.lastFrame = frameNo; job.shown = job.travelled;
+        if (steps && frameNo % Math.max(1, Math.round(cols / 2)) === 0) playStep(steps);
+      }
+      frame = frameNo % cols;
+      if (motion === 'stepped') {
+        // Sierra-style: the drawn position only advances when the frame changes.
+        shownAt = job.shown;
+      } else {
+        // "paced": continuous, but each stride slows as the foot plants and speeds up mid-stride.
+        // Offset is 0 at every frame boundary, so he never jumps; speed varies between (1 - pulse) and (1 + pulse).
+        const pulse = Math.min(0.95, Math.max(0, scenario.character?.walk_pulse ?? 0.6));
+        const stride = speed / ws!.frame_rate!, u = phase - frameNo;
+        shownAt = Math.max(0, job.travelled - (pulse * stride * Math.sin(2 * Math.PI * u)) / (2 * Math.PI));
+      }
+    } else if (steps && now >= job.stepAt) {
+      playStep(steps);
+      job.stepAt = now + (steps.interval * 1000) / Math.max(0.3, depthScaleAt(job.area, here.y));
+    }
+    if (pointAlong(job.path, job.travelled).done) { finishWalk(job); return; }
+    const { pt, leg } = pointAlong(job.path, shownAt);
+    const a = job.path[Math.max(0, leg - 1)], b = job.path[Math.max(1, leg)] ?? a;
+    const facing = resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
+    setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame });
+    rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, scenario, finishWalk, muted]);
+  const tickRef = useRef(tick);
+  tickRef.current = tick;
+
+  /** Walk to `target` (snapped onto the floor), then run `pending` if given. Returns false if he can't walk here. */
+  const startWalk = useCallback(
+    (target: { x: number; y: number }, pending: WalkJob['pending'], finalFacing?: Facing): boolean => {
+      const area = walkableNow();
+      if (!area) return false;
+      const placed = engine.getCharacterPlacement()!;
+      const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : { x: placed.x, y: placed.y };
+      cancelAnimationFrame(rafRef.current);
+      const sets = scenario.character?.sprite_sets ?? {};
+      const walkSet = sets[placed.sprite_set]?.walk ?? (sets.walk ? 'walk' : placed.sprite_set);
+      const job: WalkJob = {
+        path: findPath(area, from, target), travelled: 0, last: performance.now(),
+        viewId: engine.getCurrentView().id, area, walkSet, pending, finalFacing,
+        stepAt: walkRef.current ? walkRef.current.stepAt : performance.now() + 60,
+        // a redirect keeps the walk cycle going instead of restarting it
+        walkTime: walkRef.current ? walkRef.current.walkTime : 0,
+        lastFrame: walkRef.current ? walkRef.current.lastFrame : -1,
+        shown: 0,
+      };
+      engine.dismissMessages();
+      if (!pending) tutorialEvent('walked');
+      walkRef.current = job;
+      if (pathLength(job.path) < 0.5) { finishWalk(job); return true; }
+      rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+      return true;
+    },
+    [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent],
   );
 
-  const handleEmptyClick = useCallback(() => {
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  /** Turn to face an object without moving (Look/Talk in a walking view). */
+  const faceToward = useCallback((objectId: string) => {
+    if (!walkableNow()) return;
+    stopWalk();
+    const p = engine.getCharacterPlacement();
+    const f = engine.getObjectFocus(objectId);
+    if (!p || !f) return;
+    const dx = f.x - p.x;
+    engine.setCharacterPosition({ x: p.x, y: p.y, facing: resolveFacing(facingFromDelta(dx, f.y - p.y), directionsOf(p.sprite_set), dx) });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, walkableNow, stopWalk, scenario]);
+
+  const handleObjectClick = useCallback(
+    (objectId: string) => {
+      const itemId = selectedItem ?? undefined;
+      const verb = itemId ? 'use_item' : activeVerb;
+      if (itemId) setSelectedItem(null);
+      if (!walkableNow()) { runInteraction(objectId, verb, itemId); return; }
+      if (verb === 'look' || verb === 'talk') {
+        faceToward(objectId);
+        runInteraction(objectId, verb, itemId);
+        return;
+      }
+      // Move on anything that isn't an exit (a rug, a floor grating, the ceiling pipes): walk to the spot.
+      if (verb === 'move' && !engine.isExit(objectId)) {
+        if (clickPointRef.current) startWalk(clickPointRef.current, null);
+        bump();
+        return;
+      }
+      const approach = engine.getApproach(objectId);
+      if (!approach) {
+        faceToward(objectId);
+        runInteraction(objectId, verb, itemId);
+        return;
+      }
+      startWalk(approach, { objectId, verb, itemId }, approach.facing);
+      bump();
+    },
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk],
+  );
+
+  const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
+    if (point && activeVerb === 'move' && !selectedItem && walkableNow()) {
+      startWalk(point, null);
+      bump();
+      return;
+    }
     engine.dismissMessages();
     const pick = (pool: string[]) => pool[Math.floor(Math.random() * pool.length)];
     if (selectedItem) {
@@ -455,7 +744,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump]);
+  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk]);
 
   const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
 
@@ -465,12 +754,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       return VERB_ORDER[(idx + 1) % VERB_ORDER.length];
     });
     setSelectedItem(null);
-  }, []);
+    tutorialEvent('verb_changed');
+  }, [tutorialEvent]);
 
   const handleItemSelect = useCallback(
     (itemId: string) => {
       if (selectedItem && selectedItem !== itemId) {
-        engine.combineItems(selectedItem, itemId);
+        undoRef.current = engine.snapshot();
+        const result = engine.combineItems(selectedItem, itemId);
+        if (result.success) {
+          setCombinedOnce(true);
+          // A successful combination sounds like getting a new item (setting.sounds.combine, else item_pickup).
+          const combineSound = scenario.setting.sounds?.combine ?? scenario.setting.sounds?.item_pickup;
+          if (combineSound) playSound(combineSound);
+        }
         setSelectedItem(null);
         playPendingSounds();
         bump();
@@ -478,6 +775,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         setSelectedItem(null);
       } else {
         setSelectedItem(itemId);
+        tutorialEvent('item_selected');
         const item = engine.getInventory().find((it) => it.id === itemId);
         if (item) {
           engine.showMessage(item.description);
@@ -485,7 +783,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         }
       }
     },
-    [engine, selectedItem, bump, playPendingSounds],
+    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent],
   );
 
   const handleItemExamine = useCallback(
@@ -503,7 +801,22 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     bump();
   }, [engine, bump, stopVoice]);
 
+  /** Death screen: put the game back to just before the move that killed him. */
+  const handleUndo = useCallback(() => {
+    if (!undoRef.current) return;
+    cancelAnimationFrame(rafRef.current);
+    walkRef.current = null;
+    setPose(null);
+    engine.restore(undoRef.current);
+    setSelectedItem(null);
+    bump();
+  }, [engine, bump]);
+
   const handleRestart = useCallback(() => {
+    undoRef.current = null;
+    cancelAnimationFrame(rafRef.current);
+    walkRef.current = null;
+    setPose(null);
     engineRef.current = new ScenarioEngine(scenario);
     setActiveVerb('look');
     setSelectedItem(null);
@@ -512,13 +825,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [scenario, bump]);
 
   const handleNavigateBack = useCallback(() => {
+    // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
+    const leaving = engine.getCurrentView().enter_sound;
     engine.navigateBack();
-    const transitionSound = scenario.setting.sounds?.room_transition;
-    if (transitionSound) playSound(transitionSound);
+    const s = leaving !== undefined ? leaving : scenario.setting.sounds?.room_transition;
+    if (s) playSound(scenario.setting.sounds?.[s] ?? s);
+    prevViewRef.current = engine.currentViewId;
     bump();
   }, [engine, bump, playSound, scenario]);
 
   const handleHint = useCallback(() => {
+    tutorialEvent('hint_used');
     const hint = engine.getHint();
     if (hint) {
       engine.showMessage(hint);
@@ -526,7 +843,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage('No hints available for this room.');
     }
     bump();
-  }, [engine, bump]);
+  }, [engine, bump, tutorialEvent]);
 
   const handleDevViewChange = useCallback(
     (viewId: string) => {
@@ -553,6 +870,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const handleDialogueSelect = useCallback(
     (index: number) => {
+      undoRef.current = engine.snapshot();
       engine.selectDialogueChoice(index);
       playPendingSounds();
       bump();
@@ -563,6 +881,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);
   const handleWidgetSubmit = useCallback(
     (entry: string[]) => {
+      undoRef.current = engine.snapshot();
       const result = engine.submitWidget(entry);
       playPendingSounds();
       bump();
@@ -608,6 +927,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         <div style={styles.titleLeft}>
           <div style={styles.title}>{scenario.metadata.title}</div>
           <NoiseIndicator level={noiseLevel} />
+          {(scenario.setting.max_score || engine.getScore() > 0) && (
+            <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
+          )}
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {dev.isDev && (
@@ -664,7 +986,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               (e.target as HTMLElement).style.borderColor = '#2a2018';
             }}
           >
-            Exit
+            Menu
           </button>
         </div>
       </div>
@@ -681,7 +1003,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onEmptyClick={handleEmptyClick}
           onCycleVerb={handleCycleVerb}
           onNavigateBack={handleNavigateBack}
+          onClickPoint={(p) => { clickPointRef.current = p; }}
+          characterPose={pose}
         />
+
+        {tutIndex !== null && (
+          <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} />
+        )}
 
         {/* Bottom HUD overlay — hint button only */}
         <div style={styles.bottomHud}>
@@ -737,7 +1065,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         <div
           style={{
             overflow: 'hidden',
-            maxHeight: inventoryOpen ? '54px' : '0',
+            maxHeight: inventoryOpen ? '220px' : '0', // room for the items to wrap onto several rows
             transition: 'max-height 0.3s ease',
             backgroundColor: '#0d0d0a',
             borderBottom: inventoryOpen ? '1px solid rgba(42, 32, 24, 0.4)' : 'none',
@@ -749,6 +1077,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             scenarioId={scenario.metadata.id}
             onItemSelect={handleItemSelect}
             onItemExamine={handleItemExamine}
+            showCombineTip={!combinedOnce}
           />
         </div>
         {/* Messages or ambient text */}
@@ -807,15 +1136,23 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 : '0 0 30px rgba(204, 68, 68, 0.4)',
             }}
           >
-            {gameOverResult.won ? 'You Escaped' : 'Game Over'}
+            {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
           </div>
           <div style={styles.gameOverText}>{gameOverResult.text}</div>
+          {(scenario.setting.max_score || engine.getScore() > 0) && (
+            <div style={styles.gameOverScore}>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
+          )}
           <div style={styles.gameOverButtons}>
+            {!gameOverResult.won && scenario.setting.allow_undo !== false && undoRef.current && (
+              <button style={{ ...styles.gameOverButton, borderColor: '#c0a030' }} onClick={handleUndo} data-undo autoFocus>
+                Undo last move
+              </button>
+            )}
             <button style={styles.gameOverButton} onClick={handleRestart}>
-              Play Again
+              {gameOverResult.won ? 'Play again' : 'Restart'}
             </button>
             <button style={styles.gameOverButton} onClick={onExit}>
-              Exit
+              Main menu
             </button>
           </div>
         </div>

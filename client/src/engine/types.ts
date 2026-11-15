@@ -21,6 +21,10 @@ export interface SoundEffects {
   item_pickup?: string;
   intro_voice?: string;
   discovery?: string;
+  /** Played whenever an action raises the noise level by 3 or more (a clang, an alarm). */
+  noise?: string;
+  /** Played when two items are combined successfully. Default: item_pickup. */
+  combine?: string;
   [key: string]: string | undefined;
 }
 
@@ -47,6 +51,34 @@ export interface Setting {
   ambient_audio?: string | string[];
   intro_text?: string[];
   sounds?: SoundEffects;
+  /** Death screens offer "Undo last move" (back to just before the fatal action). Default true. */
+  allow_undo?: boolean;
+  /** Noise points that fade each time the player goes to another room (set_view). Default 0. */
+  noise_decay?: number;
+  /** Smallest rise in noise that plays setting.sounds.noise. Default 3. */
+  noise_sound_min?: number;
+  /** Total points available; shows "Score: x of max" in the title bar and on the end screen. */
+  max_score?: number;
+  /** Background music, on its own channel: it keeps playing across rooms until a view asks for a different track. */
+  music?: string;
+  /** Music volume, 0..1. Default 0.3. */
+  music_volume?: number;
+  /** Optional first-play tutorial: short tips that advance when the player does the thing. Skippable. */
+  tutorial?: Tutorial;
+}
+
+/** What finishes a tutorial step. `next` shows a button; the rest advance when the player does it. */
+export type TutorialTrigger =
+  | 'next' | 'verb_changed' | 'walked' | 'looked' | 'handled' | 'talked'
+  | 'item_taken' | 'items_opened' | 'item_selected' | 'hint_used';
+
+export interface TutorialStep {
+  text: string;
+  done_when: TutorialTrigger;
+}
+
+export interface Tutorial {
+  steps: TutorialStep[];
 }
 
 export interface View {
@@ -61,7 +93,38 @@ export interface View {
   hints?: ViewHint[];
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
+  /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
+  lighting_variants?: { when: Condition[]; lighting: AmbientLighting }[];
   ambient_audio?: string | string[];
+  /** Music for this view (overrides setting.music; null = no music here). The same track carries on across rooms. */
+  music?: string | null;
+  /** Sound played on entering this view: a path or sounds key, or null/"" for silence. Default: setting.sounds.room_transition. */
+  enter_sound?: string | null;
+  /** Turns on click-to-walk for this view. See docs/WALKABLE_AREAS.md. */
+  walk_area?: WalkArea;
+}
+
+/** An [x, y] point in 960x720 authoring space. */
+export type PointXY = [number, number];
+
+export type Facing = 'down' | 'left' | 'right' | 'up';
+
+export interface WalkArea {
+  /** Outline of the floor the character can walk on, in order around the edge. At least 3 points. */
+  floor: PointXY[];
+  /** Areas inside the floor the character must walk around. */
+  blocked?: PointXY[][];
+  /** Draw the character at `far` x scale when his feet are at far_y and `near` x at near_y; blend between. */
+  depth_scale?: { far_y: number; far: number; near_y: number; near: number };
+  /** Footsteps for this view (e.g. a carpet), or false for silent walking. Default: character.footsteps. */
+  footsteps?: Footsteps | false;
+}
+
+/** Where the character stands (feet, bottom-center) and which way he faces. */
+export interface StandPoint {
+  x: number;
+  y: number;
+  facing?: Facing;
 }
 
 export interface Position {
@@ -103,6 +166,8 @@ export interface DialogueChoice {
 
 export interface Effect {
   type: string;
+  /** set_view: where the character appears in the new view (walking views). */
+  at?: StandPoint;
   text?: string;
   flag?: string;
   value?: string;
@@ -115,6 +180,8 @@ export interface Effect {
   amount?: number;
   result?: string;
   reason?: string;
+  /** game_over: heading for the end screen. */
+  title?: string;
   seconds?: number;
   effects?: Effect[];
   cue?: string;
@@ -132,7 +199,11 @@ export interface Effect {
   flip_h?: boolean;
   prompt?: string;
   choices?: DialogueChoice[];
-  sound?: string;
+  /** play_sound: a setting.sounds key or path. set_view: the transition sound for this move (null = silent). */
+  sound?: string | null;
+  /** add_score: points to add; with `id`, awarded only once per id. */
+  points?: number;
+  id?: string;
   voice?: string;
   widget?: string;
 }
@@ -154,6 +225,8 @@ export interface ObjectSprite {
   rows: number;
   frame_rate: number;
   scale: number;
+  /** false: play the frames once and hold the last one (restart it with the play_animation effect). Default true. */
+  loop?: boolean;
 }
 
 export interface ScenarioObject {
@@ -169,6 +242,10 @@ export interface ScenarioObject {
   sprite?: ObjectSprite;
   shadow?: CharacterShadow;
   interactions: Interaction[];
+  /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
+  walk_to?: StandPoint | false;
+  /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
+  layer?: 'floor' | 'sorted' | 'front';
 }
 
 export interface ItemExamine {
@@ -329,6 +406,8 @@ export interface SpriteSet {
   frame_rate?: number;
   directions?: ('down' | 'left' | 'right' | 'up')[];
   loop?: boolean;
+  /** Sprite set to use while walking when this set is current. Default: a set named "walk". */
+  walk?: string;
 }
 
 export interface CharacterShadow {
@@ -347,6 +426,31 @@ export interface CharacterConfig {
   frame_height: number;
   scale?: number;
   shadow?: CharacterShadow;
+  /** Walking speed in 960x720 pixels per second at normal scale. Default 150. */
+  walk_speed?: number;
+  /** Walking views: "sorted" (default) draws him in front of or behind sprite objects by where his feet are; "front" always draws him on top. */
+  draw_order?: 'sorted' | 'front';
+  /** Sounds played while he walks. A view's walk_area.footsteps overrides this (false = silent there). */
+  footsteps?: Footsteps;
+  /**
+   * How he moves while the walk cycle plays.
+   * "paced" (default): continuous movement that slows as each foot plants and speeds up mid-stride, on the
+   * same clock as the walk frames and footsteps, so it reads as steps without jumping.
+   * "stepped": classic Sierra, the position jumps one stride each time the walk frame changes.
+   * "smooth": constant speed, frames and footsteps on their own timers.
+   */
+  walk_motion?: 'paced' | 'stepped' | 'smooth';
+  /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
+  walk_pulse?: number;
+}
+
+export interface Footsteps {
+  /** Step sounds, picked in random order (never the same one twice in a row). */
+  sounds: string[];
+  /** Seconds between steps in "smooth" walk_motion. With "paced" or "stepped" motion a step plays on the first frame of each half of the walk cycle. Default: 2 / frame_rate. */
+  interval?: number;
+  /** 0..1, default 0.4. */
+  volume?: number;
 }
 
 export interface CharacterPlacement {
@@ -398,6 +502,8 @@ export interface GameOverResult {
   won: boolean;
   conditionId: string;
   text: string;
+  /** Heading for the end screen (game_over effect `title`); default "Game Over" / "You Escaped". */
+  title?: string;
 }
 
 export interface InteractionResult {
