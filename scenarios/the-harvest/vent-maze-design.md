@@ -2,50 +2,110 @@
 
 ## Overview
 
-The single `act1_ventilation_shaft` room becomes a **6-room maze** between the corridor and the airlock bay. The maze rewards preparation (getting the map and helmet beforehand) and punishes blind rushing with fair-but-lethal hazards.
+The vents between the Containment Corridor and the Airlock Bay are a **King's Quest–style labyrinth**: a grid of near-identical tunnel screens where it is genuinely possible to get lost, with five painted landmark rooms (Junction, Gas Chamber, Fan Chamber, Collapsed Section, Exit Passage) placed inside it. The scratched **ventilation map** found at the Vent Entry is the way through. Preparation (map, helmet, probe) is rewarded; wandering costs time, never progress. There are no new deaths, and every passage is two-way, so getting lost can't soft-lock the game.
 
-## Maze Graph
+> **v2 (current, implemented).** v1 was a single fork (Junction → Gas or Collapsed), which wasn't really a maze. v2 keeps the v1 special rooms and their puzzles; only the routing between them changes.
+
+## Navigation Convention (fixed compass, like KQ1 / KQ6's catacombs)
+
+The camera **always faces north**. Inside every maze screen:
+
+| Screen position | Compass | Nav hotspot (960×720 JSON space) |
+|-----------------|---------|----------------------------------|
+| Tunnel continuing straight ahead (center) | **North** | `(380,210)` 220×255, or `(360,210)` on mirrored (RF/RT) frames |
+| Round opening in the left wall | **West** | `(95,187)` 205×347 (same as the Junction's left opening) |
+| Round opening in the right wall | **East** | `(660,187)` 205×347 (the West box mirrored) |
+| Bottom edge (behind the viewer, not painted) | **South** | `(150,660)` 660×60 |
+
+Walking west through the left opening puts you in the next cell **still facing north**, so the passage you came through is now on your right. That's the classic KQ rule, and it means the in-game map (drawn north-up) matches the screens exactly: forward on screen = up on the map. Every connection is two-way: if a cell has a West opening, its western neighbour has an East opening.
+
+Character standing spot in the generic cells: `(560, 650)` on left-handed frames, `(400, 650)` on mirrored frames, `(480, 650)` in the dead end; always facing up, clear of the forward mouth. (These are the values `build_vent_maze.py` writes; `docs/ART_GUIDE.md` → Step 7 explains how they were measured.)
+
+## Maze Graph (v2)
 
 ```
-                    Containment Corridor
-                          │ (vent_cover, gated by security_locks_overridden)
-                          ▼
-                   ┌─────────────┐
-                   │  VENT ENTRY │  ← wall scratches (ventilation_map)
-                   │  (existing) │  ← vent_old_remains, maintenance_hatch
-                   └──────┬──────┘
-                          │ (forward/up)
-                          ▼
-                   ┌─────────────┐
-                   │  JUNCTION   │  ← T-junction, LEFT or RIGHT
-                   └──┬──────┬───┘
-            LEFT ◄────┘      └────► RIGHT
-                 ▼                    ▼
-        ┌────────────┐       ┌────────────────┐
-        │  GAS LEAK  │       │ COLLAPSED      │
-        │  CHAMBER   │       │ SECTION        │
-        │  ☠ hazard  │       │ (dead end +    │
-        │  (helmet)  │       │  lore/item)    │
-        └─────┬──────┘       └────────────────┘
-              │ (forward)
-              ▼
-        ┌────────────┐
-        │  FAN ROOM  │
-        │  ☠ hazard  │
-        │  (probe)   │
-        └─────┬──────┘
-              │ (forward)
-              ▼
-        ┌────────────┐
-        │   EXIT     │
-        │  PASSAGE   │
-        └─────┬──────┘
-              │
-              ▼
-          Airlock Bay
+          x=0       x=1       x=2       x=3       x=4
+   y=7              EXIT ─► hatch down to Airlock Bay
+                     │
+   y=6              FAN ☠  (jam with surgical probe)
+                     │
+   y=5              GAS ☠  (helmet required to go north)
+                     │
+   y=4               F ─────── N         L  (dead end)
+                     │         │         │
+   y=3     D ─────── E         M ─────── K        COLL ✦ (skeleton: datapad, access chip)
+           │         │                   │         │
+   y=2     C ─────── B                   H ─────── I
+                     │                   │
+   y=1               A ─────── J ─────── G
+                               │      (J = Junction, painted landmark)
+   y=0                       ENTRY  (Vent Entry: wall scratches → ventilation map)
+                               │
+                       Containment Corridor (vent cover)
 ```
 
-## Room Details
+**Correct route (what the map shows):** Junction → **W** → N → N → N → N → Gas Chamber → N → Fan → N → Exit. That's 5 moves from the Junction to the gas.
+
+**Ways to get lost:**
+- **The C–D loop.** From B, going west leads round C → D → E and back onto the true path. It looks like progress but goes in a circle.
+- **The long east arm.** Junction → E → G → H → K → M → N → F also reaches the gas, but it takes 7 moves and passes two traps:
+  - the side branch H → I → **Collapsed Section**, the optional reward (crew datapad and Choir access chip);
+  - **L**, a plain dead end north of K.
+- Repetition does the rest. 13 generic cells share 5 frames.
+
+### Cells
+
+| Cell | Grid | Openings | Frame | Notes |
+|------|------|----------|-------|-------|
+| ENTRY | (2,0) | N, S→corridor | `act1_ventilation_shaft.webp` (existing) | Map pickup |
+| J | (2,1) | W, E, S | `act1_vent_junction.webp` (special) | Scratched symbols; map marks WEST |
+| A | (1,1) | N, E | right + forward (RF) | |
+| B | (1,2) | N, W, S | left + forward (LF) | Loop entrance |
+| C | (0,2) | N, E | RF | Loop |
+| D | (0,3) | E, S | right turn (RT) | Loop |
+| E | (1,3) | N, W, S | LF | Loop rejoins |
+| F | (1,4) | N, E, S | RF | East arm rejoins |
+| GAS | (1,5) | N, S | `act1_vent_gas_chamber.webp` (special) | North without helmet = death (existing) |
+| FAN | (1,6) | N (blocked by fan), S | `act1_vent_fan_room.webp` (special) | Jam with probe (existing) |
+| EXIT | (1,7) | hatch, S | `act1_vent_exit.webp` (special) | Hatch → Airlock Bay |
+| G | (3,1) | N, W | LF | |
+| H | (3,2) | N, E, S | RF | Branch to the reward |
+| I | (4,2) | N, W | LF | |
+| COLL | (4,3) | S | `act1_vent_collapsed.webp` (special) | Optional reward |
+| K | (3,3) | N, W, S | LF | |
+| L | (3,4) | S | dead end (DE) | |
+| M | (2,3) | N, E | RF | |
+| N | (2,4) | W, S | left turn (LT) | |
+
+**Frames needed:** LF ×5, RF ×5, LT ×1, RT ×1, DE ×1. We generate **three images** (LF, LT, DE); RF and RT are horizontal mirrors of LF and LT (`convert lf.webp -flop rf.webp`). A plain straight tunnel (ST) is optional, for future layouts.
+
+### The map
+
+`ventilation_map` (from the Vent Entry's wall scratches) becomes essential. LOOKing at it in inventory shows a `show_closeup` of the map, rendered procedurally from the grid above so it is accurate by construction: crude claw-scratched lines on a metal plate, north-up, with the Junction's symbol, a skull over the gas, a fan glyph, an X where the skeleton lies, and arrows along the true route. The Junction markings and per-cell hints also read the map. Without it, a cell's hint is "These tunnels all look the same. Something to map them with would help." With it, the hint says "Your map says: go west / north / east from here."
+
+### Room names
+
+Every generic cell shows the same room label ("Air Ducts") so the player can't use labels to orient. Special rooms keep their own names.
+
+### Soft-lock and fairness
+
+- All edges are bidirectional, and nothing in the generic cells consumes or blocks. The worst outcome of being lost is wasted time.
+- The deaths are unchanged (gas without helmet ×2, fan). The maze adds none.
+- After implementation, re-run `tools/validate-scenario.mjs` and `tools/softlock-search.mjs` (goal `state:airlock_override_panel!=locked`).
+
+### Special-room art review (backgrounds delivered)
+
+All five painted rooms match the shared tube style and their brief. Their hotspots were refit to the art and checked in-game:
+
+- **Junction:** side openings moved inward onto the painted tunnel mouths.
+- **Gas Chamber:** forward nav moved from the ceiling onto the tunnel's vanishing point; corpse box enlarged to cover the skeleton's legs.
+- **Fan Chamber:** fan box tightened to the disc, mechanism box fitted, and the character moved left so he isn't in front of the hub.
+- **Collapsed Section:** skeleton box covers skull to feet, scratches box moved up onto the painted marks, and the character stands left of the skeleton's feet.
+- **Exit Passage:** crack and hatch boxes fitted, the character moved out of the hatch onto the floor at lower left, and the starlight and hatch-glow lights moved onto the crack and hatch.
+
+## Room Details (v1 puzzle content, still current)
+
+> Navigation targets mentioned below are from v1. **Routing now follows the v2 Maze Graph above**; puzzles, objects and text in the special rooms are unchanged.
 
 ### 1. Vent Entry (`act1_ventilation_shaft` — repurposed)
 **Existing room**, minimally changed. Remove the direct nav to airlock. Add nav forward to Junction.
@@ -162,7 +222,7 @@ At every junction/decision point, examining `junction_markings` (or similar) giv
 - `surgical_probe` — obtained from Processing Lab. Required to jam fan. **Consumed** (removed from inventory).
 
 ### Surgical Probe Sacrifice
-The probe is consumed when jamming the fan. This is the probe's ultimate purpose — it was useful for item uses in Act 1 (security keypad prying, etc.) but its final destiny is saving your life in the vent maze. Players who used it carefully will have it; it's not missable.
+The probe is consumed when jamming the fan. This is the probe's ultimate purpose — it was useful earlier in Act 1 (cutting the restraint strap free in the Processing Lab, flavour uses) but its final destiny is saving your life in the vent maze. Players who used it carefully will have it; it's not missable.
 
 Wait — checking: the probe is NOT consumed in any current interaction. It's used as a tool but kept. The fan room is where it gets sacrificed. This is good design — the player has had it for a while and has used it as a tool, so losing it here feels earned, not punishing.
 
@@ -179,52 +239,134 @@ Wait — checking: the probe is NOT consumed in any current interaction. It's us
 
 ## Background Image Prompts (Gemini)
 
-### Vent Junction (act1_vent_junction)
+These prompts are matched to the current hotspot layout in `scenario.json` (positions are given as fractions of the frame), and they reuse the look of the existing Vent Entry background. **Attach `backgrounds/act1_ventilation_shaft.webp` as a reference image** in Gemini with each prompt so the palette and tube construction match. Save each result as the filename shown, keeping a 16:9 aspect ratio (1376×768 or 1920×1080 both work).
+
+### Vent Junction — `backgrounds/act1_vent_junction.webp`
 ```
 2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
 
-Interior of an alien spaceship ventilation shaft T-junction. The walls are dark bio-organic metal — ribbed like the inside of a throat, glistening with moisture. The shaft splits LEFT and RIGHT. Red emergency strip-lights line the floor. The left tunnel has a faint yellow-green haze drifting from it. The right tunnel is narrower, darker, partially blocked by debris. Crude scratch marks cover the wall at the junction — arrows and symbols scratched by claws. Overhead pipes drip condensation. The atmosphere is claustrophobic, oppressive. Warm color palette: deep reds, dark purples, sickly greens in the left tunnel.
+Same environment as the attached reference image: the interior of a cylindrical alien ventilation tube built from concentric ribbed bands of grown bio-metal, oxblood and rust-red with dark umber gaps between the ribs, glowing red emergency strip lights set into the ribs, thick pipes running along the floor edges, faint teal-green light in the far distance, deep shadowy vignette at the frame edges, claw-scratch marks gouged into the ribs. Keep the same brushwork, palette and lighting as the reference.
 
-Low camera angle looking UP from knee-height — you are a small creature standing at the junction, tunnels stretching away at eye level in both directions. Saturated colors despite the dark mood — rich crimson emergency lights, deep purple shadows, poisonous yellow-green haze. No text, no UI elements, no characters.
+A T-junction where the tube ends at a curved ribbed back wall and splits into two side tunnels. LEFT side tunnel: a round dark opening on the left wall occupying the left fifth of the frame, from about 30% to 70% down, with a faint sickly yellow-green haze drifting out of it. RIGHT side tunnel: a matching but narrower, darker opening on the right wall in the right fifth of the frame at the same height, its mouth partly choked with fallen debris, no light inside. CENTER of the back wall (the middle third of the frame, upper half): a cluster of crude claw-scratched marks, arrows and symbols gouged by a previous escapee. A band of dripping overhead pipes runs across the very top of the frame. The tube floor in the lower center is open and clear, slightly damp, with a few drifting dust motes showing air currents.
+
+Low camera angle looking UP from knee-height, standing at the junction with the back wall straight ahead and the two tunnel mouths on either side. Saturated colors despite the dark mood — crimson emergency light, poisonous yellow-green glow spilling from the left tunnel, deep purple-black shadow in the right tunnel. No text, no UI elements, no people, no living creatures.
 ```
 
-### Gas Leak Chamber (act1_vent_gas_chamber)  
-```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
-
-Interior of an alien spaceship ventilation shaft filled with toxic yellow-green gas. The gas billows from a cracked bio-organic pipe on the left wall, the pipe's dark flesh split open and leaking luminous vapor. The vent tunnel continues forward into the haze. On the right side, the skeletal remains of a large alien creature slumped against the wall, partially dissolved by the gas. Emergency red lights barely penetrate the toxic fog, creating an eerie orange-green glow where the colors mix. The floor is wet with condensation from the chemical reaction. Visibility is low — the far end of the tunnel fades into poisonous murk.
-
-Low camera angle looking UP from knee-height — the gas hangs at chest level for a standing human, but fills the view for our small protagonist. Saturated colors despite the dark mood — vivid yellow-green gas clouds, deep red emergency lights creating orange halos in the haze, dark purple shadows on the bio-organic walls. No text, no UI elements, no characters.
-```
-
-### Fan Room (act1_vent_fan_room)
+### Gas-Filled Passage — `backgrounds/act1_vent_gas_chamber.webp`
 ```
 2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
 
-Interior of an alien spaceship ventilation shaft with a MASSIVE industrial fan blocking the passage. The fan fills the entire tunnel cross-section — five dark metal blades radiating from a central hub. The blades are a blur of motion (painted with motion streaks). On the right wall, the fan's drive mechanism is exposed — bio-organic muscle tissue wrapped around a metal axle, pulsing with effort, with a narrow gap visible in the housing. Red emergency lights cast dramatic shadows that strobe as the blades pass. Wind effect visible — dust and particles streaming toward the viewer. The tunnel continues beyond the fan, visible through the blur of the blades. The bio-organic walls vibrate from the fan's force.
+Same environment as the attached reference image: the interior of a cylindrical alien ventilation tube built from concentric ribbed bands of grown bio-metal, oxblood and rust-red with dark umber gaps between the ribs, glowing red emergency strip lights set into the ribs, thick pipes running along the floor edges, faint teal-green light in the far distance, deep shadowy vignette at the frame edges, claw-scratch marks gouged into the ribs. Keep the same brushwork, palette and lighting as the reference.
 
-Low camera angle looking UP from knee-height — the fan is enormous from this perspective, filling the tunnel like a wall of spinning death. Saturated colors despite the dark mood — deep crimson emergency lights, dark iron blade metal with gleaming edges, warm brown-purple of the bio-organic mechanism housing. No text, no UI elements, no characters.
+A straight stretch of the tube flooded with toxic yellow-green gas. The tunnel recedes straight ahead to a vanishing point HIGH in the frame (upper center, about 15% down), fading into thick glowing murk. LEFT wall (left quarter of the frame, from about 20% to 70% down): a thick bio-organic pipe split open lengthwise like torn flesh, venting luminous yellow-green vapor that billows across the scene. RIGHT side, lower middle (from about 60% to 85% across, 40% to 75% down): the slumped, partially dissolved skeletal remains of a large alien creature lying against the tube wall, bones stained yellow by the gas. The floor in the lower center is clear and wet with chemical condensation. Red emergency strips glow orange where they shine through the green fog.
+
+Low camera angle looking UP from knee-height down the length of the gassed tunnel. Saturated colors despite the dark mood — vivid yellow-green gas clouds, red emergency light turning to orange halos inside the haze, deep purple shadows on the ribbed walls. No text, no UI elements, no people, no living creatures (the skeletal remains described above are part of the scenery).
 ```
 
-### Collapsed Section (act1_vent_collapsed)
-```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
-
-Interior of a collapsed alien spaceship ventilation shaft — a dead end. Ceiling panels and bio-organic wall material have caved in, creating a wall of rubble blocking the tunnel. The organic ship material has grown OVER the rubble like scar tissue — this collapse happened long ago and the living ship partially healed around it. Propped against the rubble sits the SKELETON of a large alien creature (Choir species — tall, angular bones, elongated skull), holding a faintly glowing datapad in its bony hands. The blue-white glow of the datapad screen illuminates the skeleton's face. Scratch marks on the walls near the skeleton — final desperate markings. One dim emergency light still works, casting deep red shadows.
-
-Low camera angle looking UP from knee-height — the skeleton towers even while seated, emphasizing the alien scale. Saturated colors despite the dark mood — the cool blue-white glow of the datapad contrasting with warm red emergency light and deep purple shadows in the collapsed rubble. No text, no UI elements, no characters.
-```
-
-### Exit Passage (act1_vent_exit)
+### Fan Chamber — `backgrounds/act1_vent_fan_room.webp`
 ```
 2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
 
-Interior of an alien spaceship ventilation shaft opening into a larger space. The vent tunnel slopes downward toward a rectangular hatch opening in the floor, through which you can see the ceiling of a large chamber below (the airlock bay). Through a crack in the vent wall on the left, STARS are visible — pinpoints of light in the black void of space, the first view of the outside. The crack lets in cool blue starlight that cuts across the warm red emergency lighting. The hatch opening below shows industrial docking equipment and the curved interior hull. The vent walls here are cleaner — less organic growth, more maintained metal, as this section connects to operational areas.
+Same environment as the attached reference image: the interior of a cylindrical alien ventilation tube built from concentric ribbed bands of grown bio-metal, oxblood and rust-red with dark umber gaps between the ribs, glowing red emergency strip lights set into the ribs, thick pipes running along the floor edges, faint teal-green light in the far distance, deep shadowy vignette at the frame edges, claw-scratch marks gouged into the ribs. Keep the same brushwork, palette and lighting as the reference.
 
-Low camera angle looking DOWN toward the hatch opening — the stars visible through the wall crack create a moment of wonder after the claustrophobic maze. Saturated colors despite the dark mood — cool blue starlight mixing with warm red emergency strips, silver-gray metal of the cleaner vent section, deep purple shadows. No text, no UI elements, no characters.
+The tube is completely blocked by a MASSIVE ventilation fan facing the viewer. The fan disc is centered horizontally and spans from about 20% to 80% across the frame and from about 10% to 75% down: five broad dark iron blades on a central hub, painted as a motion blur with curved speed streaks, a heavy circular housing ring fused into the ribbed walls. The tunnel beyond is only hinted at through the blur. RIGHT wall (right fifth of the frame, from about 30% to 65% down): the fan's exposed drive mechanism, bio-organic muscle tissue wrapped around a metal axle, glistening and straining, with a clearly visible narrow gap in its housing. The tube floor in front of the fan (bottom quarter of the frame) is open, with dust and debris streaking toward the viewer in the wind. Red emergency light from above casts blade shadows across the walls.
+
+Low camera angle looking UP from knee-height — the fan looms like a spinning wall. Saturated colors despite the dark mood — deep crimson emergency light, dark iron blades with bright gleaming edges, warm brown-purple muscle tissue on the mechanism. No text, no UI elements, no people, no living creatures.
 ```
 
-## Implementation Notes
+### Collapsed Section — `backgrounds/act1_vent_collapsed.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+Same environment as the attached reference image: the interior of a cylindrical alien ventilation tube built from concentric ribbed bands of grown bio-metal, oxblood and rust-red with dark umber gaps between the ribs, glowing red emergency strip lights set into the ribs, thick pipes running along the floor edges, faint teal-green light in the far distance, deep shadowy vignette at the frame edges, claw-scratch marks gouged into the ribs. Keep the same brushwork, palette and lighting as the reference.
+
+A dead end. The tube ahead has caved in: a wall of fallen ceiling ribs, broken panels and rubble fills the middle of the frame (from about 30% to 75% across, 15% to 65% down), with the ship's living bio-material grown OVER the rubble like old scar tissue, showing the collapse happened long ago. Seated on the floor and propped against the right side of the rubble (from about 57% to 77% across, 35% to 75% down) is the SKELETON of a tall alien crew member: long angular limbs, elongated skull, far larger than a human. In its bony hands it holds a small datapad whose cold blue-white screen glow lights its skull and ribs. LEFT wall (from about 10% to 30% across, 40% to 70% down): desperate claw-scratch marks. One weak red emergency light remains, low on the left. The floor in the lower center is clear.
+
+Low camera angle looking UP from knee-height — the seated skeleton still towers over the viewer. Saturated colors despite the dark mood — cool blue-white datapad glow against warm red emergency light, deep purple shadows in the rubble. No text, no UI elements, no people, no living creatures (the skeleton described above is part of the scenery).
+```
+
+### Exit Passage — `backgrounds/act1_vent_exit.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+Same environment as the attached reference image: the interior of a cylindrical alien ventilation tube built from concentric ribbed bands of grown bio-metal, oxblood and rust-red with dark umber gaps between the ribs, glowing red emergency strip lights set into the ribs, thick pipes running along the floor edges, faint teal-green light in the far distance, deep shadowy vignette at the frame edges, claw-scratch marks gouged into the ribs. Keep the same brushwork, palette and lighting as the reference.
+
+The last stretch of the tube, cleaner and more maintained: smoother grey-silver metal bands begin to replace the organic ribs. LEFT wall (from about 5% to 25% across, 20% to 63% down): a jagged crack through the hull wall showing deep black space full of bright stars, letting in a shaft of cool blue starlight across the tube. CENTER of the floor, in the lower middle of the frame (from about 36% to 64% across, 62% to 90% down): a rectangular hatch opening in the tube floor, glowing warm amber from the large chamber below, through which you can glimpse the top of docking clamps and the curved hull of an airlock bay. Clear flat floor surrounds the hatch, especially just beyond it in the middle of the frame. The tube continues out of frame behind the viewer.
+
+Low camera angle from knee-height looking slightly DOWN toward the hatch opening, with the star crack to the left — a moment of wonder after the claustrophobic maze. Saturated colors despite the dark mood — cool blue starlight cutting across warm red emergency strips and the amber glow rising from the hatch, silver-grey metal, deep purple shadows. No text, no UI elements, no people, no living creatures.
+```
+
+## Maze Frame Prompts (Gemini / Nano Banana)
+
+These are **edits of the Junction background**, so every generic screen shares its exact camera, geometry, and lighting. Cuts between screens should feel seamless, and the side openings land on the same nav hotspots. **Attach `backgrounds/act1_vent_junction.webp` as the reference image** for each. Generate LF, LT and DE (ST is optional); RF and RT are made by mirroring (`convert act1_vent_maze_lf.webp -flop act1_vent_maze_rf.webp`), so avoid anything that reads wrong when flipped (text, numbers).
+
+Acceptance checks for each frame:
+- Openings sit where the nav hotspots are: left opening about 10–31% across and 25–74% down; forward tunnel centered at about 40–62% across and 22–58% down.
+- The floor in the lower center is clear for the character.
+- The frame is anonymous. If Gemini adds a landmark (a skeleton, writing, a glowing panel), regenerate. Landmarks defeat the maze.
+
+### Left + Forward (LF) — `backgrounds/act1_vent_maze_lf.webp` · mirror → `act1_vent_maze_rf.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+EDIT the attached reference image (the vent T-junction chamber). Keep EVERYTHING identical — the exact camera position and height, the ribbed oxblood-and-rust chamber shape, the curved ceiling with its row of glowing red strip lights and dripping overhead pipe, the rusty floor pipes curving in at the bottom-left and bottom-right corners, the open damp floor in the center, the brushwork, palette and lighting — and change ONLY the following:
+1) The flat back wall in the center (where the scratched symbols are) is replaced by the dark round mouth of a tunnel continuing STRAIGHT AHEAD, receding into darkness with a faint teal-green glow far away; the mouth spans the middle of the frame from about 40% to 62% across and 22% to 58% down. 2) The round opening in the LEFT wall stays exactly where it is, but its inside is plain darkness (no yellow-green haze). 3) The RIGHT wall where the right-hand opening was is now solid curved ribbed wall, continuous with the rest of the chamber — no opening at all.
+
+Make it look like an ordinary, anonymous stretch of the same duct system: no scratched symbols, arrows or writing anywhere, no debris, no gas or haze, no unique landmarks — it must be indistinguishable from other generic duct screens. Low camera angle from knee-height. Saturated colors despite the dark mood — crimson emergency light, rust and oxblood ribs, deep purple-black shadows inside openings. No text, no UI elements, no people, no creatures.
+```
+
+### Left turn (LT) — `backgrounds/act1_vent_maze_lt.webp` · mirror → `act1_vent_maze_rt.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+EDIT the attached reference image (the vent T-junction chamber). Keep EVERYTHING identical — the exact camera position and height, the ribbed oxblood-and-rust chamber shape, the curved ceiling with its row of glowing red strip lights and dripping overhead pipe, the rusty floor pipes curving in at the bottom-left and bottom-right corners, the open damp floor in the center, the brushwork, palette and lighting — and change ONLY the following:
+1) The flat back wall in the center becomes plain, unmarked ribbed wall (remove all scratched symbols and arrows) — no way forward. 2) The round opening in the LEFT wall stays exactly where it is, but its inside is plain darkness (no yellow-green haze). 3) The RIGHT wall where the right-hand opening was is now solid curved ribbed wall, continuous with the rest of the chamber — no opening at all.
+
+Make it look like an ordinary, anonymous stretch of the same duct system: no scratched symbols, arrows or writing anywhere, no debris, no gas or haze, no unique landmarks — it must be indistinguishable from other generic duct screens. Low camera angle from knee-height. Saturated colors despite the dark mood — crimson emergency light, rust and oxblood ribs, deep purple-black shadows inside openings. No text, no UI elements, no people, no creatures.
+```
+
+### Dead end (DE) — `backgrounds/act1_vent_maze_de.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+EDIT the attached reference image (the vent T-junction chamber). Keep EVERYTHING identical — the exact camera position and height, the ribbed oxblood-and-rust chamber shape, the curved ceiling with its row of glowing red strip lights and dripping overhead pipe, the rusty floor pipes curving in at the bottom-left and bottom-right corners, the open damp floor in the center, the brushwork, palette and lighting — and change ONLY the following:
+1) The flat back wall in the center becomes plain, unmarked ribbed wall with a heavy rusted grate bolted over a small sealed vent in its middle — no way forward. 2) BOTH round side openings are gone: the left and right walls are solid curved ribbed wall, continuous with the rest of the chamber. The space should feel like a sealed, airless dead end, with a few old claw scratches low on the left wall from something that tried to get out.
+
+Make it look like an ordinary, anonymous stretch of the same duct system: no scratched symbols, arrows or writing anywhere, no debris, no gas or haze, no unique landmarks — it must be indistinguishable from other generic duct screens. Low camera angle from knee-height. Saturated colors despite the dark mood — crimson emergency light, rust and oxblood ribs, deep purple-black shadows inside openings. No text, no UI elements, no people, no creatures.
+```
+
+### Optional: Straight (ST) — `backgrounds/act1_vent_maze_st.webp`
+```
+2D gouache illustration, game background art in the style of 1990s Sierra On-Line King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients, NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+
+EDIT the attached reference image (the vent T-junction chamber). Keep EVERYTHING identical — the exact camera position and height, the ribbed oxblood-and-rust chamber shape, the curved ceiling with its row of glowing red strip lights and dripping overhead pipe, the rusty floor pipes curving in at the bottom-left and bottom-right corners, the open damp floor in the center, the brushwork, palette and lighting — and change ONLY the following:
+1) The flat back wall in the center is replaced by the dark round mouth of a tunnel continuing STRAIGHT AHEAD, receding into darkness with a faint teal-green glow far away; the mouth spans the middle of the frame from about 40% to 62% across and 22% to 58% down. 2) BOTH round side openings are gone: the left and right walls are solid curved ribbed wall.
+
+Make it look like an ordinary, anonymous stretch of the same duct system: no scratched symbols, arrows or writing anywhere, no debris, no gas or haze, no unique landmarks — it must be indistinguishable from other generic duct screens. Low camera angle from knee-height. Saturated colors despite the dark mood — crimson emergency light, rust and oxblood ribs, deep purple-black shadows inside openings. No text, no UI elements, no people, no creatures.
+```
+
+## v2 Implementation (done)
+
+- **Frames:** `backgrounds/act1_vent_maze_{lf,lt,de}.webp` (generated as edits of the junction art), plus `act1_vent_maze_{rf,rt}.webp`, which are horizontal mirrors of LF and LT.
+- **Views:** `act1_vent_maze_<cell>` for cells a–n (lower case; no `j`, which is the junction). All are named "Air Ducts" so the room label gives nothing away.
+- **Each cell** has:
+  - `flicker` room animation;
+  - red ceiling and floor lights, plus a teal glow in the forward tunnel when the cell has a north exit;
+  - the character at `(560,650)` (`(400,650)` on mirrored frames, `(480,650)` in the dead end), facing up.
+- **Nav objects:** `nav_vent_maze_<cell>_<north|south|east|west>`, using the standard boxes from the Navigation Convention. The north box shifts to `(360,210)` on mirrored frames. The south strip is `(150,660)` 660×60.
+- **Dead end `l`:** has `vent_maze_sealed_grate`.
+- **Special rooms re-routed:**
+  - Junction west → cell `a`; junction east → cell `g`;
+  - Gas Chamber south → cell `f`;
+  - Collapsed Section south → cell `i`.
+- **Map:** LOOKing at `ventilation_map` shows `closeups/vent_map.webp`. It is drawn by `scenarios/the-harvest/scripts/draw_vent_map.py` (Python 3 + Pillow + NumPy) from the same grid as the table above. If the layout changes, edit the `CELLS` and `ROUTE` tables in that script and re-run `python3 scripts/draw_vent_map.py closeups/vent_map.webp` from the scenario folder.
+- **Hints:** in every cell, the map hint names the direction of a shortest path to the Gas Chamber.
+- **Verified:**
+  - `validate-scenario.mjs`: clean except two known missing assets;
+  - `softlock-search.mjs`: 15,287 states at the time of the maze build (27,371 now, after the Act 1 security simplification), 0 soft-locks, and the shortest win goes junction → W → N×4 → gas;
+  - browser walk of the west route, the C–D loop, the dead end, the east arm to the Collapsed Section, and the east route to the gas.
+
+## Implementation Notes (v1, kept for history)
 
 - Reuse `act1_ventilation_shaft` as the entry room (just modify nav objects)
 - All new views follow `act1_vent_*` naming convention

@@ -79,9 +79,9 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
-        "columns": 2,
+        "columns": 12,
         "rows": 2,
-        "frame_rate": 0,
+        "frame_rate": 2,
         "directions": [
           "right",
           "down"
@@ -109,9 +109,9 @@
       },
       "idle_helmet": {
         "file": "sprites/character_idle_helmet.png",
-        "columns": 2,
+        "columns": 12,
         "rows": 2,
-        "frame_rate": 0,
+        "frame_rate": 2,
         "directions": [
           "right",
           "down"
@@ -148,6 +148,7 @@
         "pod_drainage_channel",
         "occupied_pods",
         "platform_gap",
+        "gap_grappling_line",
         "cataloguer_robot",
         "specimen_tag_hook",
         "walkway_railing",
@@ -233,7 +234,21 @@
           ]
         },
         {
-          "text": "You've gathered what you can here. The cataloguer robot on the wall might be worth investigating, and the archway leads deeper into the ship.",
+          "text": "The cataloguer robot is across a torn gap in the walkway, and jumping it would be suicide. The far railing looks solid, though. A hook on a long, strong line might catch it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pod_glass_shard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "You've gathered what you can here, and the cataloguer has given up its code. The archway leads deeper into the ship.",
           "when": [
             {
               "type": "has_item",
@@ -246,6 +261,67 @@
             {
               "type": "has_item",
               "item": "specimen_tag"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lab_code_known",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "You have part of a way across. A line alone won't catch, and a hook alone won't hold you. Try combining them: select one item in your inventory, then click the other.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "grappling_line"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "restraint_strap"
+                },
+                {
+                  "type": "has_item",
+                  "item": "carcass_hook"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Your grappling line is ready. Select it in your inventory and use it on the gap.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "grappling_line"
+            }
+          ]
+        },
+        {
+          "text": "You're across. Get a closer LOOK at the cataloguer robot and its specimen jars.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "gap_crossed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lab_code_known",
+              "value": "true"
             }
           ]
         }
@@ -379,7 +455,7 @@
           ]
         },
         {
-          "text": "You've already noted the section code: 7-3-1-9. The terminal keypad in the processing lab might accept it.",
+          "text": "You've memorized the four characters: a fern, a double curl, a sprouting snake, a thorny branch. The keypads on this ship are etched with the same script.",
           "when": [
             {
               "type": "flag_is",
@@ -406,7 +482,7 @@
       "back_label": "Processing Lab",
       "hints": [
         {
-          "text": "The terminal has alien keypads. If you had an access code, you might be able to enter it here.",
+          "text": "The terminal keypad wants four alien characters in the right order. Guessing would take forever. Look for somewhere the same characters appear in a fixed order.",
           "when": [
             {
               "type": "flag_not",
@@ -415,7 +491,7 @@
           ]
         },
         {
-          "text": "You know the code 7-3-1-9 from the specimen data plates. Try entering it on the keypad.",
+          "text": "Enter the four characters from the specimen displays: a fern, a double curl, a sprouting snake, a thorny branch.",
           "when": [
             {
               "type": "all_of",
@@ -434,7 +510,7 @@
           ]
         },
         {
-          "text": "You've unlocked the terminal. Check all the readouts — there might be more to learn.",
+          "text": "You've unlocked the terminal, and it armed the emergency override at the security console.",
           "when": [
             {
               "type": "flag_is",
@@ -496,49 +572,11 @@
           ]
         },
         {
-          "text": "The lab data screens are still active. Look at them closely — they might contain security codes or ship layout data.",
+          "text": "The data screens on the wall lead to a terminal with an alien keypad. It wants four characters in the right order.",
           "when": [
             {
               "type": "has_item",
               "item": "surgical_probe"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_sequence_known",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "text": "You've found a security access sequence in the lab data. Head to the security hub in the corridor to use it.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "surgical_probe"
-            },
-            {
-              "type": "flag_is",
-              "flag": "security_sequence_known",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_hub_accessed",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "text": "Look at the lab data screens again for a closer view of the terminal. If you have a section code, you might be able to unlock restricted data.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "surgical_probe"
-            },
-            {
-              "type": "flag_is",
-              "flag": "security_sequence_known",
-              "value": "true"
             },
             {
               "type": "flag_not",
@@ -547,7 +585,44 @@
           ]
         },
         {
-          "text": "You've unlocked the lab terminal and discovered the Convergence's harvesting route. Continue exploring the ship.",
+          "text": "Those restraint straps held creatures far bigger than you, so they'd hold your weight easily. Your hands can't tear them, but something made to cut this ship's materials might.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "surgical_probe"
+            },
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "default"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "grappling_line"
+            }
+          ]
+        },
+        {
+          "text": "The terminal armed the emergency override at the security console. The Security Hub is off the corridor.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ]
+        },
+        {
+          "text": "You've unlocked the lab terminal and opened the deck's locks. Continue exploring the ship.",
           "when": [
             {
               "type": "flag_is",
@@ -556,7 +631,7 @@
             },
             {
               "type": "flag_is",
-              "flag": "security_hub_accessed",
+              "flag": "security_locks_overridden",
               "value": "true"
             }
           ]
@@ -719,7 +794,7 @@
         }
       ],
       "character": {
-        "x": 478,
+        "x": 330,
         "y": 563,
         "facing": "right",
         "sprite_set": "idle",
@@ -806,6 +881,7 @@
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "dead_goblin",
+        "morgue_carcass_hook",
         "nav_act1_morgue_to_act1_feeding_station"
       ],
       "background_key": "act1_morgue",
@@ -820,17 +896,49 @@
           "text": "A severed neural tendril lies near one of the slabs. Alien neural tissue could have applications elsewhere.",
           "when": [
             {
-              "type": "not_has_item",
-              "item": "severed_neural_tendril"
+              "type": "flag_not",
+              "flag": "neural_tendril_taken",
+              "value": "true"
             }
           ]
         },
         {
-          "text": "You've taken the neural tendril. The recycling vats and drawers tell a grim story, but you've found what's useful here.",
+          "text": "You've found what's useful here. The recycling vats and drawers tell a grim story.",
           "when": [
             {
-              "type": "has_item",
-              "item": "severed_neural_tendril"
+              "type": "flag_is",
+              "flag": "neural_tendril_taken",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "carcass_hook_taken",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "gap_crossed",
+                  "value": "true"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "A barbed carcass hook is jammed into the lip of an open drawer. It's made to catch and hold. That could be useful somewhere with a gap to cross.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "carcass_hook_taken",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
             }
           ]
         }
@@ -1052,6 +1160,10 @@
       "room_animation": "flicker",
       "hints": [
         {
+          "when": [],
+          "text": "The ventilation shaft branches ahead. This was someone else's escape route before yours."
+        },
+        {
           "when": [
             {
               "type": "not_has_item",
@@ -1067,11 +1179,7 @@
               "item": "ventilation_map"
             }
           ],
-          "text": "Your map shows the way through the maze ahead. The left path at the junction is marked as correct."
-        },
-        {
-          "when": [],
-          "text": "The ventilation shaft branches ahead. This was someone else's escape route before yours."
+          "text": "Your map shows the duct maze ahead. Read it (look at it in your inventory): from the junction it's WEST, then straight north."
         }
       ],
       "character": {
@@ -1151,7 +1259,7 @@
         "nav_act1_vent_junction_to_act1_ventilation_shaft"
       ],
       "character": {
-        "x": 480,
+        "x": 640,
         "y": 560,
         "facing": "up",
         "sprite_set": "idle",
@@ -1194,11 +1302,17 @@
               50,
               50
             ],
-            "alpha": 0.08
+            "alpha": 0.08,
+            "pulse_speed": 0,
+            "pulse_amount": 0
           }
         ]
       },
       "hints": [
+        {
+          "when": [],
+          "text": "Two ways into the ducts. Beyond this junction they all look alike. A map would help, and the air currents might give you a clue."
+        },
         {
           "when": [
             {
@@ -1215,13 +1329,999 @@
               "item": "ventilation_map"
             }
           ],
-          "text": "Your map says LEFT is the way. The helmet symbol means you'll need protection."
-        },
-        {
-          "when": [],
-          "text": "Two paths. One is correct. The air currents might give you a clue."
+          "text": "Your map says WEST (the left tunnel), then straight north. The skull scratched near the end means bad air: have the helmet."
         }
       ]
+    },
+    {
+      "id": "act1_vent_maze_a",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_a",
+      "background_file": "backgrounds/act1_vent_maze_rf.webp",
+      "objects": [
+        "nav_vent_maze_a_north",
+        "nav_vent_maze_a_east"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.49,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_b",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_b",
+      "background_file": "backgrounds/act1_vent_maze_lf.webp",
+      "objects": [
+        "nav_vent_maze_b_north",
+        "nav_vent_maze_b_west",
+        "nav_vent_maze_b_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.51,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_c",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_c",
+      "background_file": "backgrounds/act1_vent_maze_rf.webp",
+      "objects": [
+        "nav_vent_maze_c_north",
+        "nav_vent_maze_c_east"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.49,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_d",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_d",
+      "background_file": "backgrounds/act1_vent_maze_rt.webp",
+      "objects": [
+        "nav_vent_maze_d_east",
+        "nav_vent_maze_d_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go right (east). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_e",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_e",
+      "background_file": "backgrounds/act1_vent_maze_lf.webp",
+      "objects": [
+        "nav_vent_maze_e_north",
+        "nav_vent_maze_e_west",
+        "nav_vent_maze_e_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.51,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_f",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_f",
+      "background_file": "backgrounds/act1_vent_maze_rf.webp",
+      "objects": [
+        "nav_vent_maze_f_north",
+        "nav_vent_maze_f_east",
+        "nav_vent_maze_f_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.49,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_g",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_g",
+      "background_file": "backgrounds/act1_vent_maze_lf.webp",
+      "objects": [
+        "nav_vent_maze_g_north",
+        "nav_vent_maze_g_west"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.51,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_h",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_h",
+      "background_file": "backgrounds/act1_vent_maze_rf.webp",
+      "objects": [
+        "nav_vent_maze_h_north",
+        "nav_vent_maze_h_east",
+        "nav_vent_maze_h_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.49,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_i",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_i",
+      "background_file": "backgrounds/act1_vent_maze_lf.webp",
+      "objects": [
+        "nav_vent_maze_i_north",
+        "nav_vent_maze_i_west"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go left (west). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.51,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_k",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_k",
+      "background_file": "backgrounds/act1_vent_maze_lf.webp",
+      "objects": [
+        "nav_vent_maze_k_north",
+        "nav_vent_maze_k_west",
+        "nav_vent_maze_k_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go left (west). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.51,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_l",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_l",
+      "background_file": "backgrounds/act1_vent_maze_de.webp",
+      "objects": [
+        "nav_vent_maze_l_south",
+        "vent_maze_sealed_grate"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go back (south). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 480,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_m",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_m",
+      "background_file": "backgrounds/act1_vent_maze_rf.webp",
+      "objects": [
+        "nav_vent_maze_m_north",
+        "nav_vent_maze_m_east"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go straight ahead (north). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 400,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          },
+          {
+            "x": 0.49,
+            "y": 0.47,
+            "radius": 0.13,
+            "color": [
+              60,
+              170,
+              150
+            ],
+            "pulse_speed": 0.25,
+            "pulse_amount": 0.2,
+            "alpha": 0.12,
+            "phase": 0.6
+          }
+        ],
+        "flicker": true
+      }
+    },
+    {
+      "id": "act1_vent_maze_n",
+      "name": "Air Ducts",
+      "background_key": "act1_vent_maze_n",
+      "background_file": "backgrounds/act1_vent_maze_lt.webp",
+      "objects": [
+        "nav_vent_maze_n_west",
+        "nav_vent_maze_n_south"
+      ],
+      "room_animation": "flicker",
+      "hints": [
+        {
+          "text": "These ducts all look the same. Without something to map them with, it would be easy to go in circles.",
+          "when": []
+        },
+        {
+          "text": "Your scratched map says: from here, go left (west). The skull marks the gas, so have the helmet before you go that far.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ventilation_map"
+            }
+          ]
+        }
+      ],
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "goblin_self"
+      },
+      "ambient_lighting": {
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.12,
+            "radius": 0.45,
+            "color": [
+              200,
+              50,
+              50
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.14
+          },
+          {
+            "x": 0.5,
+            "y": 0.92,
+            "radius": 0.3,
+            "color": [
+              180,
+              40,
+              40
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08,
+            "phase": 1.2
+          }
+        ],
+        "flicker": true
+      }
     },
     {
       "id": "act1_vent_gas_chamber",
@@ -1279,11 +2379,17 @@
               50,
               50
             ],
-            "alpha": 0.1
+            "alpha": 0.1,
+            "pulse_speed": 0,
+            "pulse_amount": 0
           }
         ]
       },
       "hints": [
+        {
+          "when": [],
+          "text": "This section is filled with toxic gas from a cracked bio-organic pipe."
+        },
         {
           "when": [
             {
@@ -1301,10 +2407,6 @@
             }
           ],
           "text": "The helmet should protect you from the gas. Press forward."
-        },
-        {
-          "when": [],
-          "text": "This section is filled with toxic gas from a cracked bio-organic pipe."
         }
       ]
     },
@@ -1319,8 +2421,8 @@
         "nav_act1_vent_fan_to_act1_vent_gas_chamber"
       ],
       "character": {
-        "x": 480,
-        "y": 560,
+        "x": 400,
+        "y": 620,
         "facing": "up",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -1349,12 +2451,18 @@
               40,
               40
             ],
-            "alpha": 0.1
+            "alpha": 0.1,
+            "pulse_speed": 0,
+            "pulse_amount": 0
           }
         ],
         "flicker": true
       },
       "hints": [
+        {
+          "when": [],
+          "text": "A massive fan blocks the passage. Its mechanism is exposed on the wall."
+        },
         {
           "when": [
             {
@@ -1392,10 +2500,6 @@
             }
           ],
           "text": "The fan is stopped. You can squeeze through the blades now."
-        },
-        {
-          "when": [],
-          "text": "A massive fan blocks the passage. Its mechanism is exposed on the wall."
         }
       ]
     },
@@ -1411,8 +2515,8 @@
         "nav_act1_vent_collapsed_to_act1_vent_junction"
       ],
       "character": {
-        "x": 480,
-        "y": 560,
+        "x": 400,
+        "y": 600,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -1441,11 +2545,17 @@
               50,
               50
             ],
-            "alpha": 0.08
+            "alpha": 0.08,
+            "pulse_speed": 0,
+            "pulse_amount": 0
           }
         ]
       },
       "hints": [
+        {
+          "when": [],
+          "text": "A dead end, but not a wasted trip. The skeleton tells a story."
+        },
         {
           "when": [
             {
@@ -1455,10 +2565,6 @@
             }
           ],
           "text": "The skeleton is holding something. It still glows faintly."
-        },
-        {
-          "when": [],
-          "text": "A dead end, but not a wasted trip. The skeleton tells a story."
         },
         {
           "when": [
@@ -1487,8 +2593,8 @@
         "nav_act1_vent_exit_to_act1_vent_fan_room"
       ],
       "character": {
-        "x": 480,
-        "y": 460,
+        "x": 270,
+        "y": 693,
         "facing": "down",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -1496,8 +2602,8 @@
       "ambient_lighting": {
         "lights": [
           {
-            "x": 0.15,
-            "y": 0.4,
+            "x": 0.24,
+            "y": 0.3,
             "radius": 0.4,
             "color": [
               100,
@@ -1509,15 +2615,17 @@
             "pulse_amount": 0.03
           },
           {
-            "x": 0.5,
-            "y": 0.7,
+            "x": 0.52,
+            "y": 0.73,
             "radius": 0.3,
             "color": [
               200,
               180,
               150
             ],
-            "alpha": 0.1
+            "alpha": 0.1,
+            "pulse_speed": 0,
+            "pulse_amount": 0
           }
         ]
       },
@@ -1544,56 +2652,55 @@
       "room_animation": "scan",
       "hints": [
         {
-          "text": "The security console is dark. You need an access sequence to activate it — perhaps the processing lab has one.",
+          "text": "The deck's security station. The console and the drawer unit on the wall are worth a closer look.",
+          "when": []
+        },
+        {
+          "text": "The console's emergency override is dead. Something elsewhere on the deck must arm it — maybe the terminal in the Processing Lab.",
           "when": [
             {
               "type": "flag_not",
-              "flag": "security_sequence_known",
-              "value": "true"
+              "flag": "terminal_unlocked"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
             }
           ]
         },
         {
-          "text": "You know the access sequence from the lab. Use it on the security console to bring the system online.",
+          "text": "The lab terminal armed the emergency override. Look closely at the console and press it.",
           "when": [
             {
               "type": "flag_is",
-              "flag": "security_sequence_known",
+              "flag": "terminal_unlocked",
               "value": "true"
             },
             {
               "type": "flag_not",
-              "flag": "security_hub_accessed",
-              "value": "true"
+              "flag": "security_locks_overridden"
             }
           ]
         },
         {
-          "text": "The console is active. Try overriding the containment locks to open more of the ship. Also check the drawer for useful items.",
+          "text": "The drawer unit on the wall is jammed half-open, and there are key cards inside.",
           "when": [
             {
-              "type": "flag_is",
-              "flag": "security_hub_accessed",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "containment_key_obtained",
-              "value": "true"
+              "type": "not_has_item",
+              "item": "containment_key_card"
             }
           ]
         },
         {
-          "text": "You have the key card and the locks are overridden. The rest of the containment deck should be accessible now.",
+          "text": "You have the key card and the locks are open. The vent in the corridor floor leads toward the airlock bay.",
           "when": [
             {
-              "type": "flag_is",
-              "flag": "security_hub_accessed",
-              "value": "true"
+              "type": "has_item",
+              "item": "containment_key_card"
             },
             {
               "type": "flag_is",
-              "flag": "containment_key_obtained",
+              "flag": "security_locks_overridden",
               "value": "true"
             }
           ]
@@ -1679,54 +2786,26 @@
       "id": "act1_security_closeup",
       "name": "Security Console — Close-up",
       "objects": [
-        "sec_closeup_keypad",
-        "sec_closeup_lever",
-        "sec_closeup_drawer",
         "sec_closeup_monitor",
         "sec_closeup_status",
+        "sec_closeup_override_button_dark",
         "sec_closeup_override_button"
       ],
       "background_key": "act1_security_closeup",
-      "background_file": "closeups/security_console.webp",
+      "background_file": "closeups/security_closeup.webp",
       "background_fit": "contain",
       "back_label": "Security Hub",
       "hints": [
         {
-          "text": "The security console needs a code to activate. Have you checked the specimen data plates in the stasis hold?",
+          "text": "The emergency override button is the control that matters here.",
+          "when": []
+        },
+        {
+          "text": "The override button is dead. Something has to arm it — the Processing Lab terminal is wired into the same network.",
           "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            },
             {
               "type": "flag_not",
-              "flag": "security_sequence_known"
-            }
-          ]
-        },
-        {
-          "text": "You know the code is 7-3-1-9 from the data plates. Try entering it on the keypad.",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            },
-            {
-              "type": "flag_is",
-              "flag": "security_sequence_known",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "text": "The console is active. Check the override lever — it controls the containment locks for the entire deck.",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "unlocked"
+              "flag": "terminal_unlocked"
             },
             {
               "type": "flag_not",
@@ -1735,7 +2814,21 @@
           ]
         },
         {
-          "text": "All locks are overridden. Don't forget the key card in the drawer — and check the surveillance feeds.",
+          "text": "The override is armed. Press the red button.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ]
+        },
+        {
+          "text": "The deck's locks are open, including the vent grate in the corridor floor. Don't forget the key cards in the drawer unit on the Security Hub wall.",
           "when": [
             {
               "type": "flag_is",
@@ -1744,6 +2837,20 @@
             },
             {
               "type": "not_has_item",
+              "item": "containment_key_card"
+            }
+          ]
+        },
+        {
+          "text": "The deck's locks are open, including the vent grate in the corridor floor.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
               "item": "containment_key_card"
             }
           ]
@@ -1902,7 +3009,7 @@
       "room_animation": "breathe",
       "hints": [
         {
-          "text": "An airlock bay. Your ship might have been docked here. Look around for supplies and a way to open the outer doors.",
+          "text": "An airlock bay. Your ship might have been docked here. Look around: the clamps, the viewport, the override panel.",
           "when": []
         },
         {
@@ -1957,6 +3064,16 @@
               "type": "object_state",
               "object": "airlock_override_panel",
               "state": "locked"
+            }
+          ]
+        },
+        {
+          "text": "The override panel is open. You've escaped the containment deck: this is as far as Act 1 goes.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "airlock_override_panel",
+              "state": "open"
             }
           ]
         }
@@ -3827,7 +4944,6 @@
     "residential_echo_helped": "false",
     "resonance_activated": "false",
     "security_hacked": "false",
-    "security_sequence_known": "false",
     "shaft_open": "false",
     "shuttle_ready": "false",
     "spire_accessed": "false",
@@ -3845,7 +4961,9 @@
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
     "airlock_hinted": "false",
-    "choir_nature_known": "false"
+    "choir_nature_known": "false",
+    "restraint_strap_cut": "false",
+    "carcass_hook_taken": "false"
   },
   "items": [
     {
@@ -4056,7 +5174,7 @@
     {
       "id": "ventilation_map",
       "name": "Ventilation Map",
-      "description": "Scratches in the vent shaft walls that form a crude map. You traced them onto a flat surface.",
+      "description": "A scratched metal plate mapping the ventilation ducts, north at the top. Look at it to read it.",
       "icon": "map",
       "examine": [
         {
@@ -4064,8 +5182,12 @@
           "when": [],
           "then": [
             {
+              "type": "show_closeup",
+              "image": "closeups/vent_map.webp"
+            },
+            {
               "type": "message",
-              "text": "Someone — or something — scratched a map of the ventilation system into the shaft walls. Previous escape attempts. The map shows branching paths between containment sections, and marks dead ends with deep gouges. One path leads to the operational decks."
+              "text": "A scratched map of the ducts, north at the top. From the junction, arrows run WEST, then straight NORTH past a skull, a fan, and a box: the way out. A loop of ducts hangs off to the west, a long way round winds through the east, a deep X marks the end of one eastern branch, and three gouged bars mark a dead end."
             }
           ]
         }
@@ -4075,7 +5197,7 @@
     {
       "id": "severed_neural_tendril",
       "name": "Severed Neural Tendril",
-      "description": "A section of neural interface tendril, severed from a alien dormancy alcove.",
+      "description": "A section of neural interface tendril, severed from an alien dormancy alcove.",
       "icon": "tendril",
       "examine": [
         {
@@ -5253,9 +6375,75 @@
           "response": "The chip is warm in your palm. The bioluminescent veins pulse faster when you touch it, as if it's trying to read you. It can't — you're the wrong species — but the stored clearance might still work on Choir systems."
         }
       ]
+    },
+    {
+      "id": "restraint_strap",
+      "name": "Restraint Strap",
+      "description": "A long restraint strap cut from a processing-lab table. Bioengineered, and tougher than any rope.",
+      "icon": "strap",
+      "icon_file": "items/restraint_strap.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Thick, leathery, unnervingly warm. Long enough to span a good distance, and strong enough to hold something many times your weight. It was made to. On its own, though, there's nothing to anchor it with."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carcass_hook",
+      "name": "Carcass Hook",
+      "description": "A barbed bio-metal hook from the morgue, made for dragging bodies out of drawers.",
+      "icon": "hook",
+      "icon_file": "items/carcass_hook.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Heavy and curved like a talon, with a backward barb at the tip and a thick eyelet at the top. Throw it at anything with an edge and it would bite and hold. Shame there's nothing tied to it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grappling_line",
+      "name": "Grappling Line",
+      "description": "A carcass hook knotted to a length of restraint strap. Crude, but it will hold.",
+      "icon": "hook",
+      "icon_file": "items/grappling_line.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The strap is cinched through the hook's eyelet with the tightest knot you know. Throw the hook, let the barb bite, and the line will take your weight. Built from the tools of your captors."
+            }
+          ]
+        }
+      ]
     }
   ],
   "combinations": [
+    {
+      "items": [
+        "restraint_strap",
+        "carcass_hook"
+      ],
+      "result": "grappling_line",
+      "consumes": true,
+      "message": "You thread the strap through the hook's eyelet, cinch it tight, then haul on it with all your weight. It holds. A grappling line, built from the tools of your captors."
+    },
     {
       "items": [
         "pod_glass_shard",
@@ -5515,12 +6703,12 @@
       },
       "sprite": {
         "file": "sprites/black-cat.png",
-        "frame_width": 266,
-        "frame_height": 342,
-        "columns": 4,
+        "frame_width": 119,
+        "frame_height": 184,
+        "columns": 10,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.1
+        "scale": 0.19
       },
       "shadow": {
         "offset_x": 0,
@@ -5588,14 +6776,7 @@
           "response": "The cat watches you approach, then vanishes into the shadows before you get close.",
           "then": []
         }
-      ],
-      "shadow": {
-        "offset_x": 0,
-        "offset_y": -7,
-        "opacity": 0.83,
-        "width": 60,
-        "height": 8
-      }
+      ]
     },
     {
       "id": "broken_pod",
@@ -6269,25 +7450,11 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_sequence_known"
-            }
-          ],
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "The screens cycle through processing routines: intake, classification, preservation, disposal. One screen catches your eye — a startup sequence, bio-organic buttons pressed in a specific order. Five steps, specific timing. You commit the pattern to memory and lean in closer..."
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
-              "flag": "security_sequence_known",
-              "value": "true"
+              "text": "The screens cycle through processing routines: intake, classification, preservation, disposal. Below them sits a terminal with a small alien keypad. You lean in closer..."
             },
             {
               "type": "set_animation",
@@ -6301,18 +7468,17 @@
           ]
         },
         {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "security_sequence_known",
-              "value": "true"
-            }
-          ],
+          "verb": "hand",
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "You lean in to study the terminal's alien keypads up close..."
+              "text": "You step up to the screens and the terminal beneath them..."
+            },
+            {
+              "type": "set_animation",
+              "object": "lab_startup_display",
+              "value": ""
             },
             {
               "type": "set_view",
@@ -6393,7 +7559,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The screen has changed — it now cycles through specimen processing records. You recognize some of the organism silhouettes from the stasis hold tanks. Each record shows intake data, biological classification, and... a schedule. Processing dates. Future dates. The ship is still collecting. Still processing. Still on its route. And according to this schedule, the next harvesting stop is a planet in a system with a single yellow star. Eight planets. Third from the sun. Earth. Your home. The Convergence is heading for Earth."
+              "text": "The screen has changed — it now cycles through specimen processing records. You recognize some of the organism silhouettes from the stasis hold tanks. Each record shows intake data, biological classification, and... a schedule. Processing dates. Future dates. The ship is still collecting. Still processing. Still on its route. And according to this schedule, the next harvesting stop is a planet in a system with a single yellow star. Eight planets. Third from the sun. Earth. Your home. The Convergence is heading for Earth. Along the bottom of the screen, red script still crawls beside a cross symbol: the emergency override at the security console is armed."
             },
             {
               "type": "play_sound",
@@ -6418,7 +7584,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The processing records continue cycling. Earth is on the harvesting schedule. You need to find a way to stop this ship — or at least warn someone — before it reaches your world."
+              "text": "The processing records continue cycling. Earth is on the harvesting schedule. You need to find a way to stop this ship — or at least warn someone — before it reaches your world. Along the bottom of the screen, red script still crawls beside a cross symbol: the emergency override at the security console is armed."
             }
           ]
         },
@@ -6471,7 +7637,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A small keypad with alien characters etched into each key — the characters match the ones you've seen on specimen data plates throughout the ship. Some keys have numerical notations beneath the alien glyphs. This keypad accepts access codes."
+              "text": "A small keypad of eight bio-organic keys, each etched with a flowing alien character. The same kind of script you've seen on displays and labels around the ship. It wants four characters, in the right order."
             }
           ]
         },
@@ -6491,66 +7657,15 @@
           "verb": "hand",
           "when": [
             {
-              "type": "all_of",
-              "conditions": [
-                {
-                  "type": "flag_not",
-                  "flag": "terminal_unlocked"
-                },
-                {
-                  "type": "flag_is",
-                  "flag": "lab_code_known",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You press the keys matching the sequence from the specimen data plates: 7... 3... 1... 9. Each key yields like warm cartilage. The keypad flashes green — ACCESS GRANTED. The main screen flickers and begins cycling through restricted processing records. You've unlocked the terminal."
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
+              "type": "flag_not",
               "flag": "terminal_unlocked",
               "value": "true"
-            },
-            {
-              "type": "set_animation",
-              "object": "lab_terminal_keypad",
-              "value": ""
-            },
-            {
-              "type": "add_noise",
-              "amount": 5
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "all_of",
-              "conditions": [
-                {
-                  "type": "flag_not",
-                  "flag": "terminal_unlocked"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "lab_code_known"
-                }
-              ]
             }
           ],
           "then": [
             {
-              "type": "message",
-              "text": "You press a few keys experimentally. The alien characters mean nothing to you — you'd need an access code to get anywhere with this. The data plates on the specimen tanks might have section codes you could use."
+              "type": "open_widget",
+              "widget": "lab_terminal_lock"
             }
           ]
         },
@@ -6960,7 +8075,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A length of neural tendril, severed from something. The cut end still pulses faintly with residual bio-electricity. This one is severed — torn during whatever struggle damaged the security hub. The cut end still pulses faintly with residual bio-electricity. It's gross. It might also be useful."
+              "text": "A length of neural tendril, torn loose during whatever struggle damaged the security hub. The cut end still pulses faintly with residual bio-electricity. It's gross. It might also be useful."
             }
           ]
         },
@@ -7271,7 +8386,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You trace the scratch-map with your fingers, memorizing the layout. A junction ahead splits two ways: LEFT is marked with a helmet symbol and leads eventually to the airlock. RIGHT is gouged with warning marks — a dead end. Whoever made this got further than the Choir expected."
+              "text": "You trace the scratch-map with your fingers, memorizing it. Past a junction the ducts become a whole maze, drawn north-up: from the junction, arrows run WEST, then straight NORTH past a scratched skull and a fan to a way out. A long route winds round through the east, with a deep X at the end of one branch. Whoever made this got further than the Choir expected."
             },
             {
               "type": "add_item",
@@ -7344,20 +8459,28 @@
               "text": "You lean in to examine the security console up close..."
             },
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "terminal_unlocked",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "sec_closeup_override_button"
-                }
-              ]
+              "type": "set_flag",
+              "flag": "security_hub_accessed",
+              "value": "true"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You lean over the console and get your hands on its controls..."
+            },
+            {
+              "type": "set_flag",
+              "flag": "security_hub_accessed",
+              "value": "true"
             },
             {
               "type": "set_view",
@@ -7453,7 +8576,7 @@
     {
       "id": "key_card_drawer",
       "name": "Security Drawer",
-      "description": "A drawer beneath the security console, partially jammed open.",
+      "description": "A drawer unit grown into the wall beside the security console, jammed half-open.",
       "position": {
         "x": 887,
         "y": 328
@@ -7481,28 +8604,80 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "containment_key_card"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "A drawer beneath the security console, jammed partially open. You can see key cards inside — but you'd need to get closer to the console to reach them properly."
+              "text": "A drawer unit grown into the wall beside the console, jammed half-open — probably from whatever fight happened here. Inside, bio-organic key cards in various shades pulse faintly with embedded circuitry. Access cards for different sections of the containment deck."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "containment_key_card"
+            }
+          ],
+          "response": "The cards left in the drawer are a higher clearance level. Too high for you.",
+          "then": []
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "containment_key_card"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You work your fingers into the jammed drawer and pull out a key card. It pulses like a heartbeat in your palm: bio-organic circuitry embedded in compressed cartilage. This should open any standard containment door on the ship."
+            },
+            {
+              "type": "add_item",
+              "item": "containment_key_card"
+            },
+            {
+              "type": "set_flag",
+              "flag": "containment_key_obtained",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "key_card_drawer",
+              "value": ""
             }
           ]
         },
         {
           "verb": "hand",
-          "when": [],
-          "then": [
+          "when": [
             {
-              "type": "message",
-              "text": "You reach for the drawer, but the angle is awkward from here. You need to get up close to the console itself — lean over it and look properly."
+              "type": "has_item",
+              "item": "containment_key_card"
             }
-          ]
+          ],
+          "response": "You already have a key card. The remaining ones are a different clearance level — too high for you.",
+          "then": []
         },
         {
           "verb": "talk",
           "when": [],
-          "response": "A faint label above the drawer slot — three alien glyphs and what looks like a security clearance level.",
+          "response": "A faint label above the drawer slot — three alien glyphs and what looks like a security clearance level. The lowest tier, if you're reading the hierarchy right.",
+          "then": []
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "response": "The drawer slides on organic rails but won't come out of the console. It's grown into the structure.",
           "then": []
         }
       ],
@@ -7875,7 +9050,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Now that you're close, you can see the data plates clearly. Alien script you can't read — but the numbers are universal. Each jar is labeled with a code: 7319-101, 7319-102, 7319-103. The prefix is the same across all three. Section code 7319. That could be useful.",
+              "text": "Now that you're close, you can see the displays beneath the specimen jars clearly. The same four alien characters glow on every one, in the same order: a fern, a double curl, a sprouting snake, a thorny branch. A section code, probably. That could be useful.",
               "voice": "audio/voice/robot_look_first.mp3"
             },
             {
@@ -7915,7 +9090,87 @@
           "then": [
             {
               "type": "message",
-              "text": "You've already noted the section code from the specimen plates — 7-3-1-9."
+              "text": "You've already memorized the four characters from the specimen displays: a fern, a double curl, a sprouting snake, a thorny branch."
+            },
+            {
+              "type": "set_view",
+              "view": "act1_cataloguer_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed"
+            }
+          ],
+          "response": "You stretch toward the cataloguer, but it's on the far side of the gap in the walkway. Out of reach until you find a way across.",
+          "then": []
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "all_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "gap_crossed",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "lab_code_known"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Now that you're close, you can see the displays beneath the specimen jars clearly. The same four alien characters glow on every one, in the same order: a fern, a double curl, a sprouting snake, a thorny branch. A section code, probably. That could be useful.",
+              "voice": "audio/voice/robot_look_first.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "discovery"
+            },
+            {
+              "type": "set_flag",
+              "flag": "lab_code_known",
+              "value": "true"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_cataloguer_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "all_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "gap_crossed",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "lab_code_known",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You've already memorized the four characters from the specimen displays: a fern, a double curl, a sprouting snake, a thorny branch."
             },
             {
               "type": "set_view",
@@ -7968,7 +9223,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Velith Ammonite floats in the amber fluid — part octopus, part nautilus, with a coiled ridged shell and dozens of sinuous arms. Its skin shifts color even in preservation, iridescent patterns rippling across the surface. The green display below scrolls alien glyphs alongside a specimen number: 7319-101."
+              "text": "The Velith Ammonite floats in the amber fluid — part octopus, part nautilus, with a coiled ridged shell and dozens of sinuous arms. Its skin shifts color even in preservation, iridescent patterns rippling across the surface. The green display below scrolls alien glyphs alongside a specimen number."
             }
           ]
         },
@@ -8020,7 +9275,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Kethrani Weaver fills the center tank — eight jointed legs spread wide, a segmented carapace with chitinous ridges, and mandibles that could crush bone. It's bigger than you are. The green display below scrolls alien glyphs alongside a specimen number: 7319-102. Whatever world this came from, you're glad you weren't there."
+              "text": "The Kethrani Weaver fills the center tank — eight jointed legs spread wide, a segmented carapace with chitinous ridges, and mandibles that could crush bone. It's bigger than you are. The green display below scrolls alien glyphs alongside a specimen number. Whatever world this came from, you're glad you weren't there."
             }
           ]
         },
@@ -8072,7 +9327,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Not an animal — a plant. Or something that blurs the line. The Neural Orchid has layered petals in deep burgundy, and thick root tendrils that curl through the amber fluid like searching fingers. The green display reads: 7319-103. A botanical specimen from some alien world, preserved perfectly. The petals seem to open slightly as you watch."
+              "text": "Not an animal — a plant. Or something that blurs the line. The Neural Orchid has layered petals in deep burgundy, and thick root tendrils that curl through the amber fluid like searching fingers. The green display scrolls a specimen number. A botanical specimen from some alien world, preserved perfectly. The petals seem to open slightly as you watch."
             }
           ]
         },
@@ -8129,7 +9384,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Each tank has a teal display screen at its base, scrolling alien glyphs you can't decipher — biological classifications, feeding schedules, who knows. But alongside the glyphs, numbers. Universal, unmistakable numbers. The screens read: 7319-101, 7319-102, 7319-103. The first four digits are the same on every display."
+              "text": "Each tank has a big teal display at its base, and all three show the same four alien characters in the same order: a fern, a double curl, a sprouting snake, a thorny branch. The specimen names differ from tank to tank, but these four never change. Not a name. A section mark. A code, probably. You commit the shapes to memory."
             }
           ]
         },
@@ -8145,7 +9400,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The specimen displays still scroll their alien data alongside the numbers: 7319-101, 7319-102, 7319-103. You've already memorized the section code: 7-3-1-9."
+              "text": "The same four characters on every display: a fern, a double curl, a sprouting snake, a thorny branch. You have them memorized."
             }
           ]
         },
@@ -8160,7 +9415,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You trace your finger along the numbers on each screen: 7319-101... 7319-102... 7319-103. The first four digits repeat on every display — that's not a specimen ID, it's a section code. 7-3-1-9. A code that repeats on every specimen. Worth remembering — it must unlock something on this ship."
+              "text": "You trace each character with a fingertip so you won't forget the shapes or the order: a fern, a double curl, a sprouting snake, a thorny branch. The same four on every tank. It must unlock something on this ship."
             },
             {
               "type": "play_sound",
@@ -8185,7 +9440,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You've already noted the section code: 7-3-1-9. The displays continue scrolling their alien data, but you've got what you need."
+              "text": "You've already got them: a fern, a double curl, a sprouting snake, a thorny branch."
             }
           ]
         },
@@ -8207,8 +9462,8 @@
       "name": "Holographic Planet Display",
       "description": "Holographic projections of cataloged worlds drifting slowly above the archive, most marked in red.",
       "position": {
-        "x": 335,
-        "y": 0
+        "x": 521,
+        "y": 335
       },
       "size": {
         "width": 383,
@@ -8226,7 +9481,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 1.19
+        "scale": 0.4
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -8414,7 +9669,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The docking clamps are open, still showing the outline of your ship's hull in wear patterns. The docking clamps are open, still showing the outline of a ship's hull in wear patterns. Something about the shape tugs at your memory — your ship? A name surfaces: Outrider. Your ship. Your way out. Jettisoned. Probably automated: the Choir don't want escape vehicles lying around for specimens to find. Your ship is gone. You're not leaving this way."
+              "text": "The docking clamps are open, still showing the outline of a ship's hull in wear patterns. Something about the shape tugs at your memory — your ship? A name surfaces: Outrider. Your ship. Your way out. Jettisoned. Probably automated: the Choir don't want escape vehicles lying around for specimens to find. Your ship is gone. You're not leaving this way."
             },
             {
               "type": "play_sound",
@@ -23040,7 +24295,7 @@
       },
       "size": {
         "width": 503,
-        "height": 72
+        "height": 70
       },
       "visual": {
         "color": "rgba(70, 130, 180, 0.25)",
@@ -23094,7 +24349,7 @@
     {
       "id": "platform_gap",
       "name": "Torn Railing",
-      "description": "A section of walkway railing has been torn away, leaving a gap over the drainage pit below. Organic conduits run along the ceiling above.",
+      "description": "A section of walkway railing has been torn away, leaving a gap over the drainage pit. The cataloguer's platform has a solid railing on the far side.",
       "position": {
         "x": 580,
         "y": 400
@@ -23115,13 +24370,14 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "gap_crossed"
+              "flag": "gap_crossed",
+              "value": "true"
             }
           ],
           "then": [
             {
               "type": "message",
-              "text": "The walkway railing is torn apart here — twisted metal and shredded organic cabling hanging over a gap. Below, the drainage pit drops into darkness. Above, thick conduits run along the ceiling toward the cataloguer's alcove. The gap is too wide to step across, but with the right tool you might be able to hook onto those overhead conduits and swing across."
+              "text": "The walkway railing is torn apart here, twisted metal and shredded cabling hanging over a gap. Below, the drainage pit drops into darkness. The far side, where the cataloguer works, still has a solid railing. Too wide to jump. But if you could throw something across that would catch on that railing, and keep hold of the other end..."
             }
           ]
         },
@@ -23134,14 +24390,16 @@
               "value": "true"
             }
           ],
-          "response": "The gap in the walkway. You crossed it once — you can cross it again."
+          "response": "Your grappling line spans the gap, the hook bitten deep into the far railing. You can cross whenever you need to.",
+          "then": []
         },
         {
           "verb": "hand",
           "when": [
             {
               "type": "flag_not",
-              "flag": "gap_crossed"
+              "flag": "gap_crossed",
+              "value": "true"
             }
           ],
           "then": [
@@ -23165,67 +24423,97 @@
               "value": "true"
             }
           ],
-          "response": "You grab the overhead conduit and swing across the gap again. Easier the second time."
+          "response": "You go hand over hand along your line above the pit. Easier the second time.",
+          "then": []
         },
         {
           "verb": "use_item",
-          "item": "surgical_probe",
+          "item": "grappling_line",
           "when": [
             {
               "type": "flag_not",
-              "flag": "gap_crossed"
-            }
-          ],
-          "response": "The surgical probe is sharp, but it's a delicate instrument — not a grappling hook. You need something longer, something you could throw across and hold onto."
-        },
-        {
-          "verb": "use_item",
-          "item": "severed_neural_tendril",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "gap_crossed"
+              "flag": "gap_crossed",
+              "value": "true"
             }
           ],
           "then": [
             {
               "type": "message",
-              "text": "You loop the neural tendril around the stub of torn railing on the far side. The organic fibers grip the metal like a living rope. You test it with your weight — it stretches but holds. You swing across the gap, feet landing on solid walkway. The tendril tightens its grip on the railing, forming a permanent handhold. Now you can reach the cataloguer and its specimen jars."
+              "text": "You swing the hook in a widening circle and let it fly. It clangs off the far railing and slides, then the barb bites. You haul until the line is taut and lash your end to the torn stump of railing on this side. Then, hand over hand with your legs hooked over the strap, you shimmy across the pit. The strap creaks. Fluid drips somewhere far below. Then there's metal under your boots. You're across, and the cataloguer is within reach."
             },
             {
-              "type": "play_sound",
-              "sound": "discovery"
+              "type": "remove_item",
+              "item": "grappling_line"
             },
             {
               "type": "set_flag",
               "flag": "gap_crossed",
               "value": "true"
+            },
+            {
+              "type": "show_object",
+              "object": "gap_grappling_line"
+            },
+            {
+              "type": "play_sound",
+              "sound": "discovery"
             }
           ]
         },
         {
           "verb": "use_item",
-          "item": "surgical_probe",
+          "item": "restraint_strap",
           "when": [
             {
-              "type": "flag_is",
+              "type": "flag_not",
               "flag": "gap_crossed",
               "value": "true"
             }
           ],
-          "response": "You've already crossed the gap. The overhead conduits are within reach now."
+          "then": [
+            {
+              "type": "message",
+              "text": "You could tie one end here, but the other end needs something to catch on across the gap. Thrown loose, the strap would just flop into the pit."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "carcass_hook",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You could throw the hook across, but then what? With nothing tied to it, you'd just be throwing away a perfectly good hook."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pod_glass_shard",
+          "when": [],
+          "response": "The shard is sharp, but sharp won't get you across. You need something that can reach the far railing and hold on.",
+          "then": []
+        },
+        {
+          "verb": "use_item",
+          "item": "surgical_probe",
+          "when": [],
+          "response": "The surgical probe is a delicate instrument, not a grappling hook.",
+          "then": []
         },
         {
           "verb": "use_item",
           "item": "severed_neural_tendril",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "gap_crossed",
-              "value": "true"
-            }
-          ],
-          "response": "You've already crossed the gap. No need for the tendril."
+          "when": [],
+          "response": "The tendril is barely a foot long and slick with fluid. You'd need something much longer, and something to catch on the far railing.",
+          "then": []
         },
         {
           "verb": "move",
@@ -23306,7 +24594,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Detailed anatomical cross-sections of... you. A goblin's entire nervous system mapped in glowing green lines. Organs catalogued, bone structure measured, pain receptors highlighted in red. They've been studying your kind. Thoroughly."
+              "text": "Detailed anatomical cross-sections of... you. A human nervous system mapped in glowing green lines. Organs catalogued, bone structure measured, pain receptors highlighted in red. They've been studying your kind. Thoroughly."
             }
           ]
         },
@@ -23353,23 +24641,157 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "default"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "Thick straps bolted to the examination table, worn smooth by years of struggling. The buckles are sized for something much larger than you — but smaller buckle holes have been punched in recently. Your size."
+              "text": "Thick straps bolted to the examination table, worn smooth by years of struggling. The buckles are sized for something much larger than you, but smaller buckle holes have been punched in recently. Your size. Whatever these are made of, they were built to take a lot of weight."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "cut"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "One strap hangs severed where you cut it free. The rest wait for their next occupant."
             }
           ]
         },
         {
           "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "default"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You test the straps. They're impossibly strong. Whatever was held here fought hard and long, and still couldn't break free. You'll never tear one loose by hand. You'd need something that can cut this material."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "cut"
+            }
+          ],
+          "response": "You've already cut a strap free. One is all you need.",
+          "then": []
+        },
+        {
+          "verb": "use_item",
+          "item": "surgical_probe",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "default"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You slide the probe's needle-fine edge under a strap where it meets the bolt. Choir tools for Choir flesh: the bio-material parts like wet paper. A few careful strokes and a long strap comes free, buckle and all. It was sized for something twice your height, so there's plenty of length. And it's strong enough to hold your weight."
+            },
+            {
+              "type": "add_item",
+              "item": "restraint_strap"
+            },
+            {
+              "type": "set_state",
+              "object": "restraint_straps",
+              "state": "cut"
+            },
+            {
+              "type": "set_flag",
+              "flag": "restraint_strap_cut",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "discovery"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "surgical_probe",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "cut"
+            }
+          ],
+          "response": "You've already cut a strap free. One is all you need.",
+          "then": []
+        },
+        {
+          "verb": "use_item",
+          "item": "pod_glass_shard",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "default"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You saw at a strap with the glass shard. The edge skates across the surface without leaving a mark, as if the material was made to resist exactly this. You need a proper cutting tool, something made for this ship's materials."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pod_glass_shard",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "restraint_straps",
+              "state": "cut"
+            }
+          ],
+          "response": "You've already cut a strap free.",
+          "then": []
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "You test the straps. They're impossibly strong — some kind of bioengineered material. Whatever was held here fought hard and long, and still couldn't break free."
+              "text": "\"Who did they keep here?\" you whisper. The worn leather doesn't say. The punched holes in your size say enough."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "response": "The straps are bolted to the table. You'd have to cut one free.",
+          "then": []
         }
       ]
     },
@@ -23405,7 +24827,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Your blood runs cold. Lying in the drawer is a goblin. Like you. Dead — for some time, by the look of it. The eyes are open, staring at nothing. Surgical marks run across its chest, precise and methodical. You weren't the first specimen to wake up."
+              "text": "Your blood runs cold. Lying in the drawer is a person. A human, like you. Dead — for some time, by the look of it. The eyes are open, staring at nothing. Surgical marks run across its chest, precise and methodical. You weren't the first specimen to wake up."
             },
             {
               "type": "play_sound",
@@ -23430,7 +24852,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The dead goblin lies still in its drawer. The surgical precision of the marks on its chest tells you everything about what the Choir do to their specimens. Whatever happened to this one... you won't let it happen to you."
+              "text": "The dead man lies still in his drawer. The surgical precision of the marks on its chest tells you everything about what the Choir do to their specimens. Whatever happened to this one... you won't let it happen to you."
             }
           ]
         },
@@ -23446,7 +24868,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You reach into the drawer and find — a body. A goblin, like you. Dead. You gently close its eyes. The skin is cold but not rigid. It hasn't been dead that long. You weren't the first to wake up here. And the first one didn't make it."
+              "text": "You reach into the drawer and find — a body. A human, like you. Dead. You gently close his eyes. The skin is cold but not rigid. It hasn't been dead that long. You weren't the first to wake up here. And the first one didn't make it."
             },
             {
               "type": "play_sound",
@@ -23965,437 +25387,16 @@
       ]
     },
     {
-      "id": "sec_closeup_keypad",
-      "name": "Bio-Organic Keypad",
-      "description": "A fleshy keypad next to the main display. Four input slots glow faintly, awaiting a code sequence.",
-      "position": {
-        "x": 23,
-        "y": 277
-      },
-      "size": {
-        "width": 140,
-        "height": 256
-      },
-      "visual": {
-        "color": "#3a4a5a",
-        "label": "Keypad",
-        "animation": "pulse"
-      },
-      "initial_state": "locked",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "A bio-organic keypad with four input slots, each glowing a dull amber. The symbols on each key resemble numbers — or what passes for numbers in the Choir's notation. You'd need a specific four-digit code to activate this console."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "unlocked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The keypad glows green — code accepted. The console is active and ready for commands."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_sequence_known"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You press buttons at random. The keypad flashes red and emits a harsh buzz — wrong code. The ship's security system logs the failed attempt. You'd better find the right code before you trigger a lockout."
-            },
-            {
-              "type": "add_noise",
-              "amount": 5
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            },
-            {
-              "type": "flag_is",
-              "flag": "security_sequence_known",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You enter the code from the specimen data plates: 7-3-1-9. The keypad pulses green. The console hums to life — screens sharpen, surveillance feeds stabilize. But the main override controls are still locked behind a physical lever. One step at a time."
-            },
-            {
-              "type": "set_state",
-              "object": "sec_closeup_keypad",
-              "state": "unlocked"
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
-              "flag": "security_hub_accessed",
-              "value": "true"
-            },
-            {
-              "type": "set_animation",
-              "object": "sec_closeup_keypad",
-              "value": ""
-            },
-            {
-              "type": "set_state",
-              "object": "sec_closeup_lever",
-              "state": "ready"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "surgical_probe",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "surgical_probe"
-            },
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_sequence_known"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You try to pry open the keypad with the surgical probe, hoping to bypass it. The probe slides into a seam — and the keypad's bio-organic membrane clamps down on it. The ship's immune system treats the probe as an intrusion. You yank it free before the membrane dissolves it. Brute force won't work here. You need the code."
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "\"7... 3... 1... 9?\" you mutter, trying to remember if those were the numbers on the specimen plates. You need to be sure before you try.",
-          "then": []
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "response": "The keypad is embedded in the console's living surface. It can't be removed.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "sec_closeup_lever",
-      "name": "Override Lever",
-      "description": "A heavy bio-mechanical lever behind a protective membrane. The main containment override.",
-      "position": {
-        "x": 803,
-        "y": 249
-      },
-      "size": {
-        "width": 120,
-        "height": 280
-      },
-      "visual": {
-        "color": "#5a3a3a",
-        "label": "Lever"
-      },
-      "initial_state": "locked",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_lever",
-              "state": "locked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "A heavy lever behind a thick bio-organic membrane — the main containment override control. The membrane is sealed tight; it won't open until the console is active. Even then, pulling this lever will be loud. Very loud. Whatever is patrolling this deck will notice."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_lever",
-              "state": "ready"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The membrane has retracted. The lever is exposed — a thick organic handle connected to the ship's containment lock system. Pulling it will override every containment lock on this deck. Including the ventilation shaft grate in the corridor."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_lever",
-              "state": "locked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You push against the membrane. It's rubbery and warm, giving slightly under your hands but refusing to tear. The lever behind it is tantalizingly close. You need to activate the console first — the membrane retracts when the system is online."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_lever",
-              "state": "ready"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You grab the lever with both hands and pull. It resists — then gives with a wet, organic crack. Across the deck, you hear the deep thunk of containment locks disengaging. Every secured door, every grated vent, every sealed passage on this level just opened. The surveillance feeds show the Curator pausing mid-stride, head tilting. It knows. You've just made a lot of noise — but you've also opened every path forward."
-            },
-            {
-              "type": "set_state",
-              "object": "sec_closeup_lever",
-              "state": "pulled"
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "set_flag",
-              "flag": "ship_layout_known",
-              "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 20
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The lever is locked in the pulled position. All containment locks on this deck are open. There's no putting them back."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "surgical_probe",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "surgical_probe"
-            },
-            {
-              "type": "object_state",
-              "object": "sec_closeup_lever",
-              "state": "locked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You try to cut through the membrane with the surgical probe. The tip pierces the surface, but the membrane heals almost instantly — the ship's regeneration is too fast. You need to get the console active so the membrane retracts on its own."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "\"Containment override,\" you read from the console label. \"One pull and every lock on this deck opens. No going back.\"",
-          "then": []
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "response": "The lever is anchored deep in the console's internal structure. It moves in one direction only — and that's a big decision.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "sec_closeup_drawer",
-      "name": "Key Card Drawer",
-      "description": "A small drawer beneath the console, jammed partially open. Key cards glint inside.",
-      "position": {
-        "x": 904,
-        "y": -23
-      },
-      "size": {
-        "width": 116,
-        "height": 171
-      },
-      "visual": {
-        "color": "#3a3a3a",
-        "label": "Drawer",
-        "animation": "glimmer"
-      },
-      "sprite": {
-        "file": "sprites/key_card_drawer.png",
-        "frame_width": 643,
-        "frame_height": 714,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.18
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "A drawer jammed half-open — probably from whatever fight happened here. Inside, you can see bio-organic key cards in various shades, each pulsing faintly with embedded circuitry. These are access cards for different sections of the containment deck."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "not_has_item",
-              "item": "containment_key_card"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "You pull out a key card — it pulses like a heartbeat in your palm. Bio-organic circuitry embedded in compressed cartilage. This should open any standard containment door on the ship."
-            },
-            {
-              "type": "add_item",
-              "item": "containment_key_card"
-            },
-            {
-              "type": "set_flag",
-              "flag": "containment_key_obtained",
-              "value": "true"
-            },
-            {
-              "type": "set_animation",
-              "object": "sec_closeup_drawer",
-              "value": ""
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "containment_key_card"
-            }
-          ],
-          "response": "You already have a key card. The remaining ones are a different clearance level — too high for you.",
-          "then": []
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "A faint label above the drawer slot — three alien glyphs and what looks like a security clearance level. The lowest tier, if you're reading the hierarchy right.",
-          "then": []
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "response": "The drawer slides on organic rails but won't detach from the console. It's grown into the structure.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
       "id": "sec_closeup_monitor",
       "name": "Surveillance Feeds",
       "description": "Multiple screens showing surveillance feeds from across the containment deck.",
       "position": {
-        "x": 595,
-        "y": 328
+        "x": 632,
+        "y": 76
       },
       "size": {
-        "width": 208,
-        "height": 171
+        "width": 218,
+        "height": 222
       },
       "visual": {
         "color": "#2a3a4a",
@@ -24408,27 +25409,6 @@
           "verb": "look",
           "when": [
             {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The surveillance screens show mostly static — the console needs to be activated before they'll show anything useful. You can make out flickering shapes behind the noise, but nothing clear."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "unlocked"
-            },
-            {
               "type": "flag_not",
               "flag": "curator_location_known"
             }
@@ -24436,7 +25416,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The feeds sharpen with the console active. You see: the corridor, empty. The feeding station, cages glowing. The processing lab, dark. And there — a tall figure moving with mechanical precision through a distant passageway. The Curator, making its rounds. It's methodical, predictable. You could time your movements around its patrol pattern."
+              "text": "The feeds flicker from camera to camera. You see: the corridor, empty. The feeding station, cages glowing. The processing lab, dark. And there — a tall figure moving with mechanical precision through a distant passageway. The Curator, making its rounds. It's methodical, predictable. You could time your movements around its patrol pattern."
             },
             {
               "type": "play_sound",
@@ -24485,12 +25465,12 @@
       "name": "System Status Display",
       "description": "A readout showing the current status of the containment deck's systems.",
       "position": {
-        "x": 117,
-        "y": 149
+        "x": 132,
+        "y": 100
       },
       "size": {
-        "width": 249,
-        "height": 131
+        "width": 202,
+        "height": 200
       },
       "visual": {
         "color": "#2a4a3a",
@@ -24503,23 +25483,6 @@
           "verb": "look",
           "when": [
             {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "locked"
-            }
-          ],
-          "response": "The status display is dark — the console needs power before it will show anything.",
-          "then": []
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "sec_closeup_keypad",
-              "state": "unlocked"
-            },
-            {
               "type": "flag_not",
               "flag": "security_locks_overridden"
             }
@@ -24527,7 +25490,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The status display comes alive with alien readouts. You can parse the basics: containment locks ENGAGED across all sections. Ventilation grates SEALED. Specimen counts for each cell. And a deck map — the full layout of this level. You memorize the important bits: the ventilation shaft connects the corridor to the airlock bay. If you could get the vent grate open..."
+              "text": "The status screen glows alarm-red, rings of light pulsing around a sensor like an eye. Alien readouts scroll across it. You can parse the basics: containment locks ENGAGED across all sections. Ventilation grates SEALED. Specimen counts for each cell. And a deck map — the full layout of this level. You memorize the important bits: the ventilation shaft connects the corridor to the airlock bay. If you could get the vent grate open... One line blinks beside a red cross: EMERGENCY OVERRIDE — NOT ARMED."
             }
           ]
         },
@@ -24559,16 +25522,77 @@
       "hiding_spot": false
     },
     {
+      "id": "sec_closeup_override_button_dark",
+      "name": "Emergency Override (dark)",
+      "description": "A red emergency override button. Its light is dead.",
+      "position": {
+        "x": 118,
+        "y": 668
+      },
+      "size": {
+        "width": 69,
+        "height": 80
+      },
+      "visual": {
+        "color": "rgba(200, 50, 50, 0.3)",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/override_button_dark.png",
+        "frame_width": 99,
+        "frame_height": 114,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.7
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A red emergency button under a cracked cowl, its light dead. Alien script curls around it, and a cross symbol: some kind of containment override. It isn't broken, just unarmed. Something elsewhere on the ship's network has to wake it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You press it. It sinks in limply and springs back. Nothing. The override is waiting to be armed — from some other system on this deck."
+            },
+            {
+              "type": "add_noise",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "response": "It's a button. It doesn't talk back — and right now it doesn't even light up.",
+          "then": []
+        }
+      ],
+      "hiding_spot": false
+    },
+    {
       "id": "sec_closeup_override_button",
       "name": "Emergency Override",
       "description": "A red emergency button that appeared after the ship's processing terminal was accessed.",
       "position": {
-        "x": 116,
-        "y": 505
+        "x": 118,
+        "y": 668
       },
       "size": {
         "width": 69,
-        "height": 106
+        "height": 80
       },
       "visual": {
         "color": "rgba(200, 50, 50, 0.3)",
@@ -24592,7 +25616,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A red emergency override button — it wasn't glowing before. Accessing the processing terminal must have activated emergency protocols across the ship's network. The medic cross symbol suggests this is a containment safety override. Press it to disengage the deck's containment locks."
+              "text": "The red emergency override button is glowing now. Unlocking the processing terminal armed the ship's emergency protocols. The medic cross marks it as a containment safety override. Pressing it will release every containment lock on this deck — including the vent grate in the corridor floor."
             }
           ]
         },
@@ -24749,7 +25773,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Cross-referencing with your map: the LEFT tunnel is marked with a small helmet symbol — hazardous but the correct path toward the airlock. The RIGHT tunnel is scored with deep warning gouges — a dead end. The mapmaker was thorough."
+              "text": "Cross-referencing with your map: these are the same marks. WEST, the left tunnel, carries the arrows, then the route runs straight north toward the skull (bad air: you'll want protection). EAST, the right tunnel, winds the long way round through the ducts, past a branch gouged with an X. The mapmaker was thorough."
             }
           ]
         },
@@ -24847,7 +25871,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The air behaves differently at the junction. From the LEFT, warm air carries a sharp chemical smell — acrid, metallic, wrong. From the RIGHT, the air is stale and dead — no circulation, as if the tunnel ends."
+              "text": "The air behaves differently at the junction. From the LEFT, warm air carries a sharp chemical smell: acrid, metallic, wrong. From the RIGHT, the air is stale and slow, as if it has wandered a long way to get here."
             }
           ]
         },
@@ -24875,15 +25899,15 @@
     },
     {
       "id": "nav_act1_vent_junction_to_act1_vent_gas_chamber",
-      "name": "Left Tunnel",
+      "name": "West Duct",
       "description": "The left branch of the junction. A faint yellow-green haze drifts from it.",
       "position": {
-        "x": 20,
-        "y": 200
+        "x": 95,
+        "y": 187
       },
       "size": {
-        "width": 180,
-        "height": 300
+        "width": 205,
+        "height": 347
       },
       "visual": {
         "color": "rgba(100, 130, 200, 0.2)",
@@ -24902,7 +25926,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The left tunnel stretches into a yellowish haze. Something chemical hangs in the air. It could be dangerous… or it could be nothing."
+              "text": "The left tunnel. A faint yellowish haze curls out of it, and the air from it smells sharp and chemical."
             }
           ]
         },
@@ -24917,7 +25941,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Your map marks this as the correct path. The helmet symbol means you'll need protection. The chemical haze confirms it — toxic gas ahead."
+              "text": "Your map marks WEST, this way, as the route: straight on north after it, toward a scratched skull. The skull means the air goes bad. You'll want protection."
             }
           ]
         },
@@ -24927,11 +25951,11 @@
           "then": [
             {
               "type": "set_view",
-              "view": "act1_vent_gas_chamber"
+              "view": "act1_vent_maze_a"
             },
             {
               "type": "message",
-              "text": "You crawl into the left tunnel. The air grows warmer, sharper. A yellow-green haze thickens around you."
+              "text": "You crawl into the left tunnel. It opens into more ducts, ribbed and red and all alike. Somewhere ahead, the air has a faint chemical tang."
             }
           ]
         },
@@ -24959,15 +25983,15 @@
     },
     {
       "id": "nav_act1_vent_junction_to_act1_vent_collapsed",
-      "name": "Right Tunnel",
+      "name": "East Duct",
       "description": "The right branch of the junction. Darker and narrower than the left.",
       "position": {
-        "x": 760,
-        "y": 200
+        "x": 670,
+        "y": 187
       },
       "size": {
-        "width": 180,
-        "height": 300
+        "width": 220,
+        "height": 347
       },
       "visual": {
         "color": "rgba(100, 130, 200, 0.2)",
@@ -24986,7 +26010,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The right tunnel is narrower and darker. The air from it is completely still."
+              "text": "The right tunnel is darker. The air from it is stale and still."
             }
           ]
         },
@@ -25001,7 +26025,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Your map marks this tunnel with deep warning gouges. Dead end. But someone made it that far… there might be something worth finding."
+              "text": "Your map shows the EAST ducts winding the long way round. Off to one side an X is gouged deep: something there, at the end of a branch."
             }
           ]
         },
@@ -25011,11 +26035,11 @@
           "then": [
             {
               "type": "set_view",
-              "view": "act1_vent_collapsed"
+              "view": "act1_vent_maze_g"
             },
             {
               "type": "message",
-              "text": "You squeeze into the narrower right tunnel. The walls close in. The air is stale and dead."
+              "text": "You squeeze into the right tunnel. It branches almost at once into ducts that all look the same."
             }
           ]
         },
@@ -25179,12 +26203,12 @@
       "name": "Dissolved Remains",
       "description": "The partially dissolved remains of a large creature.",
       "position": {
-        "x": 600,
-        "y": 300
+        "x": 520,
+        "y": 370
       },
       "size": {
-        "width": 200,
-        "height": 250
+        "width": 290,
+        "height": 340
       },
       "visual": {
         "color": "rgba(160, 140, 80, 0.3)",
@@ -25253,12 +26277,12 @@
       "name": "Tunnel Ahead",
       "description": "The tunnel continues through the gas toward a distant mechanical sound.",
       "position": {
-        "x": 350,
-        "y": 30
+        "x": 390,
+        "y": 160
       },
       "size": {
-        "width": 260,
-        "height": 150
+        "width": 200,
+        "height": 200
       },
       "visual": {
         "color": "rgba(100, 130, 200, 0.2)",
@@ -25359,7 +26383,7 @@
     },
     {
       "id": "nav_act1_vent_gas_to_act1_vent_junction",
-      "name": "Back to Junction",
+      "name": "Back to the Ducts",
       "description": "The tunnel back to the junction.",
       "position": {
         "x": 350,
@@ -25381,7 +26405,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The tunnel back to the junction. The air is cleaner that direction."
+              "text": "The duct back the way you came. The air is cleaner in that direction."
             }
           ]
         },
@@ -25391,11 +26415,11 @@
           "then": [
             {
               "type": "set_view",
-              "view": "act1_vent_junction"
+              "view": "act1_vent_maze_f"
             },
             {
               "type": "message",
-              "text": "You retreat from the gas back to the junction. The air clears as you crawl."
+              "text": "You retreat from the gas, back into the ducts. The air clears as you crawl."
             }
           ]
         },
@@ -25426,12 +26450,12 @@
       "name": "Ventilation Fan",
       "description": "A massive ventilation fan blocks the entire passage.",
       "position": {
-        "x": 200,
-        "y": 80
+        "x": 270,
+        "y": 93
       },
       "size": {
-        "width": 560,
-        "height": 450
+        "width": 430,
+        "height": 533
       },
       "visual": {
         "color": "rgba(120, 100, 100, 0.3)",
@@ -25583,12 +26607,12 @@
       "name": "Fan Mechanism",
       "description": "The fan's exposed drive mechanism on the wall.",
       "position": {
-        "x": 760,
-        "y": 200
+        "x": 735,
+        "y": 220
       },
       "size": {
-        "width": 180,
-        "height": 250
+        "width": 165,
+        "height": 293
       },
       "visual": {
         "color": "rgba(180, 140, 100, 0.3)",
@@ -25661,6 +26685,7 @@
         },
         {
           "verb": "use_item",
+          "item": "surgical_probe",
           "when": [
             {
               "type": "has_item",
@@ -25700,6 +26725,92 @@
         },
         {
           "verb": "use_item",
+          "item": "pod_glass_shard",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_fan",
+              "state": "spinning"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That won't fit in the mechanism gap. You need something long, thin, and sturdy enough to jam the gears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "specimen_tag",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_fan",
+              "state": "spinning"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That won't fit in the mechanism gap. You need something long, thin, and sturdy enough to jam the gears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "severed_neural_tendril",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_fan",
+              "state": "spinning"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That won't fit in the mechanism gap. You need something long, thin, and sturdy enough to jam the gears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "containment_key_card",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_fan",
+              "state": "spinning"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That won't fit in the mechanism gap. You need something long, thin, and sturdy enough to jam the gears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "crew_datapad",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_fan",
+              "state": "spinning"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That won't fit in the mechanism gap. You need something long, thin, and sturdy enough to jam the gears."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "choir_access_chip",
           "when": [
             {
               "type": "object_state",
@@ -25879,12 +26990,12 @@
       "name": "Skeletal Figure",
       "description": "The skeleton of a large alien creature propped against the rubble.",
       "position": {
-        "x": 550,
-        "y": 250
+        "x": 515,
+        "y": 160
       },
       "size": {
-        "width": 180,
-        "height": 300
+        "width": 285,
+        "height": 480
       },
       "visual": {
         "color": "rgba(200, 200, 180, 0.3)",
@@ -26048,12 +27159,12 @@
       "name": "Wall Scratches",
       "description": "Scratch marks on the walls near the skeleton.",
       "position": {
-        "x": 100,
-        "y": 300
+        "x": 110,
+        "y": 200
       },
       "size": {
-        "width": 180,
-        "height": 200
+        "width": 110,
+        "height": 240
       },
       "visual": {
         "color": "rgba(200, 160, 100, 0.25)",
@@ -26086,7 +27197,7 @@
           "then": [
             {
               "type": "message",
-              "text": "These match the warning marks on your map. Whoever scratched the map in the entry shaft came here first, found the dead end, then went back and left warnings for the next escape attempt. The mapmaker and this skeleton might not be the same person."
+              "text": "These match the X gouged on your map. Whoever scratched the map in the entry shaft came this way first, found the dead end, then went back and marked it for the next escape attempt. The mapmaker and this skeleton might not be the same person."
             }
           ]
         },
@@ -26114,7 +27225,7 @@
     },
     {
       "id": "nav_act1_vent_collapsed_to_act1_vent_junction",
-      "name": "Back to Junction",
+      "name": "Back to the Ducts",
       "description": "The tunnel back to the junction.",
       "position": {
         "x": 350,
@@ -26136,7 +27247,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The tunnel back to the junction. Nothing more to find here."
+              "text": "The duct back the way you came."
             }
           ]
         },
@@ -26146,11 +27257,11 @@
           "then": [
             {
               "type": "set_view",
-              "view": "act1_vent_junction"
+              "view": "act1_vent_maze_i"
             },
             {
               "type": "message",
-              "text": "You crawl back to the junction. The dead end yields nothing more — except the datapad, if you took it."
+              "text": "You back out of the dead end and into the ducts again."
             }
           ]
         },
@@ -26181,12 +27292,12 @@
       "name": "Crack in Wall",
       "description": "A crack in the vent wall revealing the void of space.",
       "position": {
-        "x": 50,
-        "y": 150
+        "x": 165,
+        "y": 10
       },
       "size": {
-        "width": 200,
-        "height": 300
+        "width": 140,
+        "height": 380
       },
       "visual": {
         "color": "rgba(100, 150, 220, 0.25)",
@@ -26230,12 +27341,12 @@
       "name": "Exit Hatch",
       "description": "The vent shaft opens into a larger chamber below.",
       "position": {
-        "x": 350,
-        "y": 450
+        "x": 315,
+        "y": 420
       },
       "size": {
-        "width": 260,
-        "height": 200
+        "width": 400,
+        "height": 213
       },
       "visual": {
         "color": "rgba(100, 130, 200, 0.25)",
@@ -26501,166 +27612,2186 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.12
-      },
-      "shadow": {
-        "offset_x": 0,
-        "offset_y": 2,
-        "opacity": 1,
-        "width": 60,
-        "height": 10
       }
+    },
+    {
+      "id": "morgue_carcass_hook",
+      "name": "Carcass Hook",
+      "description": "A barbed bio-metal hook jammed into the lip of an open drawer.",
+      "position": {
+        "x": 300,
+        "y": 395
+      },
+      "size": {
+        "width": 33,
+        "height": 60
+      },
+      "visual": {
+        "color": "#5a5a4a",
+        "label": "Hook",
+        "animation": "glimmer"
+      },
+      "sprite": {
+        "file": "sprites/carcass_hook.png",
+        "frame_width": 416,
+        "frame_height": 748,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.08
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A heavy carcass hook, sunk into the lip of an open drawer. The Choir must use these to drag bodies out for processing. The tip is barbed and crusted with something dark. Barbed things catch, and they hold."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "carcass_hook_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "You work the hook free of the drawer with a wet creak. It's heavier than it looks and curved like a talon, with a thick eyelet at the top. The kind of thing you'd tie a line to."
+            },
+            {
+              "type": "add_item",
+              "item": "carcass_hook"
+            },
+            {
+              "type": "set_flag",
+              "flag": "carcass_hook_taken",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "morgue_carcass_hook"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You eye the hook and the drawer it's buried in. \"Not me,\" you mutter. \"Not today.\""
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "response": "It's jammed fast in the drawer lip. You'd have to pull it free by hand.",
+          "then": []
+        }
+      ]
+    },
+    {
+      "id": "gap_grappling_line",
+      "name": "Your Grappling Line",
+      "description": "Your grappling line, hooked onto the far railing and spanning the gap.",
+      "position": {
+        "x": 664,
+        "y": 592
+      },
+      "size": {
+        "width": 256,
+        "height": 171
+      },
+      "visual": {
+        "color": "#6a5a3a",
+        "label": "Line"
+      },
+      "sprite": {
+        "file": "sprites/grappling_line_rigged.png",
+        "frame_width": 512,
+        "frame_height": 256,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your line is still there, the hook bitten deep into the far railing. You can cross whenever you need to."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You give the line a tug. Rock solid. Better to leave it rigged in case you need to cross again."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Good hook,\" you tell it. It's the nicest thing anyone's said on this ship."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_a_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 360,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_b"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_a_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_junction"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_b_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 380,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_e"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_b_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_c"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_b_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_a"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_c_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 360,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_d"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_c_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_b"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_d_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_e"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_d_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_c"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_e_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 380,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_f"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_e_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_d"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_e_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_b"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_f_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 360,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_gas_chamber"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_f_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_n"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_f_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_e"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_g_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 380,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_h"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_g_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_junction"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_h_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 360,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_k"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_h_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_i"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_h_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_g"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_i_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 380,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_collapsed"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_i_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_h"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_k_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 380,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_l"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_k_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_m"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_k_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_h"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_l_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_k"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vent_maze_sealed_grate",
+      "name": "Sealed Grate",
+      "description": "A heavy grate bolted over a sealed vent.",
+      "position": {
+        "x": 395,
+        "y": 220
+      },
+      "size": {
+        "width": 175,
+        "height": 253
+      },
+      "visual": {
+        "color": "rgba(120, 100, 80, 0.2)",
+        "label": "Grate"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A heavy grate, rusted solid over a sealed vent. Old claw marks score the wall beside it: something else ended up here, and tried to get out. Dead end."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You rattle the grate. It doesn't move a hair. Whoever left those claw marks had the same luck."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Wrong way,\" you tell yourself. The duct agrees."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "response": "It's bolted shut. You'll have to go back.",
+          "then": []
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_m_north",
+      "name": "Duct (straight ahead)",
+      "description": "A duct leading north.",
+      "position": {
+        "x": 360,
+        "y": 210
+      },
+      "size": {
+        "width": 220,
+        "height": 255
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↑ Ahead",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct runs on straight ahead, deeper into the dark. A faint teal glow hangs somewhere far along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_n"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_m_east",
+      "name": "Duct (right)",
+      "description": "A duct leading east.",
+      "position": {
+        "x": 660,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "Right →",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the right wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_k"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_n_west",
+      "name": "Duct (left)",
+      "description": "A duct leading west.",
+      "position": {
+        "x": 95,
+        "y": 187
+      },
+      "size": {
+        "width": 205,
+        "height": 347
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "← Left",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side duct opens in the left wall, round and black."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_f"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav_vent_maze_n_south",
+      "name": "Duct (back)",
+      "description": "A duct leading south.",
+      "position": {
+        "x": 150,
+        "y": 660
+      },
+      "size": {
+        "width": 660,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100, 130, 200, 0.2)",
+        "label": "↓ Back",
+        "nav": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The duct behind you. Every stretch of this place looks the same from here."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_vent_maze_m"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold ribbed metal, slick with condensation. It hums faintly under your palm."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Your whisper runs away down the duct and comes back as a dozen whispers. None of them helpful."
+            }
+          ]
+        }
+      ]
     }
   ],
   "puzzle_widgets": [
     {
-      "id": "lab_access_keypad",
+      "id": "lab_terminal_lock",
       "widget_type": "keypad",
-      "position": {
-        "x": 420,
-        "y": 310
-      },
-      "size": {
-        "width": 70,
-        "height": 90
-      },
-      "view": "act1_processing_lab",
-      "initially_visible": true,
+      "presentation": "overlay",
       "config": {
+        "title": "Terminal Access",
+        "prompt": "Eight keys etched with alien characters. The display wants four of them.",
+        "columns": 4,
+        "keys": [
+          {
+            "value": "thorn",
+            "image": "ui/glyph_thorn.png",
+            "label": "Thorny branch"
+          },
+          {
+            "value": "spiral",
+            "image": "ui/glyph_spiral.png",
+            "label": "Spiral"
+          },
+          {
+            "value": "fern",
+            "image": "ui/glyph_fern.png",
+            "label": "Fern"
+          },
+          {
+            "value": "eyehook",
+            "image": "ui/glyph_eyehook.png",
+            "label": "Eye and hook"
+          },
+          {
+            "value": "curl",
+            "image": "ui/glyph_curl.png",
+            "label": "Double curl"
+          },
+          {
+            "value": "trident",
+            "image": "ui/glyph_trident.png",
+            "label": "Trident"
+          },
+          {
+            "value": "sprout",
+            "image": "ui/glyph_sprout.png",
+            "label": "Sprouting snake"
+          },
+          {
+            "value": "twinbranch",
+            "image": "ui/glyph_twinbranch.png",
+            "label": "Forked branch"
+          }
+        ],
         "code_length": 4,
-        "solution": "3917",
-        "display_chars": 4
+        "solution": [
+          "fern",
+          "curl",
+          "sprout",
+          "thorn"
+        ],
+        "fail_text": [
+          "The display flashes red. A dry, disapproving buzz.",
+          "Red again. The terminal hums, unimpressed.",
+          "Wrong. These characters are the same flowing script you've seen on the ship's labels and displays. Somewhere, four of them are written down in order.",
+          "Nothing. Guessing could take you all day. There must be a record of the right four characters somewhere on this deck."
+        ]
       },
       "on_solve": [
         {
-          "type": "set_state",
-          "object": "lab_door",
-          "state": "unlocked"
-        },
-        {
-          "type": "set_flag",
-          "flag": "lab_accessible",
-          "value": "true"
-        },
-        {
           "type": "message",
-          "text": "The bio-organic keypad pulses green. The lab door hisses open, releasing a waft of chemical-laced air."
+          "text": "You press the four characters from the specimen plates, in order: the fern, the double curl, the sprouting snake, the thorny branch. Each key yields like warm cartilage. The keypad flashes green: ACCESS GRANTED. The main screen flickers, and a line of red script crawls across the bottom of it, over and over. You can't read it, but you know the cross symbol beside it from the security console: the emergency containment override. It's armed now."
         },
         {
           "type": "play_sound",
-          "sound": "door_hiss"
-        }
-      ],
-      "on_fail": [
+          "sound": "discovery"
+        },
+        {
+          "type": "set_flag",
+          "flag": "terminal_unlocked",
+          "value": "true"
+        },
+        {
+          "type": "set_animation",
+          "object": "lab_terminal_keypad",
+          "value": ""
+        },
         {
           "type": "add_noise",
           "amount": 5
         },
         {
-          "type": "message",
-          "text": "The keypad pulses red. A low warning tone sounds."
-        }
-      ],
-      "noise_per_interaction": 2
-    },
-    {
-      "id": "security_console_hack",
-      "widget_type": "sequence_puzzle",
-      "position": {
-        "x": 500,
-        "y": 280
-      },
-      "size": {
-        "width": 200,
-        "height": 120
-      },
-      "view": "act1_security_hub",
-      "initially_visible": true,
-      "config": {
-        "steps": [
-          {
-            "id": "bio_alpha",
-            "label": "Alpha Node",
-            "position": {
-              "x": 20,
-              "y": 20
-            }
-          },
-          {
-            "id": "bio_beta",
-            "label": "Beta Node",
-            "position": {
-              "x": 80,
-              "y": 20
-            }
-          },
-          {
-            "id": "bio_gamma",
-            "label": "Gamma Node",
-            "position": {
-              "x": 140,
-              "y": 20
-            }
-          },
-          {
-            "id": "bio_delta",
-            "label": "Delta Node",
-            "position": {
-              "x": 50,
-              "y": 70
-            }
-          },
-          {
-            "id": "bio_epsilon",
-            "label": "Epsilon Node",
-            "position": {
-              "x": 110,
-              "y": 70
-            }
-          }
-        ],
-        "solution_order": [
-          "bio_gamma",
-          "bio_alpha",
-          "bio_epsilon",
-          "bio_delta",
-          "bio_beta"
-        ],
-        "reset_on_error": true,
-        "correct_step_message": "The node pulses in acknowledgment.",
-        "wrong_step_message": "The sequence resets with an irritated buzz.",
-        "wrong_step_noise": 8
-      },
-      "on_solve": [
-        {
-          "type": "set_flag",
-          "flag": "security_hacked",
-          "value": "true"
+          "type": "hide_object",
+          "object": "sec_closeup_override_button_dark"
         },
         {
-          "type": "set_flag",
-          "flag": "containment_locks_disabled",
-          "value": "true"
-        },
-        {
-          "type": "message",
-          "text": "The console flares to life. Surveillance feeds flicker across every screen — the ship is enormous. A schematic appears: deck layouts, containment sections, operational levels. You memorize what you can. The containment locks disengage with a distant clunk."
-        },
-        {
-          "type": "play_sound",
-          "sound": "system_unlock"
+          "type": "show_object",
+          "object": "sec_closeup_override_button"
         }
       ],
       "on_fail": [
         {
           "type": "add_noise",
-          "amount": 8
-        },
-        {
-          "type": "message",
-          "text": "Wrong sequence. The console buzzes and resets."
+          "amount": 1
         }
       ],
-      "noise_per_interaction": 3
+      "max_attempts": 6,
+      "on_max_fail": [
+        {
+          "type": "message",
+          "text": "The keypad flushes an angry crimson and freezes for a long moment. Somewhere down the corridor, a security tone sounds. Guessing is getting loud."
+        },
+        {
+          "type": "add_noise",
+          "amount": 8
+        }
+      ]
     },
     {
       "id": "bridge_access_lock",
