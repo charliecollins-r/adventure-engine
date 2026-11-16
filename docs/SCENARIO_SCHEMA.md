@@ -172,6 +172,8 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `ambient_text` | string | yes | Atmospheric text shown when no message is on screen. |
 | `room_style` | object | no | Fallback colors when no background image exists. |
 | `intro_text` | string[] | no | Pages of opening narration shown before play, one page per entry. |
+| `intro_scenes` | IntroScene[] | no | An animated intro cinematic, used instead of `intro_text`. See "Intro Cinematic" below. |
+| `wake` | object | no | How play begins after the intro: `hold_seconds` of black (default 0.2), the eyes opening over `fade_seconds` (default: the length of `sounds.intro_voice`), `blink` (open halfway, flutter shut, then open fully), and `voice_delay` seconds before `sounds.intro_voice` describes the room. A `standup` sprite set gets up as that voice ends, and the tutorial waits until then. Make the first phase's `on_enter` message the same words the voice speaks (check by speaking rate: about 12–13 characters per second for a calm narrator). |
 | `ambient_audio` | string or string[] | no | Looping ambient track(s) for every view that doesn't set its own. |
 | `music` | string | no | Background music on its own channel (a path). It keeps playing across rooms and only changes when a view names a different track (view `music`; `null` there = no music). |
 | `music_volume` | number | no | Music volume 0..1. Default `0.3`. |
@@ -179,7 +181,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `noise_sound_min` | number | no | Smallest rise in noise that plays `sounds.noise`. Default `3`. |
 | `max_score` | number | no | Total points available. Shows "Score: x of max" in the title bar and on the end screen. Points come from the `add_score` effect. |
 | `allow_undo` | boolean | no | Death screens offer **Undo last move**, which puts the game back to just before the fatal action. Default `true`; set `false` for a hardcore scenario. |
-| `sounds` | object | no | Sound effect paths. `room_transition`, `item_pickup` and `intro_voice` are played by the engine on those events, `noise` whenever the noise level jumps by 3 or more, and `combine` when two items are combined successfully (falls back to `item_pickup`); any other key (e.g. `discovery`) can be played by name with the `play_sound` effect. |
+| `sounds` | object | no | Sound effect paths. `room_transition`, `item_pickup` and `intro_voice` are played by the engine on those events, `noise` whenever the noise level jumps by 3 or more, `combine` when two items are combined successfully (falls back to `item_pickup`), `death` when the game ends in a death (the music fades out under it) and `win` when it ends in a win; any other key (e.g. `discovery`) can be played by name with the `play_sound` effect. |
 | `tutorial` | object | no | First-play tips: `{ "steps": [{ "text": "...", "done_when": "verb_changed" }] }`. Shown one at a time in the top-left of the picture after the intro; each moves on when the player does what `done_when` names: `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (shows a button). The box is click-through, has **Skip tutorial**, and is remembered per scenario in the browser. Hidden in `?dev`/`?skipIntro` mode unless the URL has `?tutorial`. |
 
 ### Views
@@ -515,6 +517,7 @@ Objects can optionally render as animated sprite sheets instead of (or in additi
 | `rows` | number | yes | Number of rows in the sprite sheet grid. |
 | `frame_rate` | number | yes | Animation frames per second. `0` = static (shows first frame). |
 | `loop` | boolean | no | `false` plays the frames once and holds the last one; the `play_animation` effect restarts it. Default `true`. |
+| `flip` | boolean | no | `true` draws the sheet mirrored left-to-right, so a figure painted facing right faces left. Default `false`. |
 | `scale` | number | yes | Render scale multiplier. Rendered size = `frame_width × scale` by `frame_height × scale`. |
 
 ### Sprite Shadows
@@ -567,7 +570,7 @@ An optional root-level `character` block defines the player sprite. Each view th
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `sprite_sets` | object | yes | Named sheets. Each: `file`, `columns` (frames per row), `rows`, `frame_rate` (fps, `0` = static), `directions` (one row per direction, in order; default `["down","left","right","up"]`), `loop` (default `true`; `false` plays once and holds the last frame). |
+| `sprite_sets` | object | yes | Named sheets. Each: `file`, `columns` (frames per row), `rows`, `frame_rate` (fps, `0` = static), `directions` (one row per direction, in order; default `["down","left","right","up"]`), `loop` (default `true`; `false` plays once and holds the last frame). | A set can also take `anchor: "top"`: the character's point is the top-centre of the frame (his hands on a rope he hangs from) instead of his feet, with no shadow; use it for hanging and climbing poses on a `traverse`.
 | `frame_width`, `frame_height` | number | yes | Frame size in pixels, shared by every set. |
 | `scale` | number | no | Render scale. On screen the sprite is `frame_width × scale` wide. |
 | `shadow` | object | no | Default shadow (see [Sprite Shadows](#sprite-shadows)). |
@@ -603,6 +606,7 @@ Optional, per view. A view with a `walk_area` lets the player walk; a view witho
 | `walk_area.floor` | `[x, y][]` | yes | The outline of the floor, in 960x720 space, points in order around the edge (either direction). At least 3 points; must not cross itself. Points on the outline count as floor. |
 | `walk_area.blocked` | `[x, y][][]` | no | Areas inside the floor the character walks around (a table, a pit). Each is an outline like `floor`. |
 | `walk_area.depth_scale` | object | no | `{ far_y, far, near_y, near }`: the character is drawn at `far` × his normal scale when his feet are at `far_y`, and `near` × at `near_y`, blended in between and held beyond. Omit for constant size. |
+| `walk_area_variants` | array | no | Other floors for the same view, chosen by state: `[{ when, walk_area }]`; the first whose `when` matches replaces `walk_area`. Use it for a second place to stand that is reached a special way (a ledge across a pit, the top of a ladder): set a flag as you get there, and that flag's floor becomes the one he walks on. Block the room's exits while he's there (a Move interaction on the exit, `when` the flag, with a message). |
 
 The view's `character.x`/`y` is where he appears on entering and must be on the floor.
 
@@ -827,7 +831,8 @@ Conditions gate when interactions, events, and phase transitions fire.
 | `time_after` | `seconds` | Seconds since game start > value *(not implemented: no game clock yet, so the engine treats it as true)* |
 | `time_before` | `seconds` | Seconds since game start < value *(not implemented, treated as true)* |
 | `item_count` | `count` | Player has >= count items in inventory |
-| `is_hiding` | — | Player is currently in a hiding spot |
+| `is_hiding` | — | Player is currently in a hiding spot (`start_hiding`; any HAND, MOVE or item use, or walking, ends it) |
+| `patrol_near` | `patrol` | That patrol is about to come into, or is in, the room the player is in (see [Patrols](#patrols-and-the-game-clock)) |
 | `not_hiding` | — | Player is NOT hiding |
 | `killer_is` | `state` | Killer AI is in this state *(stub: always false until the killer AI exists)* |
 | `widget_solved` | `widget` | The puzzle widget with this id has been solved |
@@ -888,6 +893,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `open_widget` | `widget` | Open an overlay puzzle widget (e.g. a `keypad`) by id. See Puzzle Widgets → Overlay Widgets. |
 | `set_view` | `view`, `at`?, `sound`? | Switch to a different view (closeup or back to main). `sound` names the transition sound for this move (`null` = silent), overriding the view's `enter_sound`. |
 | `add_score` | `points`, `id`? | Add points to the score. With `id`, awarded only once per id (safe to put on repeatable interactions). |
+| `traverse` | `path`, `seconds`, `sprite_set`, `facing`, `at` | Carry the character along a fixed route (960x720; feet positions, or hand positions with a sprite set anchored at the top), ignoring the floor: a rope, a ladder, a ledge. The engine puts him at the end at once; the player animates the route over `seconds` (clicks are ignored until he arrives) using `sprite_set` (default his walk set). `at` is where his feet stand when the route ends (needed when the route is drawn by his hands). Pair it with a `set_flag` that switches `walk_area_variants`, a `play_animation` on the thing he's crossing, and a `delay_then` of the same `seconds` to restore it. |
 | `play_animation` | `object` | Show the object and restart its sprite from the first frame (pair with `sprite.loop: false` for one-shot set pieces: a fan grinding to a halt, a hatch dropping open). |
 | `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` (all optional) | Override the player sprite placement for the rest of the session. See [Character Sprite](#character-sprite). |
 | `equip_item` / `unequip_item` | `item` | Equip or unequip a held item that has a `wearable` overlay (`{slot, sprite_file, frame_width, frame_height, offset_x, offset_y, scale?, auto_equip?}`), drawn on top of the character. `add_item` auto-equips when `auto_equip` is true; `remove_item` unequips. |
@@ -1279,6 +1285,16 @@ Events are evaluated after every player action (interaction, item use, combinati
 
 *Not implemented yet:* triggers whose type starts with `time_` (`time_after`, `time_before`) need the game clock and are skipped, and `trigger_event` is still a no-op.
 
+### Pattern: the alarm escape (a one-way door with guards)
+
+A point of no return made physical. In The Harvest, pressing the security override sounds the alarm; back in the corridor an event opens the floor grate (hide the closed grate, show the open one), and from then on every room the player came from holds a hunter: entering one shows the guard, then `delay_then` (about 1.5 s, so the player sees what got them) ends the game with a death that names the way out. Undo puts them back in the corridor.
+
+Make it fair:
+1. **Gate the point of no return on what lies beyond it.** The override button only works while the player carries everything the rest of the act needs (`has_item` for each); otherwise it refuses with a warning ("there will be no coming back up here"), and the close-up's hints name what's missing one at a time.
+2. **Leave any room that pays off the moment open.** The Feeding Station stays unguarded because the escaped prisoner's scratched route waits there.
+3. **Make the way out unmistakable**: the open grate glows (a light in the alarm `lighting_variants`), the corridor message ends "The vent. Now.", and the corridor hint says so.
+4. **Check it**: the soft-lock search can't see deaths that come through `delay_then`, so test the guarded rooms in the browser (`scripts/playthrough/alarm.cjs`) and run the search on a copy where they kill instantly.
+
 ### Pattern: noise, guards and hiding (tension without a clock)
 
 Everything below is plain JSON; The Harvest Act 1 uses all of it (see `scenarios/the-harvest/scripts/playthrough/noise.cjs` for the browser test).
@@ -1309,6 +1325,60 @@ Everything below is plain JSON; The Harvest Act 1 uses all of it (see `scenarios
 5. **The same guard blocks rooms.** Show a guard object on a nav hotspot's view and give the nav's Move interaction a `when: [flag_is guard_here]` variant that refuses ("The drone's lens sweeps the doorway. Not now.") before the normal one. Clear the flag from an event, a distraction item, or another room.
 
 The soft-lock search resets noise to 0 between states, so noise-based deaths never show up as soft-locks; keep noise logic out of goal-critical interactions so the search stays small.
+
+### Patrols and the game clock
+
+A **patrol** is a unit that sweeps a fixed route of rooms on a fixed cycle, on the game clock. The player can learn its rhythm (turn on the clock display), hear it coming, and get out of its way or hide. It is a cheap, readable source of urgency that needs no AI.
+
+**The game clock** counts seconds of play. It runs only while the player is in control: it stops during the intro and the wake-up, for dialogue, puzzle widgets and close-up overlays, on death screens and while the browser tab is hidden. `"setting": { "clock": { "show": true } }` shows it in the title bar as `Time m:ss`. Undo puts the clock back with everything else.
+
+```json
+"patrols": [{
+  "id": "hunter_patrol",
+  "when": [ { "type": "flag_not", "flag": "alarm_hunters_out" } ],
+  "period": 60, "first_at": 60, "warn_seconds": 5,
+  "warn_sound": "patrol", "enter_sound": "patrol", "nearby_sound": "patrol_far", "notice_seconds": 1.5,
+  "warn_message": "Metal legs, clicking closer. Something is coming this way.",
+  "sprite": { "file": "sprites/hunter_drone.png", "frame_width": 237, "frame_height": 600, "columns": 4, "rows": 1, "frame_rate": 4, "scale": 0.3 },
+  "shadow": { "width": 56, "height": 10, "opacity": 0.5, "offset_y": 22 },
+  "stops": [
+    { "views": ["act1_stasis_hold", "act1_cataloguer_closeup"], "enter": 0, "leave": 5, "path": [[985, 712], [560, 650], [285, 448]],
+      "warn_message": "...Get out of its way, or get back in your pod.", "safe_when": [ { "type": "flag_is", "flag": "on_far_ledge" } ] },
+    { "views": ["act1_containment_corridor"], "enter": 5, "leave": 10, "path": [[465, 745], [470, 600], [585, 392]] },
+    { "views": ["act1_feeding_station"], "enter": 10, "leave": 15, "path": [[515, 745], [745, 700], [790, 440]] },
+    { "views": ["act1_specimen_archive"], "enter": 15, "leave": 20, "path": [[500, 745], [420, 650], [300, 612]], "fade_out": true }
+  ],
+  "on_caught": [ { "type": "game_over", "result": "lose", "title": "Caught", "reason": "..." } ]
+}]
+```
+
+| Field | Meaning |
+|-------|---------|
+| `period` | Seconds between the starts of two sweeps |
+| `first_at` | Clock time of the first sweep (default: one `period` in) |
+| `when` | It patrols only while these conditions hold (switch it off for a chase, an alarm, an act change) |
+| `stops[]` | One leg per room: `views` (the room plus any close-ups that belong to it), `enter`/`leave` (seconds into the sweep), `path` (its route across the room, 960x720 feet positions, walked at an even pace), `flip` (draw it mirrored), `fade_out` (it ends its sweep here), `warn_message` (overrides the patrol's), `nearby_message` (shown, with `nearby_sound`, to a player next door while it walks through this room: "Out in the corridor, metal legs tick past the door..."), `safe_when` (conditions that keep the player safe in this room besides hiding, e.g. up on a ledge it passes under) |
+| `warn_seconds` | Warning before it comes into the player's room (default 5): `warn_sound` plays and the room's `warn_message` shows |
+| `enter_sound` | Plays when it comes into the player's room |
+| `nearby_sound` | Plays when it comes into a room next door to the player's (any room with a Move exit into it, either way): the player hears it pass through the wall, and the leg's `nearby_message` names where it is. A close-up sub-view (one with `back_label`) counts as the room it was opened from. Use a clip a little softer than `enter_sound`, but clearly audible |
+| `notice_seconds` | How long it takes to notice a player who is in its room and not hiding (default 1.5), then `on_caught` runs |
+| `sprite`, `shadow` | How it is drawn while it walks through the player's room (scaled by the floor's `depth_scale`; it never takes clicks) |
+
+Rules that keep it fair (and soft-lock free):
+
+- **Every room on the route needs a way out of it or a hiding spot.** Check the timing: a room whose only exit leads into the room the patrol is in *now* is a trap unless it has a hiding spot (The Harvest's archive is a dead end behind the feeding station, so it has the benches).
+- **Hiding spots answer to `patrol_near`.** Put the hiding interaction first on the object, so it wins while the patrol is close and the ordinary interaction runs the rest of the time:
+
+```json
+{ "verb": "hand", "when": [ { "type": "patrol_near", "patrol": "hunter_patrol" } ],
+  "then": [ { "type": "message", "text": "You climb back into your pod... Hold still." }, { "type": "start_hiding" } ] }
+```
+
+  While hiding, the player is not drawn and the patrol walks past. Any HAND, MOVE or item use, or walking, ends hiding; LOOK and TALK do not.
+- **Teach it in the death text.** "They pass every minute, and you can hear them coming. Watch the clock, leave the room, or hide." With Undo, a death costs a few seconds.
+- Patrols run on real time, which the soft-lock search does not model; keep them out of goal-critical logic (they only kill, and death has Undo).
+
+Tests: `client/src/engine/ScenarioEngine.patrol.test.ts`, browser `scenarios/the-harvest/scripts/playthrough/patrol.cjs` (other browser suites load with `?noPatrols`).
 
 
 
@@ -2098,3 +2168,79 @@ This creates urgency without an explicit timer. The player who explores early an
 ## Complete Example
 
 See `examples/surgeons-attic.json` for a full playable scenario using all features described in this specification.
+
+---
+
+## Intro Cinematic
+
+`setting.intro_scenes` plays an animated opening before the game: painted scenes with sprites, glowing lights, particles, a slow camera, narration lines (with optional voice clips), music and sound. It replaces `intro_text` when both exist. The player clicks (or presses Space/Enter) to move to the next line and can skip the whole intro at any time. Coordinates are the usual 960x720 space; sprites are anchored by their feet (bottom-centre).
+
+```json
+"intro_scenes": [
+  {
+    "background": "intro/backgrounds/intro_taken.webp",
+    "music": "intro/audio/music_intro.mp3",
+    "sound": "intro/audio/sfx_taken.mp3",
+    "camera": { "from": { "zoom": 1.0 }, "to": { "zoom": 1.14, "y": -60 }, "seconds": 11 },
+    "sprites": [
+      { "file": "intro/sprites/eva_tumble.png", "frame_width": 300, "frame_height": 300, "columns": 2, "frame_rate": 2,
+        "scale": 0.3, "at": [560, 720], "move": { "to": [575, 170], "scale": 0.08, "seconds": 9 }, "spin": 150 }
+    ],
+    "ambient_lighting": { "lights": [ { "x": 0.5, "y": 0.13, "radius": 0.3, "color": [230, 255, 170], "alpha": 0.35, "pulse_speed": 0.8, "pulse_amount": 0.25 } ] },
+    "effects": [ { "type": "particles", "motion": "rise", "area": [360, 130, 260, 590], "count": 60, "color": [240, 255, 200] } ],
+    "lines": [
+      { "text": "It did not attack. It harvested.", "voice": "intro/audio/narr_04.mp3" },
+      { "text": "Outrider, respond. Outrider—", "style": "radio", "static": 0.85 }
+    ],
+    "hold": 10,
+    "transition": "flash"
+  }
+]
+```
+
+**Scene fields**
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `background` | string | Painting (any 16:9 size, cover-fitted). Omit for a black card: lines are then shown large and centred. |
+| `camera` | `{from, to, seconds}` | `zoom` (1 = whole picture) and `x`/`y` offsets in 960x720 units, eased from `from` to `to`. |
+| `sprites` | IntroSprite[] | Animated figures (below). Drawn pixel-crisp. |
+| `ambient_lighting` | AmbientLighting | Same format as views: pulsing glows (veins, beams, lamps). |
+| `effects` | IntroEffect[] | Procedural effects (below). |
+| `lines` | IntroLine[] | Shown one after another at the bottom of the screen. |
+| `sound` / `loop` | string | A one-shot sound when the scene starts; a sound looped while it lasts (a loop the next scene also uses carries on without a restart). When the scene ends its sounds fade out instead of bleeding into the next one. |
+| `sounds` | IntroSound[] | More sounds on cues: `{ file, cue?, delay?, volume?, loop? }`. |
+| `music` | string \| null | A file crossfades to that track (the same file keeps playing across scenes), `null` fades the music out, omitted keeps what is playing. |
+| `music_loop` | boolean | `false` plays the track once: a scored cue that builds to an ending. Default true. |
+| `music_volume` | number | 0..1, default 0.5. |
+| `hold` | number | Minimum seconds on screen; the scene also lasts until its lines are done. |
+| `tail` | number | Seconds to stay after the last line is done, before the transition. Default 1. |
+| `fade_in` | number | Seconds the scene takes to fade in. Default 0.7 (1 after a flash); the first scene fades in slowly out of black (3.5 s). Give its first line a `pause` of about 3 s so the picture is established before anyone speaks. |
+| `transition` | `fade` \| `cut` \| `flash` | How it hands over to the next scene. Default `fade` (through black). |
+
+**IntroLine**: `text` (use `\n` for line breaks), `voice` (an audio clip; the line lasts as long as the clip, otherwise 0.06 s per character, at least 3 s), `style` (`narration` gold serif, the default; `radio`, a transmission in italic monospace marked RADIO whose voice gets a band-pass filter, crackle and, above 0.45, dropouts; `card`, large and centred), `static` (radio only, 0 clean to 1 barely there, default 0.3), `pause` (seconds of silence before the line, default 0.4).
+
+**IntroSprite**: `file`, `frame_width`, `frame_height`, `columns`, `row` (default 0), `frames` (column order, e.g. `[0,0,0,1,0,0,2]` for an idle made of edits), `frame_rate`, `loop` (default true), `scale` (same meaning as object sprites), `at` (feet, `[x, y]`), `move` (`{to, scale?, seconds, delay?}`, eased), `bob` (`{amount, period}`: floating), `rotate` (fixed degrees, e.g. -90 to lay a figure down), `spin` (degrees per second, about the sprite's centre), `flip`, `cue` (when its clock starts: `"start"`, `"line:N"` when line N appears, 1-based, or `"end"` when the last line is done; `delay`, `until`, `move` and `spin` count from it), `until_cue` (fade it out once that cue is reached), `delay`/`until` (seconds after its cue), `fade` (in/out seconds, default 0.4), `opacity`, `filter` (a CSS filter such as `"sepia(0.8) brightness(0.8)"` to sit a figure inside coloured fluid).
+
+**IntroEffect** (areas are `[x, y, width, height]`):
+
+| `type` | Fields | Use |
+|--------|--------|-----|
+| `particles` | `motion` (`rise`, `fall`, `drift`, `twinkle`), `area`, `count`, `color`, `size`, `alpha`, `speed`, `delay` | Bubbles, motes in a beam, floating debris, twinkling stars |
+| `shade` | `color`, `from`, `to`, `seconds`, `direction` (`down`, `up`, `none`), `area`, `delay` | Darken part of the picture over time (stars going out) |
+| `sweep` | `area`, `color`, `period`, `alpha`, `delay` | A scanning line moving up and down |
+| `sparks` | `at`, `color`, `every`, `delay`, `until` | Bursts of sparks from a point (a tool at work) |
+| `shake` | `amount`, `delay`, `until` | Camera shake |
+| `rope` | `from`, `to` or `to_sprite` (+ `offset` in sprite pixels), `sag`, `color`, `width` | A sagging tether or cable; with `to_sprite` it follows that sprite as it bobs |
+
+Every effect also takes `cue`.
+
+**Cue everything to the voices.** Lines last as long as their clips, so a pose change or an effect timed in fixed seconds drifts out of step as soon as a clip is re-recorded. Put it on a cue instead: The Harvest's pilot keeps working while Mission Control says all is well (`until_cue: "line:2"`), the stars die during that line (`cue: "line:2"`), and he looks up in alarm when it ends (`cue: "end"`).
+
+**The mix.** Voices play at full volume; music and loops duck under them (music to 40%, loops to 70%) and recover slowly between lines; one-shot sounds play as authored. Master the files so voices are clearly the loudest: The Harvest's `scripts/master_intro_audio.py` gains every clip to a loudness target (voices -16 LUFS, events -20 to -26, beds -27 to -30). Nothing from the rooms (ambient audio, music) plays during the intro.
+
+**Making one**: paint the establishing shot first, then make later shots as edits of it (the same recipe as rooms that belong together, ART_GUIDE → "Case Study: The Vent Maze"); paint the space where a figure goes empty and add the figure as a sprite; animate sprites as one base frame plus edits (ART_GUIDE → "Idle animations"). The validator checks every intro file and sprite field. The Harvest's intro (7 scenes) is the worked example; `scenarios/the-harvest/scripts/playthrough/intro.cjs` tests it in the browser.
+
+### Credits
+
+`metadata.credits` (string, optional) is a short credits line shown on the scenario's main-menu card, e.g. `"Voices and sound effects by ElevenLabs (elevenlabs.io)"`. Use it for any third-party service or asset whose terms require visible attribution.

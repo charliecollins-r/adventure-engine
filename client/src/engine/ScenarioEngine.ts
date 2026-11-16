@@ -16,7 +16,15 @@ import type {
   DialogueChoice,
   PuzzleWidget,
   WidgetSubmitResult,
+  Patrol,
+  ObjectSprite,
+  CharacterShadow,
 } from './types';
+
+/** A patrol unit walking through the room the player is in, for the UI to draw. */
+export interface PatrolSighting {
+  id: string; sprite?: ObjectSprite; shadow?: CharacterShadow; x: number; y: number; flip: boolean; opacity: number;
+}
 
 /** Opaque engine state from ScenarioEngine.snapshot(). */
 export interface EngineSnapshot {
@@ -25,7 +33,7 @@ export interface EngineSnapshot {
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
-  score: number; scoredIds: string[];
+  score: number; scoredIds: string[]; clock: number;
 }
 
 export class ScenarioEngine {
@@ -38,6 +46,10 @@ export class ScenarioEngine {
   private inventory: string[];
   private _noiseLevel: number;
   private _messages: string[];
+  /** Tools (the soft-lock search) set this: delay_then effects then apply at once instead of on a timer. */
+  immediateDelays = false;
+  /** Called when state changes outside an action (a delay_then firing), so the UI can redraw. */
+  private changeListener: (() => void) | null = null;
   private viewHistory: string[];
   private _gameOver: GameOverResult | null;
   private _currentPhaseId: string | null;
@@ -63,8 +75,24 @@ export class ScenarioEngine {
   private scoredIds = new Set<string>();
   /** The transition sound chosen by the last set_view (undefined = use the view's default). */
   private _transitionSound: string | null | undefined = undefined;
+  /** A traverse effect waiting for the UI to animate it. */
+  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
   private animationRuns: Record<string, number> = {};
+  /** Seconds of play (setting.clock); advanced by the UI with advanceClock(). */
+  private _clock = 0;
+  /** Patrol warnings already given ("patrol:sweep:stop"), so each is given once. */
+  private patrolWarned = new Set<string>();
+  /** Patrols that have come into the player's room on this leg ("patrol:sweep:stop"). */
+  private patrolEntered = new Set<string>();
+  /** Seconds each patrol has had the player in plain sight. */
+  private patrolSeen: Record<string, number> = {};
+  /** Patrol legs already heard from next door ("patrol:sweep:stop"). */
+  private patrolHeard = new Set<string>();
+  /** Views next door to each view: rooms with an exit (a Move interaction that can set_view) into it. Built on first use. */
+  private neighbourIndex: Map<string, Set<string>> | null = null;
+  /** Tools (tests, the soft-lock search) can switch patrols off. */
+  patrolsEnabled = true;
 
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
@@ -175,8 +203,9 @@ export class ScenarioEngine {
   getWalkArea(): WalkArea | null {
     const view = this.getCurrentView();
     if (!view.walk_area || !view.character || !this.scenario.character) return null;
-    if (!Array.isArray(view.walk_area.floor) || view.walk_area.floor.length < 3) return null;
-    return view.walk_area;
+    const area = view.walk_area_variants?.find((v) => this.evaluateConditions(v.when))?.walk_area ?? view.walk_area;
+    if (!Array.isArray(area.floor) || area.floor.length < 3) return null;
+    return area;
   }
 
   /** Record where the character now stands in the current view (called when a walk ends). */
@@ -277,6 +306,11 @@ export class ScenarioEngine {
     return overlays;
   }
 
+  /** Register a callback for state changes that happen outside an action (delayed effects). */
+  setChangeListener(fn: (() => void) | null): void {
+    this.changeListener = fn;
+  }
+
   getFlags(): Readonly<Record<string, string>> {
     return this.flags;
   }
@@ -375,6 +409,8 @@ export class ScenarioEngine {
     }
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
+    // Doing anything physical brings you out of hiding (looking and talking don't).
+    if (actualVerb !== 'look' && actualVerb !== 'talk') this._isHiding = false;
 
     let matched = this.findMatchingInteraction(obj.interactions, actualVerb, itemId);
 
@@ -436,7 +472,182 @@ export class ScenarioEngine {
 
   getScore(): number { return this._score; }
 
+  // ── Game clock and patrols ──────────────────────────────────────────────
+
+  /** Seconds of play so far. */
+  getClock(): number { return this._clock; }
+
+  isHiding(): boolean { return this._isHiding; }
+
+  /** Come out of hiding (the player starts walking). */
+  stopHiding(): void { this._isHiding = false; }
+
+  /** Where a patrol is in its cycle at time t, relative to the room the player is in. */
+  private patrolStatus(p: Patrol, t: number = this._clock): {
+    sweep: number; u: number; here: boolean; approaching: boolean; stop: number;
+  } | null {
+    if (!this.patrolsEnabled || !p.period || !p.stops?.length) return null;
+    if (!this.evaluateConditions(p.when)) return null;
+    const first = p.first_at ?? p.period;
+    if (t < first - (p.warn_seconds ?? 5)) return null;
+    const warn = p.warn_seconds ?? 5;
+    const view = this._currentViewId;
+    // The sweep under way, and the next one (whose warning may already have started).
+    for (const sweep of [Math.floor((t - first) / p.period), Math.floor((t - first) / p.period) + 1]) {
+      if (sweep < 0) continue;
+      const u = t - (first + sweep * p.period);
+      for (let i = 0; i < p.stops.length; i++) {
+        const s = p.stops[i];
+        if (!s.views.includes(view)) continue;
+        if (u >= s.enter && u < s.leave) return { sweep, u, here: true, approaching: false, stop: i };
+        if (u >= s.enter - warn && u < s.enter) return { sweep, u, here: false, approaching: true, stop: i };
+      }
+    }
+    return null;
+  }
+
+  /** Is `a` next door to `b` (a room with an exit into the other)? */
+  private isNeighbour(a: string, b: string): boolean {
+    if (!this.neighbourIndex) {
+      const idx = new Map<string, Set<string>>();
+      const link = (x: string, y: string) => { if (x === y) return; if (!idx.has(x)) idx.set(x, new Set()); idx.get(x)!.add(y); };
+      const targets = (effects: Effect[] | undefined, out: string[]) => {
+        for (const e of effects ?? []) {
+          if (e.type === 'set_view' && e.view) out.push(e.view);
+          targets(e.then, out); targets(e.else, out); targets(e.effects, out);
+        }
+        return out;
+      };
+      for (const v of this.scenario.views) {
+        for (const id of v.objects ?? []) {
+          const o = this.objectIndex.get(id);
+          for (const it of o?.interactions ?? []) {
+            if (it.verb !== 'move') continue;
+            for (const to of targets(it.then, [])) { link(v.id, to); link(to, v.id); }
+          }
+        }
+      }
+      this.neighbourIndex = idx;
+    }
+    return !!this.neighbourIndex.get(a)?.has(b);
+  }
+
+  /** The room the player is in: a close-up sub-view (one with a back_label) counts as the room it was opened from. */
+  private playerRoom(): string {
+    let id = this._currentViewId;
+    for (let i = this.viewHistory.length - 1; i >= 0; i--) {
+      const v = this.scenario.views.find((x) => x.id === id);
+      if (!v?.back_label) break;
+      id = this.viewHistory[i];
+    }
+    return id;
+  }
+
+  /** The leg of the sweep under way, if a patrol is walking through some room right now. */
+  private patrolLeg(p: Patrol, t: number = this._clock): { sweep: number; stop: number } | null {
+    if (!this.patrolsEnabled || !p.period || !p.stops?.length || !this.evaluateConditions(p.when)) return null;
+    const first = p.first_at ?? p.period;
+    if (t < first) return null;
+    const sweep = Math.floor((t - first) / p.period);
+    const u = t - (first + sweep * p.period);
+    const stop = p.stops.findIndex((s) => u >= s.enter && u < s.leave);
+    return stop < 0 ? null : { sweep, stop };
+  }
+
+  /**
+   * Move the game clock on by `seconds` and run the patrols: a warning (sound + message) when one is
+   * about to come into the player's room, its enter sound when it does, and on_caught when it has had
+   * him in plain sight for notice_seconds. Returns true when something changed that needs a redraw.
+   */
+  advanceClock(seconds: number): boolean {
+    if (this._gameOver || seconds <= 0) return false;
+    this._clock += seconds;
+    let changed = false;
+    for (const p of this.scenario.patrols ?? []) {
+      const st = this.patrolStatus(p);
+      // Heard through the wall: it comes into a room next door to the player's.
+      if (p.nearby_sound && !st) {
+        const leg = this.patrolLeg(p);
+        const key = leg && `${p.id}:${leg.sweep}:${leg.stop}`;
+        if (leg && key && !this.patrolHeard.has(key)) {
+          this.patrolHeard.add(key);
+          const room = this.playerRoom();
+          const stop = p.stops[leg.stop];
+          if (!stop.views.includes(room) && stop.views.some((v) => this.isNeighbour(v, room))) {
+            this._pendingSounds.push(this.scenario.setting.sounds?.[p.nearby_sound] ?? p.nearby_sound);
+            if (stop.nearby_message) this._messages = [stop.nearby_message];
+            changed = true;
+          }
+        }
+      }
+      if (!st) { this.patrolSeen[p.id] = 0; continue; }
+      const key = `${p.id}:${st.sweep}:${st.stop}`;
+      const stop = p.stops[st.stop];
+      if (st.approaching && !this.patrolWarned.has(key)) {
+        this.patrolWarned.add(key);
+        const text = stop.warn_message ?? p.warn_message;
+        if (text) this._messages = [text];
+        if (p.warn_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.warn_sound] ?? p.warn_sound);
+        changed = true;
+      }
+      if (st.here) {
+        if (!this.patrolEntered.has(key)) {
+          this.patrolEntered.add(key);
+          this.patrolWarned.add(key);
+          if (p.enter_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.enter_sound] ?? p.enter_sound);
+          changed = true;
+        }
+        const safe = this._isHiding || (stop.safe_when?.length ? this.evaluateConditions(stop.safe_when) : false);
+        this.patrolSeen[p.id] = safe ? 0 : (this.patrolSeen[p.id] ?? 0) + Math.min(seconds, 0.25); // a jump in the clock never counts as being seen for long
+        if (this.patrolSeen[p.id] >= (p.notice_seconds ?? 1.5)) {
+          this.patrolSeen[p.id] = 0;
+          const msgs = this.applyEffects(p.on_caught ?? []);
+          if (msgs.length) this._messages = msgs;
+          this.checkGameEndConditions();
+          return true;
+        }
+      } else {
+        this.patrolSeen[p.id] = 0;
+      }
+    }
+    return changed;
+  }
+
+  /** Patrol units walking through the player's room right now, with where to draw them. */
+  getPatrolSightings(): PatrolSighting[] {
+    const out: PatrolSighting[] = [];
+    for (const p of this.scenario.patrols ?? []) {
+      const st = this.patrolStatus(p);
+      if (!st?.here) continue;
+      const s = p.stops[st.stop];
+      const path = s.path?.length ? s.path : [[480, 600] as [number, number]];
+      const f = Math.max(0, Math.min(1, (st.u - s.enter) / Math.max(0.001, s.leave - s.enter)));
+      // even pace along the whole route
+      const lens = path.slice(1).map((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1]));
+      const total = lens.reduce((a, b) => a + b, 0);
+      let d = f * total, x = path[0][0], y = path[0][1];
+      for (let i = 0; i < lens.length; i++) {
+        if (d <= lens[i] || i === lens.length - 1) {
+          const k = lens[i] ? Math.min(1, d / lens[i]) : 1;
+          x = path[i][0] + (path[i + 1][0] - path[i][0]) * k;
+          y = path[i][1] + (path[i + 1][1] - path[i][1]) * k;
+          break;
+        }
+        d -= lens[i];
+      }
+      const left = s.leave - st.u;
+      const opacity = s.fade_out ? Math.max(0, Math.min(1, left)) : 1;
+      out.push({ id: p.id, sprite: p.sprite, shadow: p.shadow, x, y, flip: !!s.flip, opacity });
+    }
+    return out;
+  }
+
   /** The transition sound the last set_view asked for, once (undefined = use the view's default). */
+  /** The route of the last traverse effect (for the UI to animate), once. The engine has already moved him to its end. */
+  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null {
+    const t = this._traverse; this._traverse = null; return t;
+  }
+
   takeTransitionSound(): string | null | undefined {
     const s = this._transitionSound; this._transitionSound = undefined; return s;
   }
@@ -707,6 +918,11 @@ export class ScenarioEngine {
         return false;
       case 'widget_solved':
         return !!(c.widget && this.solvedWidgets[c.widget]);
+      case 'patrol_near': {
+        const p = this.scenario.patrols?.find((x) => x.id === c.patrol);
+        const st = p ? this.patrolStatus(p) : null;
+        return !!st && (st.approaching || st.here);
+      }
       default:
         return true;
     }
@@ -806,6 +1022,18 @@ export class ScenarioEngine {
           this._score += e.points ?? 0;
           break;
 
+        case 'traverse':
+          // Carry the character along a fixed route (a rope, a ladder, a ledge), ignoring the floor.
+          // State moves to the end at once; the UI animates the route from takeTraverse().
+          if (e.path && e.path.length) {
+            const path = e.path.map(([x, y]) => ({ x, y }));
+            // `at` is where his feet end up when the route is drawn from another point (hands on a rope)
+            const last = path[path.length - 1];
+            const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
+            this._characterPos = end;
+            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end };
+          }
+          break;
         case 'play_animation':
           if (e.object) {
             this.objectVisibility[e.object] = true;
@@ -874,7 +1102,9 @@ export class ScenarioEngine {
           break;
 
         case 'delay_then':
-          if (e.effects) {
+          if (e.effects && this.immediateDelays) {
+            messages.push(...this.applyEffects(e.effects));
+          } else if (e.effects) {
             const delayMs = (e.seconds ?? 0) * 1000;
             const delayedEffects = e.effects;
             const epoch = this.epoch;
@@ -883,6 +1113,7 @@ export class ScenarioEngine {
               const delayMessages = this.applyEffects(delayedEffects);
               this._messages.push(...delayMessages);
               this.checkGameEndConditions();
+              this.changeListener?.();
             }, delayMs);
           }
           break;
@@ -983,7 +1214,7 @@ export class ScenarioEngine {
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
-      score: this._score, scoredIds: [...this.scoredIds],
+      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock,
     });
   }
 
@@ -996,6 +1227,7 @@ export class ScenarioEngine {
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
+    this._clock = s.clock ?? 0; this.patrolSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
     this._activeWidgetId = null; this._closeupImage = null;
     this.epoch++;

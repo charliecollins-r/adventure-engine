@@ -75,6 +75,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await L.combine(g, 'Restraint Strap', 'Carcass Hook'); rec('combine', 'strap+hook', await L.msg(g)); await L.dismiss(g);
     await L.openInv(g); await g.p.screenshot({ path: 'shots/13_inventory.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } });
     await go('act1_stasis_hold'); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
+    await A('hand', 'gap_grappling_line'); await g.p.waitForTimeout(6000); await shot('14b_stasis_ledge');
     await A('look', 'cataloguer_robot'); view = 'act1_cataloguer_closeup'; await shot('15_cataloguer_closeup'); await lookAll(view);
     // 9. Terminal + override
     await go('act1_processing_lab'); await shot('15a_lab_drag_marks'); await go('act1_containment_corridor'); await go('act1_processing_lab'); await shot('15b_lab_growth');
@@ -83,7 +84,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await A('look', 'lab_terminal_screen');
     await go('act1_security_hub'); await A('look', 'security_console'); view = 'act1_security_closeup'; await shot('16_security_closeup_armed'); await A('look', 'sec_closeup_override_button'); await A('hand', 'sec_closeup_override_button');
     // 10. Vents
-    await go('act1_containment_corridor'); await A('move', 'vent_cover'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
+    await go('act1_containment_corridor'); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');
     await A('move', 'nav_act1_vent_entry_to_act1_vent_junction'); view = 'act1_vent_junction'; await shot('18_vent_junction'); await lookAll(view); await L.hint(g, 'junction');
     // side trip to the skeleton (route computed from vent_maze_grid.json)

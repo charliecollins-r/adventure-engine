@@ -82,6 +82,7 @@ function conds(cs, ctx) {
     if (c.type === 'object_state' && !objIds.has(c.object)) errors.push(`${ctx}: condition on unknown object "${c.object}"`);
     if (c.type === 'widget_solved' && !widgetIds.has(c.widget)) errors.push(`${ctx}: widget_solved on unknown widget "${c.widget}"`);
     if (c.type === 'view_is' && !viewIds.has(c.view)) errors.push(`${ctx}: condition on unknown view "${c.view}"`);
+    if (c.type === 'patrol_near' && !(s.patrols || []).some((p) => p.id === c.patrol)) errors.push(`${ctx}: patrol_near on unknown patrol "${c.patrol}"`);
     if (c.type === 'flag_is' || c.type === 'flag_not') { if (!flagsRead.has(c.flag)) flagsRead.set(c.flag, ctx); }
     conds(c.conditions, ctx);
   }
@@ -102,6 +103,36 @@ function effs(es, ctx) {
   }
 }
 const asset = (p, ctx) => { if (p && !existsSync(join(dir, p))) errors.push(`${ctx}: missing file ${p}`); };
+
+// Intro cinematic: every file exists, lights are complete, sprites have frames, lines have text
+(s.setting?.intro_scenes || []).forEach((sc, i) => {
+  const ctx = `intro scene #${i + 1}`;
+  asset(sc.background, ctx); asset(sc.sound, ctx); asset(sc.loop, ctx); if (sc.music) asset(sc.music, ctx);
+  const nLines = (sc.lines || []).length;
+  const cueOk = (c, where) => {
+    if (c == null || c === 'start' || c === 'end') return;
+    const m = /^line:(\d+)$/.exec(c);
+    if (!m) errors.push(`${ctx} ${where}: cue "${c}" must be "start", "end" or "line:N"`);
+    else if (+m[1] < 1 || +m[1] > nLines) errors.push(`${ctx} ${where}: cue "${c}" but the scene has ${nLines} line(s)`);
+  };
+  (sc.sounds || []).forEach((snd, j) => { asset(snd.file, `${ctx} sound #${j + 1}`); cueOk(snd.cue, `sound #${j + 1}`); });
+  (sc.effects || []).forEach((e, j) => cueOk(e.cue, `effect #${j + 1}`));
+  (sc.sprites || []).forEach((sp, j) => { cueOk(sp.cue, `sprite #${j + 1}`); cueOk(sp.until_cue, `sprite #${j + 1} until_cue`); });
+  (sc.lines || []).forEach((l, j) => {
+    if (!l.text) errors.push(`${ctx} line #${j + 1}: no text`);
+    asset(l.voice, `${ctx} line #${j + 1}`);
+  });
+  (sc.sprites || []).forEach((sp, j) => {
+    asset(sp.file, `${ctx} sprite #${j + 1}`);
+    for (const k of ['frame_width', 'frame_height', 'columns', 'frame_rate', 'scale']) if (typeof sp[k] !== 'number') errors.push(`${ctx} sprite #${j + 1}: missing numeric "${k}"`);
+    if (!Array.isArray(sp.at) || sp.at.length !== 2) errors.push(`${ctx} sprite #${j + 1}: "at" must be [x, y]`);
+    (sp.frames || []).forEach(f => { if (f >= sp.columns) errors.push(`${ctx} sprite #${j + 1}: frame ${f} is past column ${sp.columns - 1}`); });
+  });
+  (sc.ambient_lighting?.lights || []).forEach((l, j) => {
+    for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`${ctx}: ambient light #${j + 1} missing numeric "${k}"`);
+  });
+  if (!sc.background && !(sc.lines || []).length) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
+});
 
 if (!viewIds.has(s.setting?.initial_view)) errors.push(`setting.initial_view "${s.setting?.initial_view}" is not a view`);
 for (const v of scopeViews) {
@@ -160,6 +191,28 @@ if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets ||
 const scopedItemRefs = new Set();
 for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) if (it.item) scopedItemRefs.add(it.item);
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);
+// events: their effects set flags and show/hide objects; their triggers read flags
+for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
+// patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
+for (const p of s.patrols || []) {
+  const ctx = `patrol ${p.id}`;
+  if (!(p.period > 0)) errors.push(`${ctx}: "period" must be a positive number of seconds`);
+  if (!p.stops?.length) errors.push(`${ctx}: no stops`);
+  const snd = (k, f) => { if (k && !(s.setting?.sounds || {})[k]) asset(k, `${ctx} ${f}`); };
+  snd(p.warn_sound, 'warn_sound'); snd(p.enter_sound, 'enter_sound');
+  if (p.sprite) asset(p.sprite.file, `${ctx} sprite`);
+  if (!p.on_caught?.length) warnings.push(`${ctx}: no on_caught effects, so it never catches anyone`);
+  effs(p.on_caught, ctx); conds(p.when, ctx);
+  (p.stops || []).forEach((st, i) => {
+    const sc = `${ctx} stop #${i + 1}`;
+    for (const v of st.views || []) if (!viewIds.has(v)) errors.push(`${sc}: unknown view "${v}"`);
+    if (!(st.leave > st.enter)) errors.push(`${sc}: "leave" must be after "enter"`);
+    if (st.leave > p.period) errors.push(`${sc}: leaves at ${st.leave}s, after the next sweep starts (period ${p.period}s)`);
+    if (!st.warn_message && !p.warn_message && !p.warn_sound) warnings.push(`${sc}: no warning (warn_message or warn_sound): the player can't hear it coming`);
+    conds(st.safe_when, sc);
+    for (const q of st.path || []) if (!Array.isArray(q) || q.length !== 2) errors.push(`${sc}: path points must be [x, y]`);
+  });
+}
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
 
 // ---- walkable areas (docs/WALKABLE_AREAS.md): uses the real engine + geometry, bundled ----

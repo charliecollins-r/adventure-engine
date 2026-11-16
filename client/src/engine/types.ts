@@ -8,6 +8,8 @@ export interface Metadata {
   tags: string[];
   version: string;
   patterns_used?: string[];
+  /** A short credits line shown on the scenario's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
+  credits?: string;
 }
 
 export interface RoomStyle {
@@ -25,6 +27,10 @@ export interface SoundEffects {
   noise?: string;
   /** Played when two items are combined successfully. Default: item_pickup. */
   combine?: string;
+  /** Played when the game ends in a death (game_over result "lose"); the music fades out under it. */
+  death?: string;
+  /** Played when the game ends in a win (game_over result "win" or a win condition). */
+  win?: string;
   [key: string]: string | undefined;
 }
 
@@ -50,6 +56,8 @@ export interface Setting {
   room_style: RoomStyle;
   ambient_audio?: string | string[];
   intro_text?: string[];
+  /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
+  intro_scenes?: IntroScene[];
   sounds?: SoundEffects;
   /** Death screens offer "Undo last move" (back to just before the fatal action). Default true. */
   allow_undo?: boolean;
@@ -63,8 +71,147 @@ export interface Setting {
   music?: string;
   /** Music volume, 0..1. Default 0.3. */
   music_volume?: number;
+  /** How the game opens after the intro: the eyes open (fade from black), sounds.intro_voice describes the room,
+   *  and the player stands up (the `standup` sprite set) as the voice ends. */
+  wake?: {
+    /** Seconds of black before the eyes start to open. Default 0.2. */
+    hold_seconds?: number;
+    /** Seconds the eyes take to open. Default: the whole voice (or 4 s without one). */
+    fade_seconds?: number;
+    /** Seconds of black and stillness before the voice starts. Default 0. */
+    voice_delay?: number;
+    /** The eyes open halfway, flutter shut, then open for real. Default false. */
+    blink?: boolean;
+  };
   /** Optional first-play tutorial: short tips that advance when the player does the thing. Skippable. */
   tutorial?: Tutorial;
+  /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
+   *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
+  clock?: { show?: boolean };
+}
+
+/** A point or offset in the 960x720 authoring space. */
+export type XY = [number, number];
+
+/** One line of intro narration or dialogue. */
+export interface IntroLine {
+  text: string;
+  /** Spoken audio for the line; the line lasts as long as the clip. Without one it lasts 0.06 s per character (3 s minimum). */
+  voice?: string;
+  /** "narration" (default, gold), "radio" (a transmission: italic, cool colour; the voice gets a radio filter) or "card" (large, centred). */
+  style?: 'narration' | 'radio' | 'card';
+  /** Radio voices only: how degraded the signal is, 0 (clean) to 1 (barely there). Default 0.3. */
+  static?: number;
+  /** Seconds of silence before this line. Default 0.4. */
+  pause?: number;
+}
+
+/** An animated sprite placed in an intro scene (bottom-centre anchored, like object sprites). */
+export interface IntroSprite {
+  file: string;
+  frame_width: number;
+  frame_height: number;
+  columns: number;
+  /** Which row of the sheet to play. Default 0. */
+  row?: number;
+  /** Frame order to play (column indices), e.g. [0,0,0,1,0,0,2]. Default: every column in order. */
+  frames?: number[];
+  frame_rate: number;
+  /** false: play once and hold the last frame. Default true. */
+  loop?: boolean;
+  scale: number;
+  /** Feet (bottom-centre) in 960x720 coordinates. */
+  at: XY;
+  /** Glide to another spot (and optionally another scale) over `seconds`, eased. */
+  move?: { to: XY; scale?: number; seconds: number; delay?: number };
+  /** Gentle floating: bob up and down by `amount` px every `period` seconds. */
+  bob?: { amount: number; period: number };
+  /** Fixed rotation in degrees (e.g. -90 to lay a figure down). */
+  rotate?: number;
+  /** Continuous rotation in degrees per second (tumbling). */
+  spin?: number;
+  flip?: boolean;
+  /** When its clock starts: "start" (default), "line:N" (when line N, 1-based, appears) or "end" (when the last line is done).
+   *  delay/until/move/spin all count from this moment, so the action stays in step with the voices. */
+  cue?: IntroCue;
+  /** Hide it (fading out over `fade`) once this cue is reached. */
+  until_cue?: IntroCue;
+  /** Seconds after its cue before it appears, and when it disappears. */
+  delay?: number;
+  until?: number;
+  /** Fade in/out time in seconds. Default 0.4. */
+  fade?: number;
+  opacity?: number;
+  /** CSS filter applied to the sprite (e.g. "sepia(0.6) brightness(0.9)" to sit it inside amber fluid). */
+  filter?: string;
+}
+
+/** A moment in an intro scene: "start", "line:N" (line N appears, 1-based) or "end" (all lines done). */
+export type IntroCue = string;
+
+/** A sound placed on an intro scene's timeline. */
+export interface IntroSound {
+  file: string;
+  /** When to play it (default "start"), plus `delay` seconds. */
+  cue?: IntroCue;
+  delay?: number;
+  /** 0..1, default 0.9. Loops are ducked under voices; one-shots are not. */
+  volume?: number;
+  loop?: boolean;
+}
+
+/** Procedural effects drawn over an intro scene. Areas are [x, y, width, height] in 960x720 coordinates. */
+export type IntroEffect = { cue?: IntroCue } & (
+  | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
+      count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number }
+  | { type: 'shade'; color?: [number, number, number]; from: number; to: number; seconds: number;
+      direction?: 'down' | 'up' | 'none'; area?: [number, number, number, number]; delay?: number }
+  | { type: 'sweep'; area: [number, number, number, number]; color: [number, number, number]; period: number;
+      alpha?: number; delay?: number }
+  | { type: 'sparks'; at: XY; color?: [number, number, number]; every: number; delay?: number; until?: number }
+  | { type: 'shake'; amount: number; delay?: number; until?: number }
+  /** A sagging line (a tether, a cable) from a fixed point to a point or to a sprite (its feet plus `offset`, which
+   *  is in sprite pixels, scaled with it), so it follows the sprite as it bobs. Drawn behind the sprites. */
+  | { type: 'rope'; from: XY; to?: XY; to_sprite?: number; offset?: XY; sag?: number; color?: [number, number, number];
+      width?: number; delay?: number; until?: number });
+// every effect also takes `cue` (see IntroCue): its delay/until count from that moment
+
+
+export interface IntroCamera {
+  /** zoom 1 = the whole picture; x/y shift the view (960x720 units). Interpolated (eased) over `seconds`. */
+  from?: { zoom?: number; x?: number; y?: number };
+  to?: { zoom?: number; x?: number; y?: number };
+  seconds?: number;
+}
+
+/** One shot of the intro cinematic. */
+export interface IntroScene {
+  /** Painted background (any 16:9 size). Omit for black, where lines are shown large and centred. */
+  background?: string;
+  camera?: IntroCamera;
+  sprites?: IntroSprite[];
+  ambient_lighting?: AmbientLighting;
+  effects?: IntroEffect[];
+  lines?: IntroLine[];
+  /** One-shot sound when the scene starts, and a sound looped while it lasts (a loop carries on into the next scene if it uses the same file). */
+  sound?: string;
+  loop?: string;
+  /** More sounds, each on a cue (see IntroSound). */
+  sounds?: IntroSound[];
+  /** Music: a file switches track (crossfaded; the same file keeps playing across scenes), null fades it out, omitted keeps whatever is playing. */
+  music?: string | null;
+  /** false: play the track once (a scored cue that builds to an ending). Default true. */
+  music_loop?: boolean;
+  /** Music volume 0..1, default 0.5. Music is ducked under voices. */
+  music_volume?: number;
+  /** Minimum seconds on screen (it also lasts until its lines are done). */
+  hold?: number;
+  /** Seconds to stay after the last line is done, before the transition. Default 1. */
+  tail?: number;
+  /** Seconds the scene takes to fade in. Default 0.7 (1 after a flash; 3.5 for the first scene, out of black). */
+  fade_in?: number;
+  /** How this scene hands over to the next: fade through black (default), cut, or a white flash. */
+  transition?: 'fade' | 'cut' | 'flash';
 }
 
 /** What finishes a tutorial step. `next` shows a button; the rest advance when the player does it. */
@@ -102,6 +249,9 @@ export interface View {
   enter_sound?: string | null;
   /** Turns on click-to-walk for this view. See docs/WALKABLE_AREAS.md. */
   walk_area?: WalkArea;
+  /** Other floors for this view, chosen by state: the first whose `when` matches replaces walk_area
+   *  (e.g. a ledge reached by climbing across a line). */
+  walk_area_variants?: { when: Condition[]; walk_area: WalkArea }[];
 }
 
 /** An [x, y] point in 960x720 authoring space. */
@@ -156,6 +306,8 @@ export interface Condition {
   count?: number;
   conditions?: Condition[];
   widget?: string;
+  /** patrol_near: the patrol's id. True while it is about to come into, or is in, the room the player is in. */
+  patrol?: string;
 }
 
 export interface DialogueChoice {
@@ -168,6 +320,9 @@ export interface Effect {
   type: string;
   /** set_view: where the character appears in the new view (walking views). */
   at?: StandPoint;
+  /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. */
+  path?: PointXY[];
+
   text?: string;
   flag?: string;
   value?: string;
@@ -227,6 +382,8 @@ export interface ObjectSprite {
   scale: number;
   /** false: play the frames once and hold the last one (restart it with the play_animation effect). Default true. */
   loop?: boolean;
+  /** true: draw the sheet mirrored left-to-right (a figure drawn facing right then faces left). Default false. */
+  flip?: boolean;
 }
 
 export interface ScenarioObject {
@@ -408,6 +565,9 @@ export interface SpriteSet {
   loop?: boolean;
   /** Sprite set to use while walking when this set is current. Default: a set named "walk". */
   walk?: string;
+  /** "top": the character's point is the top-centre of the frame (hands on a rope he hangs from), not the feet.
+   *  For hanging and climbing poses used with the traverse effect. No shadow is drawn. Default "feet". */
+  anchor?: 'feet' | 'top';
 }
 
 export interface CharacterShadow {
@@ -496,6 +656,58 @@ export interface Scenario {
   hints?: Hint[];
   solution_paths?: SolutionPath[];
   character?: CharacterConfig;
+  /** Patrolling units on the game clock (setting.clock): each sweeps a fixed route of rooms on a fixed cycle. */
+  patrols?: Patrol[];
+}
+
+/** One leg of a patrol: the room it sweeps and when. */
+export interface PatrolStop {
+  /** The room (and any close-ups that belong to it): being in any of these views counts as being in its way. */
+  views: string[];
+  /** Seconds into the sweep it comes in and leaves. */
+  enter: number;
+  leave: number;
+  /** Its route across the room (960x720 feet positions), walked at an even pace from enter to leave. */
+  path?: PointXY[];
+  /** Draw it mirrored on this leg (a sheet drawn facing right then walks left). */
+  flip?: boolean;
+  /** Fade it out over the last second of the leg (it ends its sweep here). */
+  fade_out?: boolean;
+  /** Overrides the patrol's warn_message for this room. */
+  warn_message?: string;
+  /** Shown to a player next door while it walks through this room (with the patrol's nearby_sound). */
+  nearby_message?: string;
+  /** Besides hiding: while these hold you are safe from it in this room (you are up on a ledge it passes under). */
+  safe_when?: Condition[];
+}
+
+export interface Patrol {
+  id: string;
+  name?: string;
+  /** It patrols only while these hold. */
+  when?: Condition[];
+  /** Seconds between the starts of two sweeps. */
+  period: number;
+  /** Game-clock time of the first sweep. Default: one period in. */
+  first_at?: number;
+  stops: PatrolStop[];
+  /** Seconds of warning before it comes into the room you are in. Default 5. */
+  warn_seconds?: number;
+  /** Played (setting.sounds key or file) when it is about to come into your room. */
+  warn_sound?: string;
+  warn_message?: string;
+  /** Played when it comes into your room. */
+  enter_sound?: string;
+  /** Played when it comes into a room next door to yours (any room with an exit into yours): you hear it pass.
+   *  Usually a quieter, muffled version of enter_sound. */
+  nearby_sound?: string;
+  /** Seconds it takes to notice you once you are in its room and not hidden. Default 1.5. */
+  notice_seconds?: number;
+  /** How it looks while it walks through your room. */
+  sprite?: ObjectSprite;
+  shadow?: CharacterShadow;
+  /** What happens when it notices you (usually a game_over). */
+  on_caught: Effect[];
 }
 
 export interface GameOverResult {

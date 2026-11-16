@@ -5,6 +5,7 @@ import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
 import { IntroSequence } from './IntroSequence';
+import { IntroCinematic } from './IntroCinematic';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { CloseupOverlay } from './CloseupOverlay';
@@ -181,6 +182,13 @@ const styles: Record<string, CSSProperties> = {
   },
 };
 
+/** Seconds of play as m:ss (or h:mm:ss). */
+function formatClock(seconds: number): string {
+  const t = Math.floor(seconds);
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+
 export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const engineRef = useRef<ScenarioEngine>(new ScenarioEngine(scenario));
   const [, setVersion] = useState(0);
@@ -195,6 +203,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
+      noPatrols: params.has('noPatrols'),
     };
   })());
 
@@ -202,7 +211,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const [showIntro, setShowIntro] = useState(() => {
     if (dev.skipIntro) return false;
-    return !!scenario.setting.intro_text?.length;
+    return !!(scenario.setting.intro_scenes?.length || scenario.setting.intro_text?.length);
   });
   const [eyeOpen, setEyeOpen] = useState(false);
   const [skipEyeTransition] = useState(() => dev.skipIntro);
@@ -254,31 +263,50 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     ? ((standupSet.columns ?? 1) / (standupSet.frame_rate || 3)) * 1000 + 200
     : 0;
 
+  // Delayed effects (delay_then) change state between clicks: redraw when they fire.
+  // A delayed traverse (a fall, a second leg of a stunt) starts here too, and delayed sounds play.
+  useEffect(() => { engine.setChangeListener(() => onEngineChangeRef.current()); return () => engine.setChangeListener(null); }, [engine]);
+
   const hasIntroVoice = !!scenario.setting.sounds?.intro_voice;
   const voiceDurationValid = introVoiceDurationMs != null && introVoiceDurationMs > 0;
   const timingReady = !hasIntroVoice || introVoiceDurationMs != null;
 
+  const wake = scenario.setting.wake;
+  const voiceDelayMs = (wake?.voice_delay ?? 0) * 1000;
+  // He gets up as the room description ends (or after 3 s without one).
   const standupDelayMs = voiceDurationValid
-    ? Math.max(introVoiceDurationMs - standupAnimMs, 2000)
+    ? Math.max(voiceDelayMs + introVoiceDurationMs - standupAnimMs, 2000)
     : (standupSet ? 3000 : 0);
-  const fadeDurationMs = standupSet
-    ? standupDelayMs + standupAnimMs
-    : (voiceDurationValid ? introVoiceDurationMs : 4000);
+  const fadeDurationMs = wake?.fade_seconds != null
+    ? wake.fade_seconds * 1000
+    : standupSet
+      ? standupDelayMs + standupAnimMs
+      : (voiceDurationValid ? introVoiceDurationMs : 4000);
 
   useEffect(() => {
     const introVoicePath = scenario.setting.sounds?.intro_voice;
     if (!introVoicePath) return;
-    const audio = new Audio(resolveAsset(scenario.metadata.id, introVoicePath));
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    let settled = false;
+    const settle = (ms: number) => { if (!settled) { settled = true; setIntroVoiceDurationMs(ms); } };
     const onMeta = () => {
       const dur = audio.duration * 1000;
-      if (Number.isFinite(dur) && dur > 0) {
-        setIntroVoiceDurationMs(dur);
-      } else {
-        setIntroVoiceDurationMs(-1);
-      }
+      settle(Number.isFinite(dur) && dur > 0 ? dur : -1);
     };
+    const onError = () => settle(-1);
     audio.addEventListener('loadedmetadata', onMeta);
-    return () => audio.removeEventListener('loadedmetadata', onMeta);
+    audio.addEventListener('error', onError);
+    audio.src = resolveAsset(scenario.metadata.id, introVoicePath);
+    audio.load();
+    // Some browsers (Safari, low-power modes) don't load an audio file's length until it plays.
+    // Never let the wake-up wait on it: after 2 s, go ahead without knowing the length.
+    const fallback = window.setTimeout(() => settle(-1), 2000);
+    return () => {
+      clearTimeout(fallback);
+      audio.removeEventListener('loadedmetadata', onMeta);
+      audio.removeEventListener('error', onError);
+    };
   }, [scenario]);
 
   useEffect(() => {
@@ -312,7 +340,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => {
     const view = engine.getCurrentView();
     const raw = view.ambient_audio ?? scenario.setting.ambient_audio;
-    const files = raw ? (Array.isArray(raw) ? raw : [raw]) : [];
+    // nothing from the rooms plays while the intro is up (the intro has its own sound)
+    const files = showIntro ? [] : raw ? (Array.isArray(raw) ? raw : [raw]) : [];
     const key = files.join('|');
 
     if (key === prevAudioKey.current) return;
@@ -391,8 +420,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => {
     if (!eyeOpen) return;
     const introVoice = scenario.setting.sounds?.intro_voice;
-    if (introVoice) playSound(introVoice);
-  }, [eyeOpen, playSound, scenario]);
+    if (!introVoice) return;
+    const t = window.setTimeout(() => playSound(introVoice), voiceDelayMs);
+    return () => clearTimeout(t);
+  }, [eyeOpen, playSound, scenario, voiceDelayMs]);
 
   useEffect(() => {
     if (!standingUp) return;
@@ -413,6 +444,31 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     engine.clearPendingSounds();
   }, [engine, playSound]);
 
+  // ── Game clock (setting.clock) and patrols (scenario.patrols) ─────────────
+  // The clock runs only while the player is in control: not during the intro or the wake-up, and it
+  // stops for dialogue, puzzle widgets, close-up overlays, death screens and a hidden tab.
+  useEffect(() => { if (dev.noPatrols) engine.patrolsEnabled = false; }, [engine, dev.noPatrols]);
+  const clockOn = !showIntro && (!standupSet || standingUp);
+  useEffect(() => {
+    if (!clockOn) return;
+    let last = performance.now();
+    let lastSecond = Math.floor(engine.getClock());
+    let frame = 0;
+    const step = (now: number) => {
+      const dt = Math.min(0.25, (now - last) / 1000);
+      last = now;
+      const paused = document.hidden || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      if (!paused) {
+        if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
+        else if (engine.getPatrolSightings().length || Math.floor(engine.getClock()) !== lastSecond) bump();
+        lastSecond = Math.floor(engine.getClock());
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [clockOn, engine, bump, playPendingSounds]);
+
   const prevViewRef = useRef(engine.currentViewId);
   useEffect(() => {
     const currentView = engine.currentViewId;
@@ -429,14 +485,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   useEffect(() => {
     if (showIntro || !tutorialSteps.length) return;
+    // wait until the player is on their feet (the wake-up narration has had its moment)
+    if (standupSet && !standingUp) return;
     if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
     let done = false;
     try { done = !dev.forceTutorial && localStorage.getItem(tutorialKey) === '1'; } catch { /* no storage */ }
     if (done) return;
-    const t = setTimeout(() => setTutIndex((i) => (i === null ? 0 : i)), 1500);
+    const t = setTimeout(() => setTutIndex((i) => (i === null ? 0 : i)), standupSet ? standupAnimMs + 1200 : 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showIntro]);
+  }, [showIntro, standingUp]);
   useEffect(() => { if (inventoryOpen) tutorialEvent('items_opened'); }, [inventoryOpen, tutIndex, tutorialEvent]);
 
   // A loud action is heard: play setting.sounds.noise when the noise level jumps by 3 or more.
@@ -486,10 +544,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         if (useSound) playSound(useSound);
       }
       playPendingSounds();
+      // a traverse effect (a rope, a ladder): animate him along its route
+      const route = engine.takeTraverse();
+      if (route) traverseRef.current(route);
       bump();
     },
     [engine, bump, playPendingSounds, playSound, scenario, tutorialEvent],
   );
+  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
+  const onEngineChangeRef = useRef<() => void>(() => {});
+  onEngineChangeRef.current = () => {
+    const route = engine.takeTraverse();
+    if (route) traverseRef.current(route);
+    playPendingSounds();
+    bump();
+  };
   const runRef = useRef(runInteraction);
   runRef.current = runInteraction;
 
@@ -509,6 +578,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     walkTime: number;
     lastFrame: number;
     shown: number;
+    /** A traverse: fixed route, fixed speed, no footsteps, and clicks are ignored until it ends. */
+    locked?: boolean;
+    speed?: number;
+    /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
+    endAt?: Pt & { facing?: Facing };
   }
   const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
   const walkRef = useRef<WalkJob | null>(null);
@@ -547,6 +621,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   /** Stop walking where he is (his current spot becomes his position). */
   const stopWalk = useCallback(() => {
+    if (walkRef.current?.locked) return;
     cancelAnimationFrame(rafRef.current);
     const job = walkRef.current;
     walkRef.current = null;
@@ -557,6 +632,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [engine, pose]);
 
   const finishWalk = useCallback((job: WalkJob) => {
+    if (job.endAt) {
+      engine.setCharacterPosition({ x: job.endAt.x, y: job.endAt.y, facing: job.endAt.facing });
+      walkRef.current = null; setPose(null); bump();
+      return;
+    }
     const end = job.path[job.path.length - 1];
     const prev = job.path.length > 1 ? job.path[job.path.length - 2] : end;
     const dx = end.x - prev.x;
@@ -581,10 +661,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const dt = Math.min(0.05, Math.max(0, (now - job.last) / 1000));
     job.last = now;
     const here = pointAlong(job.path, job.travelled).pt;
-    const speed = (scenario.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y);
+    const speed = job.speed ?? (scenario.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y);
     job.travelled += speed * dt;
     job.walkTime += dt;
-    const steps = stepConfig(job.area, job.walkSet);
+    const steps = job.locked ? null : stepConfig(job.area, job.walkSet);
     const ws = scenario.character?.sprite_sets[job.walkSet];
     const motion = scenario.character?.walk_motion ?? 'paced';
     const synced = motion !== 'smooth' && !!ws && (ws.frame_rate ?? 0) > 0;
@@ -626,8 +706,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   /** Walk to `target` (snapped onto the floor), then run `pending` if given. Returns false if he can't walk here. */
   const startWalk = useCallback(
     (target: { x: number; y: number }, pending: WalkJob['pending'], finalFacing?: Facing): boolean => {
+      if (walkRef.current?.locked) return true;   // crossing a rope: ignore clicks until he's across
       const area = walkableNow();
       if (!area) return false;
+      engine.stopHiding(); // walking brings him out of hiding
       const placed = engine.getCharacterPlacement()!;
       const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : { x: placed.x, y: placed.y };
       cancelAnimationFrame(rafRef.current);
@@ -652,6 +734,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent],
   );
 
+  /** Carry him along a traverse route (the engine has already put him at its end). */
+  traverseRef.current = (route) => {
+    const area = engine.getWalkArea();
+    if (!area || route.path.length < 2) return;
+    cancelAnimationFrame(rafRef.current);
+    const placed = engine.getCharacterPlacement();
+    const sets = scenario.character?.sprite_sets ?? {};
+    const idle = placed?.sprite_set ?? 'idle';
+    const walkSet = route.sprite_set ?? sets[idle]?.walk ?? (sets.walk ? 'walk' : idle);
+    const len = pathLength(route.path);
+    const job: WalkJob = {
+      path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
+      pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
+      speed: route.seconds ? len / route.seconds : undefined,
+    };
+    walkRef.current = job;
+    setPose({ x: route.path[0].x, y: route.path[0].y, facing: placed?.facing, sprite_set: walkSet, frame: 0 });
+    rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+  };
+
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
   /** Turn to face an object without moving (Look/Talk in a walking view). */
@@ -668,6 +770,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const handleObjectClick = useCallback(
     (objectId: string) => {
+      if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb;
       if (itemId) setSelectedItem(null);
@@ -895,6 +998,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const inventory = engine.getInventory();
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
+  // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
+  const endKey = gameOverResult ? (gameOverResult.won ? 'win' : 'death') : null;
+  const prevEndKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (endKey === prevEndKey.current) return;
+    prevEndKey.current = endKey;
+    const m = musicRef.current;
+    if (!endKey) { if (m && m.paused && !muted) m.play().catch(() => {}); return; }
+    const file = scenario.setting.sounds?.[endKey];
+    if (file) playSound(file);
+    if (m && endKey === 'death') {
+      const start = m.volume; let k = 0;
+      const id = window.setInterval(() => { k++; m.volume = Math.max(0, start * (1 - k / 15)); if (k >= 15) { clearInterval(id); m.pause(); m.volume = start; } }, 60);
+    }
+  }, [endKey, scenario, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
@@ -904,6 +1022,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     engine.dismissCloseup();
     bump();
   }, [engine, bump]);
+
+  if (showIntro && scenario.setting.intro_scenes?.length) {
+    return (
+      <IntroCinematic
+        scenes={scenario.setting.intro_scenes}
+        scenarioId={scenario.metadata.id}
+        title={scenario.metadata.title}
+        onComplete={() => setShowIntro(false)}
+      />
+    );
+  }
 
   if (showIntro && scenario.setting.intro_text?.length) {
     return (
@@ -929,6 +1058,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <NoiseIndicator level={noiseLevel} />
           {(scenario.setting.max_score || engine.getScore() > 0) && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
+          )}
+          {scenario.setting.clock?.show && (
+            <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1031,7 +1163,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         </div>
 
         {/* Eye-open animation scoped to viewport */}
-        {!skipEyeTransition && <EyeOpenTransition active={eyeOpen} durationMs={fadeDurationMs} />}
+        {!skipEyeTransition && <EyeOpenTransition active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
       </div>
 
       {/* Inventory + text feedback below viewport */}

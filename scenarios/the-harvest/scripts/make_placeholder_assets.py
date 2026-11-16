@@ -6,17 +6,18 @@ by overwriting the file at the same path (prompts: docs/ART_GUIDE.md and the sce
     cd scenarios/the-harvest && python3 scripts/make_placeholder_assets.py      # needs NumPy, Pillow and ffmpeg
 
 Writes: audio/music_stasis.mp3, music_explore.mp3, music_ducts.mp3, sting_earth.mp3, crawl.mp3, drop_thud.mp3,
-score.mp3; closeups/earth_siphon.webp; sprites/curator_silhouette.png; items/wedding_ring.png, items/crew_datapad.png.
+score.mp3, death_sting.mp3, patrol_skitter.mp3 (the hunter patrol coming closer); items/wedding_ring.png, items/crew_datapad.png.
 Deterministic (seeded).
 """
-import math, subprocess, tempfile, os, wave
+import math, subprocess, sys, tempfile, os, wave
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 SR = 44100
 rng = np.random.default_rng(7)
 
 def write_mp3(path, x, br='128k'):
+    if os.path.exists(path) and '--force' not in sys.argv: return   # never overwrite real audio
     x = np.clip(x / (np.abs(x).max() + 1e-9) * 0.8, -1, 1)
     with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f: tmp = f.name
     w = wave.open(tmp, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
@@ -86,43 +87,31 @@ def crawl():  # a soft scuff of cloth and knees on ribbed metal
 def drop_thud():
     n = int(0.8 * SR); tt = np.arange(n) / SR
     return np.sin(2 * np.pi * (70 - 30 * tt) * tt) * np.exp(-tt * 7) + 0.3 * bandpass(rng.normal(size=n), 100, 900) * np.exp(-tt * 18)
+def death_sting():  # a death: a heavy low hit, then a dissonant cluster sliding down into silence
+    dur = 4.5; tt = t(dur); n = len(tt)
+    hit = np.sin(2 * np.pi * (48 - 18 * tt) * tt) * np.exp(-tt * 3.2) + 0.5 * bandpass(rng.normal(size=n), 60, 700) * np.exp(-tt * 9)
+    cluster = sum(np.sin(2 * np.pi * f * (1 - 0.07 * tt) * tt) for f in (220, 233.1, 311.1, 329.6)) / 4
+    cluster *= np.minimum(1, tt / 0.15) * np.exp(-tt * 0.9) * 0.45
+    return lowpass(hit + cluster, 4000)
 def score():
     a, b = bell(784, 0.7, 4), bell(1046.5, 0.9, 3.5); x = np.zeros(int(1.2 * SR)); x[:len(a)] += a; i = int(0.12 * SR); x[i:i + len(b)] += b; return x
 
+def patrol_skitter():  # the cataloguer patrol coming closer: many metal feet ticking, a servo whine, getting louder
+    dur = 3.6; tt = t(dur); n = len(tt); x = np.zeros(n)
+    pos = 0.0
+    while pos < dur - 0.05:  # leg ticks at an uneven gallop, quickening
+        i = int(pos * SR); m = min(int(0.03 * SR), n - i); k = np.arange(m) / SR
+        tick = bandpass(rng.normal(size=m), 1800, 6500) * np.exp(-k * 260) + 0.6 * np.sin(2 * np.pi * rng.uniform(2200, 3400) * k) * np.exp(-k * 180)
+        x[i:i + m] += tick * rng.uniform(0.5, 1.0)
+        pos += rng.choice([0.055, 0.07, 0.09, 0.12]) * (1 - 0.35 * pos / dur)
+    whine = np.sin(2 * np.pi * (520 + 90 * np.sin(2 * np.pi * 1.7 * tt)) * tt) * 0.12 + np.sin(2 * np.pi * 1040 * tt) * 0.04
+    x = x * 0.9 + whine * (0.4 + 0.6 * tt / dur)
+    return lowpass(x * (0.25 + 0.75 * (tt / dur) ** 1.4) * np.minimum(1, (dur - tt) / 0.15), 9000)
+
 os.makedirs('audio', exist_ok=True)
-for name, fn in [('music_stasis', music_stasis), ('music_explore', music_explore), ('music_ducts', music_ducts), ('sting_earth', sting_earth),
-                 ('crawl', crawl), ('drop_thud', drop_thud), ('score', score)]:
+for name, fn in [('patrol_skitter', patrol_skitter), ('music_stasis', music_stasis), ('music_explore', music_explore), ('music_ducts', music_ducts), ('sting_earth', sting_earth),
+                 ('crawl', crawl), ('drop_thud', drop_thud), ('score', score), ('death_sting', death_sting)]:
     write_mp3(f'audio/{name}.mp3', fn(), '96k' if name.startswith('music') else '128k')
-
-# ── Earth close-up: the airlock window, opened up, with the siphon beams ─────────────────────
-src = Image.open('backgrounds/act1_airlock_bay.webp').convert('RGB')
-earth = src.crop((18, 28, 330, 468)).resize((int(312 * 2.4), int(440 * 2.4)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.8))
-W, H = 1920, 1080
-bg = Image.new('RGB', (W, H), (4, 6, 16)); d = ImageDraw.Draw(bg)
-for _ in range(900):
-    x, y = rng.integers(0, W), rng.integers(0, H); v = int(rng.integers(80, 255)); d.point((int(x), int(y)), fill=(v, v, min(255, v + 20)))
-ex = (W - earth.width) // 2; ey = H - earth.height + 40
-bg.paste(earth, (ex, ey))
-beams = Image.new('RGBA', (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(beams)
-for k in range(7):
-    x0 = int(W * (0.2 + 0.1 * k + rng.uniform(-0.03, 0.03))); x1 = ex + int(earth.width * (0.18 + 0.11 * k)); y1 = ey + int(earth.height * (0.32 + 0.05 * math.sin(k * 1.7)))
-    for wdt, a in ((26, 22), (12, 60), (4, 170)):
-        bd.line([(x0, -10), (x1, y1)], fill=(160, 255, 230, a), width=wdt)
-beams = beams.filter(ImageFilter.GaussianBlur(3))
-bg = Image.alpha_composite(bg.convert('RGBA'), beams)
-vig = Image.new('L', (W, H), 0); vd = ImageDraw.Draw(vig); vd.ellipse((-W * 0.15, -H * 0.2, W * 1.15, H * 1.25), fill=255)
-vig = vig.filter(ImageFilter.GaussianBlur(120)); dark = Image.new('RGBA', (W, H), (2, 4, 10, 255))
-bg = Image.composite(bg, dark, vig).convert('RGB')
-bg.save('closeups/earth_siphon.webp', quality=90)
-
-# ── Curator silhouette (placeholder until real art): tall, thin, too many joints, two amber lenses ─
-S = 3; w, h = 44, 150; im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
-body = (34, 26, 44, 255); edge = (70, 58, 90, 255)
-dd.polygon([(22, 10), (30, 26), (27, 70), (25, 112), (19, 112), (17, 70), (14, 26)], fill=body, outline=edge)   # head + torso
-dd.line([(17, 30), (6, 62), (9, 98), (5, 120)], fill=body, width=3); dd.line([(27, 30), (38, 64), (34, 100), (39, 122)], fill=body, width=3)  # arms
-dd.line([(20, 110), (16, 132), (19, 149)], fill=body, width=3); dd.line([(24, 110), (29, 132), (26, 149)], fill=body, width=3)  # legs
-for ex2 in (19, 25): dd.rectangle([ex2, 17, ex2 + 1, 18], fill=(255, 176, 40, 255))
-im = im.resize((w * S, h * S), Image.NEAREST); os.makedirs('sprites', exist_ok=True); im.save('sprites/curator_silhouette.png')
 
 # ── Item icons on the standard 326x273 canvas (pixel art, scaled up 5x) ───────────────────────
 def icon(draw_fn, path):

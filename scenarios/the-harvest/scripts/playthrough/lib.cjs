@@ -5,7 +5,8 @@ async function start(opts = {}) {
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ERR', m.text()); });
   p.on('pageerror', e => console.log('PAGE ERR', e.message));
-  await p.goto('http://localhost:5173/?dev');
+  // patrols (scenario.patrols) are off unless a suite asks for them: long suites would get caught
+  await p.goto(opts.patrols ? 'http://localhost:5173/?dev' : 'http://localhost:5173/?dev&noPatrols');
   await p.waitForTimeout(2500);
   const vp = await p.evaluate(() => { const d = [...document.querySelectorAll('div')].find(d => { const r = d.getBoundingClientRect(); return Math.round(r.width) === 960 && Math.round(r.height) === 540; }); const r = d.getBoundingClientRect(); return { x: r.x, y: r.y }; });
   const g = { b, p, vp, verb: 'look', log: [] };
@@ -53,8 +54,13 @@ async function act(g, verb, x, y, label) {
   return t;
 }
 async function openInv(g) {
-  const open = await g.p.$('button[title*="right-click to examine"]');
-  if (!open) { const t = await g.p.$('button:has-text("Items")'); if (t) await t.click(); await g.p.waitForTimeout(300); }
+  // The tray can open by itself (an item just arrived) while we look: let renders settle, then trust the toggle's arrow.
+  await g.p.waitForTimeout(200);
+  for (let i = 0; i < 4; i++) {
+    const closed = await g.p.$('button:has-text("▸ Items")');
+    if (!closed) return;
+    await closed.click(); await g.p.waitForTimeout(400);
+  }
 }
 async function selectItem(g, name) {
   await dismiss(g); await openInv(g);

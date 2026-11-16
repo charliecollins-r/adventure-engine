@@ -207,6 +207,7 @@ An empty `when` array always passes — unconditional interactions fire regardle
 | `all_of` | Logical AND — all sub-conditions must pass | `conditions[]` | Implemented |
 | `any_of` | Logical OR — at least one sub-condition must pass | `conditions[]` | Implemented |
 | `widget_solved` | A puzzle widget has been solved | `widget` | Implemented |
+| `patrol_near` | A patrol is about to come into, or is in, the player's room | `patrol` | Implemented |
 | `killer_is` | Killer AI is in a specific state | *(stub)* | **Stub — returns `false`** |
 | `time_after` / `time_before` | Game clock past / before a time | *(not read)* | **Not implemented** (unknown types fall through to `true`) |
 
@@ -362,6 +363,12 @@ The soft-lock search models an open widget with three actions: the correct entry
 
 Static checks for mistakes that parse fine but silently break play. It scans for duplicate keys with its own tokenizer, because `JSON.parse` keeps the last duplicate. It also flags `use_item` interactions with no `item` (because of the first-match rule above they can never fire), object IDs used where item IDs belong, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, and off-canvas hotspots and sprite anchors. `--views <prefix>` scopes the object checks to one act.
 
+### Game Clock and Patrols
+
+`ScenarioEngine` keeps `_clock` (seconds of play). The engine never reads real time: `ScenarioPlayer` runs a `requestAnimationFrame` loop that calls `advanceClock(dt)` (dt capped at 0.25 s) while the player is in control, and stops it for the intro, the wake-up, dialogue, widgets, close-up overlays, game over and a hidden tab. `advanceClock` runs `scenario.patrols`: `patrolStatus()` works out, for the room the player is in, whether a patrol is approaching (within `warn_seconds` of a leg's `enter`) or here (between `enter` and `leave`) in the current or next sweep. On approach it queues `warn_sound` (a `setting.sounds` key or a path) and sets the warning message, once per leg; when it comes in it queues `enter_sound`; when it comes into a room next door to the player's (rooms linked by a Move interaction's `set_view`, either way, indexed on first use) it queues `nearby_sound` once per leg and shows the leg's `nearby_message` (the player's room is `playerRoom()`: a close-up sub-view with `back_label` counts as the room it was opened from); while it is here and the player is neither hiding nor covered by the leg's `safe_when`, a per-patrol timer counts up (at most 0.25 s per call) and at `notice_seconds` runs `on_caught`. It returns true when the UI should redraw (and play pending sounds). `getPatrolSightings()` gives GameView each patrol in the player's room with its position along its `path` (even pace), mirroring and fade; GameView draws it with `SpriteObject` (`passThrough`, scaled by `depth_scale`) and hides the character while `isHiding()`. Hiding ends on any non-LOOK/TALK interaction and when a walk starts (`stopHiding()`). The clock is part of `snapshot()`/`restore()`, so Undo after a patrol death rewinds time too. `patrolsEnabled = false` (the `?noPatrols` URL parameter) switches patrols off for tools and long browser tests. `time_after`/`time_before` still do not read the clock.
+
+Delayed effects (`delay_then`) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump chains two: the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
+
 ### Soft-Lock Search (`tools/softlock-search.mjs`)
 
 Bundles this engine with esbuild and runs a breadth-first search over every reachable game state, using the real `interact` / `combineItems` / `selectDialogueChoice` / `navigateBack` methods. To keep the state space tractable it tracks only the goal's **cone of influence**: starting from the goal variable, it repeatedly adds every flag, object state, item and visibility read by an interaction group that writes a cone variable or changes the view. Interactions that only touch out-of-cone variables (lore flags, flavour text) are skipped. That projection is sound for reachability, because dropped variables can't change which goal-relevant effects fire. It then computes reverse reachability from goal states and reports every reachable non-terminal state that can no longer win, plus the action that doomed it and a path to it.
@@ -473,7 +480,8 @@ Win conditions are checked first — if both a win and lose condition are true s
 App
 ├── ScenarioLoader (reads scenarios/manifest.json; auto-launches a single scenario)
 └── ScenarioPlayer (game orchestrator)
-    ├── IntroSequence (paged setting.intro_text, before play)
+    ├── IntroCinematic (setting.intro_scenes: animated intro on one canvas, before play)
+    ├── IntroSequence (paged setting.intro_text, before play, when there is no cinematic)
     ├── Title Bar
     │   ├── Scenario Title + NoiseIndicator
     │   ├── DEV toggle (?dev only), Debug toggle
@@ -953,7 +961,11 @@ The `ScenarioEngine` constructor receives the full scenario JSON object and init
 
 ### 5. Gameplay Begins
 
-If `setting.intro_text` is set, `IntroSequence` pages through it first; then the viewport fades in from black (with the `standup` sprite set, if the scenario has one). The engine's initial view is rendered. If the first phase has `on_enter` effects, those fire immediately (e.g., opening narrative message).
+After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds black for `hold_seconds`, then fades (with an optional blink keyframe) over `fade_seconds`; `sounds.intro_voice` starts after `voice_delay`, the `standup` set plays as it ends, and the tutorial starts once the player is standing. If `setting.intro_scenes` is set, `IntroCinematic` plays it first: one 1920x1080 canvas draws the cover-fitted background under an eased camera transform, the sprites (frame, position, scale, rotation and opacity come from the pure `engine/introTimeline.ts`, unit-tested), the lights and the effects every animation frame, with the line text as DOM on top. Lines are sequenced by their voice clip's length (or text length); radio voices go through a Web Audio band-pass, a waveshaper and a crackle noise source. Each line has a token, so a line's safety timer can never end (and restart) the line after it. A small mixer runs in the render loop: music and loops duck under a speaking voice, music crossfades on a track change, a scene's sounds fade out when it ends (a loop shared with the next scene carries on), and cue-placed sounds fire when their cue is reached. Sprites and effects resolve their `cue` against the times each line appeared and the lines finished. `ScenarioPlayer` plays no room ambience while the intro is showing.
+
+**Traverse.** The `traverse` effect moves the stored character position to the end of its route and queues the route (`takeTraverse()`); `ScenarioPlayer` animates it as a locked walk job at `path length / seconds` (no footsteps, clicks ignored until arrival). `getWalkArea()` returns the first `walk_area_variants` entry whose `when` matches, so a flag can switch the floor. Sprite sets with `anchor: "top"` are drawn hanging from the point. The soft-lock search sets `immediateDelays` so `delay_then` effects apply in the same step.
+
+**Delayed effects redraw the UI.** `delay_then` effects run on a timer, outside any action; when one fires, the engine calls the listener registered with `ScenarioEngine.setChangeListener()` (`ScenarioPlayer` registers its re-render), so a delayed message or game over appears immediately instead of on the next click. The end of a game plays `setting.sounds.death` or `win`, and the music fades out under a death. Otherwise, if `setting.intro_text` is set, `IntroSequence` pages through it first; then the viewport fades in from black (with the `standup` sprite set, if the scenario has one). The engine's initial view is rendered. If the first phase has `on_enter` effects, those fire immediately (e.g., opening narrative message).
 
 ---
 
@@ -1046,6 +1058,8 @@ cd server && mvn spring-boot:run
 | `client/src/components/DialogueOverlay.tsx` | `show_dialogue` choice modal |
 | `client/src/components/KeypadWidget.tsx` | Keypad puzzle widget overlay |
 | `client/src/components/TutorialCoach.tsx` | First-play tips from `setting.tutorial`; `ScenarioPlayer` advances them via `tutorialEvent(trigger)` from its verb, walk, interaction, inventory and hint handlers |
+| `client/src/components/IntroCinematic.tsx` | Animated intro cinematic (`setting.intro_scenes`) |
+| `client/src/engine/introTimeline.ts` | Pure intro timing: line length, camera, sprite state (+ tests) |
 | `client/src/components/IntroSequence.tsx` | Paged intro text |
 | `client/src/components/EyeOpenTransition.tsx` | Fade-from-black on game start |
 | `client/src/components/NoiseIndicator.tsx` | Noise level meter |

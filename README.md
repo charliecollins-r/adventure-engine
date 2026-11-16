@@ -165,7 +165,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 
 **Audio & Atmosphere** — Per-room ambient audio with automatic crossfading on navigation, layered ambient tracks, sound effects on item pickup and room transitions (plus named sounds via `play_sound`), JSON-driven ambient lighting with pulsing light sources.
 
-**Advanced Features** — Hiding spots and a noise meter, hotspot animations (glimmer, pulse), 15 working condition types (`killer_is` is a stub until the killer AI exists) plus the `any_of` / `all_of` composites, 25+ effect types. Specified in the schema but not built yet: the AI antagonist (patrol timers, noise thresholds, evidence awareness, personality), timed events, and the non-keypad puzzle widgets.
+**Advanced Features** — Hiding spots and a noise meter, patrols on a game clock (a unit sweeps a route of rooms every few minutes, you hear it coming, and you leave or hide), hotspot animations (glimmer, pulse), 16 working condition types (`killer_is` is a stub until the killer AI exists) plus the `any_of` / `all_of` composites, 25+ effect types. Specified in the schema but not built yet: the AI antagonist (patrol timers, noise thresholds, evidence awareness, personality), timed events, and the non-keypad puzzle widgets.
 
 ---
 
@@ -201,6 +201,7 @@ A full-length adventure spanning **5 acts, 70 views, and 7 designed endings** (6
 - **Animated NPCs** — caged alien prisoner (pacing animation), cataloguer robot, holographic display (spinning planets), shadow cat, vent cover grate
 - **Branching dialogue** — 4-way conversation choices that set different bond values affecting future acts
 - **Puzzle chains** — craft a grappling line → cross the walkway gap → read the glyph code → glyph keypad on the lab terminal → security override → vent maze → airlock
+- **Hunter patrol** — every minute, from a minute in, a hunter drone sweeps the rooms you start in; the title-bar clock lets you learn its rhythm, you hear it 5 seconds before it comes in, and you hear it pass from the rooms next door
 - **Glyph keypad** — an overlay puzzle widget with alien-glyph keys; wrong guesses make noise
 - **Verified solvable** — the soft-lock search finds no unwinnable state in Act 1
 - **Per-room ambient audio** — distinct soundscapes per room (lab ambience, industrial ventilation, eerie harmonics, dead silence in the morgue)
@@ -353,6 +354,7 @@ adventure-engine/
 |           +-- KeypadWidget.tsx      Keypad puzzle widget overlay
 |           +-- CloseupOverlay.tsx    Detail image overlay
 |           +-- InventoryPanel.tsx    Item display and selection (+ ItemIcon.tsx)
+|           +-- IntroCinematic.tsx    Animated intro cinematic (setting.intro_scenes)
 |           +-- IntroSequence.tsx     Opening narration (+ EyeOpenTransition.tsx)
 |           +-- DevPanel.tsx          In-game developer tools panel (?dev)
 |           +-- NoiseIndicator.tsx    Noise level meter
@@ -434,6 +436,12 @@ adventure-engine/
 
 ## Attribution
 
+### Voices and AI-generated sound
+
+[![Voices by ElevenLabs](https://img.shields.io/badge/voices%20by-ElevenLabs-black)](https://elevenlabs.io)
+
+The Harvest's narration (voice "Silas – Weathered Villain"), Mission Control radio voice ("Emily E. – Operator") and several intro sound effects were generated with **[ElevenLabs](https://elevenlabs.io)**. They were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; a paid plan is needed before any commercial release. The game also shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's main-menu card (`metadata.credits`). File-by-file list: `scenarios/the-harvest/intro/audio/CREDITS.md`.
+
 ### Audio
 
 - **Item pickup chime** (`item_pickup.wav`): [Synth glockenspiel bell item money gold coin pick up.wav](https://freesound.org/s/531175/) by ryusa — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -446,7 +454,7 @@ adventure-engine/
 - **Cold fridge hum** (`ambient_cold.wav`): [Fridge 2](https://freesound.org/people/freekit/) by freekit — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Industrial ventilation** (`ambient_industrial.wav`): Large ventilation system by kevp888 — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Eerie ambient** (`haunted.wav`): Haunted by RCH (2015)
-- **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+- **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/); also the intro's ambient bed (`intro/audio/bed_stargazer.mp3`, looped and level-matched)
 
 ---
 
