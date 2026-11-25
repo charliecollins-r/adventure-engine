@@ -65,7 +65,7 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     // click through the narration to hear every radio line
     for (let i = 0; i < 14; i++) {
       await p.waitForFunction(() => { const el = document.querySelector('[data-intro-line]'); return el && getComputedStyle(el).opacity === '1'; }, null, { timeout: 25000 }).catch(() => {});
-      const dup = await p.evaluate(() => { const live = window.__plays.filter((x) => !x.el.paused && /radio_|narr_/.test(x.src)).map((x) => x.src); return live.length !== new Set(live).size ? live : null; });
+      const dup = await p.evaluate(() => { const live = window.__plays.filter((x) => !x.el.paused && /radio_|narr_|\/v2\/[cpn]\d/.test(x.src)).map((x) => x.src); return live.length !== new Set(live).size ? live : null; });
       if (dup) { fail('a voice line plays twice at once: ' + dup); break; }
       const room = await p.evaluate(() => (document.querySelector('[data-intro-cinematic]') ? window.__plays.filter((x) => !x.el.paused && /haunted|ambient_lab|ambient_industrial/.test(x.src)).map((x) => x.src) : []));
       if (room.length) { fail('room ambience plays under the intro: ' + room); break; }
@@ -83,7 +83,8 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     if (!card) fail('main menu has no Harvest card'); else { await card.click(); await p.waitForTimeout(1500); }
     if (!(await p.$('[data-intro-cinematic]'))) fail('Play did not start the intro'); else ok('main menu: Play starts the intro');
     await p.click('[data-skip-intro]'); await p.waitForTimeout(1500);
-    await p.click('button:has-text("Menu")'); await p.waitForTimeout(1500);
+    await p.click('[data-hud-menu]'); await p.waitForTimeout(300);
+    await p.click('[data-hud-menu-panel] button:has-text("Menu")'); await p.waitForTimeout(1500);
     if (!(await p.$('[data-workshop]'))) fail('Menu did not return to the main menu'); else ok('the Menu button returns to the main menu');
     if (!/elevenlabs\.io/i.test(await p.evaluate(() => document.body.innerText))) fail('ElevenLabs credit missing on the menu'); else ok('the ElevenLabs credit shows on the menu');
     await p.close();
@@ -97,6 +98,18 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     if (!/caught/i.test(await p.evaluate(() => document.body.innerText))) fail('a delayed game over did not appear until the next click'); else ok('delayed effects redraw the screen');
     const death = await p.evaluate(() => window.__plays.some((x) => x.src === 'death_sting.mp3'));
     if (!death) fail('no death sound'); else ok('death plays its sound');
+    await p.close();
+  }
+
+  // 7. A death with its own sound plays that sound, not the generic sting (the gap jump: the fall)
+  {
+    const p = await page(b);
+    await p.goto(URL + '?dev'); await p.waitForTimeout(3000);
+    await p.evaluate(() => { window.__engine.applyEffects([{ type: 'game_over', result: 'lose', title: 'Sliced', reason: 'test', sound: 'audio/deaths/fan.mp3' }]); window.__bump(); });
+    await p.waitForTimeout(800);
+    const own = await p.evaluate(() => window.__plays.some((x) => x.src === 'fan.mp3'));
+    const generic = await p.evaluate(() => window.__plays.some((x) => x.src === 'death_sting.mp3'));
+    if (!own || generic) fail(`a death with its own sound played ${own ? '' : 'nothing of its own'}${generic ? ' and the generic sting' : ''}`); else ok('a death plays its own sound');
     await p.close();
   }
 

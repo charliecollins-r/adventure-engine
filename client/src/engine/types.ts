@@ -94,6 +94,17 @@ export interface Setting {
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
    *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
   actions?: PlayerAction[];
+  /** Named cinematics, in the same format as intro_scenes, that the play_cutscene effect plays in the middle of the
+   *  game (full screen, skippable). See SCENARIO_SCHEMA → Cutscenes and a playable prologue. */
+  cutscenes?: Record<string, IntroScene[]>;
+  /** Who tells the story in the engine's own lines (generic refusals, empty clicks): "second_person" (default: "You can't go
+   *  that way.") or "first_person" (the hero's thoughts: "I can't go that way."). Match it to how the scenario's text is written. */
+  narration?: 'first_person' | 'second_person';
+  /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
+   *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
+   *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
+   *  straight to initial_view and the wake-up. Skipped entirely with ?skipIntro, ?view or ?dev. */
+  prologue?: { view: string; skip_label?: string };
 }
 
 /** A HUD button that runs effects (setting.actions). */
@@ -267,6 +278,10 @@ export interface IntroSound {
 export type IntroEffect = { cue?: IntroCue } & (
   | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
       count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number }
+  /** Stars that wink out one by one over `seconds`, in a front that crosses the area from `from` ("right" default,
+   *  "left", "top"): something vast passing between you and them. */
+  | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';
+      size?: number; color?: [number, number, number]; delay?: number }
   | { type: 'shade'; color?: [number, number, number]; from: number; to: number; seconds: number;
       direction?: 'down' | 'up' | 'none'; area?: [number, number, number, number]; delay?: number }
   | { type: 'sweep'; area: [number, number, number, number]; color: [number, number, number]; period: number;
@@ -325,6 +340,13 @@ export type TutorialTrigger =
 export interface TutorialStep {
   text: string;
   done_when: TutorialTrigger;
+  /** "only": a prologue tip, dropped once the prologue is over (played or skipped). "if_skipped": shown only to a
+   *  player who skipped the prologue (it repeats what the prologue taught). Default: always. */
+  prologue?: 'only' | 'if_skipped';
+  /** A spoken version of the tip, played once when it first shows (after any line already being spoken). */
+  voice?: string;
+  /** The tip waits (hidden) until these hold, e.g. a view_is, so tips can follow the player from a prologue into the game. */
+  when?: Condition[];
 }
 
 export interface Tutorial {
@@ -337,6 +359,8 @@ export interface View {
   background_key: string;
   background_file?: string;
   background_fit?: 'cover' | 'contain';
+  /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
+  ambient_text?: string;
   objects: string[];
   back_label?: string;
   room_animation?: string;
@@ -377,6 +401,8 @@ export interface WalkArea {
   footsteps?: Footsteps | false;
   /** Draw the character at this size here (multiplies depth_scale): a tiny figure crossing a vast place. Default 1. */
   scale?: number;
+  /** How the character moves on this floor, overriding character.walk_motion ("smooth" for drifting in space). */
+  motion?: 'paced' | 'stepped' | 'smooth';
   /** Walking speed multiplier on this floor (on top of the scale, which already slows a small figure). Default 1. */
   speed?: number;
   /** Shadows on the floor: standing still inside one hides you from sensing patrols. */
@@ -473,7 +499,8 @@ export interface Effect {
   flip_h?: boolean;
   prompt?: string;
   choices?: DialogueChoice[];
-  /** play_sound: a setting.sounds key or path. set_view: the transition sound for this move (null = silent). */
+  /** play_sound: a setting.sounds key or path. set_view: the transition sound for this move (null = silent).
+   *  game_over: this death's own sound (a key or path), instead of setting.sounds.death. */
   sound?: string | null;
   /** add_score: points to add; with `id`, awarded only once per id. */
   points?: number;
@@ -490,6 +517,16 @@ export interface Effect {
   layers?: { image: string; when?: Condition[] }[];
   /** set_checkpoint: the death screen offers no "Undo last move" while this checkpoint is set (restart from it instead). */
   no_undo?: boolean;
+  /** play_cutscene: the setting.cutscenes entry to play. */
+  cutscene?: string;
+  /** play_cutscene: after it, play the wake-up staging (setting.wake) in the view its `then` effects lead to,
+   *  and end the prologue. */
+  wake?: boolean;
+  /** message: how the line is delivered. "radio": a transmission (RADIO tag, cool italic text; the voice gets a
+   *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice). */
+  style?: 'radio' | 'comms';
+  /** message with style "radio": how degraded the signal is, 0 (clean) to 1. Default 0.3. */
+  static?: number;
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };
@@ -706,6 +743,13 @@ export interface SpriteSet {
   /** "top": the character's point is the top-centre of the frame (hands on a rope he hangs from), not the feet.
    *  For hanging and climbing poses used with the traverse effect. No shadow is drawn. Default "feet". */
   anchor?: 'feet' | 'top';
+  /** This sheet's own frame size and scale, when it differs from character.frame_width/frame_height/scale
+   *  (a spacesuit sheet drawn at another size). */
+  frame_width?: number;
+  frame_height?: number;
+  scale?: number;
+  /** Bob gently up and down while this set is shown (floating in space, treading water): pixels and seconds per bob. */
+  bob?: { amount: number; period: number };
 }
 
 export interface CharacterShadow {
@@ -760,6 +804,8 @@ export interface CharacterPlacement {
   flip_h?: boolean;
   object_id?: string;
   shadow?: CharacterShadow;
+  /** Draw him bigger or smaller in this view (a close-up where he is near the camera). Multiplies the set's scale. */
+  scale?: number;
 }
 
 export interface Hint {
@@ -864,6 +910,8 @@ export interface GameOverResult {
   text: string;
   /** Heading for the end screen (game_over effect `title`); default "Game Over" / "You Escaped". */
   title?: string;
+  /** This ending's own sound (game_over effect `sound`), played instead of setting.sounds.death / win. */
+  sound?: string;
 }
 
 export interface InteractionResult {

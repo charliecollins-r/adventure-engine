@@ -122,6 +122,12 @@ export class ScenarioEngine {
   private liveMoving = false;
   /** Last phase seen per cycle (for its sound and message). */
   private cyclePhaseSeen: Record<string, string> = {};
+  /** A cutscene waiting to be played by the UI (play_cutscene). */
+  private _pendingCutscene: { id: string; wake: boolean; then: Effect[] } | null = null;
+  /** How message lines are delivered (style "radio"/"comms"), keyed by text and by voice file. */
+  private lineStyles = new Map<string, { style: 'radio' | 'comms'; static?: number }>();
+  /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
+  autoCutscenes = false;
 
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
@@ -165,8 +171,19 @@ export class ScenarioEngine {
     for (const m of scenario.meters ?? []) this.meterValues[m.id] = m.initial ?? m.max;
     for (const p of scenario.pursuers ?? []) this.pursuerState[p.id] = { distance: p.start_distance, humming: false, hum: 0 };
 
-    if (this._currentPhaseId && scenario.phases?.[0]?.on_enter) {
-      this.applyEffects(scenario.phases[0].on_enter);
+    // With a playable prologue, the game proper (the first phase's on_enter) begins when the prologue ends: beginGame().
+    if (!scenario.setting.prologue) this.beginGame();
+  }
+
+  private gameBegun = false;
+  /** Run the first phase's on_enter (its opening message and sound), once. The constructor does this unless the
+   *  scenario has a prologue; then the UI calls it when the prologue ends or is skipped. */
+  beginGame(): void {
+    if (this.gameBegun) return;
+    this.gameBegun = true;
+    if (this._currentPhaseId && this.scenario.phases?.[0]?.on_enter) {
+      this._messages = [];
+      this.applyEffects(this.scenario.phases[0].on_enter);
     }
   }
 
@@ -351,6 +368,37 @@ export class ScenarioEngine {
     return this._noiseLevel;
   }
 
+  /** The cutscene play_cutscene asked for, waiting for the UI to play it. */
+  getCutscene(): { id: string; wake: boolean } | null {
+    return this._pendingCutscene ? { id: this._pendingCutscene.id, wake: this._pendingCutscene.wake } : null;
+  }
+
+  /** The UI finished (or skipped) the cutscene: apply its `then` effects. Returns whether the wake-up should follow. */
+  finishCutscene(): { wake: boolean } {
+    const c = this._pendingCutscene;
+    this._pendingCutscene = null;
+    if (!c) return { wake: false };
+    this.epoch++;   // nothing timed before the cutscene carries on after it
+    this._messages = [];
+    this.runEffects(c.then);
+    return { wake: c.wake };
+  }
+
+  /** Cancel every delay_then still waiting (leaving a prologue, skipping a scene). */
+  cancelDelays(): void {
+    this.epoch++;
+  }
+
+  /** Evaluate conditions against the current state (for the UI: tutorial tips that wait for a view). */
+  checkConditions(conditions: Condition[] | undefined): boolean {
+    return this.evaluateConditions(conditions);
+  }
+
+  /** How a message line or voice clip is delivered ("radio", "comms"), if the message effect said. */
+  getLineStyle(textOrVoice: string): { style: 'radio' | 'comms'; static?: number } | null {
+    return this.lineStyles.get(textOrVoice) ?? null;
+  }
+
   getMessages(): string[] {
     return [...this._messages];
   }
@@ -437,7 +485,7 @@ export class ScenarioEngine {
 
     const obj = this.objectIndex.get(objectId);
     if (!obj) {
-      return { success: false, messages: [`You don't see that here.`], noiseGenerated: 0 };
+      return { success: false, messages: [this.narrate(`You don't see that here.`)], noiseGenerated: 0 };
     }
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
@@ -749,7 +797,7 @@ export class ScenarioEngine {
       const away = best.d === 0 ? 'right here' : best.d === 1 ? 'one screen away' : `${best.d} screens away`;
       parts.push(`${k.label}${dir && best.d > 0 ? ` to the ${dir}` : ''}, ${away}.`);
     }
-    return parts.length ? parts.join(' ') : (e.text ?? 'You hold your breath and listen. Nothing but the ship.');
+    return parts.length ? parts.join(' ') : (e.text ?? this.narrate('You hold your breath and listen. Nothing but the ship.'));
   }
 
   /** setting.actions that can be used now. */
@@ -1008,7 +1056,7 @@ export class ScenarioEngine {
     this._messages = [];
 
     if (!this.inventory.includes(itemA) || !this.inventory.includes(itemB)) {
-      return { success: false, messages: ["You don't have those items."], noiseGenerated: 0 };
+      return { success: false, messages: [this.narrate("You don't have those items.")], noiseGenerated: 0 };
     }
 
     const combo = this.scenario.combinations?.find(c => {
@@ -1024,7 +1072,7 @@ export class ScenarioEngine {
     }
 
     if (combo.conditions && !this.evaluateConditions(combo.conditions)) {
-      return { success: false, messages: ["You can't do that yet."], noiseGenerated: 0 };
+      return { success: false, messages: [this.narrate("You can't do that yet.")], noiseGenerated: 0 };
     }
 
     if (combo.consumes) {
@@ -1057,11 +1105,11 @@ export class ScenarioEngine {
 
     const item = this.itemIndex.get(itemId);
     if (!item) {
-      return { success: false, messages: ['You examine nothing.'], noiseGenerated: 0 };
+      return { success: false, messages: [this.narrate('You examine nothing.')], noiseGenerated: 0 };
     }
 
     if (!this.inventory.includes(itemId)) {
-      return { success: false, messages: ["You don't have that."], noiseGenerated: 0 };
+      return { success: false, messages: [this.narrate("You don't have that.")], noiseGenerated: 0 };
     }
 
     const matched = this.findMatchingInteraction(item.examine, verb);
@@ -1307,6 +1355,10 @@ export class ScenarioEngine {
             messages.push(e.text);
             this._messages.push(e.text);
             if (e.voice) this._pendingSounds.push(e.voice);
+            if (e.style) {
+              this.lineStyles.set(e.text, { style: e.style, static: e.static });
+              if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
+            }
           }
           break;
 
@@ -1450,6 +1502,7 @@ export class ScenarioEngine {
             conditionId: 'effect_triggered',
             text: e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
             ...(e.title ? { title: e.title } : {}),
+            ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
           };
           break;
 
@@ -1481,8 +1534,7 @@ export class ScenarioEngine {
             const epoch = this.epoch;
             setTimeout(() => {
               if (epoch !== this.epoch) return;
-              const delayMessages = this.applyEffects(delayedEffects);
-              this._messages.push(...delayMessages);
+              this.applyEffects(delayedEffects);   // message effects add their own lines to _messages
               this.checkGameEndConditions();
               this.changeListener?.();
             }, delayMs);
@@ -1560,6 +1612,13 @@ export class ScenarioEngine {
           const n = Math.max(0, Math.min(this.meterValues[from.id] ?? 0, room, e.amount ?? Infinity));
           this.changeMeter(from.id, -n, messages);
           this.changeMeter(to.id, n, messages);
+          break;
+        }
+
+        case 'play_cutscene': {
+          if (!e.cutscene) break;
+          if (this.autoCutscenes) { messages.push(...this.applyEffects(e.then ?? [])); break; }
+          this._pendingCutscene = { id: e.cutscene, wake: !!e.wake, then: e.then ?? [] };
           break;
         }
 
@@ -1696,7 +1755,17 @@ export class ScenarioEngine {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
+  /** An engine line in the scenario's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
+  narrate(line: string): string {
+    if (this.scenario.setting.narration !== 'first_person') return line;
+    return line.replace(/\bYour\b/g, 'My').replace(/\byour\b/g, 'my').replace(/\bYou\b/g, 'I').replace(/\byou\b/g, 'me');
+  }
+
   private getDefaultFailMessage(verb: string, objectName: string): string {
+    return this.narrate(this.defaultFailLine(verb, objectName));
+  }
+
+  private defaultFailLine(verb: string, objectName: string): string {
     switch (verb) {
       case 'move':
         return ScenarioEngine.pick([

@@ -75,6 +75,36 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column' as const,
     pointerEvents: 'none' as const,
   },
+  viewportSkip: {
+    position: 'absolute', right: '10px', bottom: '10px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
+    color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
+    borderRadius: '4px', cursor: 'pointer', zIndex: 55,
+  },
+  // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
+  fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fsStage: { position: 'relative', width: 'min(100vw, calc(100vh * 16 / 9))', aspectRatio: '16 / 9', overflow: 'hidden' },
+  fsTop: {
+    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+    padding: '8px 64px 8px 12px', pointerEvents: 'none',   // right: clear of the current-verb label
+  },
+  fsTopLeft: { pointerEvents: 'auto', opacity: 0.85 },
+  fsButton: {
+    pointerEvents: 'auto', background: 'rgba(8,8,6,0.55)', border: '1px solid rgba(120,100,60,0.45)', color: '#b8a878',
+    fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
+  },
+  fsMenu: {
+    position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 190, padding: '12px', borderRadius: '6px',
+    background: 'rgba(10,9,7,0.92)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
+  },
+  fsTray: {
+    position: 'absolute', left: 12, bottom: 50, zIndex: 70, maxWidth: 'min(720px, 70%)', borderRadius: '6px',
+    background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
+  },
+  fsLines: { position: 'absolute', left: '14%', right: '14%', bottom: 14, zIndex: 65 },
+  fsMessagePanel: {
+    background: 'rgba(6,6,5,0.72)', border: '1px solid rgba(120,100,60,0.3)', borderRadius: '6px', borderTop: '1px solid rgba(120,100,60,0.3)',
+    backdropFilter: 'blur(2px)', maxHeight: '28vh',
+  },
   messagePanel: {
     width: '960px',
     padding: '10px 16px',
@@ -214,6 +244,28 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     if (dev.skipIntro) return false;
     return !!(scenario.setting.intro_scenes?.length || scenario.setting.intro_text?.length);
   });
+  // A playable prologue (setting.prologue): after the intro cinematic the game starts in the prologue's view, with no
+  // wake-up; a play_cutscene with `wake: true` ends it. Skipped with the intro (?skipIntro, ?view, ?dev).
+  const prologue = scenario.setting.prologue;
+  const [prologueActive, setPrologueActive] = useState(() => !!prologue && !dev.skipIntro && !!scenario.views.find((v) => v.id === prologue.view));
+  /** The prologue was played through to its cutscene (not skipped): "if_skipped" tutorial tips stay hidden. */
+  const [prologuePlayed, setProloguePlayed] = useState(false);
+  /** The wake-up staging (setting.wake) may run: at once without a prologue, after the prologue's cutscene with one. */
+  const [wakeArmed, setWakeArmed] = useState(() => !prologueActive);
+  /** A short fade up from black as the prologue's first view appears. */
+  const [prologueFade, setPrologueFade] = useState(false);
+  // Players get full-screen play: the picture fills the window and the controls are small pop-overs at its edges.
+  // ?dev (and ?framed) keep the framed layout with the title bar and panels, which the dev panel and the test suites use.
+  const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
+  const [stageScale, setStageScale] = useState(1);
+  const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const fit = () => setStageScale(Math.min(window.innerWidth, (window.innerHeight * 16) / 9) / 960);
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [fullscreen]);
   const [eyeOpen, setEyeOpen] = useState(false);
   const [skipEyeTransition] = useState(() => dev.skipIntro);
   const [activeVerb, setActiveVerb] = useState('look');
@@ -235,17 +287,52 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     setTutIndex(null);
     try { localStorage.setItem(tutorialKey, '1'); } catch { /* storage unavailable: just hide it */ }
   }, [tutorialKey]);
+  // Tips marked `prologue: "only"` belong to the prologue; `"if_skipped"` ones repeat its lessons for a player who skipped it.
+  const prologueRef = useRef({ active: prologueActive, played: prologuePlayed });
+  prologueRef.current = { active: prologueActive, played: prologuePlayed };
+  const stepApplies = useCallback((i: number) => {
+    const st = tutorialSteps[i];
+    if (!st) return false;
+    if (st.prologue === 'only') return prologueRef.current.active;
+    if (st.prologue === 'if_skipped') return !prologueRef.current.active && !prologueRef.current.played;
+    return true;
+  }, [tutorialSteps]);
+  /** The first tip from `from` on that applies, or null. */
+  const nextTip = useCallback((from: number) => {
+    for (let j = from; j < tutorialSteps.length; j++) if (stepApplies(j)) return j;
+    return null;
+  }, [tutorialSteps.length, stepApplies]);
   const advanceTutorial = useCallback(() => {
     const i = tutRef.current;
     if (i === null) return;
-    if (i + 1 >= tutorialSteps.length) finishTutorial();
-    else setTutIndex(i + 1);
-  }, [tutorialSteps.length, finishTutorial]);
-  /** Tell the tutorial the player just did something; the current tip moves on if it was waiting for that. */
+    const j = nextTip(i + 1);
+    if (j === null) finishTutorial();
+    else setTutIndex(j);
+  }, [nextTip, finishTutorial]);
+  /** Tell the tutorial the player just did something; the current tip moves on if it was waiting for that (and showing). */
   const tutorialEvent = useCallback((t: TutorialTrigger) => {
     const i = tutRef.current;
-    if (i !== null && tutorialSteps[i]?.done_when === t) advanceTutorial();
+    if (i !== null && tutorialSteps[i]?.done_when === t && engineRef.current.checkConditions(tutorialSteps[i].when)) advanceTutorial();
   }, [tutorialSteps, advanceTutorial]);
+  // A tip waiting in a room the player has left (its `when` no longer holds) is passed over when a later one fits here:
+  // a player who opened the panel without first drifting around still gets the panel's tip.
+  const viewNow = engineRef.current.currentViewId;
+  useEffect(() => {
+    const i = tutRef.current;
+    const eng = engineRef.current;
+    if (i === null || eng.checkConditions(tutorialSteps[i]?.when)) return;
+    for (let j = i + 1; j < tutorialSteps.length; j++) {
+      if (stepApplies(j) && eng.checkConditions(tutorialSteps[j].when)) { setTutIndex(j); return; }
+    }
+  }, [viewNow, tutorialSteps, stepApplies]);
+  // When the prologue ends, its own tips are dropped.
+  useEffect(() => {
+    if (prologueActive) return;
+    const i = tutRef.current;
+    if (i === null || stepApplies(i)) return;
+    const j = nextTip(i);
+    if (j === null) finishTutorial(); else setTutIndex(j);
+  }, [prologueActive, stepApplies, nextTip, finishTutorial]);
   const [walkthroughHighlights, setWalkthroughHighlights] = useState<string[]>([]);
   const [devPanelOpen, setDevPanelOpen] = useState(() => dev.isDev);
   const audioRefs = useRef<HTMLAudioElement[]>([]);
@@ -256,7 +343,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
 
-  const [standingUp, setStandingUp] = useState(() => dev.skipIntro);
+  const [standingUp, setStandingUp] = useState(() => dev.skipIntro || prologueActive);
   const [introVoiceDurationMs, setIntroVoiceDurationMs] = useState<number | null>(null);
 
   const standupSet = scenario.character?.sprite_sets?.['standup'];
@@ -310,6 +397,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     };
   }, [scenario]);
 
+  // Without a prologue to play (none, or skipped by ?skipIntro/?view/?dev), the game proper begins now.
+  useEffect(() => { if (!prologueActive) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (dev.startView) {
       engine.navigateToView(dev.startView);
@@ -318,14 +408,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!showIntro && !eyeOpen && timingReady) {
+    if (!showIntro && wakeArmed && !eyeOpen && timingReady) {
       if (standupSet) {
         engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
         bump();
       }
       setEyeOpen(true);
     }
-  }, [showIntro, eyeOpen, engine, bump, scenario, standupSet, timingReady]);
+  }, [showIntro, wakeArmed, eyeOpen, engine, bump, scenario, standupSet, timingReady]);
 
   useEffect(() => {
     if (!eyeOpen || standingUp || !standupSet) return;
@@ -337,12 +427,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  const cutscene = engine.getCutscene();
+  /** A full-screen cinematic is up (the intro or a cutscene): the rooms' sound and the clock wait. */
+  const cinematicUp = showIntro || !!cutscene;
   const prevAudioKey = useRef<string>('');
   useEffect(() => {
     const view = engine.getCurrentView();
     const raw = view.ambient_audio ?? scenario.setting.ambient_audio;
     // nothing from the rooms plays while the intro is up (the intro has its own sound)
-    const files = showIntro ? [] : raw ? (Array.isArray(raw) ? raw : [raw]) : [];
+    const files = cinematicUp ? [] : raw ? (Array.isArray(raw) ? raw : [raw]) : [];
     const key = files.join('|');
 
     if (key === prevAudioKey.current) return;
@@ -374,14 +467,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const musicFile = (() => { const v = engine.getCurrentView(); return v.music !== undefined ? v.music : scenario.setting.music ?? null; })();
   useEffect(() => {
     const cur = musicRef.current;
-    if (cur && cur.dataset.file === (musicFile ?? '')) return;
+    if (cur && cur.dataset.file === (musicFile ?? '') && !cinematicUp) return;
     if (cur) { cur.pause(); cur.src = ''; musicRef.current = null; }
-    if (!musicFile || showIntro) return;
+    if (!musicFile || cinematicUp) return;
     const a = new Audio(resolveAsset(scenario.metadata.id, musicFile));
     a.dataset.file = musicFile; a.loop = true; a.volume = scenario.setting.music_volume ?? 0.3; a.muted = muted;
     a.play().catch(() => {});
     musicRef.current = a;
-  }, [musicFile, showIntro, muted, scenario]);
+  }, [musicFile, cinematicUp, muted, scenario]);
   useEffect(() => () => { musicRef.current?.pause(); }, []);
 
   useEffect(() => {
@@ -402,12 +495,38 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     }
   }, []);
 
+  /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter. */
+  const voiceCtx = useRef<AudioContext | null>(null);
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3) => {
+    try {
+      const ctx = voiceCtx.current ?? (voiceCtx.current = new AudioContext());
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const radio = style === 'radio';
+      const src = ctx.createMediaElementSource(audio);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
+      const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = radio ? 1800 : 2600; pk.Q.value = 0.8; pk.gain.value = radio ? 6 : 3;
+      src.connect(hp).connect(lp).connect(pk);
+      if (radio) {
+        // a little grit, more for a worse signal
+        const sh = ctx.createWaveShaper(); const k = 2 + 30 * Math.max(0, Math.min(1, signal)); const n = 1024; const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const x = (i * 2) / n - 1; curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x)); }
+        sh.curve = curve;
+        const g = ctx.createGain(); g.gain.value = 0.8;
+        pk.connect(sh).connect(g).connect(ctx.destination);
+      } else pk.connect(ctx.destination);
+    } catch { /* no Web Audio: play it plain */ }
+  }, []);
+  useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); }, []);
+
   const playSound = useCallback(
     (file: string) => {
       if (muted) return;
-      const isVoice = file.includes('voice/');
+      const lineStyle = engineRef.current.getLineStyle(file);
+      const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
+      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static);
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
@@ -415,7 +534,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted, stopVoice],
+    [scenarioId, muted, stopVoice, routeVoice],
   );
 
   useEffect(() => {
@@ -427,7 +546,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [eyeOpen, playSound, scenario, voiceDelayMs]);
 
   useEffect(() => {
-    if (!standingUp) return;
+    if (!standingUp || !wakeArmed) return;
     const standupSet = scenario.character?.sprite_sets?.['standup'];
     if (!standupSet) return;
     const frameRate = standupSet.frame_rate || 3;
@@ -437,7 +556,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       bump();
     }, duration);
     return () => clearTimeout(timer);
-  }, [standingUp, engine, bump, scenario]);
+  }, [standingUp, wakeArmed, engine, bump, scenario]);
 
   const playPendingSounds = useCallback(() => {
     const sounds = engine.getPendingSounds();
@@ -449,7 +568,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // The clock runs only while the player is in control: not during the intro or the wake-up, and it
   // stops for dialogue, puzzle widgets, close-up overlays, death screens and a hidden tab.
   useEffect(() => { if (dev.noPatrols) engine.patrolsEnabled = false; }, [engine, dev.noPatrols]);
-  const clockOn = !showIntro && (!standupSet || standingUp);
+  const clockOn = !cinematicUp && !prologueActive && (!standupSet || standingUp);
   useEffect(() => {
     if (!clockOn) return;
     let last = performance.now();
@@ -492,7 +611,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     let done = false;
     try { done = !dev.forceTutorial && localStorage.getItem(tutorialKey) === '1'; } catch { /* no storage */ }
     if (done) return;
-    const t = setTimeout(() => setTutIndex((i) => (i === null ? 0 : i)), standupSet ? standupAnimMs + 1200 : 1500);
+    const first = nextTip(0);
+    if (first === null) return;
+    const t = setTimeout(() => setTutIndex((i) => (i === null ? first : i)), standupSet && !prologueActive ? standupAnimMs + 1200 : 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showIntro, standingUp]);
@@ -674,7 +795,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     job.walkTime += dt;
     const steps = job.locked ? null : stepConfig(job.area, job.walkSet);
     const ws = scenario.character?.sprite_sets[job.walkSet];
-    const motion = scenario.character?.walk_motion ?? 'paced';
+    const motion = job.area.motion ?? scenario.character?.walk_motion ?? 'paced';
     const synced = motion !== 'smooth' && !!ws && (ws.frame_rate ?? 0) > 0;
     let shownAt = job.travelled;
     let frame: number | undefined;
@@ -782,6 +903,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb;
       if (itemId) setSelectedItem(null);
+      // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
+      if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
+        engine.dismissMessages(); bump(); return;
+      }
+      if (prologueActive && verb === 'move' && !walkableNow() && !engine.isExit(objectId)) { engine.dismissMessages(); bump(); return; }
       if (!walkableNow()) { runInteraction(objectId, verb, itemId); return; }
       if (verb === 'look' || verb === 'talk') {
         faceToward(objectId);
@@ -803,7 +929,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario],
   );
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
@@ -813,7 +939,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       return;
     }
     engine.dismissMessages();
-    const pick = (pool: string[]) => pool[Math.floor(Math.random() * pool.length)];
+    // The opening has no unvoiced filler: an empty click there just clears the line.
+    if (prologueActive) { setSelectedItem(null); bump(); return; }
+    const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     if (selectedItem) {
       engine.showMessage(
         pick([
@@ -855,7 +983,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk]);
+  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive]);
 
   const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
 
@@ -929,6 +1057,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     walkRef.current = null;
     setPose(null);
     engineRef.current = new ScenarioEngine(scenario);
+    engineRef.current.beginGame();   // a restart starts in the ship, past any prologue
     setActiveVerb('look');
     setSelectedItem(null);
     setInventoryOpen(false);
@@ -1027,6 +1156,84 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     bump();
   }, [engine, bump]);
 
+  // ── Prologue and cutscenes ─────────────────────────────────────────────────
+  /** Start the wake-up staging (setting.wake) in the current view; the prologue is over. */
+  const startWake = useCallback(() => {
+    engineRef.current.beginGame();
+    setPrologueActive(false);
+    setWakeArmed(true);
+    setEyeOpen(false);
+    setStandingUp(false);
+  }, []);
+  /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+    if (!prologueActive || !prologue) return;
+    engine.runEffects([{ type: 'set_view', view: prologue.view, sound: null }]);
+    prevViewRef.current = engine.currentViewId;
+    setPrologueFade(true);
+    playPendingSounds();
+    bump();
+  }, [engine, prologue, prologueActive, playPendingSounds, bump]);
+  /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
+  const skipPrologue = useCallback(() => {
+    setShowIntro(false);
+    if (!prologueActive) return;
+    cancelAnimationFrame(rafRef.current);
+    walkRef.current = null;
+    setPose(null);
+    stopVoice();
+    engine.cancelDelays();
+    if (engine.getCutscene()) engine.finishCutscene();
+    if (engine.currentViewId !== scenario.setting.initial_view) {
+      engine.runEffects([{ type: 'set_view', view: scenario.setting.initial_view, sound: null }]);
+    }
+    engine.clearPendingSounds();
+    engine.dismissMessages();
+    prevViewRef.current = engine.currentViewId;   // startWake → beginGame() shows the opening message
+    undoRef.current = null;
+    setSelectedItem(null);
+    startWake();
+    bump();
+  }, [engine, prologueActive, scenario, stopVoice, startWake, bump]);
+  /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
+  const handleCutsceneEnd = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    walkRef.current = null;
+    setPose(null);
+    const { wake } = engine.finishCutscene();
+    prevViewRef.current = engine.currentViewId;
+    undoRef.current = null;
+    if (wake) { setProloguePlayed(true); startWake(); }
+    playPendingSounds();
+    bump();
+  }, [engine, startWake, playPendingSounds, bump]);
+  const endPrologueFade = useCallback(() => setPrologueFade(false), []);
+
+  /** The tips this player will see, in order: the prologue's own, or the ones repeating it for a player who skipped it. */
+  const sawPrologue = prologueActive || prologuePlayed;
+  const tipRoute = tutorialSteps.map((_, i) => i).filter((i) => {
+    const pr = tutorialSteps[i].prologue;
+    return pr === 'only' ? sawPrologue : pr === 'if_skipped' ? !sawPrologue : true;
+  });
+  /** The current tip is on screen (not waiting for its room, the wake-up or a cinematic). */
+  const tipVisible = tutIndex !== null && !cinematicUp && !(wakeArmed && !standingUp) && engine.checkConditions(tutorialSteps[tutIndex]?.when);
+  // A tip with a voice speaks once, when it first shows, after whatever is being said has finished.
+  const tipVoiced = useRef(new Set<number>());
+  useEffect(() => {
+    const st = tutIndex !== null ? tutorialSteps[tutIndex] : null;
+    if (!tipVisible || !st?.voice || tipVoiced.current.has(tutIndex!)) return;
+    let t = 0;
+    const go = () => {
+      const v = voiceRef.current;
+      if (v && !v.paused && !v.ended) { t = window.setTimeout(go, 300); return; }
+      tipVoiced.current.add(tutIndex!);
+      playSound(st.voice!);
+    };
+    t = window.setTimeout(go, 500);
+    return () => clearTimeout(t);
+  }, [tipVisible, tutIndex, tutorialSteps, playSound]);
+
   const messages = engine.getMessages();
   const inventory = engine.getInventory();
   const noiseLevel = engine.getNoiseLevel();
@@ -1039,262 +1246,58 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     prevEndKey.current = endKey;
     const m = musicRef.current;
     if (!endKey) { if (m && m.paused && !muted) m.play().catch(() => {}); return; }
-    const file = scenario.setting.sounds?.[endKey];
+    // a death's own sound (game_over `sound`), else the scenario's death / win sound
+    const file = gameOverResult?.sound ?? scenario.setting.sounds?.[endKey];
     if (file) playSound(file);
     if (m && endKey === 'death') {
       const start = m.volume; let k = 0;
       const id = window.setInterval(() => { k++; m.volume = Math.max(0, start * (1 - k / 15)); if (k >= 15) { clearInterval(id); m.pause(); m.volume = start; } }, 60);
     }
-  }, [endKey, scenario, playSound, muted]);
+  }, [endKey, gameOverResult?.sound, scenario, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
-  const ambientText = scenario.setting.ambient_text;
+  const ambientText = engine.getCurrentView().ambient_text ?? scenario.setting.ambient_text;
 
   const handleCloseupDismiss = useCallback(() => {
     engine.dismissCloseup();
     bump();
   }, [engine, bump]);
 
-  if (showIntro && scenario.setting.intro_scenes?.length) {
-    return (
-      <IntroCinematic
-        scenes={scenario.setting.intro_scenes}
-        scenarioId={scenario.metadata.id}
-        title={scenario.metadata.title}
-        onComplete={() => setShowIntro(false)}
-      />
-    );
-  }
+  // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
+  const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
+    <IntroCinematic
+      key="intro"
+      embedded
+      scenes={scenario.setting.intro_scenes}
+      scenarioId={scenario.metadata.id}
+      title={scenario.metadata.title}
+      onComplete={handleIntroComplete}
+      onSkip={skipPrologue}
+    />
+  ) : cutscene && scenario.setting.cutscenes?.[cutscene.id]?.length ? (
+    <IntroCinematic
+      key={cutscene.id}
+      embedded
+      scenes={scenario.setting.cutscenes[cutscene.id]}
+      scenarioId={scenario.metadata.id}
+      onComplete={handleCutsceneEnd}
+      skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+    />
+  ) : null;
 
-  if (showIntro && scenario.setting.intro_text?.length) {
+  if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
     return (
       <IntroSequence
         pages={scenario.setting.intro_text}
         title={scenario.metadata.title}
-        onComplete={() => setShowIntro(false)}
+        onComplete={handleIntroComplete}
       />
     );
   }
 
-  return (
-    <div style={{
-      ...styles.container,
-      ...(devPanelOpen ? { flexDirection: 'row' as const, alignItems: 'stretch', paddingTop: 0, height: '100vh', overflow: 'hidden' as const } : {}),
-    }}>
-      {/* Game column */}
-      <div style={devPanelOpen ? { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', paddingTop: '8px', overflowY: 'auto' as const } : { width: '100%', display: 'contents' }}>
-      {/* Minimal title bar */}
-      <div style={styles.titleBar}>
-        <div style={styles.titleLeft}>
-          <div style={styles.title}>{scenario.metadata.title}</div>
-          <NoiseIndicator level={noiseLevel} />
-          {(scenario.setting.max_score || engine.getScore() > 0) && (
-            <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
-          )}
-          {scenario.setting.clock?.show && (
-            <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
-          )}
-          {engine.getMeters().map((m) => (
-            <span key={m.id} data-meter={m.id} data-value={m.value} title={`${m.label}: ${m.value} of ${m.max}`}
-              style={{ ...styles.score, display: 'inline-flex', alignItems: 'center', gap: '3px', color: m.value <= Math.ceil(m.max / 3) ? '#e06040' : '#8a7a5a' }}>
-              {m.label}
-              {m.style === 'bar'
-                ? <span style={{ display: 'inline-block', width: 60, height: 7, border: '1px solid #5a4a30', marginLeft: 4 }}><span style={{ display: 'block', height: '100%', width: `${(100 * m.value) / Math.max(1, m.max)}%`, background: m.color ?? '#c0a030' }} /></span>
-                : Array.from({ length: m.max }, (_, i) => (
-                  <span key={i} style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, marginLeft: i ? 0 : 4, background: i < m.value ? (m.color ?? '#9ad0e0') : 'transparent', border: `1px solid ${m.color ?? '#5a7a8a'}` }} />
-                ))}
-            </span>
-          ))}
-        </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {!engine.isGameOver() && engine.getActions().map((a) => (
-            <button key={a.id} data-action={a.id} title={a.title ?? a.label}
-              style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
-              onClick={() => handleAction(a.id)}>
-              {a.label}
-            </button>
-          ))}
-          {scenario.setting.dev_skip && !engine.isGameOver() && (
-            <button
-              data-dev-skip
-              title="Testing aid: runs setting.dev_skip"
-              style={{ ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
-              onClick={() => {
-                stopWalk();
-                undoRef.current = engine.snapshot();
-                engine.runEffects(scenario.setting.dev_skip!.effects);
-                setTutIndex(null);
-                playPendingSounds();
-                bump();
-              }}
-            >
-              {scenario.setting.dev_skip.label}
-            </button>
-          )}
-          {dev.isDev && (
-            <button
-              style={{
-                ...styles.chromeButton,
-                color: devPanelOpen ? '#44cc66' : '#6a5a3a',
-                borderColor: devPanelOpen ? '#2a6a30' : '#2a2018',
-              }}
-              onClick={() => setDevPanelOpen((d) => !d)}
-              onMouseEnter={(e) => { (e.target as HTMLElement).style.borderColor = '#2a6a30'; }}
-              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = '#2a2018'; }}
-            >
-              {devPanelOpen ? 'DEV ON' : 'DEV'}
-            </button>
-          )}
-          <button
-            style={{
-              ...styles.chromeButton,
-              color: debugMode ? '#e0c040' : '#6a5a3a',
-              borderColor: debugMode ? '#6a5a30' : '#2a2018',
-            }}
-            onClick={() => setDebugMode((d) => !d)}
-            onMouseEnter={(e) => {
-              (e.target as HTMLElement).style.borderColor = '#6a5a30';
-            }}
-            onMouseLeave={(e) => {
-              if (!debugMode) (e.target as HTMLElement).style.borderColor = '#2a2018';
-            }}
-          >
-            {debugMode ? 'Debug ON' : 'Debug'}
-          </button>
-          {(scenario.setting.ambient_audio || scenario.views.some(v => v.ambient_audio)) && (
-            <button
-              style={styles.chromeButton}
-              onClick={() => setMuted((m) => !m)}
-              onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.borderColor = '#6a5a30';
-              }}
-              onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.borderColor = '#2a2018';
-              }}
-            >
-              {muted ? 'Unmute' : 'Mute'}
-            </button>
-          )}
-          <button
-            style={styles.chromeButton}
-            onClick={onExit}
-            onMouseEnter={(e) => {
-              (e.target as HTMLElement).style.borderColor = '#6a5a30';
-            }}
-            onMouseLeave={(e) => {
-              (e.target as HTMLElement).style.borderColor = '#2a2018';
-            }}
-          >
-            Menu
-          </button>
-        </div>
-      </div>
-
-      {/* Game viewport with HUD overlays */}
-      <div style={styles.gameArea}>
-        <GameView
-          engine={engine}
-          activeVerb={activeVerb}
-          selectedItem={selectedItem}
-          debugMode={debugMode}
-          walkthroughHighlights={walkthroughHighlights}
-          onObjectClick={handleObjectClick}
-          onEmptyClick={handleEmptyClick}
-          onCycleVerb={handleCycleVerb}
-          onNavigateBack={handleNavigateBack}
-          onClickPoint={(p) => { clickPointRef.current = p; }}
-          characterPose={pose}
-        />
-
-        {tutIndex !== null && (
-          <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} />
-        )}
-
-        {/* Bottom HUD overlay — hint button only */}
-        <div style={styles.bottomHud}>
-          <div style={styles.tabRow}>
-            <div />
-            <button
-              style={{ ...styles.hintTab, color: '#5a4a30' }}
-              onClick={handleHint}
-              onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.color = '#c0a030';
-              }}
-              onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.color = '#5a4a30';
-              }}
-            >
-              ?
-            </button>
-          </div>
-        </div>
-
-        {/* Eye-open animation scoped to viewport */}
-        {!skipEyeTransition && <EyeOpenTransition active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
-      </div>
-
-      {/* Inventory + text feedback below viewport */}
-      <div style={{ width: '960px', backgroundColor: '#0d0d0a' }}>
-        {/* Inventory toggle tab */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0 4px',
-          borderTop: '1px solid #2a2018',
-        }}>
-          <button
-            style={{
-              ...styles.inventoryTab,
-              color: inventoryOpen ? '#c0a030' : '#5a4a30',
-            }}
-            onClick={() => setInventoryOpen((o) => !o)}
-            onMouseEnter={(e) => {
-              (e.target as HTMLElement).style.color = '#c0a030';
-            }}
-            onMouseLeave={(e) => {
-              if (!inventoryOpen) (e.target as HTMLElement).style.color = '#5a4a30';
-            }}
-          >
-            {inventoryOpen ? '▾' : '▸'} Items
-            {inventory.length > 0 ? ` (${inventory.length})` : ''}
-          </button>
-        </div>
-        {/* Collapsible inventory tray */}
-        <div
-          style={{
-            overflow: 'hidden',
-            maxHeight: inventoryOpen ? '220px' : '0', // room for the items to wrap onto several rows
-            transition: 'max-height 0.3s ease',
-            backgroundColor: '#0d0d0a',
-            borderBottom: inventoryOpen ? '1px solid rgba(42, 32, 24, 0.4)' : 'none',
-          }}
-        >
-          <InventoryPanel
-            items={inventory}
-            selectedItem={selectedItem}
-            scenarioId={scenario.metadata.id}
-            onItemSelect={handleItemSelect}
-            onItemExamine={handleItemExamine}
-            showCombineTip={!combinedOnce}
-          />
-        </div>
-        {/* Messages or ambient text */}
-        {messages.length > 0 ? (
-          <div style={{ ...styles.messagePanel, width: '100%' }} onClick={handleDismiss}>
-            {messages.map((msg, i) => (
-              <p key={i} style={styles.messageText}>
-                {msg}
-              </p>
-            ))}
-            <div style={styles.dismissHint}>click to dismiss</div>
-          </div>
-        ) : ambientText ? (
-          <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
-        ) : null}
-      </div>
-
+  const overlays = (
+    <>
       {/* Closeup overlay */}
       {closeupImage && (
         <CloseupOverlay
@@ -1372,6 +1375,308 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
       )}
+
+    </>
+  );
+
+  // ── Layout parts, shared by the framed (?dev) layout and full-screen play ──
+  const titleLeft = (
+        <div style={styles.titleLeft}>
+          {!fullscreen && <div style={styles.title}>{scenario.metadata.title}</div>}
+          {(!fullscreen || noiseLevel > 0) && <NoiseIndicator level={noiseLevel} />}
+          {(scenario.setting.max_score || engine.getScore() > 0) && !fullscreen && (
+            <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
+          )}
+          {scenario.setting.clock?.show && (
+            <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
+          )}
+          {engine.getMeters().map((m) => (
+            <span key={m.id} data-meter={m.id} data-value={m.value} title={`${m.label}: ${m.value} of ${m.max}`}
+              style={{ ...styles.score, display: 'inline-flex', alignItems: 'center', gap: '3px', color: m.value <= Math.ceil(m.max / 3) ? '#e06040' : '#8a7a5a' }}>
+              {m.label}
+              {m.style === 'bar'
+                ? <span style={{ display: 'inline-block', width: 60, height: 7, border: '1px solid #5a4a30', marginLeft: 4 }}><span style={{ display: 'block', height: '100%', width: `${(100 * m.value) / Math.max(1, m.max)}%`, background: m.color ?? '#c0a030' }} /></span>
+                : Array.from({ length: m.max }, (_, i) => (
+                  <span key={i} style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, marginLeft: i ? 0 : 4, background: i < m.value ? (m.color ?? '#9ad0e0') : 'transparent', border: `1px solid ${m.color ?? '#5a7a8a'}` }} />
+                ))}
+            </span>
+          ))}
+        </div>
+  );
+  const titleRight = (
+        <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
+            <button key={a.id} data-action={a.id} title={a.title ?? a.label}
+              style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
+              onClick={() => handleAction(a.id)}>
+              {a.label}
+            </button>
+          ))}
+          {scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && (
+            <button
+              data-dev-skip
+              title="Testing aid: runs setting.dev_skip"
+              style={{ ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              onClick={() => {
+                stopWalk();
+                undoRef.current = engine.snapshot();
+                engine.runEffects(scenario.setting.dev_skip!.effects);
+                setTutIndex(null);
+                playPendingSounds();
+                bump();
+              }}
+            >
+              {scenario.setting.dev_skip.label}
+            </button>
+          )}
+          {dev.isDev && (
+            <button
+              style={{
+                ...styles.chromeButton,
+                color: devPanelOpen ? '#44cc66' : '#6a5a3a',
+                borderColor: devPanelOpen ? '#2a6a30' : '#2a2018',
+              }}
+              onClick={() => setDevPanelOpen((d) => !d)}
+              onMouseEnter={(e) => { (e.target as HTMLElement).style.borderColor = '#2a6a30'; }}
+              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = '#2a2018'; }}
+            >
+              {devPanelOpen ? 'DEV ON' : 'DEV'}
+            </button>
+          )}
+          <button
+            style={{
+              ...styles.chromeButton,
+              color: debugMode ? '#e0c040' : '#6a5a3a',
+              borderColor: debugMode ? '#6a5a30' : '#2a2018',
+            }}
+            onClick={() => setDebugMode((d) => !d)}
+            onMouseEnter={(e) => {
+              (e.target as HTMLElement).style.borderColor = '#6a5a30';
+            }}
+            onMouseLeave={(e) => {
+              if (!debugMode) (e.target as HTMLElement).style.borderColor = '#2a2018';
+            }}
+          >
+            {debugMode ? 'Debug ON' : 'Debug'}
+          </button>
+          {(scenario.setting.ambient_audio || scenario.views.some(v => v.ambient_audio)) && (
+            <button
+              style={styles.chromeButton}
+              onClick={() => setMuted((m) => !m)}
+              onMouseEnter={(e) => {
+                (e.target as HTMLElement).style.borderColor = '#6a5a30';
+              }}
+              onMouseLeave={(e) => {
+                (e.target as HTMLElement).style.borderColor = '#2a2018';
+              }}
+            >
+              {muted ? 'Unmute' : 'Mute'}
+            </button>
+          )}
+          <button
+            style={styles.chromeButton}
+            onClick={onExit}
+            onMouseEnter={(e) => {
+              (e.target as HTMLElement).style.borderColor = '#6a5a30';
+            }}
+            onMouseLeave={(e) => {
+              (e.target as HTMLElement).style.borderColor = '#2a2018';
+            }}
+          >
+            Menu
+          </button>
+        </div>
+  );
+  const viewport = (
+    <>
+      {/* Game viewport with HUD overlays */}
+      <div style={styles.gameArea}>
+        <GameView
+          engine={engine}
+          activeVerb={activeVerb}
+          selectedItem={selectedItem}
+          debugMode={debugMode}
+          walkthroughHighlights={walkthroughHighlights}
+          onObjectClick={handleObjectClick}
+          onEmptyClick={handleEmptyClick}
+          onCycleVerb={handleCycleVerb}
+          onNavigateBack={handleNavigateBack}
+          onClickPoint={(p) => { clickPointRef.current = p; }}
+          characterPose={pose}
+        />
+
+        {tipVisible && tutIndex !== null && (
+          <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
+        )}
+
+        {/* Bottom HUD overlay — hint button only */}
+        <div style={styles.bottomHud}>
+          <div style={styles.tabRow}>
+            <div />
+            <button
+              style={{ ...styles.hintTab, color: '#5a4a30' }}
+              onClick={handleHint}
+              onMouseEnter={(e) => {
+                (e.target as HTMLElement).style.color = '#c0a030';
+              }}
+              onMouseLeave={(e) => {
+                (e.target as HTMLElement).style.color = '#5a4a30';
+              }}
+            >
+              ?
+            </button>
+          </div>
+        </div>
+
+        {cinematic}
+        {prologueActive && !cinematic && (
+          <button data-skip-prologue data-skip-intro onClick={skipPrologue} style={styles.viewportSkip}>
+            {prologue?.skip_label ?? 'skip intro ›'}
+          </button>
+        )}
+
+        {/* Eye-open animation scoped to viewport */}
+        {prologueFade && <EyeOpenTransition active durationMs={900} holdMs={0} onComplete={endPrologueFade} />}
+        {!skipEyeTransition && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
+      </div>
+
+    </>
+  );
+  const inventoryPanel = (
+            <InventoryPanel
+            items={inventory}
+            selectedItem={selectedItem}
+            scenarioId={scenario.metadata.id}
+            onItemSelect={handleItemSelect}
+            onItemExamine={handleItemExamine}
+            showCombineTip={!combinedOnce}
+          />
+  );
+  const messageBlock = (
+    <>
+        {/* Messages or ambient text */}
+        {cinematicUp ? null : messages.length > 0 ? (
+          <div style={{ ...styles.messagePanel, ...(fullscreen ? styles.fsMessagePanel : {}), width: '100%' }} onClick={handleDismiss}>
+            {messages.map((msg, i) => {
+              const ls = engine.getLineStyle(msg);
+              return ls?.style === 'radio' ? (
+                <p key={i} data-radio-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#9ad0e0' }}>
+                  <span style={{ fontSize: '10px', letterSpacing: '2px', color: '#5a8a9a', marginRight: '8px', fontStyle: 'normal' }}>RADIO</span>{msg}
+                </p>
+              ) : (
+                <p key={i} style={styles.messageText}>{msg}</p>
+              );
+            })}
+            <div style={styles.dismissHint}>click to dismiss</div>
+          </div>
+        ) : ambientText && !fullscreen ? (
+          <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
+        ) : null}
+    </>
+  );
+
+  if (fullscreen) {
+    const hasLine = !cinematicUp && messages.length > 0;
+    return (
+      <div data-fullscreen style={styles.fsContainer}>
+        <div style={styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
+          <div data-viewport style={{ position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
+            {viewport}
+          </div>
+          {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
+          <div style={styles.fsTop}>
+            <div style={styles.fsTopLeft}>{titleLeft}</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
+                <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => handleAction(a.id)}>{a.label}</button>
+              ))}
+              <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
+            </div>
+          </div>
+          {hudMenuOpen && (
+            <div data-hud-menu-panel style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
+              <div style={{ ...styles.title, marginBottom: 4 }}>{scenario.metadata.title}</div>
+              {(scenario.setting.max_score || engine.getScore() > 0) && (
+                <div style={{ ...styles.score, marginBottom: 6 }} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
+              )}
+              {titleRight}
+            </div>
+          )}
+          {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
+          {!cinematicUp && (
+            <button data-items-tab style={{ ...styles.fsButton, position: 'absolute', left: 12, bottom: 12, zIndex: 70, color: inventoryOpen ? '#e0c060' : '#b8a878' }} onClick={() => setInventoryOpen((o) => !o)}>
+              {inventoryOpen ? '▾' : '▸'} Items{inventory.length > 0 ? ` (${inventory.length})` : ''}
+            </button>
+          )}
+          {!cinematicUp && inventoryOpen && (
+            <div data-items-tray style={styles.fsTray}>{inventoryPanel}</div>
+          )}
+          {hasLine && <div style={styles.fsLines}>{messageBlock}</div>}
+        </div>
+        {overlays}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{
+      ...styles.container,
+      ...(devPanelOpen ? { flexDirection: 'row' as const, alignItems: 'stretch', paddingTop: 0, height: '100vh', overflow: 'hidden' as const } : {}),
+    }}>
+      {/* Game column */}
+      <div style={devPanelOpen ? { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', paddingTop: '8px', overflowY: 'auto' as const } : { width: '100%', display: 'contents' }}>
+      {/* Minimal title bar */}
+      <div style={styles.titleBar}>
+        {titleLeft}
+        {titleRight}
+      </div>
+
+      {/* Game viewport with HUD overlays */}
+      {viewport}
+
+      {/* Inventory + text feedback below viewport */}
+      <div style={{ width: '960px', backgroundColor: '#0d0d0a' }}>
+        {/* Inventory toggle tab */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0 4px',
+          borderTop: '1px solid #2a2018',
+        }}>
+          <button
+            style={{
+              ...styles.inventoryTab,
+              color: inventoryOpen ? '#c0a030' : '#5a4a30',
+            }}
+            onClick={() => setInventoryOpen((o) => !o)}
+            onMouseEnter={(e) => {
+              (e.target as HTMLElement).style.color = '#c0a030';
+            }}
+            onMouseLeave={(e) => {
+              if (!inventoryOpen) (e.target as HTMLElement).style.color = '#5a4a30';
+            }}
+          >
+            {inventoryOpen ? '▾' : '▸'} Items
+            {inventory.length > 0 ? ` (${inventory.length})` : ''}
+          </button>
+        </div>
+        {/* Collapsible inventory tray */}
+        <div
+          style={{
+            overflow: 'hidden',
+            maxHeight: inventoryOpen ? '220px' : '0', // room for the items to wrap onto several rows
+            transition: 'max-height 0.3s ease',
+            backgroundColor: '#0d0d0a',
+            borderBottom: inventoryOpen ? '1px solid rgba(42, 32, 24, 0.4)' : 'none',
+          }}
+        >
+          {inventoryPanel}
+        </div>
+        {messageBlock}
+      </div>
+
+      {overlays}
 
       {/* Close game column wrapper */}
       </div>
