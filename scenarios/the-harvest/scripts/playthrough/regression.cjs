@@ -46,6 +46,8 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     await p.goto(PLAY); await p.waitForSelector('[data-skip-intro]'); await p.click('[data-skip-intro]');
     await p.waitForTimeout(1200);
     if (await eyeState(p) < 0.95) fail('no black hold before the eyes open'); else ok('wake-up starts black');
+    // the whole screen is black during the hold: no subtitle of the line about to be spoken
+    if (/Green light\. A chemical smell/.test(await p.evaluate(() => document.body.innerText))) fail('the wake-up line shows over the black hold'); else ok('no subtitle over the black hold');
     await p.waitForTimeout(6000);
     const tipEarly = await p.evaluate(() => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown');
     if (tipEarly) fail('the verb nudge shows while he is still lying down'); else ok('no verb nudge while he lies there');

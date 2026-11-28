@@ -1490,7 +1490,7 @@
           "lines": [
             {
               "text": "Outrider, respond. ...Outrider. Logging it.",
-              "pause": 1.0,
+              "pause": 1,
               "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
               "static": 0.55
@@ -36999,7 +36999,7 @@
               "type": "set_view",
               "view": "act1_security_hub",
               "at": {
-                "x": 480,
+                "x": 495,
                 "y": 633,
                 "facing": "down"
               }
@@ -37483,12 +37483,12 @@
       "name": "Back to Corridor",
       "description": "A passage leading to the Containment Corridor.",
       "position": {
-        "x": 300,
+        "x": 284,
         "y": 640
       },
       "size": {
-        "width": 360,
-        "height": 70
+        "width": 422,
+        "height": 80
       },
       "visual": {
         "color": "rgba(70, 130, 180, 0.25)",
@@ -40067,12 +40067,12 @@
       "name": "Torn Railing",
       "description": "A stretch of railing is torn away over the drainage pit. The cataloguer's platform has a solid railing on the far side.",
       "position": {
-        "x": 580,
-        "y": 400
+        "x": 528,
+        "y": 460
       },
       "size": {
-        "width": 140,
-        "height": 200
+        "width": 253,
+        "height": 260
       },
       "visual": {
         "color": "rgba(80, 30, 30, 0.2)",

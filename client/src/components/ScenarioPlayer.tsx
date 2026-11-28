@@ -487,8 +487,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // The wake-up opens on pure black: its first line (the narration's text) waits until the narrator starts speaking
+  // (wake.voice_delay), or at least until the black hold ends, so no subtitle floats over the black on its own.
+  const [wakeTextReady, setWakeTextReady] = useState(false);
+  useEffect(() => {
+    if (!eyeOpen) { setWakeTextReady(false); return; }
+    const holdMs = (wake?.hold_seconds ?? 0.2) * 1000;
+    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(holdMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
+    return () => clearTimeout(t);
+  }, [eyeOpen, wake, voiceDelayMs, scenario]);
+  const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
+
   // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
-  const lineKey = fullscreen ? engine.getMessages().join('\n') : '';
+  const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
     const t = window.setTimeout(() => { if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); } }, Math.max(4500, lineKey.length * 70));
@@ -1761,7 +1772,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
-        {cinematicUp ? null : messages.length > 0 ? (
+        {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
           <div style={{ ...styles.messagePanel, ...(fullscreen ? styles.fsMessagePanel : {}), width: '100%' }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
@@ -1782,7 +1793,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   );
 
   if (fullscreen) {
-    const hasLine = !cinematicUp && messages.length > 0;
+    const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
