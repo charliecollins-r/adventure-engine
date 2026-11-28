@@ -17544,6 +17544,7 @@
       "id": "act1_airlock_bay",
       "name": "Airlock Bay",
       "objects": [
+        "airlock_shutters",
         "airlock_viewport",
         "empty_docking_clamps",
         "suit_locker",
@@ -24993,7 +24994,34 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "earth_revealed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Armoured shutters, closed tight over a window as tall as a house. A thin line of blue light leaks through the seam. Something big and bright is out there."
+            },
+            {
+              "type": "set_flag",
+              "flag": "airlock_visited",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "earth_revealed",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
@@ -25037,7 +25065,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass is ice-cold. My fingerprints fog and fade."
+              "text": "Cold armour plate. Through the seam, a hair of blue light. Whatever opens these isn't my hands."
             }
           ]
         },
@@ -25380,6 +25408,31 @@
             {
               "type": "play_sound",
               "sound": "sting_earth"
+            },
+            {
+              "type": "hide_object",
+              "object": "airlock_shutters"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "earth_seen"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "earth_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "points": 3,
+                  "id": "earth_seen"
+                }
+              ]
             },
             {
               "type": "set_view",
@@ -40971,12 +41024,12 @@
       "name": "Caged Creature",
       "description": "A creature pacing behind the middle energy barrier, watching me with clever, sad eyes.",
       "position": {
-        "x": 384,
-        "y": 490
+        "x": 248,
+        "y": 452
       },
       "size": {
-        "width": 112,
-        "height": 104
+        "width": 149,
+        "height": 138
       },
       "visual": {
         "color": "#3a2a4a",
@@ -40991,7 +41044,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 0.45
+        "scale": 0.6
       },
       "interactions": [
         {
@@ -41529,25 +41582,16 @@
       "name": "Emergency Override (dark)",
       "description": "A red emergency override button. Its light is dead.",
       "position": {
-        "x": 118,
-        "y": 668
+        "x": 98,
+        "y": 560
       },
       "size": {
-        "width": 69,
-        "height": 80
+        "width": 62,
+        "height": 75
       },
       "visual": {
         "color": "rgba(200, 50, 50, 0.3)",
         "label": "Override"
-      },
-      "sprite": {
-        "file": "sprites/override_button_dark.png",
-        "frame_width": 99,
-        "frame_height": 114,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.7
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -41590,25 +41634,25 @@
       "name": "Emergency Override",
       "description": "A red emergency button, lit since the processing terminal was opened.",
       "position": {
-        "x": 118,
-        "y": 668
+        "x": 130,
+        "y": 652
       },
       "size": {
-        "width": 69,
-        "height": 80
+        "width": 88,
+        "height": 109
       },
       "visual": {
         "color": "rgba(200, 50, 50, 0.3)",
         "label": "Override"
       },
       "sprite": {
-        "file": "sprites/override_button.png",
-        "frame_width": 99,
-        "frame_height": 114,
+        "file": "sprites/override_button_lit.png",
+        "frame_width": 177,
+        "frame_height": 164,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.7
+        "scale": 0.5
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -85220,6 +85264,36 @@
           ]
         }
       ]
+    },
+    {
+      "id": "airlock_shutters",
+      "name": "Window Shutters",
+      "description": "Armoured shutters closed over the great window.",
+      "position": {
+        "x": 190,
+        "y": 681
+      },
+      "size": {
+        "width": 387,
+        "height": 681
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Window Shutters"
+      },
+      "initial_state": "closed",
+      "initially_visible": true,
+      "sprite": {
+        "file": "sprites/airlock_shutters.png",
+        "frame_width": 400,
+        "frame_height": 528,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.9677,
+        "pass_through": true
+      },
+      "interactions": []
     }
   ],
   "puzzle_widgets": [
