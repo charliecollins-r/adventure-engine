@@ -1492,7 +1492,7 @@
           "lines": [
             {
               "text": "Outrider, respond. ...Outrider. Logging it.",
-              "pause": 1.0,
+              "pause": 1,
               "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
               "static": 0.55
@@ -1703,6 +1703,7 @@
     "intro_title": false
   },
   "character": {
+    "walk_speed": 100,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2143,21 +2144,21 @@
       "ambient_audio": "audio/ambient_lab.mp3",
       "walk_area": {
         "floor": [
-          [114, 683],
-          [131, 647],
-          [200, 640],
-          [235, 628],
-          [235, 493],
-          [225, 453],
-          [242, 443],
-          [265, 500],
-          [295, 550],
+          [133, 683],
+          [141, 669],
+          [209, 671],
+          [247, 627],
+          [223, 505],
+          [222, 482],
+          [231, 451],
+          [239, 530],
+          [282, 557],
           [320, 593],
           [350, 622],
-          [364, 627],
-          [395, 634],
-          [461, 701],
-          [542, 720],
+          [364, 637],
+          [395, 649],
+          [461, 713],
+          [557, 719],
           [475, 719],
           [161, 715]
         ],
@@ -2482,8 +2483,9 @@
           [474, 561],
           [474, 511],
           [574, 506],
-          [572, 401],
-          [562, 402],
+          [618, 373],
+          [587, 405],
+          [544, 418],
           [560, 453],
           [459, 458],
           [455, 554],
@@ -2494,7 +2496,13 @@
           [150, 559],
           [120, 564],
           [109, 596]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 367,
+          "far": 0.3,
+          "near_y": 544,
+          "near": 1
+        }
       },
       "lighting_variants": [
         {
@@ -17069,6 +17077,8 @@
       "objects": [
         "security_console",
         "cracked_screen",
+        "hub_override_dark",
+        "hub_override_lit",
         "key_card_drawer",
         "overturned_chair",
         "emergency_cabinet",
@@ -17205,14 +17215,23 @@
       "ambient_audio": "audio/haunted.wav",
       "walk_area": {
         "floor": [
-          [74, 720],
+          [155, 717],
           [284, 720],
           [333, 633],
           [622, 633],
           [703, 671],
-          [926, 681],
-          [926, 586],
-          [74, 586]
+          [707, 713],
+          [775, 717],
+          [837, 643],
+          [858, 527],
+          [801, 661],
+          [735, 669],
+          [617, 613],
+          [509, 601],
+          [370, 627],
+          [278, 621],
+          [185, 631],
+          [129, 662]
         ]
       },
       "lighting_variants": [
@@ -23792,6 +23811,66 @@
         }
       ],
       "hiding_spot": false
+    },
+    {
+      "id": "hub_override_dark",
+      "name": "Emergency Override",
+      "description": "The emergency override on the security console.",
+      "position": {
+        "x": 443,
+        "y": 470
+      },
+      "size": {
+        "width": 31,
+        "height": 46
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/hub_override_dark.png",
+        "frame_width": 258,
+        "frame_height": 381,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.12,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": []
+    },
+    {
+      "id": "hub_override_lit",
+      "name": "Emergency Override",
+      "description": "The emergency override on the security console.",
+      "position": {
+        "x": 443,
+        "y": 470
+      },
+      "size": {
+        "width": 31,
+        "height": 46
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/hub_override_lit.png",
+        "frame_width": 258,
+        "frame_height": 381,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.12,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": []
     },
     {
       "id": "key_card_drawer",
@@ -36732,8 +36811,8 @@
               "type": "set_view",
               "view": "act1_stasis_hold",
               "at": {
-                "x": 245,
-                "y": 452,
+                "x": 231,
+                "y": 451,
                 "facing": "down"
               }
             },
@@ -36798,8 +36877,8 @@
               "type": "set_view",
               "view": "act1_processing_lab",
               "at": {
-                "x": 572,
-                "y": 401,
+                "x": 618,
+                "y": 373,
                 "facing": "left"
               }
             },
@@ -40353,7 +40432,7 @@
       "hiding_spot": false,
       "walk_to": {
         "x": 500,
-        "y": 714,
+        "y": 717,
         "facing": "right"
       }
     },
@@ -41002,8 +41081,8 @@
       "name": "Caged Creature",
       "description": "A creature pacing behind the middle energy barrier, watching me with clever, sad eyes.",
       "position": {
-        "x": 248,
-        "y": 452
+        "x": 232,
+        "y": 448
       },
       "size": {
         "width": 149,
@@ -41022,7 +41101,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 0.6
+        "scale": 0.55
       },
       "interactions": [
         {
@@ -44138,7 +44217,7 @@
               "sprite_set": "rope",
               "at": {
                 "x": 500,
-                "y": 714,
+                "y": 717,
                 "facing": "left"
               }
             },
@@ -44176,7 +44255,7 @@
       ],
       "walk_to": {
         "x": 500,
-        "y": 714,
+        "y": 717,
         "facing": "right"
       }
     },
@@ -85322,6 +85401,14 @@
         {
           "type": "show_object",
           "object": "sec_closeup_override_button"
+        },
+        {
+          "type": "hide_object",
+          "object": "hub_override_dark"
+        },
+        {
+          "type": "show_object",
+          "object": "hub_override_lit"
         }
       ],
       "on_fail": [
