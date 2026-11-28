@@ -626,7 +626,7 @@
       "queen": "audio/vents/queen.mp3"
     },
     "wake": {
-      "hold_seconds": 1.0,
+      "hold_seconds": 1,
       "fade_seconds": 5.5,
       "voice_delay": 1.2,
       "stand_by": 10,
@@ -1005,7 +1005,7 @@
               "frames": [
                 0
               ],
-              "scale": 0.0557,
+              "scale": 0.148,
               "at": [482, 505],
               "bob": {
                 "amount": 4,
@@ -1023,7 +1023,7 @@
               "frames": [
                 1
               ],
-              "scale": 0.0557,
+              "scale": 0.148,
               "at": [482, 505],
               "bob": {
                 "amount": 4,
@@ -1127,9 +1127,9 @@
           ],
           "lines": [
             {
-              "text": "Say again. Missing. ...Logging it. Do not touch anything. Checking long-range. Star-field reference: four thousand and... ninety. Recounting.",
+              "text": "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great.",
               "pause": 2.4,
-              "voice": "intro/audio/v2/r4.mp3",
+              "voice": "intro/audio/v2/c2.mp3",
               "style": "radio",
               "static": 0.35
             },
@@ -1170,7 +1170,7 @@
               "frames": [
                 1
               ],
-              "scale": 0.0557,
+              "scale": 0.148,
               "at": [482, 510],
               "bob": {
                 "amount": 4,
@@ -1619,7 +1619,7 @@
           "transition": "fade",
           "camera": {
             "from": {
-              "zoom": 1.0
+              "zoom": 1
             },
             "to": {
               "zoom": 1.3,
@@ -1678,7 +1678,7 @@
           "lines": [
             {
               "text": "Click. Click. Click. Back the way I came.",
-              "pause": 1.0
+              "pause": 1
             },
             {
               "text": "Something is standing over my empty pod.",
@@ -1690,7 +1690,7 @@
             },
             {
               "text": "I back away before it turns around. Quietly.",
-              "pause": 1.0
+              "pause": 1
             }
           ]
         }
@@ -2145,8 +2145,15 @@
         "floor": [
           [114, 683],
           [131, 647],
-          [223, 670],
-          [327, 649],
+          [200, 640],
+          [235, 628],
+          [235, 493],
+          [225, 453],
+          [242, 443],
+          [265, 500],
+          [295, 550],
+          [320, 593],
+          [350, 622],
           [364, 627],
           [395, 634],
           [461, 701],
@@ -19387,7 +19394,7 @@
         }
       },
       "enter_camera": {
-        "focus": [334, 355],
+        "focus": [334, 342],
         "zoom": 2.3,
         "seconds": 12,
         "fade_in": 12,
@@ -19413,8 +19420,8 @@
         "depth_scale": {
           "far_at": [500, 480],
           "near_at": [230, 470],
-          "far": 0.22,
-          "near": 1.15
+          "far": 0.72,
+          "near": 1.035
         }
       },
       "ambient_lighting": {
@@ -21884,12 +21891,12 @@
       "name": "Your Broken Pod",
       "description": "The pod I woke in. Cracked glass, amber fluid pooling beneath.",
       "position": {
-        "x": 193,
-        "y": 585
+        "x": 110,
+        "y": 470
       },
       "size": {
-        "width": 108,
-        "height": 63
+        "width": 100,
+        "height": 150
       },
       "visual": {
         "color": "#2a4a3a",
@@ -22186,8 +22193,8 @@
       "name": "Specimen Tag",
       "description": "A small tag hanging from my pod's frame, etched with alien notation.",
       "position": {
-        "x": 311,
-        "y": 561
+        "x": 208,
+        "y": 548
       },
       "size": {
         "width": 10,
@@ -36725,8 +36732,8 @@
               "type": "set_view",
               "view": "act1_stasis_hold",
               "at": {
-                "x": 364,
-                "y": 627,
+                "x": 245,
+                "y": 452,
                 "facing": "down"
               }
             },
@@ -84445,6 +84452,36 @@
       ]
     },
     {
+      "id": "airlock_shutters",
+      "name": "Window Shutters",
+      "description": "Armoured shutters closed over the great window.",
+      "position": {
+        "x": 190,
+        "y": 681
+      },
+      "size": {
+        "width": 387,
+        "height": 681
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Window Shutters"
+      },
+      "initial_state": "closed",
+      "initially_visible": true,
+      "sprite": {
+        "file": "sprites/airlock_shutters.png",
+        "frame_width": 400,
+        "frame_height": 528,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.9677,
+        "pass_through": true
+      },
+      "interactions": []
+    },
+    {
       "id": "sw_lumen_body",
       "name": "LUMEN-7",
       "description": "LUMEN-7, a relay satellite.",
@@ -84474,50 +84511,6 @@
         },
         {
           "verb": "hand",
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                },
-                {
-                  "type": "set_view",
-                  "view": "intro_panel_closeup"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 1.5,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "“Panel's open. ...Huh.”",
-                      "voice": "intro/audio/v2/p3.mp3",
-                      "style": "comms"
-                    }
-                  ]
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_view",
-                  "view": "intro_panel_closeup"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "move",
           "then": [
             {
               "type": "conditional_effect",
@@ -84841,8 +84834,8 @@
       "name": "You",
       "description": "",
       "position": {
-        "x": 494,
-        "y": 675
+        "x": 488,
+        "y": 693
       },
       "size": {
         "width": 1,
@@ -84862,7 +84855,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2.4,
-        "scale": 0.42,
+        "scale": 0.46,
         "loop": false,
         "pass_through": true,
         "tether": {
@@ -84895,8 +84888,8 @@
       "name": "You",
       "description": "",
       "position": {
-        "x": 494,
-        "y": 675
+        "x": 488,
+        "y": 693
       },
       "size": {
         "width": 1,
@@ -84917,7 +84910,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 1.4,
-        "scale": 0.42,
+        "scale": 0.46,
         "loop": false,
         "pass_through": true,
         "tether": {
@@ -85235,36 +85228,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "airlock_shutters",
-      "name": "Window Shutters",
-      "description": "Armoured shutters closed over the great window.",
-      "position": {
-        "x": 190,
-        "y": 681
-      },
-      "size": {
-        "width": 387,
-        "height": 681
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Window Shutters"
-      },
-      "initial_state": "closed",
-      "initially_visible": true,
-      "sprite": {
-        "file": "sprites/airlock_shutters.png",
-        "frame_width": 400,
-        "frame_height": 528,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.9677,
-        "pass_through": true
-      },
-      "interactions": []
     }
   ],
   "puzzle_widgets": [

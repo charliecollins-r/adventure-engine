@@ -6,7 +6,7 @@ The opening, about 80 seconds (design: the "First Impression" doc):
   1+2. The spacewalk (view intro_spacewalk, the prologue), playable from the first frame: it fades up close on his helmet
      and the camera eases out to the whole picture (view enter_camera) while Relay Control asks for eyes on the
      satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
-  3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay logs it (R4).
+  3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, R5), the harvest (P6), then "Outrider,
      respond" under the cataloguing, the pods and the dark (R6, fainter each time). Then the wake-up in the Stasis Hold.
 
@@ -35,7 +35,8 @@ P1 = "\u201cEyes on it. Big, expensive, and not talking. Heading for the access 
 R3 = "For your log: star-field reference is nominal. Four thousand, one hundred and twelve stars. I counted them. You are welcome."
 P3 = "\u201cPanel's open. ...Huh.\u201d"
 P4 = "\u201cControl, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.\u201d"
-R4 = "Say again. Missing. ...Logging it. Do not touch anything. Checking long-range. Star-field reference: four thousand and... ninety. Recounting."
+# Relay's answer to the missing boards is the old Control line (owner: the android's "Recounting" was long and flat; this one is urgent)
+C2 = "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great."
 P5 = "\u201cControl. The stars.\u201d"
 R5 = "Outrider, something is in front of the stars. Size: large. Distance: zero. Recommend y\u2014"
 P6 = "\u201cControl, something's pulling me in, I can't\u2014\u201d"
@@ -52,7 +53,7 @@ def clip_len(lid, text):
     return round(max(2.5, len(text) * 0.065 + 0.6), 2)
 
 
-LEN = {k: clip_len(k, v) for k, v in {'r1': R1, 'p0': P0, 'r2': R2, 'p1': P1, 'r3': R3, 'p3': P3, 'p4': P4, 'r4': R4}.items()}
+LEN = {k: clip_len(k, v) for k, v in {'r1': R1, 'p0': P0, 'r2': R2, 'p1': P1, 'r3': R3, 'p3': P3, 'p4': P4, 'c2': C2}.items()}
 
 
 def cline(text, lid, style=None, static=None, pause=0.4):
@@ -75,9 +76,9 @@ def tether_fx(sprite_index, waist, sag=40, **extra):
 PANEL_SPOT = [482, 505]     # where he works the panel: his stand point by LUMEN-7's gold body, and where the stars scene finds him
 EVA_SCALE = 0.2    # the v3 float sheet (709 px cells): about the same height on screen as the old drift art
 # Perspective on the spacewalk (walk_area.depth_scale along a line): drifting toward LUMEN-7 (right and up) he gets
-# smaller, down to ~0.28x by the satellite and the docked Outrider (they are at the same depth); toward the left of the
-# picture, nearer the camera, he grows to 1.15x; at his start spot he is ~0.81x. He can float almost anywhere in the picture.
-DEPTH = {'far_at': [500, 480], 'near_at': [230, 470], 'far': 0.22, 'near': 1.15}   # by the panel ~0.28x (a sixth of the satellite's height); the satellite and the docked Outrider are at the same, far depth
+# smaller, down to ~0.74x by the satellite and the docked Outrider (half the height of its gold body; they are at the same depth); toward the left of the
+# picture, nearer the camera, he grows to 1.035x; at his start spot he is ~0.92x. He can float almost anywhere in the picture.
+DEPTH = {'far_at': [500, 480], 'near_at': [230, 470], 'far': 0.72, 'near': 1.035}   # by the panel ~0.74x: half the height of LUMEN-7's gold body (owner); the satellite and the docked Outrider are at the same, far depth
 
 
 def depth_at(pt):
@@ -226,7 +227,7 @@ ABDUCTION = [
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0, 'to': 0.35, 'seconds': 8, 'delay': 4.2, 'direction': 'down', 'area': [0, 0, 960, 720]},
             {'type': 'shake', 'amount': 1.5, 'cue': 'line:1', 'until': 20},
             tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30)],
-        'lines': [cline(R4, 'r4', 'radio', 0.35, 2.4), cline(P5, 'p5', pause=0.6)],   # R4 waits for his radio to scramble out (2.4 s)
+        'lines': [cline(C2, 'c2', 'radio', 0.35, 2.4), cline(P5, 'p5', pause=0.6)],   # C2 waits for his radio to scramble out (2.4 s)
         'hold': 13, 'tail': 0.6, 'fade_in': 0.6, 'transition': 'cut',
     },
     {   # the harvester: revealed out of the dark, enormous and green; Control is cut off
@@ -361,8 +362,7 @@ OPEN_PANEL = [
 SPACE_OBJECTS = [
     obj('sw_lumen_body', 'LUMEN-7', "LUMEN-7, a relay satellite.", (525, 222), (165, 232), [
         say('look', 's01'),
-        {'verb': 'hand', 'then': OPEN_PANEL},
-        {'verb': 'move', 'then': OPEN_PANEL},
+        {'verb': 'hand', 'then': OPEN_PANEL},   # Move only drifts him around (owner: walking never opens the close-up)
         say('talk', 's02'),
     ], walk_to={'x': PANEL_SPOT[0], 'y': PANEL_SPOT[1], 'facing': 'right'}),
     obj('sw_outrider', 'The Outrider', "Your ship, docked at LUMEN-7's service port.", (700, 382), (135, 168),
@@ -381,7 +381,7 @@ BOARDS_GONE = [
      'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'},
               {'type': 'hide_object', 'object': 'pn_pilot_open'}, {'type': 'show_object', 'object': 'pn_pilot_turn'},   # he turns to us
               msg(P4, 'p4', 'comms'),
-              # Relay's reply (R4) is the cutscene's first line, over the stars going out
+              # Relay's reply (C2) is the cutscene's first line, over the stars going out
               later(LEN['p4'] + 0.5,
                     {'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,
                      'then': [{'type': 'set_view', 'view': 'act1_stasis_hold', 'sound': None}]})],
@@ -409,7 +409,7 @@ PANEL_VIEW = {
 RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
 PANEL_TETHER = {'from': [300, 760], 'attach': [0.5, 0.56], 'sag': 30, **TETHER, 'width': 4}   # up from a hardpoint below the frame
 RAIL_GRIP = (561, 365)                 # the handrail's left end, where it bends up into its bracket, in the 960x540 picture (raised 12 px: he sat low in the shot)
-RAIL_SCALE = 0.42      # leaves space under his boots: nothing reads as a floor
+RAIL_SCALE = 0.46      # half the gold body's height, as on the spacewalk (owner); still anchored on the rail by his glove
 PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),
                   'y': round((RAIL_GRIP[1] + (RAIL['frame_height'] - RAIL['anchor_y']) * RAIL_SCALE) / 0.75)}   # sprite bottom-centre, 960x720
 PANEL_OBJECTS = [
