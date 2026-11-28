@@ -2201,7 +2201,6 @@
       ],
       "background_key": "act1_cataloguer_closeup",
       "background_file": "closeups/cataloguer_specimens.webp",
-      "background_fit": "contain",
       "back_label": "Stasis Hold",
       "hints": [
         {
@@ -2239,7 +2238,6 @@
       ],
       "background_key": "act1_lab_terminal_closeup",
       "background_file": "closeups/lab_terminal.webp",
-      "background_fit": "contain",
       "back_label": "Processing Lab",
       "hints": [
         {
@@ -22669,12 +22667,12 @@
       "name": "Main Display",
       "description": "A large green screen showing an alien organism diagram with alien annotations.",
       "position": {
-        "x": 175,
-        "y": 32
+        "x": 173,
+        "y": 29
       },
       "size": {
-        "width": 602,
-        "height": 440
+        "width": 607,
+        "height": 444
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.1)",
@@ -22771,12 +22769,12 @@
       "name": "Alien Keypad",
       "description": "A small keypad with alien characters etched into bio-organic keys.",
       "position": {
-        "x": 301,
-        "y": 470
+        "x": 300,
+        "y": 471
       },
       "size": {
-        "width": 124,
-        "height": 82
+        "width": 125,
+        "height": 83
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.15)",
@@ -22855,11 +22853,11 @@
       "description": "A small monitor showing processing status and system diagnostics.",
       "position": {
         "x": 425,
-        "y": 468
+        "y": 469
       },
       "size": {
-        "width": 92,
-        "height": 89
+        "width": 93,
+        "height": 90
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.1)",
@@ -22931,11 +22929,11 @@
       "name": "Specimen Registry",
       "description": "A small monitor showing specimen classification records.",
       "position": {
-        "x": 516,
-        "y": 470
+        "x": 517,
+        "y": 471
       },
       "size": {
-        "width": 124,
+        "width": 125,
         "height": 77
       },
       "visual": {
@@ -23793,26 +23791,17 @@
       "name": "Security Drawer",
       "description": "A drawer grown into the wall beside the console, jammed half-open.",
       "position": {
-        "x": 887,
-        "y": 328
+        "x": 793,
+        "y": 376
       },
       "size": {
-        "width": 64,
-        "height": 95
+        "width": 61,
+        "height": 79
       },
       "visual": {
         "color": "#3a3a3a",
         "label": "Drawer",
         "animation": ""
-      },
-      "sprite": {
-        "file": "sprites/key_card_drawer.png",
-        "frame_width": 643,
-        "frame_height": 714,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.1
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -24493,12 +24482,12 @@
       "name": "Velith Ammonite",
       "description": "Specimen 7319-101: a Velith Ammonite, a deep-ocean cephalopod with a coiled nautilus shell and dozens of tentacles.",
       "position": {
-        "x": 250,
-        "y": 58
+        "x": 248,
+        "y": 56
       },
       "size": {
-        "width": 132,
-        "height": 414
+        "width": 133,
+        "height": 417
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -24545,12 +24534,12 @@
       "name": "Kethrani Weaver",
       "description": "Specimen 7319-102: a Kethrani Weaver, a huge eight-legged arachnoid predator with an armored carapace and bone-crushing mandibles.",
       "position": {
-        "x": 414,
-        "y": 59
+        "x": 413,
+        "y": 57
       },
       "size": {
-        "width": 139,
-        "height": 415
+        "width": 140,
+        "height": 418
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -24597,12 +24586,12 @@
       "name": "Neural Orchid",
       "description": "Specimen 7319-103: a Neural Orchid, an alien plant with burgundy petals and thick root tendrils, preserved in golden fluid.",
       "position": {
-        "x": 575,
-        "y": 59
+        "x": 576,
+        "y": 57
       },
       "size": {
-        "width": 145,
-        "height": 415
+        "width": 146,
+        "height": 418
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -24730,12 +24719,12 @@
       "name": "Specimen Displays",
       "description": "Three glowing teal screens below the tanks, scrolling alien glyphs and specimen numbers.",
       "position": {
-        "x": 239,
-        "y": 470
+        "x": 237,
+        "y": 471
       },
       "size": {
-        "width": 490,
-        "height": 136
+        "width": 494,
+        "height": 137
       },
       "visual": {
         "color": "rgba(200, 180, 80, 0.2)",
@@ -35961,26 +35950,17 @@
       "name": "Emergency Status Panel",
       "description": "A wall panel showing the containment deck's emergency state.",
       "position": {
-        "x": 906,
-        "y": 464
+        "x": 846,
+        "y": 325
       },
       "size": {
-        "width": 129,
-        "height": 176
+        "width": 96,
+        "height": 111
       },
       "visual": {
         "color": "#2a1a1a",
         "label": "Panel",
         "animation": "pulse"
-      },
-      "sprite": {
-        "file": "sprites/emergency_panel.png",
-        "frame_width": 561,
-        "frame_height": 573,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.23
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -37252,25 +37232,16 @@
       "name": "Ventilation Grate",
       "description": "A heavy metal grate bolted to the floor. Warm air pulses up through the slats.",
       "position": {
-        "x": 480,
-        "y": 592
+        "x": 422,
+        "y": 517
       },
       "size": {
-        "width": 90,
-        "height": 73
+        "width": 115,
+        "height": 61
       },
       "visual": {
         "color": "rgba(100, 80, 60, 0.3)",
         "label": "Vent"
-      },
-      "sprite": {
-        "file": "sprites/vent_cover.png",
-        "frame_width": 904,
-        "frame_height": 551,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.1
       },
       "initial_state": "sealed",
       "initially_visible": true,
@@ -37398,8 +37369,8 @@
       "name": "Open Vent",
       "description": "The grate lies askew beside a square hole. Red light and warm air pour up from the shaft.",
       "position": {
-        "x": 454,
-        "y": 595
+        "x": 442,
+        "y": 585
       },
       "size": {
         "width": 110,
@@ -37411,12 +37382,12 @@
       },
       "sprite": {
         "file": "sprites/vent_cover_open.png",
-        "frame_width": 1424,
-        "frame_height": 581,
+        "frame_width": 294,
+        "frame_height": 86,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.1
+        "scale": 0.6977
       },
       "initial_state": "open",
       "initially_visible": false,
@@ -43922,10 +43893,10 @@
     {
       "id": "morgue_carcass_hook",
       "name": "Carcass Hook",
-      "description": "A barbed bio-metal hook jammed into the lip of an open drawer.",
+      "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
-        "x": 300,
-        "y": 395
+        "x": 405,
+        "y": 262
       },
       "size": {
         "width": 33,
@@ -43954,7 +43925,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A heavy carcass hook sunk in a drawer lip, for dragging bodies out. The tip is barbed. Barbed things catch, and they hold."
+              "text": "A heavy carcass hook hanging from a rail over the drawers, for dragging bodies out. The tip is barbed. Barbed things catch, and they hold."
             }
           ]
         },
@@ -43998,7 +43969,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I eye the hook and its drawer. \"Not me,\" I mutter. \"Not today.\""
+              "text": "I eye the hook and its rail. \"Not me,\" I mutter. \"Not today.\""
             }
           ]
         },
