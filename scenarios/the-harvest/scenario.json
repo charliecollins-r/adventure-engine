@@ -23764,12 +23764,12 @@
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
       "position": {
-        "x": 443,
-        "y": 470
+        "x": 452,
+        "y": 451
       },
       "size": {
-        "width": 31,
-        "height": 46
+        "width": 26,
+        "height": 38
       },
       "visual": {
         "color": "transparent",
@@ -23782,7 +23782,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.12,
+        "scale": 0.1,
         "pass_through": true
       },
       "initial_state": "default",
@@ -23794,12 +23794,12 @@
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
       "position": {
-        "x": 443,
-        "y": 470
+        "x": 452,
+        "y": 451
       },
       "size": {
-        "width": 31,
-        "height": 46
+        "width": 26,
+        "height": 38
       },
       "visual": {
         "color": "transparent",
@@ -23812,7 +23812,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.12,
+        "scale": 0.1,
         "pass_through": true
       },
       "initial_state": "default",
