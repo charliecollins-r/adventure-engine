@@ -87,6 +87,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   ├── intro/                    ←   Intro cinematic: backgrounds/, sprites/ (raw/ = Gemini frames), audio/ (v2/ = the new opening's voices and effects), reference/ (player frames for prompts)
 │   │   ├── audio/                    ←   Ambient audio tracks and sound effects
 │   │   ├── backgrounds/              ←   21 Act 1 backgrounds (19 in use: 9 rooms, 5 vent landmarks, 5 maze frames)
+│   │   │   └── edit_masks/           ←   Copies of backgrounds with the area to repaint filled solid magenta, for Nano Banana edits ("repaint ONLY the magenta area")
 │   │   ├── closeups/                 ←   Detail images for show_closeup effect (incl. procedural vent_map.webp)
 │   │   ├── scripts/                  ←   Scenario build scripts: build_intro_v2.py (the playable opening), make_radio_rock.py (the helmet radio song and its crackle-out), build_vent_maze_v6.py + vent_story_v6.py (the v6 maze; v3's build_vent_maze.py is retired), augment_vent_maze_v6.py, build_vent_sprites_v6.py, make_vent_audio_v6.py, draw_player_map_v6.py, draw_vent_map.py, draw_rigged_line.py, extract_glyphs.py, build_player_idle.py, build_helmet_sheets.py, compose_security_closeup.py, build_walkthrough_images.py, make_placeholder_assets.py; playthrough/ (Playwright harness)
 │   │   ├── items/                    ←   Inventory icons (icon_file)
