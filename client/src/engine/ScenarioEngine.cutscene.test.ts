@@ -120,7 +120,9 @@ describe('The Harvest: the playable prologue', () => {
   it('the pilot is drawn in his spacesuit sheet, at its own size, and the tips cover both routes', () => {
     const eva = scenario.character!.sprite_sets.eva;
     expect(eva.file).toBe('intro/sprites/eva_float_v3.png');   // the owner's v3 float sheet (scripts/build_eva_v3.py)
-    expect(scenario.views.find((v) => v.id === 'intro_spacewalk')!.character!.sprite_set).toBe('eva');
+    // he opens tuning his radio, a hand on his helmet (eva_tune), and lets go into the float sheet once it settles
+    expect(scenario.views.find((v) => v.id === 'intro_spacewalk')!.character!.sprite_set).toBe('eva_tune');
+    expect(scenario.character!.sprite_sets.eva_tune.walk).toBe('eva_drift');
     const steps = scenario.setting.tutorial!.steps;
     expect(steps.filter((s) => s.prologue === 'only').length).toBeGreaterThan(0);
     expect(steps.filter((s) => s.prologue === 'if_skipped').length).toBeGreaterThan(0);

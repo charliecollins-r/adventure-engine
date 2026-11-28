@@ -594,7 +594,6 @@
       "room_transition": "audio/door_open_close.wav",
       "item_pickup": "audio/item_pickup.wav",
       "discovery": "audio/discovery.wav",
-      "noise": "audio/noise_clang.mp3",
       "alarm": "audio/alarm.mp3",
       "curator": "audio/curator_steps.mp3",
       "crawl": "audio/crawl.mp3",
@@ -763,8 +762,6 @@
         }
       ]
     },
-    "noise_decay": 4,
-    "noise_sound_min": 6,
     "music": "audio/music_explore.mp3",
     "music_volume": 0.28,
     "max_score": 125,
@@ -1260,9 +1257,9 @@
           ],
           "lines": [
             {
-              "text": "Outrider, something is in front of the stars. Size: large. Distance: zero. Recommend y—",
+              "text": "Outrider, long-range is showing something. It's big. It's right on top of y—",
               "pause": 1.6,
-              "voice": "intro/audio/v2/r5.mp3",
+              "voice": "intro/audio/v2/c3.mp3",
               "style": "radio",
               "static": 0.65
             }
@@ -1280,9 +1277,10 @@
           ],
           "music": "intro/audio/music_dread.mp3",
           "music_volume": 0.45,
-          "hold": 7,
-          "tail": 1.6,
-          "fade_in": 0.01
+          "hold": 0,
+          "tail": 0,
+          "fade_in": 0.01,
+          "transition": "cut"
         },
         {
           "background": "intro/backgrounds/intro_taken.webp",
@@ -1492,7 +1490,7 @@
           "lines": [
             {
               "text": "Outrider, respond. ...Outrider. Logging it.",
-              "pause": 1,
+              "pause": 1.0,
               "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
               "static": 0.55
@@ -21944,30 +21942,6 @@
           ]
         },
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I curl up in my pod. The clicking passes along the walkway, hesitates, and fades."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [
             {
@@ -23064,30 +23038,6 @@
       "initially_visible": true,
       "interactions": [
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I squeeze into an empty drawer and pull it shut. Click. Click. Click. The footsteps come in, stop, and go. I wait a long time before climbing out."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [],
           "then": [
@@ -23104,10 +23054,6 @@
             {
               "type": "message",
               "text": "Inside, a creature built much like me. Different species, close enough to be unsettling. It didn't make it. I nearly didn't either."
-            },
-            {
-              "type": "add_noise",
-              "amount": 8
             }
           ]
         },
@@ -25718,10 +25664,6 @@
               "type": "set_flag",
               "flag": "navigation_chip_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -25780,10 +25722,6 @@
             {
               "type": "message",
               "text": "You press the severed tendril against the throne's interface port. For a flash, you feel the ship — a vast, cold awareness. Corridors like veins. The reactor like a heart. The Curator's precise footsteps somewhere below. Then the connection breaks. The tendril doesn't have enough bio-electricity to maintain it. But you felt it — the ship is alive, and it knows you're aboard."
-            },
-            {
-              "type": "add_noise",
-              "amount": 15
             }
           ]
         },
@@ -26061,10 +25999,6 @@
               "type": "set_flag",
               "flag": "power_rerouted_to_shuttle",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 5
             }
           ]
         },
@@ -26593,10 +26527,6 @@
               "type": "set_flag",
               "flag": "cipher_fragment_2_found",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -26649,10 +26579,6 @@
             {
               "type": "message",
               "text": "You reach toward the nearest dormant Choir member and immediately think better of it. Its skin is warm, faintly vibrating. The neural tendrils pulse with data. Touching it might alert the others — or the ship itself."
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         },
@@ -26816,10 +26742,6 @@
               "type": "set_flag",
               "flag": "shuttle_power_installed",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -27021,10 +26943,6 @@
               "type": "set_flag",
               "flag": "shuttle_launch_timed_escape",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 50
             }
           ]
         },
@@ -27224,10 +27142,6 @@
             {
               "type": "message",
               "text": "You reach toward the plant experimentally. The maw SNAPS shut, missing your hand by inches. It reopens slowly, cilia waving hungrily. That's a hard no."
-            },
-            {
-              "type": "add_noise",
-              "amount": 8
             }
           ]
         },
@@ -27423,10 +27337,6 @@
               "type": "set_flag",
               "flag": "drone_antenna_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 25
             }
           ]
         },
@@ -28008,10 +27918,6 @@
               "type": "set_flag",
               "flag": "siphon_crystal_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 40
             }
           ]
         },
@@ -28037,10 +27943,6 @@
               "type": "set_flag",
               "flag": "siphon_crystal_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -28464,10 +28366,6 @@
               "type": "set_flag",
               "flag": "echo_field_navigated",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 15
             }
           ]
         },
@@ -36180,10 +36078,6 @@
             {
               "type": "message",
               "text": "It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         },
@@ -36228,10 +36122,6 @@
               "type": "set_flag",
               "flag": "previous_escape_known",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         }
@@ -36955,10 +36845,6 @@
                   "value": "true"
                 }
               ]
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         },
@@ -37121,10 +37007,6 @@
             {
               "type": "message",
               "text": "The panels part with a wet hiss. Monitors light a small control room."
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         },
@@ -38172,10 +38054,6 @@
                     {
                       "type": "message",
                       "text": "WRONG. The panel flashes red and a piercing alarm screams through Engineering. That was the cargo frequency — automated systems only. The alarm echoes down every corridor."
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 15
                     }
                   ]
                 },
@@ -38203,10 +38081,6 @@
                     {
                       "type": "message",
                       "text": "WRONG. The panel flashes red and an alarm blares. That was the emergency frequency — distress signals only. The ship now thinks there's a crisis in Engineering."
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 15
                     }
                   ]
                 }
@@ -40888,30 +40762,6 @@
       "initially_visible": true,
       "interactions": [
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I crouch behind the chair, knees to my chest. Footsteps slow at the door, then move on. I breathe again."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [],
           "then": [
@@ -41081,12 +40931,12 @@
       "name": "Caged Creature",
       "description": "A creature pacing behind the middle energy barrier, watching me with clever, sad eyes.",
       "position": {
-        "x": 232,
+        "x": 242,
         "y": 448
       },
       "size": {
-        "width": 149,
-        "height": 138
+        "width": 75,
+        "height": 69
       },
       "visual": {
         "color": "#3a2a4a",
@@ -41101,7 +40951,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 0.55
+        "scale": 0.275
       },
       "interactions": [
         {
@@ -41416,10 +41266,6 @@
                     {
                       "type": "remove_item",
                       "item": "nutrient_paste_tube"
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 2
                     }
                   ]
                 },
@@ -41467,10 +41313,6 @@
             {
               "type": "remove_item",
               "item": "nutrient_paste_tube"
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         }
@@ -41670,10 +41512,6 @@
             {
               "type": "message",
               "text": "I press it. It sinks limply and springs back. It has to be armed from some other system on this deck."
-            },
-            {
-              "type": "add_noise",
-              "amount": 1
             }
           ]
         },
@@ -41763,10 +41601,6 @@
               "type": "add_score",
               "points": 5,
               "id": "security_locks_overridden"
-            },
-            {
-              "type": "add_noise",
-              "amount": 20
             },
             {
               "type": "set_flag",
@@ -85391,10 +85225,6 @@
           "value": ""
         },
         {
-          "type": "add_noise",
-          "amount": 5
-        },
-        {
           "type": "hide_object",
           "object": "sec_closeup_override_button_dark"
         },
@@ -85411,12 +85241,7 @@
           "object": "hub_override_lit"
         }
       ],
-      "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 1
-        }
-      ],
+      "on_fail": [],
       "max_attempts": 6,
       "on_max_fail": [
         {
@@ -85426,10 +85251,6 @@
         {
           "type": "play_sound",
           "sound": "alarm"
-        },
-        {
-          "type": "add_noise",
-          "amount": 30
         },
         {
           "type": "set_flag",
@@ -85503,10 +85324,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 4
-        },
-        {
           "type": "message",
           "text": "Dissonant tones. The lock rejects the combination."
         }
@@ -85572,10 +85389,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 15
-        },
-        {
           "type": "message",
           "text": "An alarm blares, then the system compensates. Wrong configuration."
         },
@@ -85631,10 +85444,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 6
-        },
         {
           "type": "message",
           "text": "A burst of static. Wrong frequency; the array whines."
@@ -85696,10 +85505,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 5
-        },
         {
           "type": "message",
           "text": "The dials click, but the door holds. Wrong combination."
@@ -85796,10 +85601,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 10
-        },
-        {
           "type": "message",
           "text": "Discordant tone. The sequence resets."
         }
@@ -85847,10 +85648,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 12
-        },
         {
           "type": "message",
           "text": "Overload. The grid sparks and resets. Too many districts for the power left."
@@ -85911,10 +85708,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 8
-        },
         {
           "type": "message",
           "text": "The chamber answers with a mournful drone. Wrong frequency."
@@ -85983,10 +85776,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 10
-        },
-        {
           "type": "message",
           "text": "The ancient lock rejects the combination with a crystalline screech."
         }
@@ -86038,10 +85827,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 12
-        },
         {
           "type": "message",
           "text": "The array crackles with misdirected energy. Wrong calibration."
@@ -86649,10 +86434,6 @@
         {
           "type": "visual_cue",
           "cue": "flicker"
-        },
-        {
-          "type": "add_noise",
-          "amount": 15
         }
       ]
     },
@@ -86894,64 +86675,6 @@
       ]
     },
     {
-      "id": "noise_listening",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 49
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "message",
-          "text": "Somewhere above, the clicking footsteps stop. Something is listening. (I'm making too much noise.)"
-        },
-        {
-          "type": "play_sound",
-          "sound": "curator"
-        }
-      ]
-    },
-    {
-      "id": "noise_hunting",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 79
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "message",
-          "text": "Click. Click. Click. Closer, quicker. The Curator is hunting the noise. I need to hide and keep still until it passes."
-        },
-        {
-          "type": "play_sound",
-          "sound": "curator"
-        },
-        {
-          "type": "set_flag",
-          "flag": "curator_hunting",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "id": "noise_caught",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 99
-      },
-      "one_shot": true,
-      "effects": [
-        {
-          "type": "game_over",
-          "result": "lose",
-          "title": "Caught",
-          "reason": "The clicking stops right behind you, and cold fingers close on your shoulders. The Curator carries you home and seals the pod this time. Keep the noise down, and hide when it hunts.",
-          "sound": "audio/deaths/caught_curator.mp3"
-        }
-      ]
-    },
-    {
       "id": "curator_glimpse",
       "one_shot": true,
       "trigger": {
@@ -87033,7 +86756,7 @@
         },
         {
           "type": "play_sound",
-          "sound": "noise"
+          "sound": "audio/noise_clang.mp3"
         },
         {
           "type": "message",
@@ -87759,10 +87482,6 @@
         "duration_seconds": 20,
         "description": "Echoes manifest near the player, causing noise and disturbance.",
         "on_trigger_effects": [
-          {
-            "type": "add_noise",
-            "amount": 20
-          },
           {
             "type": "message",
             "text": "An Echo manifests — a translucent figure stuttering through reality. The disruption sends ripples through the energy field."

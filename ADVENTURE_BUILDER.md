@@ -1273,7 +1273,7 @@ A keypad is a modal panel the player opens from a world object. They press keys,
 ```
 
 Design notes:
-- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise) so brute force is possible but unattractive.
+- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise, or like The Harvest an alarm and a hunter drone after six wrong codes) so brute force is possible but unattractive.
 - **`max_attempts` never locks.** It just fires `on_max_fail` and resets the count, so a keypad can't soft-lock the game.
 - **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline. See `scenarios/the-harvest/scripts/extract_glyphs.py`.
 - **After solving**, switch the object's interaction with a flag set in `on_solve`, or with the `widget_solved` condition.

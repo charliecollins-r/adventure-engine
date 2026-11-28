@@ -7,7 +7,7 @@ The opening, about 80 seconds (design: the "First Impression" doc):
      and the camera eases out to the whole picture (view enter_camera) while Relay Control asks for eyes on the
      satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
   3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
-  4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, R5), the harvest (P6), then "Outrider,
+  4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
      respond" under the cataloguing, the pods and the dark (R6, fainter each time). Then the wake-up in the Stasis Hold.
 
 Voices: the pilot is the Silas voice (the same voice that narrates the rooms) with a helmet-mic filter on lines he says
@@ -38,7 +38,8 @@ P4 = "\u201cControl, the boards are missing. All of them. Somebody unplugged thi
 # Relay's answer to the missing boards is the old Control line (owner: the android's "Recounting" was long and flat; this one is urgent)
 C2 = "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great."
 P5 = "\u201cControl. The stars.\u201d"
-R5 = "Outrider, something is in front of the stars. Size: large. Distance: zero. Recommend y\u2014"
+# the harvester's reveal: the old Control line (owner: the android's "Size: large. Distance: zero." fell flat)
+C3 = "Outrider, long-range is showing something. It's big. It's right on top of y\u2014"
 P6 = "\u201cControl, something's pulling me in, I can't\u2014\u201d"
 R6 = "Outrider, respond. ...Outrider. Logging it."
 SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmission (scripts/make_radio_rock.py)
@@ -244,10 +245,11 @@ ABDUCTION = [
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0.45, 'to': 0, 'seconds': 3, 'direction': 'none'},
             {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
             tether_fx(0, 345, sag=20)],   # pulled taut toward the ship
-        'lines': [cline(R5, 'r5', 'radio', 0.65, 1.6)],
+        'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
         'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9}],
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
-        'hold': 7, 'tail': 1.6, 'fade_in': 0.01,
+        # "...right on top of y—": the beam shot cuts in on the cut-off word (the clip ends 0.3 s after it)
+        'hold': 0, 'tail': 0, 'fade_in': 0.01, 'transition': 'cut',
     },
     {   # the harvest beam
         'background': 'intro/backgrounds/intro_taken.webp',
