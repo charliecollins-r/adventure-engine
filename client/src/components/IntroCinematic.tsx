@@ -5,6 +5,7 @@
  * Click / Space / Enter: next line. Escape or "skip intro": straight to the game.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { trackAudioContext } from '../audioBus';
 import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 import { cameraAt, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
@@ -21,6 +22,10 @@ interface Props {
   skipLabel?: string;
   /** Play inside the game's picture box (the page keeps its title bar and panels) instead of full screen. */
   embedded?: boolean;
+  /** The game's current verb cursor, so the cursor is the same from the first frame to play. */
+  cursor?: string;
+  /** Right-click: the game cycles its verb even during the cinematic. */
+  onCycleVerb?: () => void;
 }
 
 const W = 1920;
@@ -55,7 +60,7 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, embedded }: Props) {
+export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, embedded, cursor, onCycleVerb }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const images = useRef(new Map<string, HTMLImageElement>());
   const [sceneIndex, setSceneIndex] = useState(-1);
@@ -63,7 +68,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
   const [lineVisible, setLineVisible] = useState(false);
   const [phase, setPhase] = useState<Phase>('title');
   const sceneStart = useRef(performance.now());
-  const fade = useRef({ color: '0,0,0', alpha: 1, from: 1, to: 0, start: performance.now(), seconds: FADE_S });
+  const fade = useRef<{ color: string; alpha: number; from: number; to: number; start: number; seconds: number; curve?: number }>({ color: '0,0,0', alpha: 1, from: 1, to: 0, start: performance.now(), seconds: FADE_S });
   const music = useRef<Track | null>(null);
   /** The current scene's sounds and loops (faded out when the scene ends, unless the next scene loops the same file). */
   const sceneTracks = useRef<Track[]>([]);
@@ -99,6 +104,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
     for (const s of scenes) {
       if (s.background) files.add(s.background);
       for (const sp of s.sprites ?? []) files.add(sp.file);
+      for (const e of s.effects ?? []) if (e.type === 'backdrop') files.add(e.image);
     }
     for (const f of files) {
       const img = new Image();
@@ -112,7 +118,8 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
   };
 
   const skipped = useRef(false);
-  const finish = useCallback(() => {
+  /** `cut`: the last shot is the picture play starts on, so hand over at once with no fade to black. */
+  const finish = useCallback((cut = false) => {
     if (finished.current) return;
     finished.current = true;
     clearTimers();
@@ -121,6 +128,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
     sceneTracks.current = [];
     if (music.current) { ramp(music.current, 0, 600, true); music.current = null; }
     setPhase('done');
+    if (cut && !skipped.current) { onComplete(); return; }
     fade.current = { color: '0,0,0', alpha: fade.current.alpha, from: fade.current.alpha, to: 1, start: performance.now(), seconds: 0.6 };
     window.setTimeout(skipped.current && onSkip ? onSkip : onComplete, 650);
   }, [onComplete, onSkip]);
@@ -150,7 +158,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
     a.addEventListener('ended', () => { if (voice.current === a) onEnd(); });
     if (line.style === 'radio') {
       try {
-        const ctx = audioCtx.current ?? (audioCtx.current = new AudioContext());
+        const ctx = audioCtx.current ?? (audioCtx.current = trackAudioContext(new AudioContext()));
         const src = ctx.createMediaElementSource(a);
         const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
@@ -222,7 +230,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
 
   const goTo = (si: number, transition: 'fade' | 'cut' | 'flash') => {
     if (finished.current) return;
-    if (si >= scenes.length) { finish(); return; }
+    if (si >= scenes.length) { finish(scenes[scenes.length - 1]?.transition === 'cut'); return; }
     const begin = () => {
       stopVoice();
       const scene = scenes[si];
@@ -254,7 +262,8 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
       if (scene.loop && !carried.length) playTrack({ file: scene.loop, loop: true, volume: LOOP_VOLUME });
       if (scene.sound) playTrack({ file: scene.sound, volume: SOUND_VOLUME });
       const color = transition === 'flash' ? '255,255,255' : '0,0,0';
-      fade.current = { color, alpha: transition === 'cut' ? 0 : 1, from: transition === 'cut' ? 0 : 1, to: 0,
+      // a flash decays fast at first (ease-out), so the white never sits as a flat grey over a dark scene
+      fade.current = { color, alpha: transition === 'cut' ? 0 : 1, from: transition === 'cut' ? 0 : 1, to: 0, curve: transition === 'flash' ? 3 : 1,
         start: performance.now(), seconds: scene.fade_in ?? (si === 0 ? 3.5 : transition === 'flash' ? 1.0 : FADE_S) };
       later(() => showLine(si, 0), ((scene.lines?.[0]?.pause ?? 0.8) * 1000));
     };
@@ -318,7 +327,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
         if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current);
         const f = fade.current;
         const k = Math.min(1, (now - f.start) / 1000 / f.seconds);
-        f.alpha = f.from + (f.to - f.from) * k;
+        f.alpha = f.from + (f.to - f.from) * (f.curve && f.curve !== 1 ? 1 - Math.pow(1 - k, f.curve) : k);
         if (f.alpha > 0.001) {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.fillStyle = `rgba(${f.color},${f.alpha})`;
@@ -336,10 +345,13 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
   const card = !scene?.background || line?.style === 'card';
 
   return (
-    <div data-intro-cinematic style={embedded ? styles.overlayEmbedded : styles.overlay} onClick={(e) => { if (!(e.target as HTMLElement).closest('[data-skip-intro]')) advance(); }}>
+    <div data-intro-cinematic style={{ ...(embedded ? styles.overlayEmbedded : styles.overlay), ...(cursor ? { cursor } : {}) }}
+      onClick={(e) => { if (!(e.target as HTMLElement).closest('[data-skip-intro]')) advance(); }}
+      onContextMenu={(e) => { e.preventDefault(); onCycleVerb?.(); }}>
       <div style={embedded ? styles.stageEmbedded : styles.stage}>
         <canvas ref={canvasRef} width={W} height={H} style={styles.canvas} />
         {phase === 'title' && title && <div style={styles.title}>{title}</div>}
+        {phase === 'scene' && scene?.title_card && <div key={`title-${sceneIndex}`} data-title-card style={styles.title}>{scene.title_card}</div>}
         {line && (
           <div data-intro-line style={{
             ...(card ? styles.card : styles.band),
@@ -353,7 +365,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
         )}
       </div>
       {phase !== 'done' && (
-        <button data-skip-intro style={embedded ? { ...styles.skip, position: 'absolute', right: '10px', bottom: '10px' } : styles.skip} onClick={skip}>{skipLabel ?? 'skip intro ›'}</button>
+        <button data-skip-intro style={embedded ? { ...styles.skip, position: 'absolute', right: '10px', top: '44px', bottom: 'auto' } : styles.skip} onClick={skip}>{skipLabel ?? 'skip intro ›'}</button>
       )}
     </div>
   );
@@ -385,6 +397,20 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     const dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+  // backdrop: a second painting cross-faded over the background
+  for (const e of scene.effects ?? []) {
+    if (e.type !== 'backdrop') continue;
+    const et = since(e.cue);
+    const img = images.get(e.image);
+    if (et == null || !img?.complete || !img.naturalWidth) continue;
+    const k = Math.min(1, Math.max(0, (et - (e.delay ?? 0)) / Math.max(0.001, e.seconds)));
+    const a = (e.from ?? 0) + ((e.to ?? 1) - (e.from ?? 0)) * k;
+    if (a <= 0) continue;
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    ctx.globalAlpha = a;
+    ctx.drawImage(img, (W - img.naturalWidth * s) / 2, (H - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+    ctx.globalAlpha = 1;
   }
 
   (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if ((e.type === 'shade' || e.type === 'stars_out') && et != null) drawEffect(ctx, e, et, k); });  // behind the sprites
@@ -453,7 +479,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   for (const light of scene.ambient_lighting?.lights ?? []) drawLight(ctx, light, t);
-  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k); });
+  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k); });
 }
 
 function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number) {

@@ -1273,7 +1273,7 @@ A keypad is a modal panel the player opens from a world object. They press keys,
 ```
 
 Design notes:
-- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise) so brute force is possible but unattractive.
+- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise, or like The Harvest an alarm and a hunter drone after six wrong codes) so brute force is possible but unattractive.
 - **`max_attempts` never locks.** It just fires `on_max_fail` and resets the count, so a keypad can't soft-lock the game.
 - **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline. See `scenarios/the-harvest/scripts/extract_glyphs.py`.
 - **After solving**, switch the object's interaction with a flag set in `on_solve`, or with the `widget_solved` condition.
@@ -1297,7 +1297,7 @@ Teach new players the controls with a few tips that advance as they do things:
 
 Tips can also wait for a room (`when`, e.g. `[{"type": "view_is", "view": "intro_spacewalk"}]`), and with a playable prologue (`setting.prologue`) mark its tips `"prologue": "only"` and the ones that repeat them for skippers `"prologue": "if_skipped"`.
 
-`done_when` is one of `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (a button). Veterans click **Skip tutorial**; the choice is remembered. Write each tip so it can be done in your starting room. Test it with `?skipIntro&tutorial` in the URL.
+`done_when` is one of `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (a button). Veterans click **Skip tutorial**; the choice is remembered. Write each tip so it can be done in your starting room. Test it with `?skipIntro&tutorial` in the URL. For a quieter start, `"tutorial": { "style": "nudge", ... }` drops the boxes for a small right-click badge with the verb icons turning, gone after the player has changed verbs three times (it swells to catch the eye if they ignore it for 8 s).
 
 ### Dialogue Choices
 
@@ -1367,6 +1367,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Draw order**: he's drawn in front of or behind sprite objects by where his feet are. Set `"draw_order": "front"` on the `character` block to always draw him on top, or give a flat object (a floor grate) `"layer": "floor"` and a foreground object `"layer": "front"`.
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
 - **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
+- **Walking in through doors**: `"walk_in": true` on `character` makes him enter each walking room by the door he came through and take a few steps toward the middle of the floor (shorter at the far end of a perspective floor), instead of appearing standing still. Needs arrival spots (`set_view.at`, filled by `tools/arrival-spots.mjs`). `"walk_in": false` on a `set_view` keeps him still for that entrance.
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
@@ -1844,3 +1845,11 @@ For the complete specification — all condition types, effect types, puzzle wid
 ---
 
 *Adventure Engine — where every game is just a JSON file away.*
+
+### Tethers, warning cues and sound on exit
+
+- An opening shot without a cinematic: give your first (or prologue) view an `enter_camera` (`{focus: [x, y], zoom, seconds, fade_in}`). The picture starts close on `focus` and eases out to the whole room while the game is already playable. With a playable `setting.prologue` and no `intro_scenes`, play starts straight in the prologue's view (the paged `intro_text` only shows without a prologue).
+
+- A view's `character.tether` (`{from: [x, y], attach, sag, color, width}`) draws a safety line from a fixed point to the player that follows him wherever he goes: The Harvest's spacewalk clips him to the satellite. A sprite object can carry the same `tether`; in a cinematic, use the `rope` effect with `to_sprite`.
+- A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound. Keep `notice_seconds` short (0.5–0.6): the warning is the player's chance, not the time in the room.
+- Main menu and Restart cut every sound the game started (room ambience, music, voices, one-shots, cinematic tracks); you don't need to do anything for that.

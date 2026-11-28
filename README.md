@@ -223,7 +223,7 @@ A full-length adventure spanning **5 acts, 70 views, and 7 designed endings** (6
 ## Engine Features
 
 ### Full-Screen Play, Minimal HUD
-The picture fills the screen from the title card to the end; the intro and cutscenes play in the same picture, so nothing jumps. No verb buttons: right-click cycles the verb and the cursor changes to match. Everything else is a small pop-over at the edges: an Items tab (it opens on pickup), lines as subtitles over the bottom of the picture, a ☰ menu for score, sound and the main menu, and the hint "?" in the corner. `?dev` shows the framed developer layout with the dev panel.
+The game opens on a title screen over the adventure's own painting, and Play switches the browser to real full screen (F toggles it). The picture fills the screen from the title card to the end, the bars around it show a soft blur of the room, and the controls fade away while the mouse rests; the intro and cutscenes play in the same picture, so nothing jumps. No verb buttons: right-click cycles the verb and the cursor changes to match. Everything else is a small pop-over at the edges: an Items tab (it opens on pickup), lines as subtitles over the bottom of the picture, a ☰ menu for score, sound and the main menu, and the hint "?" in the corner. `?dev` shows the framed developer layout with the dev panel.
 
 ### Character Sprites
 Sierra-style sprite sheet rendering on top of backgrounds. Walk cycles, static poses, per-view placement, dynamic state changes via effects. Characters are positioned in the 960&times;720 coordinate space and rendered with `image-rendering: pixelated` for crisp pixel art. Configurable directional shadows with offset, opacity, size, and skew — global defaults with per-view overrides.
@@ -453,6 +453,8 @@ The Harvest's narration (voice "Silas – Weathered Villain"), Mission Control r
 - **Item pickup chime** (`item_pickup.wav`): [Synth glockenspiel bell item money gold coin pick up.wav](https://freesound.org/s/531175/) by ryusa — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Door open/close** (`door_open_close.wav`): [door_open_close](https://freesound.org/s/156507/) by primeval_polypod — License: [Attribution NonCommercial 3.0](https://creativecommons.org/licenses/by-nc/3.0/)
 - **Lab ambience** (`ambient_lab.mp3`): [Sci-fi Laboratory Ambience](https://freesound.org/s/212025/) by qubodup — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **The pilot's helmet radio** (`intro/audio/radio_rock.mp3`, `radio_rock_out.mp3`): [rock music loop](https://freesound.org/s/470766/) by Prime45 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **The helmet radio tuning in and scrambling** (in `radio_rock.mp3` and `radio_rock_out.mp3`): [FM radio tuning](https://freesound.org/s/269702/) by MrAuralization — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Ship ambience** (`ambient_ship.mp3`) — composed from:
   - [control_room.wav](https://freesound.org/s/211683/) by Diboz — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
   - [Kaiju Lab Interior Ambience #1.wav](https://freesound.org/s/191852/) by Vortex4 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)

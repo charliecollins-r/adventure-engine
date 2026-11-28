@@ -10,6 +10,13 @@ export interface Metadata {
   patterns_used?: string[];
   /** A short credits line shown on the scenario's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
   credits?: string;
+  /** A painting (path in the scenario folder) for the title screen behind the menu. Default: the first view's background. */
+  cover?: string;
+  /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
+   *  browser blocks autoplay, and stops when the game starts. */
+  menu_audio?: string;
+  /** Its volume, 0..1. Default 0.7. */
+  menu_audio_volume?: number;
 }
 
 export interface RoomStyle {
@@ -58,6 +65,8 @@ export interface Setting {
   intro_text?: string[];
   /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
   intro_scenes?: IntroScene[];
+  /** Show the scenario's title card before intro_scenes. Default true; false when a scene places it later (title_card). */
+  intro_title?: boolean;
   sounds?: SoundEffects;
   /** Death screens offer "Undo last move" (back to just before the fatal action). Default true. */
   allow_undo?: boolean;
@@ -80,6 +89,9 @@ export interface Setting {
     fade_seconds?: number;
     /** Seconds of black and stillness before the voice starts. Default 0. */
     voice_delay?: number;
+    /** Seconds after the eyes start opening by which he is up, even if the voice is still talking (it plays on).
+     *  Default: he gets up as the voice ends. */
+    stand_by?: number;
     /** The eyes open halfway, flutter shut, then open for real. Default false. */
     blink?: boolean;
   };
@@ -90,7 +102,7 @@ export interface Setting {
   clock?: { show?: boolean };
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
    *  section). Remove from the scenario before release. */
-  dev_skip?: { label: string; effects: Effect[] };
+  dev_skip?: DevSkip | DevSkip[];
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
    *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
   actions?: PlayerAction[];
@@ -119,6 +131,9 @@ export interface PlayerAction {
 }
 
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See SCENARIO_SCHEMA → Meters. */
+/** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
+export interface DevSkip { label: string; effects: Effect[] }
+
 export interface Meter {
   id: string;
   label?: string;
@@ -282,6 +297,8 @@ export type IntroEffect = { cue?: IntroCue } & (
    *  "left", "top"): something vast passing between you and them. */
   | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';
       size?: number; color?: [number, number, number]; delay?: number }
+  /** Another painting cross-faded over the background (the same view with the stars gone), under the camera. */
+  | { type: 'backdrop'; image: string; from?: number; to?: number; seconds: number; delay?: number }
   | { type: 'shade'; color?: [number, number, number]; from: number; to: number; seconds: number;
       direction?: 'down' | 'up' | 'none'; area?: [number, number, number, number]; delay?: number }
   | { type: 'sweep'; area: [number, number, number, number]; color: [number, number, number]; period: number;
@@ -326,6 +343,9 @@ export interface IntroScene {
   hold?: number;
   /** Seconds to stay after the last line is done, before the transition. Default 1. */
   tail?: number;
+  /** A title card shown large in this scene (the scenario's name after a dramatic beat): it fades up, holds and fades
+   *  down over 5 s. On a scene with no background it sits on black. Give the scene `hold` 5 or more. */
+  title_card?: string;
   /** Seconds the scene takes to fade in. Default 0.7 (1 after a flash; 3.5 for the first scene, out of black). */
   fade_in?: number;
   /** How this scene hands over to the next: fade through black (default), cut, or a white flash. */
@@ -351,6 +371,10 @@ export interface TutorialStep {
 
 export interface Tutorial {
   steps: TutorialStep[];
+  /** "tips" (default): the steps, one box at a time. "nudge": no boxes; a small badge (a mouse with its right button
+   *  lit, next to the verb icon turning through the four verbs) shows until the player has changed verbs three
+   *  times. The steps are kept but not shown. */
+  style?: 'tips' | 'nudge';
 }
 
 export interface View {
@@ -359,7 +383,22 @@ export interface View {
   background_key: string;
   background_file?: string;
   background_fit?: 'cover' | 'contain';
+  /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
+   *  lets an animation that starts on arrival (a door swinging open) be seen. */
+  enter_fade?: number;
   /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
+  /** A camera move the first time the player enters this view: the picture starts zoomed in on `focus` (960x720) and
+   *  eases out to the whole room over `seconds`, playable all the while (any click finishes it). `fade_in`: seconds of
+   *  fade up from black at the start of a prologue view. Use it instead of a separate opening cinematic. */
+  enter_camera?: { focus: [number, number]; zoom: number; seconds: number; fade_in?: number; every_time?: boolean;
+    /** Seconds of black before the fade and the move begin (the room's sound already playing). Default 0. */
+    hold?: number;
+    /** Seconds from arrival during which the view's ambience and music stay silent (a quiet opening shot). A click that
+     *  finishes the move ends the quiet too. Timed on_enter lines should start after it. */
+    quiet_seconds?: number };
+  /** The whole picture breathes: a slow zoom to `zoom` (default 1.04) and back over `seconds` (default 18), panning by
+   *  `pan` ([x, y] picture px, clamped so no edge shows) at the peak. Runs after any enter_camera move. */
+  camera_drift?: { zoom?: number; seconds?: number; pan?: [number, number] };
   ambient_text?: string;
   objects: string[];
   back_label?: string;
@@ -395,8 +434,9 @@ export interface WalkArea {
   floor: PointXY[];
   /** Areas inside the floor the character must walk around. */
   blocked?: PointXY[][];
-  /** Draw the character at `far` x scale when his feet are at far_y and `near` x at near_y; blend between. */
-  depth_scale?: { far_y: number; far: number; near_y: number; near: number };
+  /** Draw the character at `far` x scale when his feet are at far_y and `near` x at near_y; blend between. Or, with
+   *  far_at/near_at ([x, y] points) instead of far_y/near_y, along the line between those points: depth in any direction. */
+  depth_scale?: { far: number; near: number; far_y?: number; near_y?: number; far_at?: [number, number]; near_at?: [number, number] };
   /** Footsteps for this view (e.g. a carpet), or false for silent walking. Default: character.footsteps. */
   footsteps?: Footsteps | false;
   /** Draw the character at this size here (multiplies depth_scale): a tiny figure crossing a vast place. Default 1. */
@@ -465,6 +505,8 @@ export interface Effect {
   type: string;
   /** set_view: where the character appears in the new view (walking views). */
   at?: StandPoint;
+  /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
+  walk_in?: boolean;
   /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. */
   path?: PointXY[];
 
@@ -543,6 +585,21 @@ export interface Interaction {
   noise?: number;
 }
 
+/** A safety tether: a loose line from a fixed point (960x720) to the figure, following it as it moves and floats. */
+export interface Tether {
+  /** The fixed end, in 960x720 coordinates (a hardpoint on a hull, a post). */
+  from: [number, number];
+  /** Where it clips onto the figure, as fractions of the frame from its top-left. Default [0.5, 0.55] (the waist). */
+  attach?: [number, number];
+  /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
+  sag?: number;
+  /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
+  color?: [number, number, number];
+  /** Line width in 960x720 pixels. Default 2. */
+  width?: number;
+  dashed?: boolean;
+}
+
 export interface ObjectSprite {
   file: string;
   frame_width: number;
@@ -559,6 +616,10 @@ export interface ObjectSprite {
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
+  /** true: clicks go through the picture to whatever is behind it (a figure in the foreground of a close-up). */
+  pass_through?: boolean;
+  /** A safety tether from a fixed point to this figure (drawn behind it). */
+  tether?: Tether;
 }
 
 export interface ScenarioObject {
@@ -782,6 +843,13 @@ export interface CharacterConfig {
    * "smooth": constant speed, frames and footsteps on their own timers.
    */
   walk_motion?: 'paced' | 'stepped' | 'smooth';
+  /**
+   * Walk in through doors: when a set_view with `at` puts him in a walking view, he starts at `at` (by the door he
+   * came through) and walks a few steps into the room, toward the middle of the floor, instead of
+   * popping in standing still. true = 140 px, or a number of 960x720 px; the distance shrinks with the floor's
+   * depth_scale, so far doors give short steps. A set_view can opt out with `walk_in: false`. Default off.
+   */
+  walk_in?: boolean | number;
   /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
   walk_pulse?: number;
 }
@@ -806,6 +874,8 @@ export interface CharacterPlacement {
   shadow?: CharacterShadow;
   /** Draw him bigger or smaller in this view (a close-up where he is near the camera). Multiplies the set's scale. */
   scale?: number;
+  /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */
+  tether?: Tether;
 }
 
 export interface Hint {
@@ -884,12 +954,18 @@ export interface Patrol {
   period: number;
   /** Game-clock time of the first sweep. Default: one period in. */
   first_at?: number;
+  /** Instead of first_at: the first sweep starts this many seconds after `when` first holds (a search that begins
+   *  when something happens in the story), then every `period`. Remembered once started, even if `when` lapses. */
+  first_after?: number;
   stops: PatrolStop[];
   /** Seconds of warning before it comes into the room you are in. Default 5. */
   warn_seconds?: number;
   /** Played (setting.sounds key or file) when it is about to come into your room. */
   warn_sound?: string;
   warn_message?: string;
+  /** A visual cue with the warning: the picture jiggles by `shake` px and pulses faintly in `color` for `seconds`
+   *  (default: until it comes in, warn_seconds). Lets players who can't hear it see it coming. */
+  warn_cue?: { shake?: number; color?: [number, number, number]; seconds?: number };
   /** Played when it comes into your room. */
   enter_sound?: string;
   /** Played when it comes into a room next door to yours (any room with an exit into yours): you hear it pass.

@@ -3,9 +3,9 @@
   "metadata": {
     "id": "the-harvest",
     "title": "The Harvest",
-    "description": "You wake in a stasis pod aboard a massive alien vessel. The Choir — eyeless bio-mechanical drones — are harvesters serving an ancient intelligence called The Convergence that consumes planets. Your pod malfunctioned. You're loose on a ship full of things that want you back in the jar. Below, a planet is being consumed alive.",
+    "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
     "author": "ai-generated",
-    "difficulty": "nightmare",
+    "difficulty": "Hard",
     "estimated_minutes": 540,
     "tags": [
       "sci-fi",
@@ -50,127 +50,530 @@
       "28-camouflage",
       "29-echo",
       "30-decay-clock"
-    ]
+    ],
+    "cover": "intro/backgrounds/intro_orbit.webp",
+    "menu_audio": "audio/menu/menu_stargazer.mp3",
+    "menu_audio_volume": 0.35
   },
   "setting": {
-    "dev_skip": {
-      "label": "Skip to the maze",
-      "effects": [
-        {
-          "type": "add_item",
-          "item": "surgical_probe"
-        },
-        {
-          "type": "add_item",
-          "item": "emergency_suit_helmet"
-        },
-        {
-          "type": "add_item",
-          "item": "containment_key_card"
-        },
-        {
-          "type": "add_item",
-          "item": "stasis_fluid_vial"
-        },
-        {
-          "type": "add_item",
-          "item": "grappling_line"
-        },
-        {
-          "type": "add_item",
-          "item": "nutrient_paste_tube"
-        },
-        {
-          "type": "add_item",
-          "item": "pod_glass_shard"
-        },
-        {
-          "type": "add_item",
-          "item": "specimen_tag"
-        },
-        {
-          "type": "add_item",
-          "item": "severed_neural_tendril"
-        },
-        {
-          "type": "add_item",
-          "item": "data_crystal_personal_log"
-        },
-        {
-          "type": "add_item",
-          "item": "ventilation_map"
-        },
-        {
-          "type": "add_item",
-          "item": "wedding_ring"
-        },
-        {
-          "type": "set_flag",
-          "flag": "security_locks_overridden",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "terminal_unlocked",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "alarm_hunters_out",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "prisoner_freed",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "lab_code_known",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "gap_crossed",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "cat_petted",
-          "value": "true"
-        },
-        {
-          "type": "set_flag",
-          "flag": "emergency_helmet_taken",
-          "value": "true"
-        },
-        {
-          "type": "set_character",
-          "sprite_set": "idle_helmet"
-        },
-        {
-          "type": "hide_object",
-          "object": "vent_cover"
-        },
-        {
-          "type": "show_object",
-          "object": "vent_cover_open"
-        },
-        {
-          "type": "set_view",
-          "view": "act1_ventilation_shaft",
-          "at": {
-            "x": 494,
-            "y": 720,
-            "facing": "down"
+    "dev_skip": [
+      {
+        "label": "Skip: maze",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "emergency_suit_helmet"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "severed_neural_tendril"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "emergency_helmet_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle_helmet"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_ventilation_shaft",
+            "at": {
+              "x": 494,
+              "y": 720,
+              "facing": "down"
+            }
+          },
+          {
+            "type": "message",
+            "text": "Skipped to the maze (testing only): you carry the Act 1 items and wear the helmet."
           }
-        },
-        {
-          "type": "message",
-          "text": "Skipped to the maze (testing only): you carry the Act 1 items and wear the helmet."
-        }
-      ]
-    },
+        ]
+      },
+      {
+        "label": "Skip: Gut",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "emergency_suit_helmet"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "severed_neural_tendril"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "emergency_helmet_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle_helmet"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_vents",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lever_pulled",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_marks",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "crew_datapad"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_v6_warren_ledge",
+            "at": {
+              "x": 160,
+              "y": 660,
+              "facing": "right"
+            }
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle"
+          },
+          {
+            "type": "set_flag",
+            "flag": "helmet_torn",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_thin_air",
+            "value": "true"
+          },
+          {
+            "type": "meter_set",
+            "meter": "breath",
+            "value": "max"
+          },
+          {
+            "type": "set_checkpoint",
+            "id": "gut",
+            "text": "the Warren ledge",
+            "no_undo": true
+          },
+          {
+            "type": "message",
+            "text": "Skipped to the Gut (testing only): the Act 1 items, the lever pulled, helmet torn off at the Warren ledge, full breath."
+          }
+        ]
+      },
+      {
+        "label": "Skip: Core",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "add_item",
+            "item": "emergency_suit_helmet"
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "add_item",
+            "item": "stasis_fluid_vial"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "add_item",
+            "item": "nutrient_paste_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "severed_neural_tendril"
+          },
+          {
+            "type": "add_item",
+            "item": "data_crystal_personal_log"
+          },
+          {
+            "type": "add_item",
+            "item": "ventilation_map"
+          },
+          {
+            "type": "add_item",
+            "item": "wedding_ring"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "alarm_hunters_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_petted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "emergency_helmet_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle_helmet"
+          },
+          {
+            "type": "hide_object",
+            "object": "vent_cover"
+          },
+          {
+            "type": "show_object",
+            "object": "vent_cover_open"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_vents",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lever_pulled",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_marks",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "helmet_torn",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_thin_air",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_greeting_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "guard_greeted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vera_fate",
+            "value": "name"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tag_hollowed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_allied",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "vesk_vow",
+            "value": "swore"
+          },
+          {
+            "type": "add_item",
+            "item": "crew_datapad"
+          },
+          {
+            "type": "add_item",
+            "item": "mission_patch"
+          },
+          {
+            "type": "transform_item",
+            "item": "specimen_tag",
+            "into": "hollowed_tag"
+          },
+          {
+            "type": "add_item",
+            "item": "lung_sac"
+          },
+          {
+            "type": "add_item",
+            "item": "call_stone"
+          },
+          {
+            "type": "add_item",
+            "item": "queen_egg"
+          },
+          {
+            "type": "add_item",
+            "item": "claw_ring"
+          },
+          {
+            "type": "meter_set",
+            "meter": "lungsac",
+            "value": "max"
+          },
+          {
+            "type": "meter_set",
+            "meter": "callstone",
+            "value": "max"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_v6_9_11",
+            "at": {
+              "x": 480,
+              "y": 688,
+              "facing": "down"
+            }
+          },
+          {
+            "type": "set_flag",
+            "flag": "in_core",
+            "value": "true"
+          },
+          {
+            "type": "meter_set",
+            "meter": "breath",
+            "value": "max"
+          },
+          {
+            "type": "pursuer_reset",
+            "pursuer": "v6_curator"
+          },
+          {
+            "type": "set_checkpoint",
+            "id": "core",
+            "text": "where you entered the Purge Core",
+            "no_undo": true
+          },
+          {
+            "type": "message",
+            "text": "Skipped to the Purge Core (testing only): allied with the Vesk (sworn), the Queen's gifts (lung-sac, call-stone, egg), the claw ring, Vera's patch, full breath."
+          }
+        ]
+      }
+    ],
     "initial_view": "act1_stasis_hold",
     "ambient_text": "A subsonic hum vibrates through my bones. Amber fluid drains from my cracked pod, pooling on the organic-metallic floor. Bioluminescent veins pulse in the walls. Somewhere, something clicks. Precise, mechanical, patient.",
     "room_style": {
@@ -191,7 +594,6 @@
       "room_transition": "audio/door_open_close.wav",
       "item_pickup": "audio/item_pickup.wav",
       "discovery": "audio/discovery.wav",
-      "noise": "audio/noise_clang.mp3",
       "alarm": "audio/alarm.mp3",
       "curator": "audio/curator_steps.mp3",
       "crawl": "audio/crawl.mp3",
@@ -199,7 +601,7 @@
       "score": "audio/score.mp3",
       "sting_earth": "audio/sting_earth.mp3",
       "death": "audio/death_sting.mp3",
-      "intro_voice": "audio/voice/ambient_stasis.mp3",
+      "intro_voice": "intro/audio/v2/voice/w01.mp3",
       "patrol": "audio/patrol_skitter.mp3",
       "patrol_far": "audio/patrol_skitter_far.mp3",
       "lung_in": "audio/vents/lung_in.mp3",
@@ -223,12 +625,14 @@
       "queen": "audio/vents/queen.mp3"
     },
     "wake": {
-      "hold_seconds": 1.8,
-      "fade_seconds": 7,
-      "voice_delay": 2.2,
+      "hold_seconds": 3,
+      "fade_seconds": 5.5,
+      "voice_delay": 3.2,
+      "stand_by": 12,
       "blink": true
     },
     "tutorial": {
+      "style": "nudge",
       "steps": [
         {
           "text": "Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.",
@@ -244,7 +648,8 @@
               "flag": "sw_briefed_done",
               "value": "true"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t01.mp3"
         },
         {
           "text": "With Move (the feet), click open space to drift there. LUMEN-7's service panel is on the gold body.",
@@ -260,7 +665,8 @@
               "flag": "sw_briefed_done",
               "value": "true"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t02.mp3"
         },
         {
           "text": "Hand works things. Use it on the gold body to open the service panel.",
@@ -276,7 +682,8 @@
               "flag": "sw_briefed_done",
               "value": "true"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t03.mp3"
         },
         {
           "text": "Look (the eye) is always safe. Look inside the panel.",
@@ -287,22 +694,26 @@
               "type": "view_is",
               "view": "intro_panel_closeup"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t04.mp3"
         },
         {
           "text": "Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.",
           "done_when": "verb_changed",
-          "prologue": "if_skipped"
+          "prologue": "if_skipped",
+          "voice": "intro/audio/v2/voice/t05.mp3"
         },
         {
           "text": "With the Move cursor (the feet), click the floor to walk there.",
           "done_when": "walked",
-          "prologue": "if_skipped"
+          "prologue": "if_skipped",
+          "voice": "intro/audio/v2/voice/t06.mp3"
         },
         {
           "text": "Switch to Look (the eye) and click something to examine it. Looking is always safe.",
           "done_when": "looked",
-          "prologue": "if_skipped"
+          "prologue": "if_skipped",
+          "voice": "intro/audio/v2/voice/t07.mp3"
         },
         {
           "text": "Hand picks things up and works them. Try the specimen tag hanging from your pod.",
@@ -316,7 +727,8 @@
               "type": "not_in_view",
               "view": "intro_panel_closeup"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t08.mp3"
         },
         {
           "text": "What you carry is in Items, under the picture. Click an item, then click something in the room to use it there. Click one item and then another to combine them.",
@@ -330,7 +742,8 @@
               "type": "not_in_view",
               "view": "intro_panel_closeup"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t09.mp3"
         },
         {
           "text": "Stuck? The ? button at the bottom right gives a hint for the room you're in. Good luck.",
@@ -344,100 +757,14 @@
               "type": "not_in_view",
               "view": "intro_panel_closeup"
             }
-          ]
+          ],
+          "voice": "intro/audio/v2/voice/t10.mp3"
         }
       ]
     },
-    "noise_decay": 4,
-    "noise_sound_min": 6,
     "music": "audio/music_explore.mp3",
     "music_volume": 0.28,
     "max_score": 125,
-    "intro_scenes": [
-      {
-        "background": "intro/backgrounds/intro_orbit.webp",
-        "loop": "intro/audio/v2/breath_loop.mp3",
-        "camera": {
-          "from": {
-            "zoom": 1.12,
-            "x": -40,
-            "y": -20
-          },
-          "to": {
-            "zoom": 1
-          },
-          "seconds": 13
-        },
-        "sprites": [
-          {
-            "file": "intro/sprites/eva.png",
-            "frame_width": 386,
-            "frame_height": 419,
-            "columns": 5,
-            "frame_rate": 0,
-            "frames": [
-              0
-            ],
-            "scale": 0.33,
-            "at": [330, 450],
-            "bob": {
-              "amount": 5,
-              "period": 4.5
-            }
-          }
-        ],
-        "ambient_lighting": {
-          "lights": [
-            {
-              "x": 0.97,
-              "y": 0.04,
-              "radius": 0.22,
-              "color": [
-                255,
-                214,
-                160
-              ],
-              "alpha": 0.3,
-              "pulse_speed": 0.15,
-              "pulse_amount": 0.3,
-              "phase": 0
-            }
-          ]
-        },
-        "effects": [
-          {
-            "type": "particles",
-            "motion": "twinkle",
-            "area": [
-              0,
-              0,
-              600,
-              380
-            ],
-            "count": 26,
-            "size": 2,
-            "color": [
-              255,
-              255,
-              255
-            ],
-            "alpha": 0.8
-          }
-        ],
-        "lines": [
-          {
-            "text": "Relay satellite LUMEN-7 went quiet nine days ago.\nSomebody had to go up and knock.",
-            "voice": "intro/audio/v2/n1.mp3",
-            "pause": 3.4
-          }
-        ],
-        "music": "intro/audio/bed_stargazer.mp3",
-        "music_volume": 0.5,
-        "hold": 13,
-        "tail": 0.8,
-        "fade_in": 3.5
-      }
-    ],
     "clock": {
       "show": true
     },
@@ -622,28 +949,60 @@
           "background": "intro/backgrounds/intro_orbit.webp",
           "loop": "intro/audio/v2/breath_loop.mp3",
           "sound": "intro/audio/v2/stars_out.mp3",
+          "sounds": [
+            {
+              "file": "intro/audio/rumble.mp3",
+              "volume": 0.85,
+              "delay": 4.5
+            },
+            {
+              "file": "intro/audio/radio_squelch.mp3",
+              "cue": "line:1",
+              "volume": 0.8
+            }
+          ],
+          "music": "intro/audio/radio_rock_out.mp3",
+          "music_loop": false,
+          "music_volume": 0.3,
           "camera": {
             "from": {
               "zoom": 1
             },
             "to": {
-              "zoom": 1.12,
-              "x": 70,
-              "y": 30
+              "zoom": 1.14,
+              "x": 42,
+              "y": 40
             },
-            "seconds": 12
+            "seconds": 14
           },
           "sprites": [
             {
-              "file": "intro/sprites/eva.png",
-              "frame_width": 386,
-              "frame_height": 419,
-              "columns": 5,
+              "file": "intro/sprites/harvester_edge.png",
+              "frame_width": 2000,
+              "frame_height": 512,
+              "columns": 1,
               "frame_rate": 0,
               "frames": [
                 0
               ],
-              "scale": 0.33,
+              "scale": 0.6,
+              "at": [1700, 250],
+              "move": {
+                "to": [430, 250],
+                "seconds": 9,
+                "delay": 3.4
+              }
+            },
+            {
+              "file": "intro/sprites/eva_float_v3.png",
+              "frame_width": 326,
+              "frame_height": 709,
+              "columns": 2,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 0.148,
               "at": [482, 505],
               "bob": {
                 "amount": 4,
@@ -653,15 +1012,15 @@
               "fade": 0.01
             },
             {
-              "file": "intro/sprites/eva.png",
-              "frame_width": 386,
-              "frame_height": 419,
-              "columns": 5,
+              "file": "intro/sprites/eva_float_v3.png",
+              "frame_width": 326,
+              "frame_height": 709,
+              "columns": 2,
               "frame_rate": 0,
               "frames": [
-                2
+                1
               ],
-              "scale": 0.33,
+              "scale": 0.148,
               "at": [482, 505],
               "bob": {
                 "amount": 4,
@@ -700,8 +1059,16 @@
               ],
               "count": 110,
               "seconds": 7.5,
-              "delay": 0.6,
+              "delay": 3.6,
               "from": "right"
+            },
+            {
+              "type": "backdrop",
+              "image": "intro/backgrounds/intro_orbit_starless.webp",
+              "from": 0,
+              "to": 1,
+              "seconds": 7,
+              "delay": 3.8
             },
             {
               "type": "shade",
@@ -711,9 +1078,9 @@
                 0
               ],
               "from": 0,
-              "to": 0.6,
+              "to": 0.35,
               "seconds": 8,
-              "delay": 1.2,
+              "delay": 4.2,
               "direction": "down",
               "area": [
                 0,
@@ -721,18 +1088,57 @@
                 960,
                 720
               ]
+            },
+            {
+              "type": "shake",
+              "amount": 1.5,
+              "cue": "line:1",
+              "until": 20
+            },
+            {
+              "type": "rope",
+              "from": [536, 384],
+              "to_sprite": 1,
+              "offset": [0, -320],
+              "sag": 30,
+              "color": [
+                225,
+                205,
+                150
+              ],
+              "width": 2
+            },
+            {
+              "type": "rope",
+              "from": [536, 384],
+              "to_sprite": 2,
+              "offset": [0, -320],
+              "sag": 30,
+              "color": [
+                225,
+                205,
+                150
+              ],
+              "width": 2
             }
           ],
           "lines": [
             {
+              "text": "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great.",
+              "pause": 2.4,
+              "voice": "intro/audio/v2/c2.mp3",
+              "style": "radio",
+              "static": 0.35
+            },
+            {
               "text": "“Control. The stars.”",
-              "voice": "intro/audio/v2/p5.mp3",
-              "pause": 4.2
+              "pause": 0.6,
+              "voice": "intro/audio/v2/p5.mp3"
             }
           ],
-          "hold": 9.5,
-          "tail": 0.3,
-          "fade_in": 0.9,
+          "hold": 13,
+          "tail": 0.6,
+          "fade_in": 0.6,
           "transition": "cut"
         },
         {
@@ -740,27 +1146,29 @@
           "loop": "intro/audio/v2/breath_loop.mp3",
           "camera": {
             "from": {
-              "zoom": 1.15,
+              "zoom": 1.14,
+              "x": 42,
               "y": 40
             },
             "to": {
               "zoom": 1,
-              "y": 0
+              "x": 0,
+              "y": -30
             },
-            "seconds": 9
+            "seconds": 8
           },
           "sprites": [
             {
-              "file": "intro/sprites/eva.png",
-              "frame_width": 386,
-              "frame_height": 419,
-              "columns": 5,
+              "file": "intro/sprites/eva_cutscene_v3.png",
+              "frame_width": 388,
+              "frame_height": 730,
+              "columns": 4,
               "frame_rate": 0,
               "frames": [
-                2
+                1
               ],
-              "scale": 0.22,
-              "at": [150, 485],
+              "scale": 0.148,
+              "at": [482, 510],
               "bob": {
                 "amount": 4,
                 "period": 4
@@ -822,9 +1230,9 @@
                 0,
                 0
               ],
-              "from": 0.92,
+              "from": 0.45,
               "to": 0,
-              "seconds": 3.5,
+              "seconds": 3,
               "direction": "none"
             },
             {
@@ -832,28 +1240,47 @@
               "amount": 2,
               "delay": 0.5,
               "until": 8
+            },
+            {
+              "type": "rope",
+              "from": [536, 384],
+              "to_sprite": 0,
+              "offset": [0, -345],
+              "sag": 20,
+              "color": [
+                225,
+                205,
+                150
+              ],
+              "width": 2
             }
           ],
           "lines": [
             {
               "text": "Outrider, long-range is showing something. It's big. It's right on top of y—",
+              "pause": 1.6,
               "voice": "intro/audio/v2/c3.mp3",
               "style": "radio",
-              "static": 0.65,
-              "pause": 1.6
+              "static": 0.65
             }
           ],
           "sounds": [
             {
               "file": "intro/audio/sting_dread.mp3",
               "volume": 0.9
+            },
+            {
+              "file": "intro/audio/radio_squelch.mp3",
+              "cue": "line:1",
+              "volume": 0.8
             }
           ],
           "music": "intro/audio/music_dread.mp3",
           "music_volume": 0.45,
-          "hold": 7,
-          "tail": 1.6,
-          "fade_in": 0.01
+          "hold": 0,
+          "tail": 0,
+          "fade_in": 0.01,
+          "transition": "cut"
         },
         {
           "background": "intro/backgrounds/intro_taken.webp",
@@ -870,24 +1297,24 @@
           },
           "sprites": [
             {
-              "file": "intro/sprites/eva.png",
-              "frame_width": 386,
-              "frame_height": 419,
-              "columns": 5,
+              "file": "intro/sprites/eva_cutscene_v3.png",
+              "frame_width": 388,
+              "frame_height": 730,
+              "columns": 4,
               "frame_rate": 0.45,
               "frames": [
-                3,
-                3,
-                3,
-                3,
-                4
+                2,
+                2,
+                2,
+                2,
+                3
               ],
               "loop": false,
-              "scale": 0.42,
+              "scale": 0.241,
               "at": [470, 650],
               "move": {
                 "to": [482, 110],
-                "scale": 0.05,
+                "scale": 0.029,
                 "seconds": 8,
                 "delay": 0.4
               },
@@ -956,13 +1383,20 @@
           "lines": [
             {
               "text": "“Control, something's pulling me in, I can't—”",
-              "voice": "intro/audio/v2/p6.mp3",
-              "pause": 0.6
+              "pause": 0.6,
+              "voice": "intro/audio/v2/p6.mp3"
             }
           ],
           "hold": 7.5,
           "tail": 0.4,
           "transition": "flash"
+        },
+        {
+          "title_card": "The Harvest",
+          "sound": "intro/audio/title_hit.mp3",
+          "hold": 5,
+          "tail": 0.4,
+          "fade_in": 0.35
         },
         {
           "background": "intro/backgrounds/intro_catalogue.webp",
@@ -1055,16 +1489,23 @@
           ],
           "lines": [
             {
-              "text": "Outrider, respond. Outrider, come back.",
-              "voice": "intro/audio/v2/c4.mp3",
+              "text": "Outrider, respond. ...Outrider. Logging it.",
+              "pause": 1.0,
+              "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
-              "static": 0.55,
-              "pause": 2.2
+              "static": 0.55
             }
           ],
           "music": null,
-          "hold": 7,
-          "tail": 1
+          "hold": 5.5,
+          "tail": 0.6,
+          "sounds": [
+            {
+              "file": "intro/audio/radio_squelch.mp3",
+              "cue": "line:1",
+              "volume": 0.8
+            }
+          ]
         },
         {
           "background": "intro/backgrounds/intro_pods.webp",
@@ -1077,7 +1518,7 @@
               "zoom": 1.12,
               "y": -10
             },
-            "seconds": 9
+            "seconds": 6
           },
           "sprites": [
             {
@@ -1138,46 +1579,129 @@
               "speed": 25
             }
           ],
-          "lines": [
-            {
-              "text": "Outrider, respond. Outrider, come back.",
-              "voice": "intro/audio/v2/c4.mp3",
-              "style": "radio",
-              "static": 0.8,
-              "pause": 2.6
-            }
-          ],
-          "hold": 8,
-          "tail": 1.2
+          "hold": 5,
+          "tail": 0.6
         },
         {
           "sound": "intro/audio/v2/heartbeat.mp3",
           "sounds": [
             {
               "file": "intro/audio/v2/glass.mp3",
-              "delay": 3.6
+              "delay": 2.4
+            },
+            {
+              "file": "intro/audio/radio_squelch.mp3",
+              "cue": "line:1",
+              "volume": 0.8
             }
           ],
           "lines": [
             {
-              "text": "Outrider, respond. Outrider, come back.",
-              "voice": "intro/audio/v2/c4.mp3",
+              "text": "Outrider, respond. ...Outrider. Logging it.",
+              "pause": 0.5,
+              "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
-              "static": 0.95,
-              "pause": 1.0
+              "static": 0.95
             }
           ],
-          "hold": 7.5,
+          "hold": 4.2,
           "tail": 0.3
+        }
+      ],
+      "curator_glimpse": [
+        {
+          "background": "backgrounds/act1_stasis_hold.webp",
+          "fade_in": 1.6,
+          "hold": 12,
+          "tail": 1.8,
+          "transition": "fade",
+          "camera": {
+            "from": {
+              "zoom": 1
+            },
+            "to": {
+              "zoom": 1.3,
+              "x": -100,
+              "y": 70
+            },
+            "seconds": 14
+          },
+          "loop": "audio/vents/heartbeat.mp3",
+          "sound": "audio/curator_steps.mp3",
+          "sounds": [
+            {
+              "file": "intro/audio/sting_dread.mp3",
+              "cue": "line:2",
+              "volume": 0.7
+            },
+            {
+              "file": "audio/curator_steps.mp3",
+              "cue": "line:4",
+              "volume": 0.6
+            }
+          ],
+          "music": null,
+          "sprites": [
+            {
+              "file": "sprites/curator.png",
+              "frame_width": 214,
+              "frame_height": 568,
+              "columns": 13,
+              "frame_rate": 2,
+              "scale": 0.44,
+              "at": [345, 650],
+              "flip": true,
+              "cue": "line:2",
+              "fade": 1.2
+            }
+          ],
+          "ambient_lighting": {
+            "lights": [
+              {
+                "x": 0.3,
+                "y": 0.7,
+                "radius": 0.35,
+                "color": [
+                  255,
+                  160,
+                  40
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.3,
+                "alpha": 0.18
+              }
+            ],
+            "flicker": true
+          },
+          "lines": [
+            {
+              "text": "Click. Click. Click. Back the way I came.",
+              "pause": 1
+            },
+            {
+              "text": "Something is standing over my empty pod.",
+              "pause": 0.8
+            },
+            {
+              "text": "It dips a long finger in the fluid and tilts its head. It knows something is missing.",
+              "pause": 0.8
+            },
+            {
+              "text": "I back away before it turns around. Quietly.",
+              "pause": 1
+            }
+          ]
         }
       ]
     },
     "prologue": {
       "view": "intro_spacewalk"
     },
-    "narration": "first_person"
+    "narration": "first_person",
+    "intro_title": false
   },
   "character": {
+    "walk_speed": 100,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -1241,21 +1765,54 @@
         "anchor": "top"
       },
       "eva": {
-        "file": "intro/sprites/eva.png",
-        "columns": 5,
+        "file": "intro/sprites/eva_float_v3.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0.7,
+        "directions": [
+          "right"
+        ],
+        "frame_width": 326,
+        "frame_height": 709,
+        "scale": 0.2,
+        "bob": {
+          "amount": 5,
+          "period": 4.5
+        },
+        "walk": "eva_drift"
+      },
+      "eva_drift": {
+        "file": "intro/sprites/eva_float_v3.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "directions": [
+          "right"
+        ],
+        "frame_width": 326,
+        "frame_height": 709,
+        "scale": 0.2,
+        "bob": {
+          "amount": 4,
+          "period": 3
+        }
+      },
+      "eva_tune": {
+        "file": "intro/sprites/eva_tune.png",
+        "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "directions": [
           "right"
         ],
-        "frame_width": 386,
-        "frame_height": 419,
-        "scale": 0.33,
+        "frame_width": 521,
+        "frame_height": 1100,
+        "scale": 0.1269,
         "bob": {
           "amount": 5,
           "period": 4.5
         },
-        "walk": "eva"
+        "walk": "eva_drift"
       }
     },
     "frame_width": 300,
@@ -1277,7 +1834,8 @@
         "audio/steps/metal_step_4.mp3"
       ],
       "volume": 0.45
-    }
+    },
+    "walk_in": true
   },
   "views": [
     {
@@ -1302,7 +1860,7 @@
       "room_animation": "breathe",
       "character": {
         "x": 155,
-        "y": 684,
+        "y": 689,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -1584,14 +2142,21 @@
       "ambient_audio": "audio/ambient_lab.mp3",
       "walk_area": {
         "floor": [
-          [114, 683],
-          [131, 647],
-          [223, 670],
-          [327, 649],
-          [364, 627],
-          [395, 634],
-          [461, 701],
-          [542, 720],
+          [133, 683],
+          [141, 669],
+          [209, 671],
+          [247, 627],
+          [223, 505],
+          [222, 482],
+          [231, 451],
+          [239, 530],
+          [282, 557],
+          [320, 593],
+          [350, 622],
+          [364, 637],
+          [395, 649],
+          [461, 713],
+          [557, 719],
           [475, 719],
           [161, 715]
         ],
@@ -1642,7 +2207,6 @@
       ],
       "background_key": "act1_cataloguer_closeup",
       "background_file": "closeups/cataloguer_specimens.webp",
-      "background_fit": "contain",
       "back_label": "Stasis Hold",
       "hints": [
         {
@@ -1680,7 +2244,6 @@
       ],
       "background_key": "act1_lab_terminal_closeup",
       "background_file": "closeups/lab_terminal.webp",
-      "background_fit": "contain",
       "back_label": "Processing Lab",
       "hints": [
         {
@@ -1918,8 +2481,9 @@
           [474, 561],
           [474, 511],
           [574, 506],
-          [572, 401],
-          [562, 402],
+          [618, 373],
+          [587, 405],
+          [544, 418],
           [560, 453],
           [459, 458],
           [455, 554],
@@ -1930,7 +2494,13 @@
           [150, 559],
           [120, 564],
           [109, 596]
-        ]
+        ],
+        "depth_scale": {
+          "far_y": 367,
+          "far": 0.3,
+          "near_y": 544,
+          "near": 1
+        }
       },
       "lighting_variants": [
         {
@@ -16505,6 +17075,8 @@
       "objects": [
         "security_console",
         "cracked_screen",
+        "hub_override_dark",
+        "hub_override_lit",
         "key_card_drawer",
         "overturned_chair",
         "emergency_cabinet",
@@ -16641,14 +17213,23 @@
       "ambient_audio": "audio/haunted.wav",
       "walk_area": {
         "floor": [
-          [74, 720],
+          [155, 717],
           [284, 720],
           [333, 633],
           [622, 633],
           [703, 671],
-          [926, 681],
-          [926, 586],
-          [74, 586]
+          [707, 713],
+          [775, 717],
+          [837, 643],
+          [858, 527],
+          [801, 661],
+          [735, 669],
+          [617, 613],
+          [509, 601],
+          [370, 627],
+          [278, 621],
+          [185, 631],
+          [129, 662]
         ]
       },
       "lighting_variants": [
@@ -16985,6 +17566,7 @@
       "id": "act1_airlock_bay",
       "name": "Airlock Bay",
       "objects": [
+        "airlock_shutters",
         "airlock_viewport",
         "empty_docking_clamps",
         "suit_locker",
@@ -18747,43 +19329,6 @@
       ]
     },
     {
-      "id": "act1_curator_glimpse",
-      "name": "Stasis Hold",
-      "background_key": "act1_curator_glimpse",
-      "background_file": "backgrounds/act1_stasis_hold.webp",
-      "objects": [
-        "curator_glimpse_return",
-        "curator_glimpse_figure"
-      ],
-      "back_label": "Keep moving",
-      "enter_sound": null,
-      "music": "audio/music_ducts.mp3",
-      "ambient_lighting": {
-        "lights": [
-          {
-            "x": 0.3,
-            "y": 0.7,
-            "radius": 0.35,
-            "color": [
-              255,
-              160,
-              40
-            ],
-            "pulse_speed": 0.6,
-            "pulse_amount": 0.3,
-            "alpha": 0.18
-          }
-        ],
-        "flicker": true
-      },
-      "hints": [
-        {
-          "text": "The Curator hunts by sound. Keep quiet, and if it gets close, hide.",
-          "when": []
-        }
-      ]
-    },
-    {
       "id": "act1_earth_closeup",
       "name": "Earth",
       "background_key": "act1_earth_closeup",
@@ -18849,25 +19394,52 @@
         "x": 330,
         "y": 450,
         "facing": "right",
-        "sprite_set": "eva",
+        "sprite_set": "eva_tune",
         "shadow": {
           "opacity": 0
+        },
+        "tether": {
+          "from": [536, 384],
+          "attach": [0.5, 0.55],
+          "sag": 40,
+          "color": [
+            225,
+            205,
+            150
+          ],
+          "width": 2
         }
+      },
+      "enter_camera": {
+        "focus": [334, 342],
+        "zoom": 2.3,
+        "seconds": 12,
+        "fade_in": 12,
+        "hold": 1.5
+      },
+      "camera_drift": {
+        "zoom": 1.045,
+        "seconds": 16,
+        "pan": [-12, 6]
       },
       "walk_area": {
         "floor": [
-          [60, 330],
-          [300, 300],
-          [470, 330],
-          [520, 460],
-          [528, 525],
-          [430, 575],
-          [200, 600],
-          [60, 565]
+          [40, 270],
+          [260, 225],
+          [520, 110],
+          [930, 70],
+          [930, 700],
+          [40, 700]
         ],
         "motion": "smooth",
-        "speed": 0.55,
-        "footsteps": false
+        "speed": 0.85,
+        "footsteps": false,
+        "depth_scale": {
+          "far_at": [500, 480],
+          "near_at": [230, 470],
+          "far": 0.72,
+          "near": 1.035
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -18887,9 +19459,12 @@
           }
         ]
       },
-      "ambient_audio": "intro/audio/v2/breath_loop.mp3",
+      "ambient_audio": [
+        "intro/audio/v2/breath_loop.mp3",
+        "intro/audio/bed_space_ambience.mp3"
+      ],
       "ambient_text": "Four hundred kilometres up. The only sound is your own breathing, and LUMEN-7 saying nothing at all.",
-      "music": "intro/audio/bed_stargazer.mp3",
+      "music": "intro/audio/radio_rock.mp3",
       "enter_sound": null,
       "on_enter": [
         {
@@ -18909,12 +19484,26 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.0,
+              "seconds": 5.6,
               "effects": [
                 {
+                  "type": "set_character",
+                  "sprite_set": "eva"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 8.5,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "intro/audio/radio_squelch.mp3"
+                },
+                {
                   "type": "message",
-                  "text": "Outrider, Relay. Still nothing from LUMEN on our end. Tell me you've got eyes on it.",
-                  "voice": "intro/audio/v2/c1.mp3",
+                  "text": "Outrider, this is Relay Control. Your music is on the open channel. Again.",
+                  "voice": "intro/audio/v2/r1.mp3",
                   "style": "radio",
                   "static": 0.2
                 }
@@ -18922,7 +19511,36 @@
             },
             {
               "type": "delay_then",
-              "seconds": 7.79,
+              "seconds": 14.67,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "“That's not noise, Relay. That's morale.”",
+                  "voice": "intro/audio/v2/p0.mp3",
+                  "style": "comms"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 18.77,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "intro/audio/radio_squelch.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "Noted. Morale is a maintenance item. LUMEN-7 has been silent for nine days. Please make it stop being silent.",
+                  "voice": "intro/audio/v2/r2.mp3",
+                  "style": "radio",
+                  "static": 0.2
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 29.09,
               "effects": [
                 {
                   "type": "message",
@@ -18934,12 +19552,45 @@
             },
             {
               "type": "delay_then",
-              "seconds": 15.31,
+              "seconds": 35.67,
               "effects": [
                 {
                   "type": "set_flag",
                   "flag": "sw_briefed_done",
                   "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 53.67,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "intro_spacewalk"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "sw_panel_open",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "intro/audio/radio_squelch.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "For your log: star-field reference is nominal. Four thousand, one hundred and twelve stars. I counted them. You are welcome.",
+                      "voice": "intro/audio/v2/r3.mp3",
+                      "style": "radio",
+                      "static": 0.2
+                    }
+                  ]
                 }
               ]
             }
@@ -18956,43 +19607,52 @@
       "id": "intro_panel_closeup",
       "name": "LUMEN-7 Service Panel",
       "background_key": "intro_panel_closeup",
-      "background_file": "intro/backgrounds/intro_panel.webp",
+      "background_file": "intro/backgrounds/intro_panel_gutted.webp",
       "objects": [
+        "pn_door_swing",
+        "pn_pilot_open",
+        "pn_pilot_turn",
         "pn_boards",
         "pn_door",
         "pn_handrail",
         "pn_earth"
       ],
-      "back_label": "LUMEN-7",
-      "character": {
-        "x": 470,
-        "y": 735,
-        "facing": "right",
-        "sprite_set": "eva",
-        "frame": 0,
-        "scale": 2.3,
-        "shadow": {
-          "opacity": 0
+      "on_enter": [
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "set_flag",
+              "flag": "sw_door_swung",
+              "value": "true"
+            }
+          ]
         }
-      },
+      ],
+      "enter_fade": 0.35,
+      "back_label": "LUMEN-7",
       "ambient_text": "LUMEN-7's service panel, open. Your breath fogs the bottom of your visor.",
-      "ambient_audio": "intro/audio/v2/breath_loop.mp3",
-      "music": "intro/audio/bed_stargazer.mp3",
+      "ambient_audio": [
+        "intro/audio/v2/breath_loop.mp3",
+        "intro/audio/bed_space_ambience.mp3"
+      ],
+      "music": "intro/audio/radio_rock.mp3",
       "enter_sound": "intro/audio/v2/panel.mp3",
       "ambient_lighting": {
         "lights": [
           {
-            "x": 0.72,
+            "x": 0.76,
             "y": 0.45,
-            "radius": 0.2,
+            "radius": 0.16,
             "color": [
-              120,
-              255,
-              160
+              150,
+              190,
+              255
             ],
-            "alpha": 0.12,
-            "pulse_speed": 0.3,
-            "pulse_amount": 0.3,
+            "alpha": 0.06,
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.2,
             "phase": 0
           }
         ]
@@ -19237,7 +19897,8 @@
     "hologram_spun": "false",
     "keth_vari_waved": "false",
     "orchid_stirring": "false",
-    "orchid_open": "false"
+    "orchid_open": "false",
+    "sw_panel_open": "false"
   },
   "items": [
     {
@@ -21247,12 +21908,12 @@
       "name": "Your Broken Pod",
       "description": "The pod I woke in. Cracked glass, amber fluid pooling beneath.",
       "position": {
-        "x": 193,
-        "y": 585
+        "x": 110,
+        "y": 470
       },
       "size": {
-        "width": 108,
-        "height": 63
+        "width": 100,
+        "height": 150
       },
       "visual": {
         "color": "#2a4a3a",
@@ -21281,30 +21942,6 @@
           ]
         },
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I curl up in my pod. The clicking passes along the walkway, hesitates, and fades."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [
             {
@@ -21316,7 +21953,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The pod hangs open and drained, my outline pressed into the residue, arms crossed like a pharaoh. A specimen tag dangles from the frame."
+              "text": "The pod hangs open and drained, my outline pressed into the residue, arms crossed like a pharaoh. A specimen tag dangles from the frame.",
+              "voice": "audio/voice/your_pod_look.mp3"
             }
           ]
         },
@@ -21336,7 +21974,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I snap a curved shard off the broken edge: some alien composite, light and razor-sharp. A crude tool, but a tool."
+              "text": "I snap a curved shard off the broken edge: some alien composite, light and razor-sharp. A crude tool, but a tool.",
+              "voice": "audio/voice/pod_shard_hand.mp3"
             },
             {
               "type": "add_item",
@@ -21403,7 +22042,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A shallow floor channel draining slowly to the ship's recyclers. Amber stasis fluid pools here."
+              "text": "A shallow floor channel draining slowly to the ship's recyclers. Amber stasis fluid pools here.",
+              "voice": "audio/voice/drainage_look.mp3"
             }
           ]
         },
@@ -21517,7 +22157,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pods climb into the dark, specimens from dozens of worlds in amber. A few still pulse with life. All too high to reach."
+              "text": "Pods climb into the dark, specimens from dozens of worlds in amber. A few still pulse with life. All too high to reach.",
+              "voice": "audio/voice/pods_look.mp3"
             }
           ],
           "noise": 0
@@ -21545,12 +22186,12 @@
       "name": "Specimen Tag",
       "description": "A small tag hanging from my pod's frame, etched with alien notation.",
       "position": {
-        "x": 311,
-        "y": 561
+        "x": 146,
+        "y": 521
       },
       "size": {
-        "width": 10,
-        "height": 34
+        "width": 11,
+        "height": 36
       },
       "sprite": {
         "file": "sprites/specimen_tag.png",
@@ -21574,7 +22215,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A bio-organic tag like a leaf of cartilage, etched with alien notation. A serial number for a collected specimen. Me."
+              "text": "A bio-organic tag like a leaf of cartilage, etched with alien notation. A serial number for a collected specimen. Me.",
+              "voice": "audio/voice/specimen_tag_look.mp3"
             }
           ]
         },
@@ -21589,7 +22231,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I snap the tag free. On the back, seven alien marks in a ring, six already dark. I don't need a translator to read a countdown. I pocket it anyway."
+              "text": "I snap the tag free. On the back, seven alien marks in a ring, six already dark. I don't need a translator to read a countdown. I pocket it anyway.",
+              "voice": "audio/voice/specimen_tag_hand.mp3"
             },
             {
               "type": "add_item",
@@ -22024,12 +22667,12 @@
       "name": "Main Display",
       "description": "A large green screen showing an alien organism diagram with alien annotations.",
       "position": {
-        "x": 175,
-        "y": 32
+        "x": 173,
+        "y": 29
       },
       "size": {
-        "width": 602,
-        "height": 440
+        "width": 607,
+        "height": 444
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.1)",
@@ -22126,12 +22769,12 @@
       "name": "Alien Keypad",
       "description": "A small keypad with alien characters etched into bio-organic keys.",
       "position": {
-        "x": 301,
-        "y": 470
+        "x": 300,
+        "y": 471
       },
       "size": {
-        "width": 124,
-        "height": 82
+        "width": 125,
+        "height": 83
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.15)",
@@ -22210,11 +22853,11 @@
       "description": "A small monitor showing processing status and system diagnostics.",
       "position": {
         "x": 425,
-        "y": 468
+        "y": 469
       },
       "size": {
-        "width": 92,
-        "height": 89
+        "width": 93,
+        "height": 90
       },
       "visual": {
         "color": "rgba(60, 200, 140, 0.1)",
@@ -22286,11 +22929,11 @@
       "name": "Specimen Registry",
       "description": "A small monitor showing specimen classification records.",
       "position": {
-        "x": 516,
-        "y": 470
+        "x": 517,
+        "y": 471
       },
       "size": {
-        "width": 124,
+        "width": 125,
         "height": 77
       },
       "visual": {
@@ -22395,30 +23038,6 @@
       "initially_visible": true,
       "interactions": [
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I squeeze into an empty drawer and pull it shut. Click. Click. Click. The footsteps come in, stop, and go. I wait a long time before climbing out."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [],
           "then": [
@@ -22435,10 +23054,6 @@
             {
               "type": "message",
               "text": "Inside, a creature built much like me. Different species, close enough to be unsettling. It didn't make it. I nearly didn't either."
-            },
-            {
-              "type": "add_noise",
-              "amount": 8
             }
           ]
         },
@@ -23144,30 +23759,81 @@
       "hiding_spot": false
     },
     {
+      "id": "hub_override_dark",
+      "name": "Emergency Override",
+      "description": "The emergency override on the security console.",
+      "position": {
+        "x": 443,
+        "y": 470
+      },
+      "size": {
+        "width": 31,
+        "height": 46
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/hub_override_dark.png",
+        "frame_width": 258,
+        "frame_height": 381,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.12,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": []
+    },
+    {
+      "id": "hub_override_lit",
+      "name": "Emergency Override",
+      "description": "The emergency override on the security console.",
+      "position": {
+        "x": 443,
+        "y": 470
+      },
+      "size": {
+        "width": 31,
+        "height": 46
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/hub_override_lit.png",
+        "frame_width": 258,
+        "frame_height": 381,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.12,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": []
+    },
+    {
       "id": "key_card_drawer",
       "name": "Security Drawer",
       "description": "A drawer grown into the wall beside the console, jammed half-open.",
       "position": {
-        "x": 887,
-        "y": 328
+        "x": 793,
+        "y": 376
       },
       "size": {
-        "width": 64,
-        "height": 95
+        "width": 61,
+        "height": 79
       },
       "visual": {
         "color": "#3a3a3a",
         "label": "Drawer",
         "animation": ""
-      },
-      "sprite": {
-        "file": "sprites/key_card_drawer.png",
-        "frame_width": 643,
-        "frame_height": 714,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.1
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -23848,12 +24514,12 @@
       "name": "Velith Ammonite",
       "description": "Specimen 7319-101: a Velith Ammonite, a deep-ocean cephalopod with a coiled nautilus shell and dozens of tentacles.",
       "position": {
-        "x": 250,
-        "y": 58
+        "x": 248,
+        "y": 56
       },
       "size": {
-        "width": 132,
-        "height": 414
+        "width": 133,
+        "height": 417
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -23900,12 +24566,12 @@
       "name": "Kethrani Weaver",
       "description": "Specimen 7319-102: a Kethrani Weaver, a huge eight-legged arachnoid predator with an armored carapace and bone-crushing mandibles.",
       "position": {
-        "x": 414,
-        "y": 59
+        "x": 413,
+        "y": 57
       },
       "size": {
-        "width": 139,
-        "height": 415
+        "width": 140,
+        "height": 418
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -23952,12 +24618,12 @@
       "name": "Neural Orchid",
       "description": "Specimen 7319-103: a Neural Orchid, an alien plant with burgundy petals and thick root tendrils, preserved in golden fluid.",
       "position": {
-        "x": 575,
-        "y": 59
+        "x": 576,
+        "y": 57
       },
       "size": {
-        "width": 145,
-        "height": 415
+        "width": 146,
+        "height": 418
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
@@ -24085,12 +24751,12 @@
       "name": "Specimen Displays",
       "description": "Three glowing teal screens below the tanks, scrolling alien glyphs and specimen numbers.",
       "position": {
-        "x": 239,
-        "y": 470
+        "x": 237,
+        "y": 471
       },
       "size": {
-        "width": 490,
-        "height": 136
+        "width": 494,
+        "height": 137
       },
       "visual": {
         "color": "rgba(200, 180, 80, 0.2)",
@@ -24349,7 +25015,34 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "earth_revealed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Armoured shutters, closed tight over a window as tall as a house. A thin line of blue light leaks through the seam. Something big and bright is out there."
+            },
+            {
+              "type": "set_flag",
+              "flag": "airlock_visited",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "earth_revealed",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
@@ -24393,7 +25086,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass is ice-cold. My fingerprints fog and fade."
+              "text": "Cold armour plate. Through the seam, a hair of blue light. Whatever opens these isn't my hands."
             }
           ]
         },
@@ -24738,6 +25431,31 @@
               "sound": "sting_earth"
             },
             {
+              "type": "hide_object",
+              "object": "airlock_shutters"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "earth_seen"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "earth_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "points": 3,
+                  "id": "earth_seen"
+                }
+              ]
+            },
+            {
               "type": "set_view",
               "view": "act1_earth_closeup",
               "sound": null
@@ -24946,10 +25664,6 @@
               "type": "set_flag",
               "flag": "navigation_chip_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -25008,10 +25722,6 @@
             {
               "type": "message",
               "text": "You press the severed tendril against the throne's interface port. For a flash, you feel the ship — a vast, cold awareness. Corridors like veins. The reactor like a heart. The Curator's precise footsteps somewhere below. Then the connection breaks. The tendril doesn't have enough bio-electricity to maintain it. But you felt it — the ship is alive, and it knows you're aboard."
-            },
-            {
-              "type": "add_noise",
-              "amount": 15
             }
           ]
         },
@@ -25289,10 +25999,6 @@
               "type": "set_flag",
               "flag": "power_rerouted_to_shuttle",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 5
             }
           ]
         },
@@ -25821,10 +26527,6 @@
               "type": "set_flag",
               "flag": "cipher_fragment_2_found",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -25877,10 +26579,6 @@
             {
               "type": "message",
               "text": "You reach toward the nearest dormant Choir member and immediately think better of it. Its skin is warm, faintly vibrating. The neural tendrils pulse with data. Touching it might alert the others — or the ship itself."
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         },
@@ -26044,10 +26742,6 @@
               "type": "set_flag",
               "flag": "shuttle_power_installed",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -26249,10 +26943,6 @@
               "type": "set_flag",
               "flag": "shuttle_launch_timed_escape",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 50
             }
           ]
         },
@@ -26452,10 +27142,6 @@
             {
               "type": "message",
               "text": "You reach toward the plant experimentally. The maw SNAPS shut, missing your hand by inches. It reopens slowly, cilia waving hungrily. That's a hard no."
-            },
-            {
-              "type": "add_noise",
-              "amount": 8
             }
           ]
         },
@@ -26651,10 +27337,6 @@
               "type": "set_flag",
               "flag": "drone_antenna_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 25
             }
           ]
         },
@@ -27236,10 +27918,6 @@
               "type": "set_flag",
               "flag": "siphon_crystal_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 40
             }
           ]
         },
@@ -27265,10 +27943,6 @@
               "type": "set_flag",
               "flag": "siphon_crystal_taken",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 10
             }
           ]
         },
@@ -27692,10 +28366,6 @@
               "type": "set_flag",
               "flag": "echo_field_navigated",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 15
             }
           ]
         },
@@ -35264,26 +35934,17 @@
       "name": "Emergency Status Panel",
       "description": "A wall panel showing the containment deck's emergency state.",
       "position": {
-        "x": 906,
-        "y": 464
+        "x": 846,
+        "y": 325
       },
       "size": {
-        "width": 129,
-        "height": 176
+        "width": 96,
+        "height": 111
       },
       "visual": {
         "color": "#2a1a1a",
         "label": "Panel",
         "animation": "pulse"
-      },
-      "sprite": {
-        "file": "sprites/emergency_panel.png",
-        "frame_width": 561,
-        "frame_height": 573,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.23
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -35417,10 +36078,6 @@
             {
               "type": "message",
               "text": "It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         },
@@ -35465,10 +36122,6 @@
               "type": "set_flag",
               "flag": "previous_escape_known",
               "value": "true"
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         }
@@ -36048,8 +36701,8 @@
               "type": "set_view",
               "view": "act1_stasis_hold",
               "at": {
-                "x": 364,
-                "y": 627,
+                "x": 231,
+                "y": 451,
                 "facing": "down"
               }
             },
@@ -36114,8 +36767,8 @@
               "type": "set_view",
               "view": "act1_processing_lab",
               "at": {
-                "x": 572,
-                "y": 401,
+                "x": 618,
+                "y": 373,
                 "facing": "left"
               }
             },
@@ -36192,10 +36845,6 @@
                   "value": "true"
                 }
               ]
-            },
-            {
-              "type": "add_noise",
-              "amount": 3
             }
           ]
         },
@@ -36358,10 +37007,6 @@
             {
               "type": "message",
               "text": "The panels part with a wet hiss. Monitors light a small control room."
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         },
@@ -36555,25 +37200,16 @@
       "name": "Ventilation Grate",
       "description": "A heavy metal grate bolted to the floor. Warm air pulses up through the slats.",
       "position": {
-        "x": 480,
-        "y": 592
+        "x": 422,
+        "y": 517
       },
       "size": {
-        "width": 90,
-        "height": 73
+        "width": 115,
+        "height": 61
       },
       "visual": {
         "color": "rgba(100, 80, 60, 0.3)",
         "label": "Vent"
-      },
-      "sprite": {
-        "file": "sprites/vent_cover.png",
-        "frame_width": 904,
-        "frame_height": 551,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.1
       },
       "initial_state": "sealed",
       "initially_visible": true,
@@ -36701,8 +37337,8 @@
       "name": "Open Vent",
       "description": "The grate lies askew beside a square hole. Red light and warm air pour up from the shaft.",
       "position": {
-        "x": 454,
-        "y": 595
+        "x": 442,
+        "y": 585
       },
       "size": {
         "width": 110,
@@ -36714,12 +37350,12 @@
       },
       "sprite": {
         "file": "sprites/vent_cover_open.png",
-        "frame_width": 1424,
-        "frame_height": 581,
+        "frame_width": 294,
+        "frame_height": 86,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.1
+        "scale": 0.6977
       },
       "initial_state": "open",
       "initially_visible": false,
@@ -37418,10 +38054,6 @@
                     {
                       "type": "message",
                       "text": "WRONG. The panel flashes red and a piercing alarm screams through Engineering. That was the cargo frequency — automated systems only. The alarm echoes down every corridor."
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 15
                     }
                   ]
                 },
@@ -37449,10 +38081,6 @@
                     {
                       "type": "message",
                       "text": "WRONG. The panel flashes red and an alarm blares. That was the emergency frequency — distress signals only. The ship now thinks there's a crisis in Engineering."
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 15
                     }
                   ]
                 }
@@ -39678,7 +40306,7 @@
       "hiding_spot": false,
       "walk_to": {
         "x": 500,
-        "y": 714,
+        "y": 717,
         "facing": "right"
       }
     },
@@ -39707,7 +40335,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The walkway feels like warm tree bark: grown, not forged. Drainage channels on both sides catch the fluid from damaged pods."
+              "text": "The walkway feels like warm tree bark: grown, not forged. Drainage channels on both sides catch the fluid from damaged pods.",
+              "voice": "audio/voice/walkway_look.mp3"
             }
           ]
         },
@@ -40133,30 +40762,6 @@
       "initially_visible": true,
       "interactions": [
         {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "noise_above",
-              "threshold": 29
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I crouch behind the chair, knees to my chest. Footsteps slow at the door, then move on. I breathe again."
-            },
-            {
-              "type": "set_noise",
-              "amount": 10
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_hunting",
-              "value": "false"
-            }
-          ]
-        },
-        {
           "verb": "look",
           "when": [],
           "then": [
@@ -40326,12 +40931,12 @@
       "name": "Caged Creature",
       "description": "A creature pacing behind the middle energy barrier, watching me with clever, sad eyes.",
       "position": {
-        "x": 384,
-        "y": 490
+        "x": 242,
+        "y": 448
       },
       "size": {
-        "width": 112,
-        "height": 104
+        "width": 75,
+        "height": 69
       },
       "visual": {
         "color": "#3a2a4a",
@@ -40346,7 +40951,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 0.45
+        "scale": 0.275
       },
       "interactions": [
         {
@@ -40661,10 +41266,6 @@
                     {
                       "type": "remove_item",
                       "item": "nutrient_paste_tube"
-                    },
-                    {
-                      "type": "add_noise",
-                      "amount": 2
                     }
                   ]
                 },
@@ -40712,10 +41313,6 @@
             {
               "type": "remove_item",
               "item": "nutrient_paste_tube"
-            },
-            {
-              "type": "add_noise",
-              "amount": 2
             }
           ]
         }
@@ -40750,8 +41347,26 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The feeds cycle: the corridor, the feeding station's glowing cages, the dark lab. A hunter drone ticks along a far passage, the same sweep every minute. I could time my moves around it."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "curator_glimpsed",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The feeds cycle: the corridor, the feeding station's glowing cages, the dark lab. A hunter drone ticks along a far passage, the same sweep every forty-five seconds since my pod turned up empty. I could time my moves around it."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The feeds cycle: the corridor, the feeding station's glowing cages, the dark lab. A hunter drone hangs folded in a cradle at the end of a far passage. Waiting for a reason to move."
+                }
+              ]
             },
             {
               "type": "play_sound",
@@ -40866,25 +41481,16 @@
       "name": "Emergency Override (dark)",
       "description": "A red emergency override button. Its light is dead.",
       "position": {
-        "x": 118,
-        "y": 668
+        "x": 98,
+        "y": 560
       },
       "size": {
-        "width": 69,
-        "height": 80
+        "width": 62,
+        "height": 75
       },
       "visual": {
         "color": "rgba(200, 50, 50, 0.3)",
         "label": "Override"
-      },
-      "sprite": {
-        "file": "sprites/override_button_dark.png",
-        "frame_width": 99,
-        "frame_height": 114,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.7
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -40906,10 +41512,6 @@
             {
               "type": "message",
               "text": "I press it. It sinks limply and springs back. It has to be armed from some other system on this deck."
-            },
-            {
-              "type": "add_noise",
-              "amount": 1
             }
           ]
         },
@@ -40927,25 +41529,25 @@
       "name": "Emergency Override",
       "description": "A red emergency button, lit since the processing terminal was opened.",
       "position": {
-        "x": 118,
-        "y": 668
+        "x": 130,
+        "y": 652
       },
       "size": {
-        "width": 69,
-        "height": 80
+        "width": 88,
+        "height": 109
       },
       "visual": {
         "color": "rgba(200, 50, 50, 0.3)",
         "label": "Override"
       },
       "sprite": {
-        "file": "sprites/override_button.png",
-        "frame_width": 99,
-        "frame_height": 114,
+        "file": "sprites/override_button_lit.png",
+        "frame_width": 177,
+        "frame_height": 164,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.7
+        "scale": 0.5
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -40999,10 +41601,6 @@
               "type": "add_score",
               "points": 5,
               "id": "security_locks_overridden"
-            },
-            {
-              "type": "add_noise",
-              "amount": 20
             },
             {
               "type": "set_flag",
@@ -43215,10 +43813,10 @@
     {
       "id": "morgue_carcass_hook",
       "name": "Carcass Hook",
-      "description": "A barbed bio-metal hook jammed into the lip of an open drawer.",
+      "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
-        "x": 300,
-        "y": 395
+        "x": 405,
+        "y": 262
       },
       "size": {
         "width": 33,
@@ -43247,7 +43845,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A heavy carcass hook sunk in a drawer lip, for dragging bodies out. The tip is barbed. Barbed things catch, and they hold."
+              "text": "A heavy carcass hook hanging from a rail over the drawers, for dragging bodies out. The tip is barbed. Barbed things catch, and they hold."
             }
           ]
         },
@@ -43291,7 +43889,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I eye the hook and its drawer. \"Not me,\" I mutter. \"Not today.\""
+              "text": "I eye the hook and its rail. \"Not me,\" I mutter. \"Not today.\""
             }
           ]
         },
@@ -43453,7 +44051,7 @@
               "sprite_set": "rope",
               "at": {
                 "x": 500,
-                "y": 714,
+                "y": 717,
                 "facing": "left"
               }
             },
@@ -43491,7 +44089,7 @@
       ],
       "walk_to": {
         "x": 500,
-        "y": 714,
+        "y": 717,
         "facing": "right"
       }
     },
@@ -43768,169 +44366,6 @@
         "height": 8,
         "opacity": 0.5,
         "offset_y": 22
-      }
-    },
-    {
-      "id": "curator_glimpse_return",
-      "name": "Back away",
-      "description": "Back to the feeding station, quietly.",
-      "position": {
-        "x": 0,
-        "y": 0
-      },
-      "size": {
-        "width": 960,
-        "height": 720
-      },
-      "visual": {
-        "color": "rgba(0,0,0,0)",
-        "label": "Back away"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I back away before it turns around. Click. Click. Click. The sound follows me a long way."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_feeding_station",
-              "sound": null
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I back away before it turns around. Click. Click. Click. The sound follows me a long way."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_feeding_station",
-              "sound": null
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I back away before it turns around. Click. Click. Click. The sound follows me a long way."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_feeding_station",
-              "sound": null
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I back away before it turns around. Click. Click. Click. The sound follows me a long way."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_feeding_station",
-              "sound": null
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "curator_glimpse_figure",
-      "name": "The Curator",
-      "description": "Tall, thin, too many joints.",
-      "position": {
-        "x": 345,
-        "y": 650
-      },
-      "size": {
-        "width": 90,
-        "height": 260
-      },
-      "visual": {
-        "color": "rgba(0,0,0,0)",
-        "label": "The Curator"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Tall and thin, too many joints in its arms, two amber lenses for a face. It dips a long finger into my empty pod's fluid and tilts its head. It knows something is missing."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Absolutely not."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I open my mouth. Every instinct I have closes it again."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I back away before it turns around. Click. Click. Click. The sound follows me a long way."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_feeding_station",
-              "sound": null
-            }
-          ]
-        }
-      ],
-      "sprite": {
-        "file": "sprites/curator.png",
-        "frame_width": 214,
-        "frame_height": 568,
-        "columns": 13,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.44,
-        "flip": true
-      },
-      "shadow": {
-        "width": 60,
-        "height": 10,
-        "opacity": 0.7,
-        "offset_y": -4
       }
     },
     {
@@ -83930,6 +84365,36 @@
       ]
     },
     {
+      "id": "airlock_shutters",
+      "name": "Window Shutters",
+      "description": "Armoured shutters closed over the great window.",
+      "position": {
+        "x": 190,
+        "y": 681
+      },
+      "size": {
+        "width": 387,
+        "height": 681
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Window Shutters"
+      },
+      "initial_state": "closed",
+      "initially_visible": true,
+      "sprite": {
+        "file": "sprites/airlock_shutters.png",
+        "frame_width": 400,
+        "frame_height": 528,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.9677,
+        "pass_through": true
+      },
+      "interactions": []
+    },
+    {
       "id": "sw_lumen_body",
       "name": "LUMEN-7",
       "description": "LUMEN-7, a relay satellite.",
@@ -83952,7 +84417,8 @@
           "then": [
             {
               "type": "message",
-              "text": "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side."
+              "text": "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side.",
+              "voice": "intro/audio/v2/voice/s01.mp3"
             }
           ]
         },
@@ -83975,62 +84441,18 @@
                   "value": "true"
                 },
                 {
-                  "type": "message",
-                  "text": "“Panel's open. ...Huh.”",
-                  "voice": "intro/audio/v2/p3.mp3",
-                  "style": "comms"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 3.09,
-                  "effects": [
-                    {
-                      "type": "set_view",
-                      "view": "intro_panel_closeup"
-                    }
-                  ]
-                }
-              ],
-              "else": [
-                {
                   "type": "set_view",
                   "view": "intro_panel_closeup"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                },
-                {
-                  "type": "message",
-                  "text": "“Panel's open. ...Huh.”",
-                  "voice": "intro/audio/v2/p3.mp3",
-                  "style": "comms"
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 3.09,
+                  "seconds": 1.5,
                   "effects": [
                     {
-                      "type": "set_view",
-                      "view": "intro_panel_closeup"
+                      "type": "message",
+                      "text": "“Panel's open. ...Huh.”",
+                      "voice": "intro/audio/v2/p3.mp3",
+                      "style": "comms"
                     }
                   ]
                 }
@@ -84049,7 +84471,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I knock on the hull, twice. Nobody home. It's a satellite. What did I expect?"
+              "text": "I knock on the hull, twice. Nobody home. It's a satellite. What did I expect?",
+              "voice": "intro/audio/v2/voice/s02.mp3"
             }
           ]
         }
@@ -84083,7 +84506,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The Outrider. My ship. Small, old, and paid for."
+              "text": "The Outrider. My ship. Small, old, and paid for.",
+              "voice": "intro/audio/v2/voice/s03.mp3"
             }
           ]
         },
@@ -84092,7 +84516,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The airlock's right there. But the job's not done."
+              "text": "The airlock's right there. But the job's not done.",
+              "voice": "intro/audio/v2/voice/s04.mp3"
             }
           ]
         },
@@ -84101,12 +84526,17 @@
           "then": [
             {
               "type": "message",
-              "text": "“Back soon,” I tell her. Ships like to hear it."
+              "text": "“Back soon,” I tell her. Ships like to hear it.",
+              "voice": "intro/audio/v2/voice/s05.mp3"
             }
           ]
         }
       ],
-      "walk_to": false
+      "walk_to": {
+        "x": 690,
+        "y": 500,
+        "facing": "right"
+      }
     },
     {
       "id": "sw_dish",
@@ -84131,7 +84561,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The main dish. Still pointed at Earth. Still saying nothing."
+              "text": "The main dish. Still pointed at Earth. Still saying nothing.",
+              "voice": "intro/audio/v2/voice/s06.mp3"
             }
           ]
         },
@@ -84140,7 +84571,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hands off the dish. Control would never let me hear the end of it."
+              "text": "Hands off the dish. Control would never let me hear the end of it.",
+              "voice": "intro/audio/v2/voice/s07.mp3"
             }
           ]
         },
@@ -84149,12 +84581,17 @@
           "then": [
             {
               "type": "message",
-              "text": "I lean in and say “testing.” Somewhere, probably, nobody hears it."
+              "text": "I lean in and say “testing.” Somewhere, probably, nobody hears it.",
+              "voice": "intro/audio/v2/voice/s08.mp3"
             }
           ]
         }
       ],
-      "walk_to": false
+      "walk_to": {
+        "x": 470,
+        "y": 250,
+        "facing": "right"
+      }
     },
     {
       "id": "sw_solar_wing",
@@ -84179,7 +84616,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Solar wings, clean and soaking up the sun. The power's fine. That makes the silence worse."
+              "text": "Solar wings, clean and soaking up the sun. The power's fine. That makes the silence worse.",
+              "voice": "intro/audio/v2/voice/s09.mp3"
             }
           ]
         },
@@ -84188,7 +84626,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I run a glove along the edge of a cell. Not a mark. Nobody's been out here but me."
+              "text": "I run a glove along the edge of a cell. Not a mark. Nobody's been out here but me.",
+              "voice": "intro/audio/v2/voice/s10.mp3"
             }
           ]
         },
@@ -84197,12 +84636,17 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing to say to a solar panel. I've tried."
+              "text": "Nothing to say to a solar panel. I've tried.",
+              "voice": "intro/audio/v2/voice/s11.mp3"
             }
           ]
         }
       ],
-      "walk_to": false
+      "walk_to": {
+        "x": 330,
+        "y": 450,
+        "facing": "right"
+      }
     },
     {
       "id": "sw_earth",
@@ -84227,7 +84671,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Home. All of it, every city light still on. Every time. You'd think I'd get used to it."
+              "text": "Home. All of it, every city light still on. Every time. You'd think I'd get used to it.",
+              "voice": "intro/audio/v2/voice/s12.mp3"
             }
           ]
         },
@@ -84236,7 +84681,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's a long way down. One hand on the satellite."
+              "text": "It's a long way down. One hand on the satellite.",
+              "voice": "intro/audio/v2/voice/s13.mp3"
             }
           ]
         },
@@ -84245,12 +84691,153 @@
           "then": [
             {
               "type": "message",
-              "text": "I say hello to Earth. It doesn't answer. Best conversation I've had all week."
+              "text": "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
+              "voice": "intro/audio/v2/voice/s14.mp3"
             }
           ]
         }
       ],
       "walk_to": false
+    },
+    {
+      "id": "pn_door_swing",
+      "name": "Panel Door",
+      "description": "The service panel's door.",
+      "position": {
+        "x": 716,
+        "y": 664
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Panel Door"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "sprite": {
+        "file": "intro/sprites/panel_door.png",
+        "frame_width": 626,
+        "frame_height": 605,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.7031,
+        "loop": false,
+        "pass_through": true,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "sw_door_swung",
+                "value": "true"
+              }
+            ],
+            "frame": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "pn_pilot_open",
+      "name": "You",
+      "description": "",
+      "position": {
+        "x": 415,
+        "y": 900
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "You"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "sprite": {
+        "file": "intro/sprites/eva_rail_v3.png",
+        "frame_width": 349,
+        "frame_height": 699,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2.4,
+        "scale": 0.92,
+        "loop": false,
+        "pass_through": true,
+        "tether": {
+          "from": [300, 760],
+          "attach": [0.5, 0.56],
+          "sag": 30,
+          "color": [
+            225,
+            205,
+            150
+          ],
+          "width": 4
+        },
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "sw_door_swung",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "pn_pilot_turn",
+      "name": "You",
+      "description": "",
+      "position": {
+        "x": 415,
+        "y": 900
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "You"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "initially_visible": false,
+      "sprite": {
+        "file": "intro/sprites/eva_turn_v3.png",
+        "frame_width": 349,
+        "frame_height": 699,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 1.4,
+        "scale": 0.92,
+        "loop": false,
+        "pass_through": true,
+        "tether": {
+          "from": [300, 760],
+          "attach": [0.5, 0.56],
+          "sag": 30,
+          "color": [
+            225,
+            205,
+            150
+          ],
+          "width": 4
+        }
+      }
     },
     {
       "id": "pn_boards",
@@ -84289,6 +84876,14 @@
                   "value": "true"
                 },
                 {
+                  "type": "hide_object",
+                  "object": "pn_pilot_open"
+                },
+                {
+                  "type": "show_object",
+                  "object": "pn_pilot_turn"
+                },
+                {
                   "type": "message",
                   "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
                   "voice": "intro/audio/v2/p4.mp3",
@@ -84296,20 +84891,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.95,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great.",
-                      "voice": "intro/audio/v2/c2.mp3",
-                      "style": "radio",
-                      "static": 0.35
-                    }
-                  ]
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 17.35,
+                  "seconds": 6.87,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -84329,7 +84911,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time."
+                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time.",
+                  "voice": "intro/audio/v2/voice/s16.mp3"
                 }
               ]
             }
@@ -84354,6 +84937,14 @@
                   "value": "true"
                 },
                 {
+                  "type": "hide_object",
+                  "object": "pn_pilot_open"
+                },
+                {
+                  "type": "show_object",
+                  "object": "pn_pilot_turn"
+                },
+                {
                   "type": "message",
                   "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
                   "voice": "intro/audio/v2/p4.mp3",
@@ -84361,20 +84952,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.95,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great.",
-                      "voice": "intro/audio/v2/c2.mp3",
-                      "style": "radio",
-                      "static": 0.35
-                    }
-                  ]
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 17.35,
+                  "seconds": 6.87,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -84394,7 +84972,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time."
+                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time.",
+                  "voice": "intro/audio/v2/voice/s16.mp3"
                 }
               ]
             }
@@ -84406,6 +84985,7 @@
             {
               "type": "message",
               "text": "“Control, you're going to want to see this.”",
+              "voice": "intro/audio/v2/voice/s15.mp3",
               "style": "comms"
             }
           ]
@@ -84435,7 +85015,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one."
+              "text": "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one.",
+              "voice": "intro/audio/v2/voice/s17.mp3"
             }
           ]
         },
@@ -84444,7 +85025,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I swing the door a little. It moves like it was oiled yesterday."
+              "text": "I swing the door a little. It moves like it was oiled yesterday.",
+              "voice": "intro/audio/v2/voice/s18.mp3"
             }
           ]
         },
@@ -84453,7 +85035,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing to say to a door. Not out loud, anyway."
+              "text": "Nothing to say to a door. Not out loud, anyway.",
+              "voice": "intro/audio/v2/voice/s19.mp3"
             }
           ]
         }
@@ -84482,7 +85065,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A handrail. I keep one glove on it. Habit."
+              "text": "A handrail. I keep one glove on it. Habit.",
+              "voice": "intro/audio/v2/voice/s20.mp3"
             }
           ]
         },
@@ -84491,7 +85075,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I tighten my grip on the rail. Habit, mostly."
+              "text": "I tighten my grip on the rail. Habit, mostly.",
+              "voice": "intro/audio/v2/voice/s21.mp3"
             }
           ]
         },
@@ -84500,7 +85085,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I thank the handrail. Most reliable thing up here."
+              "text": "I thank the handrail. Most reliable thing up here.",
+              "voice": "intro/audio/v2/voice/s22.mp3"
             }
           ]
         }
@@ -84529,7 +85115,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Earth, over my shoulder. Still there. Good."
+              "text": "Earth, over my shoulder. Still there. Good.",
+              "voice": "intro/audio/v2/voice/s23.mp3"
             }
           ]
         },
@@ -84538,7 +85125,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Earth's a long way past my glove. Back to the panel."
+              "text": "Earth's a long way past my glove. Back to the panel.",
+              "voice": "intro/audio/v2/voice/s24.mp3"
             }
           ]
         },
@@ -84547,7 +85135,8 @@
           "then": [
             {
               "type": "message",
-              "text": "“Hold on down there. Won't be long.”"
+              "text": "“Hold on down there. Won't be long.”",
+              "voice": "intro/audio/v2/voice/s25.mp3"
             }
           ]
         }
@@ -84636,24 +85225,23 @@
           "value": ""
         },
         {
-          "type": "add_noise",
-          "amount": 5
-        },
-        {
           "type": "hide_object",
           "object": "sec_closeup_override_button_dark"
         },
         {
           "type": "show_object",
           "object": "sec_closeup_override_button"
-        }
-      ],
-      "on_fail": [
+        },
         {
-          "type": "add_noise",
-          "amount": 1
+          "type": "hide_object",
+          "object": "hub_override_dark"
+        },
+        {
+          "type": "show_object",
+          "object": "hub_override_lit"
         }
       ],
+      "on_fail": [],
       "max_attempts": 6,
       "on_max_fail": [
         {
@@ -84663,10 +85251,6 @@
         {
           "type": "play_sound",
           "sound": "alarm"
-        },
-        {
-          "type": "add_noise",
-          "amount": 30
         },
         {
           "type": "set_flag",
@@ -84740,10 +85324,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 4
-        },
-        {
           "type": "message",
           "text": "Dissonant tones. The lock rejects the combination."
         }
@@ -84809,10 +85389,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 15
-        },
-        {
           "type": "message",
           "text": "An alarm blares, then the system compensates. Wrong configuration."
         },
@@ -84868,10 +85444,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 6
-        },
         {
           "type": "message",
           "text": "A burst of static. Wrong frequency; the array whines."
@@ -84933,10 +85505,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 5
-        },
         {
           "type": "message",
           "text": "The dials click, but the door holds. Wrong combination."
@@ -85033,10 +85601,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 10
-        },
-        {
           "type": "message",
           "text": "Discordant tone. The sequence resets."
         }
@@ -85084,10 +85648,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 12
-        },
         {
           "type": "message",
           "text": "Overload. The grid sparks and resets. Too many districts for the power left."
@@ -85148,10 +85708,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 8
-        },
         {
           "type": "message",
           "text": "The chamber answers with a mournful drone. Wrong frequency."
@@ -85220,10 +85776,6 @@
       ],
       "on_fail": [
         {
-          "type": "add_noise",
-          "amount": 10
-        },
-        {
           "type": "message",
           "text": "The ancient lock rejects the combination with a crystalline screech."
         }
@@ -85275,10 +85827,6 @@
         }
       ],
       "on_fail": [
-        {
-          "type": "add_noise",
-          "amount": 12
-        },
         {
           "type": "message",
           "text": "The array crackles with misdirected energy. Wrong calibration."
@@ -85363,7 +85911,7 @@
       "on_enter": [
         {
           "type": "message",
-          "text": "Your eyes open to green light and the smell of chemicals. Fluid drains from your cracked stasis pod, pooling on the organic-metallic floor. You're cold. Weak. Alone among hundreds of pods holding dead things from a dozen worlds. Something hums in the walls — the ship is alive."
+          "text": "Green light. A chemical smell. My pod's cracked open, and whatever they kept me in is running out across the floor. I'm cold. Weak. And not alone: hundreds of pods, full of dead things from a dozen worlds. Something hums in the walls. This ship is alive."
         },
         {
           "type": "play_sound",
@@ -85886,10 +86434,6 @@
         {
           "type": "visual_cue",
           "cue": "flicker"
-        },
-        {
-          "type": "add_noise",
-          "amount": 15
         }
       ]
     },
@@ -86131,64 +86675,6 @@
       ]
     },
     {
-      "id": "noise_listening",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 49
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "message",
-          "text": "Somewhere above, the clicking footsteps stop. Something is listening. (I'm making too much noise.)"
-        },
-        {
-          "type": "play_sound",
-          "sound": "curator"
-        }
-      ]
-    },
-    {
-      "id": "noise_hunting",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 79
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "message",
-          "text": "Click. Click. Click. Closer, quicker. The Curator is hunting the noise. I need to hide and keep still until it passes."
-        },
-        {
-          "type": "play_sound",
-          "sound": "curator"
-        },
-        {
-          "type": "set_flag",
-          "flag": "curator_hunting",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "id": "noise_caught",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 99
-      },
-      "one_shot": true,
-      "effects": [
-        {
-          "type": "game_over",
-          "result": "lose",
-          "title": "Caught",
-          "reason": "The clicking stops right behind you, and cold fingers close on your shoulders. The Curator carries you home and seals the pod this time. Keep the noise down, and hide when it hunts.",
-          "sound": "audio/deaths/caught_curator.mp3"
-        }
-      ]
-    },
-    {
       "id": "curator_glimpse",
       "one_shot": true,
       "trigger": {
@@ -86206,6 +86692,11 @@
           {
             "type": "flag_not",
             "flag": "curator_glimpsed"
+          },
+          {
+            "type": "flag_not",
+            "flag": "security_locks_overridden",
+            "value": "true"
           }
         ]
       },
@@ -86216,17 +86707,14 @@
           "value": "true"
         },
         {
-          "type": "play_sound",
-          "sound": "curator"
-        },
-        {
-          "type": "message",
-          "text": "Click. Click. Click. From back the way I came. I flatten against the doorway and look toward the stasis hold. Something is standing over my empty pod."
-        },
-        {
-          "type": "set_view",
-          "view": "act1_curator_glimpse",
-          "sound": null
+          "type": "play_cutscene",
+          "cutscene": "curator_glimpse",
+          "then": [
+            {
+              "type": "message",
+              "text": "Behind me, something skitters to life and heads off down the corridor. It's not hunting yet. It's looking. For me."
+            }
+          ]
         }
       ]
     },
@@ -86268,7 +86756,7 @@
         },
         {
           "type": "play_sound",
-          "sound": "noise"
+          "sound": "audio/noise_clang.mp3"
         },
         {
           "type": "message",
@@ -86995,10 +87483,6 @@
         "description": "Echoes manifest near the player, causing noise and disturbance.",
         "on_trigger_effects": [
           {
-            "type": "add_noise",
-            "amount": 20
-          },
-          {
             "type": "message",
             "text": "An Echo manifests — a translucent figure stuttering through reality. The disruption sends ripples through the energy field."
           },
@@ -87481,19 +87965,23 @@
   "patrols": [
     {
       "id": "hunter_patrol",
-      "name": "Hunter drone on its rounds",
+      "name": "Hunter drone searching for the missing specimen",
       "when": [
+        {
+          "type": "flag_is",
+          "flag": "curator_glimpsed",
+          "value": "true"
+        },
         {
           "type": "flag_not",
           "flag": "alarm_hunters_out"
         }
       ],
-      "period": 60,
-      "first_at": 60,
+      "period": 45,
       "warn_seconds": 5,
       "warn_sound": "patrol",
       "enter_sound": "patrol",
-      "notice_seconds": 1.5,
+      "notice_seconds": 0.5,
       "warn_message": "A low hum and the tick of jointed legs. Something is coming this way.",
       "sprite": {
         "file": "sprites/hunter_drone.png",
@@ -87523,7 +88011,7 @@
             [560, 650],
             [285, 448]
           ],
-          "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone on its rounds, coming this way. Get out of its way, or back into your pod.",
+          "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone searching for me, coming this way. Get out of its way, or back into your pod.",
           "safe_when": [
             {
               "type": "flag_is",
@@ -87544,7 +88032,7 @@
             [585, 392]
           ],
           "warn_message": "The hunter drone's legs, ticking up from the Stasis Hold. Get out of the corridor.",
-          "nearby_message": "Out in the corridor, metal legs tick past the door: a hunter drone on its rounds. Stay put until it's gone."
+          "nearby_message": "Out in the corridor, metal legs tick past the door: a hunter drone searching for me. Stay put until it's gone."
         },
         {
           "views": [
@@ -87581,11 +88069,20 @@
           "type": "game_over",
           "result": "lose",
           "title": "Caught",
-          "reason": "The drone's eye turns from amber to red. It pins you and hums until the Curator collects you.\n\nThe drones sweep these rooms every minute, and you can hear them coming. Watch the clock, leave the room, or hide.",
+          "reason": "The drone's eye turns from amber to red. It pins you and hums until the Curator collects you.\n\nSince the Curator found your empty pod, a drone sweeps these rooms every 45 seconds, and you can hear it coming. Watch the clock, leave the room, or hide.",
           "sound": "audio/deaths/caught_drone.mp3"
         }
       ],
-      "nearby_sound": "patrol_far"
+      "nearby_sound": "patrol_far",
+      "warn_cue": {
+        "shake": 1.5,
+        "color": [
+          255,
+          30,
+          20
+        ]
+      },
+      "first_after": 20
     },
     {
       "id": "v6_warden_w1",
@@ -87609,7 +88106,7 @@
       "warn_sound": "warden_click",
       "enter_sound": "warden_click",
       "nearby_sound": "warden_click_far",
-      "notice_seconds": 1.5,
+      "notice_seconds": 0.6,
       "sprite": {
         "file": "sprites/warden_crawl.png",
         "frame_width": 862,
@@ -87750,7 +88247,15 @@
           "title": "Taken by a Warden",
           "reason": "Wardens see by moving air and hunt anything the colony doesn't know. They loop on a rhythm and you hear them coming: get into a cold fold (HAND it) or out of their way. Once the Queen accepts you, they'll let you pass."
         }
-      ]
+      ],
+      "warn_cue": {
+        "shake": 1.5,
+        "color": [
+          255,
+          30,
+          20
+        ]
+      }
     },
     {
       "id": "v6_warden_w2",
@@ -87774,7 +88279,7 @@
       "warn_sound": "warden_click",
       "enter_sound": "warden_click",
       "nearby_sound": "warden_click_far",
-      "notice_seconds": 1.5,
+      "notice_seconds": 0.6,
       "sprite": {
         "file": "sprites/warden_crawl.png",
         "frame_width": 862,
@@ -88027,7 +88532,15 @@
           "title": "Taken by a Warden",
           "reason": "Wardens see by moving air and hunt anything the colony doesn't know. They loop on a rhythm and you hear them coming: get into a cold fold (HAND it) or out of their way. Once the Queen accepts you, they'll let you pass."
         }
-      ]
+      ],
+      "warn_cue": {
+        "shake": 1.5,
+        "color": [
+          255,
+          30,
+          20
+        ]
+      }
     },
     {
       "id": "v6_surge",
@@ -88049,7 +88562,7 @@
       "warn_seconds": 6,
       "warn_sound": "surge_roar",
       "nearby_sound": "surge_far",
-      "notice_seconds": 1.2,
+      "notice_seconds": 0.6,
       "warn_message": "A deep roar from the north, every duct breathes out, and the Vesk scramble for the folds. A purge surge is coming: into a cold fold, or out of the north ducts, now.",
       "stops": [
         {
@@ -88110,7 +88623,15 @@
           "title": "Scalded",
           "reason": "Every few minutes the Purge Core's surge spills over the border along the Gut's north ducts. You get six seconds of warning: the roar, and the Vesk running for folds. Hide in a cold fold, or get south of the north rows."
         }
-      ]
+      ],
+      "warn_cue": {
+        "shake": 2.5,
+        "color": [
+          255,
+          90,
+          30
+        ]
+      }
     },
     {
       "id": "v6_warren_warden_1",

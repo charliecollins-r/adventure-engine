@@ -93,8 +93,8 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
     else { await inClose.click(); await g.p.waitForTimeout(600); const a = await engineFeet(); if (Math.hypot(a.x - before.x, a.y - before.y) > 3) fail(`Close-up: back at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected (${before.x.toFixed(0)}, ${before.y.toFixed(0)})`); else console.log('ok   leaving the close-up puts him back at the console'); } }
 
   // 5. Redirect mid-walk
-  await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 900, g.vp.y + 600 * 0.75); await g.p.waitForTimeout(250); await g.p.mouse.click(g.vp.x + 100, g.vp.y + 640 * 0.75);
-  { await track(); const a = await engineFeet(); if (Math.hypot(a.x - 100, a.y - 640) > 3) fail(`Redirect: ended at (${a.x.toFixed(0)}, ${a.y.toFixed(0)})`); else console.log('ok   a new click redirects mid-walk'); }
+  await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 900, g.vp.y + 600 * 0.75); await g.p.waitForTimeout(250); await g.p.mouse.click(g.vp.x + 200, g.vp.y + 680 * 0.75);
+  { await track(); const a = await engineFeet(); if (Math.hypot(a.x - 200, a.y - 680) > 3) fail(`Redirect: ended at (${a.x.toFixed(0)}, ${a.y.toFixed(0)})`); else console.log('ok   a new click redirects mid-walk'); }
 
   // 6. Doors: walk there, change room, arrive at the `at` spot
   { const navId = 'nav_act1_security_hub_to_act1_containment_corridor'; const [x, y] = await at(navId); await g.p.mouse.click(x, y); await track(); await g.p.waitForTimeout(500); await L.dismiss(g);
@@ -102,8 +102,9 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
     const sv = SC.objects.find((o) => o.id === navId).interactions.flatMap((i) => i.then || []).find((e) => e.type === 'set_view');
     const a = await engineFeet();
     if (!label) fail('Door: room did not change');
-    else if (Math.hypot(a.x - sv.at.x, a.y - sv.at.y) > 3) fail(`Door: arrived at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected at (${sv.at.x}, ${sv.at.y})`);
-    else console.log(`ok   door: walked out, arrived by the Security door at (${sv.at.x}, ${sv.at.y}) facing ${sv.at.facing}`); }
+    // character.walk_in: he comes in at the `at` spot by the door and walks a few steps into the room (here: leftward from Security)
+    else if (Math.hypot(a.x - sv.at.x, a.y - sv.at.y) > 160 || a.x >= sv.at.x - 20) fail(`Door: ended at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected a few steps in from (${sv.at.x}, ${sv.at.y})`);
+    else console.log(`ok   door: walked out, came in by the Security door at (${sv.at.x}, ${sv.at.y}) and walked in to (${a.x.toFixed(0)}, ${a.y.toFixed(0)})`); }
 
   // 7. Draw order: the character is drawn in front of sprites whose base is above his feet, behind those below
   { const zs = await g.p.evaluate(() => [...document.querySelectorAll('[data-object-id]')].map((d) => ({ id: d.getAttribute('data-object-id'), z: +d.style.zIndex })).filter((x) => x.z >= 10));

@@ -1,4 +1,4 @@
-// Browser test: noise and tension (brute-force guard, noise thresholds, hiding, the Curator catching you).
+// Browser test: the lab keypad's brute-force guard (six wrong codes summon a hunter drone; leaving makes it give up; touching the terminal gets you caught).
 const L = require('./lib.cjs');
 let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); }; const ok = (m) => console.log('ok   ' + m);
 const WRONG = ['spiral', 'trident', 'eyehook', 'twinbranch'];
@@ -25,7 +25,6 @@ const WRONG = ['spiral', 'trident', 'eyehook', 'twinbranch'];
   const alarm = await L.msg(g);
   if (!/hunter drone unfolds/.test(alarm || '')) fail(`no alarm message: ${alarm}`); else ok('6 wrong codes: alarm + hunter drone');
   if (!(await plays()).includes('alarm.mp3')) fail('alarm sound not played'); else ok('alarm sound plays');
-  if (!(await plays()).includes('noise_clang.mp3')) fail('noise clang not played on the noise jump'); else ok('noise clang plays');
   await L.dismiss(g);
   if (!(await visible('lab_hunter_drone'))) fail('drone not visible in the lab'); else ok('drone guards the lab');
   if (await g.p.$('button[data-key="fern"]')) fail('keypad still open after the alarm');
@@ -41,28 +40,12 @@ const WRONG = ['spiral', 'trident', 'eyehook', 'twinbranch'];
   await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_processing_lab'); await L.dismiss(g);
   if (await visible('lab_hunter_drone')) fail('drone still there after leaving'); else ok('back in the lab: the drone is gone');
 
-  // 3. A second brute force pushes the noise over the thresholds: the Curator listens, then hunts
-  await g.p.evaluate(() => { window.__plays = []; });
-  await bruteForce();
-  const second = await page();
-  if (!/Something is listening|hunting the noise/.test(second)) fail('no Curator warning after a second brute force'); else ok('the Curator hears the noise');
-  if (!(await plays()).includes('curator_steps.mp3')) fail('Curator footsteps not played'); else ok('Curator footsteps play');
-  await L.dismiss(g);
-
-  // 4. Hiding resets the noise
-  await L.A(g, 'move', 'nav_act1_processing_lab_to_act1_containment_corridor'); await L.dismiss(g);
-  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_stasis_hold'); await L.dismiss(g);
-  const hide = await L.A(g, 'hand', 'broken_pod'); await L.dismiss(g);
-  if (!/curl up in my pod/.test(hide || '')) fail(`hiding in the pod: ${hide}`); else ok('hide in the pod: the Curator passes');
-  const again = await L.A(g, 'hand', 'broken_pod'); await L.dismiss(g);
-  if (/curl up/.test(again || '')) fail('hiding offered with no noise'); else ok('once quiet, the pod is just a pod again');
-
-  // 5. Touching the terminal while the drone watches gets you caught
+  // 3. Touching the terminal while the drone watches gets you caught
   await bruteForce(); await L.dismiss(g);
   await L.A(g, 'hand', 'lab_startup_display'); await g.p.waitForTimeout(800);
   const end = await page();
   if (!/caught/i.test(end) || !/pins you to the terminal/.test(end)) { fail('no "Caught" game over'); console.log(end.slice(0, 900)); await L.shot(g, '/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/caught'); } else ok('touching the guarded terminal: caught');
 
-  console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL NOISE TESTS PASSED');
+  console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL GUARD TESTS PASSED');
   await g.b.close(); process.exit(failures ? 1 : 0);
 })();

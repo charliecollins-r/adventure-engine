@@ -17,6 +17,7 @@ TARGETS = {
     'sfx_heartbeat_fast': -24, 'sfx_scan': -25, 'sfx_tool': -26,
     'sfx_underwater': -27, 'sfx_breath_loop': -30,
     'music_intro': -22, 'music_dread': -24, 'sting_dread': -19,
+    'title_hit': -20, 'rumble': -24,
 }
 os.makedirs('intro/audio/source', exist_ok=True)
 
@@ -59,12 +60,12 @@ for f in sorted(glob.glob('audio/voice/*.mp3')):
     print(f'voice/{name}: {measured:6.1f} -> -16 LUFS ({gain:+.1f} dB)')
 
 # The new intro's voice lines (intro/audio/v2/, script in the "First Impression" doc): originals in intro/audio/v2/source/,
-# named by line id (sound effects by name). Relay Control (c*) sits 4 dB under the pilot (p*, n*: the Silas voice, -16 like the room narration).
+# named by line id (sound effects by name). Relay Control (c*) sits 9.5 dB under the pilot (owner: two thirds as loud, twice) (p*, n*: the Silas voice, -16 like the room narration).
 # the new intro's sound effects, under the voices (same scale as TARGETS above)
-V2_SFX = {'breath_loop': -30, 'panel': -26, 'stars_out': -22, 'harvest': -20, 'scan': -25, 'pod': -27, 'heartbeat': -24, 'glass': -21}
+V2_SFX = {'breath_loop': -42, 'panel': -26, 'stars_out': -22, 'harvest': -20, 'scan': -25, 'pod': -27, 'heartbeat': -24, 'glass': -21}
 for src in sorted(glob.glob('intro/audio/v2/source/*.mp3')):
     name = os.path.basename(src)
-    target = V2_SFX.get(name[:-4], -20 if name.startswith('c') else -16)
+    target = V2_SFX.get(name[:-4], -25.5 if name[0] in 'cr' else -16)
     if name == 'breath_loop.mp3':
         # seamless loop: the last 1.5 s crossfaded into the start
         r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', src, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
@@ -72,6 +73,12 @@ for src in sorted(glob.glob('intro/audio/v2/source/*.mp3')):
         lp = x[:-n].copy(); lp[:n] = x[:n] * ramp + x[-n:] * (1 - ramp)
         src = 'intro/audio/v2/source/_loop.wav'
         w = wave.open(src, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.clip(lp, -32768, 32767).astype(np.int16).tobytes()); w.close()
+        # softened (owner: too harsh and a bit metallic against the ambient bed): the ring at 1.73 kHz (and its
+        # octave) notched out, everything above ~1.4 kHz rolled off steeply and each breath's swell evened out, so it
+        # sits far back under the scene as a presence, not a pulse
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af',
+                        'highpass=f=150,equalizer=f=1730:t=q:w=4:g=-18,equalizer=f=3460:t=q:w=4:g=-10,lowpass=f=1400,lowpass=f=1400,acompressor=threshold=-32dB:ratio=4:attack=250:release=1200', src + '.soft.wav'], check=True)
+        os.replace(src + '.soft.wav', src)
     out = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = target - measured
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', f'intro/audio/v2/{name}'], check=True)
@@ -89,3 +96,39 @@ for src in sorted(glob.glob('audio/deaths/source/*.mp3')):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af',
                     f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false,afade=t=out:st={max(0, dur - 0.4):.2f}:d=0.4', '-b:a', '160k', f'audio/deaths/{name}'], check=True)
     print(f'deaths/{name}: {measured:6.1f} -> -18 LUFS ({gain:+.1f} dB)')
+
+# The opening's voiced lines (intro/audio/v2/voice/: s* the pilot, w01 waking up, t* the tips; ids in build_intro_v2.py
+# LINES): originals in intro/audio/v2/voice/source/, mastered to -16 LUFS like the room narration.
+os.makedirs('intro/audio/v2/voice/source', exist_ok=True)
+for src in sorted(glob.glob('intro/audio/v2/voice/source/*.mp3')):
+    name = os.path.basename(src)
+    out = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = -16 - measured
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', f'intro/audio/v2/voice/{name}'], check=True)
+print(f'v2/voice: {len(glob.glob("intro/audio/v2/voice/source/*.mp3"))} line(s) mastered to -16 LUFS')
+
+# Menu ambience (audio/menu/, the owner's ElevenLabs clips, ~10 s each): originals in audio/menu/source/, made into
+# seamless loops (the last 2 s crossfaded into the start) and mastered to -21 LUFS, a quiet bed under the title screen.
+os.makedirs('audio/menu/source', exist_ok=True)
+for src in sorted(glob.glob('audio/menu/source/*.mp3')):
+    name = os.path.basename(src)
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', src, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(r, np.int16).reshape(-1, 2).astype(np.float32); n = int(2.0 * 44100); ramp = np.linspace(0, 1, n)[:, None]
+    lp = x[:-n].copy(); lp[:n] = x[:n] * ramp + x[-n:] * (1 - ramp)
+    tmp = 'audio/menu/source/_loop.wav'
+    w = wave.open(tmp, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.clip(lp, -32768, 32767).astype(np.int16).tobytes()); w.close()
+    out = subprocess.run(['ffmpeg', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = -21 - measured
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', f'audio/menu/{name}'], check=True)
+    os.remove(tmp)
+    print(f'menu/{name}: {measured:6.1f} -> -21 LUFS ({gain:+.1f} dB), looped')
+
+# The swap (owner's call): the title screen plays the Stargazer bed and the spacewalk plays menu clip 2, each matched to
+# the loudness of the track it replaced (the menu bed at -21.4 LUFS, the spacewalk's at -27.5, played at music volume 0.28).
+def match(src, dst, target):
+    out = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = target - measured
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', dst], check=True)
+    print(f'{dst}: {measured:6.1f} -> {target} LUFS ({gain:+.1f} dB)')
+match('intro/audio/bed_stargazer.mp3', 'audio/menu/menu_stargazer.mp3', -21.4)
+match('audio/menu/menu_ambience_2.mp3', 'intro/audio/bed_space_ambience.mp3', -27.5)

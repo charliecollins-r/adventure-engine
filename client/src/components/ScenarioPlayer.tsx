@@ -1,11 +1,13 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import type { CharacterPlacement, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
+import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
+import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView } from './GameView';
+import { GameView, VERB_CURSORS } from './GameView';
 import { IntroSequence } from './IntroSequence';
 import { IntroCinematic } from './IntroCinematic';
+import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { CloseupOverlay } from './CloseupOverlay';
@@ -15,6 +17,7 @@ import { RhythmWidget } from './RhythmWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
+import { VerbNudge } from './VerbNudge';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -76,12 +79,17 @@ const styles: Record<string, CSSProperties> = {
     pointerEvents: 'none' as const,
   },
   viewportSkip: {
-    position: 'absolute', right: '10px', bottom: '10px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
+    // top right, under the menu: the bottom corner belongs to the room name and the hint button
+    position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
     color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
     borderRadius: '4px', cursor: 'pointer', zIndex: 55,
   },
   // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
   fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fsAmbient: {
+    position: 'absolute', inset: '-40px', backgroundSize: 'cover', backgroundPosition: 'center',
+    filter: 'blur(28px) brightness(0.32) saturate(1.2)', pointerEvents: 'none',
+  },
   fsStage: { position: 'relative', width: 'min(100vw, calc(100vh * 16 / 9))', aspectRatio: '16 / 9', overflow: 'hidden' },
   fsTop: {
     position: 'absolute', top: 0, left: 0, right: 0, zIndex: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -100,11 +108,18 @@ const styles: Record<string, CSSProperties> = {
     position: 'absolute', left: 12, bottom: 50, zIndex: 70, maxWidth: 'min(720px, 70%)', borderRadius: '6px',
     background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
   },
-  fsLines: { position: 'absolute', left: '14%', right: '14%', bottom: 14, zIndex: 65 },
+  // Lines read like subtitles: see-through, and clicks go straight through them to the room
+  fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   fsMessagePanel: {
-    background: 'rgba(6,6,5,0.72)', border: '1px solid rgba(120,100,60,0.3)', borderRadius: '6px', borderTop: '1px solid rgba(120,100,60,0.3)',
-    backdropFilter: 'blur(2px)', maxHeight: '28vh',
+    background: 'linear-gradient(to top, rgba(0,0,0,0.5), rgba(0,0,0,0.25))', border: 'none', borderTop: 'none', borderRadius: '6px',
+    maxHeight: '28vh', cursor: 'inherit', textShadow: '0 1px 3px #000, 0 0 8px #000',
   },
+  // a slim icon strip flush with the right edge, so it hides as little of the room as possible
+  fsItems: {
+    position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
+    borderRadius: '6px', background: 'rgba(8,7,5,0.3)',
+  },
+  fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
   messagePanel: {
     width: '960px',
     padding: '10px 16px',
@@ -220,6 +235,23 @@ function formatClock(seconds: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
+/** A game's exit cut, waiting a tick in case the same player mounts again straight away (StrictMode). */
+let pendingExit = 0;
+
+/** Ramp an audio element's volume to `to` over `ms`; with `stop`, pause and release it at the end (a fade out). */
+function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): void {
+  const from = a.volume, t0 = performance.now();
+  const prev = (a as unknown as { _fade?: number })._fade;
+  if (prev) clearInterval(prev);
+  const id = window.setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms));
+    const eased = k * k * (3 - 2 * k);   // smoothstep: no click at either end
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * eased));
+    if (k >= 1) { clearInterval(id); if (stop) { a.pause(); a.src = ''; } }
+  }, 40);
+  (a as unknown as { _fade?: number })._fade = id;
+}
+
 export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const engineRef = useRef<ScenarioEngine>(new ScenarioEngine(scenario));
   const [, setVersion] = useState(0);
@@ -242,7 +274,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const [showIntro, setShowIntro] = useState(() => {
     if (dev.skipIntro) return false;
-    return !!(scenario.setting.intro_scenes?.length || scenario.setting.intro_text?.length);
+    // a playable prologue is the opening: the paged intro_text only shows without one
+    return !!(scenario.setting.intro_scenes?.length || (!scenario.setting.prologue && scenario.setting.intro_text?.length));
   });
   // A playable prologue (setting.prologue): after the intro cinematic the game starts in the prologue's view, with no
   // wake-up; a play_cutscene with `wake: true` ends it. Skipped with the intro (?skipIntro, ?view, ?dev).
@@ -254,11 +287,33 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const [wakeArmed, setWakeArmed] = useState(() => !prologueActive);
   /** A short fade up from black as the prologue's first view appears. */
   const [prologueFade, setPrologueFade] = useState(false);
+  /** The cold open just cut into play: that one room change shows at once, with no fade from black. */
+  const [seamlessCut, setSeamlessCut] = useState(false);
+  /** The prologue's first view has been entered (until then the engine still sits in the start view). */
+  const [prologueEntered, setPrologueEntered] = useState(false);
   // Players get full-screen play: the picture fills the window and the controls are small pop-overs at its edges.
   // ?dev (and ?framed) keep the framed layout with the title bar and panels, which the dev panel and the test suites use.
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
+  const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
+  const [hudIdle, setHudIdle] = useState(false);
+  const idleTimer = useRef(0);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    const wake = () => { setHudIdle(false); clearTimeout(idleTimer.current); idleTimer.current = window.setTimeout(() => setHudIdle(true), 3000); };
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) toggleFullscreen();
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    window.addEventListener('mousemove', wake);
+    window.addEventListener('keydown', onKey);
+    wake();
+    return () => { document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('mousemove', wake); window.removeEventListener('keydown', onKey); clearTimeout(idleTimer.current); };
+  }, [fullscreen]);
   useEffect(() => {
     if (!fullscreen) return;
     const fit = () => setStageScale(Math.min(window.innerWidth, (window.innerHeight * 16) / 9) / 960);
@@ -279,14 +334,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   // ── First-play tutorial (setting.tutorial) ────────────────────────────────
   const tutorialSteps = scenario.setting.tutorial?.steps ?? [];
-  const tutorialKey = `kq-tutorial-done:${scenario.metadata.id}`;
+  // Tips show in every new game. "Skip tutorial" hides them for this game only; the ☰ menu's Tips switch is the one
+  // remembered choice (per scenario, in this browser).
+  const tipsOffKey = `kq-tips-off:${scenario.metadata.id}`;
+  const [tipsOff, setTipsOff] = useState(() => { try { return localStorage.getItem(tipsOffKey) === '1'; } catch { return false; } });
+  // "nudge": no tip boxes, just a small right-click badge until the player has changed verbs a few times
+  const nudgeMode = scenario.setting.tutorial?.style === 'nudge';
+  const [verbCycles, setVerbCycles] = useState(0);
+  const [nudgeReady, setNudgeReady] = useState(false);
   const [tutIndex, setTutIndex] = useState<number | null>(null);
   const tutRef = useRef<number | null>(null);
   tutRef.current = tutIndex;
-  const finishTutorial = useCallback(() => {
-    setTutIndex(null);
-    try { localStorage.setItem(tutorialKey, '1'); } catch { /* storage unavailable: just hide it */ }
-  }, [tutorialKey]);
+  const finishTutorial = useCallback(() => { setTutIndex(null); }, []);
   // Tips marked `prologue: "only"` belong to the prologue; `"if_skipped"` ones repeat its lessons for a player who skipped it.
   const prologueRef = useRef({ active: prologueActive, played: prologuePlayed });
   prologueRef.current = { active: prologueActive, played: prologuePlayed };
@@ -362,9 +421,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const wake = scenario.setting.wake;
   const voiceDelayMs = (wake?.voice_delay ?? 0) * 1000;
   // He gets up as the room description ends (or after 3 s without one).
-  const standupDelayMs = voiceDurationValid
-    ? Math.max(voiceDelayMs + introVoiceDurationMs - standupAnimMs, 2000)
-    : (standupSet ? 3000 : 0);
+  // wake.stand_by caps it: a long wake line keeps playing while he gets up.
+  const standupDelayMs = Math.min(
+    voiceDurationValid ? Math.max(voiceDelayMs + introVoiceDurationMs - standupAnimMs, 2000) : (standupSet ? 3000 : 0),
+    wake?.stand_by != null ? Math.max(0, wake.stand_by * 1000 - standupAnimMs) : Infinity);
   const fadeDurationMs = wake?.fade_seconds != null
     ? wake.fade_seconds * 1000
     : standupSet
@@ -427,36 +487,51 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
+  const lineKey = fullscreen ? engine.getMessages().join('\n') : '';
+  useEffect(() => {
+    if (!lineKey) return;
+    const t = window.setTimeout(() => { if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); } }, Math.max(4500, lineKey.length * 70));
+    return () => clearTimeout(t);
+  }, [lineKey, engine, bump]);
   const cutscene = engine.getCutscene();
   /** A full-screen cinematic is up (the intro or a cutscene): the rooms' sound and the clock wait. */
   const cinematicUp = showIntro || !!cutscene;
   const prevAudioKey = useRef<string>('');
+  /** Nothing from the rooms plays under a cinematic, nor from the start view in the moment before a prologue takes over. */
+  /** view.enter_camera.quiet_seconds: the opening shot plays in silence until this clears. */
+  const [cameraQuiet, setCameraQuiet] = useState(() => prologueActive && !!scenario.views.find((v) => v.id === prologue?.view)?.enter_camera?.quiet_seconds);
+  const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet;
+  // Room sound comes and goes with fades, never a hard cut: a long fade in when it returns after a cinematic or the
+  // quiet before the game (the wake-up after the intro), a short one between rooms.
+  const wasHeld = useRef(roomAudioHeld);
+  const fadeInMs = useRef(1200);
+  if (wasHeld.current !== roomAudioHeld) { if (wasHeld.current && !roomAudioHeld) fadeInMs.current = 4000; wasHeld.current = roomAudioHeld; }
   useEffect(() => {
     const view = engine.getCurrentView();
     const raw = view.ambient_audio ?? scenario.setting.ambient_audio;
     // nothing from the rooms plays while the intro is up (the intro has its own sound)
-    const files = cinematicUp ? [] : raw ? (Array.isArray(raw) ? raw : [raw]) : [];
+    const files = roomAudioHeld ? [] : raw ? (Array.isArray(raw) ? raw : [raw]) : [];
     const key = files.join('|');
 
     if (key === prevAudioKey.current) return;
     prevAudioKey.current = key;
 
-    for (const a of audioRefs.current) {
-      a.pause();
-      a.src = '';
-    }
+    for (const a of audioRefs.current) fadeAudio(a, 0, 1200, true);
     audioRefs.current = [];
 
     if (files.length === 0) return;
 
     const scenarioId = scenario.metadata.id;
     const elements: HTMLAudioElement[] = [];
+    const inMs = fadeInMs.current; fadeInMs.current = 1200;
     for (const file of files) {
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.loop = true;
-      audio.volume = 0.35;
+      audio.volume = 0;
       audio.muted = muted;
       audio.play().catch(() => {});
+      fadeAudio(audio, 0.35, inMs);
       elements.push(audio);
     }
     audioRefs.current = elements;
@@ -464,17 +539,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   // Music: its own channel. It only changes when the track does, so it carries on across rooms.
   const musicRef = useRef<HTMLAudioElement | null>(null);
+  const [audioRun, setAudioRun] = useState(0);   // bumped by Restart: the music starts again even on the same track
   const musicFile = (() => { const v = engine.getCurrentView(); return v.music !== undefined ? v.music : scenario.setting.music ?? null; })();
   useEffect(() => {
     const cur = musicRef.current;
-    if (cur && cur.dataset.file === (musicFile ?? '') && !cinematicUp) return;
-    if (cur) { cur.pause(); cur.src = ''; musicRef.current = null; }
-    if (!musicFile || cinematicUp) return;
+    if (cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
+    if (cur) { fadeAudio(cur, 0, 1500, true); musicRef.current = null; }
+    if (!musicFile || roomAudioHeld) return;
     const a = new Audio(resolveAsset(scenario.metadata.id, musicFile));
-    a.dataset.file = musicFile; a.loop = true; a.volume = scenario.setting.music_volume ?? 0.3; a.muted = muted;
+    a.dataset.file = musicFile; a.loop = true; a.volume = 0; a.muted = muted;
     a.play().catch(() => {});
+    fadeAudio(a, scenario.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
-  }, [musicFile, cinematicUp, muted, scenario]);
+  }, [musicFile, roomAudioHeld, muted, scenario, audioRun]);
   useEffect(() => () => { musicRef.current?.pause(); }, []);
 
   useEffect(() => {
@@ -499,7 +576,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const voiceCtx = useRef<AudioContext | null>(null);
   const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3) => {
     try {
-      const ctx = voiceCtx.current ?? (voiceCtx.current = new AudioContext());
+      const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const radio = style === 'radio';
       const src = ctx.createMediaElementSource(audio);
@@ -517,7 +594,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       } else pk.connect(ctx.destination);
     } catch { /* no Web Audio: play it plain */ }
   }, []);
-  useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); }, []);
+  useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); voiceCtx.current = null; }, []);
+  // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
+  // game from starting one on the menu.
+  // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
+  useEffect(() => {
+    clearTimeout(pendingExit);
+    openGate();
+    return () => { pendingExit = window.setTimeout(() => { engineRef.current.dispose(); closeGate(); stopAllAudio(); }, 0); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playSound = useCallback(
     (file: string) => {
@@ -558,10 +643,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(timer);
   }, [standingUp, wakeArmed, engine, bump, scenario]);
 
+  // A patrol's warn_cue: the picture jiggles and pulses faintly red while it comes (drained with the sounds).
+  const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number } | null>(null);
+  useEffect(() => {
+    if (!screenCue) return;
+    const t = setTimeout(() => setScreenCue(null), screenCue.seconds * 1000);
+    return () => clearTimeout(t);
+  }, [screenCue]);
   const playPendingSounds = useCallback(() => {
     const sounds = engine.getPendingSounds();
     for (const s of sounds) playSound(s);
     engine.clearPendingSounds();
+    const cue = engine.takeScreenCue();
+    if (cue) setScreenCue(cue);
   }, [engine, playSound]);
 
   // ── Game clock (setting.clock) and patrols (scenario.patrols) ─────────────
@@ -589,6 +683,32 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => cancelAnimationFrame(frame);
   }, [clockOn, engine, bump, playPendingSounds]);
 
+  // view.enter_camera: zoomed in on a point, easing out to the whole room (the first visit, unless every_time).
+  const [enterCam, setEnterCam] = useState<{ z: number; tx: number; ty: number; seconds: number; going: boolean } | null>(null);
+  const camSeen = useRef(new Set<string>());
+  const camView = engine.currentViewId;
+  useEffect(() => {
+    const cam = engine.getCurrentView().enter_camera;
+    if (!cam || cinematicUp || (!cam.every_time && camSeen.current.has(camView))) return;
+    camSeen.current.add(camView);
+    const z = Math.max(1, cam.zoom);
+    const fx = cam.focus[0], fy = cam.focus[1] * 0.75;   // 960x540 picture pixels
+    const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
+    setEnterCam({ z, tx, ty, seconds: cam.seconds, going: false });
+    // after `hold` seconds of black (or at once), the move starts
+    const holdMs = (cam.hold ?? 0) * 1000;
+    let r = 0;
+    const go = () => { r = requestAnimationFrame(() => requestAnimationFrame(() => setEnterCam((c) => (c ? { ...c, going: true } : c)))); };
+    const held = holdMs ? window.setTimeout(go, holdMs) : (go(), 0);
+    let finished = false;
+    const done = window.setTimeout(() => { finished = true; setEnterCam(null); }, holdMs + cam.seconds * 1000 + 100);
+    setCameraQuiet(!!cam.quiet_seconds);
+    const quiet = cam.quiet_seconds ? window.setTimeout(() => setCameraQuiet(false), cam.quiet_seconds * 1000) : 0;
+    // interrupted before it ran (React's development double-mount): let the next run start it again
+    return () => { cancelAnimationFrame(r); clearTimeout(held); clearTimeout(done); clearTimeout(quiet); if (!finished) { camSeen.current.delete(camView); setEnterCam(null); } };
+  }, [camView, cinematicUp, engine]);
+  const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
+
   const prevViewRef = useRef(engine.currentViewId);
   useEffect(() => {
     const currentView = engine.currentViewId;
@@ -604,12 +724,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   });
 
   useEffect(() => {
+    if (nudgeMode) {
+      if (showIntro || (standupSet && !standingUp) || nudgeReady) return;
+      const t = setTimeout(() => setNudgeReady(true), 2500);
+      return () => clearTimeout(t);
+    }
     if (showIntro || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
     if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
     let done = false;
-    try { done = !dev.forceTutorial && localStorage.getItem(tutorialKey) === '1'; } catch { /* no storage */ }
+    done = !dev.forceTutorial && tipsOff;
     if (done) return;
     const first = nextTip(0);
     if (first === null) return;
@@ -669,15 +794,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       // a traverse effect (a rope, a ladder): animate him along its route
       const route = engine.takeTraverse();
       if (route) traverseRef.current(route);
+      const walkIn = engine.takeWalkIn();
+      if (walkIn) walkInRef.current(walkIn);
       bump();
     },
     [engine, bump, playPendingSounds, playSound, scenario, tutorialEvent],
   );
   const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
+  const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
   const onEngineChangeRef = useRef<() => void>(() => {});
   onEngineChangeRef.current = () => {
     const route = engine.takeTraverse();
     if (route) traverseRef.current(route);
+    const walkIn = engine.takeWalkIn();
+    if (walkIn) walkInRef.current(walkIn);
     playPendingSounds();
     bump();
   };
@@ -790,7 +920,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const dt = Math.min(0.05, Math.max(0, (now - job.last) / 1000));
     job.last = now;
     const here = pointAlong(job.path, job.travelled).pt;
-    const speed = job.speed ?? (scenario.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y) * (job.area.speed ?? 1);
+    const speed = job.speed ?? (scenario.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y, here.x) * (job.area.speed ?? 1);
     job.travelled += speed * dt;
     job.walkTime += dt;
     const steps = job.locked ? null : stepConfig(job.area, job.walkSet);
@@ -819,7 +949,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
     } else if (steps && now >= job.stepAt) {
       playStep(steps);
-      job.stepAt = now + (steps.interval * 1000) / Math.max(0.3, depthScaleAt(job.area, here.y));
+      job.stepAt = now + (steps.interval * 1000) / Math.max(0.3, depthScaleAt(job.area, here.y, here.x));
     }
     if (pointAlong(job.path, job.travelled).done) { finishWalk(job); return; }
     const { pt, leg } = pointAlong(job.path, shownAt);
@@ -880,6 +1010,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     };
     walkRef.current = job;
     setPose({ x: route.path[0].x, y: route.path[0].y, facing: placed?.facing, sprite_set: walkSet, frame: 0 });
+    rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+  };
+
+  /** Walk in through the door he came by (character.walk_in): an ordinary walk, so any click takes over. */
+  walkInRef.current = (route) => {
+    const area = engine.getWalkArea();
+    if (!area || route.path.length < 2) return;
+    cancelAnimationFrame(rafRef.current);
+    const placed = engine.getCharacterPlacement();
+    const sets = scenario.character?.sprite_sets ?? {};
+    const idle = placed?.sprite_set ?? 'idle';
+    const walkSet = sets[idle]?.walk ?? (sets.walk ? 'walk' : idle);
+    const now = performance.now();
+    walkRef.current = {
+      path: route.path, travelled: 0, last: now, viewId: engine.getCurrentView().id, area, walkSet,
+      pending: null, finalFacing: route.end.facing, stepAt: now + 60, walkTime: 0, lastFrame: -1, shown: 0,
+    };
+    setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.end.facing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   };
 
@@ -993,6 +1141,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       return VERB_ORDER[(idx + 1) % VERB_ORDER.length];
     });
     setSelectedItem(null);
+    setVerbCycles((n) => n + 1);
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
@@ -1047,6 +1196,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current);
+    stopAllAudio({ oneShotsOnly: true });   // the death sting stops; the room's ambience and music carry on
     setSelectedItem(null);
     bump();
   }, [engine, bump]);
@@ -1056,6 +1206,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
+    // a clean slate for the ears too: every sound stops, and the new game's ambience and music start afresh
+    engineRef.current.dispose();
+    stopAllAudio();
+    voiceCtx.current = null;
+    prevAudioKey.current = '';
+    if (musicRef.current) { musicRef.current.src = ''; musicRef.current = null; }
+    setAudioRun((n) => n + 1);
     engineRef.current = new ScenarioEngine(scenario);
     engineRef.current.beginGame();   // a restart starts in the ship, past any prologue
     setActiveVerb('look');
@@ -1150,6 +1307,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     walkRef.current = null;
     setPose(null);
     engine.restoreCheckpoint();
+    stopAllAudio({ oneShotsOnly: true });   // the death sting stops
     undoRef.current = null;
     setSelectedItem(null);
     prevViewRef.current = engine.currentViewId;
@@ -1170,11 +1328,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     setShowIntro(false);
     if (!prologueActive || !prologue) return;
     engine.runEffects([{ type: 'set_view', view: prologue.view, sound: null }]);
+    setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
-    setPrologueFade(true);
+    // a cold open whose last shot cuts straight into play needs no fade; otherwise fade up from its black
+    if (!scenario.setting.intro_scenes?.length || scenario.setting.intro_scenes.slice(-1)[0]?.transition !== 'cut') setPrologueFade(true);
+    else { setSeamlessCut(true); window.setTimeout(() => setSeamlessCut(false), 400); }
     playPendingSounds();
     bump();
   }, [engine, prologue, prologueActive, playPendingSounds, bump]);
+  // No opening cinematic: the prologue starts at once (its first view can have its own enter_camera move).
+  useEffect(() => { if (prologueActive && !showIntro) handleIntroComplete(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
   const skipPrologue = useCallback(() => {
     setShowIntro(false);
@@ -1250,8 +1413,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const file = gameOverResult?.sound ?? scenario.setting.sounds?.[endKey];
     if (file) playSound(file);
     if (m && endKey === 'death') {
-      const start = m.volume; let k = 0;
-      const id = window.setInterval(() => { k++; m.volume = Math.max(0, start * (1 - k / 15)); if (k >= 15) { clearInterval(id); m.pause(); m.volume = start; } }, 60);
+      fadeAudio(m, 0, 900);
+      window.setTimeout(() => { m.pause(); m.volume = scenario.setting.music_volume ?? 0.3; }, 950);   // back at full volume for Undo
     }
   }, [endKey, gameOverResult?.sound, scenario, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
@@ -1271,9 +1434,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       embedded
       scenes={scenario.setting.intro_scenes}
       scenarioId={scenario.metadata.id}
-      title={scenario.metadata.title}
+      title={scenario.setting.intro_title === false ? undefined : scenario.metadata.title}
       onComplete={handleIntroComplete}
       onSkip={skipPrologue}
+      cursor={VERB_CURSORS[activeVerb]}
+      onCycleVerb={handleCycleVerb}
     />
   ) : cutscene && scenario.setting.cutscenes?.[cutscene.id]?.length ? (
     <IntroCinematic
@@ -1283,6 +1448,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       scenarioId={scenario.metadata.id}
       onComplete={handleCutsceneEnd}
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+      cursor={VERB_CURSORS[activeVerb]}
+      onCycleVerb={handleCycleVerb}
     />
   ) : null;
 
@@ -1387,7 +1554,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {(scenario.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
           )}
-          {scenario.setting.clock?.show && (
+          {scenario.setting.clock?.show && !prologueActive && (
             <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
           {engine.getMeters().map((m) => (
@@ -1412,23 +1579,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               {a.label}
             </button>
           ))}
-          {scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && (
+          {scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(scenario.setting.dev_skip).map((skip, i) => (
             <button
-              data-dev-skip
+              key={i}
+              data-dev-skip={i}
               title="Testing aid: runs setting.dev_skip"
               style={{ ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
               onClick={() => {
                 stopWalk();
                 undoRef.current = engine.snapshot();
-                engine.runEffects(scenario.setting.dev_skip!.effects);
+                engine.runEffects(skip.effects);
                 setTutIndex(null);
                 playPendingSounds();
                 bump();
               }}
             >
-              {scenario.setting.dev_skip.label}
+              {skip.label}
             </button>
-          )}
+          ))}
           {dev.isDev && (
             <button
               style={{
@@ -1491,6 +1659,27 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
       {/* Game viewport with HUD overlays */}
       <div style={styles.gameArea}>
+        <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !engine.isGameOver() ? {
+          ['--kq-shake' as string]: `${screenCue.shake}px`, animation: 'kq-cue-jiggle 0.18s linear infinite' } : undefined}>
+        <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} onPointerDownCapture={finishEnterCam}
+          style={enterCam ? {
+            transformOrigin: '0 0',
+            transform: enterCam.going ? 'none' : `translate(${enterCam.tx}px, ${enterCam.ty}px) scale(${enterCam.z})`,
+            transition: enterCam.going ? `transform ${enterCam.seconds}s cubic-bezier(0.45, 0, 0.2, 1)` : 'none',
+          } : undefined}>
+        {(() => {
+          // view.camera_drift: the whole picture breathes (a slow zoom in and out with a little pan), once any
+          // enter_camera move has settled; it starts and ends at rest, so nothing jumps.
+          const drift = !enterCam && !cinematicUp ? engine.getCurrentView().camera_drift : undefined;
+          const z = drift ? Math.max(1, drift.zoom ?? 1.04) : 1;
+          const lim = (z - 1) * 480 / z;   // the most a pan can move before an edge shows
+          const [px, py] = (drift?.pan ?? [0, 0]).map((v, i) => Math.max(-lim * (i ? 0.56 : 1), Math.min(lim * (i ? 0.56 : 1), v)));
+          return drift ? <style>{`@keyframes kq-drift { 0%,100% { transform: scale(1) translate(0,0) } 50% { transform: scale(${z}) translate(${px}px, ${py}px) } }`}</style> : null;
+        })()}
+        <div data-camera-drift={!enterCam && !cinematicUp && engine.getCurrentView().camera_drift ? 'on' : 'off'}
+          style={!enterCam && !cinematicUp && engine.getCurrentView().camera_drift ? {
+            transformOrigin: '50% 50%', animation: `kq-drift ${engine.getCurrentView().camera_drift!.seconds ?? 18}s ease-in-out infinite`,
+          } : undefined}>
         <GameView
           engine={engine}
           activeVerb={activeVerb}
@@ -1503,8 +1692,25 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onNavigateBack={handleNavigateBack}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
+          fadeRooms={!seamlessCut}
         />
+        </div>
+        </div>
+        </div>
+        {screenCue && !engine.isGameOver() && (
+          <div key={screenCue.seq} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
+            boxShadow: `inset 0 0 120px 30px rgba(${screenCue.color.join(',')},0.55)`,
+            background: `rgba(${screenCue.color.join(',')},0.06)`, animation: 'kq-cue-pulse 1.1s ease-in-out infinite' }}>
+            <style>{`@keyframes kq-cue-pulse { 0%,100% { opacity: .15 } 50% { opacity: .75 } }
+              @keyframes kq-cue-jiggle { 0%,100% { transform: translate(0,0) } 25% { transform: translate(var(--kq-shake), calc(var(--kq-shake) * -.5)) }
+                50% { transform: translate(calc(var(--kq-shake) * -.6), calc(var(--kq-shake) * .5)) } 75% { transform: translate(calc(var(--kq-shake) * .4), var(--kq-shake)) } }`}</style>
+          </div>
+        )}
 
+        {nudgeMode && (
+          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && !standingUp)
+            && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
+        )}
         {tipVisible && tutIndex !== null && (
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
@@ -1536,7 +1742,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
 
         {/* Eye-open animation scoped to viewport */}
-        {prologueFade && <EyeOpenTransition active durationMs={900} holdMs={0} onComplete={endPrologueFade} />}
+        {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
         {!skipEyeTransition && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
       </div>
 
@@ -1567,7 +1773,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 <p key={i} style={styles.messageText}>{msg}</p>
               );
             })}
-            <div style={styles.dismissHint}>click to dismiss</div>
+            {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}
           </div>
         ) : ambientText && !fullscreen ? (
           <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
@@ -1578,13 +1784,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   if (fullscreen) {
     const hasLine = !cinematicUp && messages.length > 0;
     return (
-      <div data-fullscreen style={styles.fsContainer}>
+      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
+        <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
+        {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black */}
+        {!cinematicUp && engine.getCurrentView().background_file && (
+          <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(scenario.metadata.id, engine.getCurrentView().background_file!)})` }} />
+        )}
         <div style={styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
           <div data-viewport style={{ position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
             {viewport}
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
-          <div style={styles.fsTop}>
+          <div data-hud-fade style={styles.fsTop}>
             <div style={styles.fsTopLeft}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
@@ -1599,19 +1810,37 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               {(scenario.setting.max_score || engine.getScore() > 0) && (
                 <div style={{ ...styles.score, marginBottom: 6 }} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
               )}
+              <button data-fullscreen-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => toggleFullscreen()}>
+                {isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
+              </button>
+              <button data-tips-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => {
+                const off = !tipsOff;
+                setTipsOff(off);
+                try { if (off) localStorage.setItem(tipsOffKey, '1'); else localStorage.removeItem(tipsOffKey); } catch { /* no storage: this game only */ }
+                if (off) setTutIndex(null);
+                else if (tutRef.current === null) { const first = nextTip(0); if (first !== null) setTutIndex(first); }
+              }}>
+                {tipsOff ? 'Tips: off' : 'Tips: on'}
+              </button>
               {titleRight}
             </div>
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
-          {!cinematicUp && (
-            <button data-items-tab style={{ ...styles.fsButton, position: 'absolute', left: 12, bottom: 12, zIndex: 70, color: inventoryOpen ? '#e0c060' : '#b8a878' }} onClick={() => setInventoryOpen((o) => !o)}>
-              {inventoryOpen ? '▾' : '▸'} Items{inventory.length > 0 ? ` (${inventory.length})` : ''}
-            </button>
+          {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
+          {inventory.length > 0 && (
+            <div data-items-tray data-hud-dim style={styles.fsItems}>
+              <InventoryPanel
+                items={inventory}
+                selectedItem={selectedItem}
+                scenarioId={scenario.metadata.id}
+                onItemSelect={handleItemSelect}
+                onItemExamine={handleItemExamine}
+                showCombineTip={!combinedOnce}
+                vertical
+              />
+            </div>
           )}
-          {!cinematicUp && inventoryOpen && (
-            <div data-items-tray style={styles.fsTray}>{inventoryPanel}</div>
-          )}
-          {hasLine && <div style={styles.fsLines}>{messageBlock}</div>}
+          {hasLine && <div data-lines style={styles.fsLines}>{messageBlock}</div>}
         </div>
         {overlays}
       </div>

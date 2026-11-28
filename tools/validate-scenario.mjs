@@ -181,7 +181,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
     else if (+m[1] < 1 || +m[1] > nLines) errors.push(`${ctx} ${where}: cue "${c}" but the scene has ${nLines} line(s)`);
   };
   (sc.sounds || []).forEach((snd, j) => { asset(snd.file, `${ctx} sound #${j + 1}`); cueOk(snd.cue, `sound #${j + 1}`); });
-  (sc.effects || []).forEach((e, j) => cueOk(e.cue, `effect #${j + 1}`));
+  (sc.effects || []).forEach((e, j) => { cueOk(e.cue, `effect #${j + 1}`); if (e.type === 'backdrop') asset(e.image, `${ctx} effect #${j + 1} backdrop`); });
   (sc.sprites || []).forEach((sp, j) => { cueOk(sp.cue, `sprite #${j + 1}`); cueOk(sp.until_cue, `sprite #${j + 1} until_cue`); });
   (sc.lines || []).forEach((l, j) => {
     if (!l.text) errors.push(`${ctx} line #${j + 1}: no text`);
@@ -196,7 +196,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`${ctx}: ambient light #${j + 1} missing numeric "${k}"`);
   });
-  if (!sc.background && !(sc.lines || []).length) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
+  if (!sc.background && !(sc.lines || []).length && !sc.title_card) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
 });
 
 if (!viewIds.has(s.setting?.initial_view)) errors.push(`setting.initial_view "${s.setting?.initial_view}" is not a view`);
@@ -268,7 +268,7 @@ for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interacti
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
-effs(s.setting?.dev_skip?.effects, 'setting.dev_skip');
+[].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {
   const ctx = `patrol ${p.id}`;
@@ -324,7 +324,10 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
       (wa.blocked || []).forEach((o, oi) => { if (oi !== bi && b.some((p) => W.strictlyInsideOutline(pt(p), o))) errors.push(`${ctx}.blocked[${bi}] overlaps blocked[${oi}]`); });
     });
     const ds = wa.depth_scale;
-    if (ds && (!(ds.far > 0) || !(ds.near > 0) || !(ds.far_y < ds.near_y))) warnings.push(`${ctx}.depth_scale: expects far > 0, near > 0 and far_y < near_y`);
+    const pair = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
+    if (ds && (!(ds.far > 0) || !(ds.near > 0))) warnings.push(`${ctx}.depth_scale: expects far > 0 and near > 0`);
+    else if (ds && (ds.far_at || ds.near_at) && !(pair(ds.far_at) && pair(ds.near_at) && (ds.far_at[0] !== ds.near_at[0] || ds.far_at[1] !== ds.near_at[1]))) warnings.push(`${ctx}.depth_scale: far_at and near_at must be two different [x, y] points`);
+    else if (ds && !ds.far_at && !(ds.far_y < ds.near_y)) warnings.push(`${ctx}.depth_scale: expects far_y < near_y (or far_at/near_at points)`);
     if (!v.character) { warnings.push(`${ctx}: view has no character placement, so nobody walks here`); continue; }
     if (!s.character) { warnings.push(`${ctx}: scenario has no character config`); continue; }
     const start = { x: v.character.x, y: v.character.y };

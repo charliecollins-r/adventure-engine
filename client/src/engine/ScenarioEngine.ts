@@ -1,4 +1,4 @@
-import { facingFromDelta, nearestFloorPoint } from './walkable';
+import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import type {
   Facing,
   StandPoint,
@@ -37,7 +37,7 @@ export interface EngineSnapshot {
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
-  score: number; scoredIds: string[]; clock: number;
+  score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>;
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
@@ -79,6 +79,9 @@ export class ScenarioEngine {
   private eventsFired = new Set<string>();
   private eventsActive = new Set<string>();
   private _pendingSounds: string[];
+  /** A patrol's warn_cue waiting for the player to show it (taken with takeScreenCue()). */
+  private _screenCue: { shake: number; color: [number, number, number]; seconds: number; seq: number } | null = null;
+  private _screenCueSeq = 0;
   private _dialoguePrompt: string | null;
   private _dialogueChoices: DialogueChoice[];
   private _activeWidgetId: string | null;
@@ -93,6 +96,8 @@ export class ScenarioEngine {
   private _transitionSound: string | null | undefined = undefined;
   /** A traverse effect waiting for the UI to animate it. */
   private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
+  /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
+  private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
   private animationRuns: Record<string, number> = {};
   /** Seconds of play (setting.clock); advanced by the UI with advanceClock(). */
@@ -103,6 +108,8 @@ export class ScenarioEngine {
   private patrolEntered = new Set<string>();
   /** Seconds each patrol has had the player in plain sight. */
   private patrolSeen: Record<string, number> = {};
+  /** When each `first_after` patrol's `when` first held (game-clock seconds). */
+  private patrolStarted: Record<string, number> = {};
   /** Patrol legs already heard from next door ("patrol:sweep:stop"). */
   private patrolHeard = new Set<string>();
   /** Views next door to each view: rooms with an exit (a Move interaction that can set_view) into it. Built on first use. */
@@ -356,6 +363,12 @@ export class ScenarioEngine {
   }
 
   /** Register a callback for state changes that happen outside an action (delayed effects). */
+  /** This game is over for good (Main menu, Restart): nothing timed fires any more, and nobody is told of changes. */
+  dispose(): void {
+    this.epoch++;
+    this.changeListener = null;
+  }
+
   setChangeListener(fn: (() => void) | null): void {
     this.changeListener = fn;
   }
@@ -859,14 +872,21 @@ export class ScenarioEngine {
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this._isHiding = false; }
 
+  /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
+  private patrolFirst(p: Patrol): number | null {
+    if (p.first_after == null) return p.first_at ?? p.period;
+    const start = this.patrolStarted[p.id];
+    return start == null ? null : start + p.first_after;
+  }
+
   /** Where a patrol is in its cycle at time t, relative to the room the player is in. */
   private patrolStatus(p: Patrol, t: number = this._clock): {
     sweep: number; u: number; here: boolean; approaching: boolean; stop: number;
   } | null {
     if (!this.patrolsEnabled || !p.period || !p.stops?.length) return null;
     if (!this.evaluateConditions(p.when)) return null;
-    const first = p.first_at ?? p.period;
-    if (t < first - (p.warn_seconds ?? 5)) return null;
+    const first = this.patrolFirst(p);
+    if (first == null || t < first - (p.warn_seconds ?? 5)) return null;
     const warn = p.warn_seconds ?? 5;
     const view = this._currentViewId;
     // The sweep under way, and the next one (whose warning may already have started).
@@ -923,8 +943,8 @@ export class ScenarioEngine {
   /** The leg of the sweep under way, if a patrol is walking through some room right now. */
   private patrolLeg(p: Patrol, t: number = this._clock): { sweep: number; stop: number } | null {
     if (!this.patrolsEnabled || !p.period || !p.stops?.length || !this.evaluateConditions(p.when)) return null;
-    const first = p.first_at ?? p.period;
-    if (t < first) return null;
+    const first = this.patrolFirst(p);
+    if (first == null || t < first) return null;
     const sweep = Math.floor((t - first) / p.period);
     const u = t - (first + sweep * p.period);
     const stop = p.stops.findIndex((s) => u >= s.enter && u < s.leave);
@@ -942,6 +962,7 @@ export class ScenarioEngine {
     let changed = this.advanceCycles();
     if (this.advancePursuers(seconds)) { if (this._gameOver) return true; changed = true; }
     for (const p of this.scenario.patrols ?? []) {
+      if (p.first_after != null && this.patrolStarted[p.id] == null && this.evaluateConditions(p.when)) this.patrolStarted[p.id] = this._clock;
       const st = this.patrolStatus(p);
       // Heard through the wall: it comes into a room next door to the player's.
       if (p.nearby_sound && !st) {
@@ -966,6 +987,8 @@ export class ScenarioEngine {
         const text = stop.warn_message ?? p.warn_message;
         if (text) this._messages = [text];
         if (p.warn_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.warn_sound] ?? p.warn_sound);
+        if (p.warn_cue) this._screenCue = { shake: p.warn_cue.shake ?? 2, color: p.warn_cue.color ?? [255, 30, 20],
+          seconds: p.warn_cue.seconds ?? p.warn_seconds ?? 5, seq: ++this._screenCueSeq };
         changed = true;
       }
       if (st.here) {
@@ -1031,6 +1054,40 @@ export class ScenarioEngine {
 
   /** The transition sound the last set_view asked for, once (undefined = use the view's default). */
   /** The route of the last traverse effect (for the UI to animate), once. The engine has already moved him to its end. */
+  /** The walk-in route after going through a door (character.walk_in), once. The engine already has him at its end. */
+  takeWalkIn(): { path: StandPoint[]; end: StandPoint } | null {
+    const t = this._walkIn; this._walkIn = null; return t;
+  }
+
+  /** He came in at `at`: walk a few steps toward the middle of the floor (character.walk_in). Sets _walkIn. */
+  private planWalkIn(at: StandPoint): void {
+    const cfg = this.scenario.character?.walk_in;
+    const area = this.getWalkArea();
+    if (!cfg || !area) return;
+    // into the room = toward the middle of the floor (its area centroid; findPath snaps it onto the floor)
+    let cx = 0, cy = 0, a2 = 0;
+    const f = area.floor;
+    for (let i = 0; i < f.length; i++) {
+      const [x0, y0] = f[i], [x1, y1] = f[(i + 1) % f.length];
+      const c = x0 * y1 - x1 * y0;
+      a2 += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c;
+    }
+    if (Math.abs(a2) < 1) return;
+    const centre = { x: cx / (3 * a2), y: cy / (3 * a2) };
+    const want = (typeof cfg === 'number' ? cfg : 140) * depthScaleAt(area, at.y, at.x);
+    const route = findPath(area, at, centre);
+    const len = pathLength(route);
+    if (len < 12) return;                              // he's already at the room's resting spot
+    const d = Math.max(Math.min(want, len), Math.min(len, 30));
+    const { pt, leg } = pointAlong(route, d);
+    const path = [...route.slice(0, leg), pt].map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+    if (path.length < 2) return;
+    const a = path[path.length - 2], b = path[path.length - 1];
+    const end: StandPoint = { x: b.x, y: b.y, facing: facingFromDelta(b.x - a.x, b.y - a.y) };
+    this._characterPos = end;
+    this._walkIn = { path, end };
+  }
+
   takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null {
     const t = this._traverse; this._traverse = null; return t;
   }
@@ -1221,6 +1278,11 @@ export class ScenarioEngine {
     this._messages = messages;
     this.checkGameEndConditions();
     return { solved: false, feedback, messages };
+  }
+
+  /** The patrol warning's screen cue, once (null when there is none new). */
+  takeScreenCue(): { shake: number; color: [number, number, number]; seconds: number; seq: number } | null {
+    const c = this._screenCue; this._screenCue = null; return c;
   }
 
   getPendingSounds(): string[] {
@@ -1431,6 +1493,8 @@ export class ScenarioEngine {
     this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
+            this._walkIn = null;
+            if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
             this._transitionSound = 'sound' in e ? (e.sound ?? null) : undefined;
             const decay = this.scenario.setting.noise_decay ?? 0;
             if (decay > 0) this._noiseLevel = Math.max(0, this._noiseLevel - decay);
@@ -1696,7 +1760,7 @@ export class ScenarioEngine {
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
-      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock,
+      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
     });
   }
@@ -1710,7 +1774,7 @@ export class ScenarioEngine {
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
-    this._clock = s.clock ?? 0; this.patrolSeen = {};
+    this._clock = s.clock ?? 0; this.patrolSeen = {}; this.patrolStarted = { ...(s.patrolStarted ?? {}) };
     if (s.meters) this.meterValues = s.meters;
     this.meterEmptied = new Set(s.meterEmptied ?? []);
     if (s.pursuers) this.pursuerState = s.pursuers;

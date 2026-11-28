@@ -3,51 +3,120 @@
     cd scenarios/the-harvest && python3 scripts/build_intro_v2.py
 
 The opening, about 80 seconds (design: the "First Impression" doc):
-  1. Cold open (setting.intro_scenes): the title, then Earth and LUMEN-7 fade up with the pilot's breathing; one line of
-     his own voice-over (N1). It ends on exactly the picture the game starts on, so the cut is seamless.
-  2. The spacewalk (view intro_spacewalk, the prologue): playable. Relay Control asks for eyes on the satellite (C1),
-     the pilot answers (P1). The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
-  3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Control can't explain it (C2).
+  1+2. The spacewalk (view intro_spacewalk, the prologue), playable from the first frame: it fades up close on his helmet
+     and the camera eases out to the whole picture (view enter_camera) while Relay Control asks for eyes on the
+     satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
+  3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
-     respond" under the cataloguing, the pods and the dark (C4, fainter each time). Then the wake-up in the Stasis Hold.
+     respond" under the cataloguing, the pods and the dark (R6, fainter each time). Then the wake-up in the Stasis Hold.
 
 Voices: the pilot is the Silas voice (the same voice that narrates the rooms) with a helmet-mic filter on lines he says
 to Control (message style "comms"); Relay Control is the Emily voice through the radio filter (style "radio").
 Audio lives in intro/audio/v2/ (mastered by master_intro_audio.py).
 """
-import json, os, re
+import json
+import os, re, subprocess
+from PIL import Image
 
 PATH = 'scenario.json'
 A = 'intro/audio/v2/'
 SPACE = 'intro_spacewalk'
 PANEL = 'intro_panel_closeup'
 
-# Clip lengths in seconds (measured), so lines follow each other without overlapping.
-LEN = {'c1': 6.19, 'p1': 6.92, 'p3': 2.59, 'p4': 6.35, 'c2': 9.40}
-
-C1 = "Outrider, Relay. Still nothing from LUMEN on our end. Tell me you've got eyes on it."
-P1 = "“Eyes on it. Big, expensive, and not talking. Heading for the access panel.”"
-P3 = "“Panel's open. ...Huh.”"
-P4 = "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”"
+# Relay Control is an android dispatcher: polite, literal, deadpan, and a little proud of its own diligence. The opening is
+# an ordinary shift (his radio, a bit of banter, a silent relay to fix); the only seeds are ones that sound like routine:
+# LUMEN-7's nine days of silence, and the android's star count, which pays off when the stars go out.
+# Relay's lines are r1-r6 (intro/audio/v2/r*.mp3, a new android voice); the pilot's new reply is p0. Each is voiced as
+# soon as its clip exists (re-run this script); until then it plays as a subtitle, with the radio squelch.
+R1 = "Outrider, this is Relay Control. Your music is on the open channel. Again."
+P0 = "\u201cThat's not noise, Relay. That's morale.\u201d"
+R2 = "Noted. Morale is a maintenance item. LUMEN-7 has been silent for nine days. Please make it stop being silent."
+P1 = "\u201cEyes on it. Big, expensive, and not talking. Heading for the access panel.\u201d"
+R3 = "For your log: star-field reference is nominal. Four thousand, one hundred and twelve stars. I counted them. You are welcome."
+P3 = "\u201cPanel's open. ...Huh.\u201d"
+P4 = "\u201cControl, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.\u201d"
+# Relay's answer to the missing boards is the old Control line (owner: the android's "Recounting" was long and flat; this one is urgent)
 C2 = "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great."
-P5 = "“Control. The stars.”"
-C3 = "Outrider, long-range is showing something. It's big. It's right on top of y—"
-P6 = "“Control, something's pulling me in, I can't—”"
-C4 = "Outrider, respond. Outrider, come back."
+P5 = "\u201cControl. The stars.\u201d"
+# the harvester's reveal: the old Control line (owner: the android's "Size: large. Distance: zero." fell flat)
+C3 = "Outrider, long-range is showing something. It's big. It's right on top of y\u2014"
+P6 = "\u201cControl, something's pulling me in, I can't\u2014\u201d"
+R6 = "Outrider, respond. ...Outrider. Logging it."
+SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmission (scripts/make_radio_rock.py)
 
-EVA = {'file': 'intro/sprites/eva.png', 'frame_width': 386, 'frame_height': 419, 'columns': 5, 'frame_rate': 0}
+
+def clip_len(lid, text):
+    """A clip's length in seconds (measured), or an estimate from the text while it isn't recorded yet."""
+    f = A + lid + '.mp3'
+    if os.path.exists(f):
+        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout
+        return round(float(out), 2)
+    return round(max(2.5, len(text) * 0.065 + 0.6), 2)
+
+
+LEN = {k: clip_len(k, v) for k, v in {'r1': R1, 'p0': P0, 'r2': R2, 'p1': P1, 'r3': R3, 'p3': P3, 'p4': P4, 'c2': C2}.items()}
+
+
+def cline(text, lid, style=None, static=None, pause=0.4):
+    """A cutscene line, voiced when its clip exists."""
+    ln = {'text': text, 'pause': pause}
+    if os.path.exists(A + lid + '.mp3'): ln['voice'] = A + lid + '.mp3'
+    if style: ln['style'] = style
+    if static is not None: ln['static'] = static
+    return ln
+
+
 SUN = {'x': 0.97, 'y': 0.04, 'radius': 0.22, 'color': [255, 214, 160], 'alpha': 0.3, 'pulse_speed': 0.15, 'pulse_amount': 0.3, 'phase': 0}
 START = [330, 450]          # where the pilot floats: the same in the cold open and the playable view
+HELMET = [START[0] + 4, START[1] - 118]   # his helmet in the cold open (the float sprite is ~142 tall at EVA_SCALE): the first shot's centre
+TETHER_AT = [536, 384]     # his safety tether's hardpoint: the lower-left corner of LUMEN-7's gold body (960x720)
+TETHER = {'color': [225, 205, 150], 'width': 2}
+def tether_fx(sprite_index, waist, sag=40, **extra):
+    """The tether in a cinematic shot: a rope effect from the hardpoint to a sprite's waist (offset in sprite pixels from its feet)."""
+    return {'type': 'rope', 'from': TETHER_AT, 'to_sprite': sprite_index, 'offset': [0, -waist], 'sag': sag, **TETHER, **extra}
 PANEL_SPOT = [482, 505]     # where he works the panel: his stand point by LUMEN-7's gold body, and where the stars scene finds him
-EVA_SCALE = 0.33
+EVA_SCALE = 0.2    # the v3 float sheet (709 px cells): about the same height on screen as the old drift art
+# Perspective on the spacewalk (walk_area.depth_scale along a line): drifting toward LUMEN-7 (right and up) he gets
+# smaller, down to ~0.74x by the satellite and the docked Outrider (half the height of its gold body; they are at the same depth); toward the left of the
+# picture, nearer the camera, he grows to 1.035x; at his start spot he is ~0.92x. He can float almost anywhere in the picture.
+DEPTH = {'far_at': [500, 480], 'near_at': [230, 470], 'far': 0.72, 'near': 1.035}   # by the panel ~0.74x: half the height of LUMEN-7's gold body (owner); the satellite and the docked Outrider are at the same, far depth
+
+
+def depth_at(pt):
+    (fx, fy), (nx, ny) = DEPTH['far_at'], DEPTH['near_at']
+    dx, dy = nx - fx, ny - fy
+    k = ((pt[0] - fx) * dx + (pt[1] - fy) * dy) / (dx * dx + dy * dy)
+    return DEPTH['far'] + max(0.0, min(1.0, k)) * (DEPTH['near'] - DEPTH['far'])
+
+
+PANEL_SCALE = round(EVA_SCALE * depth_at(PANEL_SPOT), 4)   # his size at the panel, where the cutscene picks him up
+HELMET = [START[0] + 4, round(START[1] - 118 * depth_at(START))]   # his helmet at his start size: the opening shot's centre
+# the drifting pilot (drill on his belt): the spacewalk, the cold open's last frame and the stars scene
+def _cell(path, columns):
+    """(frame_width, frame_height) of a built sheet, so a rebuild of the art can't leave stale sizes here."""
+    from PIL import Image
+    w, h = Image.open(path).size
+    return w // columns, h
+# the pilot floating (scripts/build_eva_v3.py, the owner's v3 sheets): two near-identical poses, a slow breathing loop.
+# There's no swimming in orbit, so the same loop plays while he drifts to where you click.
+DRIFT = {'file': 'intro/sprites/eva_float_v3.png', 'frame_width': _cell('intro/sprites/eva_float_v3.png', 2)[0], 'frame_height': _cell('intro/sprites/eva_float_v3.png', 2)[1], 'columns': 2, 'frame_rate': 0}
+# cutscene poses (scripts/build_eva_v3.py): 0 drilling, 1 alarm, 2 taken, 3 limp. 0.6 = the old eva.png's size on screen
+EVA = {'file': 'intro/sprites/eva_cutscene_v3.png', 'frame_width': _cell('intro/sprites/eva_cutscene_v3.png', 4)[0], 'frame_height': _cell('intro/sprites/eva_cutscene_v3.png', 4)[1], 'columns': 4, 'frame_rate': 0}
+EVA_K = 419 / EVA['frame_height']
+STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the stars shot's push-in ends and the shadow shot starts
 
 
 def msg(text, voice=None, style=None, static=None):
     m = {'type': 'message', 'text': text}
-    if voice: m['voice'] = A + voice + '.mp3'
+    if voice and os.path.exists(A + voice + '.mp3'): m['voice'] = A + voice + '.mp3'
     if style: m['style'] = style
     if static is not None: m['static'] = static
     return m
+
+
+def radio(text, lid, static=0.2):
+    """An incoming transmission from Relay: the squelch, then the line."""
+    return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static)]
 
 
 def later(seconds, *effects):
@@ -133,68 +202,74 @@ def tip(lid, done_when, **extra):
     return t
 
 
-# ── 1. Cold open ──────────────────────────────────────────────────────────────
-COLD_OPEN = [{
-    'background': 'intro/backgrounds/intro_orbit.webp',
-    'loop': A + 'breath_loop.mp3',
-    'camera': {'from': {'zoom': 1.12, 'x': -40, 'y': -20}, 'to': {'zoom': 1}, 'seconds': 13},
-    'sprites': [{**EVA, 'frames': [0], 'scale': EVA_SCALE, 'at': START, 'bob': {'amount': 5, 'period': 4.5}}],
-    'ambient_lighting': {'lights': [SUN]},
-    'effects': [{'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 600, 380], 'count': 26, 'size': 2, 'color': [255, 255, 255], 'alpha': 0.8}],
-    'lines': [{'text': 'Relay satellite LUMEN-7 went quiet nine days ago.\nSomebody had to go up and knock.', 'voice': A + 'n1.mp3', 'pause': 3.4}],
-    'music': 'intro/audio/bed_stargazer.mp3', 'music_volume': 0.5,
-    'hold': 13, 'tail': 0.8, 'fade_in': 3.5,
-}]
-
 # ── 4. The abduction ──────────────────────────────────────────────────────────
 ABDUCTION = [
     {   # the stars go out, seen from where he is: the same orbit picture as the spacewalk, the pilot at the panel
         'background': 'intro/backgrounds/intro_orbit.webp',
         'loop': A + 'breath_loop.mp3',
         'sound': A + 'stars_out.mp3',
-        'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.12, 'x': 70, 'y': 30}, 'seconds': 12},
+        'sounds': [{'file': 'intro/audio/rumble.mp3', 'volume': 0.85, 'delay': 4.5}],   # felt as the edge comes across
+        # his radio song keeps going, then crackles out into static as the stars die
+        'music': 'intro/audio/radio_rock_out.mp3', 'music_loop': False, 'music_volume': 0.3,
+        # a slow push in on him as the stars die (ends where the next shot starts, so the cut doesn't jump)
+        'camera': {'from': {'zoom': 1}, 'to': STARS_END, 'seconds': 14},
         'sprites': [
-            {**EVA, 'frames': [0], 'scale': EVA_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'until_cue': 'line:1', 'fade': 0.01},
-            {**EVA, 'frames': [2], 'scale': EVA_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'fade': 0.01}],
+            # the harvester's leading edge slides across the sky from the right, swallowing the stars as it comes
+            {'file': 'intro/sprites/harvester_edge.png', 'frame_width': 2000, 'frame_height': 512, 'columns': 1, 'frame_rate': 0, 'frames': [0],
+             'scale': 0.6, 'at': [1700, 250], 'move': {'to': [430, 250], 'seconds': 9, 'delay': 3.4}},
+            {**DRIFT, 'frames': [0], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'until_cue': 'line:1', 'fade': 0.01},
+            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'fade': 0.01}],
         'ambient_lighting': {'lights': [SUN]},
         'effects': [
             # something vast slides across the sky: the stars go out in a front from the right, the light dims behind it
-            {'type': 'stars_out', 'area': [0, 0, 960, 330], 'count': 110, 'seconds': 7.5, 'delay': 0.6, 'from': 'right'},
-            {'type': 'shade', 'color': [0, 0, 0], 'from': 0, 'to': 0.6, 'seconds': 8, 'delay': 1.2, 'direction': 'down', 'area': [0, 0, 960, 720]}],
-        'lines': [{'text': P5, 'voice': A + 'p5.mp3', 'pause': 4.2}],
-        'hold': 9.5, 'tail': 0.3, 'fade_in': 0.9, 'transition': 'cut',
+            # (they start dying under "long-range is acting up", so Control's joke lands on the sky going dark)
+            {'type': 'stars_out', 'area': [0, 0, 960, 330], 'count': 110, 'seconds': 7.5, 'delay': 3.6, 'from': 'right'},
+            {'type': 'backdrop', 'image': 'intro/backgrounds/intro_orbit_starless.webp', 'from': 0, 'to': 1, 'seconds': 7, 'delay': 3.8},
+            {'type': 'shade', 'color': [0, 0, 0], 'from': 0, 'to': 0.35, 'seconds': 8, 'delay': 4.2, 'direction': 'down', 'area': [0, 0, 960, 720]},
+            {'type': 'shake', 'amount': 1.5, 'cue': 'line:1', 'until': 20},
+            tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30)],
+        'lines': [cline(C2, 'c2', 'radio', 0.35, 2.4), cline(P5, 'p5', pause=0.6)],   # C2 waits for his radio to scramble out (2.4 s)
+        'hold': 13, 'tail': 0.6, 'fade_in': 0.6, 'transition': 'cut',
     },
     {   # the harvester: revealed out of the dark, enormous and green; Control is cut off
         'background': 'intro/backgrounds/intro_shadow.webp',
         'loop': A + 'breath_loop.mp3',
-        'camera': {'from': {'zoom': 1.15, 'y': 40}, 'to': {'zoom': 1, 'y': 0}, 'seconds': 9},
-        'sprites': [{**EVA, 'frames': [2], 'scale': 0.22, 'at': [150, 485], 'bob': {'amount': 4, 'period': 4}, 'rotate': 8}],
+        'camera': {'from': STARS_END, 'to': {'zoom': 1, 'x': 0, 'y': -30}, 'seconds': 8},
+        # the alarm pose where the stars shot left him: same spot, same height on screen (its feet sit 25 px higher in the cell)
+        'sprites': [{**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'rotate': 8}],
         'ambient_lighting': {'lights': [
             {'x': 0.47, 'y': 0.16, 'radius': 0.3, 'color': [70, 255, 190], 'alpha': 0.22, 'pulse_speed': 0.35, 'pulse_amount': 0.5, 'phase': 0},
             {'x': 0.22, 'y': 0.22, 'radius': 0.18, 'color': [70, 255, 190], 'alpha': 0.14, 'pulse_speed': 0.27, 'pulse_amount': 0.6, 'phase': 1.5},
             {'x': 0.78, 'y': 0.2, 'radius': 0.18, 'color': [70, 255, 190], 'alpha': 0.14, 'pulse_speed': 0.31, 'pulse_amount': 0.6, 'phase': 3.1}]},
         'effects': [
-            {'type': 'shade', 'color': [0, 0, 0], 'from': 0.92, 'to': 0, 'seconds': 3.5, 'direction': 'none'},
-            {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8}],
-        'lines': [{'text': C3, 'voice': A + 'c3.mp3', 'style': 'radio', 'static': 0.65, 'pause': 1.6}],
+            {'type': 'shade', 'color': [0, 0, 0], 'from': 0.45, 'to': 0, 'seconds': 3, 'direction': 'none'},
+            {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
+            tether_fx(0, 345, sag=20)],   # pulled taut toward the ship
+        'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
         'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9}],
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
-        'hold': 7, 'tail': 1.6, 'fade_in': 0.01,
+        # "...right on top of y—": the beam shot cuts in on the cut-off word (the clip ends 0.3 s after it)
+        'hold': 0, 'tail': 0, 'fade_in': 0.01, 'transition': 'cut',
     },
     {   # the harvest beam
         'background': 'intro/backgrounds/intro_taken.webp',
         'sound': A + 'harvest.mp3',
         'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.14, 'y': -60}, 'seconds': 9},
-        'sprites': [{**EVA, 'frame_rate': 0.45, 'frames': [3, 3, 3, 3, 4], 'loop': False, 'scale': 0.42, 'at': [470, 650],
-                     'move': {'to': [482, 110], 'scale': 0.05, 'seconds': 8, 'delay': 0.4}, 'spin': 150}],
+        'sprites': [{**EVA, 'frame_rate': 0.45, 'frames': [2, 2, 2, 2, 3], 'loop': False, 'scale': round(0.42 * EVA_K, 3), 'at': [470, 650],
+                     'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.4}, 'spin': 150}],
         'ambient_lighting': {'lights': [
             {'x': 0.5, 'y': 0.13, 'radius': 0.3, 'color': [230, 255, 170], 'alpha': 0.35, 'pulse_speed': 0.8, 'pulse_amount': 0.25, 'phase': 0},
             {'x': 0.53, 'y': 0.65, 'radius': 0.22, 'color': [230, 255, 170], 'alpha': 0.14, 'pulse_speed': 0.5, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [
             {'type': 'particles', 'motion': 'rise', 'area': [360, 130, 260, 590], 'count': 60, 'size': 3, 'color': [240, 255, 200], 'alpha': 0.85, 'speed': 60},
             {'type': 'shake', 'amount': 3, 'delay': 0.5, 'until': 9}],
-        'lines': [{'text': P6, 'voice': A + 'p6.mp3', 'pause': 0.6}],
+        'lines': [cline(P6, 'p6', pause=0.6)],
         'hold': 7.5, 'tail': 0.4, 'transition': 'flash',
+    },
+    {   # the title, on black, straight out of the beam's white flash
+        'title_card': 'The Harvest',
+        'sound': 'intro/audio/title_hit.mp3',
+        'hold': 5, 'tail': 0.4, 'fade_in': 0.35,
     },
     {   # catalogued: Control calls into nothing
         'background': 'intro/backgrounds/intro_catalogue.webp',
@@ -207,72 +282,97 @@ ABDUCTION = [
             {'x': 0.59, 'y': 0.17, 'radius': 0.2, 'color': [90, 255, 170], 'alpha': 0.22, 'pulse_speed': 0.4, 'pulse_amount': 0.3},
             {'x': 0.52, 'y': 0.55, 'radius': 0.18, 'color': [90, 255, 170], 'alpha': 0.12, 'pulse_speed': 0.25, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [{'type': 'sweep', 'area': [350, 330, 360, 130], 'color': [110, 255, 180], 'period': 3.2, 'alpha': 0.5}],
-        'lines': [{'text': C4, 'voice': A + 'c4.mp3', 'style': 'radio', 'static': 0.55, 'pause': 2.2}],
-        'music': None, 'hold': 7, 'tail': 1,
+        'lines': [cline(R6, 'r6', 'radio', 0.55, 1.0)],
+        'music': None, 'hold': 5.5, 'tail': 0.6,
     },
     {   # filed away in a pod
         'background': 'intro/backgrounds/intro_pods.webp',
         'loop': A + 'pod.mp3',
-        'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.12, 'y': -10}, 'seconds': 9},
+        'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.12, 'y': -10}, 'seconds': 6},
         'sprites': [{'file': 'intro/sprites/pod_float.png', 'frame_width': 306, 'frame_height': 602, 'columns': 3, 'frames': [1], 'frame_rate': 0,
                      'scale': 0.43, 'at': [482, 542], 'bob': {'amount': 5, 'period': 6}, 'opacity': 0.88,
                      'filter': 'sepia(0.55) saturate(1.5) hue-rotate(-10deg) brightness(0.85)'}],
         'ambient_lighting': {'lights': [{'x': 0.5, 'y': 0.45, 'radius': 0.22, 'color': [255, 176, 60], 'alpha': 0.18, 'pulse_speed': 0.2, 'pulse_amount': 0.35, 'phase': 0}]},
         'effects': [{'type': 'particles', 'motion': 'rise', 'area': [418, 110, 135, 440], 'count': 18, 'size': 3, 'color': [255, 236, 180], 'alpha': 0.7, 'speed': 25}],
-        'lines': [{'text': C4, 'voice': A + 'c4.mp3', 'style': 'radio', 'static': 0.8, 'pause': 2.6}],
-        'hold': 8, 'tail': 1.2,
+        'hold': 5, 'tail': 0.6,
     },
     {   # the dark: a heartbeat, the glass gives
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 3.6}],
-        'lines': [{'text': C4, 'voice': A + 'c4.mp3', 'style': 'radio', 'static': 0.95, 'pause': 1.0}],
-        'hold': 7.5, 'tail': 0.3,
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4}],
+        'lines': [cline(R6, 'r6', 'radio', 0.95, 0.5)],
+        'hold': 4.2, 'tail': 0.3,
     },
 ]
 
 # ── 2. The spacewalk ──────────────────────────────────────────────────────────
+OPEN_HOLD = 1.5   # seconds of black with only the radio playing, before the fade up and the move begin
+TUNE_END = 5.6   # he tunes his radio (a hand on his helmet) until the song settles (make_radio_rock.py TUNE_SECONDS)
+VOICE_AT = OPEN_HOLD + 7   # Relay's first call (owner: two seconds later than at first), well after the radio has settled on the song
+T_R1 = VOICE_AT
+T_P0 = T_R1 + LEN['r1'] + 0.5
+T_R2 = T_P0 + LEN['p0'] + 0.6
+T_P1 = T_R2 + LEN['r2'] + 0.5
+T_DONE = T_P1 + LEN['p1'] + 0.6
+
 SPACE_VIEW = {
     'id': SPACE, 'name': 'LUMEN-7, High Orbit',
     'background_key': SPACE, 'background_file': 'intro/backgrounds/intro_orbit.webp',
     'objects': ['sw_lumen_body', 'sw_outrider', 'sw_dish', 'sw_solar_wing', 'sw_earth'],
-    'character': {'x': START[0], 'y': START[1], 'facing': 'right', 'sprite_set': 'eva', 'shadow': {'opacity': 0}},
-    'walk_area': {'floor': [[60, 330], [300, 300], [470, 330], [520, 460], [528, 525], [430, 575], [200, 600], [60, 565]],
-                  'motion': 'smooth', 'speed': 0.55, 'footsteps': False},
+    'character': {'x': START[0], 'y': START[1], 'facing': 'right', 'sprite_set': 'eva_tune', 'shadow': {'opacity': 0},   # tuning his radio
+                  'tether': {'from': TETHER_AT, 'attach': [0.5, 0.55], 'sag': 40, **TETHER}},   # clipped to LUMEN-7 wherever he drifts
+    # the opening shot: a fade up from black that lasts the whole move, close on his helmet, easing out to the whole
+    # picture, with his breathing and the ambient bed from the first frame; no voices until VOICE_AT
+    'enter_camera': {'focus': HELMET, 'zoom': 2.3, 'seconds': 12, 'fade_in': 12, 'hold': OPEN_HOLD},
+    # then the shot never quite sits still: a slow drift, like floating 400 km up
+    'camera_drift': {'zoom': 1.045, 'seconds': 16, 'pan': [-12, 6]},
+    # nearly the whole picture: he floats where he likes (the top edge stays low enough on the left, where he's big,
+    # to keep his helmet on screen)
+    'walk_area': {'floor': [[40, 270], [260, 225], [520, 110], [930, 70], [930, 700], [40, 700]],
+                  'motion': 'smooth', 'speed': 0.85, 'footsteps': False, 'depth_scale': DEPTH},
     'ambient_lighting': {'lights': [SUN]},
-    'ambient_audio': A + 'breath_loop.mp3',
+    'ambient_audio': [A + 'breath_loop.mp3', 'intro/audio/bed_space_ambience.mp3'],   # his breathing and the space bed
     'ambient_text': 'Four hundred kilometres up. The only sound is your own breathing, and LUMEN-7 saying nothing at all.',
-    'music': 'intro/audio/bed_stargazer.mp3',
+    'music': 'intro/audio/radio_rock.mp3',   # his helmet radio: easy rock while he works (scripts/make_radio_rock.py)
     'enter_sound': None,
     'on_enter': [{'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_briefed', 'value': 'true'}], 'then': [
         {'type': 'set_flag', 'flag': 'sw_briefed', 'value': 'true'},
-        later(1.0, msg(C1, 'c1', 'radio', 0.2)),
-        later(1.0 + LEN['c1'] + 0.6, msg(P1, 'p1', 'comms')),
+        # he lets go of his helmet as the radio settles on the song
+        later(TUNE_END, {'type': 'set_character', 'sprite_set': 'eva'}),
+        # Relay calls once his radio has settled on the song; a bit of banter, then the job
+        later(T_R1, *radio(R1, 'r1')),
+        later(T_P0, msg(P0, 'p0', 'comms')),
+        later(T_R2, *radio(R2, 'r2')),
+        later(T_P1, msg(P1, 'p1', 'comms')),
         # the tips wait for this exchange to finish, so a spoken tip never talks over it
-        later(1.0 + LEN['c1'] + 0.6 + LEN['p1'] + 0.6, {'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}),
+        later(T_DONE, {'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}),
+        # a while later, if he's still out here: the android's star count (it pays off when the stars go out)
+        later(T_DONE + 18, {'type': 'conditional_effect', 'when': [{'type': 'view_is', 'view': SPACE},
+                                                                    {'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
+                            'then': radio(R3, 'r3')}),
     ]}],
     'hints': [{'text': "LUMEN-7's service panel is on the gold body. Drift over with Move (the feet), then use Hand on the gold body."}],
 }
 
 OPEN_PANEL = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
-     'then': [{'type': 'set_flag', 'flag': 'sw_panel_open', 'value': 'true'}, msg(P3, 'p3', 'comms'),
-              later(LEN['p3'] + 0.5, {'type': 'set_view', 'view': PANEL})],
+     # straight to the close-up: the door is seen swinging open there, and only then does he say it's open
+     'then': [{'type': 'set_flag', 'flag': 'sw_panel_open', 'value': 'true'}, {'type': 'set_view', 'view': PANEL},
+              later(1.5, msg(P3, 'p3', 'comms'))],
      'else': [{'type': 'set_view', 'view': PANEL}]},
 ]
 
 SPACE_OBJECTS = [
     obj('sw_lumen_body', 'LUMEN-7', "LUMEN-7, a relay satellite.", (525, 222), (165, 232), [
         say('look', 's01'),
-        {'verb': 'hand', 'then': OPEN_PANEL},
-        {'verb': 'move', 'then': OPEN_PANEL},
+        {'verb': 'hand', 'then': OPEN_PANEL},   # Move only drifts him around (owner: walking never opens the close-up)
         say('talk', 's02'),
     ], walk_to={'x': PANEL_SPOT[0], 'y': PANEL_SPOT[1], 'facing': 'right'}),
     obj('sw_outrider', 'The Outrider', "Your ship, docked at LUMEN-7's service port.", (700, 382), (135, 168),
-        [say('look', 's03'), say('hand', 's04'), say('talk', 's05')], walk_to=False),
+        [say('look', 's03'), say('hand', 's04'), say('talk', 's05')], walk_to={'x': 690, 'y': 500, 'facing': 'right'}),
     obj('sw_dish', 'Main Dish', "LUMEN-7's main dish.", (482, 105), (135, 135),
-        [say('look', 's06'), say('hand', 's07'), say('talk', 's08')], walk_to=False),
+        [say('look', 's06'), say('hand', 's07'), say('talk', 's08')], walk_to={'x': 470, 'y': 250, 'facing': 'right'}),
     obj('sw_solar_wing', 'Solar Wing', "LUMEN-7's solar wings.", (318, 300), (205, 140),
-        [say('look', 's09'), say('hand', 's10'), say('talk', 's11')], walk_to=False),
+        [say('look', 's09'), say('hand', 's10'), say('talk', 's11')], walk_to={'x': 330, 'y': 450, 'facing': 'right'}),
     obj('sw_earth', 'Earth', "Home.", (0, 500), (700, 220),
         [say('look', 's12'), say('hand', 's13'), say('talk', 's14')], walk_to=False),
 ]
@@ -280,9 +380,11 @@ SPACE_OBJECTS = [
 # ── 3. The panel ──────────────────────────────────────────────────────────────
 BOARDS_GONE = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_boards_seen', 'value': 'true'}],
-     'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'}, msg(P4, 'p4', 'comms'),
-              later(LEN['p4'] + 0.6, msg(C2, 'c2', 'radio', 0.35)),
-              later(LEN['p4'] + 0.6 + LEN['c2'] + 1.0,
+     'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'},
+              {'type': 'hide_object', 'object': 'pn_pilot_open'}, {'type': 'show_object', 'object': 'pn_pilot_turn'},   # he turns to us
+              msg(P4, 'p4', 'comms'),
+              # Relay's reply (C2) is the cutscene's first line, over the stars going out
+              later(LEN['p4'] + 0.5,
                     {'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,
                      'then': [{'type': 'set_view', 'view': 'act1_stasis_hold', 'sound': None}]})],
      'else': [line('s16')]},
@@ -290,20 +392,42 @@ BOARDS_GONE = [
 
 PANEL_VIEW = {
     'id': PANEL, 'name': 'LUMEN-7 Service Panel',
-    'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel.webp',
-    'objects': ['pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
+    'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (scripts/gut_panel.py)
+    # the door and the pilot are sprites over the painting with its door removed: the door swings open as he pulls
+    'objects': ['pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
+    'on_enter': [later(1.2, {'type': 'set_flag', 'flag': 'sw_door_swung', 'value': 'true'})],
+    'enter_fade': 0.35,   # quick, so the door is seen swinging open
     'back_label': 'LUMEN-7',
-    # he is in the shot: big in the foreground, drill toward the open panel (the old intro's framing)
-    'character': {'x': 470, 'y': 735, 'facing': 'right', 'sprite_set': 'eva', 'frame': 0, 'scale': 2.3, 'shadow': {'opacity': 0}},
     'ambient_text': "LUMEN-7's service panel, open. Your breath fogs the bottom of your visor.",
-    'ambient_audio': A + 'breath_loop.mp3',
-    'music': 'intro/audio/bed_stargazer.mp3',
+    'ambient_audio': [A + 'breath_loop.mp3', 'intro/audio/bed_space_ambience.mp3'],   # his breathing and the space bed
+    'music': 'intro/audio/radio_rock.mp3',   # his helmet radio: easy rock while he works (scripts/make_radio_rock.py)
     'enter_sound': A + 'panel.mp3',
-    'ambient_lighting': {'lights': [{'x': 0.72, 'y': 0.45, 'radius': 0.2, 'color': [120, 255, 160], 'alpha': 0.12, 'pulse_speed': 0.3, 'pulse_amount': 0.3, 'phase': 0}]},
+    'ambient_lighting': {'lights': [{'x': 0.76, 'y': 0.45, 'radius': 0.16, 'color': [150, 190, 255], 'alpha': 0.06, 'pulse_speed': 0.2, 'pulse_amount': 0.2, 'phase': 0}]},
     'hints': [{'text': 'LOOK inside the panel.'}],
 }
 
+# The v3 rail sheets (scripts/build_eva_v3.py) share one cell, anchored on the end of the red placeholder bar his glove
+# held: that point goes on the painting's yellow-black handrail, at the hatch's lower left corner.
+RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
+PANEL_TETHER = {'from': [300, 760], 'attach': [0.5, 0.56], 'sag': 30, **TETHER, 'width': 4}   # up from a hardpoint below the frame
+RAIL_GRIP = (561, 365)                 # the handrail's left end, where it bends up into its bracket, in the 960x540 picture (raised 12 px: he sat low in the shot)
+RAIL_SCALE = 0.92      # twice the half-gold-body proportion (owner): a close-up, so his legs run off the bottom; anchored on the rail by his glove
+PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),
+                  'y': round((RAIL_GRIP[1] + (RAIL['frame_height'] - RAIL['anchor_y']) * RAIL_SCALE) / 0.75)}   # sprite bottom-centre, 960x720
 PANEL_OBJECTS = [
+    obj('pn_door_swing', 'Panel Door', "The service panel's door.", (716, 664), (1, 1), [], walk_to=False,
+        sprite={'file': 'intro/sprites/panel_door.png', 'frame_width': 626, 'frame_height': 605, 'columns': 8, 'rows': 1, 'frame_rate': 9,
+                'scale': 0.7031, 'loop': False, 'pass_through': True,
+                'frame_when': [{'when': [{'type': 'flag_is', 'flag': 'sw_door_swung', 'value': 'true'}], 'frame': 7}]}),
+    # grabs the rail, swings in, reaches up as the door opens, then leans in to look
+    obj('pn_pilot_open', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False,
+        sprite={'file': 'intro/sprites/eva_rail_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 2.4,
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER,
+                'frame_when': [{'when': [{'type': 'flag_is', 'flag': 'sw_door_swung', 'value': 'true'}], 'frame': 3}]}),
+    # the boards are gone: an uneasy look back at us, then he lets go of the rail, alarmed
+    obj('pn_pilot_turn', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False, initially_visible=False,
+        sprite={'file': 'intro/sprites/eva_turn_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 1.4,
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER}),
     obj('pn_boards', 'Inside the Panel', "The inside of LUMEN-7's service panel.", (598, 195), (186, 265), [
         {'verb': 'look', 'then': BOARDS_GONE},
         {'verb': 'hand', 'then': BOARDS_GONE},
@@ -333,23 +457,45 @@ TUTORIAL = [
 ]
 
 
+# every incoming Relay line in the cutscene opens with the radio squelch, as it does in play
+for _scene in ABDUCTION:
+    for _i, _ln in enumerate(_scene.get('lines', [])):
+        if _ln.get('style') == 'radio':
+            _scene.setdefault('sounds', []).append({'file': SQUELCH, 'cue': f'line:{_i + 1}', 'volume': 0.8})
+
+
 def main():
     with open(PATH) as f:
         s = json.load(f)
     st = s['setting']
-    st['intro_scenes'] = COLD_OPEN
+    st.pop('intro_scenes', None)   # no opening cinematic: play starts on the spacewalk, with its enter_camera move
+    st['intro_title'] = False   # the title card plays after the abduction instead (a title_card scene)
     st['cutscenes'] = {**st.get('cutscenes', {}), 'abduction': ABDUCTION}
     st['prologue'] = {'view': SPACE}
+    s['metadata']['cover'] = 'intro/backgrounds/intro_orbit.webp'   # the title screen's painting
+    s['metadata']['description'] = ("A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. "
+                                    "He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.")
+    s['metadata']['difficulty'] = 'Hard'
     st['narration'] = 'first_person'   # the engine's own lines in his voice too ("I can't go that way.")
-    st['tutorial'] = {'steps': TUTORIAL}
+    st['tutorial'] = {'style': 'nudge', 'steps': TUTORIAL}   # a quiet right-click badge; the tip boxes broke the mood
     # The wake-up line is his own thought once its clip is recorded: the first phase's opening message and the wake voice.
     if voice_of('w01'):
         s['phases'][0]['on_enter'][0]['text'] = LINES['w01']
         st.setdefault('sounds', {})['intro_voice'] = voice_of('w01')
+    # floating still (drift frame 1), and a slow swim as he moves
     s['character']['sprite_sets']['eva'] = {
-        'file': 'intro/sprites/eva.png', 'columns': 5, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
-        'frame_width': 386, 'frame_height': 419, 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva'}
+        'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 0.7, 'directions': ['right'],
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+    # the opening pose: a hand on his helmet, tuning his radio (scripts/build_eva_tune.py); the same height as the float pose
+    tw, th = Image.open('intro/sprites/eva_tune.png').size
+    s['character']['sprite_sets']['eva_tune'] = {
+        'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
+        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+    s['character']['sprite_sets']['eva_drift'] = {
+        'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 1.2, 'directions': ['right'],
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}}
 
+    s.setdefault('flags', {})['sw_panel_open'] = 'false'   # read by the spacewalk's delayed star-count line
     new_views = [SPACE_VIEW, PANEL_VIEW]
     ids = {v['id'] for v in new_views}
     s['views'] = [v for v in s['views'] if v['id'] not in ids] + new_views
@@ -362,7 +508,7 @@ def main():
     out = re.sub(r'\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]', r'[\1, \2]', out)
     with open(PATH, 'w') as f:
         f.write(out + '\n')
-    print(f'intro v2: cold open, {len(ABDUCTION)}-scene abduction cutscene, views {SPACE} + {PANEL}, {len(new_objs)} objects, {len(TUTORIAL)} tutorial tips')
+    print(f'intro v2: {len(ABDUCTION)}-scene abduction cutscene, views {SPACE} + {PANEL}, {len(new_objs)} objects, {len(TUTORIAL)} tutorial tips')
 
 
 if __name__ == '__main__':

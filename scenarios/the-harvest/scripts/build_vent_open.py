@@ -1,45 +1,51 @@
-"""Make sprites/vent_cover_open.png: the corridor floor grate slid aside, with the shaft glowing red below.
+"""Make sprites/vent_cover_open.png: the corridor's painted floor hatch with its grate lifted out and dropped to
+the left, and the shaft glowing red below.
 
     cd scenarios/the-harvest && python3 scripts/build_vent_open.py
 
-Built from sprites/vent_cover.png, so it always matches the closed grate. The hole keeps the closed grate's
-footprint at the same place relative to the sprite's bottom edge; the canvas is wider on the left, where the
-grate now lies, so the open sprite's anchor sits SHIFT_X screen px left of the closed one's (see the scenario).
+Built from the corridor painting itself (the hatch is painted into backgrounds/act1_containment_corridor.webp),
+so the sprite is made in the painting's own pixels: drawn at scale 960/1376 it lines up exactly when its
+bottom-centre anchor is at ANCHOR (printed). Only the hole, the lifted grate and its shadow are opaque.
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-grate = Image.open('sprites/vent_cover.png').convert('RGBA')
-W, H = grate.size
-EXTRA = 520                        # room on the left for the slid-aside grate
-canvas = Image.new('RGBA', (W + EXTRA, H + 30), (0, 0, 0, 0))
+BG = 'backgrounds/act1_containment_corridor.webp'
+bg = Image.open(BG).convert('RGBA')
+W, H = bg.size
+fx, fy = W / 960, H / 720                       # json units -> painting px
+# canvas: json x 340..545, y 505..585 (room on the left for the grate)
+X0, Y0, X1, Y1 = int(340 * fx), int(505 * fy), int(545 * fx), int(585 * fy)
+canvas = Image.new('RGBA', (X1 - X0, Y1 - Y0), (0, 0, 0, 0))
 
-# the hole: the grate's own footprint, filled with depth (dark rim, red glow at the bottom of the shaft)
-mask = grate.getchannel('A').point(lambda v: 255 if v > 30 else 0).filter(ImageFilter.MinFilter(9))
-yy, xx = np.mgrid[0:H, 0:W]
-cx, cy = W / 2, H * 0.58
-r = np.sqrt(((xx - cx) / (W * 0.5)) ** 2 + ((yy - cy) / (H * 0.5)) ** 2)
-glow = np.clip(1 - r, 0, 1) ** 1.6
-rgb = np.zeros((H, W, 3))
-rgb[..., 0] = 18 + 215 * glow
-rgb[..., 1] = 6 + 40 * glow
-rgb[..., 2] = 8 + 30 * glow
+# the grate opening inside the hatch frame (json 438..518 x 523..562)
+gx0, gy0, gx1, gy1 = int(438 * fx), int(523 * fy), int(518 * fx), int(562 * fy)
+grate = bg.crop((gx0, gy0, gx1, gy1))
+gw, gh = grate.size
+
+# the hole: the opening filled with depth (dark rim, red glow deep in the shaft)
+yy, xx = np.mgrid[0:gh, 0:gw]
+r = np.sqrt(((xx - gw / 2) / (gw * 0.55)) ** 2 + ((yy - gh * 0.62) / (gh * 0.6)) ** 2)
+glow = np.clip(1 - r, 0, 1) ** 1.5
+rgb = np.stack([16 + 210 * glow, 5 + 38 * glow, 7 + 26 * glow], -1)
 hole = Image.fromarray(rgb.astype(np.uint8), 'RGB').convert('RGBA')
-hole.putalpha(mask)
-# a dark lip along the top edge of the hole, so it reads as an opening in the floor
-lip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(lip).rectangle([0, 0, W, int(H * 0.22)], fill=(8, 6, 6, 200))
-lip.putalpha(Image.fromarray((np.asarray(lip.getchannel('A')) * (np.asarray(mask) / 255)).astype(np.uint8)))
-canvas.alpha_composite(hole, (EXTRA, 0))
-canvas.alpha_composite(lip.filter(ImageFilter.GaussianBlur(14)), (EXTRA, 0))
+lip = Image.new('L', (gw, gh), 0)
+ImageDraw.Draw(lip).rectangle([0, 0, gw, int(gh * 0.3)], fill=210)
+hole.alpha_composite(Image.merge('RGBA', [Image.new('L', (gw, gh), 6)] * 3 + [lip.filter(ImageFilter.GaussianBlur(6))]))
+canvas.alpha_composite(hole, (gx0 - X0, gy0 - Y0))
 
-# the grate itself, lifted and dropped to the left of the hole, a little askew, with a soft shadow
-moved = grate.rotate(-7, resample=Image.BICUBIC, expand=True)
-shadow = Image.new('RGBA', moved.size, (0, 0, 0, 0))
-shadow.putalpha(moved.getchannel('A').point(lambda v: int(v * 0.55)))
-shadow = shadow.filter(ImageFilter.GaussianBlur(10))
-gx, gy = 40, 14
-canvas.alpha_composite(shadow, (gx + 18, gy + 22))
-canvas.alpha_composite(moved, (gx, gy))
+# the grate, lifted out and dropped on the floor to the left, a little askew, with a soft shadow and a dark edge
+lid = Image.new('RGBA', (gw + 6, gh + 6), (20, 18, 14, 255))
+lid.alpha_composite(grate, (3, 3))
+lid = lid.rotate(6, resample=Image.BICUBIC, expand=True)
+shadow = Image.new('RGBA', lid.size, (0, 0, 0, 0))
+shadow.putalpha(lid.getchannel('A').point(lambda v: int(v * 0.6)))
+shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+lx, ly = 8, canvas.height - lid.height - 10
+canvas.alpha_composite(shadow, (lx + 8, ly + 9))
+canvas.alpha_composite(lid, (lx, ly))
+
 canvas.save('sprites/vent_cover_open.png', optimize=True)
-print('sprites/vent_cover_open.png', canvas.size, '| closed grate centre is', EXTRA + W / 2 - canvas.width / 2, 'px right of the open sprite centre')
+ax = (X0 + canvas.width / 2) / fx
+ay = Y1 / fy
+print('sprites/vent_cover_open.png', canvas.size, f'scale {960 / W:.4f}, ANCHOR json ({ax:.0f}, {ay:.0f})')
