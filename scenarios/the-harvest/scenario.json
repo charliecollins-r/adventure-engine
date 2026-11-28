@@ -2580,6 +2580,7 @@
       "objects": [
         "corridor_pipes",
         "floor_grating",
+        "breach_panel_green",
         "corridor_emergency_panel",
         "black_cat",
         "nav_act1_containment_corridor_to_act1_stasis_hold",
@@ -35930,6 +35931,36 @@
       ]
     },
     {
+      "id": "breach_panel_green",
+      "name": "Status Panel",
+      "description": "A status panel glowing a calm green.",
+      "position": {
+        "x": 889,
+        "y": 442
+      },
+      "size": {
+        "width": 93,
+        "height": 91
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Status Panel"
+      },
+      "sprite": {
+        "file": "sprites/breach_panel_green.png",
+        "frame_width": 134,
+        "frame_height": 130,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": []
+    },
+    {
       "id": "corridor_emergency_panel",
       "name": "Emergency Status Panel",
       "description": "A wall panel showing the containment deck's emergency state.",
@@ -35949,6 +35980,63 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "curator_glimpsed"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A status panel glows a calm green. As far as this ship knows, everything is under control. Nobody's noticed I'm awake. Let's keep it that way."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "curator_glimpsed"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It chirps and cycles through calm green screens of alien text. Everything's fine, apparently. I'd love to see it try to explain me."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "curator_glimpsed"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Status report?\" It chirps cheerfully. That makes one of us."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -87291,6 +87379,31 @@
         {
           "type": "show_object",
           "object": "v6_warren_cat"
+        }
+      ]
+    },
+    {
+      "id": "breach_panel_red",
+      "one_shot": true,
+      "trigger": {
+        "type": "any_of",
+        "conditions": [
+          {
+            "type": "flag_is",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "hide_object",
+          "object": "breach_panel_green"
         }
       ]
     }
