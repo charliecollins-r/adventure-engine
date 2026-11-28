@@ -296,11 +296,13 @@ ABDUCTION = [
         'effects': [{'type': 'particles', 'motion': 'rise', 'area': [418, 110, 135, 440], 'count': 18, 'size': 3, 'color': [255, 236, 180], 'alpha': 0.7, 'speed': 25}],
         'hold': 5, 'tail': 0.6,
     },
-    {   # the dark: a heartbeat, the glass gives
+    {   # the dark: a heartbeat, the glass gives, and the pod comes down hard (the broken pod he wakes beside)
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4}],
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4},
+                   # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
+                   {'file': A + 'crash.mp3', 'delay': 3.6}],
         'lines': [cline(R6, 'r6', 'radio', 0.95, 0.5)],
-        'hold': 4.2, 'tail': 0.3,
+        'hold': 8.0, 'tail': 0.3,   # the crash's debris settles before the wake-up's black pause
     },
 ]
 

@@ -1490,7 +1490,7 @@
           "lines": [
             {
               "text": "Outrider, respond. ...Outrider. Logging it.",
-              "pause": 1,
+              "pause": 1.0,
               "voice": "intro/audio/v2/r6.mp3",
               "style": "radio",
               "static": 0.55
@@ -1590,6 +1590,10 @@
               "delay": 2.4
             },
             {
+              "file": "intro/audio/v2/crash.mp3",
+              "delay": 3.6
+            },
+            {
               "file": "intro/audio/radio_squelch.mp3",
               "cue": "line:1",
               "volume": 0.8
@@ -1604,7 +1608,7 @@
               "static": 0.95
             }
           ],
-          "hold": 4.2,
+          "hold": 8.0,
           "tail": 0.3
         }
       ],

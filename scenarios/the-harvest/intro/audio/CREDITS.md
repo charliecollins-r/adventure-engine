@@ -16,3 +16,5 @@ non-commercial use only; a paid ElevenLabs plan is needed before any commercial 
 | `music_dread.mp3`, `sting_dread.mp3`, `music_intro.mp3` (currently unused), `sfx_heartbeat_fast.mp3`, `sfx_scan.mp3`, `sfx_underwater.mp3`, `sfx_glass_crack.mp3` | Procedural stand-ins synthesised for this project (`scripts/make_intro_placeholders.py`), Creative Commons 0 |
 
 `source/` holds the untouched originals; the files here are loudness-mastered from them by `scripts/master_intro_audio.py`.
+
+- `v2/crash.mp3` (the pod coming down at the end of the abduction cutscene, after the glass gives): "custom_metal_crash_with_glass_debris_03022026" by Artninja, https://freesound.org/s/847085/, Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Mastered to -19 LUFS by `scripts/master_intro_audio.py` (original in `v2/source/crash.mp3`).
