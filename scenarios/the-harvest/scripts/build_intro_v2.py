@@ -305,7 +305,7 @@ ABDUCTION = [
 # ── 2. The spacewalk ──────────────────────────────────────────────────────────
 OPEN_HOLD = 1.5   # seconds of black with only the radio playing, before the fade up and the move begin
 TUNE_END = 5.6   # he tunes his radio (a hand on his helmet) until the song settles (make_radio_rock.py TUNE_SECONDS)
-VOICE_AT = OPEN_HOLD + 6   # Relay's first call (owner: a second later than at first): once the radio has settled on the song, 5 s into the fade
+VOICE_AT = OPEN_HOLD + 7   # Relay's first call (owner: two seconds later than at first), well after the radio has settled on the song
 T_R1 = VOICE_AT
 T_P0 = T_R1 + LEN['r1'] + 0.5
 T_R2 = T_P0 + LEN['p0'] + 0.6
@@ -409,7 +409,7 @@ PANEL_VIEW = {
 RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
 PANEL_TETHER = {'from': [300, 760], 'attach': [0.5, 0.56], 'sag': 30, **TETHER, 'width': 4}   # up from a hardpoint below the frame
 RAIL_GRIP = (561, 365)                 # the handrail's left end, where it bends up into its bracket, in the 960x540 picture (raised 12 px: he sat low in the shot)
-RAIL_SCALE = 0.46      # half the gold body's height, as on the spacewalk (owner); still anchored on the rail by his glove
+RAIL_SCALE = 0.92      # twice the half-gold-body proportion (owner): a close-up, so his legs run off the bottom; anchored on the rail by his glove
 PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),
                   'y': round((RAIL_GRIP[1] + (RAIL['frame_height'] - RAIL['anchor_y']) * RAIL_SCALE) / 0.75)}   # sprite bottom-centre, 960x720
 PANEL_OBJECTS = [

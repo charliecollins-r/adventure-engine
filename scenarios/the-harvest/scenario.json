@@ -626,10 +626,10 @@
       "queen": "audio/vents/queen.mp3"
     },
     "wake": {
-      "hold_seconds": 1,
+      "hold_seconds": 3,
       "fade_seconds": 5.5,
-      "voice_delay": 1.2,
-      "stand_by": 10,
+      "voice_delay": 3.2,
+      "stand_by": 12,
       "blink": true
     },
     "tutorial": {
@@ -1861,7 +1861,7 @@
       "room_animation": "breathe",
       "character": {
         "x": 155,
-        "y": 684,
+        "y": 689,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -19477,7 +19477,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 7.5,
+              "seconds": 8.5,
               "effects": [
                 {
                   "type": "play_sound",
@@ -19494,7 +19494,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 13.67,
+              "seconds": 14.67,
               "effects": [
                 {
                   "type": "message",
@@ -19506,7 +19506,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 17.77,
+              "seconds": 18.77,
               "effects": [
                 {
                   "type": "play_sound",
@@ -19523,7 +19523,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 28.09,
+              "seconds": 29.09,
               "effects": [
                 {
                   "type": "message",
@@ -19535,7 +19535,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 34.67,
+              "seconds": 35.67,
               "effects": [
                 {
                   "type": "set_flag",
@@ -19546,7 +19546,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 52.67,
+              "seconds": 53.67,
               "effects": [
                 {
                   "type": "conditional_effect",
@@ -22193,12 +22193,12 @@
       "name": "Specimen Tag",
       "description": "A small tag hanging from my pod's frame, etched with alien notation.",
       "position": {
-        "x": 208,
-        "y": 548
+        "x": 146,
+        "y": 521
       },
       "size": {
-        "width": 10,
-        "height": 34
+        "width": 11,
+        "height": 36
       },
       "sprite": {
         "file": "sprites/specimen_tag.png",
@@ -84834,8 +84834,8 @@
       "name": "You",
       "description": "",
       "position": {
-        "x": 488,
-        "y": 693
+        "x": 415,
+        "y": 900
       },
       "size": {
         "width": 1,
@@ -84855,7 +84855,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2.4,
-        "scale": 0.46,
+        "scale": 0.92,
         "loop": false,
         "pass_through": true,
         "tether": {
@@ -84888,8 +84888,8 @@
       "name": "You",
       "description": "",
       "position": {
-        "x": 488,
-        "y": 693
+        "x": 415,
+        "y": 900
       },
       "size": {
         "width": 1,
@@ -84910,7 +84910,7 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 1.4,
-        "scale": 0.46,
+        "scale": 0.92,
         "loop": false,
         "pass_through": true,
         "tether": {
