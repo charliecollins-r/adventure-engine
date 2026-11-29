@@ -1814,7 +1814,7 @@
         "file": "sprites/character_walk.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 14,
+        "frame_rate": 10,
         "directions": [
           "right",
           "down",
@@ -1847,7 +1847,7 @@
         "file": "sprites/character_walk_helmet.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 14,
+        "frame_rate": 10,
         "directions": [
           "right",
           "down",
