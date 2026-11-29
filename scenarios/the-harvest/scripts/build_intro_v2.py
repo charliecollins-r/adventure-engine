@@ -214,6 +214,7 @@ def tip(lid, done_when, **extra):
 
 
 # ── 4. The abduction ──────────────────────────────────────────────────────────
+LOOK_UP = 7.0   # seconds into the stars shot: he looks up (the edge comes across from 3.4 s, the rumble from 4.5 s; his line ~12.4 s)
 ABDUCTION = [
     {   # the stars go out, seen from where he is: the same orbit picture as the spacewalk, the pilot at the panel
         'background': 'intro/backgrounds/intro_orbit.webp',
@@ -229,9 +230,10 @@ ABDUCTION = [
             {'file': 'intro/sprites/harvester_edge.png', 'frame_width': 2000, 'frame_height': 512, 'columns': 1, 'frame_rate': 0, 'frames': [0],
              'scale': 0.6, 'at': [1700, 250], 'move': {'to': [430, 250], 'seconds': 9, 'delay': 3.4}},
             {**DRIFT, 'frames': [0], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'until_cue': 'line:1', 'fade': 0.01},
-            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'until_cue': 'line:2', 'fade': 0.01},
-            # "Control. The stars.": he looks up in alarm (the pose the next shot keeps; its feet sit 25 px higher in the cell)
-            {**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'cue': 'line:2', 'fade': 0.15}],
+            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'until': LOOK_UP - 2.4, 'fade': 0.01},
+            # he looks up in alarm once the edge is rumbling over him and the stars are dying (LOOK_UP s in, under
+            # Control's chatter), then says "Control. The stars." (the pose the next shot keeps; its feet sit 25 px higher)
+            {**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'delay': LOOK_UP, 'fade': 0.15}],
         'ambient_lighting': {'lights': [SUN]},
         'effects': [
             # something vast slides across the sky: the stars go out in a front from the right, the light dims behind it

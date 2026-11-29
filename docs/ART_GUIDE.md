@@ -150,6 +150,22 @@ The sheet order is `base, base, breath, base, base, breath, base, look, look, lo
 
 **Keep every frame's feet on the bottom row of its cell.** The engine anchors sprites at bottom-centre, so a frame whose figure ends higher up floats. The camera-facing rows of the idle and walk sheets once ended 120 px early (he hovered about 42 screen pixels whenever he faced the camera); check with `Image.getbbox()` per frame that the bottom is within a few pixels of the frame height. The character's shadow is one global `character.shadow` with `offset_y: -5`, so its dark centre sits just above the soles; avoid per-view shadow overrides.
 
+### Cleaning up the player's sheets (halo, specks, hops, sliding feet)
+
+Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/scripts/clean_player_sprites.py` fixes the player's sheets in one pass. It reads the sheets as made, in `sprites/source/`, which it never writes, and writes `sprites/character_{walk,idle,standup,rope}.png`. Then re-run `build_helmet_sheets.py` and `build_talk_sheet.py`, which are built from them. If you rebuild the idle with `build_player_idle.py`, copy its output into `sprites/source/` first. What it does, and why:
+
+- **Hard alpha.** The walk frames had about 2,800 half-transparent edge pixels each, which drew as a soft light or dark rim over the paintings. Every pixel is now either solid or gone.
+- **No halo.** Edge pixels much lighter than the figure just inside them are keying leftovers. They are removed.
+- **No specks.** One-pixel whiskers, and any piece not joined to the body, are dropped. The keyed outline had left loose dark fragments around his legs and hair.
+- **Solid cloth.** His grey-blue trousers were partly keyed away, leaving pale, see-through patches. Gaps up to about 5 px below the tunic's hem are closed, and the half-transparent pixels are repainted from the solid cloth around them.
+- **One ground row.** Every standing frame's lowest pixel goes on row 405. One walk frame had both feet 10 px up, so he hopped once a stride. The walk also stood 4 px lower than the idle, so he dipped when he set off.
+- **One facing per row.** The camera-facing walk row had two side-on frames, so he turned sideways every other step. It is now the two front frames, plus the same two with the legs mirrored below the hem, so his feet alternate.
+
+Two more things decide how the walk reads:
+
+- **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
+- **Frame rate matched to the stride.** If the cycle moves him less than `walk_speed` per second, his feet slide. The player's drawn stride is about 38 screen px per 4-frame cycle, so at `walk_speed` 115 the walk runs at 8 fps rather than 6.
+
 ### When a result is too painterly
 
 Re-prompt first. If the shape is right but the rendering is too smooth, quantize it:

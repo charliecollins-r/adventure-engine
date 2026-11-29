@@ -1041,7 +1041,7 @@
                 "period": 4.5
               },
               "cue": "line:1",
-              "until_cue": "line:2",
+              "until": 4.6,
               "fade": 0.01
             },
             {
@@ -1068,7 +1068,7 @@
                 "amount": 4,
                 "period": 4
               },
-              "cue": "line:2",
+              "delay": 7.0,
               "fade": 0.15
             }
           ],
@@ -1812,7 +1812,7 @@
         "file": "sprites/character_walk.png",
         "columns": 4,
         "rows": 2,
-        "frame_rate": 6,
+        "frame_rate": 8,
         "directions": [
           "right",
           "down"
@@ -1843,7 +1843,7 @@
         "file": "sprites/character_walk_helmet.png",
         "columns": 4,
         "rows": 2,
-        "frame_rate": 6,
+        "frame_rate": 8,
         "directions": [
           "right",
           "down"

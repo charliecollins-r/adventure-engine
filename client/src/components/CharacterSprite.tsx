@@ -88,6 +88,9 @@ export function CharacterSprite({
   const bgX = -(frame * fw);
   const bgY = -(row * fh);
 
+  // Pixel-exact scaling only pays off when the art is blown up. Shrunk (the usual case: big sheets drawn at a third of
+  // their size), nearest-neighbour drops pixels unevenly, so edges go ragged and shimmer from frame to frame.
+  const rendering: CSSProperties['imageRendering'] = scale < 1 ? 'auto' : 'pixelated';
   const renderW = fw * scale;
   const renderH = fh * scale;
   const screenX = placement.x * scaleX;
@@ -110,7 +113,7 @@ export function CharacterSprite({
     backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
-    imageRendering: 'pixelated',
+    imageRendering: rendering,
     pointerEvents: interactive ? 'auto' : 'none',
     zIndex: layerZ ?? 5,
     cursor: interactive ? cursor : undefined,
@@ -158,7 +161,7 @@ export function CharacterSprite({
       backgroundImage: `url(${resolveAsset(scenarioId, overlay.sprite_file)})`,
       backgroundSize: `${oW}px ${oH}px`,
       backgroundRepeat: 'no-repeat',
-      imageRendering: 'pixelated',
+      imageRendering: rendering,
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
       transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
