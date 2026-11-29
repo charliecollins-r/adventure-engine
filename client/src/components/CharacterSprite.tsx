@@ -27,6 +27,18 @@ interface CharacterSpriteProps {
   shadowZ?: number;
 }
 
+const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
+function preloadSheets(scenarioId: string, config: CharacterConfig) {
+  for (const set of Object.values(config.sprite_sets)) {
+    const url = resolveAsset(scenarioId, set.file);
+    if (preloaded.has(url)) continue;
+    const img = new Image();
+    img.src = url;
+    img.decode?.().catch(() => {});
+    preloaded.set(url, img);
+  }
+}
+
 export function CharacterSprite({
   config,
   placement,
@@ -41,6 +53,9 @@ export function CharacterSprite({
   shadowZ,
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
+  // Decode every sheet of this character up front, so switching sets (walk -> idle) never waits on a decode.
+  useEffect(() => { preloadSheets(scenarioId, config); }, [scenarioId, config]);
   const animRef = useRef<number>(0);
   // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
@@ -66,12 +81,17 @@ export function CharacterSprite({
   const cols = spriteSet.columns;
   const shouldLoop = spriteSet.loop !== false;
 
+  // The animation's frame belongs to the set it was counted for: when the set changes (walk -> idle), the new set
+  // starts at its first frame in that same render. (It used to show the old count for one render, e.g. an idle
+  // glance frame, then jump: a flicker every time he stopped walking.)
+  const animKey = `${placement.sprite_set}|${isStatic}|${frameRate}|${cols}`;
+  if (frameOf !== animKey) { setFrameOf(animKey); setCurrentFrame(0); }
   useEffect(() => {
     if (isStatic) return;
-    setCurrentFrame(0);
-    let last = 0;
+    let last = -1;
     const interval = 1000 / frameRate;
     const tick = (time: number) => {
+      if (last < 0) last = time;                     // hold the first frame for a whole interval
       if (time - last >= interval) {
         last = time;
         setCurrentFrame((f) => {
@@ -87,7 +107,7 @@ export function CharacterSprite({
   }, [isStatic, frameRate, cols, shouldLoop, placement.sprite_set]);
 
   const frame = talkSet ? Math.round(Math.max(0, Math.min(1, mouth ?? 0)) * (talkSet.columns - 1))
-    : isStatic ? (placement.frame ?? 0) : currentFrame;
+    : isStatic ? (placement.frame ?? 0) : frameOf === animKey ? Math.min(currentFrame, cols - 1) : 0;
   const bgX = -(frame * fw);
   const bgY = -(row * fh);
 
