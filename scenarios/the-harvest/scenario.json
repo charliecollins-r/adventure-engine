@@ -1715,7 +1715,8 @@
         "directions": [
           "right",
           "down"
-        ]
+        ],
+        "talk": "talk"
       },
       "walk": {
         "file": "sprites/character_walk.png",
@@ -1817,6 +1818,16 @@
           "period": 4.5
         },
         "walk": "eva_drift"
+      },
+      "talk": {
+        "file": "sprites/character_talk.png",
+        "columns": 4,
+        "rows": 2,
+        "frame_rate": 0,
+        "directions": [
+          "right",
+          "down"
+        ]
       }
     },
     "frame_width": 300,

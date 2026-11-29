@@ -18,6 +18,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { talkSignal } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -606,6 +607,43 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     } catch { /* no Web Audio: play it plain */ }
   }, []);
   useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); voiceCtx.current = null; }, []);
+
+  /** His own voice lines move his mouth (sprite set `talk`): the line's loudness, read every animation frame, sets
+   *  how open it is. Without Web Audio the mouth simply flaps while the line plays. */
+  const talkStop = useRef<(() => void) | null>(null);
+  const trackMouth = useCallback((audio: HTMLAudioElement) => {
+    talkStop.current?.();
+    let raf = 0, level = 0, done = false;
+    const stop = () => { if (done) return; done = true; cancelAnimationFrame(raf); talkSignal.set(null); if (talkStop.current === stop) talkStop.current = null; };
+    talkStop.current = stop;
+    audio.addEventListener('ended', stop); audio.addEventListener('pause', stop); audio.addEventListener('error', stop);
+    let read: () => number;
+    try {
+      const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const src = ctx.createMediaElementSource(audio);
+      const an = ctx.createAnalyser(); an.fftSize = 1024;
+      src.connect(an); an.connect(ctx.destination);
+      const buf = new Float32Array(an.fftSize);
+      read = () => { an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]; return Math.sqrt(sum / buf.length); };
+    } catch {
+      const t0 = performance.now();
+      read = () => 0.06 * (0.5 + 0.5 * Math.sin((performance.now() - t0) / 70));
+    }
+    const tick = () => {
+      if (done) return;
+      if (!audio.paused) {
+        const rms = read();
+        // quick to open, a little slower to close, like a jaw; quiet gaps between words close it
+        const target = Math.max(0, Math.min(1, (rms - 0.012) / 0.09));
+        level += (target - level) * (target > level ? 0.6 : 0.35);
+        talkSignal.set(Math.round(level * 3) / 3);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }, []);
+  useEffect(() => () => { talkStop.current?.(); }, []);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
   // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
@@ -623,6 +661,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
       if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static);
+      else if (isVoice && scenario.character) trackMouth(audio);   // his own voice: lip movement
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
@@ -630,7 +669,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted, stopVoice, routeVoice],
+    [scenarioId, muted, stopVoice, routeVoice, trackMouth],
   );
 
   useEffect(() => {

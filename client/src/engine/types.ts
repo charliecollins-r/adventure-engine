@@ -801,6 +801,10 @@ export interface SpriteSet {
   loop?: boolean;
   /** Sprite set to use while walking when this set is current. Default: a set named "walk". */
   walk?: string;
+  /** Sprite set to show while the player character's own voice line plays (lip movement). Its frames go from the
+   *  mouth closed (column 0) to wide open (last column), one row per direction like this set; the player picks a
+   *  column from how loud the voice is at that moment. Lines in the "radio" style never move his mouth. */
+  talk?: string;
   /** "top": the character's point is the top-centre of the frame (hands on a rope he hangs from), not the feet.
    *  For hanging and climbing poses used with the traverse effect. No shadow is drawn. Default "feet". */
   anchor?: 'feet' | 'top';

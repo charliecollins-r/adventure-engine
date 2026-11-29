@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { talkSignal } from '../talkSignal';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -40,8 +41,13 @@ export function CharacterSprite({
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const animRef = useRef<number>(0);
+  // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
+  const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
-  const spriteSet = config.sprite_sets[placement.sprite_set];
+  const baseSet = config.sprite_sets[placement.sprite_set];
+  const talkName = mouth !== null && placement.frame === undefined ? baseSet?.talk : undefined;
+  const talkSet = talkName ? config.sprite_sets[talkName] : undefined;
+  const spriteSet = talkSet ?? baseSet;
   if (!spriteSet) return null;
 
   const fw = spriteSet.frame_width ?? config.frame_width;
@@ -76,7 +82,8 @@ export function CharacterSprite({
     return () => cancelAnimationFrame(animRef.current);
   }, [isStatic, frameRate, cols, shouldLoop, placement.sprite_set]);
 
-  const frame = isStatic ? (placement.frame ?? 0) : currentFrame;
+  const frame = talkSet ? Math.round(Math.max(0, Math.min(1, mouth ?? 0)) * (talkSet.columns - 1))
+    : isStatic ? (placement.frame ?? 0) : currentFrame;
   const bgX = -(frame * fw);
   const bgY = -(row * fh);
 
