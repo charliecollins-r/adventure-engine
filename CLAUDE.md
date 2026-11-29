@@ -474,7 +474,7 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
   - Engine: character sprites draw with smooth scaling when shrunk (nearest-neighbour at 0.35 made the edges ragged and shimmer).
   - **New 8-frame walk** (the owner's Gemini sheets, prompts in https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe): `scripts/build_walk_v2.py` builds an 8 × 3 walk sheet (right, toward the camera, away) from `sprites/raw/walk_v2/`.
   - `walk` and `walk_helmet` run at 10 fps: 14 matched the stride but the legs moved too fast to look natural (owner), so his feet slide a little.
-  - `idle` and `idle_helmet` gain an `up` row (his back), and their front row is now the front walk's standing frame, so he no longer turns three-quarter when he stops. The talk sheet's front mouth was moved to that face.
+  - The idle keeps its own standing frames (right, three-quarter toward the camera). The walk frames are only for walking, because every one has a foot lifted, which looked odd held still (owner). When he stops after walking away, he turns to the side.
   - Engine: `CharacterSprite` uses a `talk` set only when it has the current facing.
   - From behind, the helmeted rows show the dome alone: `sprites/emergency_helmet_back.png`, drawn by `scripts/build_helmet_back.py` and placed by `build_helmet_sheets.py` on the away rows.
   - The abduction's stars shot now has him look up at 7 s (`LOOK_UP` in `build_intro_v2.py`), as the edge rumbles over and the stars die, instead of on his own line at 12.4 s.

@@ -170,8 +170,7 @@ Two more things decide how the walk reads:
 - `scripts/build_walk_v2.py` keys the blue, finds the 8 figures in reading order and scales each sheet by one factor to the idle's height, so the bob survives.
 - It lines up each frame's head and shoulders with the idle's, so he doesn't jump when he sets off, and puts the planted foot on the ground row.
 - It writes `sprites/source/character_walk.png`: 8 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
-- The idle's front row is the front walk's feet-together frame (it was a three-quarter pose, so he turned when he stopped). Its new away row is the back walk's feet-together frame.
-- `build_talk_sheet.py` puts the front mouth on that face. The engine skips the talking frames when he faces away.
+- Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
 

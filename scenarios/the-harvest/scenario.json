@@ -1801,12 +1801,11 @@
       "idle": {
         "file": "sprites/character_idle.png",
         "columns": 12,
-        "rows": 3,
+        "rows": 2,
         "frame_rate": 2,
         "directions": [
           "right",
-          "down",
-          "up"
+          "down"
         ],
         "talk": "talk"
       },
@@ -1834,12 +1833,11 @@
       "idle_helmet": {
         "file": "sprites/character_idle_helmet.png",
         "columns": 12,
-        "rows": 3,
+        "rows": 2,
         "frame_rate": 2,
         "directions": [
           "right",
-          "down",
-          "up"
+          "down"
         ],
         "walk": "walk_helmet"
       },

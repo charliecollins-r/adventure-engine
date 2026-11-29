@@ -571,10 +571,10 @@ An optional root-level `character` block defines the player sprite. Each view th
 ```json
 "character": {
   "sprite_sets": {
-    "idle":        { "file": "sprites/character_idle.png",        "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["right", "down", "up"] },
+    "idle":        { "file": "sprites/character_idle.png",        "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] },
     "walk":        { "file": "sprites/character_walk.png",        "columns": 8,  "rows": 3, "frame_rate": 10, "directions": ["right", "down", "up"] },
     "standup":     { "file": "sprites/character_standup.png",     "columns": 4,  "rows": 1, "frame_rate": 3, "directions": ["right"], "loop": false },
-    "idle_helmet": { "file": "sprites/character_idle_helmet.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["right", "down", "up"] }
+    "idle_helmet": { "file": "sprites/character_idle_helmet.png", "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] }
   },
   "frame_width": 300,
   "frame_height": 410,

@@ -74,6 +74,6 @@ def build(src_name, out_name, rows_front, rows_away=()):
 
 
 if __name__ == '__main__':
-    # Row 0 faces right, row 1 faces the camera, row 2 faces away (see sprite_sets.directions in scenario.json).
-    build('character_idle.png', 'character_idle_helmet.png', rows_front={1}, rows_away={2})
+    # Row 0 faces right, row 1 faces the camera, the walk's row 2 faces away (see sprite_sets.directions in scenario.json).
+    build('character_idle.png', 'character_idle_helmet.png', rows_front={1})
     build('character_walk.png', 'character_walk_helmet.png', rows_front={1}, rows_away={2})

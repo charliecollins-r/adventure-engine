@@ -14,8 +14,8 @@ sprites/character_*.png. Per frame:
   5. every standing frame's lowest pixel goes on one ground row (one walk frame had both feet 10 px up, so he
      hopped once a stride, and the walk stood 4 px lower than the idle, so he dipped when he set off);
 The walk sheet (sprites/source/character_walk.png) is built by build_walk_v2.py from the owner's 8-frame Gemini
-cycles: 8 columns x 3 rows (right, toward the camera, away). The idle sheet gains a third row, facing away: the back
-walk frame with his feet closest together, held, for when he stops after walking up the screen.
+cycles: 8 columns x 3 rows (right, toward the camera, away). The idle keeps its own standing frames (right and
+the camera); the walk frames are only for walking, since every one of them has a foot lifted.
 """
 import numpy as np
 from PIL import Image, ImageFilter
@@ -109,19 +109,8 @@ walk = [[ground(clean(f)) for f in row] for row in cells(Image.open(SRC + 'chara
 save(walk, 'character_walk.png')
 
 
-def feet_spread(frame):
-    a = np.asarray(frame)[..., 3][GROUND - 30:] > 0
-    xs = np.nonzero(a.any(axis=0))[0]
-    return xs.max() - xs.min()
-
-
-# standing with his back to us (after walking away): the back walk frame with his feet closest together, held
-back_stand = min(walk[2], key=feet_spread)
 
 idle = cells(Image.open(SRC + 'character_idle.png'), 12, 2)
-# facing the camera: the old idle row was a three-quarter pose, so he turned whenever he stopped after walking down
-# the screen. It is now the front walk frame with his feet closest together, held (that row never breathed).
-front_stand = min(walk[1], key=feet_spread)
-save([[ground(clean(f)) for f in idle[0]], [front_stand] * 12, [back_stand] * 12], 'character_idle.png')
+save([[ground(clean(f)) for f in row] for row in idle], 'character_idle.png')
 save([[ground(clean(f)) for f in row] for row in cells(Image.open(SRC + 'character_standup.png'), 4, 1)], 'character_standup.png')
 save([[clean(f) for f in row] for row in cells(Image.open(SRC + 'character_rope.png'), 4, 1)], 'character_rope.png')

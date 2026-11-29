@@ -16,7 +16,7 @@ DROPS = [0, 2, 4, 5]               # jaw drop per column, in sheet pixels (about
 # per direction row: mouth centre, mouth width, and the jaw block (left, right, bottom) that moves with the chin
 MOUTH = {
     0: {'c': (179, 179), 'w': 9, 'jaw': (164, 196, 200)},   # facing right (three-quarter view)
-    1: {'c': (162, 177), 'w': 9, 'jaw': (148, 177, 188)},   # facing the camera (the front walk's standing frame)
+    1: {'c': (185, 175), 'w': 9, 'jaw': (170, 200, 196)},   # facing the camera
 }
 LIP = (58, 24, 22, 255)
 TEETH = (214, 204, 188, 255)
