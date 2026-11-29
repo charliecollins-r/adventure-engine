@@ -1614,34 +1614,29 @@
       ],
       "curator_glimpse": [
         {
-          "background": "backgrounds/act1_stasis_hold.webp",
-          "fade_in": 1.6,
-          "hold": 12,
-          "tail": 1.8,
+          "background": "closeups/feed_stasis_hold.webp",
+          "fade_in": 0.25,
+          "hold": 13,
+          "tail": 1.1,
           "transition": "fade",
-          "camera": {
-            "from": {
-              "zoom": 1
-            },
-            "to": {
-              "zoom": 1.3,
-              "x": -100,
-              "y": 70
-            },
-            "seconds": 14
-          },
           "loop": "audio/vents/heartbeat.mp3",
-          "sound": "audio/curator_steps.mp3",
+          "sound": "intro/audio/radio_squelch.mp3",
           "sounds": [
             {
-              "file": "intro/audio/sting_dread.mp3",
+              "file": "audio/curator_steps.mp3",
               "cue": "line:2",
-              "volume": 0.7
+              "volume": 0.55
             },
             {
-              "file": "audio/curator_steps.mp3",
+              "file": "intro/audio/sting_dread.mp3",
               "cue": "line:4",
-              "volume": 0.6
+              "volume": 0.75
+            },
+            {
+              "file": "intro/audio/radio_squelch.mp3",
+              "cue": "end",
+              "delay": 0.3,
+              "volume": 0.8
             }
           ],
           "music": null,
@@ -1653,46 +1648,68 @@
               "columns": 13,
               "frame_rate": 2,
               "scale": 0.44,
-              "at": [345, 650],
+              "at": [480, 655],
+              "move": {
+                "to": [300, 660],
+                "seconds": 3.2
+              },
               "flip": true,
               "cue": "line:2",
-              "fade": 1.2
+              "fade": 0.8,
+              "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)"
+            },
+            {
+              "file": "sprites/feed_static.png",
+              "frame_width": 480,
+              "frame_height": 270,
+              "columns": 4,
+              "frame_rate": 14,
+              "scale": 2,
+              "at": [480, 720],
+              "until": 0.9,
+              "fade": 0.35,
+              "opacity": 0.85
+            },
+            {
+              "file": "sprites/feed_static.png",
+              "frame_width": 480,
+              "frame_height": 270,
+              "columns": 4,
+              "frame_rate": 14,
+              "scale": 2,
+              "at": [480, 720],
+              "cue": "end",
+              "delay": 0.3,
+              "fade": 0.12,
+              "opacity": 0.9
+            },
+            {
+              "file": "sprites/feed_overlay.png",
+              "frame_width": 1920,
+              "frame_height": 1080,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 0.5,
+              "at": [480, 720],
+              "fade": 0.01
             }
           ],
-          "ambient_lighting": {
-            "lights": [
-              {
-                "x": 0.3,
-                "y": 0.7,
-                "radius": 0.35,
-                "color": [
-                  255,
-                  160,
-                  40
-                ],
-                "pulse_speed": 0.6,
-                "pulse_amount": 0.3,
-                "alpha": 0.18
-              }
-            ],
-            "flicker": true
-          },
           "lines": [
             {
-              "text": "Click. Click. Click. Back the way I came.",
-              "pause": 1
+              "text": "One of the monitors flickers on. That's... the Stasis Hold.",
+              "pause": 1.1
             },
             {
-              "text": "Something is standing over my empty pod.",
+              "text": "Something tall walks up to my pod.",
+              "pause": 0.6
+            },
+            {
+              "text": "It dips a finger in the fluid. Tilts its head.",
               "pause": 0.8
             },
             {
-              "text": "It dips a long finger in the fluid and tilts its head. It knows something is missing.",
-              "pause": 0.8
-            },
-            {
-              "text": "I back away before it turns around. Quietly.",
-              "pause": 1
+              "text": "It knows I'm gone.",
+              "pause": 1.0
             }
           ]
         }
@@ -23226,11 +23243,11 @@
       "description": "A severed length of neural tendril, torn loose when this section was damaged.",
       "position": {
         "x": 847,
-        "y": 467
+        "y": 470
       },
       "size": {
         "width": 27,
-        "height": 24
+        "height": 21
       },
       "visual": {
         "color": "#4a5a4a",
@@ -43918,8 +43935,8 @@
       "name": "Carcass Hook",
       "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
-        "x": 405,
-        "y": 262
+        "x": 373,
+        "y": 240
       },
       "size": {
         "width": 33,
@@ -86815,7 +86832,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Behind me, something skitters to life and heads off down the corridor. It's not hunting yet. It's looking. For me."
+              "text": "The feed cuts to snow. Out in the corridor, something skitters to life and heads off. It's not hunting yet. It's looking. For me."
             }
           ]
         }
