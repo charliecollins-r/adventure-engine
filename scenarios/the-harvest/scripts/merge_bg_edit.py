@@ -35,6 +35,6 @@ m[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 1
 m = cv2.GaussianBlur(m, (0, 0), feather)
 m = np.clip(m * 1.6, 0, 1)[..., None]
 out = (warped * m + orig * (1 - m)).astype(np.uint8)
-ok = cv2.imwrite(out_p, out, [cv2.IMWRITE_WEBP_QUALITY, 92]) if out_p.endswith('.webp') else cv2.imwrite(out_p, out)
+ok = cv2.imwrite(out_p, out, [cv2.IMWRITE_WEBP_QUALITY, 96]) if out_p.endswith('.webp') else cv2.imwrite(out_p, out)
 resid = np.abs(warped.astype(float) - orig.astype(float)).mean(axis=2)[mask_o > 0].mean()
 print(f'{out_p}: {int(inl.sum())}/{len(matches)} inliers, mean difference outside the edit {resid:.1f}')
