@@ -1796,7 +1796,7 @@
     "intro_title": false
   },
   "character": {
-    "walk_speed": 115,
+    "walk_speed": 125,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -1813,7 +1813,7 @@
         "file": "sprites/character_walk.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 10,
+        "frame_rate": 8,
         "directions": [
           "right",
           "down",
@@ -1845,7 +1845,7 @@
         "file": "sprites/character_walk_helmet.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 10,
+        "frame_rate": 8,
         "directions": [
           "right",
           "down",
