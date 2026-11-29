@@ -1801,22 +1801,24 @@
       "idle": {
         "file": "sprites/character_idle.png",
         "columns": 12,
-        "rows": 2,
+        "rows": 3,
         "frame_rate": 2,
         "directions": [
           "right",
-          "down"
+          "down",
+          "up"
         ],
         "talk": "talk"
       },
       "walk": {
         "file": "sprites/character_walk.png",
-        "columns": 4,
-        "rows": 2,
-        "frame_rate": 8,
+        "columns": 8,
+        "rows": 3,
+        "frame_rate": 14,
         "directions": [
           "right",
-          "down"
+          "down",
+          "up"
         ]
       },
       "standup": {
@@ -1832,22 +1834,24 @@
       "idle_helmet": {
         "file": "sprites/character_idle_helmet.png",
         "columns": 12,
-        "rows": 2,
+        "rows": 3,
         "frame_rate": 2,
         "directions": [
           "right",
-          "down"
+          "down",
+          "up"
         ],
         "walk": "walk_helmet"
       },
       "walk_helmet": {
         "file": "sprites/character_walk_helmet.png",
-        "columns": 4,
-        "rows": 2,
-        "frame_rate": 8,
+        "columns": 8,
+        "rows": 3,
+        "frame_rate": 14,
         "directions": [
           "right",
-          "down"
+          "down",
+          "up"
         ]
       },
       "rope": {

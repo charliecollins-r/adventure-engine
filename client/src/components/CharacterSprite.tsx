@@ -47,7 +47,10 @@ export function CharacterSprite({
 
   const baseSet = config.sprite_sets[placement.sprite_set];
   const talkName = mouth !== null && placement.frame === undefined ? baseSet?.talk : undefined;
-  const talkSet = talkName ? config.sprite_sets[talkName] : undefined;
+  // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
+  const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
+  const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
+  const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
   const spriteSet = talkSet ?? baseSet;
   if (!spriteSet) return null;
 

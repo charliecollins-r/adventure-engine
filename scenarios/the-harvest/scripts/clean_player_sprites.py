@@ -1,4 +1,4 @@
-"""Clean up the player's sprite sheets: hard edges, no halo, no stray specks, a consistent front walk.
+"""Clean up the player's sprite sheets: hard edges, no halo, no stray specks, one ground row.
 
     cd scenarios/the-harvest && python3 scripts/clean_player_sprites.py
     python3 scripts/build_helmet_sheets.py && python3 scripts/build_talk_sheet.py   # they are built from these
@@ -13,10 +13,9 @@ sprites/character_*.png. Per frame:
   4. pixels that were half see-through (the trousers were keyed pale) are repainted from the solid cloth around them;
   5. every standing frame's lowest pixel goes on one ground row (one walk frame had both feet 10 px up, so he
      hopped once a stride, and the walk stood 4 px lower than the idle, so he dipped when he set off);
-  6. the walk frames are sharpened a little, so they are as crisp as the idle frames he stops on.
-The front walk row (walking toward or away from the camera) used two side-on frames and two front frames, so he
-turned sideways every other step. It is now the two front frames and the same two with the legs mirrored
-(below the tunic's hem), so his feet alternate while the rest of him stays put.
+The walk sheet (sprites/source/character_walk.png) is built by build_walk_v2.py from the owner's 8-frame Gemini
+cycles: 8 columns x 3 rows (right, toward the camera, away). The idle sheet gains a third row, facing away: the back
+walk frame with his feet closest together, held, for when he stops after walking up the screen.
 """
 import numpy as np
 from PIL import Image, ImageFilter
@@ -26,7 +25,6 @@ FW, FH = 300, 410
 GROUND = 405           # every standing frame's lowest pixel (the sole of the planted foot) sits on this row
 HEM = 280              # below his tunic's hem: the trousers and boots
 SRC, OUT = 'sprites/source/', 'sprites/'
-MIRROR_BELOW = 305     # front walk: rows below this (below his hands and the tunic's hem) are mirrored for the other foot
 
 
 def clean(frame, sharpen=False):
@@ -98,23 +96,6 @@ def cells(sheet, cols, rows):
     return [[sheet.crop((c * FW, r * FH, c * FW + FW, r * FH + FH)) for c in range(cols)] for r in range(rows)]
 
 
-def mirror_legs(frame):
-    """The same front pose with the other foot forward: mirror the legs (below his hands and the tunic's hem)
-    about the body's centre line, keep everything above as it is."""
-    a = np.asarray(frame)
-    hips = a[MIRROR_BELOW - 45:MIRROR_BELOW - 15, :, 3] > 0
-    xs = np.nonzero(hips.any(axis=0))[0]
-    cx = (xs.min() + xs.max()) / 2
-    low = frame.crop((0, MIRROR_BELOW, FW, FH)).transpose(Image.FLIP_LEFT_RIGHT)
-    shift = int(round(2 * cx - (FW - 1)))                # mirror about cx, not the cell centre
-    out = frame.copy()
-    out.paste((0, 0, 0, 0), (0, MIRROR_BELOW, FW, FH))
-    canvas = Image.new('RGBA', (FW, FH - MIRROR_BELOW), (0, 0, 0, 0))
-    canvas.paste(low, (shift, 0))
-    out.alpha_composite(canvas, (0, MIRROR_BELOW))
-    return out
-
-
 def save(grid, name):
     sheet = Image.new('RGBA', (FW * len(grid[0]), FH * len(grid)), (0, 0, 0, 0))
     for r, row in enumerate(grid):
@@ -124,12 +105,23 @@ def save(grid, name):
     print(OUT + name, sheet.size)
 
 
-walk = [[ground(clean(f, sharpen=True)) for f in row] for row in cells(Image.open(SRC + 'character_walk.png'), 4, 2)]
-front_a, front_b = walk[1][2], walk[1][3]
-walk[1] = [front_a, front_b, mirror_legs(front_a), mirror_legs(front_b)]
+walk = [[ground(clean(f)) for f in row] for row in cells(Image.open(SRC + 'character_walk.png'), 8, 3)]
 save(walk, 'character_walk.png')
 
+
+def feet_spread(frame):
+    a = np.asarray(frame)[..., 3][GROUND - 30:] > 0
+    xs = np.nonzero(a.any(axis=0))[0]
+    return xs.max() - xs.min()
+
+
+# standing with his back to us (after walking away): the back walk frame with his feet closest together, held
+back_stand = min(walk[2], key=feet_spread)
+
 idle = cells(Image.open(SRC + 'character_idle.png'), 12, 2)
-save([[ground(clean(f)) for f in row] for row in idle], 'character_idle.png')
+# facing the camera: the old idle row was a three-quarter pose, so he turned whenever he stopped after walking down
+# the screen. It is now the front walk frame with his feet closest together, held (that row never breathed).
+front_stand = min(walk[1], key=feet_spread)
+save([[ground(clean(f)) for f in idle[0]], [front_stand] * 12, [back_stand] * 12], 'character_idle.png')
 save([[ground(clean(f)) for f in row] for row in cells(Image.open(SRC + 'character_standup.png'), 4, 1)], 'character_standup.png')
 save([[clean(f) for f in row] for row in cells(Image.open(SRC + 'character_rope.png'), 4, 1)], 'character_rope.png')
