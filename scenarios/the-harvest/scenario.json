@@ -2705,7 +2705,9 @@
       "objects": [
         "corridor_pipes",
         "floor_grating",
+        "breach_panel_alarm",
         "breach_panel_green",
+        "breach_panel_override",
         "corridor_emergency_panel",
         "black_cat",
         "nav_act1_containment_corridor_to_act1_stasis_hold",
@@ -36108,9 +36110,39 @@
       ]
     },
     {
+      "id": "breach_panel_alarm",
+      "name": "Status Panel",
+      "description": "A status panel pulsing red, one symbol repeating.",
+      "position": {
+        "x": 889,
+        "y": 442
+      },
+      "size": {
+        "width": 93,
+        "height": 91
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Status Panel"
+      },
+      "sprite": {
+        "file": "sprites/breach_panel_alarm.png",
+        "frame_width": 134,
+        "frame_height": 130,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.4,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": []
+    },
+    {
       "id": "breach_panel_green",
       "name": "Status Panel",
-      "description": "A status panel glowing a calm green.",
+      "description": "A status panel glowing a calm green, rows of alien symbols ticking over.",
       "position": {
         "x": 889,
         "y": 442
@@ -36135,6 +36167,36 @@
       },
       "initial_state": "default",
       "initially_visible": true,
+      "interactions": []
+    },
+    {
+      "id": "breach_panel_override",
+      "name": "Status Panel",
+      "description": "A status panel strobing orange, its repeating symbol crossed out.",
+      "position": {
+        "x": 889,
+        "y": 442
+      },
+      "size": {
+        "width": 93,
+        "height": 91
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Status Panel"
+      },
+      "sprite": {
+        "file": "sprites/breach_panel_override.png",
+        "frame_width": 134,
+        "frame_height": 130,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
       "interactions": []
     },
     {
@@ -87660,6 +87722,25 @@
         {
           "type": "hide_object",
           "object": "breach_panel_green"
+        }
+      ]
+    },
+    {
+      "id": "breach_panel_override",
+      "one_shot": true,
+      "trigger": {
+        "type": "flag_is",
+        "flag": "security_locks_overridden",
+        "value": "true"
+      },
+      "effects": [
+        {
+          "type": "hide_object",
+          "object": "breach_panel_alarm"
+        },
+        {
+          "type": "show_object",
+          "object": "breach_panel_override"
         }
       ]
     }
