@@ -103,6 +103,15 @@ def _cell(path, columns):
 DRIFT = {'file': 'intro/sprites/eva_float_v3.png', 'frame_width': _cell('intro/sprites/eva_float_v3.png', 2)[0], 'frame_height': _cell('intro/sprites/eva_float_v3.png', 2)[1], 'columns': 2, 'frame_rate': 0}
 # cutscene poses (scripts/build_eva_v3.py): 0 drilling, 1 alarm, 2 taken, 3 limp. 0.6 = the old eva.png's size on screen
 EVA = {'file': 'intro/sprites/eva_cutscene_v3.png', 'frame_width': _cell('intro/sprites/eva_cutscene_v3.png', 4)[0], 'frame_height': _cell('intro/sprites/eva_cutscene_v3.png', 4)[1], 'columns': 4, 'frame_rate': 0}
+# Where his mouth is in each frame (frame pixels, the middle of the closed mouth, measured on the sheets): it opens
+# with his spoken lines (the quoted ones; his thoughts don't move it). See SCENARIO_SCHEMA "mouth".
+MOUTH_FLOAT = {'points': [[200, 139], [182, 139]], 'width': 24}
+MOUTH_TUNE = {'points': [[276, 217]], 'width': 34}
+MOUTH_RAIL = {'points': [[185, 136], [196, 135], [181, 133], [227, 151]], 'width': 22}
+MOUTH_TURN = {'points': [[181, 138], [195, 137], [182, 141], [191, 135]], 'width': 24}
+MOUTH_CUTSCENE = {'points': [[235, 153], [229, 132], [215, 170], [249, 157]], 'width': 22}
+DRIFT['mouth'] = MOUTH_FLOAT
+EVA['mouth'] = MOUTH_CUTSCENE
 EVA_K = 419 / EVA['frame_height']
 STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the stars shot's push-in ends and the shadow shot starts
 
@@ -425,12 +434,12 @@ PANEL_OBJECTS = [
     # grabs the rail, swings in, reaches up as the door opens, then leans in to look
     obj('pn_pilot_open', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False,
         sprite={'file': 'intro/sprites/eva_rail_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 2.4,
-                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER,
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER, 'mouth': MOUTH_RAIL,
                 'frame_when': [{'when': [{'type': 'flag_is', 'flag': 'sw_door_swung', 'value': 'true'}], 'frame': 3}]}),
     # the boards are gone: an uneasy look back at us, then he lets go of the rail, alarmed
     obj('pn_pilot_turn', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False, initially_visible=False,
         sprite={'file': 'intro/sprites/eva_turn_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 1.4,
-                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER}),
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER, 'mouth': MOUTH_TURN}),
     obj('pn_boards', 'Inside the Panel', "The inside of LUMEN-7's service panel.", (598, 195), (186, 265), [
         {'verb': 'look', 'then': BOARDS_GONE},
         {'verb': 'hand', 'then': BOARDS_GONE},
@@ -488,15 +497,15 @@ def main():
     # floating still (drift frame 1), and a slow swim as he moves
     s['character']['sprite_sets']['eva'] = {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 0.7, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_FLOAT}
     # the opening pose: a hand on his helmet, tuning his radio (scripts/build_eva_tune.py); the same height as the float pose
     tw, th = Image.open('intro/sprites/eva_tune.png').size
     s['character']['sprite_sets']['eva_tune'] = {
         'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
-        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_TUNE}
     s['character']['sprite_sets']['eva_drift'] = {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 1.2, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}}
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}, 'mouth': MOUTH_FLOAT}
 
     s.setdefault('flags', {})['sw_panel_open'] = 'false'   # read by the spacewalk's delayed star-count line
     new_views = [SPACE_VIEW, PANEL_VIEW]

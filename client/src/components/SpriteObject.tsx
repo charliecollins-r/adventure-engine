@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ObjectSprite, CharacterShadow } from '../engine/types';
+import { Mouth } from './Mouth';
 import { resolveAsset } from '../engine/assetResolver';
 import { TetherLine } from './TetherLine';
 
@@ -120,8 +121,8 @@ export function SpriteObject({
           frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />
       )}
       {passThrough
-        ? <div data-patrol={patrolId} style={style} />
-        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick} />}
+        ? <div data-patrol={patrolId} style={style}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>
+        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>}
     </>
   );
 }

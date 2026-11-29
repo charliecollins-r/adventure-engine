@@ -999,6 +999,13 @@
               "frame_height": 709,
               "columns": 2,
               "frame_rate": 0,
+              "mouth": {
+                "points": [
+                  [200, 139],
+                  [182, 139]
+                ],
+                "width": 24
+              },
               "frames": [
                 0
               ],
@@ -1017,6 +1024,13 @@
               "frame_height": 709,
               "columns": 2,
               "frame_rate": 0,
+              "mouth": {
+                "points": [
+                  [200, 139],
+                  [182, 139]
+                ],
+                "width": 24
+              },
               "frames": [
                 1
               ],
@@ -1164,6 +1178,15 @@
               "frame_height": 730,
               "columns": 4,
               "frame_rate": 0,
+              "mouth": {
+                "points": [
+                  [235, 153],
+                  [229, 132],
+                  [215, 170],
+                  [249, 157]
+                ],
+                "width": 22
+              },
               "frames": [
                 1
               ],
@@ -1302,6 +1325,15 @@
               "frame_height": 730,
               "columns": 4,
               "frame_rate": 0.45,
+              "mouth": {
+                "points": [
+                  [235, 153],
+                  [229, 132],
+                  [215, 170],
+                  [249, 157]
+                ],
+                "width": 22
+              },
               "frames": [
                 2,
                 2,
@@ -1801,7 +1833,14 @@
           "amount": 5,
           "period": 4.5
         },
-        "walk": "eva_drift"
+        "walk": "eva_drift",
+        "mouth": {
+          "points": [
+            [200, 139],
+            [182, 139]
+          ],
+          "width": 24
+        }
       },
       "eva_drift": {
         "file": "intro/sprites/eva_float_v3.png",
@@ -1817,6 +1856,13 @@
         "bob": {
           "amount": 4,
           "period": 3
+        },
+        "mouth": {
+          "points": [
+            [200, 139],
+            [182, 139]
+          ],
+          "width": 24
         }
       },
       "eva_tune": {
@@ -1834,7 +1880,13 @@
           "amount": 5,
           "period": 4.5
         },
-        "walk": "eva_drift"
+        "walk": "eva_drift",
+        "mouth": {
+          "points": [
+            [276, 217]
+          ],
+          "width": 34
+        }
       },
       "talk": {
         "file": "sprites/character_talk.png",
@@ -84902,6 +84954,15 @@
           ],
           "width": 4
         },
+        "mouth": {
+          "points": [
+            [185, 136],
+            [196, 135],
+            [181, 133],
+            [227, 151]
+          ],
+          "width": 22
+        },
         "frame_when": [
           {
             "when": [
@@ -84956,6 +85017,15 @@
             150
           ],
           "width": 4
+        },
+        "mouth": {
+          "points": [
+            [181, 138],
+            [195, 137],
+            [182, 141],
+            [191, 135]
+          ],
+          "width": 24
         }
       }
     },

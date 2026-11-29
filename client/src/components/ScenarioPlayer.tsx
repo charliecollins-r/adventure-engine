@@ -18,7 +18,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
-import { talkSignal } from '../talkSignal';
+import { isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -586,12 +586,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter. */
   const voiceCtx = useRef<AudioContext | null>(null);
-  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3) => {
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3, mouth = false) => {
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const radio = style === 'radio';
       const src = ctx.createMediaElementSource(audio);
+      if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = radio ? 1800 : 2600; pk.Q.value = 0.8; pk.gain.value = radio ? 6 : 3;
@@ -608,42 +609,39 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, []);
   useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); voiceCtx.current = null; }, []);
 
-  /** His own voice lines move his mouth (sprite set `talk`): the line's loudness, read every animation frame, sets
-   *  how open it is. Without Web Audio the mouth simply flaps while the line plays. */
+  /** His spoken lines (said out loud, not thought) move his mouth: sprite set `talk`, or a sprite's `mouth`. The
+   *  voice's loudness, read every animation frame, sets how open it is. Without Web Audio it simply flaps. */
   const talkStop = useRef<(() => void) | null>(null);
   const trackMouth = useCallback((audio: HTMLAudioElement) => {
-    talkStop.current?.();
-    let raf = 0, level = 0, done = false;
-    const stop = () => { if (done) return; done = true; cancelAnimationFrame(raf); talkSignal.set(null); if (talkStop.current === stop) talkStop.current = null; };
-    talkStop.current = stop;
-    audio.addEventListener('ended', stop); audio.addEventListener('pause', stop); audio.addEventListener('error', stop);
     let read: () => number;
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const src = ctx.createMediaElementSource(audio);
-      const an = ctx.createAnalyser(); an.fftSize = 1024;
-      src.connect(an); an.connect(ctx.destination);
-      const buf = new Float32Array(an.fftSize);
-      read = () => { an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]; return Math.sqrt(sum / buf.length); };
-    } catch {
-      const t0 = performance.now();
-      read = () => 0.06 * (0.5 + 0.5 * Math.sin((performance.now() - t0) / 70));
-    }
-    const tick = () => {
-      if (done) return;
-      if (!audio.paused) {
-        const rms = read();
-        // quick to open, a little slower to close, like a jaw; quiet gaps between words close it
-        const target = Math.max(0, Math.min(1, (rms - 0.012) / 0.09));
-        level += (target - level) * (target > level ? 0.6 : 0.35);
-        talkSignal.set(Math.round(level * 3) / 3);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+      src.connect(ctx.destination);
+      read = tapLevel(ctx, src);
+    } catch { read = flapLevel(); }
+    talkStop.current = startMouth(audio, read);
   }, []);
   useEffect(() => () => { talkStop.current?.(); }, []);
+  /** voice clip -> said out loud? (message `spoken`, else a quotation mark in its text) */
+  const spokenVoices = useRef<Map<string, boolean> | null>(null);
+  const isSpokenVoice = useCallback((file: string) => {
+    if (!spokenVoices.current) {
+      const map = new Map<string, boolean>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (typeof o.voice === 'string' && typeof o.text === 'string') map.set(o.voice, isSpoken(o.text, o.spoken as boolean | undefined));
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      spokenVoices.current = map;
+    }
+    return spokenVoices.current.get(file) ?? false;
+  }, [scenario]);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
   // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
@@ -660,8 +658,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
-      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static);
-      else if (isVoice && scenario.character) trackMouth(audio);   // his own voice: lip movement
+      const spoken = isVoice && lineStyle?.style !== 'radio' && isSpokenVoice(file);
+      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken);
+      else if (spoken) trackMouth(audio);   // said out loud (not a thought): his mouth moves
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
@@ -669,7 +668,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted, stopVoice, routeVoice, trackMouth],
+    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice],
   );
 
   useEffect(() => {

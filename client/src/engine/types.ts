@@ -233,6 +233,20 @@ export interface IntroLine {
   static?: number;
   /** Seconds of silence before this line. Default 0.4. */
   pause?: number;
+  /** The player says it out loud: sprites with a `mouth` move it while the voice plays. Default: true when the text
+   *  holds a quotation mark. */
+  spoken?: boolean;
+}
+
+/** Where a sprite's mouth is, so it can open while the player speaks (no extra art needed): one point per column
+ *  of the sheet (frame pixels, the middle of the closed mouth), the mouth's width, and how far it opens. */
+export interface MouthSpec {
+  points: XY[];
+  width: number;
+  /** Widest opening in frame pixels. Default: half the width. */
+  open?: number;
+  /** CSS colour of the open mouth. Default a dark red-brown. */
+  color?: string;
 }
 
 /** An animated sprite placed in an intro scene (bottom-centre anchored, like object sprites). */
@@ -273,6 +287,8 @@ export interface IntroSprite {
   opacity?: number;
   /** CSS filter applied to the sprite (e.g. "sepia(0.6) brightness(0.9)" to sit it inside amber fluid). */
   filter?: string;
+  /** The player's mouth on this sprite: it opens with his spoken lines. */
+  mouth?: MouthSpec;
 }
 
 /** A moment in an intro scene: "start", "line:N" (line N appears, 1-based) or "end" (all lines done). */
@@ -567,6 +583,9 @@ export interface Effect {
   /** message: how the line is delivered. "radio": a transmission (RADIO tag, cool italic text; the voice gets a
    *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice). */
   style?: 'radio' | 'comms';
+  /** message: the player says this line out loud (his mouth moves while its voice plays: sprite set `talk`, or a
+   *  sprite's `mouth`). Default: true when the text holds a quotation mark, false for his unspoken thoughts. */
+  spoken?: boolean;
   /** message with style "radio": how degraded the signal is, 0 (clean) to 1. Default 0.3. */
   static?: number;
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
@@ -620,6 +639,8 @@ export interface ObjectSprite {
   pass_through?: boolean;
   /** A safety tether from a fixed point to this figure (drawn behind it). */
   tether?: Tether;
+  /** The player's mouth on this sprite (e.g. a close-up of him): it opens with his spoken lines. */
+  mouth?: MouthSpec;
 }
 
 export interface ScenarioObject {
@@ -805,6 +826,8 @@ export interface SpriteSet {
    *  mouth closed (column 0) to wide open (last column), one row per direction like this set; the player picks a
    *  column from how loud the voice is at that moment. Lines in the "radio" style never move his mouth. */
   talk?: string;
+  /** Instead of (or without) talk frames: where the mouth is on each column, opened over the art while he speaks. */
+  mouth?: MouthSpec;
   /** "top": the character's point is the top-centre of the frame (hands on a rope he hangs from), not the feet.
    *  For hanging and climbing poses used with the traverse effect. No shadow is drawn. Default "feet". */
   anchor?: 'feet' | 'top';

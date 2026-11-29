@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { talkSignal } from '../talkSignal';
+import { Mouth } from './Mouth';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -175,7 +176,9 @@ export function CharacterSprite({
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
-      <div data-object-hotspot style={style} onClick={handleClick} />
+      <div data-object-hotspot style={style} onClick={handleClick}>
+        {!talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+      </div>
       {overlayElements}
     </>
   );
