@@ -173,8 +173,9 @@ LINES = {
     's23': "Earth, over my shoulder. Still there. Good.",
     's24': "Earth's a long way past my glove. Back to the panel.",
     's25': "\u201cHold on down there. Won't be long.\u201d",
-    # the wake-up, in his own head (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
-    'w01': "Green light. A chemical smell. My pod's cracked open, and whatever they kept me in is running out across the floor. I'm cold. Weak. And not alone: hundreds of pods, full of dead things from a dozen worlds. Something hums in the walls. This ship is alive.",
+    # the wake-up line (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
+    # (owner: the long room description was for when there was no opening; now just a groggy line, said out loud)
+    'w01': "\u201cNnngh\u2026 wha\u2026? \u2026Why am I wet?\u201d",
     # tutorial tips (t01-t04 on the spacewalk; t05-t07 only for players who skipped it; t08-t10 in the Stasis Hold)
     't01': 'Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.',
     't02': "With Move (the feet), click open space to drift there. LUMEN-7's service panel is on the gold body.",
@@ -228,7 +229,9 @@ ABDUCTION = [
             {'file': 'intro/sprites/harvester_edge.png', 'frame_width': 2000, 'frame_height': 512, 'columns': 1, 'frame_rate': 0, 'frames': [0],
              'scale': 0.6, 'at': [1700, 250], 'move': {'to': [430, 250], 'seconds': 9, 'delay': 3.4}},
             {**DRIFT, 'frames': [0], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'until_cue': 'line:1', 'fade': 0.01},
-            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'fade': 0.01}],
+            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'until_cue': 'line:2', 'fade': 0.01},
+            # "Control. The stars.": he looks up in alarm (the pose the next shot keeps; its feet sit 25 px higher in the cell)
+            {**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'cue': 'line:2', 'fade': 0.15}],
         'ambient_lighting': {'lights': [SUN]},
         'effects': [
             # something vast slides across the sky: the stars go out in a front from the right, the light dims behind it
@@ -237,7 +240,7 @@ ABDUCTION = [
             {'type': 'backdrop', 'image': 'intro/backgrounds/intro_orbit_starless.webp', 'from': 0, 'to': 1, 'seconds': 7, 'delay': 3.8},
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0, 'to': 0.35, 'seconds': 8, 'delay': 4.2, 'direction': 'down', 'area': [0, 0, 960, 720]},
             {'type': 'shake', 'amount': 1.5, 'cue': 'line:1', 'until': 20},
-            tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30)],
+            tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30), tether_fx(3, 345, sag=30)],
         'lines': [cline(C2, 'c2', 'radio', 0.35, 2.4), cline(P5, 'p5', pause=0.6)],   # C2 waits for his radio to scramble out (2.4 s)
         'hold': 13, 'tail': 0.6, 'fade_in': 0.6, 'transition': 'cut',
     },
@@ -254,7 +257,7 @@ ABDUCTION = [
         'effects': [
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0.45, 'to': 0, 'seconds': 3, 'direction': 'none'},
             {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
-            tether_fx(0, 345, sag=20)],   # pulled taut toward the ship
+            tether_fx(0, 345, sag=4)],   # pulled taut toward the ship
         'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
         'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9}],
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
@@ -421,7 +424,9 @@ PANEL_VIEW = {
 # The v3 rail sheets (scripts/build_eva_v3.py) share one cell, anchored on the end of the red placeholder bar his glove
 # held: that point goes on the painting's yellow-black handrail, at the hatch's lower left corner.
 RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
-PANEL_TETHER = {'from': [300, 760], 'attach': [0.5, 0.56], 'sag': 30, **TETHER, 'width': 4}   # up from a hardpoint below the frame
+# clipped from the front of his belt to a hardpoint on the hull below the handrail, in front of him (from below the
+# frame his own legs hid it)
+PANEL_TETHER = {'from': [585, 650], 'attach': [0.66, 0.6], 'sag': 26, **TETHER, 'width': 4}
 RAIL_GRIP = (561, 365)                 # the handrail's left end, where it bends up into its bracket, in the 960x540 picture (raised 12 px: he sat low in the shot)
 RAIL_SCALE = 0.92      # twice the half-gold-body proportion (owner): a close-up, so his legs run off the bottom; anchored on the rail by his glove
 PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),

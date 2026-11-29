@@ -105,7 +105,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     check(await played(p, 'harvest.mp3'), 'the cutscene plays the harvest');
     check(await waitFor(p, () => { const e = document.querySelector('[data-eye-open]'); return e && +getComputedStyle(e).opacity > 0.9; }, 3000), 'the wake-up starts in black');
     check(await waitFor(p, () => window.__plays.some((x) => x.src === 'w01.mp3'), 8000), 'the wake-up narration plays');
-    check(/Green light\. A chemical smell/.test(await text(p)), 'the wake-up message is the narrated text');
+    check(/Why am I wet/.test(await text(p)), 'the wake-up message is the narrated text');
     check(!(await p.$('[data-skip-prologue]')), 'no skip intro button once the prologue is over');
     await p.click('[data-hud-menu]'); await p.waitForTimeout(300);
     check(!!(await p.$('[data-hud-menu-panel] [data-dev-skip]')), 'game-only controls come back with the Stasis Hold (in the menu)');

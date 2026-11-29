@@ -1041,7 +1041,35 @@
                 "period": 4.5
               },
               "cue": "line:1",
+              "until_cue": "line:2",
               "fade": 0.01
+            },
+            {
+              "file": "intro/sprites/eva_cutscene_v3.png",
+              "frame_width": 388,
+              "frame_height": 730,
+              "columns": 4,
+              "frame_rate": 0,
+              "mouth": {
+                "points": [
+                  [235, 153],
+                  [229, 132],
+                  [215, 170],
+                  [249, 157]
+                ],
+                "width": 22
+              },
+              "frames": [
+                1
+              ],
+              "scale": 0.148,
+              "at": [482, 510],
+              "bob": {
+                "amount": 4,
+                "period": 4
+              },
+              "cue": "line:2",
+              "fade": 0.15
             }
           ],
           "ambient_lighting": {
@@ -1127,6 +1155,19 @@
               "from": [536, 384],
               "to_sprite": 2,
               "offset": [0, -320],
+              "sag": 30,
+              "color": [
+                225,
+                205,
+                150
+              ],
+              "width": 2
+            },
+            {
+              "type": "rope",
+              "from": [536, 384],
+              "to_sprite": 3,
+              "offset": [0, -345],
               "sag": 30,
               "color": [
                 225,
@@ -1269,7 +1310,7 @@
               "from": [536, 384],
               "to_sprite": 0,
               "offset": [0, -345],
-              "sag": 20,
+              "sag": 4,
               "color": [
                 225,
                 205,
@@ -1736,7 +1777,7 @@
               "pause": 0.6
             },
             {
-              "text": "It dips a finger in the fluid. Tilts its head.",
+              "text": "It dips a finger in the fluid. Tilts its head, like a curator missing an exhibit.",
               "pause": 0.8
             },
             {
@@ -22143,7 +22184,23 @@
           "then": [
             {
               "type": "message",
-              "text": "The fluid is too thick to scoop and slips through my fingers. I need a container; the processing lab down the corridor might have one."
+              "text": "The fluid is too thick to scoop and slips through my fingers. I need something to carry it in."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "lab_visited",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Those sample jars in the lab would do."
+                }
+              ]
             }
           ]
         },
@@ -22251,7 +22308,12 @@
         {
           "verb": "hand",
           "response": "I tap the nearest pod. The fluid swirls; the creature inside doesn't stir.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach up for the nearest pod. Too high and too slick. Probably for the best."
+            }
+          ]
         },
         {
           "verb": "talk",
@@ -22797,7 +22859,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The screen cycles processing schedules. The current harvest: one yellow star, eight planets, the third from the sun. Earth. The ship is already in orbit. Red script at the bottom: the security console's override is armed."
+              "text": "The screen cycles processing schedules. The current harvest: one yellow star, eight planets, the third from the sun. Earth. The ship is already in orbit. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."
             },
             {
               "type": "play_sound",
@@ -22827,7 +22889,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. Red script at the bottom: the security console's override is armed."
+              "text": "Earth is still on the harvesting schedule. I have to stop this ship, or warn someone. A red symbol pulses at the bottom of the screen, and somewhere across the deck something clunks, like a safety catch coming off."
             }
           ]
         },
@@ -23055,7 +23117,38 @@
           "then": [
             {
               "type": "message",
-              "text": "Under 'SOL-3', seventeen Earth species: Felis catus, Canis familiaris, Homo sapiens... They've been sampling us for years. The black cat in the corridor escaped, like me."
+              "text": "Under a picture of a yellow star and its blue third planet: seventeen little portraits. A cat. A dog. A cow. A man. Us. They've been sampling Earth for years."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "corridor_visited",
+                  "value": "true"
+                },
+                {
+                  "type": "any_of",
+                  "conditions": [
+                    {
+                      "type": "flag_is",
+                      "flag": "cat_petted",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "cat_seen",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "So that's where the black cat came from. It got out, like me."
+                }
+              ]
             }
           ]
         },
@@ -36148,7 +36241,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A status panel pulses red, one symbol repeating, probably about me. Red means danger in any language. The security hub to the right might let me into these systems."
+              "text": "A status panel pulses red, one symbol repeating, probably about me. Red means danger in any language. The room to the right is wall-to-wall screens; maybe that's where all this is run."
             }
           ]
         },
@@ -36607,6 +36700,11 @@
                 {
                   "type": "show_object",
                   "object": "black_cat"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cat_seen",
+                  "value": "true"
                 }
               ]
             },
@@ -36625,8 +36723,31 @@
               }
             },
             {
-              "type": "message",
-              "text": "I slip through the archway into the humming corridor."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "choir_named",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. Whoever runs this place, that's what I'm calling them. The Choir."
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "choir_named",
+                  "value": "true"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "I slip through the archway into the humming corridor."
+                }
+              ]
             }
           ]
         },
@@ -36717,7 +36838,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold, sterile air rolls out of the morgue. Chemicals, and something older under them."
+              "text": "Cold, sterile air rolls out of the doorway. Chemicals, and something older under them."
             }
           ]
         }
@@ -36795,6 +36916,11 @@
                 {
                   "type": "show_object",
                   "object": "black_cat"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cat_seen",
+                  "value": "true"
                 }
               ]
             },
@@ -37036,7 +37162,7 @@
           "then": [
             {
               "type": "message",
-              "text": "An acid, organic smell from the lab. Specimens being processed."
+              "text": "An acid, organic smell drifts out of the doorway. Somebody's been cutting something up in there."
             }
           ]
         }
@@ -37087,7 +37213,7 @@
             },
             {
               "type": "message",
-              "text": "I walk on down the corridor into the purple glow of the feeding station."
+              "text": "I walk on down the corridor, into the purple glow."
             },
             {
               "type": "conditional_effect",
@@ -37322,6 +37448,11 @@
                 {
                   "type": "show_object",
                   "object": "black_cat"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cat_seen",
+                  "value": "true"
                 }
               ]
             },
@@ -37697,6 +37828,11 @@
                 {
                   "type": "show_object",
                   "object": "black_cat"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cat_seen",
+                  "value": "true"
                 }
               ]
             },
@@ -37782,7 +37918,7 @@
             },
             {
               "type": "message",
-              "text": "I push through into the cold, dry air of the Specimen Archive."
+              "text": "I push through into cold, dry air and a soft crystal hum."
             }
           ]
         },
@@ -37792,7 +37928,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The archive door slides smoothly, the only well-maintained thing I've seen aboard."
+              "text": "The door slides smoothly, the only well-maintained thing I've seen aboard."
             }
           ]
         },
@@ -37802,7 +37938,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Faint crystal harmonics drift from the archive, just at the edge of hearing."
+              "text": "Faint crystal harmonics drift through the door, just at the edge of hearing."
             }
           ]
         }
@@ -41231,7 +41367,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It sweeps an arm at the ship, traces a path, left, forward, down, and mimes doors parting. The airlock. It knows the layout. It taps the barrier: it's trapped, I'm not."
+                      "text": "It sweeps an arm at the ship, traces a path, left, forward, down, and mimes doors parting. An airlock, maybe. It knows the layout. It taps the barrier: it's trapped, I'm not."
                     },
                     {
                       "type": "set_flag",
@@ -41530,13 +41666,13 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "The feeds cycle: the corridor, the feeding station's glowing cages, the dark lab. A hunter drone ticks along a far passage, the same sweep every forty-five seconds since my pod turned up empty. I could time my moves around it."
+                  "text": "The feeds cycle: the corridor, a room of glowing cages, a dark room full of tables. A hunter drone ticks along a far passage, the same sweep every forty-five seconds since my pod turned up empty. I could time my moves around it."
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "The feeds cycle: the corridor, the feeding station's glowing cages, the dark lab. A hunter drone hangs folded in a cradle at the end of a far passage. Waiting for a reason to move."
+                  "text": "The feeds cycle: the corridor, a room of glowing cages, a dark room full of tables. A hunter drone hangs folded in a cradle at the end of a far passage. Waiting for a reason to move."
                 }
               ]
             },
@@ -41568,7 +41704,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The feeds show the drone's sweep: Stasis Hold, corridor, feeding station, archive, then gone. Once a minute."
+              "text": "The feeds show the drone's sweep: the pod room, the corridor, the cages, a room full of glowing crystals, then gone. Every forty-five seconds."
             }
           ]
         },
@@ -41617,7 +41753,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Red readouts around a sensor like an eye. Containment locks ENGAGED. Vent grates SEALED. And a deck map: the ventilation shaft runs from the corridor to the airlock bay, if I can get that grate open. Beside a red cross: EMERGENCY OVERRIDE — NOT ARMED."
+              "text": "Red readouts around a sensor like an eye. On a deck map every door is a red padlock, and so is the grate in the corridor floor. Behind that grate a shaft winds all the way out to a big chamber on the hull with a hatch to the outside. Next to the map, one big symbol sits dark under a red cross: whatever it does, it isn't ready."
             }
           ]
         },
@@ -41757,8 +41893,26 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes out. Four arms. A blur. Gone."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "feeding_station_visited",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes out. Four arms. A blur. Gone."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On one feed, an energy barrier in a purple-lit room goes out. Four arms. A blur. Gone."
+                }
+              ]
             },
             {
               "type": "play_sound",
@@ -84944,9 +85098,9 @@
         "loop": false,
         "pass_through": true,
         "tether": {
-          "from": [300, 760],
-          "attach": [0.5, 0.56],
-          "sag": 30,
+          "from": [585, 650],
+          "attach": [0.66, 0.6],
+          "sag": 26,
           "color": [
             225,
             205,
@@ -85008,9 +85162,9 @@
         "loop": false,
         "pass_through": true,
         "tether": {
-          "from": [300, 760],
-          "attach": [0.5, 0.56],
-          "sag": 30,
+          "from": [585, 650],
+          "attach": [0.66, 0.6],
+          "sag": 26,
           "color": [
             225,
             205,
@@ -86101,7 +86255,7 @@
       "on_enter": [
         {
           "type": "message",
-          "text": "Green light. A chemical smell. My pod's cracked open, and whatever they kept me in is running out across the floor. I'm cold. Weak. And not alone: hundreds of pods, full of dead things from a dozen worlds. Something hums in the walls. This ship is alive."
+          "text": "“Nnngh… wha…? …Why am I wet?”"
         },
         {
           "type": "play_sound",
