@@ -8,7 +8,7 @@ The opening, about 80 seconds (design: the "First Impression" doc):
      satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
   3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
-     respond" under the cataloguing, the pods and the dark (R6, fainter each time). Then the wake-up in the Stasis Hold.
+     respond" under the cataloguing, the pods and the dark (C4, fainter each time). Then the wake-up in the Stasis Hold.
 
 Voices: the pilot is the Silas voice (the same voice that narrates the rooms) with a helmet-mic filter on lines he says
 to Control (message style "comms"); Relay Control is the Emily voice through the radio filter (style "radio").
@@ -41,7 +41,8 @@ P5 = "\u201cControl. The stars.\u201d"
 # the harvester's reveal: the old Control line (owner: the android's "Size: large. Distance: zero." fell flat)
 C3 = "Outrider, long-range is showing something. It's big. It's right on top of y\u2014"
 P6 = "\u201cControl, something's pulling me in, I can't\u2014\u201d"
-R6 = "Outrider, respond. ...Outrider. Logging it."
+# the fading calls under the cataloguing and the dark: the old, urgent Control line (owner: "Logging it" was weak)
+C4 = "Outrider, respond. Outrider, come back."
 SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmission (scripts/make_radio_rock.py)
 
 
@@ -282,7 +283,7 @@ ABDUCTION = [
             {'x': 0.59, 'y': 0.17, 'radius': 0.2, 'color': [90, 255, 170], 'alpha': 0.22, 'pulse_speed': 0.4, 'pulse_amount': 0.3},
             {'x': 0.52, 'y': 0.55, 'radius': 0.18, 'color': [90, 255, 170], 'alpha': 0.12, 'pulse_speed': 0.25, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [{'type': 'sweep', 'area': [350, 330, 360, 130], 'color': [110, 255, 180], 'period': 3.2, 'alpha': 0.5}],
-        'lines': [cline(R6, 'r6', 'radio', 0.55, 1.0)],
+        'lines': [cline(C4, 'c4', 'radio', 0.55, 1.0)],
         'music': None, 'hold': 5.5, 'tail': 0.6,
     },
     {   # filed away in a pod
@@ -301,7 +302,7 @@ ABDUCTION = [
         'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
                    {'file': A + 'crash.mp3', 'delay': 3.6}],
-        'lines': [cline(R6, 'r6', 'radio', 0.95, 0.5)],
+        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.5)],
         'hold': 8.0, 'tail': 0.3,   # the crash's debris settles before the wake-up's black pause
     },
 ]

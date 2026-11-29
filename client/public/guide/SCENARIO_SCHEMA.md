@@ -1,0 +1,1 @@
+../../../docs/SCENARIO_SCHEMA.md

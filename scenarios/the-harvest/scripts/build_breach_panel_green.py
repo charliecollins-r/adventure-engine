@@ -1,4 +1,4 @@
-"""The corridor's status panel before the breach: green "CONTAINMENT SECURE - LEVEL GREEN" over the painted red
+"""The corridor's status panel before the breach: green "CONTAINMENT SECURE" over the painted red
 "CONTAINMENT BREACH - LEVEL RED" screen, until the patrol starts (the Curator glimpse) or the override is pressed.
 
     cd scenarios/the-harvest && python3 scripts/build_breach_panel_green.py
@@ -36,12 +36,12 @@ im = Image.fromarray(cv2.cvtColor(green, cv2.COLOR_BGR2RGB)).convert('RGBA')
 
 # the lettering: three centred lines in a condensed bold face, with glow
 font = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', 60)
-lines = ['CONTAINMENT', 'SECURE -', 'LEVEL GREEN']
+lines = ['CONTAINMENT', 'SECURE']                # (owner: no "LEVEL GREEN", it crowded the border)
 S = 4                                               # draw big, then shrink: smooth strokes
 layer = Image.new('L', (im.width * S, im.height * S), 0)
 d = ImageDraw.Draw(layer)
 ih = SY1 - SY0
-rows = [int((M + ih * k) * S) for k in (0.17, 0.42, 0.67)]
+rows = [int((M + ih * k) * S) for k in (0.24, 0.52)]
 for txt, y in zip(lines, rows):
     w, h = d.textbbox((0, 0), txt, font=font)[2:]
     tmp = Image.new('L', (w, h + 14), 0); ImageDraw.Draw(tmp).text((0, 0), txt, font=font, fill=255)

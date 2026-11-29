@@ -1489,9 +1489,9 @@
           ],
           "lines": [
             {
-              "text": "Outrider, respond. ...Outrider. Logging it.",
+              "text": "Outrider, respond. Outrider, come back.",
               "pause": 1.0,
-              "voice": "intro/audio/v2/r6.mp3",
+              "voice": "intro/audio/v2/c4.mp3",
               "style": "radio",
               "static": 0.55
             }
@@ -1601,9 +1601,9 @@
           ],
           "lines": [
             {
-              "text": "Outrider, respond. ...Outrider. Logging it.",
+              "text": "Outrider, respond. Outrider, come back.",
               "pause": 0.5,
-              "voice": "intro/audio/v2/r6.mp3",
+              "voice": "intro/audio/v2/c4.mp3",
               "style": "radio",
               "static": 0.95
             }
@@ -1705,7 +1705,7 @@
     "intro_title": false
   },
   "character": {
-    "walk_speed": 100,
+    "walk_speed": 115,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
