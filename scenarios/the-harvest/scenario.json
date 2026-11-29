@@ -629,7 +629,8 @@
       "fade_seconds": 5.5,
       "voice_delay": 3.2,
       "stand_by": 12,
-      "blink": true
+      "blink": true,
+      "stand_from": 5.1
     },
     "tutorial": {
       "style": "nudge",
@@ -19706,7 +19707,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 18.77,
+              "seconds": 17.8,
               "effects": [
                 {
                   "type": "play_sound",
@@ -19723,7 +19724,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 29.09,
+              "seconds": 28.12,
               "effects": [
                 {
                   "type": "message",
@@ -19735,7 +19736,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 35.67,
+              "seconds": 33.55,
               "effects": [
                 {
                   "type": "set_flag",
@@ -19746,7 +19747,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 53.67,
+              "seconds": 51.55,
               "effects": [
                 {
                   "type": "conditional_effect",
@@ -85373,7 +85374,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.87,
+                  "seconds": 6.17,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -85434,7 +85435,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.87,
+                  "seconds": 6.17,
                   "effects": [
                     {
                       "type": "play_cutscene",

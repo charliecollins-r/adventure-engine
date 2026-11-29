@@ -423,9 +423,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const voiceDelayMs = (wake?.voice_delay ?? 0) * 1000;
   // He gets up as the room description ends (or after 3 s without one).
   // wake.stand_by caps it: a long wake line keeps playing while he gets up.
-  const standupDelayMs = Math.min(
+  // wake.stand_from is the floor: a short wake line doesn't get him up before his eyes are open.
+  const standupDelayMs = Math.max((wake?.stand_from ?? 0) * 1000, Math.min(
     voiceDurationValid ? Math.max(voiceDelayMs + introVoiceDurationMs - standupAnimMs, 2000) : (standupSet ? 3000 : 0),
-    wake?.stand_by != null ? Math.max(0, wake.stand_by * 1000 - standupAnimMs) : Infinity);
+    wake?.stand_by != null ? Math.max(0, wake.stand_by * 1000 - standupAnimMs) : Infinity));
   const fadeDurationMs = wake?.fade_seconds != null
     ? wake.fade_seconds * 1000
     : standupSet

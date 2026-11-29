@@ -488,6 +488,13 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
   - In full screen, the time and meters move below a close-up's back button instead of over it.
   - Browser checks: the end of `patrol.cjs`.
 - **The specimen tag from the fluid**: `specimen_tag_hook` has `walk_to` (222, 668), so he steps into the stasis-fluid spill below the broken pod to take the tag, instead of walking up the walkway.
+- **The pilot's voice is Brian (Nov 2026)**: the owner chose ElevenLabs' "Brian – Deep, Resonant and Comforting" for the pilot ("hits King's Quest vibes").
+  - `scripts/tts_intro_lines.py` generates lines through the ElevenLabs API (key in the cloud environment's `ELEVENLABS_API_KEY`) from the texts in `build_intro_v2.py`, and masters them to -16 LUFS.
+  - Regenerated: p0 to p6, s01 to s25 and w01. The tips t01 to t10 are still Silas: the free plan's 10,000 monthly credits ran out.
+  - Silas is a library voice, which the free plan can't use through the API.
+  - Every Silas take is backed up in `intro/audio/silas_backup/`, with the restore command in its README.
+  - Brian reads about 25% faster, so `build_intro_v2.py` re-timed the opening.
+  - `setting.wake.stand_from` (new, 5.1 s) keeps the stand-up where it was, since the shorter wake line would otherwise have got him up before his eyes were open.
 - **Sprite stubs**: none left. All 10 former stubs have art: vent_maintenance_hatch (`sprites/maintenance_hatch.png`), instrument_rack, corridor_emergency_panel, corridor_drag_marks, corridor_organic_growth, neural_tendril_sample, vent_old_remains, nutrient_dispenser all have chroma-keyed art; specimen_tag_hook and personal_log_crystal have procedural placeholder sprites (4-frame animated, generated via node-canvas). Both collectibles now hide on pickup via `hide_object` effect.
 
 ---

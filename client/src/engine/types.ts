@@ -92,6 +92,9 @@ export interface Setting {
     /** Seconds after the eyes start opening by which he is up, even if the voice is still talking (it plays on).
      *  Default: he gets up as the voice ends. */
     stand_by?: number;
+    /** The earliest moment (seconds from the wake-up's start, the black hold included) he starts getting up, however
+     *  short the wake line is, so he never stands before his eyes are open. Default: no floor. */
+    stand_from?: number;
     /** The eyes open halfway, flutter shut, then open for real. Default false. */
     blink?: boolean;
   };
