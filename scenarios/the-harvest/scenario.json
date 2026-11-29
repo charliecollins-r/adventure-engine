@@ -1365,7 +1365,7 @@
               "frame_width": 388,
               "frame_height": 730,
               "columns": 4,
-              "frame_rate": 0.45,
+              "frame_rate": 0.5,
               "mouth": {
                 "points": [
                   [235, 153],
@@ -1376,22 +1376,23 @@
                 "width": 22
               },
               "frames": [
+                1,
                 2,
                 2,
                 2,
-                2,
-                3
+                2
               ],
               "loop": false,
-              "scale": 0.241,
-              "at": [470, 650],
+              "scale": 0.148,
+              "at": [482, 540],
+              "rotate": 8,
+              "spin": 22,
               "move": {
                 "to": [482, 110],
                 "scale": 0.029,
                 "seconds": 8,
-                "delay": 0.4
-              },
-              "spin": 150
+                "delay": 0.6
+              }
             }
           ],
           "ambient_lighting": {

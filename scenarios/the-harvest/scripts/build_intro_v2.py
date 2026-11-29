@@ -270,8 +270,11 @@ ABDUCTION = [
         'background': 'intro/backgrounds/intro_taken.webp',
         'sound': A + 'harvest.mp3',
         'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.14, 'y': -60}, 'seconds': 9},
-        'sprites': [{**EVA, 'frame_rate': 0.45, 'frames': [2, 2, 2, 2, 3], 'loop': False, 'scale': round(0.42 * EVA_K, 3), 'at': [470, 650],
-                     'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.4}, 'spin': 150}],
+        # he starts exactly where the shadow shot left him (same pose, size, tilt and spot on screen: that shot's camera
+        # ends 30 px up, this one starts level), then the beam takes him: the "taken" pose, a slow tumble, up and away
+        'sprites': [{**EVA, 'frame_rate': 0.5, 'frames': [1, 2, 2, 2, 2], 'loop': False, 'scale': PANEL_SCALE,
+                     'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5 + 30], 'rotate': 8, 'spin': 22,
+                     'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.6}}],
         'ambient_lighting': {'lights': [
             {'x': 0.5, 'y': 0.13, 'radius': 0.3, 'color': [230, 255, 170], 'alpha': 0.35, 'pulse_speed': 0.8, 'pulse_amount': 0.25, 'phase': 0},
             {'x': 0.53, 'y': 0.65, 'radius': 0.22, 'color': [230, 255, 170], 'alpha': 0.14, 'pulse_speed': 0.5, 'pulse_amount': 0.3, 'phase': 1}]},
