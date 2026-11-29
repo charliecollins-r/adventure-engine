@@ -415,6 +415,10 @@ export interface View {
   /** The whole picture breathes: a slow zoom to `zoom` (default 1.04) and back over `seconds` (default 18), panning by
    *  `pan` ([x, y] picture px, clamped so no edge shows) at the peak. Runs after any enter_camera move. */
   camera_drift?: { zoom?: number; seconds?: number; pan?: [number, number] };
+  /** A security feed: the picture shows another room live, as a camera sees it. It draws that room's painting, its
+   *  visible sprite objects and any patrol walking through it right now (on the game clock), graded like CCTV.
+   *  The player switches cameras with arrows on the picture (or the arrow keys). Leave by the view's back button. */
+  cctv?: CctvFeed;
   ambient_text?: string;
   objects: string[];
   back_label?: string;
@@ -945,6 +949,18 @@ export interface Scenario {
   cycles?: Cycle[];
   /** Hunters behind walls. */
   pursuers?: Pursuer[];
+}
+
+/** view.cctv: the cameras a security feed can show, and how it looks. */
+export interface CctvFeed {
+  /** The rooms, in switching order: each a view id, with an optional short label shown on the feed. */
+  cameras: { view: string; label?: string }[];
+  /** CSS filter for the camera picture. Default: a green monochrome grade. */
+  filter?: string;
+  /** An image drawn over the whole feed, ungraded (scanlines, screen edge, a recording dot), 16:9. */
+  overlay?: string;
+  /** A sprite sheet of static, shown for a moment when the camera switches (frames across one row). */
+  static?: { file: string; columns: number };
 }
 
 /** One leg of a patrol: the room it sweeps and when. */

@@ -17224,6 +17224,16 @@
           "when": []
         },
         {
+          "text": "The console's feeds show the corridor and the cages live. Watch the drone go by to learn its timing.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "text": "The emergency override is dead. Something else must arm it, maybe the Processing Lab terminal.",
           "when": [
             {
@@ -17551,6 +17561,48 @@
         }
       ],
       "enter_sound": null
+    },
+    {
+      "id": "act1_security_cctv",
+      "name": "Security Feeds",
+      "objects": [],
+      "background_key": "act1_security_cctv",
+      "background_color": "#020806",
+      "back_label": "Security Console",
+      "enter_sound": null,
+      "cctv": {
+        "cameras": [
+          {
+            "view": "act1_containment_corridor",
+            "label": "1"
+          },
+          {
+            "view": "act1_feeding_station",
+            "label": "2"
+          }
+        ],
+        "overlay": "sprites/feed_overlay.png",
+        "static": {
+          "file": "sprites/feed_static.png",
+          "columns": 4
+        }
+      },
+      "hints": [
+        {
+          "text": "Switch cameras with the arrows. Anything that sweeps the corridor and the cages shows up here first.",
+          "when": []
+        },
+        {
+          "text": "The drone crosses the corridor, then the cages, every 45 seconds by the clock. Note when it passes, then move between sweeps.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "act1_specimen_archive",
@@ -22422,7 +22474,12 @@
           ]
         }
       ],
-      "hiding_spot": false
+      "hiding_spot": false,
+      "walk_to": {
+        "x": 222,
+        "y": 668,
+        "facing": "left"
+      }
     },
     {
       "id": "examination_tables",
@@ -41694,7 +41751,7 @@
     {
       "id": "sec_closeup_monitor",
       "name": "Surveillance Feeds",
-      "description": "Screens showing surveillance feeds from across the containment deck.",
+      "description": "Screens showing live camera feeds from the deck outside.",
       "position": {
         "x": 632,
         "y": 76
@@ -41731,13 +41788,13 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "The feeds cycle: the corridor, a room of glowing cages, a dark room full of tables. A hunter drone ticks along a far passage, the same sweep every forty-five seconds since my pod turned up empty. I could time my moves around it."
+                  "text": "Two live feeds: the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it."
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "The feeds cycle: the corridor, a room of glowing cages, a dark room full of tables. A hunter drone hangs folded in a cradle at the end of a far passage. Waiting for a reason to move."
+                  "text": "Two live feeds: the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
                 }
               ]
             },
@@ -41754,6 +41811,10 @@
               "type": "add_score",
               "points": 2,
               "id": "curator_location_known"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
             }
           ]
         },
@@ -41769,15 +41830,27 @@
           "then": [
             {
               "type": "message",
-              "text": "The feeds show the drone's sweep: the pod room, the corridor, the cages, a room full of glowing crystals, then gone. Every forty-five seconds."
+              "text": "Back to the feeds: the corridor, then the cages. The drone's loop runs every forty-five seconds."
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
             }
           ]
         },
         {
           "verb": "hand",
           "when": [],
-          "response": "I tap the screens. Warm, slightly soft. The feeds flicker but don't change.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap a screen. One feed swells to fill the console: the corridor outside."
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
         },
         {
           "verb": "talk",
@@ -88522,7 +88595,7 @@
           "type": "game_over",
           "result": "lose",
           "title": "Caught",
-          "reason": "The drone's eye turns from amber to red. It pins you and hums until the Curator collects you.\n\nSince the Curator found your empty pod, a drone sweeps these rooms every 45 seconds, and you can hear it coming. Watch the clock, leave the room, or hide.",
+          "reason": "The drone's eye turns from amber to red. It pins you and hums until the Curator collects you.\n\nSince the Curator found your empty pod, a drone sweeps these rooms every 45 seconds, and you can hear it coming. Watch the clock (the Security Hub's feeds show it passing), leave the room, or hide.",
           "sound": "audio/deaths/caught_drone.mp3"
         }
       ],

@@ -1845,8 +1845,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
           <div data-hud-fade style={styles.fsTop}>
-            <div style={styles.fsTopLeft}>{titleLeft}</div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {/* in a close-up the back button sits top left: the time and meters go just below it, not over it */}
+            <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
               {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => handleAction(a.id)}>{a.label}</button>
               ))}

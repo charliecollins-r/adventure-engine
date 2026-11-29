@@ -46,6 +46,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── CharacterSprite.tsx   ← Sierra-style sprite sheet character renderer
 │   │   │   ├── SpriteObject.tsx      ← Animated sprite sheets on world objects
 │   │   │   ├── TetherLine.tsx        ← Safety tether line (character placement / sprite `tether`)
+│   │   │   ├── CctvFeed.tsx          ← Security feed (view.cctv): another room live, its sprites and patrols, camera switching
 │   │   │   ├── AmbientCanvas.tsx     ← Canvas ambient lighting (view.ambient_lighting)
 │   │   │   ├── InventoryPanel.tsx    ← Item display and selection
 │   │   │   ├── ItemIcon.tsx          ← Built-in SVG item icons (item.icon)
@@ -479,6 +480,14 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
   - Engine: `CharacterSprite` uses a `talk` set only when it has the current facing. It also no longer flickers when he stops: the idle used to show a stale frame (a glance) for one render. All sheets are preloaded.
   - From behind, the helmeted rows show the dome alone: `sprites/emergency_helmet_back.png`, drawn by `scripts/build_helmet_back.py` and placed by `build_helmet_sheets.py` on the away rows.
   - The abduction's stars shot now has him look up at 7 s (`LOOK_UP` in `build_intro_v2.py`), as the edge rumbles over and the stars die, instead of on his own line at 12.4 s.
+- **Security feeds (Nov 2026)**: the Security Hub is now somewhere to plan.
+  - The security close-up's camera monitor (`sec_closeup_monitor`, Look or Hand) opens `act1_security_cctv`: two live cameras, the corridor (1) and the Feeding Station (2), graded green like the Curator glimpse, with `feed_overlay.png` and `feed_static.png`.
+  - They show each room's visible sprites (the cat, the Keth-Vari in its cell) and the hunter drone as it crosses on the game clock. Players can learn the 45-second sweep before risking the route.
+  - Schema `view.cctv` (`cameras`, `filter`, `overlay`, `static`) and `components/CctvFeed.tsx`. `getPatrolSightings()`, `getVisibleObjects()` and `getWalkArea()` take an optional view id. The validator checks cameras and files.
+  - Hints and the patrol's death text point to the feeds.
+  - In full screen, the time and meters move below a close-up's back button instead of over it.
+  - Browser checks: the end of `patrol.cjs`.
+- **The specimen tag from the fluid**: `specimen_tag_hook` has `walk_to` (222, 668), so he steps into the stasis-fluid spill below the broken pod to take the tag, instead of walking up the walkway.
 - **Sprite stubs**: none left. All 10 former stubs have art: vent_maintenance_hatch (`sprites/maintenance_hatch.png`), instrument_rack, corridor_emergency_panel, corridor_drag_marks, corridor_organic_growth, neural_tendril_sample, vent_old_remains, nutrient_dispenser all have chroma-keyed art; specimen_tag_hook and personal_log_crystal have procedural placeholder sprites (4-frame animated, generated via node-canvas). Both collectibles now hide on pickup via `hide_object` effect.
 
 ---

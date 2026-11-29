@@ -1484,6 +1484,31 @@ A **pursuer** hunts the player from the other side of the walls, one step per mo
 
 Each `set_view` inside its `zone` brings it one move closer (to 0). Entering a strike view with it 1 move away or less starts the **hum**; after `strike_seconds` it reaches in (`on_strike`). Leave the screen in time, or set `silent_flag` (hold your breath) during the hum, and it loses you: it falls back to `reset_distance`. A move made with `silent_flag` set doesn't bring it closer (the flag is used up). `pursuer_divert` sends it away; leaving the zone resets it. `pursuer_near` reads it. For a race against it (it heading to a control room), use a meter that costs one per move.
 
+### Security feeds (view.cctv)
+
+A view with `cctv` shows other rooms live, as their cameras see them: each camera's painting, the sprite objects visible in that room right now, and any patrol walking through it on the game clock. Players can watch a patrol's sweep and learn its timing before they risk the route. Open the view like any close-up, for example a `set_view` from a monitor's Look or Hand, with a `back_label` to return. The clock keeps running while the feed is up, and nothing can catch the player in a feed view unless it is on a patrol's route.
+
+```json
+{
+  "id": "act1_security_cctv", "name": "Security Feeds", "objects": [], "background_color": "#020806",
+  "back_label": "Security Console",
+  "cctv": {
+    "cameras": [ { "view": "act1_containment_corridor", "label": "1" }, { "view": "act1_feeding_station", "label": "2" } ],
+    "overlay": "sprites/feed_overlay.png",
+    "static": { "file": "sprites/feed_static.png", "columns": 4 }
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `cameras` | The rooms, in switching order: a view id each, and an optional short `label` on the feed. With two or more, arrows on the picture (and the arrow keys) switch cameras. |
+| `filter` | CSS filter for the camera picture. Default: a green monochrome CCTV grade. |
+| `overlay` | An image drawn over the whole feed, ungraded: scanlines, a screen edge, a recording dot (16:9). |
+| `static` | A sprite sheet of static (frames across one row), shown for a moment when the camera switches. |
+
+The validator checks that every camera is a view and that the overlay and static files exist.
+
 ### Sensing patrols
 
 A patrol stop with **`sense`** notices the player only within `radius` (960x720 units) of where it is drawn, only while he walks (`only_while_moving`), never while `masked_when` holds (a wind that covers you), and never while he stands inside one of the floor's `walk_area.shadows` polygons. Make it loop on one wide screen with one stop covering its whole period (`first_at: 0`, `warn_seconds: 0`, `enter: 0`, `leave: period`). Walk it in a loop by making its `path` end where it starts.

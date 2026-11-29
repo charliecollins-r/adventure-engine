@@ -5,6 +5,7 @@ import type { CharacterPlacement } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
+import { CctvFeed } from './CctvFeed';
 import { SpriteObject } from './SpriteObject';
 
 interface GameViewProps {
@@ -311,6 +312,9 @@ export function GameView({
           }}
         />
       )}
+
+      {/* A security feed (view.cctv): another room, live */}
+      {view.cctv && <CctvFeed key={view.id} engine={engine} feed={view.cctv} />}
 
       {/* Canvas-based ambient lighting */}
       <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />

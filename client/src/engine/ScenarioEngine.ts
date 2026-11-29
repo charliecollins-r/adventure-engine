@@ -218,8 +218,10 @@ export class ScenarioEngine {
     return view;
   }
 
-  getVisibleObjects(): ScenarioObject[] {
-    const view = this.getCurrentView();
+  /** Visible objects in the current view, or in `viewId` (a security feed showing another room). */
+  getVisibleObjects(viewId?: string): ScenarioObject[] {
+    const view = viewId ? this.scenario.views.find((v) => v.id === viewId) : this.getCurrentView();
+    if (!view) return [];
     const objects: ScenarioObject[] = [];
     for (const objId of view.objects) {
       if (this.objectVisibility[objId] !== false) {
@@ -256,8 +258,10 @@ export class ScenarioEngine {
   // ── Walking (docs/WALKABLE_AREAS.md) ──────────────────────────────────────
 
   /** The current view's walk area, or null if this view doesn't walk (no floor, or no character shown). */
-  getWalkArea(): WalkArea | null {
-    const view = this.getCurrentView();
+  /** The floor of the current view, or of `viewId`. */
+  getWalkArea(viewId?: string): WalkArea | null {
+    const view = viewId ? this.scenario.views.find((v) => v.id === viewId) : this.getCurrentView();
+    if (!view) return null;
     if (!view.walk_area || !view.character || !this.scenario.character) return null;
     const area = view.walk_area_variants?.find((v) => this.evaluateConditions(v.when))?.walk_area ?? view.walk_area;
     if (!Array.isArray(area.floor) || area.floor.length < 3) return null;
@@ -879,8 +883,8 @@ export class ScenarioEngine {
     return start == null ? null : start + p.first_after;
   }
 
-  /** Where a patrol is in its cycle at time t, relative to the room the player is in. */
-  private patrolStatus(p: Patrol, t: number = this._clock): {
+  /** Where a patrol is in its cycle at time t, relative to a room (default: the one the player is in). */
+  private patrolStatus(p: Patrol, t: number = this._clock, view: string = this._currentViewId): {
     sweep: number; u: number; here: boolean; approaching: boolean; stop: number;
   } | null {
     if (!this.patrolsEnabled || !p.period || !p.stops?.length) return null;
@@ -888,7 +892,6 @@ export class ScenarioEngine {
     const first = this.patrolFirst(p);
     if (first == null || t < first - (p.warn_seconds ?? 5)) return null;
     const warn = p.warn_seconds ?? 5;
-    const view = this._currentViewId;
     // The sweep under way, and the next one (whose warning may already have started).
     for (const sweep of [Math.floor((t - first) / p.period), Math.floor((t - first) / p.period) + 1]) {
       if (sweep < 0) continue;
@@ -1023,11 +1026,12 @@ export class ScenarioEngine {
     return changed;
   }
 
-  /** Patrol units walking through the player's room right now, with where to draw them. */
-  getPatrolSightings(): PatrolSighting[] {
+  /** Patrol units walking through the player's room right now (or through `viewId`, seen on a security feed),
+   *  with where to draw them. */
+  getPatrolSightings(viewId?: string): PatrolSighting[] {
     const out: PatrolSighting[] = [];
     for (const p of this.scenario.patrols ?? []) {
-      const st = this.patrolStatus(p);
+      const st = this.patrolStatus(p, this._clock, viewId ?? this._currentViewId);
       if (!st?.here) continue;
       const s = p.stops[st.stop];
       const path = s.path?.length ? s.path : [[480, 600] as [number, number]];
