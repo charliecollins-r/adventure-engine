@@ -1874,8 +1874,8 @@
       "background_file": "backgrounds/act1_stasis_hold.webp",
       "room_animation": "breathe",
       "character": {
-        "x": 155,
-        "y": 689,
+        "x": 159,
+        "y": 687,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "goblin_self"
@@ -2159,7 +2159,7 @@
         "floor": [
           [133, 683],
           [141, 669],
-          [209, 671],
+          [201, 658],
           [247, 627],
           [223, 505],
           [222, 482],
@@ -22154,7 +22154,7 @@
       "name": "Occupied Stasis Pods",
       "description": "Rows of intact pods rising into the shadows. A few still glow.",
       "position": {
-        "x": 0,
+        "x": 1,
         "y": 0
       },
       "size": {
@@ -22202,8 +22202,8 @@
       "name": "Specimen Tag",
       "description": "A small tag hanging from my pod's frame, etched with alien notation.",
       "position": {
-        "x": 146,
-        "y": 521
+        "x": 206,
+        "y": 563
       },
       "size": {
         "width": 11,
