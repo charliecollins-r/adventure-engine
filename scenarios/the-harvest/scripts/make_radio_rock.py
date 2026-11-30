@@ -150,11 +150,18 @@ def main():
     radio = helmet(song)
     # a real track is expected to be a loop already (the current one is Prime45's "rock music loop"); only the stand-in
     # needs its end crossfaded into its start
-    if os.path.exists(marker):
-        m = int(1.5 * SR); ramp = np.linspace(0, 1, m)
-        loop = radio[:-m].copy(); loop[:m] = radio[:m] * ramp + radio[-m:] * (1 - ramp)
-    else:
-        loop = radio
+    # Prime45's loop fades out over its last ~10 s and ends in ~6 s of silence, so played as is the radio went quiet
+    # for eight seconds at a time (owner: "the song stops"). Keep only the part at full level (trim the silence at the
+    # start and the fade at the end: the last half-second window within 4 dB of the median level), then crossfade its
+    # end into its start, so the song never stops until the cutscene crackles it out.
+    if not os.path.exists(marker):
+        w = int(0.5 * SR)
+        rms = np.array([np.sqrt(np.mean(radio[i:i + w] ** 2)) + 1e-9 for i in range(0, len(radio) - w, w)])
+        db = 20 * np.log10(rms); med = np.median(db)
+        loud = np.where(db > med - 4)[0]
+        radio = radio[loud[0] * w:(loud[-1] + 1) * w]
+    m = int(1.5 * SR); ramp = np.linspace(0, 1, m)
+    loop = radio[:-m].copy(); loop[:m] = radio[:m] * ramp + radio[-m:] * (1 - ramp)
     # he tunes in first: TUNE_SECONDS of FM tuning that settles onto the song (crossfaded over 1.2 s), then the song twice.
     # The file loops, so after about two and a half minutes the radio drifts and he tunes it back in.
     if os.path.exists(TUNE):
