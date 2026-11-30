@@ -85,9 +85,38 @@ const BUILD_TABS = [
 ];
 
 /** The two ways to make one. */
-const AGENT_PROMPT = `Read ${'https://github.com/charliecollins-r/adventure-engine/blob/main/.claude/skills/scenario-builder/SKILL.md'}
-and build me a one-room escape adventure:
-"Break out of a lighthouse before the storm floods it."`;
+const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical.
+
+SETUP
+1. Clone https://github.com/charliecollins-r/adventure-engine (branch main) and read .claude/skills/scenario-builder/SKILL.md from top to bottom before anything else. Its Ground Rules are not optional. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package.
+2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-scenario-id>).
+
+INTERVIEW ME FIRST (one short question at a time, offer 2-4 suggestions for each, and accept "you pick")
+- The idea: a theme, a place and a goal in one line ("Escape a flooding submarine", "Find Grandma's lost cat in a haunted toy shop").
+- Who plays it: kids, everyone, or grown-ups (scary, deaths allowed?).
+- Size: one room (about 10 minutes), a few rooms, or bigger. Recommend one room for a first adventure.
+- Difficulty and tone: cosy, funny, tense, spooky.
+- The hero: who they are and how they talk (lines are first person, short and a little wry).
+- Art: can I make images in Gemini (free) or another image tool? If not, we build with labelled placeholder boxes first: the game is fully playable without art.
+- Voices and sound: do I have ElevenLabs? (a) connected to you as a connector/MCP: you generate the lines yourself, one take each, after showing me the credit estimate and a short voice test; (b) an API key: put it in an environment variable, never in chat or in a file you commit; (c) neither: you give me a numbered script of lines and I record or generate them myself; (d) no voices: text only. Room sound can be synthesised by a script, no account needed.
+Then write back a one-paragraph plan (story, rooms, the puzzle chain, how it ends) and wait for my OK.
+
+BUILD
+3. Create scenarios/<id>/ with scenario.json and design.md, add the id to scenarios/manifest.json. Write the puzzle chain as a list first; every item and clue must be reachable, nothing consumed that is still needed.
+4. Make it playable with placeholders, then run, and fix until both are clean:
+   node tools/validate-scenario.mjs scenarios/<id>/scenario.json
+   node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
+   Tell me in plain words what the checks proved. Then ask me to play it and tell you what felt off.
+
+ART (if I have an image tool)
+5. Give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template (16:9 backgrounds; sprites and item icons on a flat pure-blue #0000FF background). Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot.
+6. Never ship a still, silent room (Ground Rule 13): add room sound, a light that breathes and at least two things that move. Ask me for sprite art for anything alive (a pet, the hero).
+
+VOICES AND SOUND
+7. Mark which lines matter most (the clues, the solutions, the ending). Follow the option I chose: generate with my connector (test 1-2 lines first, show the cost, one take per line), or hand me a numbered script with file names (audio/voice/<object>_<n>.mp3) and tell me where to drop the files. Master and wire every clip, then let me listen in the game.
+
+FINISH
+8. Re-run both checks, play the whole adventure yourself in the browser from the start to the win, give me a short walkthrough, and tell me what to try next. Keep going until I say it's done.`;
 const HAND_TOOLS = [
   'A visual editor: drag hotspots, draw floors, preview sprites',
   'A validator that catches broken references and missing files',
@@ -193,6 +222,7 @@ const styles: Record<string, CSSProperties> = {
   genreChip: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', color: '#f0e2b8', background: 'rgba(10,9,7,0.62)', border: '1px solid rgba(217,181,74,0.42)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap' },
   genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
   genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
+  copyBtn: { position: 'absolute', top: '8px', right: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 10px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)' },
   madeStats: { display: 'grid', gridTemplateColumns: 'repeat(2, auto)', gap: '8px 14px', padding: '9px 12px', border: '1px solid rgba(240,210,122,0.35)', borderRadius: '8px', background: 'rgba(10,7,3,0.62)', boxShadow: '0 0 18px rgba(240,210,122,0.18)', flexShrink: 0 },
   madeStat: { display: 'grid', gap: '2px' },
   madeStatN: { fontSize: 'clamp(20px, 1.7vw, 28px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 14px rgba(240,210,122,0.55), 0 1px 3px #000' },
@@ -233,6 +263,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
+  const [copied, setCopied] = useState(false);
   const [buildTab, setBuildTab] = useState('make');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -517,8 +548,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                   <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
                     <div style={styles.panelHead}>Generate it with your AI agent</div>
                     <div style={styles.routeTitle}>An adventure in minutes</div>
-                    <div style={styles.stepText}>Hand any coding agent our agent guide and a one-line idea. It designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
-                    <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{AGENT_PROMPT}</pre>
+                    <div style={styles.stepText}>Copy the prompt below into your AI agent. It asks you a few questions, then designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
+                    <div style={{ position: 'relative' }}>
+                      <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '430px', overflowY: 'auto', margin: 0, paddingTop: '36px', fontSize: '11.5px', lineHeight: 1.5 }}>{AGENT_PROMPT}</pre>
+                      <button data-copy-prompt style={styles.copyBtn} onClick={() => { void navigator.clipboard?.writeText(AGENT_PROMPT).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => {}); }}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+                    </div>
+                    <div style={{ ...styles.stepText, fontSize: '12.5px' }}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={styles.panel}>
