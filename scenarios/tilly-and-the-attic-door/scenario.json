@@ -1392,7 +1392,7 @@
       "description": "Biscuit, peeking over her cushion.",
       "position": {
         "x": 858,
-        "y": 606
+        "y": 604
       },
       "size": {
         "width": 10,
@@ -1409,7 +1409,7 @@
         "columns": 14,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.3,
+        "scale": 0.15,
         "pass_through": true
       },
       "initial_state": "default",
@@ -1538,7 +1538,7 @@
         ],
         "frame_width": 307,
         "frame_height": 545,
-        "scale": 0.22
+        "scale": 0.293
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
@@ -1550,15 +1550,15 @@
         ],
         "frame_width": 223,
         "frame_height": 411,
-        "scale": 0.293
+        "scale": 0.39
       }
     },
     "frame_width": 307,
     "frame_height": 545,
-    "scale": 0.22,
+    "scale": 0.293,
     "shadow": {
-      "width": 36,
-      "height": 8,
+      "width": 48,
+      "height": 10,
       "color": "rgba(40,20,30,0.7)",
       "opacity": 0.6,
       "offset_y": -4
