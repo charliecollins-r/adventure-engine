@@ -178,7 +178,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `intro_text` | string[] | no | Pages of opening narration shown before play, one page per entry. |
 | `intro_scenes` | IntroScene[] | no | An animated intro cinematic, used instead of `intro_text`. See "Intro Cinematic" below. |
 | `intro_title` | boolean | no | Show the title card before the intro. Default `true`; `false` when a scene's `title_card` places it later. |
-| `wake` | object | no | How play begins after the intro: `hold_seconds` of black (default 0.2), the eyes opening over `fade_seconds` (default: the length of `sounds.intro_voice`), `blink` (open halfway, flutter shut, then open fully), and `voice_delay` seconds before `sounds.intro_voice` describes the room. A `standup` sprite set gets up as that voice ends (or by `stand_by` seconds after the eyes start opening, whichever is sooner: a long wake line plays on while he gets up), and the tutorial waits until then. Make the first phase's `on_enter` message the same words the voice speaks (check by speaking rate: about 12–13 characters per second for a calm narrator). |
+| `wake` | object | no | How play begins after the intro: `hold_seconds` of black (default 0.2), the eyes opening over `fade_seconds` (default: the length of `sounds.intro_voice`), `blink` (open halfway, flutter shut, then open fully), and `voice_delay` seconds before `sounds.intro_voice` describes the room. A `standup` sprite set gets up as that voice ends (or by `stand_by` seconds after the eyes start opening, whichever is sooner: a long wake line plays on while he gets up; `stand_from` is the earliest he starts getting up, in seconds from the wake-up's start, so a short line doesn't get him up before his eyes are open), and the tutorial waits until then. Make the first phase's `on_enter` message the same words the voice speaks (check by speaking rate: about 12–13 characters per second for a calm narrator). |
 | `ambient_audio` | string or string[] | no | Looping ambient track(s) for every view that doesn't set its own. |
 | `music` | string | no | Background music on its own channel (a path). It keeps playing across rooms and only changes when a view names a different track (view `music`; `null` there = no music). |
 | `music_volume` | number | no | Music volume 0..1. Default `0.3`. |
@@ -572,7 +572,7 @@ An optional root-level `character` block defines the player sprite. Each view th
 "character": {
   "sprite_sets": {
     "idle":        { "file": "sprites/character_idle.png",        "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] },
-    "walk":        { "file": "sprites/character_walk.png",        "columns": 4,  "rows": 2, "frame_rate": 6, "directions": ["right", "down"] },
+    "walk":        { "file": "sprites/character_walk.png",        "columns": 8,  "rows": 3, "frame_rate": 6, "directions": ["right", "down", "up"] },
     "standup":     { "file": "sprites/character_standup.png",     "columns": 4,  "rows": 1, "frame_rate": 3, "directions": ["right"], "loop": false },
     "idle_helmet": { "file": "sprites/character_idle_helmet.png", "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] }
   },
@@ -597,6 +597,8 @@ An optional root-level `character` block defines the player sprite. Each view th
 **Intro stand-up convention**: if a set is named exactly `standup`, the player plays it once during the opening fade-in, then the engine switches to the set named `idle`. A scenario that wants this needs both names.
 
 **Walking fields** (only used in views with a `walk_area`, see below): `walk_speed` on the `character` block (pixels per second in 960x720 space, default 150), and `walk` on any sprite set: the set to use while walking when this one is current (default: a set named `walk`; without one he glides in his idle pose). The Harvest gives `idle_helmet` `"walk": "walk_helmet"` so the helmeted player walks with the helmeted cycle.
+
+**Lip movement**: his mouth moves only for lines he says out loud: a `message` (or cutscene line) whose `spoken` is true, which by default means its text holds a quotation mark (`“That's not noise, Relay.”`); his unspoken thoughts and `"radio"`-style lines never move it. Two ways to show it. `mouth` on any sprite (a character sprite set, an object's `sprite`, a cutscene sprite) needs no extra art: `{"points": [[x, y], …], "width": 24, "open": 12}` gives the middle of the closed mouth on each column of the sheet in frame pixels, and a small dark oval opens there with his voice (The Harvest's spacewalk pilot, the panel close-up and the abduction cutscene). `talk` on a sprite set names the set to show while he speaks. Its columns go from the mouth closed (column 0) to wide open (the last column), one row per direction like the set it belongs to, and the player picks a column every frame from how loud the voice is, so the mouth opens on syllables and closes in the pauses. Walking, scripted poses (`set_character` with a `frame`) and sets without `talk` stay as they are. The Harvest: `"idle": { …, "talk": "talk" }` with `sprites/character_talk.png` (4 columns × 2 rows, made by `scripts/build_talk_sheet.py`).
 
 `walk_motion`: `"paced"` (default) moves him continuously, slowing as each foot plants and speeding up mid-stride, with the walk frame, the movement and the footsteps on one clock, so it reads as steps without ever jumping; `walk_pulse` (0–0.95, default 0.6) sets how much the speed swells and dips (0 = constant). `"stepped"` is classic Sierra: the position jumps one stride each time the walk frame changes. `"smooth"` moves at constant speed with frames and footsteps on their own timers. `footsteps`: `{ "sounds": ["audio/steps/step_1.mp3", ...], "volume": 0.45, "interval": 0.33 }` plays a step (random, never the same twice in a row, slight pitch variation) on each half of the walk cycle (`paced`, `stepped`) or every `interval` seconds (`smooth`); a view's `walk_area.footsteps` overrides it for that room (another sound set, or `false` for silence). `draw_order`: see Draw order below.
 
@@ -893,7 +895,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text). `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are ignored and the cursor shows a wait sign; **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -1398,8 +1400,8 @@ A **patrol** is a unit that sweeps a fixed route of rooms on a fixed cycle, on t
 | `first_at` | Clock time of the first sweep (default: one `period` in) |
 | `first_after` | Instead of `first_at`: the first sweep starts this many seconds after `when` first holds, then every `period`. For a search the story starts (The Harvest: 20 s after the Curator finds the empty pod, flag `curator_glimpsed`, then every 45 s). Remembered once started, and carried through Undo. |
 | `when` | It patrols only while these conditions hold (switch it off for a chase, an alarm, an act change) |
-| `stops[]` | One leg per room: `views` (the room plus any close-ups that belong to it), `enter`/`leave` (seconds into the sweep), `path` (its route across the room, 960x720 feet positions, walked at an even pace), `flip` (draw it mirrored), `fade_out` (it ends its sweep here), `warn_message` (overrides the patrol's), `nearby_message` (shown, with `nearby_sound`, to a player next door while it walks through this room: "Out in the corridor, metal legs tick past the door..."), `safe_when` (conditions that keep the player safe in this room besides hiding, e.g. up on a ledge it passes under) |
-| `warn_seconds` | Warning before it comes into the player's room (default 5): `warn_sound` plays and the room's `warn_message` shows |
+| `stops[]` | One leg per room: `views` (the room plus any close-ups that belong to it), `enter`/`leave` (seconds into the sweep), `path` (its route across the room, 960x720 feet positions, walked at an even pace), `flip` (draw it mirrored), `fade_out` (it ends its sweep here), `warn_message` (overrides the patrol's) and `warn_voice` (its voice clip), `nearby_message` (shown, with `nearby_sound`, to a player next door while it walks through this room: "Out in the corridor, metal legs tick past the door...") and `nearby_voice` (its voice clip, played after the sound), `safe_when` (conditions that keep the player safe in this room besides hiding, e.g. up on a ledge it passes under) |
+| `warn_seconds` | Warning before it comes into the player's room (default 5): `warn_sound` plays and the room's `warn_message` shows, read aloud when a `warn_voice` (the stop's, else the patrol's) gives its clip |
 | `warn_cue` | A visual cue with the warning, for players who can't hear it: `{shake, color, seconds}`. The picture jiggles by `shake` screen px (default 2) and pulses faintly in `color` (default red) for `seconds` (default `warn_seconds`) |
 | `enter_sound` | Plays when it comes into the player's room |
 | `nearby_sound` | Plays when it comes into a room next door to the player's (any room with a Move exit into it, either way): the player hears it pass through the wall, and the leg's `nearby_message` names where it is. A close-up sub-view (one with `back_label`) counts as the room it was opened from. Use a clip a little softer than `enter_sound`, but clearly audible |
@@ -1481,6 +1483,31 @@ A **pursuer** hunts the player from the other side of the walls, one step per mo
 ```
 
 Each `set_view` inside its `zone` brings it one move closer (to 0). Entering a strike view with it 1 move away or less starts the **hum**; after `strike_seconds` it reaches in (`on_strike`). Leave the screen in time, or set `silent_flag` (hold your breath) during the hum, and it loses you: it falls back to `reset_distance`. A move made with `silent_flag` set doesn't bring it closer (the flag is used up). `pursuer_divert` sends it away; leaving the zone resets it. `pursuer_near` reads it. For a race against it (it heading to a control room), use a meter that costs one per move.
+
+### Security feeds (view.cctv)
+
+A view with `cctv` shows other rooms live, as their cameras see them: each camera's painting, the sprite objects visible in that room right now, and any patrol walking through it on the game clock. Players can watch a patrol's sweep and learn its timing before they risk the route. Open the view like any close-up, for example a `set_view` from a monitor's Look or Hand, with a `back_label` to return. The clock keeps running while the feed is up, and nothing can catch the player in a feed view unless it is on a patrol's route.
+
+```json
+{
+  "id": "act1_security_cctv", "name": "Security Feeds", "objects": [], "background_color": "#020806",
+  "back_label": "Security Console",
+  "cctv": {
+    "cameras": [ { "view": "act1_containment_corridor", "label": "1" }, { "view": "act1_feeding_station", "label": "2" } ],
+    "overlay": "sprites/feed_overlay.png",
+    "static": { "file": "sprites/feed_static.png", "columns": 4 }
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `cameras` | The rooms, in switching order: a view id each, and an optional short `label` on the feed. With two or more, arrows on the picture (and the arrow keys) switch cameras. |
+| `filter` | CSS filter for the camera picture. Default: a green monochrome CCTV grade. |
+| `overlay` | An image drawn over the whole feed, ungraded: scanlines, a screen edge, a recording dot (16:9). |
+| `static` | A sprite sheet of static (frames across one row), shown for a moment when the camera switches. |
+
+The validator checks that every camera is a view and that the overlay and static files exist.
 
 ### Sensing patrols
 
@@ -2355,6 +2382,7 @@ See `examples/surgeons-attic.json` for a full playable scenario using all featur
 | `music_volume` | number | 0..1, default 0.5. |
 | `hold` | number | Minimum seconds on screen; the scene also lasts until its lines are done. |
 | `tail` | number | Seconds to stay after the last line is done, before the transition. Default 1. |
+| `black` | boolean | A deliberate pause: the scene is `hold` seconds of black and silence (no background, no lines). The validator otherwise warns about an empty black scene. The Harvest holds 2.5 s of black after its title card. |
 | `title_card` | string | The adventure's title, large and gold, fading up, holding and fading down over 5 s (give the scene `hold` 5 or more). Use it to place the title after a dramatic opening beat, with `setting.intro_title: false` so it doesn't also play before the intro. |
 | `fade_in` | number | Seconds the scene takes to fade in. Default 0.7 (1 after a flash); the first scene fades in slowly out of black (3.5 s). Give its first line a `pause` of about 3 s so the picture is established before anyone speaks. |
 | `transition` | `fade` \| `cut` \| `flash` | How it hands over to the next scene. Default `fade` (through black). |

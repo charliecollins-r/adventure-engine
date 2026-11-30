@@ -165,7 +165,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 
 **Audio & Atmosphere** — Per-room ambient audio with automatic crossfading on navigation, layered ambient tracks, sound effects on item pickup and room transitions (plus named sounds via `play_sound`), JSON-driven ambient lighting with pulsing light sources.
 
-**Advanced Features** — Hiding spots and a noise meter, patrols on a game clock (a unit sweeps a route of rooms every few minutes, you hear it coming, and you leave or hide), hotspot animations (glimmer, pulse), 16 working condition types (`killer_is` is a stub until the killer AI exists) plus the `any_of` / `all_of` composites, 25+ effect types. Specified in the schema but not built yet: the AI antagonist (patrol timers, noise thresholds, evidence awareness, personality), timed events, and the non-keypad puzzle widgets.
+**Advanced Features** — Hiding spots and a noise meter, patrols on a game clock (a unit sweeps a route of rooms every few minutes, you hear it coming, and you leave or hide), security feeds that show other rooms live with the patrol crossing them, hotspot animations (glimmer, pulse), 16 working condition types (`killer_is` is a stub until the killer AI exists) plus the `any_of` / `all_of` composites, 25+ effect types. Specified in the schema but not built yet: the AI antagonist (patrol timers, noise thresholds, evidence awareness, personality), timed events, and the non-keypad puzzle widgets.
 
 ---
 
@@ -203,7 +203,7 @@ A full-length adventure spanning **5 acts, 70 views, and 7 designed endings** (6
 - **Animated NPCs** — caged alien prisoner (pacing animation), cataloguer robot, holographic display (spinning planets), shadow cat, vent cover grate
 - **Branching dialogue** — 4-way conversation choices that set different bond values affecting future acts
 - **Puzzle chains** — craft a grappling line → cross the walkway gap → read the glyph code → glyph keypad on the lab terminal → security override → the vents: the lever, the gas, the Warren, the Audience, the Purge Core → jam the Purge Heart → airlock
-- **Hunter patrol** — every minute, from a minute in, a hunter drone sweeps the rooms you start in; the title-bar clock lets you learn its rhythm, you hear it 5 seconds before it comes in, and you hear it pass from the rooms next door
+- **Hunter patrol** — once the Curator finds your empty pod, a hunter drone sweeps the rooms you start in every 45 seconds. The clock and the Security Hub's live camera feeds let you learn its rhythm. You hear it 5 seconds before it comes in, and you hear it pass from the rooms next door.
 - **Glyph keypad** — an overlay puzzle widget with alien-glyph keys; wrong guesses make noise
 - **Verified solvable** — the soft-lock search finds no unwinnable state in Act 1
 - **Per-room ambient audio** — distinct soundscapes per room (lab ambience, industrial ventilation, eerie harmonics, dead silence in the morgue)
@@ -223,10 +223,10 @@ A full-length adventure spanning **5 acts, 70 views, and 7 designed endings** (6
 ## Engine Features
 
 ### Full-Screen Play, Minimal HUD
-The game opens on a title screen over the adventure's own painting, and Play switches the browser to real full screen (F toggles it). The picture fills the screen from the title card to the end, the bars around it show a soft blur of the room, and the controls fade away while the mouse rests; the intro and cutscenes play in the same picture, so nothing jumps. No verb buttons: right-click cycles the verb and the cursor changes to match. Everything else is a small pop-over at the edges: an Items tab (it opens on pickup), lines as subtitles over the bottom of the picture, a ☰ menu for score, sound and the main menu, and the hint "?" in the corner. `?dev` shows the framed developer layout with the dev panel.
+The app opens on the Adventure Engine title screen, which asks what kind of player you are: three painted doors lead to **Play the demo** (The Harvest), **Community adventures** (more adventures, Steam Workshop coming soon, or load an adventure file) and **Build your own** (the steps, the guides read in the app, and the visual editor). Play switches the browser to real full screen (F toggles it). The picture fills the screen from the title card to the end, the bars around it show a soft blur of the room, and the controls fade away while the mouse rests; the intro and cutscenes play in the same picture, so nothing jumps. No verb buttons: right-click cycles the verb and the cursor changes to match. Everything else is a small pop-over at the edges: an Items tab (it opens on pickup), lines as subtitles over the bottom of the picture, a ☰ menu for score, sound and the main menu, and the hint "?" in the corner. `?dev` shows the framed developer layout with the dev panel.
 
 ### Character Sprites
-Sierra-style sprite sheet rendering on top of backgrounds. Walk cycles, static poses, per-view placement, dynamic state changes via effects. Characters are positioned in the 960&times;720 coordinate space and rendered with `image-rendering: pixelated` for crisp pixel art. Configurable directional shadows with offset, opacity, size, and skew — global defaults with per-view overrides.
+Sierra-style sprite sheet rendering on top of backgrounds. Walk cycles, static poses, per-view placement, dynamic state changes via effects. Characters are positioned in the 960&times;720 coordinate space and drawn pixel-exact when blown up and smoothly when shrunk, so large sheets drawn small don't shimmer. Configurable directional shadows with offset, opacity, size, and skew — global defaults with per-view overrides.
 
 ### Click-to-Walk
 Give a view a floor outline and the player walks, King's Quest V style: Move walks to the spot, Hand and items walk over to the object first, doors walk you out, and he arrives by the door he came through. Exact shortest paths around obstacles, walk cycles per sprite set, optional perspective scaling, and a **Floor** tab in the visual editor to draw and fine-tune floors on the background, with the player previewed under the mouse and one-click save into scenario.json. Views without a floor keep a standing character, so it's opt-in per view. See [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
@@ -349,7 +349,8 @@ adventure-engine/
 |       |   +-- ScenarioEngine.ts     Core: load JSON, manage state, resolve interactions
 |       |   +-- assetResolver.ts      One place that builds every asset URL
 |       +-- components/               React UI components
-|           +-- ScenarioLoader.tsx    Main menu: play, Steam Workshop placeholders, load your own
+|           +-- ScenarioLoader.tsx    Title screen: Adventure Engine, build your own, the adventures gallery
+|           +-- DocsViewer.tsx        The creator guides, read in the app (?docs=builder)
 |           +-- ScenarioPlayer.tsx    Main game orchestrator
 |           +-- GameView.tsx          Background + hotspot rendering + verb cursors
 |           +-- CharacterSprite.tsx   Sierra-style sprite sheet character renderer
@@ -446,7 +447,7 @@ adventure-engine/
 
 [![Voices by ElevenLabs](https://img.shields.io/badge/voices%20by-ElevenLabs-black)](https://elevenlabs.io)
 
-The Harvest's narration (voice "Silas – Weathered Villain"), Mission Control radio voice ("Emily E. – Operator") and several intro sound effects were generated with **[ElevenLabs](https://elevenlabs.io)**. They were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; a paid plan is needed before any commercial release. The game also shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's main-menu card (`metadata.credits`). File-by-file list: `scenarios/the-harvest/intro/audio/CREDITS.md`.
+The Harvest's narration (voice "Silas – Weathered Villain"; the pilot's lines in the opening are now "Brian – Deep, Resonant and Comforting"), Mission Control radio voice ("Emily E. – Operator") and several intro sound effects were generated with **[ElevenLabs](https://elevenlabs.io)**. They were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; a paid plan is needed before any commercial release. The game also shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's main-menu card (`metadata.credits`). File-by-file list: `scenarios/the-harvest/intro/audio/CREDITS.md`.
 
 ### Audio
 

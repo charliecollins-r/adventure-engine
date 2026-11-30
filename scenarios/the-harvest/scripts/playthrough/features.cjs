@@ -24,11 +24,25 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
 
   // The cat turns up on the security console after you pet it
   await L.go(g, 'act1_containment_corridor'); await L.dismiss(g);
+  // the status panel reads green until the patrol starts (the Curator glimpse on the Security Hub monitors)
+  const calm = await L.A(g, 'look', 'corridor_emergency_panel'); await L.dismiss(g);
+  if (!/calm green/.test(calm || '')) fail(`status panel before the patrol: ${calm}`); else ok('the corridor panel is green before the patrol');
+  // the feeding station no longer plays it; waking the Security Hub console does
+  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_feeding_station');
+  if (await L.clearCutaways(g)) fail('the Curator glimpse still plays in the feeding station'); else ok('no Curator glimpse in the feeding station');
+  await L.dismiss(g); await L.A(g, 'move', 'nav_act1_feeding_station_to_act1_containment_corridor'); await L.dismiss(g);
+  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_security_hub'); await L.dismiss(g);
+  await L.A(g, 'hand', 'key_card_drawer');
+  if (!(await L.clearCutaways(g))) fail('prying out the key card did not wake the monitors (no Curator glimpse)'); else ok('the key card wakes the monitors: the Curator finds the empty pod on the feed');
+  if (!(await g.p.evaluate(() => window.__engine.getFlags().curator_glimpsed === 'true'))) fail('curator_glimpsed not set'); else ok('the hunt begins (curator_glimpsed)');
+  await L.dismiss(g); await L.A(g, 'move', 'nav_act1_security_hub_to_act1_containment_corridor'); await L.dismiss(g);
   // the cat appears on your second return to the corridor
   for (let i = 0; i < 2; i++) {
     await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_feeding_station'); await L.clearCutaways(g); await L.dismiss(g);
     await L.A(g, 'move', 'nav_act1_feeding_station_to_act1_containment_corridor'); await L.dismiss(g);
   }
+  const red = await L.A(g, 'look', 'corridor_emergency_panel'); await L.dismiss(g);
+  if (!/pulses red/.test(red || '')) fail(`status panel after the patrol starts: ${red}`); else ok('the corridor panel turns red once the patrol starts');
   if (!(await visible('black_cat'))) fail('no cat in the corridor on the second visit'); else {
     const items0 = await g.p.evaluate(() => window.__engine.getInventoryIds().length);
     const pet = await L.A(g, 'hand', 'black_cat'); await L.dismiss(g);

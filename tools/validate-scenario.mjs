@@ -196,7 +196,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`${ctx}: ambient light #${j + 1} missing numeric "${k}"`);
   });
-  if (!sc.background && !(sc.lines || []).length && !sc.title_card) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
+  if (!sc.background && !(sc.lines || []).length && !sc.title_card && !sc.black) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
 });
 
 if (!viewIds.has(s.setting?.initial_view)) errors.push(`setting.initial_view "${s.setting?.initial_view}" is not a view`);
@@ -213,6 +213,12 @@ if (s.setting?.prologue) {
 for (const v of scopeViews) {
   for (const o of v.objects) if (!objIds.has(o)) errors.push(`view ${v.id}: lists unknown object "${o}"`);
   asset(v.background_file, `view ${v.id}`);
+  if (v.cctv) {
+    if (!(v.cctv.cameras || []).length) errors.push(`view ${v.id}: cctv has no cameras`);
+    for (const c of v.cctv.cameras || []) if (!viewIds.has(c.view)) errors.push(`view ${v.id}: cctv camera on unknown view "${c.view}"`);
+    asset(v.cctv.overlay, `view ${v.id} cctv overlay`);
+    asset(v.cctv.static?.file, `view ${v.id} cctv static`);
+  }
   (v.ambient_lighting?.lights || []).forEach((l, i) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`view ${v.id}: ambient light #${i} missing numeric "${k}"`);
   });

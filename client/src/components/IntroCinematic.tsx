@@ -5,6 +5,8 @@
  * Click / Space / Enter: next line. Escape or "skip intro": straight to the game.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { talkSignal, isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
+import { mouthShape, MOUTH_COLOR } from './Mouth';
 import { trackAudioContext } from '../audioBus';
 import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
@@ -190,6 +192,17 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
         }
         ctx.resume().catch(() => {});
       } catch { /* no Web Audio: play it clean */ }
+    } else if (isSpoken(line.text, line.spoken)) {
+      // the player saying it out loud: sprites with a `mouth` open it with his voice
+      let read: () => number;
+      try {
+        const ctx = audioCtx.current ?? (audioCtx.current = trackAudioContext(new AudioContext()));
+        const src = ctx.createMediaElementSource(a);
+        src.connect(ctx.destination);
+        read = tapLevel(ctx, src);
+        ctx.resume().catch(() => {});
+      } catch { read = flapLevel(); }
+      startMouth(a, read);
     }
     a.play().catch(() => done(null));
   });
@@ -475,6 +488,16 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     if (sp.flip) ctx.scale(-1, 1);
     ctx.drawImage(img, st.column * sp.frame_width, (sp.row ?? 0) * sp.frame_height, sp.frame_width, sp.frame_height,
       -dw / 2, -dh / 2, dw, dh);
+    // the player's mouth opens with his spoken lines (the same transform, so it follows flips and rotation)
+    const open = sp.mouth ? talkSignal.get() : null;
+    if (sp.mouth && open) {
+      const m = mouthShape(sp.mouth, st.column, open), k = dw / sp.frame_width;
+      ctx.filter = 'none';
+      ctx.fillStyle = sp.mouth.color ?? MOUTH_COLOR;
+      ctx.beginPath();
+      ctx.ellipse(-dw / 2 + m.x * k, -dh / 2 + (m.y + m.h * 0.2) * k, (m.w / 2) * k, (m.h / 2) * k, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

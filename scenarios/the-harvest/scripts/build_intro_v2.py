@@ -8,7 +8,7 @@ The opening, about 80 seconds (design: the "First Impression" doc):
      satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
   3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
-     respond" under the cataloguing, the pods and the dark (R6, fainter each time). Then the wake-up in the Stasis Hold.
+     respond" under the cataloguing, the pods and the dark (C4, fainter each time). Then the wake-up in the Stasis Hold.
 
 Voices: the pilot is the Silas voice (the same voice that narrates the rooms) with a helmet-mic filter on lines he says
 to Control (message style "comms"); Relay Control is the Emily voice through the radio filter (style "radio").
@@ -41,7 +41,8 @@ P5 = "\u201cControl. The stars.\u201d"
 # the harvester's reveal: the old Control line (owner: the android's "Size: large. Distance: zero." fell flat)
 C3 = "Outrider, long-range is showing something. It's big. It's right on top of y\u2014"
 P6 = "\u201cControl, something's pulling me in, I can't\u2014\u201d"
-R6 = "Outrider, respond. ...Outrider. Logging it."
+# the fading calls under the cataloguing and the dark: the old, urgent Control line (owner: "Logging it" was weak)
+C4 = "Outrider, respond. Outrider, come back."
 SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmission (scripts/make_radio_rock.py)
 
 
@@ -102,21 +103,31 @@ def _cell(path, columns):
 DRIFT = {'file': 'intro/sprites/eva_float_v3.png', 'frame_width': _cell('intro/sprites/eva_float_v3.png', 2)[0], 'frame_height': _cell('intro/sprites/eva_float_v3.png', 2)[1], 'columns': 2, 'frame_rate': 0}
 # cutscene poses (scripts/build_eva_v3.py): 0 drilling, 1 alarm, 2 taken, 3 limp. 0.6 = the old eva.png's size on screen
 EVA = {'file': 'intro/sprites/eva_cutscene_v3.png', 'frame_width': _cell('intro/sprites/eva_cutscene_v3.png', 4)[0], 'frame_height': _cell('intro/sprites/eva_cutscene_v3.png', 4)[1], 'columns': 4, 'frame_rate': 0}
+# Where his mouth is in each frame (frame pixels, the middle of the closed mouth, measured on the sheets): it opens
+# with his spoken lines (the quoted ones; his thoughts don't move it). See SCENARIO_SCHEMA "mouth".
+MOUTH_FLOAT = {'points': [[200, 139], [182, 139]], 'width': 24}
+MOUTH_TUNE = {'points': [[276, 217]], 'width': 34}
+MOUTH_RAIL = {'points': [[185, 136], [196, 135], [181, 133], [227, 151]], 'width': 22}
+MOUTH_TURN = {'points': [[181, 138], [195, 137], [182, 141], [191, 135]], 'width': 24}
+MOUTH_CUTSCENE = {'points': [[235, 153], [229, 132], [215, 170], [249, 157]], 'width': 22}
+DRIFT['mouth'] = MOUTH_FLOAT
+EVA['mouth'] = MOUTH_CUTSCENE
 EVA_K = 419 / EVA['frame_height']
 STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the stars shot's push-in ends and the shadow shot starts
 
 
-def msg(text, voice=None, style=None, static=None):
+def msg(text, voice=None, style=None, static=None, lock=False):
     m = {'type': 'message', 'text': text}
+    if lock: m['lock_input'] = True       # the player must hear this one: clicks are ignored while it plays
     if voice and os.path.exists(A + voice + '.mp3'): m['voice'] = A + voice + '.mp3'
     if style: m['style'] = style
     if static is not None: m['static'] = static
     return m
 
 
-def radio(text, lid, static=0.2):
+def radio(text, lid, static=0.2, lock=False):
     """An incoming transmission from Relay: the squelch, then the line."""
-    return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static)]
+    return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static, lock)]
 
 
 def later(seconds, *effects):
@@ -163,8 +174,9 @@ LINES = {
     's23': "Earth, over my shoulder. Still there. Good.",
     's24': "Earth's a long way past my glove. Back to the panel.",
     's25': "\u201cHold on down there. Won't be long.\u201d",
-    # the wake-up, in his own head (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
-    'w01': "Green light. A chemical smell. My pod's cracked open, and whatever they kept me in is running out across the floor. I'm cold. Weak. And not alone: hundreds of pods, full of dead things from a dozen worlds. Something hums in the walls. This ship is alive.",
+    # the wake-up line (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
+    # (owner: the long room description was for when there was no opening; now just a groggy line, said out loud)
+    'w01': "\u201cNnngh\u2026 wha\u2026? \u2026Why am I wet?\u201d",
     # tutorial tips (t01-t04 on the spacewalk; t05-t07 only for players who skipped it; t08-t10 in the Stasis Hold)
     't01': 'Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.',
     't02': "With Move (the feet), click open space to drift there. LUMEN-7's service panel is on the gold body.",
@@ -203,12 +215,15 @@ def tip(lid, done_when, **extra):
 
 
 # ── 4. The abduction ──────────────────────────────────────────────────────────
+LOOK_UP = 7.0   # seconds into the stars shot: he looks up (the edge comes across from 3.4 s, the rumble from 4.5 s; his line ~12.4 s)
 ABDUCTION = [
     {   # the stars go out, seen from where he is: the same orbit picture as the spacewalk, the pilot at the panel
         'background': 'intro/backgrounds/intro_orbit.webp',
         'loop': A + 'breath_loop.mp3',
         'sound': A + 'stars_out.mp3',
-        'sounds': [{'file': 'intro/audio/rumble.mp3', 'volume': 0.85, 'delay': 4.5}],   # felt as the edge comes across
+        'sounds': [{'file': 'intro/audio/rumble.mp3', 'volume': 0.85, 'delay': 4.5},   # felt as the edge comes across
+                   # and under it a deep bass rumble that builds from the first second to the cut (owner: more bass)
+                   {'file': 'intro/audio/rumble_deep.mp3', 'volume': 1.0, 'delay': 1.0}],
         # his radio song keeps going, then crackles out into static as the stars die
         'music': 'intro/audio/radio_rock_out.mp3', 'music_loop': False, 'music_volume': 0.3,
         # a slow push in on him as the stars die (ends where the next shot starts, so the cut doesn't jump)
@@ -218,7 +233,10 @@ ABDUCTION = [
             {'file': 'intro/sprites/harvester_edge.png', 'frame_width': 2000, 'frame_height': 512, 'columns': 1, 'frame_rate': 0, 'frames': [0],
              'scale': 0.6, 'at': [1700, 250], 'move': {'to': [430, 250], 'seconds': 9, 'delay': 3.4}},
             {**DRIFT, 'frames': [0], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'until_cue': 'line:1', 'fade': 0.01},
-            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'fade': 0.01}],
+            {**DRIFT, 'frames': [1], 'scale': PANEL_SCALE, 'at': PANEL_SPOT, 'bob': {'amount': 4, 'period': 4.5}, 'cue': 'line:1', 'until': LOOK_UP - 2.4, 'fade': 0.01},
+            # he looks up in alarm once the edge is rumbling over him and the stars are dying (LOOK_UP s in, under
+            # Control's chatter), then says "Control. The stars." (the pose the next shot keeps; its feet sit 25 px higher)
+            {**EVA, 'frames': [1], 'scale': PANEL_SCALE, 'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5], 'bob': {'amount': 4, 'period': 4}, 'delay': LOOK_UP, 'fade': 0.15}],
         'ambient_lighting': {'lights': [SUN]},
         'effects': [
             # something vast slides across the sky: the stars go out in a front from the right, the light dims behind it
@@ -227,7 +245,7 @@ ABDUCTION = [
             {'type': 'backdrop', 'image': 'intro/backgrounds/intro_orbit_starless.webp', 'from': 0, 'to': 1, 'seconds': 7, 'delay': 3.8},
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0, 'to': 0.35, 'seconds': 8, 'delay': 4.2, 'direction': 'down', 'area': [0, 0, 960, 720]},
             {'type': 'shake', 'amount': 1.5, 'cue': 'line:1', 'until': 20},
-            tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30)],
+            tether_fx(1, 320, sag=30), tether_fx(2, 320, sag=30), tether_fx(3, 345, sag=30)],
         'lines': [cline(C2, 'c2', 'radio', 0.35, 2.4), cline(P5, 'p5', pause=0.6)],   # C2 waits for his radio to scramble out (2.4 s)
         'hold': 13, 'tail': 0.6, 'fade_in': 0.6, 'transition': 'cut',
     },
@@ -244,9 +262,10 @@ ABDUCTION = [
         'effects': [
             {'type': 'shade', 'color': [0, 0, 0], 'from': 0.45, 'to': 0, 'seconds': 3, 'direction': 'none'},
             {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
-            tether_fx(0, 345, sag=20)],   # pulled taut toward the ship
+            tether_fx(0, 345, sag=4)],   # pulled taut toward the ship
         'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
-        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9}],
+        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9},
+                   {'file': 'intro/audio/rumble_hold.mp3', 'volume': 1.0}],   # the rumble at full strength as it looms
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
         # "...right on top of y—": the beam shot cuts in on the cut-off word (the clip ends 0.3 s after it)
         'hold': 0, 'tail': 0, 'fade_in': 0.01, 'transition': 'cut',
@@ -254,9 +273,13 @@ ABDUCTION = [
     {   # the harvest beam
         'background': 'intro/backgrounds/intro_taken.webp',
         'sound': A + 'harvest.mp3',
+        'sounds': [{'file': 'intro/audio/rumble_hold.mp3', 'volume': 0.8}],
         'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.14, 'y': -60}, 'seconds': 9},
-        'sprites': [{**EVA, 'frame_rate': 0.45, 'frames': [2, 2, 2, 2, 3], 'loop': False, 'scale': round(0.42 * EVA_K, 3), 'at': [470, 650],
-                     'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.4}, 'spin': 150}],
+        # he starts exactly where the shadow shot left him (same pose, size, tilt and spot on screen: that shot's camera
+        # ends 30 px up, this one starts level), then the beam takes him: the "taken" pose, a slow tumble, up and away
+        'sprites': [{**EVA, 'frame_rate': 0.5, 'frames': [1, 2, 2, 2, 2], 'loop': False, 'scale': PANEL_SCALE,
+                     'at': [PANEL_SPOT[0], PANEL_SPOT[1] + 5 + 30], 'rotate': 8, 'spin': 22,
+                     'move': {'to': [482, 110], 'scale': round(0.05 * EVA_K, 3), 'seconds': 8, 'delay': 0.6}}],
         'ambient_lighting': {'lights': [
             {'x': 0.5, 'y': 0.13, 'radius': 0.3, 'color': [230, 255, 170], 'alpha': 0.35, 'pulse_speed': 0.8, 'pulse_amount': 0.25, 'phase': 0},
             {'x': 0.53, 'y': 0.65, 'radius': 0.22, 'color': [230, 255, 170], 'alpha': 0.14, 'pulse_speed': 0.5, 'pulse_amount': 0.3, 'phase': 1}]},
@@ -269,7 +292,11 @@ ABDUCTION = [
     {   # the title, on black, straight out of the beam's white flash
         'title_card': 'The Harvest',
         'sound': 'intro/audio/title_hit.mp3',
-        'hold': 5, 'tail': 0.4, 'fade_in': 0.35,
+        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0}],   # a blast as the title lands (owner)
+        'hold': 7, 'tail': 0.4, 'fade_in': 0.35,                         # up for 7 s (owner: a couple more seconds)
+    },
+    {   # then 2.5 s of silent black before anything else (owner)
+        'black': True, 'hold': 2.5, 'tail': 0, 'fade_in': 0.01,
     },
     {   # catalogued: Control calls into nothing
         'background': 'intro/backgrounds/intro_catalogue.webp',
@@ -282,7 +309,7 @@ ABDUCTION = [
             {'x': 0.59, 'y': 0.17, 'radius': 0.2, 'color': [90, 255, 170], 'alpha': 0.22, 'pulse_speed': 0.4, 'pulse_amount': 0.3},
             {'x': 0.52, 'y': 0.55, 'radius': 0.18, 'color': [90, 255, 170], 'alpha': 0.12, 'pulse_speed': 0.25, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [{'type': 'sweep', 'area': [350, 330, 360, 130], 'color': [110, 255, 180], 'period': 3.2, 'alpha': 0.5}],
-        'lines': [cline(R6, 'r6', 'radio', 0.55, 1.0)],
+        'lines': [cline(C4, 'c4', 'radio', 0.55, 1.0)],
         'music': None, 'hold': 5.5, 'tail': 0.6,
     },
     {   # filed away in a pod
@@ -296,11 +323,13 @@ ABDUCTION = [
         'effects': [{'type': 'particles', 'motion': 'rise', 'area': [418, 110, 135, 440], 'count': 18, 'size': 3, 'color': [255, 236, 180], 'alpha': 0.7, 'speed': 25}],
         'hold': 5, 'tail': 0.6,
     },
-    {   # the dark: a heartbeat, the glass gives
+    {   # the dark: a heartbeat, the glass gives, and the pod comes down hard (the broken pod he wakes beside)
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4}],
-        'lines': [cline(R6, 'r6', 'radio', 0.95, 0.5)],
-        'hold': 4.2, 'tail': 0.3,
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4},
+                   # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
+                   {'file': A + 'crash.mp3', 'delay': 3.6}],
+        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.5)],
+        'hold': 8.0, 'tail': 0.3,   # the crash's debris settles before the wake-up's black pause
     },
 ]
 
@@ -339,10 +368,11 @@ SPACE_VIEW = {
         # he lets go of his helmet as the radio settles on the song
         later(TUNE_END, {'type': 'set_character', 'sprite_set': 'eva'}),
         # Relay calls once his radio has settled on the song; a bit of banter, then the job
-        later(T_R1, *radio(R1, 'r1')),
-        later(T_P0, msg(P0, 'p0', 'comms')),
-        later(T_R2, *radio(R2, 'r2')),
-        later(T_P1, msg(P1, 'p1', 'comms')),
+        # the briefing is locked (lock_input): it sets up the whole story, so clicks wait until it is over
+        later(T_R1, *radio(R1, 'r1', lock=True)),
+        later(T_P0, msg(P0, 'p0', 'comms', lock=True)),
+        later(T_R2, *radio(R2, 'r2', lock=True)),
+        later(T_P1, msg(P1, 'p1', 'comms', lock=True)),
         # the tips wait for this exchange to finish, so a spoken tip never talks over it
         later(T_DONE, {'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}),
         # a while later, if he's still out here: the android's star count (it pays off when the stars go out)
@@ -382,7 +412,7 @@ BOARDS_GONE = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_boards_seen', 'value': 'true'}],
      'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'},
               {'type': 'hide_object', 'object': 'pn_pilot_open'}, {'type': 'show_object', 'object': 'pn_pilot_turn'},   # he turns to us
-              msg(P4, 'p4', 'comms'),
+              msg(P4, 'p4', 'comms', lock=True),
               # Relay's reply (C2) is the cutscene's first line, over the stars going out
               later(LEN['p4'] + 0.5,
                     {'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,
@@ -409,7 +439,9 @@ PANEL_VIEW = {
 # The v3 rail sheets (scripts/build_eva_v3.py) share one cell, anchored on the end of the red placeholder bar his glove
 # held: that point goes on the painting's yellow-black handrail, at the hatch's lower left corner.
 RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
-PANEL_TETHER = {'from': [300, 760], 'attach': [0.5, 0.56], 'sag': 30, **TETHER, 'width': 4}   # up from a hardpoint below the frame
+# clipped from the front of his belt to a hardpoint on the hull below the handrail, in front of him (from below the
+# frame his own legs hid it)
+PANEL_TETHER = {'from': [585, 650], 'attach': [0.66, 0.6], 'sag': 26, **TETHER, 'width': 4}
 RAIL_GRIP = (561, 365)                 # the handrail's left end, where it bends up into its bracket, in the 960x540 picture (raised 12 px: he sat low in the shot)
 RAIL_SCALE = 0.92      # twice the half-gold-body proportion (owner): a close-up, so his legs run off the bottom; anchored on the rail by his glove
 PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),
@@ -422,12 +454,12 @@ PANEL_OBJECTS = [
     # grabs the rail, swings in, reaches up as the door opens, then leans in to look
     obj('pn_pilot_open', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False,
         sprite={'file': 'intro/sprites/eva_rail_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 2.4,
-                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER,
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER, 'mouth': MOUTH_RAIL,
                 'frame_when': [{'when': [{'type': 'flag_is', 'flag': 'sw_door_swung', 'value': 'true'}], 'frame': 3}]}),
     # the boards are gone: an uneasy look back at us, then he lets go of the rail, alarmed
     obj('pn_pilot_turn', 'You', "", (PILOT_AT_PANEL['x'], PILOT_AT_PANEL['y']), (1, 1), [], walk_to=False, initially_visible=False,
         sprite={'file': 'intro/sprites/eva_turn_v3.png', 'frame_width': RAIL['frame_width'], 'frame_height': RAIL['frame_height'], 'columns': 4, 'rows': 1, 'frame_rate': 1.4,
-                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER}),
+                'scale': RAIL_SCALE, 'loop': False, 'pass_through': True, 'tether': PANEL_TETHER, 'mouth': MOUTH_TURN}),
     obj('pn_boards', 'Inside the Panel', "The inside of LUMEN-7's service panel.", (598, 195), (186, 265), [
         {'verb': 'look', 'then': BOARDS_GONE},
         {'verb': 'hand', 'then': BOARDS_GONE},
@@ -485,15 +517,15 @@ def main():
     # floating still (drift frame 1), and a slow swim as he moves
     s['character']['sprite_sets']['eva'] = {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 0.7, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_FLOAT}
     # the opening pose: a hand on his helmet, tuning his radio (scripts/build_eva_tune.py); the same height as the float pose
     tw, th = Image.open('intro/sprites/eva_tune.png').size
     s['character']['sprite_sets']['eva_tune'] = {
         'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
-        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift'}
+        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_TUNE}
     s['character']['sprite_sets']['eva_drift'] = {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 1.2, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}}
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}, 'mouth': MOUTH_FLOAT}
 
     s.setdefault('flags', {})['sw_panel_open'] = 'false'   # read by the spacewalk's delayed star-count line
     new_views = [SPACE_VIEW, PANEL_VIEW]

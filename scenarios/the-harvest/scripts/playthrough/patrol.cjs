@@ -113,6 +113,22 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   if (await bot(g) || await over(g)) fail('patrol runs during the alarm'); else ok('no patrol once the hunters are out');
   await g.b.close();
 
+  // 6. The Security Hub's feeds show the sweep: the drone crosses camera 1 (corridor) at 1:05-1:10, camera 2 (cages) at 1:10-1:15
+  g = await fresh();
+  await L.go(g, 'act1_security_closeup'); await L.dismiss(g);
+  await L.A(g, 'hand', 'sec_closeup_monitor'); await g.p.waitForTimeout(500);
+  const feed = () => g.p.evaluate(() => [document.querySelector('[data-cctv]')?.dataset.cctv, !!document.querySelector('[data-cctv] [data-patrol="hunter_patrol"]')]);
+  let f = await feed();
+  if (f[0] !== 'act1_containment_corridor') fail(`the monitor doesn't open the corridor feed (${f[0]})`); else ok('the security monitor opens the live corridor feed');
+  await setClock(g, 67); await g.p.waitForTimeout(400); f = await feed();
+  if (!f[1]) fail('no drone on the corridor feed at 1:07'); else ok('the drone crosses the corridor feed at 1:07');
+  await g.p.click('[data-cctv-next]'); await g.p.waitForTimeout(400); f = await feed();
+  if (f[0] !== 'act1_feeding_station' || f[1]) fail(`camera 2 at 1:07: ${JSON.stringify(f)}`); else ok('camera 2 shows the cages, still empty at 1:07');
+  await setClock(g, 72); await g.p.waitForTimeout(400); f = await feed();
+  if (!f[1]) fail('no drone on the cages feed at 1:12'); else ok('then the drone crosses the cages feed at 1:12');
+  if (await over(g)) fail('caught while watching the feeds'); else ok('watching the feeds is safe');
+  await g.b.close();
+
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nall patrol checks passed');
   process.exit(failures ? 1 : 0);
 })();

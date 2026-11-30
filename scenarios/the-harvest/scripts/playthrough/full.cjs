@@ -11,7 +11,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
   let view = '';
   const rec = (verb, target, text) => { LOG.push({ view, verb, target, text }); };
   const shot = async (name) => { await L.dismiss(g); await g.p.waitForTimeout(350); await g.p.screenshot({ path: `shots/${name}.png`, clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } }); };
-  const A = async (verb, id) => { const t = await L.A(g, verb, id); rec(verb, id, t); await L.dismiss(g); return t; };
+  const A = async (verb, id) => { const t = await L.A(g, verb, id); rec(verb, id, t); await L.dismiss(g); if (await L.clearCutaways(g)) rec('cutaway', 'curator glimpse', 'watched'); return t; };
   const U = async (itemId, id) => { const name = SC.items.find(i => i.id === itemId).name; const t = await L.U(g, name, id); rec('use:' + itemId, id, t); await L.dismiss(g); return t; };
 
   // Natural navigation: walk through doors (fires on-enter effects), leave close-ups with the back button.

@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { talkSignal } from '../talkSignal';
+import { Mouth } from './Mouth';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -25,6 +27,18 @@ interface CharacterSpriteProps {
   shadowZ?: number;
 }
 
+const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
+function preloadSheets(scenarioId: string, config: CharacterConfig) {
+  for (const set of Object.values(config.sprite_sets)) {
+    const url = resolveAsset(scenarioId, set.file);
+    if (preloaded.has(url)) continue;
+    const img = new Image();
+    img.src = url;
+    img.decode?.().catch(() => {});
+    preloaded.set(url, img);
+  }
+}
+
 export function CharacterSprite({
   config,
   placement,
@@ -39,9 +53,20 @@ export function CharacterSprite({
   shadowZ,
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
+  // Decode every sheet of this character up front, so switching sets (walk -> idle) never waits on a decode.
+  useEffect(() => { preloadSheets(scenarioId, config); }, [scenarioId, config]);
   const animRef = useRef<number>(0);
+  // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
+  const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
-  const spriteSet = config.sprite_sets[placement.sprite_set];
+  const baseSet = config.sprite_sets[placement.sprite_set];
+  const talkName = mouth !== null && placement.frame === undefined ? baseSet?.talk : undefined;
+  // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
+  const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
+  const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
+  const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
+  const spriteSet = talkSet ?? baseSet;
   if (!spriteSet) return null;
 
   const fw = spriteSet.frame_width ?? config.frame_width;
@@ -56,12 +81,17 @@ export function CharacterSprite({
   const cols = spriteSet.columns;
   const shouldLoop = spriteSet.loop !== false;
 
+  // The animation's frame belongs to the set it was counted for: when the set changes (walk -> idle), the new set
+  // starts at its first frame in that same render. (It used to show the old count for one render, e.g. an idle
+  // glance frame, then jump: a flicker every time he stopped walking.)
+  const animKey = `${placement.sprite_set}|${isStatic}|${frameRate}|${cols}`;
+  if (frameOf !== animKey) { setFrameOf(animKey); setCurrentFrame(0); }
   useEffect(() => {
     if (isStatic) return;
-    setCurrentFrame(0);
-    let last = 0;
+    let last = -1;
     const interval = 1000 / frameRate;
     const tick = (time: number) => {
+      if (last < 0) last = time;                     // hold the first frame for a whole interval
       if (time - last >= interval) {
         last = time;
         setCurrentFrame((f) => {
@@ -76,10 +106,14 @@ export function CharacterSprite({
     return () => cancelAnimationFrame(animRef.current);
   }, [isStatic, frameRate, cols, shouldLoop, placement.sprite_set]);
 
-  const frame = isStatic ? (placement.frame ?? 0) : currentFrame;
+  const frame = talkSet ? Math.round(Math.max(0, Math.min(1, mouth ?? 0)) * (talkSet.columns - 1))
+    : isStatic ? (placement.frame ?? 0) : frameOf === animKey ? Math.min(currentFrame, cols - 1) : 0;
   const bgX = -(frame * fw);
   const bgY = -(row * fh);
 
+  // Pixel-exact scaling only pays off when the art is blown up. Shrunk (the usual case: big sheets drawn at a third of
+  // their size), nearest-neighbour drops pixels unevenly, so edges go ragged and shimmer from frame to frame.
+  const rendering: CSSProperties['imageRendering'] = scale < 1 ? 'auto' : 'pixelated';
   const renderW = fw * scale;
   const renderH = fh * scale;
   const screenX = placement.x * scaleX;
@@ -102,7 +136,7 @@ export function CharacterSprite({
     backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
-    imageRendering: 'pixelated',
+    imageRendering: rendering,
     pointerEvents: interactive ? 'auto' : 'none',
     zIndex: layerZ ?? 5,
     cursor: interactive ? cursor : undefined,
@@ -150,7 +184,7 @@ export function CharacterSprite({
       backgroundImage: `url(${resolveAsset(scenarioId, overlay.sprite_file)})`,
       backgroundSize: `${oW}px ${oH}px`,
       backgroundRepeat: 'no-repeat',
-      imageRendering: 'pixelated',
+      imageRendering: rendering,
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
       transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
@@ -168,7 +202,9 @@ export function CharacterSprite({
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
-      <div data-object-hotspot style={style} onClick={handleClick} />
+      <div data-object-hotspot style={style} onClick={handleClick}>
+        {!talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+      </div>
       {overlayElements}
     </>
   );

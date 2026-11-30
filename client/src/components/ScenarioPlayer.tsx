@@ -18,6 +18,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -78,6 +79,7 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column' as const,
     pointerEvents: 'none' as const,
   },
+  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, cursor: 'wait', background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
     position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
@@ -422,9 +424,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const voiceDelayMs = (wake?.voice_delay ?? 0) * 1000;
   // He gets up as the room description ends (or after 3 s without one).
   // wake.stand_by caps it: a long wake line keeps playing while he gets up.
-  const standupDelayMs = Math.min(
+  // wake.stand_from is the floor: a short wake line doesn't get him up before his eyes are open.
+  const standupDelayMs = Math.max((wake?.stand_from ?? 0) * 1000, Math.min(
     voiceDurationValid ? Math.max(voiceDelayMs + introVoiceDurationMs - standupAnimMs, 2000) : (standupSet ? 3000 : 0),
-    wake?.stand_by != null ? Math.max(0, wake.stand_by * 1000 - standupAnimMs) : Infinity);
+    wake?.stand_by != null ? Math.max(0, wake.stand_by * 1000 - standupAnimMs) : Infinity));
   const fadeDurationMs = wake?.fade_seconds != null
     ? wake.fade_seconds * 1000
     : standupSet
@@ -487,8 +490,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // The wake-up opens on pure black: its first line (the narration's text) waits until the narrator starts speaking
+  // (wake.voice_delay), or at least until the black hold ends, so no subtitle floats over the black on its own.
+  const [wakeTextReady, setWakeTextReady] = useState(false);
+  useEffect(() => {
+    if (!eyeOpen) { setWakeTextReady(false); return; }
+    const holdMs = (wake?.hold_seconds ?? 0.2) * 1000;
+    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(holdMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
+    return () => clearTimeout(t);
+  }, [eyeOpen, wake, voiceDelayMs, scenario]);
+  const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
+
   // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
-  const lineKey = fullscreen ? engine.getMessages().join('\n') : '';
+  const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
     const t = window.setTimeout(() => { if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); } }, Math.max(4500, lineKey.length * 70));
@@ -565,21 +579,50 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
 
+  // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
+  // back-and-forth stays locked between lines), clicks in the picture are ignored.
+  const [inputLocked, setInputLocked] = useState(false);
+  const lockTimer = useRef(0);
+  const lockVoices = useRef<Set<string> | null>(null);
+  const isLockVoice = useCallback((file: string) => {
+    if (!lockVoices.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.voice === 'string') set.add(o.voice);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      lockVoices.current = set;
+    }
+    return lockVoices.current.has(file);
+  }, [scenario]);
+  const releaseLock = useCallback((afterMs: number) => {
+    clearTimeout(lockTimer.current);
+    lockTimer.current = window.setTimeout(() => setInputLocked(false), afterMs);
+  }, []);
+  useEffect(() => () => clearTimeout(lockTimer.current), []);
+
   const stopVoice = useCallback(() => {
     if (voiceRef.current) {
       voiceRef.current.pause();
       voiceRef.current = null;
     }
-  }, []);
+    releaseLock(0);
+  }, [releaseLock]);
 
   /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter. */
   const voiceCtx = useRef<AudioContext | null>(null);
-  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3) => {
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3, mouth = false) => {
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const radio = style === 'radio';
       const src = ctx.createMediaElementSource(audio);
+      if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = radio ? 1800 : 2600; pk.Q.value = 0.8; pk.gain.value = radio ? 6 : 3;
@@ -595,6 +638,40 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     } catch { /* no Web Audio: play it plain */ }
   }, []);
   useEffect(() => () => { voiceCtx.current?.close().catch(() => {}); voiceCtx.current = null; }, []);
+
+  /** His spoken lines (said out loud, not thought) move his mouth: sprite set `talk`, or a sprite's `mouth`. The
+   *  voice's loudness, read every animation frame, sets how open it is. Without Web Audio it simply flaps. */
+  const talkStop = useRef<(() => void) | null>(null);
+  const trackMouth = useCallback((audio: HTMLAudioElement) => {
+    let read: () => number;
+    try {
+      const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const src = ctx.createMediaElementSource(audio);
+      src.connect(ctx.destination);
+      read = tapLevel(ctx, src);
+    } catch { read = flapLevel(); }
+    talkStop.current = startMouth(audio, read);
+  }, []);
+  useEffect(() => () => { talkStop.current?.(); }, []);
+  /** voice clip -> said out loud? (message `spoken`, else a quotation mark in its text) */
+  const spokenVoices = useRef<Map<string, boolean> | null>(null);
+  const isSpokenVoice = useCallback((file: string) => {
+    if (!spokenVoices.current) {
+      const map = new Map<string, boolean>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (typeof o.voice === 'string' && typeof o.text === 'string') map.set(o.voice, isSpoken(o.text, o.spoken as boolean | undefined));
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      spokenVoices.current = map;
+    }
+    return spokenVoices.current.get(file) ?? false;
+  }, [scenario]);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
   // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
@@ -611,15 +688,23 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
-      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static);
+      const spoken = isVoice && lineStyle?.style !== 'radio' && isSpokenVoice(file);
+      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken);
+      else if (spoken) trackMouth(audio);   // said out loud (not a thought): his mouth moves
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
-        audio.onended = () => { voiceRef.current = null; };
+        const locks = isLockVoice(file);
+        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); };
+        if (locks) {
+          setInputLocked(true);
+          audio.onerror = () => releaseLock(0);
+          releaseLock(30000);   // never stuck: a clip that never ends still lets go
+        }
       }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted, stopVoice, routeVoice],
+    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock],
   );
 
   useEffect(() => {
@@ -1734,9 +1819,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
 
+        {/* A line the player must hear (lock_input) is playing: the picture ignores clicks until it is done */}
+        {inputLocked && (
+          <div data-input-locked aria-hidden style={styles.inputLock}
+            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+        )}
+
         {cinematic}
         {prologueActive && !cinematic && (
-          <button data-skip-prologue data-skip-intro onClick={skipPrologue} style={styles.viewportSkip}>
+          <button data-skip-prologue data-skip-intro onClick={skipPrologue} style={{ ...styles.viewportSkip, zIndex: 2600 }}>
             {prologue?.skip_label ?? 'skip intro ›'}
           </button>
         )}
@@ -1761,7 +1854,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
-        {cinematicUp ? null : messages.length > 0 ? (
+        {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
           <div style={{ ...styles.messagePanel, ...(fullscreen ? styles.fsMessagePanel : {}), width: '100%' }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
@@ -1782,7 +1875,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   );
 
   if (fullscreen) {
-    const hasLine = !cinematicUp && messages.length > 0;
+    const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
@@ -1796,8 +1889,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
           <div data-hud-fade style={styles.fsTop}>
-            <div style={styles.fsTopLeft}>{titleLeft}</div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {/* in a close-up the back button sits top left: the time and meters go just below it, not over it */}
+            <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
               {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => handleAction(a.id)}>{a.label}</button>
               ))}

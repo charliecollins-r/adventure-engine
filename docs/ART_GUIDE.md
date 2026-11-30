@@ -150,6 +150,30 @@ The sheet order is `base, base, breath, base, base, breath, base, look, look, lo
 
 **Keep every frame's feet on the bottom row of its cell.** The engine anchors sprites at bottom-centre, so a frame whose figure ends higher up floats. The camera-facing rows of the idle and walk sheets once ended 120 px early (he hovered about 42 screen pixels whenever he faced the camera); check with `Image.getbbox()` per frame that the bottom is within a few pixels of the frame height. The character's shadow is one global `character.shadow` with `offset_y: -5`, so its dark centre sits just above the soles; avoid per-view shadow overrides.
 
+### Cleaning up the player's sheets (halo, specks, hops, sliding feet)
+
+Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/scripts/clean_player_sprites.py` fixes the player's sheets in one pass. It reads the sheets as made, in `sprites/source/`, which it never writes, and writes `sprites/character_{walk,idle,standup,rope}.png`. Then re-run `build_helmet_sheets.py` and `build_talk_sheet.py`, which are built from them. If you rebuild the idle with `build_player_idle.py`, copy its output into `sprites/source/` first. What it does, and why:
+
+- **Hard alpha.** The walk frames had about 2,800 half-transparent edge pixels each, which drew as a soft light or dark rim over the paintings. Every pixel is now either solid or gone.
+- **No halo.** Edge pixels much lighter than the figure just inside them are keying leftovers. They are removed.
+- **No specks.** One-pixel whiskers, and any piece not joined to the body, are dropped. The keyed outline had left loose dark fragments around his legs and hair.
+- **Solid cloth.** His grey-blue trousers were partly keyed away, leaving pale, see-through patches. Gaps up to about 5 px below the tunic's hem are closed, and the half-transparent pixels are repainted from the solid cloth around them.
+- **One ground row.** Every standing frame's lowest pixel goes on row 405. One walk frame had both feet 10 px up, so he hopped once a stride. The walk also stood 4 px lower than the idle, so he dipped when he set off.
+- **One facing per row.** The old camera-facing walk row had two side-on frames, so he turned sideways every other step. The 8-frame walk below replaced it.
+
+Two more things decide how the walk reads:
+
+- **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
+- **Frame rate matched to the stride.** If the cycle moves him less than `walk_speed` per second, his feet slide. Measure the feet's spread at contact on the side row: a cycle is two steps. The 8-frame walk covers about 52 screen px per cycle, so at `walk_speed` 115 a perfect match would be 14 fps. That looked too fast to be natural. It runs at 6 fps with `walk_speed` 125 and accepts a little slide. The old 4-frame cycle covered only 38 px.
+
+**The 8-frame walk came from Gemini, one sheet per direction.** The prompts and reference images are in https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe. Each sheet is a 4 × 2 grid of 8 frames on flat blue, kept in `sprites/raw/walk_v2/{side,front,back}.webp`.
+- `scripts/build_walk_v2.py` keys the blue, finds the 8 figures in reading order and scales each sheet by one factor to the idle's height, so the bob survives.
+- It lines up each frame's head and shoulders with the idle's, so he doesn't jump when he sets off, and puts the planted foot on the ground row.
+- It writes `sprites/source/character_walk.png`: 8 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
+- Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
+- Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
+- From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
+
 ### When a result is too painterly
 
 Re-prompt first. If the shape is right but the rendering is too smooth, quantize it:
