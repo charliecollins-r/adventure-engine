@@ -1,9 +1,9 @@
 {
   "_note": "Eleven v4 prompts (Brian, nPczCjzI2devNBz1zQrb, one take each, via the ElevenLabs connector) for upstairs room lines; files are audio/voice/<id>.mp3 (raw take in audio/voice/source/). The Silas takes they replaced are in audio/voice/silas_backup/.",
   "your_pod_look": "[quiet, uneasy] The pod hangs open and drained, my outline pressed into the residue, [dry] arms crossed like a pharaoh. [noticing] A specimen tag dangles from the frame.",
-  "pod_shard_hand": "[effort] I snap a curved shard off the broken edge: [curious] some alien composite, light and razor-sharp. [wry] A crude tool, but a tool.",
+  "pod_shard_hand": "[quietly, under his breath] I snap a curved shard off the broken edge. [curious, softly] Some alien composite, light and razor-sharp. [dry, quiet] A crude tool, but a tool.",
   "specimen_tag_look": "[curious] A bio-organic tag like a leaf of cartilage, etched with alien notation. A serial number for a collected specimen. [pause] [grim realization] Me.",
-  "specimen_tag_hand": "[effort] I snap the tag free. [uneasy] On the back, seven alien marks in a ring, six already dark. [grim] I don't need a translator to read a countdown. [dry] I pocket it anyway.",
+  "specimen_tag_hand": "[quietly, under his breath] I snap the tag free. [uneasy, low] On the back, seven alien marks in a ring, six already dark. [grim, quiet] I don't need a translator to read a countdown. [dry, barely above a murmur] I pocket it anyway.",
   "robot_look_far": "[wary] A spider-drone on the far wall, scanning specimens. [squinting] Its jars' data plates show alien script beside numbers, [frustrated] but it's across the gap, too far to read.",
   "robot_look_first": "[focused] Up close, the displays under the jars all show the same four alien characters, always in the same order. [quietly, memorizing] I learn their shapes by heart. [thoughtful] A section code, probably.",
   "gap_look": "[uneasy] Twisted railing over a gap, the pit dark below. [flat] Too wide to jump. [thinking it through] But the far railing is solid: something thrown across to catch on it, with me holding the other end...",
