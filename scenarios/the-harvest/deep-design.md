@@ -742,7 +742,7 @@ These aren't puzzles — they're atmosphere. But they serve a gameplay purpose: 
 
 ### The Power Routing Puzzle
 
-**Widget type**: `toggle_panel` (Myst Machine pattern)
+**Widget type**: `toggle_panel` (Machine World pattern)
 
 The city has 4 power districts. The power station can supply 2 at a time (limited power). The player chooses which 2 to activate:
 
@@ -906,7 +906,7 @@ Tension
 | Emergent Combo | 1 | 3 | 3 | 4 | 4 | 15 |
 | Multi-Path Solution | 2 | 3 | 3 | 3 | 7 | 18 |
 | Rule Subversion | 0 | 1 | 1 | 1 | 2 | 5 |
-| Myst Machine | 0 | 1 | 0 | 1 | 1 | 3 |
+| Machine World | 0 | 1 | 0 | 1 | 1 | 3 |
 | Power Routing | 0 | 1 | 0 | 1 | 1 | 3 |
 | Perspective Alignment | 0 | 1 | 1 | 1 | 1 | 4 |
 | Moral Fork | 3 | 2 | 3 | 2 | 7 | 17 |
