@@ -92,25 +92,22 @@ export function BuildMatrix() {
   const counts = { e: inGenre.flatMap((b) => b.effects ?? []).length, p: new Set(inGenre.flatMap((b) => b.patterns ?? [])).size };
 
   return (
-    <div data-build-matrix style={st.root}>
+    <div data-build-matrix style={st.outer}>
       <style>{CSS}</style>
-      <div style={st.head}>
-        <div style={st.title}>Everything in the box</div>
-        <div style={st.lead}>Pick a kind of game. Everything it is built from lights up. Every block is plain JSON, and they mix freely: most adventures use a handful from each row.</div>
+      <div style={st.top}>
+        <div style={st.lead}>Pick a kind of game: everything it is built from lights up. Every block is plain JSON, and they mix freely.</div>
+        <div data-genres style={st.genres} role="tablist">
+          {GENRES.map((x) => (
+            <button key={x.id} role="tab" aria-selected={x.id === genre} data-genre={x.id} onClick={() => setGenre(x.id)} onMouseEnter={() => setGenre(x.id)}
+              style={{ ...st.genre, ...(x.id === genre ? st.genreOn : null) }}>{x.name}</button>
+          ))}
+        </div>
+        <div data-genre-line style={st.genreLine}>
+          <b style={{ color: '#f0d27a' }}>{g.name}.</b> {g.line} <span style={st.recipe}>{inGenre.length} blocks, {counts.p} patterns.</span>
+        </div>
       </div>
-
-      <div data-genres style={st.genres} role="tablist">
-        {GENRES.map((x) => (
-          <button key={x.id} role="tab" aria-selected={x.id === genre} data-genre={x.id} onClick={() => setGenre(x.id)} onMouseEnter={() => setGenre(x.id)}
-            style={{ ...st.genre, ...(x.id === genre ? st.genreOn : null) }}>{x.name}</button>
-        ))}
-      </div>
-      <div data-genre-line style={st.genreLine}>
-        <b style={{ color: '#f0d27a' }}>{g.name}.</b> {g.line} <span style={st.recipe}>{inGenre.length} blocks, {counts.p} patterns.</span>
-      </div>
-
-      <div style={st.scroll}>
-        <div style={st.tableWrap}>
+      <div style={st.root}>
+      <div style={st.left}>
         <table data-matrix style={st.table}>
           <thead>
             <tr>
@@ -145,7 +142,9 @@ export function BuildMatrix() {
             ])}
           </tbody>
         </table>
-        </div>
+      </div>
+
+      <div style={st.right}>
         <div data-block-detail style={st.detail}>
           {hover ? (
             <>
@@ -157,12 +156,12 @@ export function BuildMatrix() {
               </div>
             </>
           ) : (
-            <div style={st.detailHint}>Hover a block to see the JSON behind it, and how it is used.</div>
+            <>
+              <div style={st.detailTitle}>{g.name}</div>
+              <div style={st.detailHint}>Lit below: the effects, conditions and patterns a {g.name.toLowerCase()} is made of. Hover a block on the left to see the JSON behind it.</div>
+            </>
           )}
         </div>
-      </div>
-
-      <div style={st.toolbox}>
         <div style={st.box}>
           <div style={st.boxHead}><span style={st.boxN}>{EFFECTS.length}</span> effects <span style={st.boxSub}>what happens</span></div>
           <div style={st.chips}>{EFFECTS.map((e) => <code key={e} data-chip={e} style={{ ...st.chip, ...(litE.has(e) ? st.chipOn : null), ...(PLANNED.has(e) ? st.chipPlanned : null) }}>{e}</code>)}</div>
@@ -171,8 +170,8 @@ export function BuildMatrix() {
           <div style={st.boxHead}><span style={st.boxN}>{CONDITIONS.length}</span> conditions <span style={st.boxSub}>when it happens</span></div>
           <div style={st.chips}>{CONDITIONS.map((c) => <code key={c} data-chip={c} style={{ ...st.chip, ...(litC.has(c) ? st.chipOn : null), ...(PLANNED.has(c) ? st.chipPlanned : null) }}>{c}</code>)}</div>
         </div>
-        <div style={{ ...st.box, gridColumn: '1 / -1' }}>
-          <div style={st.boxHead}><span style={st.boxN}>{PATTERNS.length}</span> puzzle patterns <span style={st.boxSub}>proven shapes for puzzles, each one plain JSON</span></div>
+        <div style={st.box}>
+          <div style={st.boxHead}><span style={st.boxN}>{PATTERNS.length}</span> puzzle patterns <span style={st.boxSub}>proven shapes, each plain JSON</span></div>
           <div style={st.patGroups}>
             {PATTERN_GROUPS.map(([name, a, b]) => (
               <div key={name} style={st.patGroup}>
@@ -184,8 +183,9 @@ export function BuildMatrix() {
             ))}
           </div>
         </div>
+        <div style={st.legend}><span style={{ ...st.chip, ...st.chipOn }}>lit</span> used by {hover ? hover.name.toLowerCase() : `a ${g.name.toLowerCase()}`} <span style={{ ...st.chip, ...st.chipPlanned, marginLeft: 12 }}>dashed</span> in the schema, not working yet</div>
       </div>
-      <div style={st.legend}><span style={{ ...st.chip, ...st.chipOn }}>lit</span> used by {hover ? hover.name.toLowerCase() : `a ${g.name.toLowerCase()}`} <span style={{ ...st.chip, ...st.chipPlanned, marginLeft: 12 }}>dashed</span> in the schema, not working yet</div>
+      </div>
     </div>
   );
 }
@@ -199,14 +199,18 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { [data-chip], [data-pattern], [data-dot], [data-block] td { transition: none !important; } }
 `;
 const st: Record<string, CSSProperties> = {
-  root: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '14px', minWidth: 0 },
+  outer: { display: 'grid', gap: '12px', minWidth: 0 },
+  top: { display: 'grid', gap: '8px' },
+  root: { display: 'flex', flexWrap: 'wrap', gap: '22px', minWidth: 0, alignItems: 'flex-start' },
+  left: { flex: '0 0 auto', maxWidth: '100%', display: 'grid', gap: '10px', alignContent: 'start' },
+  right: { flex: '1 1 380px', minWidth: 0, display: 'grid', gap: '10px', alignContent: 'start' },
   head: { display: 'grid', gap: '6px' },
   title: { fontSize: 'clamp(22px, 2.2vw, 30px)', color: '#f0d27a', letterSpacing: '2px', textTransform: 'uppercase' },
-  lead: { fontSize: '15px', color: '#d8ccae', lineHeight: 1.5, maxWidth: '70ch' },
+  lead: { fontSize: '15px', color: '#d8ccae', lineHeight: 1.5, maxWidth: '62ch' },
   genres: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
   genre: { fontFamily: MONO, fontSize: '12px', letterSpacing: '0.5px', color: '#d8ccae', background: 'rgba(10,9,7,0.7)', border: '1px solid rgba(120,100,60,0.6)', borderRadius: '999px', padding: '6px 12px', cursor: 'pointer' },
   genreOn: { color: '#120e06', background: '#f0d27a', borderColor: '#f0d27a', boxShadow: '0 0 16px rgba(240,210,122,0.4)' },
-  genreLine: { fontSize: '15px', color: '#e2d6b8', lineHeight: 1.5, minHeight: '2.2em' },
+  genreLine: { fontSize: '15px', color: '#e2d6b8', lineHeight: 1.5 },
   recipe: { fontFamily: MONO, fontSize: '12px', color: '#b8a472', marginLeft: '6px' },
   scroll: { display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' },
   tableWrap: { flex: '0 1 auto', maxWidth: '100%', overflowX: 'auto', borderRadius: '10px' },
@@ -215,15 +219,15 @@ const st: Record<string, CSSProperties> = {
   colHead: { padding: '10px 2px 6px', verticalAlign: 'bottom', cursor: 'pointer', borderBottom: '1px solid rgba(120,100,60,0.35)' },
   colOn: { background: 'rgba(240,210,122,0.12)' },
   colText: { display: 'inline-block', writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', color: '#d8c89a', whiteSpace: 'nowrap' },
-  group: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '2.5px', textTransform: 'uppercase', color: '#c9a95a', padding: '10px 12px 4px', borderTop: '1px solid rgba(120,100,60,0.25)' },
+  group: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '2.5px', textTransform: 'uppercase', color: '#c9a95a', padding: '7px 12px 3px', borderTop: '1px solid rgba(120,100,60,0.25)' },
   row: { cursor: 'default', transition: 'opacity 0.25s ease' },
   rowHover: { background: 'rgba(240,210,122,0.08)' },
-  blockName: { fontSize: '14px', padding: '4px 14px 4px 12px', whiteSpace: 'nowrap' },
-  cell: { width: '30px', height: '24px', textAlign: 'center', padding: 0 },
+  blockName: { fontSize: '14px', padding: '2px 14px 2px 12px', whiteSpace: 'nowrap' },
+  cell: { width: '30px', height: '21px', textAlign: 'center', padding: 0 },
   cellCol: { background: 'rgba(240,210,122,0.1)' },
   dot: { display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: 'rgba(217,181,74,0.55)' },
   dotOn: { background: '#fff0c0', boxShadow: '0 0 8px rgba(240,210,122,0.9)', transform: 'scale(1.35)' },
-  detail: { flex: '1 1 240px', position: 'sticky', top: 0, background: 'rgba(8,7,5,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '10px', padding: '14px 16px', display: 'grid', gap: '8px', minHeight: '140px', alignContent: 'start' },
+  detail: { minHeight: '118px', background: 'rgba(8,7,5,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '10px', padding: '14px 16px', display: 'grid', gap: '8px', alignContent: 'start' },
   detailTitle: { fontSize: '18px', color: '#f0d27a' },
   detailEg: { fontSize: '14px', color: '#c9a95a', fontStyle: 'italic', lineHeight: 1.45 },
   detailJson: { display: 'flex', flexWrap: 'wrap', gap: '5px' },
@@ -239,7 +243,7 @@ const st: Record<string, CSSProperties> = {
   chip: { fontFamily: MONO, fontSize: '11px', color: '#8a7c60', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(120,100,60,0.35)', borderRadius: '4px', padding: '2px 6px' },
   chipOn: { color: '#120e06', background: '#f0d27a', borderColor: '#f0d27a', boxShadow: '0 0 10px rgba(240,210,122,0.35)' },
   chipPlanned: { borderStyle: 'dashed', opacity: 0.7 },
-  patGroups: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' },
+  patGroups: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '10px 12px' },
   patGroup: { display: 'grid', gap: '4px', alignContent: 'start' },
   patGroupName: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9a95a' },
   pat: { fontSize: '13px', color: '#8a7c60', display: 'flex', gap: '8px', alignItems: 'baseline', padding: '2px 6px', borderRadius: '4px', border: '1px solid transparent' },

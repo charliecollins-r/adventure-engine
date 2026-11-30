@@ -1,4 +1,5 @@
 import { BuildMatrix } from './BuildMatrix';
+import { FitBox } from './FitBox';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -72,6 +73,13 @@ const GENRES = [
   { name: 'Puzzle box', how: 'Keypads, rhythm locks, machines that only open in the right order.' },
   { name: 'Interactive story', how: 'Choices that change what people remember, cutscenes, full voice acting.' },
   { name: "Kids' storybook", how: 'Gentle puzzles, friendly voices, no deaths at all. Your call.' },
+];
+
+/** The Build page's tabs: one screen each, never scrolled. */
+const BUILD_TABS = [
+  { id: 'make', label: 'What you can make' },
+  { id: 'ways', label: 'Two ways to build' },
+  { id: 'guides', label: 'Guides and tools' },
 ];
 
 /** The two ways to make one. */
@@ -149,7 +157,20 @@ const styles: Record<string, CSSProperties> = {
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
   credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right', padding: '0 max(16px, 4vw) 12px' },
   // a door opened: its painting fills the screen, with the page over it
-  page: { position: 'absolute', inset: 0, zIndex: 5, overflowY: 'auto', background: '#050504' },
+  page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
+  // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
+  frame: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 18px)', padding: 'clamp(14px, 3vh, 32px) max(16px, 3.5vw)' },
+  frameHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 22px' },
+  frameTitle: { fontSize: 'clamp(22px, 2.4vw, 36px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
+  frameLead: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.5, flex: '1 1 380px', maxWidth: '80ch' },
+  headFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: 'clamp(12px, 1.1vw, 15px)', color: '#cfc3a6' },
+  headNumbers: { display: 'flex', gap: '18px', marginLeft: 'auto', alignItems: 'flex-end', paddingBottom: '6px' },
+  headNumber: { display: 'grid', gap: '2px' },
+  headNumberN: { fontSize: 'clamp(24px, 2.4vw, 34px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 14px rgba(240,210,122,0.35)' },
+  tabs: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px', borderBottom: '1px solid rgba(217,181,74,0.35)' },
+  tab: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'transparent', border: '1px solid transparent', borderBottom: 'none', borderRadius: '6px 6px 0 0', padding: '9px 16px', cursor: 'pointer', marginBottom: '-1px' },
+  tabOn: { color: '#f0d27a', background: 'rgba(10,9,7,0.85)', borderColor: 'rgba(217,181,74,0.55)', borderBottomColor: 'rgba(10,9,7,0.85)' },
+  threeCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px', alignItems: 'start' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
   pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '22px' },
@@ -205,6 +226,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
+  const [buildTab, setBuildTab] = useState('make');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -400,26 +422,30 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {section === 'community' && (
         <div data-menu-page="community" style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.community) }} /><div style={styles.pageShade} />
-          <div style={styles.pageBody}>
-            <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-            <div style={styles.pageTitle}>Community adventures</div>
-            <div style={styles.pageLead}>Adventures built by other people with Adventure Engine. Subscribing on the Steam Workshop is coming; for now, play what is here or load an adventure file someone sent you.</div>
-            <div style={styles.cards}>
-              {metas.slice(1).map((m) => (
-                <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
-                  <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
-                  <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}</div>
-                </button>
-              ))}
-              <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
-                <div style={styles.thumbSoon}>…</div>
-                <div style={styles.cardBody}><div style={styles.cardTitle}>Steam Workshop</div><div style={styles.cardText}>Browse, subscribe and play adventures from everyone.</div><div style={styles.cardTag}>Coming soon</div></div>
-              </div>
-              <button data-card style={{ ...styles.card, ...styles.cardSoon, cursor: 'pointer' }} onClick={() => fileRef.current?.click()}>
-                <div style={styles.thumbSoon}>+</div>
-                <div style={styles.cardBody}><div style={styles.cardTitle}>Load an adventure file</div><div style={styles.cardText}>Play a scenario.json someone shared with you.</div><div style={styles.cardTag}>Open file →</div></div>
-              </button>
+          <div style={styles.frame}>
+            <div style={styles.frameHead}>
+              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
+              <div style={styles.frameTitle}>Community adventures</div>
+              <div style={styles.frameLead}>Adventures built by other people with Adventure Engine. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
             </div>
+            <FitBox>
+              <div style={styles.cards}>
+                {metas.slice(1).map((m) => (
+                  <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
+                    <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
+                    <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}</div>
+                  </button>
+                ))}
+                <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
+                  <div style={styles.thumbSoon}>…</div>
+                  <div style={styles.cardBody}><div style={styles.cardTitle}>Steam Workshop</div><div style={styles.cardText}>Browse, subscribe and play adventures from everyone.</div><div style={styles.cardTag}>Coming soon</div></div>
+                </div>
+                <button data-card style={{ ...styles.card, ...styles.cardSoon, cursor: 'pointer' }} onClick={() => fileRef.current?.click()}>
+                  <div style={styles.thumbSoon}>+</div>
+                  <div style={styles.cardBody}><div style={styles.cardTitle}>Load an adventure file</div><div style={styles.cardText}>Play a scenario.json someone shared with you.</div><div style={styles.cardTag}>Open file →</div></div>
+                </button>
+              </div>
+            </FitBox>
           </div>
         </div>
       )}
@@ -427,84 +453,92 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {section === 'build' && (
         <div data-menu-page="build" style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
-          <div style={styles.pageBody}>
-            <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-            <div style={styles.pageTitle}>Build your own adventure</div>
-            <div data-build-formula style={styles.bigFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
-              <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
-              <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
-              <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
-              <span style={{ color: '#f0d27a' }}>a whole adventure.</span>
+          <div style={styles.frame}>
+            <div style={styles.frameHead}>
+              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
+              <div style={styles.frameTitle}>Build your own</div>
+              <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
+                <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
+                <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
+                <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
+                <span style={{ color: '#f0d27a' }}>a whole adventure. That's it.</span>
+              </div>
             </div>
-            <div data-build-numbers style={styles.numbers}>
-              {BUILD_NUMBERS.map((x) => (
-                <div key={x.label} style={styles.number}><div style={styles.numberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+            <div data-build-tabs style={styles.tabs} role="tablist">
+              {BUILD_TABS.map((t) => (
+                <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
+                  style={{ ...styles.tab, ...(buildTab === t.id ? styles.tabOn : null) }}>{t.label}</button>
               ))}
-            </div>
-            <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
-            <div data-build-routes style={styles.twoCol}>
-              <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
-                <div style={styles.panelHead}>Generate it with your AI agent</div>
-                <div style={styles.routeTitle}>An adventure in minutes</div>
-                <div style={styles.stepText}>Hand any coding agent our agent guide and a one-line idea. It designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our test, an agent that had never seen the engine built a one-room escape, provably winnable, in under two minutes.</div>
-                <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{AGENT_PROMPT}</pre>
-                <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
-              </div>
-              <div data-route="hand" style={styles.panel}>
-                <div style={styles.panelHead}>Build it by hand</div>
-                <div style={styles.routeTitle}>Every detail, your way</div>
-                <div style={styles.stepText}>Write the JSON yourself with tools that catch mistakes as you go:</div>
-                {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
-                <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
+              <div data-build-numbers style={styles.headNumbers}>
+                {BUILD_NUMBERS.map((x) => (
+                  <div key={x.label} style={styles.headNumber}><div style={styles.headNumberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+                ))}
               </div>
             </div>
-            <BuildMatrix />
-            <div style={{ ...styles.twoCol, gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))' }}>
-              <div style={{ ...styles.panel, gap: '8px' }}>
-                <div style={styles.panelHead}>The whole idea, in one interaction</div>
-                <pre data-build-example style={styles.code}>{JSON_EXAMPLE}</pre>
-                <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
-              </div>
-              <div style={{ ...styles.panel, gap: '10px', alignContent: 'start' }}>
-                <div style={styles.panelHead}>How it comes together</div>
-            <div data-build style={{ display: 'grid', gap: '14px' }}>
-              {BUILD_STEPS.map((st) => (
-                <div key={st.n} style={styles.step}>
-                  <div style={styles.stepN}>{st.n}</div>
-                  <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
+            <FitBox key={buildTab}>
+              {buildTab === 'make' && <BuildMatrix />}
+              {buildTab === 'ways' && (
+                <div data-build-routes style={styles.threeCol}>
+                  <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
+                    <div style={styles.panelHead}>Generate it with your AI agent</div>
+                    <div style={styles.routeTitle}>An adventure in minutes</div>
+                    <div style={styles.stepText}>Hand any coding agent our agent guide and a one-line idea. It designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
+                    <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{AGENT_PROMPT}</pre>
+                    <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
+                  </div>
+                  <div data-route="hand" style={styles.panel}>
+                    <div style={styles.panelHead}>Build it by hand</div>
+                    <div style={styles.routeTitle}>Every detail, your way</div>
+                    <div data-build style={{ display: 'grid', gap: '12px' }}>
+                      {BUILD_STEPS.map((st) => (
+                        <div key={st.n} style={styles.step}>
+                          <div style={styles.stepN}>{st.n}</div>
+                          <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={styles.stepText}>With tools that catch mistakes as you go:</div>
+                    {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
+                    <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
+                  </div>
+                  <div style={{ ...styles.panel, gap: '10px', alignContent: 'start' }}>
+                    <div style={styles.panelHead}>The whole idea, in one interaction</div>
+                    <pre data-build-example style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON_EXAMPLE}</pre>
+                    <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
+                  </div>
                 </div>
-              ))}
-            </div>
-              </div>
-            </div>
-            <div style={styles.twoCol}>
-              <div data-guides="human" style={styles.panel}>
-                <div style={styles.panelHead}>Guides for people</div>
-                {HUMAN_GUIDES.map((g) => (
-                  <div key={g.title} style={styles.guide}>
-                    <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                    <div style={styles.stepText}>{g.text} <button data-doc-link style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+              )}
+              {buildTab === 'guides' && (
+                <div style={styles.threeCol}>
+                  <div data-guides="human" style={styles.panel}>
+                    <div style={styles.panelHead}>Guides for people</div>
+                    {HUMAN_GUIDES.map((g) => (
+                      <div key={g.title} style={styles.guide}>
+                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                        <div style={styles.stepText}>{g.text} <button data-doc-link style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <div data-guides="ai" style={styles.panel}>
-                <div style={styles.panelHead}>Guides for AI agents</div>
-                {AI_GUIDES.map((g) => (
-                  <div key={g.title} style={styles.guide}>
-                    <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
-                    <div style={styles.stepText}>{g.text}</div>
+                  <div data-guides="ai" style={styles.panel}>
+                    <div style={styles.panelHead}>Guides for AI agents</div>
+                    {AI_GUIDES.map((g) => (
+                      <div key={g.title} style={styles.guide}>
+                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                        <div style={styles.stepText}>{g.text}</div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-            <div style={{ ...styles.panel, gap: '8px' }}>
-              <div style={styles.panelHead}>Tools</div>
-              <div style={styles.links}>
-                <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
-                <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
-                <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
-              </div>
-            </div>
+                  <div style={{ ...styles.panel, alignContent: 'start' }}>
+                    <div style={styles.panelHead}>Tools</div>
+                    <div style={{ display: 'grid', gap: '10px' }}>
+                      <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
+                      <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
+                      <button data-doc-link style={{ ...styles.docLink, textAlign: 'left' }} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </FitBox>
           </div>
         </div>
       )}
