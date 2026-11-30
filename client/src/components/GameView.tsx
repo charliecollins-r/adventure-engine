@@ -5,7 +5,7 @@ import type { CharacterPlacement } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
-import { CctvFeed } from './CctvFeed';
+import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject } from './SpriteObject';
 import { VERB_CURSORS, USE_ITEM_CURSOR } from '../cursors';
 
@@ -302,6 +302,12 @@ export function GameView({
 
       {/* A security feed (view.cctv): another room, live */}
       {view.cctv && <CctvFeed key={view.id} engine={engine} feed={view.cctv} />}
+
+      {/* Painted monitors showing another room live (object.screen_feed) */}
+      {objects.filter((o) => o.screen_feed && engine.conditionsHold(o.screen_feed.when)).map((o) => (
+        <ScreenFeedEl key={`feed:${o.id}`} engine={engine} feed={o.screen_feed!}
+          box={{ x: o.position.x * SCALE_X, y: o.position.y * SCALE_Y, w: o.size.width * SCALE_X, h: o.size.height * SCALE_Y }} />
+      ))}
 
       {/* Canvas-based ambient lighting */}
       <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />

@@ -1507,8 +1507,33 @@ A view with `cctv` shows other rooms live, as their cameras see them: each camer
 | `filter` | CSS filter for the camera picture. Default: a green monochrome CCTV grade. |
 | `overlay` | An image drawn over the whole feed, ungraded: scanlines, a screen edge, a recording dot (16:9). |
 | `static` | A sprite sheet of static (frames across one row), shown for a moment when the camera switches. |
+| `camera_flag` | A flag holding the view id of the camera to open on. Set it just before the `set_view` (a monitor's Look sets `cctv_camera` to its room), so each monitor opens its own camera. Default: the first camera. |
 
-The validator checks that every camera is a view and that the overlay and static files exist.
+**Monitors on the wall (`object.screen_feed`).** An object with `screen_feed` shows its room live inside its own hotspot box, like a painted monitor that really works: the room's picture covers the box, centred on `focus`, with soft scanlines, a glass sheen and the corners rounded by `radius`. A patrol walking through that room crosses the little screen too. Give the object a Look that sets the `camera_flag` and opens the feed view, and the player can lean in on any monitor:
+
+```json
+{
+  "id": "hub_screen_center", "name": "Center Monitor", "position": { "x": 390, "y": 180 }, "size": { "width": 127, "height": 114 },
+  "screen_feed": { "view": "act1_stasis_hold", "focus": { "x": 0.42, "y": 0.55 }, "radius": "18%", "opacity": 1,
+    "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
+    "when": [ { "type": "flag_is", "flag": "curator_glimpsed", "value": "true" } ] },
+  "interactions": [ { "verb": "look", "then": [
+    { "type": "set_flag", "flag": "cctv_camera", "value": "act1_stasis_hold" }, { "type": "set_view", "view": "act1_security_cctv" } ] } ]
+}
+```
+
+| `screen_feed` field | Meaning |
+| --- | --- |
+| `view` | The room the camera watches. |
+| `focus` | The part of the room to centre on, as fractions of the picture (default 0.5, 0.5). |
+| `filter` | CSS filter (default: the `cctv` green grade). Match the painting's screens: The Harvest uses teal. |
+| `radius` | CSS border-radius of the glass (default `14%`). |
+| `opacity` | How strongly the feed covers the painted screen (default 0.92). |
+| `when` | Only while these conditions hold (for example once the cameras wake); until then the painted screen shows. |
+
+Paint the monitor's glass blank (dark, faintly glowing, no picture) so the feed sits inside it cleanly: a picture painted on the glass shows around the feed's rounded corners.
+
+The validator checks that every camera and every `screen_feed` is a view, the overlay and static files exist, and the `camera_flag` is in `flags`.
 
 ### Sensing patrols
 

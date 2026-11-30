@@ -17238,7 +17238,9 @@
       "name": "Security Hub",
       "objects": [
         "security_console",
-        "cracked_screen",
+        "hub_screen_right",
+        "hub_screen_center",
+        "hub_screen_middle",
         "hub_override_dark",
         "hub_override_lit",
         "key_card_drawer",
@@ -17601,24 +17603,29 @@
       "objects": [],
       "background_key": "act1_security_cctv",
       "background_color": "#020806",
-      "back_label": "Security Console",
+      "back_label": "Step back",
       "enter_sound": null,
       "cctv": {
         "cameras": [
           {
-            "view": "act1_containment_corridor",
+            "view": "act1_stasis_hold",
             "label": "1"
           },
           {
-            "view": "act1_feeding_station",
+            "view": "act1_containment_corridor",
             "label": "2"
+          },
+          {
+            "view": "act1_feeding_station",
+            "label": "3"
           }
         ],
         "overlay": "sprites/feed_overlay.png",
         "static": {
           "file": "sprites/feed_static.png",
           "columns": 4
-        }
+        },
+        "camera_flag": "cctv_camera"
       },
       "hints": [
         {
@@ -20118,7 +20125,8 @@
     "keth_vari_waved": "false",
     "orchid_stirring": "false",
     "orchid_open": "false",
-    "sw_panel_open": "false"
+    "sw_panel_open": "false",
+    "cctv_camera": "act1_containment_corridor"
   },
   "items": [
     {
@@ -23980,68 +23988,6 @@
             {
               "type": "message",
               "text": "I mutter the symbols on the display. A few keep recurring. Status codes, maybe. Or countdowns."
-            }
-          ]
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "cracked_screen",
-      "name": "Cracked Surveillance Screen",
-      "description": "One surveillance screen is badly cracked. Someone fought here.",
-      "position": {
-        "x": 547,
-        "y": 183
-      },
-      "size": {
-        "width": 143,
-        "height": 132
-      },
-      "visual": {
-        "color": "#2a2a3a",
-        "label": "Screen"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "A starburst crack, scorch marks, a chair knocked over. Someone fought the Choir here and lost, but not quietly."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I trace the crack. The glass is warm, lit from inside by something bioluminescent."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Pry it out with my fingernails? I've seen what happened to the last fellow's fingernails."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The broken display flickers between a lower-deck schematic and what might be a manifest. Both too corrupted to read."
             }
           ]
         }
@@ -41904,13 +41850,13 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Two live feeds: the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it."
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it."
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "Two live feeds: the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
                 }
               ]
             },
@@ -41946,7 +41892,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Back to the feeds: the corridor, then the cages. The drone's loop runs every forty-five seconds."
+              "text": "Back to the feeds: the hall, the corridor, the cages. The drone's loop runs every forty-five seconds."
             },
             {
               "type": "set_view",
@@ -41960,7 +41906,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I tap a screen. One feed swells to fill the console: the corridor outside."
+              "text": "I tap a screen. One feed swells to fill the console."
             },
             {
               "type": "set_view",
@@ -85750,6 +85696,320 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hub_screen_center",
+      "name": "Center Monitor",
+      "description": "The big monitor in the middle, watching the hall I woke up in.",
+      "position": {
+        "x": 390,
+        "y": 180
+      },
+      "size": {
+        "width": 127,
+        "height": 114
+      },
+      "visual": {
+        "color": "rgba(120,255,200,0.15)",
+        "label": "Center Monitor"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "walk_to": false,
+      "screen_feed": {
+        "view": "act1_stasis_hold",
+        "focus": {
+          "x": 0.42,
+          "y": 0.55
+        },
+        "radius": "18%",
+        "opacity": 1,
+        "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_stasis_hold"
+            },
+            {
+              "type": "message",
+              "text": "The hall I woke up in, live. My pod's still hanging open. From up here it looks even less like home."
+            },
+            {
+              "type": "set_flag",
+              "flag": "curator_location_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "curator_location_known"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_stasis_hold"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub_screen_right",
+      "name": "Right Monitor",
+      "description": "A monitor watching the corridor outside.",
+      "position": {
+        "x": 726,
+        "y": 176
+      },
+      "size": {
+        "width": 129,
+        "height": 114
+      },
+      "visual": {
+        "color": "rgba(120,255,200,0.15)",
+        "label": "Right Monitor"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "walk_to": false,
+      "screen_feed": {
+        "view": "act1_containment_corridor",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "radius": "18%",
+        "opacity": 1,
+        "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_containment_corridor"
+            },
+            {
+              "type": "message",
+              "text": "The corridor outside, from a camera up near the ceiling. Every patrol has to come through there."
+            },
+            {
+              "type": "set_flag",
+              "flag": "curator_location_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "curator_location_known"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_containment_corridor"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub_screen_middle",
+      "name": "Middle Monitor",
+      "description": "A monitor showing a room of glowing cages.",
+      "position": {
+        "x": 556,
+        "y": 178
+      },
+      "size": {
+        "width": 126,
+        "height": 112
+      },
+      "visual": {
+        "color": "rgba(120,255,200,0.15)",
+        "label": "Middle Monitor"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "walk_to": false,
+      "screen_feed": {
+        "view": "act1_feeding_station",
+        "focus": {
+          "x": 0.5,
+          "y": 0.55
+        },
+        "radius": "18%",
+        "opacity": 1,
+        "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          }
+        ]
+      },
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "feeding_station_visited",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_feeding_station"
+            },
+            {
+              "type": "message",
+              "text": "The feeding room, live. The thing in the cage is still pacing."
+            },
+            {
+              "type": "set_flag",
+              "flag": "curator_location_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "curator_location_known"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_feeding_station"
+            },
+            {
+              "type": "message",
+              "text": "A room of glowing cages. Something in one of them is pacing."
+            },
+            {
+              "type": "set_flag",
+              "flag": "curator_location_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "curator_location_known"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "cctv_camera",
+              "value": "act1_feeding_station"
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hello?\" Nobody on the screen looks up. Good."
+            }
+          ]
+        }
+      ]
     }
   ],
   "puzzle_widgets": [
@@ -87286,35 +87546,8 @@
         "type": "all_of",
         "conditions": [
           {
-            "type": "any_of",
-            "conditions": [
-              {
-                "type": "view_is",
-                "view": "act1_security_hub"
-              },
-              {
-                "type": "view_is",
-                "view": "act1_security_closeup"
-              },
-              {
-                "type": "view_is",
-                "view": "act1_security_cctv"
-              }
-            ]
-          },
-          {
-            "type": "any_of",
-            "conditions": [
-              {
-                "type": "has_item",
-                "item": "containment_key_card"
-              },
-              {
-                "type": "flag_is",
-                "flag": "security_hub_accessed",
-                "value": "true"
-              }
-            ]
+            "type": "view_is",
+            "view": "act1_security_hub"
           },
           {
             "type": "flag_not",

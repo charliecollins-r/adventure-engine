@@ -675,6 +675,24 @@ export interface ScenarioObject {
   walk_to?: StandPoint | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
+  /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
+  screen_feed?: ScreenFeed;
+}
+
+/** object.screen_feed: a small live feed of another room, fitted into a painted screen. */
+export interface ScreenFeed {
+  /** The room the camera watches (a view id): its painting, visible sprites and any patrol passing through, live. */
+  view: string;
+  /** What part of the room to centre on, as fractions of the picture (default 0.5, 0.5). */
+  focus?: { x: number; y: number };
+  /** CSS filter for the picture. Default: the same green grade as view.cctv. */
+  filter?: string;
+  /** CSS border-radius of the screen's glass, e.g. "18%". Default "14%". */
+  radius?: string;
+  /** How strongly the feed covers the painting (0-1). Default 0.92. */
+  opacity?: number;
+  /** Only while these hold (e.g. once the cameras are powered). Default: always. */
+  when?: Condition[];
 }
 
 export interface ItemExamine {
@@ -972,6 +990,8 @@ export interface CctvFeed {
   overlay?: string;
   /** A sprite sheet of static, shown for a moment when the camera switches (frames across one row). */
   static?: { file: string; columns: number };
+  /** A flag holding the view id of the camera to open on (set it just before set_view, e.g. from a screen's Look). */
+  camera_flag?: string;
 }
 
 /** One leg of a patrol: the room it sweeps and when. */

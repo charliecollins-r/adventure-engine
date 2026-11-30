@@ -1332,6 +1332,11 @@ export class ScenarioEngine {
     return null;
   }
 
+  /** Whether a list of conditions holds right now (for the UI: screen feeds and the like). */
+  conditionsHold(conditions: Condition[] | undefined): boolean {
+    return this.evaluateConditions(conditions);
+  }
+
   private evaluateConditions(conditions: Condition[] | undefined): boolean {
     if (!conditions || conditions.length === 0) return true;
 

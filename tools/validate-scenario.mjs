@@ -158,6 +158,10 @@ for (const v of s.views) {
   if (v.on_enter) effs(v.on_enter, `view ${v.id} on_enter`);
   for (const id of v.objects || []) {
     const o = s.objects.find((x) => x.id === id);
+    if (o?.screen_feed) {
+      if (!viewIds.has(o.screen_feed.view)) errors.push(`object ${id}: screen_feed on unknown view "${o.screen_feed.view}"`);
+      conds(o.screen_feed.when, `object ${id} screen_feed`);
+    }
     if (o?.sprite?.sync_cycle && !cycleIds.has(o.sprite.sync_cycle)) errors.push(`object ${id}: sprite.sync_cycle on unknown cycle "${o.sprite.sync_cycle}"`);
     for (const f of o?.sprite?.frame_when || []) { conds(f.when, `object ${id} frame_when`); if (f.frame >= (o.sprite.columns || 1)) errors.push(`object ${id}: frame_when frame ${f.frame} is past the sheet's last column`); }
   }
@@ -218,6 +222,7 @@ for (const v of scopeViews) {
     for (const c of v.cctv.cameras || []) if (!viewIds.has(c.view)) errors.push(`view ${v.id}: cctv camera on unknown view "${c.view}"`);
     asset(v.cctv.overlay, `view ${v.id} cctv overlay`);
     asset(v.cctv.static?.file, `view ${v.id} cctv static`);
+    if (v.cctv.camera_flag && !(v.cctv.camera_flag in (s.flags || {}))) warnings.push(`view ${v.id}: cctv camera_flag "${v.cctv.camera_flag}" is not in flags`);
   }
   (v.ambient_lighting?.lights || []).forEach((l, i) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`view ${v.id}: ambient light #${i} missing numeric "${k}"`);
