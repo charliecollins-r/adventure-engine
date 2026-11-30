@@ -132,7 +132,7 @@ export class ScenarioEngine {
   /** A cutscene waiting to be played by the UI (play_cutscene). */
   private _pendingCutscene: { id: string; wake: boolean; then: Effect[] } | null = null;
   /** How message lines are delivered (style "radio"/"comms"), keyed by text and by voice file. */
-  private lineStyles = new Map<string, { style: 'radio' | 'comms'; static?: number }>();
+  private lineStyles = new Map<string, { style: 'radio' | 'comms' | 'telepathic'; static?: number }>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -411,8 +411,8 @@ export class ScenarioEngine {
     return this.evaluateConditions(conditions);
   }
 
-  /** How a message line or voice clip is delivered ("radio", "comms"), if the message effect said. */
-  getLineStyle(textOrVoice: string): { style: 'radio' | 'comms'; static?: number } | null {
+  /** How a message line or voice clip is delivered ("radio", "comms", "telepathic"), if the message effect said. */
+  getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
 

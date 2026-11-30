@@ -116,7 +116,7 @@ function effs(es, ctx) {
     if (['pursuer_divert', 'pursuer_reset'].includes(e.type) && !pursuerIds.has(e.pursuer)) errors.push(`${ctx}: ${e.type} on unknown pursuer "${e.pursuer}"`);
     if (e.type === 'set_checkpoint' && !e.id) errors.push(`${ctx}: set_checkpoint has no "id"`);
     if (e.type === 'play_cutscene' && !s.setting?.cutscenes?.[e.cutscene]) errors.push(`${ctx}: play_cutscene for unknown cutscene "${e.cutscene}" (setting.cutscenes)`);
-    if (e.type === 'message' && e.style && !['radio', 'comms'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio" or "comms"`);
+    if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
     if (e.type === 'sense') for (const k of e.kinds || []) {

@@ -41482,7 +41482,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Keth-Vari watches me, four arms gesturing slowly. Two prisoners, both a long way from home."
+              "text": "The Keth-Vari watches me, four arms folded. Two prisoners, both a long way from home."
             }
           ]
         },
@@ -41492,7 +41492,12 @@
           "then": [
             {
               "type": "message",
-              "text": "Static crackles as I reach out. The creature shakes its head urgently: no. It's seen what the barrier does."
+              "text": "Static crackles as I reach out."
+            },
+            {
+              "type": "message",
+              "text": "No. The light bites. I have counted its teeth.",
+              "style": "telepathic"
             }
           ]
         },
@@ -41508,22 +41513,33 @@
           "then": [
             {
               "type": "message",
-              "text": "It taps its chest slowly, the way I'd introduce myself to a child: \"Keth.\" Again: \"Vari.\" Then it points at me and waits."
+              "text": "\"Hello? Can you... understand me?\""
             },
             {
               "type": "message",
-              "text": "It tries clicks, whistles, a deep thrum. Then it touches two hands together and points at me, then itself: you and me, same."
+              "text": "Not with ears, small one. Here.",
+              "style": "telepathic"
+            },
+            {
+              "type": "message",
+              "text": "Its voice isn't in the room. It's in my head, soft, like several people talking at once."
+            },
+            {
+              "type": "message",
+              "text": "Keth-Vari. That is what I am. You are the new one. The wet one.",
+              "style": "telepathic"
             },
             {
               "type": "show_dialogue",
-              "prompt": "It waits, watching me. It pointed at me, then itself. Same. What do I say?",
+              "prompt": "It waits, humming at the back of my skull. What do I say?",
               "choices": [
                 {
                   "label": "\"We're both prisoners here, aren't we?\"",
                   "then": [
                     {
                       "type": "message",
-                      "text": "Its arms spread wide: yes, exactly. It points to the corridor exit and mimes running. It wants me to go, and do what it can't."
+                      "text": "Both caught. Both counted. But your cage has no door, small one. Run. Do what I cannot.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41551,7 +41567,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It sweeps an arm at the ship, traces a path, left, forward, down, and mimes doors parting. An airlock, maybe. It knows the layout. It taps the barrier: it's trapped, I'm not."
+                      "text": "Left. Forward. Down. Where the ship breathes out into the dark, a door opens onto the stars. I know the way. I cannot walk it.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41584,7 +41601,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It holds up three fingers and mimes something huge moving through walls, then points at the ceiling veins and spreads its arms. The Choir aren't just on this ship. They are the ship."
+                      "text": "The Choir. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41613,11 +41631,16 @@
                   ]
                 },
                 {
-                  "label": "[Say nothing — just nod]",
+                  "label": "[Say nothing. Just nod]",
                   "then": [
                     {
                       "type": "message",
-                      "text": "I nod. It nods back, a human gesture it must have learned watching. It touches its chest, points at me: remember me."
+                      "text": "I just nod."
+                    },
+                    {
+                      "type": "message",
+                      "text": "Quiet. Good. The quiet ones last longest here. Remember me.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41660,7 +41683,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "The Keth-Vari comes to the barrier, four hands resting against the static, waiting.",
+              "prompt": "The Keth-Vari comes to the barrier, four hands resting against the static.",
               "choices": [
                 {
                   "label": "\"Do you know the ducts? Is there a safe way through?\"",
@@ -41689,7 +41712,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It mimes crawling, snatches its hands back from an opening and blows on its palms: hot wind. It taps the scorched frame and shakes its head hard. Scorched mouths mean death. Then it draws a long winding line in the air: it knows the way, and wants out first."
+                      "text": "The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41709,7 +41733,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It goes still, then presses its forehead to the barrier with a long, low sound. It has heard promises before. It chooses to believe this one."
+                      "text": "Many have said this. I will believe you. Do not make me sorry, small one.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41743,7 +41768,12 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down and lays all four hands on the barrier. We're allies now."
+                      "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down."
+                    },
+                    {
+                      "type": "message",
+                      "text": "Warm. Thank you. You have a friend in this place now.",
+                      "style": "telepathic"
                     },
                     {
                       "type": "set_flag",
@@ -41766,7 +41796,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "It lifts one hand and holds it there until I turn away."
+                      "text": "Go. I will be here. I am always here.",
+                      "style": "telepathic"
                     }
                   ]
                 }
@@ -41790,7 +41821,12 @@
           "then": [
             {
               "type": "message",
-              "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down and lays all four hands on the barrier. We're allies now."
+              "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down."
+            },
+            {
+              "type": "message",
+              "text": "Warm. Thank you. You have a friend in this place now.",
+              "style": "telepathic"
             },
             {
               "type": "set_flag",
@@ -81366,7 +81402,12 @@
                 },
                 {
                   "type": "message",
-                  "text": "At the border the Keth-Vari catches up, bends a claw into a ring and presses it onto my finger. \"I stay with the wall-mothers. We'll fight from in here. Go.\""
+                  "text": "At the border the Keth-Vari catches up, bends one of its own claws into a ring and presses it onto my finger."
+                },
+                {
+                  "type": "message",
+                  "text": "I stay with the wall-mothers. We will fight them from in here. Go.",
+                  "style": "telepathic"
                 }
               ]
             },
@@ -82501,7 +82542,12 @@
           "then": [
             {
               "type": "message",
-              "text": "The Keth-Vari, perched among the honeycomb homes. \"Wall-mothers,\" it says, with a breathy sound that might be a laugh."
+              "text": "The Keth-Vari, perched among the honeycomb homes, as at ease here as anywhere."
+            },
+            {
+              "type": "message",
+              "text": "Wall-mothers. They took me in. They will take you in too, if you are polite.",
+              "style": "telepathic"
             }
           ]
         },
@@ -82511,7 +82557,26 @@
           "then": [
             {
               "type": "message",
-              "text": "\"You came down after all.\" Four hands scratch the torn half onto my map: folds, ducts, a curl for the court. \"She wants three things. Speak her way. Give up the Choir's mark. A promise.\" It taps my tag. \"That, first.\""
+              "text": "You came down after all.",
+              "style": "telepathic"
+            },
+            {
+              "type": "message",
+              "text": "Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court."
+            },
+            {
+              "type": "message",
+              "text": "She wants three things. Speak her way. Give up the Choir's mark. A promise.",
+              "style": "telepathic"
+            },
+            {
+              "type": "message",
+              "text": "It taps my tag."
+            },
+            {
+              "type": "message",
+              "text": "That, first.",
+              "style": "telepathic"
             },
             {
               "type": "set_flag",
@@ -82531,7 +82596,12 @@
           "then": [
             {
               "type": "message",
-              "text": "It clasps my hand in two of its four. \"Go on. They're watching you.\""
+              "text": "It clasps my hand in two of its four."
+            },
+            {
+              "type": "message",
+              "text": "Go on. They are watching you.",
+              "style": "telepathic"
             }
           ]
         }

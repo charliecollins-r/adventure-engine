@@ -592,8 +592,10 @@ export interface Effect {
    *  and end the prologue. */
   wake?: boolean;
   /** message: how the line is delivered. "radio": a transmission (RADIO tag, cool italic text; the voice gets a
-   *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice). */
-  style?: 'radio' | 'comms';
+   *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice).
+   *  "telepathic": a voice heard inside the head (violet italic text; the voice is doubled, shimmering, with a long
+   *  soft echo; nobody's mouth moves). */
+  style?: 'radio' | 'comms' | 'telepathic';
   /** message: the player says this line out loud (his mouth moves while its voice plays: sprite set `talk`, or a
    *  sprite's `mouth`). Default: true when the text holds a quotation mark, false for his unspoken thoughts. */
   spoken?: boolean;

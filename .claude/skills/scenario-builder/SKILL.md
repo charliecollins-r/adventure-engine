@@ -824,7 +824,7 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 
 - **Room sound**: `setting.ambient_audio` (a default) and view `ambient_audio` (per room; `[]` is silence). Tracks fade between rooms by themselves. `setting.music` carries across rooms; view `enter_sound` plays on arrival.
 - **Effects**: `setting.sounds` keys (`item_pickup`, `combine`, `death`, `win`, `room_transition`, plus your own) played by `play_sound`; a `game_over` takes its own `sound`.
-- **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"` or `"comms"` adds a radio or helmet-mic filter; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
+- **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
 - **Making voices** (ElevenLabs or similar): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. Trim the silence at both ends and master every voice clip to the same loudness (the flagship uses about -16 LUFS for voices, quieter for radio voices and background beds) so no line is louder than the room. Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
 - **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
 
@@ -1312,7 +1312,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 
 | You want | Use | Schema section |
 |---|---|---|
-| A voiced line | `message` with `voice` (a clip path); `style: "radio"`/`"comms"` adds a radio or helmet-mic filter; `spoken: true` moves the player's mouth (default: a quotation mark in the text) | Effect Types |
+| A voiced line | `message` with `voice` (a clip path); `style: "radio"`/`"comms"`/`"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken: true` moves the player's mouth (default: a quotation mark in the text) | Effect Types |
 | A line the player must hear | `message` with a `voice` and `lock_input: true`: clicks wait until it has played | Effect Types |
 | An opening cinematic or a mid-game cutscene | `setting.intro_scenes`, `setting.cutscenes` + `play_cutscene` (a playable prologue: `setting.prologue`) | Intro Cinematic; Cutscenes and a playable prologue |
 | Walking around the room | `walk_area` (the floor outline), `walk_to` on objects, arrival spots on `set_view.at` | Walkable Areas |
