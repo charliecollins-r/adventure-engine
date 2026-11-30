@@ -633,12 +633,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           lfo.connect(lg).connect(d.delayTime); lfo.start();
           const g = ctx.createGain(); g.gain.value = lvl; src.connect(d).connect(g).connect(out);
         }
-        // a long, dark echo: the inside of a skull is a big room
-        const len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-        for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+        // a short, dark echo (owner: no trailing on): the inside of a skull is a small, strange room
+        const len = Math.floor(ctx.sampleRate * 1.3), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
         const conv = ctx.createConvolver(); conv.buffer = ir;
         const wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass'; wetLp.frequency.value = 3200;
-        const wet = ctx.createGain(); wet.gain.value = 0.32; src.connect(conv).connect(wetLp).connect(wet).connect(out);
+        const wet = ctx.createGain(); wet.gain.value = 0.24; src.connect(conv).connect(wetLp).connect(wet).connect(out);
         return;
       }
       if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
