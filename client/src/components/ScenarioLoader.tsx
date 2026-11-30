@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
-import { GUIDES } from './DocsViewer';
 
 interface ScenarioLoaderProps {
   onLoad: (scenario: Scenario) => void;
@@ -40,6 +39,21 @@ interface ScenarioMeta {
   error?: string;
 }
 
+/** The project on GitHub: the guides live there, for people and for AI agents. */
+const REPO = 'https://github.com/charliecollins-r/adventure-engine';
+const GH = (path: string) => `${REPO}/blob/main/${path}`;
+const HUMAN_GUIDES = [
+  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step.', path: 'ADVENTURE_BUILDER.md', doc: 'builder' },
+  { title: 'Scenario reference', text: 'Every field of scenario.json.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
+  { title: 'Art guide', text: 'Painted rooms, pixel-art sprites, prompts that work.', path: 'docs/ART_GUIDE.md', doc: 'art' },
+  { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
+];
+const AI_GUIDES = [
+  { title: 'Scenario-builder skill', text: 'Hand it to an AI agent with a theme ("a haunted lighthouse in 1890s Maine") and it writes the whole package: story, rooms, puzzles, JSON, art and audio prompts.', path: '.claude/skills/scenario-builder/SKILL.md' },
+  { title: 'Scenario reference', text: 'The full schema an agent writes against.', path: 'docs/SCENARIO_SCHEMA.md' },
+  { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/validate-scenario.mjs' },
+];
+
 const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
@@ -72,6 +86,11 @@ const styles: Record<string, CSSProperties> = {
   formula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: '13px', color: '#cfc3a6' },
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
+  bigFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontFamily: MONO, fontSize: 'clamp(15px, 1.6vw, 20px)', color: '#cfc3a6' },
+  bigChip: { border: '1px solid #d9b54a', borderRadius: '4px', padding: '7px 13px', background: 'rgba(10,9,7,0.7)', color: '#f0d27a' },
+  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' },
+  panelHead: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
+  guide: { display: 'grid', gap: '2px' },
   panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', backdropFilter: 'blur(4px)' },
   step: { display: 'grid', gridTemplateColumns: '28px 1fr', gap: '10px', alignItems: 'start' },
   stepN: { width: '26px', height: '26px', borderRadius: '50%', border: '1px solid #d9b54a', color: '#d9b54a', display: 'grid', placeItems: 'center', fontFamily: MONO, fontSize: '13px' },
@@ -239,9 +258,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
           <div style={styles.doorShade} />
           <div style={styles.doorText}>
-            <div style={styles.doorKicker}>I'm here to play</div>
-            <div style={styles.doorName}>Play the demo</div>
-            <div style={styles.doorLine}>{featured ? `${featured.title}: ${short(featured.description || 'A pilot taken from orbit wakes in an alien harvester.', 110)}` : 'Loading…'}</div>
+            <div style={styles.doorKicker}>I'm here to play · showcase</div>
+            <div style={styles.doorName}>{featured ? `Play ${featured.title}` : 'Play'}</div>
+            <div style={styles.doorLine}>{featured ? short(featured.description || 'A pilot taken from orbit wakes in an alien harvester.', 110) : 'Loading…'}</div>
             <span style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
           </div>
         </button>
@@ -261,7 +280,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div style={styles.doorText}>
             <div style={styles.doorKicker}>I'm here to make one</div>
             <div style={styles.doorName}>Build your own</div>
-            <div style={styles.doorLine}>Creators and developers: build your own adventure with your story, your paintings and your sounds. No code.</div>
+            <div style={styles.doorLine}>Creators and developers: your whole adventure is three things.</div>
+            <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
             <span style={styles.doorGo}>Start building</span>
           </div>
         </button>
@@ -301,13 +321,13 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div style={styles.pageBody}>
             <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
             <div style={styles.pageTitle}>Build your own adventure</div>
-            <div style={styles.pageLead}>Make a Sierra-style adventure without writing code. Describe it in one JSON file, add your paintings and sounds, and it plays.</div>
-            <div style={styles.formula} aria-label="scenario.json plus images plus audio equals an adventure">
-              <span style={styles.chip}>scenario.json</span><span style={styles.plus}>+</span>
-              <span style={styles.chip}>images</span><span style={styles.plus}>+</span>
-              <span style={styles.chip}>audio</span><span style={styles.plus}>=</span>
-              <span style={{ color: '#e8dcc0' }}>a whole adventure</span>
+            <div data-build-formula style={styles.bigFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
+              <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
+              <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
+              <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
+              <span style={{ color: '#f0d27a' }}>a whole adventure.</span>
             </div>
+            <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
             <div data-build style={styles.panel}>
               {BUILD_STEPS.map((st) => (
                 <div key={st.n} style={styles.step}>
@@ -316,12 +336,30 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 </div>
               ))}
             </div>
-            <div style={{ ...styles.panel, gap: '8px' }}>
-              <div style={styles.cardTag}>Guides and tools</div>
-              <div style={styles.links}>
-                {GUIDES.map((g) => (
-                  <button key={g.id} data-doc-link style={styles.docLink} onClick={() => openGuide(g.id)}>{g.title} →</button>
+            <div style={styles.twoCol}>
+              <div data-guides="human" style={styles.panel}>
+                <div style={styles.panelHead}>Guides for people</div>
+                {HUMAN_GUIDES.map((g) => (
+                  <div key={g.title} style={styles.guide}>
+                    <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                    <div style={styles.stepText}>{g.text} <button data-doc-link style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                  </div>
                 ))}
+              </div>
+              <div data-guides="ai" style={styles.panel}>
+                <div style={styles.panelHead}>Guides for AI agents</div>
+                {AI_GUIDES.map((g) => (
+                  <div key={g.title} style={styles.guide}>
+                    <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                    <div style={styles.stepText}>{g.text}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{ ...styles.panel, gap: '8px' }}>
+              <div style={styles.panelHead}>Tools</div>
+              <div style={styles.links}>
+                <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
                 <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
                 <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
               </div>
