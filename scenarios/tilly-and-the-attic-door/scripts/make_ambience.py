@@ -1,0 +1,78 @@
+"""Tilly's attic ambience: soft rain on the roof, the odd heavier drip, a far-off rumble, a creak of old
+beams. Synthesised (no licence to worry about), seamless 60 s loop. Writes audio/attic_rain.mp3.
+Run from the scenario folder: python3 scripts/make_ambience.py (needs NumPy and ffmpeg)."""
+import numpy as np, subprocess, os
+SR = 44100; T = 60; N = SR * T
+rng = np.random.default_rng(7)
+
+def lowpass(x, a):  # one-pole
+    y = np.empty_like(x); acc = 0.0
+    for i in range(len(x)): acc += a * (x[i] - acc); y[i] = acc
+    return y
+
+def lp_fft(x, cutoff, lo=0):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
+    X[(f > cutoff) | (f < lo)] = 0
+    return np.fft.irfft(X, len(x))
+
+# rain bed: band-limited noise, gently swelling (periods divide 60 s, so it loops)
+bed = lp_fft(rng.standard_normal(N), 5200, 180)
+t = np.arange(N) / SR
+bed *= 0.75 + 0.18 * np.sin(2 * np.pi * t / 20) + 0.07 * np.sin(2 * np.pi * t / 7.5 + 1)
+bed /= np.abs(bed).max()
+roof = lp_fft(rng.standard_normal(N), 700, 40); roof /= np.abs(roof).max()
+out = 0.32 * bed + 0.35 * roof
+
+# patter: many tiny droplet ticks on the roof
+def tick(freq, dur, amp):
+    n = int(SR * dur); tt = np.arange(n) / SR
+    return amp * np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 90) * (rng.random() * 0.5 + 0.5)
+for _ in range(2600):
+    p = rng.integers(0, N - 4000); s = tick(rng.uniform(1800, 5200), 0.03, rng.uniform(0.02, 0.07))
+    out[p:p + len(s)] += s
+# heavier drips (a gutter by the window), every few seconds
+for _ in range(16):
+    p = rng.integers(0, N - 20000); n = int(SR * 0.25); tt = np.arange(n) / SR
+    f = 900 * np.exp(-tt * 6) + 500
+    s = 0.16 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 22)
+    out[p:p + n] += s
+# two far-off rumbles of thunder, very soft
+for start in (14, 43):
+    p = start * SR; n = 6 * SR; tt = np.arange(n) / SR
+    env = (1 - np.exp(-tt * 2.5)) * np.exp(-tt * 0.7)
+    r = lp_fft(rng.standard_normal(n), 120, 25); r /= np.abs(r).max()
+    out[p:p + n] += 0.5 * r * env
+# an old beam creaks once
+p = 29 * SR; n = int(SR * 0.9); tt = np.arange(n) / SR
+f = 140 + 40 * np.sin(2 * np.pi * 3 * tt)
+saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+cre = lp_fft(saw * (1 + 0.6 * rng.standard_normal(n)), 1400, 90)
+out[p:p + n] += 0.12 * cre / np.abs(cre).max() * np.sin(np.pi * tt / tt[-1])
+
+# seamless loop: crossfade the last 2 s into the start
+xf = 2 * SR; w = np.linspace(0, 1, xf)
+out[:xf] = out[:xf] * w + out[-xf:] * (1 - w); out = out[:-xf]
+out = out / np.abs(out).max() * 0.6
+pcm = (out * 32767).astype('<i2').tobytes()
+os.makedirs('audio', exist_ok=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                '-af', 'loudnorm=I=-26:TP=-3', '-ar', '44100', '-b:a', '128k', 'audio/attic_rain.mp3'], input=pcm, check=True)
+print('wrote audio/attic_rain.mp3')
+
+# little music-box chimes: picking something up, combining two things, and the door opening (win)
+def bell(freq, dur=0.9, amp=0.5):
+    n = int(SR * dur); tt = np.arange(n) / SR
+    return amp * (np.sin(2 * np.pi * freq * tt) + 0.35 * np.sin(2 * np.pi * freq * 2.76 * tt) * np.exp(-tt * 9)) * np.exp(-tt * 5)
+def tune(notes, gap, name):
+    n = int(SR * (gap * len(notes) + 1.2)); y = np.zeros(n)
+    for i, f in enumerate(notes):
+        b = bell(f); p = int(SR * gap * i); y[p:p + len(b)] += b
+    y = y / np.abs(y).max() * 0.7
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                    '-af', 'loudnorm=I=-20:TP=-2', '-ar', '44100', '-b:a', '128k', f'audio/{name}.mp3'],
+                   input=(y * 32767).astype('<i2').tobytes(), check=True)
+    print(f'wrote audio/{name}.mp3')
+C5, E5, G5, C6, A5, D5 = 523.25, 659.25, 783.99, 1046.5, 880.0, 587.33
+tune([G5, C6], 0.11, 'pickup')
+tune([C5, E5, G5, C6], 0.09, 'combine')
+tune([C5, E5, G5, C6, G5, A5, C6, E5 * 2], 0.16, 'win')

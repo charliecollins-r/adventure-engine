@@ -5,6 +5,7 @@ import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolv
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
+import { USE_ITEM_CURSOR } from '../cursors';
 import { IntroSequence } from './IntroSequence';
 import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
@@ -79,7 +80,7 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column' as const,
     pointerEvents: 'none' as const,
   },
-  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, cursor: 'wait', background: 'transparent' },
+  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
     position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
@@ -1838,9 +1839,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
 
-        {/* A line the player must hear (lock_input) is playing: the picture ignores clicks until it is done */}
+        {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
-          <div data-input-locked aria-hidden style={styles.inputLock}
+          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? USE_ITEM_CURSOR : VERB_CURSORS[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />

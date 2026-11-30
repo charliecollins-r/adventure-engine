@@ -50,8 +50,12 @@
       "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!"
     ],
     "sounds": {
-      "intro_voice": "audio/voice/intro_cocoa.mp3"
-    }
+      "intro_voice": "audio/voice/intro_cocoa.mp3",
+      "item_pickup": "audio/pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "win": "audio/win.mp3"
+    },
+    "ambient_audio": "audio/attic_rain.mp3"
   },
   "views": [
     {
@@ -66,7 +70,8 @@
         "toy_chest",
         "biscuit_cat",
         "round_window",
-        "armchair"
+        "armchair",
+        "window_rain"
       ],
       "hints": [
         {
@@ -186,7 +191,68 @@
           ]
         }
       ],
-      "background_file": "backgrounds/attic.webp"
+      "background_file": "backgrounds/attic.webp",
+      "ambient_lighting": {
+        "flicker": true,
+        "lights": [
+          {
+            "x": 0.43,
+            "y": 0.16,
+            "radius": 0.3,
+            "color": [
+              255,
+              190,
+              90
+            ],
+            "pulse_speed": 1.6,
+            "pulse_amount": 0.18,
+            "alpha": 0.32,
+            "phase": 0
+          },
+          {
+            "x": 0.5,
+            "y": 0.21,
+            "radius": 0.12,
+            "color": [
+              255,
+              210,
+              120
+            ],
+            "pulse_speed": 0.7,
+            "pulse_amount": 0.1,
+            "alpha": 0.22,
+            "phase": 1.1
+          },
+          {
+            "x": 0.87,
+            "y": 0.22,
+            "radius": 0.2,
+            "color": [
+              120,
+              160,
+              255
+            ],
+            "pulse_speed": 0.35,
+            "pulse_amount": 0.25,
+            "alpha": 0.22,
+            "phase": 2.0
+          },
+          {
+            "x": 0.4,
+            "y": 0.9,
+            "radius": 0.05,
+            "color": [
+              255,
+              220,
+              110
+            ],
+            "pulse_speed": 1.2,
+            "pulse_amount": 0.6,
+            "alpha": 0.35,
+            "phase": 0.4
+          }
+        ]
+      }
     },
     {
       "id": "chest_closeup",
@@ -239,7 +305,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My yo-yo! The string is really, really long."
+              "text": "My yo-yo! The string is really, really long.",
+              "voice": "audio/voice/yoyo_1.mp3"
             }
           ]
         }
@@ -257,7 +324,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A magnet fishing rod. I am a genius. A small, cocoa-wanting genius."
+              "text": "A magnet fishing rod. I am a genius. A small, cocoa-wanting genius.",
+              "voice": "audio/voice/magnet_on_string_1.mp3"
             }
           ]
         }
@@ -275,7 +343,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A tiny key with a star on it. The toy chest has a star on its lock too!"
+              "text": "A tiny key with a star on it. The toy chest has a star on its lock too!",
+              "voice": "audio/voice/little_key_1.mp3"
             }
           ]
         }
@@ -326,7 +395,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's puzzle lock! Six colored buttons. I have to press four of them in the right order."
+              "text": "Grandpa's puzzle lock! Six colored buttons. I have to press four of them in the right order.",
+              "voice": "audio/voice/round_door_1.mp3"
             }
           ]
         },
@@ -335,7 +405,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The door is open! I can smell the cocoa from here."
+              "text": "The door is open! I can smell the cocoa from here.",
+              "voice": "audio/voice/round_door_2.mp3"
             }
           ]
         },
@@ -389,7 +460,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I push and push. The door just giggles... no, that was me."
+              "text": "I push and push. The door just giggles... no, that was me.",
+              "voice": "audio/voice/round_door_3.mp3"
             }
           ]
         },
@@ -497,7 +569,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I take the magnet. It tries to grab my hair clip!"
+              "text": "I take the magnet. It tries to grab my hair clip!",
+              "voice": "audio/voice/toy_shelf_1.mp3"
             },
             {
               "type": "add_item",
@@ -520,7 +593,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I spin the top. Wheee! Okay, back to work."
+              "text": "I spin the top. Wheee! Okay, back to work.",
+              "voice": "audio/voice/toy_shelf_2.mp3"
             }
           ]
         },
@@ -567,7 +641,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string."
+              "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string.",
+              "voice": "audio/voice/rocking_horse_1.mp3"
             }
           ]
         },
@@ -592,7 +667,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I unhook my yo-yo from Pepper's ear. Sorry, Pepper."
+              "text": "I unhook my yo-yo from Pepper's ear. Sorry, Pepper.",
+              "voice": "audio/voice/rocking_horse_2.mp3"
             },
             {
               "type": "add_item",
@@ -624,7 +700,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing."
+              "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.",
+              "voice": "audio/voice/rocking_horse_3.mp3"
             }
           ]
         }
@@ -662,7 +739,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though."
+              "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
+              "voice": "audio/voice/floor_crack_1.mp3"
             }
           ]
         },
@@ -687,7 +765,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My fingers are too big! I need something long to reach that key with."
+              "text": "My fingers are too big! I need something long to reach that key with.",
+              "voice": "audio/voice/floor_crack_2.mp3"
             }
           ]
         },
@@ -705,7 +784,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Hello down there!\" ...Hello down there, says the echo."
+              "text": "\"Hello down there!\" ...Hello down there, says the echo.",
+              "voice": "audio/voice/floor_crack_3.mp3"
             }
           ]
         },
@@ -722,7 +802,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!"
+              "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
+              "voice": "audio/voice/floor_crack_4.mp3"
             },
             {
               "type": "add_item",
@@ -746,7 +827,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I fish again. I catch the raisin. I put the raisin back."
+              "text": "I fish again. I catch the raisin. I put the raisin back.",
+              "voice": "audio/voice/floor_crack_5.mp3"
             }
           ]
         },
@@ -756,7 +838,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The magnet can't reach. If only it was on a long string..."
+              "text": "The magnet can't reach. If only it was on a long string...",
+              "voice": "audio/voice/floor_crack_6.mp3"
             }
           ]
         },
@@ -766,7 +849,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The string goes down, but the key doesn't stick to it. It needs something sticky for metal."
+              "text": "The string goes down, but the key doesn't stick to it. It needs something sticky for metal.",
+              "voice": "audio/voice/floor_crack_7.mp3"
             }
           ]
         }
@@ -803,7 +887,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's locked."
+              "text": "Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's locked.",
+              "voice": "audio/voice/toy_chest_1.mp3"
             }
           ]
         },
@@ -828,7 +913,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I tug the lid. Locked! I need a key. Maybe one with a star on it?"
+              "text": "I tug the lid. Locked! I need a key. Maybe one with a star on it?",
+              "voice": "audio/voice/toy_chest_2.mp3"
             }
           ]
         },
@@ -863,7 +949,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Star key, star lock. Click! The lid pops open."
+              "text": "Star key, star lock. Click! The lid pops open.",
+              "voice": "audio/voice/toy_chest_3.mp3"
             },
             {
               "type": "set_state",
@@ -916,7 +1003,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit's cushion. Two orange ears are poking up behind it. She's hiding. She won hide-and-seek. Again."
+              "text": "Biscuit's cushion. Two orange ears are poking up behind it. She's hiding. She won hide-and-seek. Again.",
+              "voice": "audio/voice/biscuit_cat_1.mp3"
             }
           ]
         },
@@ -925,7 +1013,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach behind the cushion and find Biscuit. Purrrrrrr. She sounds like a tiny motorboat."
+              "text": "I reach behind the cushion and find Biscuit. Purrrrrrr. She sounds like a tiny motorboat.",
+              "voice": "audio/voice/biscuit_cat_2.mp3"
             }
           ]
         },
@@ -934,7 +1023,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Biscuit, do you know the code?\" A yawn comes from behind the cushion. That's a no."
+              "text": "\"Biscuit, do you know the code?\" A yawn comes from behind the cushion. That's a no.",
+              "voice": "audio/voice/biscuit_cat_3.mp3"
             }
           ]
         },
@@ -984,7 +1074,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Raindrops are racing down the glass. The left one is winning!"
+              "text": "Raindrops are racing down the glass. The left one is winning!",
+              "voice": "audio/voice/round_window_1.mp3"
             }
           ]
         },
@@ -1101,7 +1192,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold it up. Four balloons: red, yellow, blue, green. I'll remember!"
+              "text": "I hold it up. Four balloons: red, yellow, blue, green. I'll remember!",
+              "voice": "audio/voice/balloon_drawing_1.mp3"
             },
             {
               "type": "set_flag",
@@ -1120,7 +1212,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Red, yellow, blue, green. Red, yellow, blue, green.\" Got it!"
+              "text": "\"Red, yellow, blue, green. Red, yellow, blue, green.\" Got it!",
+              "voice": "audio/voice/balloon_drawing_2.mp3"
             },
             {
               "type": "set_flag",
@@ -1173,7 +1266,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Night night, Mr. Buttons.\""
+              "text": "\"Night night, Mr. Buttons.\"",
+              "voice": "audio/voice/teddy_bear_1.mp3"
             }
           ]
         }
@@ -1226,6 +1320,35 @@
           ]
         }
       ]
+    },
+    {
+      "id": "window_rain",
+      "name": "Rain on the window",
+      "description": "Raindrops racing down the glass.",
+      "position": {
+        "x": 834,
+        "y": 253
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/window_rain.png",
+        "frame_width": 140,
+        "frame_height": 140,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 1,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     }
   ],
   "puzzle_widgets": [

@@ -42,3 +42,13 @@ Paste each prompt into Gemini as written. Backgrounds are painterly gouache; ite
 - Drawing (LOOK): "Grandpa drew our round door with four balloons on top. Left to right: RED, YELLOW, BLUE, GREEN. That's the door code!"
 - Floor crack (magnet): "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!"
 - Door (TALK, locked): Grandpa's answer, "It's a puzzle door, Tilly! You can do it!"
+
+## Bringing the Attic to Life (added after the first build)
+
+Already in, with no new art: rain on the roof (`audio/attic_rain.mp3`), music-box chimes for picking up, combining and winning (`audio/pickup.mp3`, `combine.mp3`, `win.mp3`), all from `scripts/make_ambience.py`; the lantern, lamp and window glow and the key glints in the crack (`ambient_lighting`); rain running down the round window (`sprites/window_rain.png`, 8 frames from `scripts/draw_window_rain.py`). 30 of the 55 lines are voiced (Aspyn, Eleven v4, one take each).
+
+Sprites to make in Gemini (same storybook gouache as the paintings, so they sit in the room; each on a flat pure blue #0000FF background, no blue in the subject, no cast shadow, frames side by side in one row, evenly spaced, same size and position in every frame):
+
+1. **Biscuit peeking** (4 frames): "The top of a fluffy orange tabby cat's head peeking up from behind something: two pointed ears, round green eyes, a pink nose, seen from the front at a child's eye level. Frame 1 ears up, eyes open. Frame 2 the left ear twitches. Frame 3 eyes half closed in a slow blink. Frame 4 eyes open, looking slightly to the left. Soft storybook gouache with gentle brushwork and a thin dark outline, warm lantern light from the upper left. Only the head down to just below the nose, cut off flat at the bottom."
+2. **Tilly** (idle, 4 frames): "A cheerful 7-year-old girl with curly auburn hair in two puffy pigtails with yellow ribbons, freckles, a red cardigan over a yellow dress, striped socks and brown shoes, standing facing the viewer, full body. Frame 1 standing, hands behind her back. Frame 2 rising on her toes. Frame 3 a small sway to the left. Frame 4 tilting her head, smiling. Soft storybook gouache with a thin dark outline, warm lantern light from the upper left."
+3. **The open round door** (1 frame, a replacement for the door area once solved): "The same round wooden door with a brass rim, swung open inward, warm golden light and a glimpse of a staircase going down beyond it." Use a magenta mask over the door in `attic.webp` and merge the edit (see Editing a Painting in the agent guide).

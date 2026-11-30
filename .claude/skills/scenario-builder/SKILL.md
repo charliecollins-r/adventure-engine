@@ -33,6 +33,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 10. **Floors are open floor only.** A `walk_area` never reaches behind furniture, or the character looks like he is standing on it (Walkable Floors, section 3).
 11. **Voice needs effects, not `response`.** The `response` shorthand is a plain message. Any line you may voice later should be a `message` effect so it can carry `voice`.
 12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
+13. **Never ship a silent, still room**, even a one-room escape. Every room needs (a) room sound: `setting.ambient_audio` (or a view's own), plus `sounds.item_pickup`, `combine` and `win`; (b) a little light that breathes: `ambient_lighting` on the lamp, the window, the clue; and (c) at least two things that move: animated `sprite` objects (a pet that peeks, a flame, rain on glass, a ticking clock hand). Procedural ones need no art (a short script drawing frames, like Tilly's `scripts/draw_window_rain.py`); purely decorative ones take `pass_through: true` and no interactions. Ask the human for character sprites (a pet, the player) with Gemini prompts in the design doc. Synthesised sound is fine until real audio exists (Tilly's `scripts/make_ambience.py`).
 
 ### Fast path: a playable one-room adventure in minutes
 
