@@ -186,7 +186,7 @@ Triggered when reaching the exit door area. Ratchford becomes desperate.
 | 19 | **Emergent Combination** | Sedative + IV tubing = gas delivery device |
 | 20 | **Multi-Path Solution** | 4 solution paths with different skill requirements |
 | 21 | **Rule Subversion** | ECT machine used for escape, not torture |
-| 22 | **Myst Machine** | Breaker panel — multi-switch environmental control |
+| 22 | **Machine World** | Breaker panel — multi-switch environmental control |
 | 23 | **Power Routing** | Limited power allocation: cameras vs. ECT vs. lights |
 | 24 | **Perspective Alignment** | Looking through vent grate reveals ECT overload code 9-9-9 |
 | 25 | **Moral Fork** | Free Marcus Davis or leave him — affects escape options |

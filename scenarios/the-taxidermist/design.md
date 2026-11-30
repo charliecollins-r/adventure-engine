@@ -195,7 +195,7 @@ Triggered when Emmett becomes suspicious (missing knife, cabinet opened, fire de
 | 19 | **Emergent Combination** | Hacksaw blade + leather strap = handled hacksaw; lye + acetone = lye mixture |
 | 20 | **Multi-Path Solution** | 3 distinct escape paths with different requirements |
 | 21 | **Rule Subversion** | Using Emmett's own preservation chemicals as escape tools |
-| 22 | **Myst Machine** | Junction panel — multi-switch power routing affects environment |
+| 22 | **Machine World** | Junction panel — multi-switch power routing affects environment |
 | 23 | **Power Routing** | Junction panel routes power between basement, upstairs, kitchen, porch |
 | 24 | **Perspective Alignment** | Magnifying lens on notebook reveals code hidden in small handwriting |
 | 25 | **Moral Fork** | Leave evidence of Emmett's crimes for police vs. just escape |

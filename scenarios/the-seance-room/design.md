@@ -329,7 +329,7 @@ Inside the spirit cabinet. Contains:
 | 18 | Red Herring | Smelling salts seem useful but have no puzzle function |
 | 19 | Emergent Combination | Bellows handle + clock gear = rigged bellows (cross-room components) |
 | 20 | Multi-Path Solution | 5 different escape routes with different requirements and difficulty |
-| 22 | Myst Machine | The spirit cabinet's wire/pulley system connecting to the table — an intricate mechanism |
+| 22 | Machine World | The spirit cabinet's wire/pulley system connecting to the table — an intricate mechanism |
 | 25 | Moral Fork | Performing the ritual gives Lenore false peace (she thinks Eleanor is back) — escape via compassion or deception |
 | 27 | Point of No Return | Moving the rug triggers desperate phase; can't undo evidence |
 | 28 | Camouflage | Trapdoor hidden under rug; diary hidden in clock; tools hidden behind portrait |

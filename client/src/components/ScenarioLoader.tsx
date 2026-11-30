@@ -1,3 +1,4 @@
+import { BuildMatrix } from './BuildMatrix';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -90,16 +91,6 @@ const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
   { n: '23', label: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
-];
-
-/** What you can make: the schema's capabilities, grouped the way a storyteller thinks about them. */
-const BUILD_CAPS = [
-  { title: 'Stories with choices', text: 'Branching dialogue whose options depend on what you did, acts that change the world, scores and several endings.', eg: 'A prisoner who remembers whether you kept your promise.' },
-  { title: 'Cinematic moments', text: 'Intro cinematics, mid-game cutscenes, a playable prologue, camera moves, and lines the player can\'t click past.', eg: 'A tutorial that is the opening scene.' },
-  { title: 'Voices and sound', text: 'Voiced lines with moving lips, radio and helmet-mic filters, music and ambience that fade from room to room, a sound for every death.', eg: 'A dispatcher crackling in over a helmet radio.' },
-  { title: 'Puzzles', text: '30 documented patterns, items to combine, keypads and rhythm locks, knowledge you carry in your head, hints that grow more specific.', eg: 'A code you can only read once you have crossed a pit on a rope you made.' },
-  { title: 'Danger', text: 'Patrols on a clock, hunters behind the walls, hiding places, breath that runs out, security cameras to plan by, checkpoints and undo.', eg: 'A drone sweep you learn by watching the monitors.' },
-  { title: 'Rooms that feel alive', text: 'Click-to-walk with perspective, animated sprites with shadows, flickering light, rooms that react to what has happened.', eg: 'A corridor whose lights turn red when the alarm goes.' },
 ];
 
 /** A taste of the format: one interaction, the whole idea. */
@@ -451,12 +442,6 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               ))}
             </div>
             <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
-            <div style={styles.infinite}>Infinite possibilities.</div>
-            <div data-build-genres style={styles.genres}>
-              {GENRES.map((g) => (
-                <div key={g.name} style={styles.genre}><div style={styles.stepTitle}>{g.name}</div><div style={styles.stepText}>{g.how}</div></div>
-              ))}
-            </div>
             <div data-build-routes style={styles.twoCol}>
               <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
                 <div style={styles.panelHead}>Generate it with your AI agent</div>
@@ -473,17 +458,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
               </div>
             </div>
-            <div style={styles.panelHead}>What you can make</div>
-            <div data-build-caps style={styles.caps}>
-              {BUILD_CAPS.map((c) => (
-                <div key={c.title} style={styles.cap}>
-                  <div style={styles.stepTitle}>{c.title}</div>
-                  <div style={styles.stepText}>{c.text}</div>
-                  <div style={styles.capEg}>e.g. {c.eg}</div>
-                </div>
-              ))}
-            </div>
-            <div style={{ ...styles.twoCol, gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))' }}>
+            <BuildMatrix />
+            <div style={{ ...styles.twoCol, gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))' }}>
               <div style={{ ...styles.panel, gap: '8px' }}>
                 <div style={styles.panelHead}>The whole idea, in one interaction</div>
                 <pre data-build-example style={styles.code}>{JSON_EXAMPLE}</pre>

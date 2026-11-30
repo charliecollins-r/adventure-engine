@@ -3963,7 +3963,7 @@
         "Open treatment room with ward key",
         "Learn overload settings (9-9-9) from vent system or UV light on wall",
         "Set ECT machine to 9-9-9 (Rule Subversion \u2014 using machine against itself)",
-        "Power surge blows window lock (Myst Machine, Power Routing)",
+        "Power surge blows window lock (Machine World, Power Routing)",
         "Escape through treatment room window"
       ],
       "estimated_noise": "high",

@@ -2166,7 +2166,7 @@ The constraining object (clock, lock housing, sign) has its own `hand` or `use_i
 }
 ```
 
-#### Pattern 22: The Myst Machine
+#### Pattern 22: The Machine World
 *Inspired by: Myst*
 
 An environmental puzzle with multiple interacting controls. A panel with dials, switches, and a lever. Set the controls based on clues found elsewhere, then activate. Wrong settings generate noise.
@@ -2304,7 +2304,7 @@ Speed-runners skip it and gamble. Cautious players spend the extra clicks and st
 
 An action in one view produces an observable effect in another. Bang on the pipes in the main room → water pressure gauge changes in the bathroom closeup. Flip a breaker in the fuse box view → a device powers on in the main room. The player must explore multiple views to understand spatial cause-and-effect.
 
-Different from the Myst Machine (a single panel with co-located controls). The Echo is about understanding how physically separated spaces connect through hidden systems.
+Different from the Machine World (a single panel with co-located controls). The Echo is about understanding how physically separated spaces connect through hidden systems.
 
 *Schema: An interaction in one view's object sets flags or states on objects in another view. The player must `set_view` to observe results and map the connections.*
 

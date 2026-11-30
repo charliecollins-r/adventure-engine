@@ -198,7 +198,7 @@ Triggered when you unlock the door, breach the wall, or loosen window bars. Diet
 | 19 | **Emergent Combination** | Transfer forms + pen + stamp = functional forged papers |
 | 20 | **Multi-Path Solution** | 5 distinct win conditions across 3 solution paths |
 | 21 | **Rule Subversion** | Use Stasi bureaucracy against itself — forge your own transfer |
-| 22 | **Myst Machine** | Radio system — power, tune, encode, transmit (multi-step control) |
+| 22 | **Machine World** | Radio system — power, tune, encode, transmit (multi-step control) |
 | 25 | **Moral Fork** | Pistol in safe — use it (violent escape) or leave it (clean escape) |
 | 26 | **Accomplice** | Floor vent → contact with ally in building (limited communication) |
 | 28 | **Camouflage** | Relock cabinet, replace poster to hide evidence |
