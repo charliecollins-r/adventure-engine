@@ -71,7 +71,8 @@
         "biscuit_cat",
         "round_window",
         "armchair",
-        "window_rain"
+        "window_rain",
+        "biscuit_peek"
       ],
       "hints": [
         {
@@ -252,6 +253,35 @@
             "phase": 0.4
           }
         ]
+      },
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [22, 610],
+          [255, 578],
+          [264, 524],
+          [518, 520],
+          [525, 550],
+          [739, 550],
+          [746, 584],
+          [739, 712],
+          [462, 712],
+          [462, 552],
+          [318, 552],
+          [318, 712],
+          [22, 712]
+        ],
+        "depth_scale": {
+          "far_y": 520,
+          "far": 0.8,
+          "near_y": 712,
+          "near": 1
+        }
       }
     },
     {
@@ -982,14 +1012,14 @@
     {
       "id": "biscuit_cat",
       "name": "Biscuit the Cat",
-      "description": "Biscuit's squashy cushion. Biscuit herself is hiding behind it.",
+      "description": "Biscuit's squashy cushion, with Biscuit peeking over the top.",
       "position": {
         "x": 752,
-        "y": 590
+        "y": 520
       },
       "size": {
-        "width": 170,
-        "height": 128
+        "width": 200,
+        "height": 198
       },
       "visual": {
         "color": "rgba(240, 160, 60, 0.3)",
@@ -1349,6 +1379,35 @@
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "biscuit_peek",
+      "name": "Biscuit",
+      "description": "Biscuit, peeking over her cushion.",
+      "position": {
+        "x": 858,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_peek.png",
+        "frame_width": 285,
+        "frame_height": 241,
+        "columns": 14,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.3,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     }
   ],
   "puzzle_widgets": [
@@ -1398,5 +1457,44 @@
         }
       ]
     }
-  ]
+  ],
+  "character": {
+    "sprite_sets": {
+      "idle": {
+        "file": "sprites/tilly_idle.png",
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "frame_width": 307,
+        "frame_height": 545,
+        "scale": 0.22
+      },
+      "walk": {
+        "file": "sprites/tilly_walk.png",
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 7,
+        "directions": [
+          "right"
+        ],
+        "frame_width": 223,
+        "frame_height": 411,
+        "scale": 0.293
+      }
+    },
+    "frame_width": 307,
+    "frame_height": 545,
+    "scale": 0.22,
+    "shadow": {
+      "width": 36,
+      "height": 8,
+      "color": "rgba(40,20,30,0.7)",
+      "opacity": 0.6,
+      "offset_y": -4
+    },
+    "walk_speed": 140
+  }
 }
