@@ -978,6 +978,7 @@ export class ScenarioEngine {
           if (!stop.views.includes(room) && stop.views.some((v) => this.isNeighbour(v, room))) {
             this._pendingSounds.push(this.scenario.setting.sounds?.[p.nearby_sound] ?? p.nearby_sound);
             if (stop.nearby_message) this._messages = [stop.nearby_message];
+            if (stop.nearby_voice) this._pendingSounds.push(this.scenario.setting.sounds?.[stop.nearby_voice] ?? stop.nearby_voice);
             changed = true;
           }
         }
@@ -990,6 +991,8 @@ export class ScenarioEngine {
         const text = stop.warn_message ?? p.warn_message;
         if (text) this._messages = [text];
         if (p.warn_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.warn_sound] ?? p.warn_sound);
+        const voice = stop.warn_message ? stop.warn_voice : (stop.warn_voice ?? p.warn_voice);
+        if (text && voice) this._pendingSounds.push(this.scenario.setting.sounds?.[voice] ?? voice);
         if (p.warn_cue) this._screenCue = { shake: p.warn_cue.shake ?? 2, color: p.warn_cue.color ?? [255, 30, 20],
           seconds: p.warn_cue.seconds ?? p.warn_seconds ?? 5, seq: ++this._screenCueSeq };
         changed = true;

@@ -572,7 +572,7 @@ An optional root-level `character` block defines the player sprite. Each view th
 "character": {
   "sprite_sets": {
     "idle":        { "file": "sprites/character_idle.png",        "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] },
-    "walk":        { "file": "sprites/character_walk.png",        "columns": 8,  "rows": 3, "frame_rate": 7, "directions": ["right", "down", "up"] },
+    "walk":        { "file": "sprites/character_walk.png",        "columns": 8,  "rows": 3, "frame_rate": 6, "directions": ["right", "down", "up"] },
     "standup":     { "file": "sprites/character_standup.png",     "columns": 4,  "rows": 1, "frame_rate": 3, "directions": ["right"], "loop": false },
     "idle_helmet": { "file": "sprites/character_idle_helmet.png", "columns": 12, "rows": 2, "frame_rate": 2, "directions": ["right", "down"] }
   },
@@ -895,7 +895,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text). `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are ignored and the cursor shows a wait sign; **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -1400,8 +1400,8 @@ A **patrol** is a unit that sweeps a fixed route of rooms on a fixed cycle, on t
 | `first_at` | Clock time of the first sweep (default: one `period` in) |
 | `first_after` | Instead of `first_at`: the first sweep starts this many seconds after `when` first holds, then every `period`. For a search the story starts (The Harvest: 20 s after the Curator finds the empty pod, flag `curator_glimpsed`, then every 45 s). Remembered once started, and carried through Undo. |
 | `when` | It patrols only while these conditions hold (switch it off for a chase, an alarm, an act change) |
-| `stops[]` | One leg per room: `views` (the room plus any close-ups that belong to it), `enter`/`leave` (seconds into the sweep), `path` (its route across the room, 960x720 feet positions, walked at an even pace), `flip` (draw it mirrored), `fade_out` (it ends its sweep here), `warn_message` (overrides the patrol's), `nearby_message` (shown, with `nearby_sound`, to a player next door while it walks through this room: "Out in the corridor, metal legs tick past the door..."), `safe_when` (conditions that keep the player safe in this room besides hiding, e.g. up on a ledge it passes under) |
-| `warn_seconds` | Warning before it comes into the player's room (default 5): `warn_sound` plays and the room's `warn_message` shows |
+| `stops[]` | One leg per room: `views` (the room plus any close-ups that belong to it), `enter`/`leave` (seconds into the sweep), `path` (its route across the room, 960x720 feet positions, walked at an even pace), `flip` (draw it mirrored), `fade_out` (it ends its sweep here), `warn_message` (overrides the patrol's) and `warn_voice` (its voice clip), `nearby_message` (shown, with `nearby_sound`, to a player next door while it walks through this room: "Out in the corridor, metal legs tick past the door...") and `nearby_voice` (its voice clip, played after the sound), `safe_when` (conditions that keep the player safe in this room besides hiding, e.g. up on a ledge it passes under) |
+| `warn_seconds` | Warning before it comes into the player's room (default 5): `warn_sound` plays and the room's `warn_message` shows, read aloud when a `warn_voice` (the stop's, else the patrol's) gives its clip |
 | `warn_cue` | A visual cue with the warning, for players who can't hear it: `{shake, color, seconds}`. The picture jiggles by `shake` screen px (default 2) and pulses faintly in `color` (default red) for `seconds` (default `warn_seconds`) |
 | `enter_sound` | Plays when it comes into the player's room |
 | `nearby_sound` | Plays when it comes into a room next door to the player's (any room with a Move exit into it, either way): the player hears it pass through the wall, and the leg's `nearby_message` names where it is. A close-up sub-view (one with `back_label`) counts as the room it was opened from. Use a clip a little softer than `enter_sound`, but clearly audible |
@@ -2382,6 +2382,7 @@ See `examples/surgeons-attic.json` for a full playable scenario using all featur
 | `music_volume` | number | 0..1, default 0.5. |
 | `hold` | number | Minimum seconds on screen; the scene also lasts until its lines are done. |
 | `tail` | number | Seconds to stay after the last line is done, before the transition. Default 1. |
+| `black` | boolean | A deliberate pause: the scene is `hold` seconds of black and silence (no background, no lines). The validator otherwise warns about an empty black scene. The Harvest holds 2.5 s of black after its title card. |
 | `title_card` | string | The adventure's title, large and gold, fading up, holding and fading down over 5 s (give the scene `hold` 5 or more). Use it to place the title after a dramatic opening beat, with `setting.intro_title: false` so it doesn't also play before the intro. |
 | `fade_in` | number | Seconds the scene takes to fade in. Default 0.7 (1 after a flash); the first scene fades in slowly out of black (3.5 s). Give its first line a `pause` of about 3 s so the picture is established before anyone speaks. |
 | `transition` | `fade` \| `cut` \| `flash` | How it hands over to the next scene. Default `fade` (through black). |

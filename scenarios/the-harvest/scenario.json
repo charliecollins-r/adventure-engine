@@ -957,6 +957,11 @@
               "delay": 4.5
             },
             {
+              "file": "intro/audio/rumble_deep.mp3",
+              "volume": 1.0,
+              "delay": 1.0
+            },
+            {
               "file": "intro/audio/radio_squelch.mp3",
               "cue": "line:1",
               "volume": 0.8
@@ -1335,6 +1340,10 @@
               "volume": 0.9
             },
             {
+              "file": "intro/audio/rumble_hold.mp3",
+              "volume": 1.0
+            },
+            {
               "file": "intro/audio/radio_squelch.mp3",
               "cue": "line:1",
               "volume": 0.8
@@ -1350,6 +1359,12 @@
         {
           "background": "intro/backgrounds/intro_taken.webp",
           "sound": "intro/audio/v2/harvest.mp3",
+          "sounds": [
+            {
+              "file": "intro/audio/rumble_hold.mp3",
+              "volume": 0.8
+            }
+          ],
           "camera": {
             "from": {
               "zoom": 1
@@ -1469,9 +1484,21 @@
         {
           "title_card": "The Harvest",
           "sound": "intro/audio/title_hit.mp3",
-          "hold": 5,
+          "sounds": [
+            {
+              "file": "intro/audio/blast.mp3",
+              "volume": 1.0
+            }
+          ],
+          "hold": 7,
           "tail": 0.4,
           "fade_in": 0.35
+        },
+        {
+          "black": true,
+          "hold": 2.5,
+          "tail": 0,
+          "fade_in": 0.01
         },
         {
           "background": "intro/backgrounds/intro_catalogue.webp",
@@ -1771,20 +1798,24 @@
           ],
           "lines": [
             {
-              "text": "One of the monitors flickers on. That's... the Stasis Hold.",
-              "pause": 1.1
+              "text": "The monitors jolt awake. One of them shows... the Stasis Hold.",
+              "pause": 1.1,
+              "voice": "audio/voice/glimpse_1.mp3"
             },
             {
               "text": "Something tall walks up to my pod.",
-              "pause": 0.6
+              "pause": 0.6,
+              "voice": "audio/voice/glimpse_2.mp3"
             },
             {
               "text": "It dips a finger in the fluid. Tilts its head, like a curator missing an exhibit.",
-              "pause": 0.8
+              "pause": 0.8,
+              "voice": "audio/voice/glimpse_3.mp3"
             },
             {
               "text": "It knows I'm gone.",
-              "pause": 1.0
+              "pause": 1.0,
+              "voice": "audio/voice/glimpse_4.mp3"
             }
           ]
         }
@@ -1814,7 +1845,7 @@
         "file": "sprites/character_walk.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 7,
+        "frame_rate": 6,
         "directions": [
           "right",
           "down",
@@ -1846,7 +1877,7 @@
         "file": "sprites/character_walk_helmet.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 7,
+        "frame_rate": 6,
         "directions": [
           "right",
           "down",
@@ -19687,6 +19718,7 @@
                 {
                   "type": "message",
                   "text": "Outrider, this is Relay Control. Your music is on the open channel. Again.",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/r1.mp3",
                   "style": "radio",
                   "static": 0.2
@@ -19700,6 +19732,7 @@
                 {
                   "type": "message",
                   "text": "“That's not noise, Relay. That's morale.”",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/p0.mp3",
                   "style": "comms"
                 }
@@ -19716,6 +19749,7 @@
                 {
                   "type": "message",
                   "text": "Noted. Morale is a maintenance item. LUMEN-7 has been silent for nine days. Please make it stop being silent.",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/r2.mp3",
                   "style": "radio",
                   "static": 0.2
@@ -19729,6 +19763,7 @@
                 {
                   "type": "message",
                   "text": "“Eyes on it. Big, expensive, and not talking. Heading for the access panel.”",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/p1.mp3",
                   "style": "comms"
                 }
@@ -22118,7 +22153,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I climb back into my pod, knees up, and go limp: just another specimen. Hold still."
+              "text": "I climb back into my pod, knees up, and go limp: just another specimen. Hold still.",
+              "voice": "audio/voice/pod_hide_hand.mp3"
             },
             {
               "type": "start_hiding"
@@ -22183,7 +22219,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"How long was I in there?\" The pod answers with a drip."
+              "text": "\"How long was I in there?\" The pod answers with a drip.",
+              "voice": "audio/voice/pod_talk.mp3"
             }
           ]
         },
@@ -22193,7 +22230,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I give the pod a shove. It's fused to the wall, which is more than can be said for my nerves."
+              "text": "I give the pod a shove. It's fused to the wall, which is more than can be said for my nerves.",
+              "voice": "audio/voice/pod_move.mp3"
             }
           ]
         }
@@ -22242,7 +22280,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The fluid is too thick to scoop and slips through my fingers. I need something to carry it in."
+              "text": "The fluid is too thick to scoop and slips through my fingers. I need something to carry it in.",
+              "voice": "audio/voice/drainage_hand.mp3"
             },
             {
               "type": "conditional_effect",
@@ -22256,7 +22295,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Those sample jars in the lab would do."
+                  "text": "Those sample jars in the lab would do.",
+                  "voice": "audio/voice/drainage_hand_jars.mp3"
                 }
               ]
             }
@@ -22268,7 +22308,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The channel is mostly drained now. Just an amber film, nothing worth collecting."
+              "text": "The channel is mostly drained now. Just an amber film, nothing worth collecting.",
+              "voice": "audio/voice/drainage_hand_dry.mp3"
             }
           ]
         },
@@ -22288,7 +22329,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I dip the jar into the amber fluid. It fills fast and seals itself with a soft click."
+              "text": "I dip the jar into the amber fluid. It fills fast and seals itself with a soft click.",
+              "voice": "audio/voice/drainage_jar_use.mp3"
             },
             {
               "type": "remove_item",
@@ -22316,7 +22358,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The fluid gurgles into the drain in a slow pulse, like breathing."
+              "text": "The fluid gurgles into the drain in a slow pulse, like breathing.",
+              "voice": "audio/voice/drainage_talk.mp3"
             }
           ]
         },
@@ -22326,7 +22369,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's a channel in the floor. I can't pick up a channel. I checked."
+              "text": "It's a channel in the floor. I can't pick up a channel. I checked.",
+              "voice": "audio/voice/drainage_move.mp3"
             }
           ]
         }
@@ -22369,7 +22413,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach up for the nearest pod. Too high and too slick. Probably for the best."
+              "text": "I reach up for the nearest pod. Too high and too slick. Probably for the best.",
+              "voice": "audio/voice/pods_hand.mp3"
             }
           ]
         },
@@ -22379,7 +22424,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Can you hear me?\" The creature inside doesn't stir. Maybe that's a mercy."
+              "text": "\"Can you hear me?\" The creature inside doesn't stir. Maybe that's a mercy.",
+              "voice": "audio/voice/pods_talk.mp3"
             }
           ]
         }
@@ -22460,7 +22506,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I try mouthing the alien numerals on the tag. Human throats weren't built for this."
+              "text": "I try mouthing the alien numerals on the tag. Human throats weren't built for this.",
+              "voice": "audio/voice/tag_talk.mp3"
             }
           ]
         },
@@ -22470,7 +22517,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The hook bends a little, then springs back. It's had a lot of practice holding on to things."
+              "text": "The hook bends a little, then springs back. It's had a lot of practice holding on to things.",
+              "voice": "audio/voice/tag_move.mp3"
             }
           ]
         }
@@ -24004,12 +24052,12 @@
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
       "position": {
-        "x": 452,
-        "y": 451
+        "x": 447,
+        "y": 467
       },
       "size": {
-        "width": 26,
-        "height": 38
+        "width": 52,
+        "height": 76
       },
       "visual": {
         "color": "transparent",
@@ -24022,7 +24070,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.1,
+        "scale": 0.2,
         "pass_through": true
       },
       "initial_state": "default",
@@ -24034,25 +24082,25 @@
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
       "position": {
-        "x": 452,
-        "y": 451
+        "x": 447,
+        "y": 507
       },
       "size": {
-        "width": 26,
-        "height": 38
+        "width": 52,
+        "height": 76
       },
       "visual": {
         "color": "transparent",
         "label": "Override"
       },
       "sprite": {
-        "file": "sprites/hub_override_lit.png",
-        "frame_width": 258,
-        "frame_height": 381,
-        "columns": 1,
+        "file": "sprites/hub_override_glow.png",
+        "frame_width": 558,
+        "frame_height": 681,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.1,
+        "frame_rate": 4,
+        "scale": 0.2,
         "pass_through": true
       },
       "initial_state": "default",
@@ -24528,7 +24576,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The cataloguer is across the pit, too far to read its displays. My line is rigged: HAND it to climb across."
+              "text": "The cataloguer is across the pit, too far to read its displays. My line is rigged: I can climb across to it.",
+              "voice": "audio/voice/robot_look_rigged.mp3"
             }
           ]
         },
@@ -24554,7 +24603,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from this side. The line is rigged: HAND it to climb across."
+              "text": "I can't reach it from this side. The line is rigged, though. I can climb across.",
+              "voice": "audio/voice/robot_hand_rigged.mp3"
             }
           ]
         },
@@ -24640,7 +24690,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've already memorized the four characters on the specimen displays. No harm in looking again."
+              "text": "I've already memorized the four characters on the specimen displays. No harm in looking again.",
+              "voice": "audio/voice/robot_look_again.mp3"
             },
             {
               "type": "set_view",
@@ -24656,8 +24707,13 @@
               "flag": "gap_crossed"
             }
           ],
-          "response": "The cataloguer is across the gap. Out of reach until I find a way over.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "The cataloguer is across the gap. Out of reach until I find a way over.",
+              "voice": "audio/voice/robot_hand_far.mp3"
+            }
+          ]
         },
         {
           "verb": "hand",
@@ -24725,7 +24781,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've already memorized the four characters on the specimen displays. No harm in looking again."
+              "text": "I've already memorized the four characters on the specimen displays. No harm in looking again.",
+              "voice": "audio/voice/robot_look_again.mp3"
             },
             {
               "type": "set_view",
@@ -24739,7 +24796,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting."
+              "text": "\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting.",
+              "voice": "audio/voice/robot_talk.mp3"
             }
           ]
         }
@@ -36789,14 +36847,20 @@
           "then": [
             {
               "type": "message",
-              "text": "The doorway is on the other side of the pit. I'll have to climb back across the line first."
+              "text": "The doorway is on the other side of the pit. I'll have to climb back across the line first.",
+              "voice": "audio/voice/door_from_ledge.mp3"
             }
           ]
         },
         {
           "verb": "look",
-          "response": "A dark archway between the pod racks, faint orange light flickering beyond.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "A dark archway between the pod racks, faint orange light flickering beyond.",
+              "voice": "audio/voice/door_look.mp3"
+            }
+          ]
         },
         {
           "verb": "move",
@@ -36860,7 +36924,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. Whoever runs this place, that's what I'm calling them. The Choir."
+                  "text": "I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. Whoever runs this place, that's what I'm calling them. The Choir.",
+                  "voice": "audio/voice/door_first.mp3"
                 },
                 {
                   "type": "set_flag",
@@ -36871,7 +36936,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "I slip through the archway into the humming corridor."
+                  "text": "I slip through the archway into the humming corridor.",
+                  "voice": "audio/voice/door_again.mp3"
                 }
               ]
             }
@@ -36883,7 +36949,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The archway's edge is warm and damp, like the inside of a mouth. I wipe my hand on my tunic."
+              "text": "The archway's edge is warm and damp, like the inside of a mouth. I wipe my hand on my tunic.",
+              "voice": "audio/voice/door_hand.mp3"
             }
           ]
         },
@@ -36893,7 +36960,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I call into the corridor. My voice comes back flat, as if something swallowed it."
+              "text": "I call into the corridor. My voice comes back flat, as if something swallowed it.",
+              "voice": "audio/voice/door_talk.mp3"
             }
           ]
         }
@@ -40541,8 +40609,13 @@
               "value": "true"
             }
           ],
-          "response": "My grappling line spans the gap, hook bitten into the far railing. I can cross whenever I like.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "My grappling line spans the gap, hook bitten into the far railing. I can cross whenever I like.",
+              "voice": "audio/voice/gap_look_rigged.mp3"
+            }
+          ]
         },
         {
           "verb": "hand",
@@ -40556,7 +40629,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I back up, take a run at it and leap. For one glorious moment I'm flying."
+              "text": "I back up, take a run at it and leap. For one glorious moment I'm flying.",
+              "voice": "audio/voice/gap_jump.mp3"
             },
             {
               "type": "traverse",
@@ -40576,7 +40650,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Then I'm not."
+                  "text": "Then I'm not.",
+                  "voice": "audio/voice/gap_jump_fall.mp3"
                 },
                 {
                   "type": "traverse",
@@ -40604,7 +40679,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face."
+                          "text": "I tumble into the pit. The last thing I see is amber fluid closing over my face.",
+                          "voice": "audio/voice/gap_jump_death.mp3"
                         },
                         {
                           "type": "game_over",
@@ -40630,8 +40706,13 @@
               "value": "true"
             }
           ],
-          "response": "Hand over hand above the pit. No easier the second time, but I know it holds.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "Hand over hand above the pit. No easier the second time, but I know it holds.",
+              "voice": "audio/voice/gap_cross_again.mp3"
+            }
+          ]
         },
         {
           "verb": "use_item",
@@ -40686,7 +40767,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could tie one end here, but the far end needs something to catch on. Thrown loose, the strap would just flop into the pit."
+              "text": "I could tie one end here, but the far end needs something to catch on. Thrown loose, the strap would just flop into the pit.",
+              "voice": "audio/voice/gap_use_strap.mp3"
             }
           ]
         },
@@ -40703,7 +40785,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could throw the hook across, but with nothing tied to it I'd just be throwing away a good hook."
+              "text": "I could throw the hook across, but with nothing tied to it I'd just be throwing away a good hook.",
+              "voice": "audio/voice/gap_use_hook.mp3"
             }
           ]
         },
@@ -40711,32 +40794,57 @@
           "verb": "use_item",
           "item": "pod_glass_shard",
           "when": [],
-          "response": "Sharp won't get me across. I need something that reaches the far railing and holds on.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "Sharp won't get me across. I need something that reaches the far railing and holds on.",
+              "voice": "audio/voice/gap_use_shard.mp3"
+            }
+          ]
         },
         {
           "verb": "use_item",
           "item": "surgical_probe",
           "when": [],
-          "response": "The surgical probe is a delicate instrument, not a grappling hook.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "The surgical probe is a delicate instrument, not a grappling hook.",
+              "voice": "audio/voice/gap_use_probe.mp3"
+            }
+          ]
         },
         {
           "verb": "use_item",
           "item": "severed_neural_tendril",
           "when": [],
-          "response": "The tendril is a foot long and slick. I'd need something much longer that can catch on the far railing.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "The tendril is a foot long and slick. I'd need something much longer that can catch on the far railing.",
+              "voice": "audio/voice/gap_use_tendril.mp3"
+            }
+          ]
         },
         {
           "verb": "move",
-          "response": "The gap is too wide to walk across. I need a safe way to the other side.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "The gap is too wide to walk across. I need a safe way to the other side.",
+              "voice": "audio/voice/gap_move.mp3"
+            }
+          ]
         },
         {
           "verb": "talk",
-          "response": "\"Any tips?\" I ask the pit. It has none, which is honest of it.",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Any tips?\" I ask the pit. It has none, which is honest of it.",
+              "voice": "audio/voice/gap_talk.mp3"
+            }
+          ]
         }
       ],
       "hiding_spot": false,
@@ -40782,7 +40890,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The railing flexes under my grip like a thick branch. Sturdy, and a little too warm."
+              "text": "The railing flexes under my grip like a thick branch. Sturdy, and a little too warm.",
+              "voice": "audio/voice/railing_hand.mp3"
             }
           ]
         }
@@ -41982,7 +42091,7 @@
       "description": "A red emergency button, lit since the processing terminal was opened.",
       "position": {
         "x": 130,
-        "y": 652
+        "y": 712
       },
       "size": {
         "width": 88,
@@ -41993,12 +42102,12 @@
         "label": "Override"
       },
       "sprite": {
-        "file": "sprites/override_button_lit.png",
-        "frame_width": 177,
-        "frame_height": 164,
-        "columns": 1,
+        "file": "sprites/override_button_glow.png",
+        "frame_width": 357,
+        "frame_height": 344,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 4,
         "scale": 0.5
       },
       "initial_state": "default",
@@ -44405,7 +44514,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My line, hooked on the far railing and lashed on this side. HAND it to climb across."
+              "text": "My line, hooked on the far railing and lashed on this side. Hand over hand, I could climb across.",
+              "voice": "audio/voice/line_look.mp3"
             }
           ]
         },
@@ -44554,7 +44664,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Good hook,\" I tell it. It's the nicest thing anyone's said on this ship."
+              "text": "\"Good hook,\" I tell it. It's the nicest thing anyone's said on this ship.",
+              "voice": "audio/voice/line_talk.mp3"
             }
           ]
         }
@@ -45100,7 +45211,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me."
+              "text": "It's already looking at me.",
+              "voice": "audio/voice/drone_look.mp3"
             }
           ]
         }
@@ -45147,7 +45259,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me."
+              "text": "It's already looking at me.",
+              "voice": "audio/voice/drone_look.mp3"
             }
           ]
         }
@@ -45194,7 +45307,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me."
+              "text": "It's already looking at me.",
+              "voice": "audio/voice/drone_look.mp3"
             }
           ]
         }
@@ -45241,7 +45355,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me."
+              "text": "It's already looking at me.",
+              "voice": "audio/voice/drone_look.mp3"
             }
           ]
         }
@@ -45288,7 +45403,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's already looking at me."
+              "text": "It's already looking at me.",
+              "voice": "audio/voice/drone_look.mp3"
             }
           ]
         }
@@ -85376,6 +85492,7 @@
                 {
                   "type": "message",
                   "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/p4.mp3",
                   "style": "comms"
                 },
@@ -85437,6 +85554,7 @@
                 {
                   "type": "message",
                   "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
+                  "lock_input": true,
                   "voice": "intro/audio/v2/p4.mp3",
                   "style": "comms"
                 },
@@ -87167,13 +87285,35 @@
         "type": "all_of",
         "conditions": [
           {
-            "type": "view_is",
-            "view": "act1_feeding_station"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "act1_security_hub"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_closeup"
+              },
+              {
+                "type": "view_is",
+                "view": "act1_security_cctv"
+              }
+            ]
           },
           {
-            "type": "flag_is",
-            "flag": "feeding_station_visited",
-            "value": "true"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "containment_key_card"
+              },
+              {
+                "type": "flag_is",
+                "flag": "security_hub_accessed",
+                "value": "true"
+              }
+            ]
           },
           {
             "type": "flag_not",
@@ -87198,7 +87338,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The feed cuts to snow. Out in the corridor, something skitters to life and heads off. It's not hunting yet. It's looking. For me."
+              "text": "The feed cuts to snow. Out in the corridor, something skitters to life and heads off. It's not hunting yet. It's looking. For me.",
+              "voice": "audio/voice/glimpse_5.mp3"
             }
           ]
         }
@@ -87278,7 +87419,8 @@
         },
         {
           "type": "message",
-          "text": "A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening."
+          "text": "A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening.",
+          "voice": "audio/voice/drone_alarm.mp3"
         },
         {
           "type": "delay_then",
@@ -88548,7 +88690,9 @@
               "flag": "on_far_ledge"
             }
           ],
-          "nearby_message": "From the Stasis Hold, a hunter drone's hum and the tick of its legs along the walkway."
+          "nearby_message": "From the Stasis Hold, a hunter drone's hum and the tick of its legs along the walkway.",
+          "warn_voice": "audio/voice/patrol_warn_stasis.mp3",
+          "nearby_voice": "audio/voice/patrol_near_stasis.mp3"
         },
         {
           "views": [

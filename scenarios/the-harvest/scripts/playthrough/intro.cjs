@@ -56,6 +56,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     check(early.some((s) => /radio_rock\.mp3/.test(s)), 'his helmet radio plays easy rock on the spacewalk');
     check(await waitFor(p, () => /Your music is on the open channel/.test(document.body.innerText), 6000), 'Relay Control (the android) calls on the radio about 5 s in');
     check(await played(p, 'radio_squelch.mp3'), 'the incoming call opens with a radio squelch');
+    check(await waitFor(p, () => !!document.querySelector('[data-input-locked]'), 3000), 'the briefing locks the picture: clicks wait until it is heard (lock_input)');
     check(await waitFor(p, () => /That's morale/.test(document.body.innerText), 12000), 'the pilot answers back');
     check(!(await played(p, 'n1.mp3')), 'no narrator line');
     check(!(await played(p, 'ambient_lab.mp3')) && !(await played(p, 'music_stasis.mp3')), 'no Stasis Hold sound before the spacewalk');
@@ -65,6 +66,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     check(!(await p.$('[data-dev-skip]')), 'no testing shortcuts during the opening');
     check(await waitFor(p, () => /Big, expensive, and not talking/.test(document.body.innerText), 30000), 'the pilot answers');
     check(await played(p, 'p1.mp3'), 'the pilot\'s voice plays');
+    check(await waitFor(p, () => !document.querySelector('[data-input-locked]'), 15000), 'the picture takes clicks again once the briefing is over');
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown', 9000), 'the right-click nudge shows (no tip boxes)');
     check(!(await p.$('[data-tutorial-step]')), 'no tutorial box over the picture');
     await shot(p, 'v2_02_spacewalk');

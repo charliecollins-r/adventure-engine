@@ -364,6 +364,8 @@ export interface IntroScene {
   tail?: number;
   /** A title card shown large in this scene (the scenario's name after a dramatic beat): it fades up, holds and fades
    *  down over 5 s. On a scene with no background it sits on black. Give the scene `hold` 5 or more. */
+  /** A deliberate pause on black (no background, no lines): `hold` seconds of nothing. */
+  black?: boolean;
   title_card?: string;
   /** Seconds the scene takes to fade in. Default 0.7 (1 after a flash; 3.5 for the first scene, out of black). */
   fade_in?: number;
@@ -595,6 +597,10 @@ export interface Effect {
   spoken?: boolean;
   /** message with style "radio": how degraded the signal is, 0 (clean) to 1. Default 0.3. */
   static?: number;
+  /** message with a voice: the player must hear it. While its clip plays (and 1.2 s after, so a back-and-forth of
+   *  locked lines stays locked between them), clicks in the picture are ignored and the cursor waits. Skip intro and
+   *  the menu still work. */
+  lock_input?: boolean;
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };
@@ -981,8 +987,12 @@ export interface PatrolStop {
   fade_out?: boolean;
   /** Overrides the patrol's warn_message for this room. */
   warn_message?: string;
+  /** A voice clip for this room's warn_message (setting.sounds key or file). Overrides the patrol's warn_voice. */
+  warn_voice?: string;
   /** Shown to a player next door while it walks through this room (with the patrol's nearby_sound). */
   nearby_message?: string;
+  /** A voice clip for nearby_message, played after the nearby_sound. */
+  nearby_voice?: string;
   /** Sensing: instead of noticing anyone in the room, it notices the player only within `radius` (960x720 units) of
    *  where it is drawn, only while he walks (if only_while_moving), not while masked_when holds (the wind), and not
    *  while he stands in one of the floor's shadows. */
@@ -1009,6 +1019,8 @@ export interface Patrol {
   /** Played (setting.sounds key or file) when it is about to come into your room. */
   warn_sound?: string;
   warn_message?: string;
+  /** A voice clip read with warn_message (setting.sounds key or file); a stop's warn_voice overrides it. */
+  warn_voice?: string;
   /** A visual cue with the warning: the picture jiggles by `shake` px and pulses faintly in `color` for `seconds`
    *  (default: until it comes in, warn_seconds). Lets players who can't hear it see it coming. */
   warn_cue?: { shake?: number; color?: [number, number, number]; seconds?: number };

@@ -79,6 +79,7 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column' as const,
     pointerEvents: 'none' as const,
   },
+  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, cursor: 'wait', background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
     position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
@@ -578,12 +579,40 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
 
+  // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
+  // back-and-forth stays locked between lines), clicks in the picture are ignored.
+  const [inputLocked, setInputLocked] = useState(false);
+  const lockTimer = useRef(0);
+  const lockVoices = useRef<Set<string> | null>(null);
+  const isLockVoice = useCallback((file: string) => {
+    if (!lockVoices.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.voice === 'string') set.add(o.voice);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      lockVoices.current = set;
+    }
+    return lockVoices.current.has(file);
+  }, [scenario]);
+  const releaseLock = useCallback((afterMs: number) => {
+    clearTimeout(lockTimer.current);
+    lockTimer.current = window.setTimeout(() => setInputLocked(false), afterMs);
+  }, []);
+  useEffect(() => () => clearTimeout(lockTimer.current), []);
+
   const stopVoice = useCallback(() => {
     if (voiceRef.current) {
       voiceRef.current.pause();
       voiceRef.current = null;
     }
-  }, []);
+    releaseLock(0);
+  }, [releaseLock]);
 
   /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter. */
   const voiceCtx = useRef<AudioContext | null>(null);
@@ -665,11 +694,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
-        audio.onended = () => { voiceRef.current = null; };
+        const locks = isLockVoice(file);
+        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); };
+        if (locks) {
+          setInputLocked(true);
+          audio.onerror = () => releaseLock(0);
+          releaseLock(30000);   // never stuck: a clip that never ends still lets go
+        }
       }
       audio.play().catch(() => {});
     },
-    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice],
+    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock],
   );
 
   useEffect(() => {
@@ -1784,9 +1819,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
 
+        {/* A line the player must hear (lock_input) is playing: the picture ignores clicks until it is done */}
+        {inputLocked && (
+          <div data-input-locked aria-hidden style={styles.inputLock}
+            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+        )}
+
         {cinematic}
         {prologueActive && !cinematic && (
-          <button data-skip-prologue data-skip-intro onClick={skipPrologue} style={styles.viewportSkip}>
+          <button data-skip-prologue data-skip-intro onClick={skipPrologue} style={{ ...styles.viewportSkip, zIndex: 2600 }}>
             {prologue?.skip_label ?? 'skip intro ›'}
           </button>
         )}

@@ -2,7 +2,7 @@
 
     cd scenarios/the-harvest && python3 scripts/make_intro_placeholders.py      # needs NumPy and ffmpeg
 
-Writes intro/audio/music_intro.mp3, music_dread.mp3, sting_dread.mp3, title_hit.mp3, rumble.mp3 and the sfx_*.mp3 clips that do not exist yet (real audio is never overwritten;
+Writes intro/audio/music_intro.mp3, music_dread.mp3, sting_dread.mp3, title_hit.mp3, rumble.mp3, rumble_deep.mp3, blast.mp3 and the sfx_*.mp3 clips that do not exist yet (real audio is never overwritten;
 pass --force to regenerate every stand-in).
 Deterministic (seeded).
 """
@@ -118,11 +118,32 @@ def rumble():  # the harvester arriving overhead: a sub-bass swell felt more tha
     x += 0.25 * band(noise(dur), 200, 900) * (np.sin(2 * np.pi * 0.9 * tt) > 0.3)   # hull groans
     return x * e
 
+def rumble_deep():  # the stars shot into the reveal: a sub-bass rumble that builds for 15 s and holds (owner: more bass)
+    dur = 18; tt = t(dur); e = np.clip(tt / 15, 0, 1) ** 1.4 * np.clip((dur - tt) / 1.5, 0, 1)
+    x = 1.2 * band(noise(dur), 22, 90) + 0.9 * np.sin(2 * np.pi * (29 + 2.5 * np.sin(2 * np.pi * 0.11 * tt)) * tt)
+    x += 0.5 * np.sin(2 * np.pi * (43.5 + 1.5 * np.sin(2 * np.pi * 0.07 * tt)) * tt)          # a second low note, beating
+    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.35 * tt) ** 2                                      # it surges
+    x += 0.18 * band(noise(dur), 150, 700) * np.clip((tt - 6) / 9, 0, 1)                       # hull strain, late
+    return x * e
+def rumble_hold():  # the same rumble already at full strength, for the reveal and the beam (it carries the build on)
+    dur = 12; tt = t(dur); e = np.clip(tt / 0.25, 0, 1) * np.clip((dur - tt) / 1.5, 0, 1)
+    x = 1.2 * band(noise(dur), 22, 90) + 0.9 * np.sin(2 * np.pi * (29 + 2.5 * np.sin(2 * np.pi * 0.11 * tt)) * tt)
+    x += 0.5 * np.sin(2 * np.pi * (43.5 + 1.5 * np.sin(2 * np.pi * 0.07 * tt)) * tt)
+    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.35 * tt) ** 2
+    x += 0.18 * band(noise(dur), 150, 700)
+    return x * e
+def blast():  # the moment before the title: a huge low impact with a long sub tail (owner: more of a blast)
+    dur = 6; tt = t(dur)
+    crack = band(noise(dur), 200, 5000) * np.exp(-tt * 14) * 0.9
+    boom = np.sin(2 * np.pi * (70 - 40 * np.clip(tt / 0.8, 0, 1)) * tt) * np.exp(-tt * 0.9) * 1.3
+    body = band(noise(dur), 20, 140) * np.exp(-tt * 1.3) * 1.1
+    return crack + boom + body
+
 os.makedirs('intro/audio', exist_ok=True)
 write('intro/audio/music_intro.mp3', music_intro(), '96k')
 for name, fn in [('sfx_breath_loop', breath_loop), ('sfx_swell', swell), ('sfx_taken', taken), ('sfx_heartbeat_fast', heartbeat_fast),
                  ('sfx_scan', scan), ('sfx_underwater', underwater), ('sfx_glass_crack', glass_crack),
                  ('sting_dread', dread_sting), ('music_dread', music_dread),
-                 ('title_hit', title_hit), ('rumble', rumble)]:
+                 ('title_hit', title_hit), ('rumble', rumble), ('rumble_deep', rumble_deep), ('rumble_hold', rumble_hold), ('blast', blast)]:
     write(f'intro/audio/{name}.mp3', fn())
 print('intro placeholder audio written')

@@ -116,17 +116,18 @@ EVA_K = 419 / EVA['frame_height']
 STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the stars shot's push-in ends and the shadow shot starts
 
 
-def msg(text, voice=None, style=None, static=None):
+def msg(text, voice=None, style=None, static=None, lock=False):
     m = {'type': 'message', 'text': text}
+    if lock: m['lock_input'] = True       # the player must hear this one: clicks are ignored while it plays
     if voice and os.path.exists(A + voice + '.mp3'): m['voice'] = A + voice + '.mp3'
     if style: m['style'] = style
     if static is not None: m['static'] = static
     return m
 
 
-def radio(text, lid, static=0.2):
+def radio(text, lid, static=0.2, lock=False):
     """An incoming transmission from Relay: the squelch, then the line."""
-    return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static)]
+    return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static, lock)]
 
 
 def later(seconds, *effects):
@@ -220,7 +221,9 @@ ABDUCTION = [
         'background': 'intro/backgrounds/intro_orbit.webp',
         'loop': A + 'breath_loop.mp3',
         'sound': A + 'stars_out.mp3',
-        'sounds': [{'file': 'intro/audio/rumble.mp3', 'volume': 0.85, 'delay': 4.5}],   # felt as the edge comes across
+        'sounds': [{'file': 'intro/audio/rumble.mp3', 'volume': 0.85, 'delay': 4.5},   # felt as the edge comes across
+                   # and under it a deep bass rumble that builds from the first second to the cut (owner: more bass)
+                   {'file': 'intro/audio/rumble_deep.mp3', 'volume': 1.0, 'delay': 1.0}],
         # his radio song keeps going, then crackles out into static as the stars die
         'music': 'intro/audio/radio_rock_out.mp3', 'music_loop': False, 'music_volume': 0.3,
         # a slow push in on him as the stars die (ends where the next shot starts, so the cut doesn't jump)
@@ -261,7 +264,8 @@ ABDUCTION = [
             {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
             tether_fx(0, 345, sag=4)],   # pulled taut toward the ship
         'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
-        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9}],
+        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9},
+                   {'file': 'intro/audio/rumble_hold.mp3', 'volume': 1.0}],   # the rumble at full strength as it looms
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
         # "...right on top of y—": the beam shot cuts in on the cut-off word (the clip ends 0.3 s after it)
         'hold': 0, 'tail': 0, 'fade_in': 0.01, 'transition': 'cut',
@@ -269,6 +273,7 @@ ABDUCTION = [
     {   # the harvest beam
         'background': 'intro/backgrounds/intro_taken.webp',
         'sound': A + 'harvest.mp3',
+        'sounds': [{'file': 'intro/audio/rumble_hold.mp3', 'volume': 0.8}],
         'camera': {'from': {'zoom': 1}, 'to': {'zoom': 1.14, 'y': -60}, 'seconds': 9},
         # he starts exactly where the shadow shot left him (same pose, size, tilt and spot on screen: that shot's camera
         # ends 30 px up, this one starts level), then the beam takes him: the "taken" pose, a slow tumble, up and away
@@ -287,7 +292,11 @@ ABDUCTION = [
     {   # the title, on black, straight out of the beam's white flash
         'title_card': 'The Harvest',
         'sound': 'intro/audio/title_hit.mp3',
-        'hold': 5, 'tail': 0.4, 'fade_in': 0.35,
+        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0}],   # a blast as the title lands (owner)
+        'hold': 7, 'tail': 0.4, 'fade_in': 0.35,                         # up for 7 s (owner: a couple more seconds)
+    },
+    {   # then 2.5 s of silent black before anything else (owner)
+        'black': True, 'hold': 2.5, 'tail': 0, 'fade_in': 0.01,
     },
     {   # catalogued: Control calls into nothing
         'background': 'intro/backgrounds/intro_catalogue.webp',
@@ -359,10 +368,11 @@ SPACE_VIEW = {
         # he lets go of his helmet as the radio settles on the song
         later(TUNE_END, {'type': 'set_character', 'sprite_set': 'eva'}),
         # Relay calls once his radio has settled on the song; a bit of banter, then the job
-        later(T_R1, *radio(R1, 'r1')),
-        later(T_P0, msg(P0, 'p0', 'comms')),
-        later(T_R2, *radio(R2, 'r2')),
-        later(T_P1, msg(P1, 'p1', 'comms')),
+        # the briefing is locked (lock_input): it sets up the whole story, so clicks wait until it is over
+        later(T_R1, *radio(R1, 'r1', lock=True)),
+        later(T_P0, msg(P0, 'p0', 'comms', lock=True)),
+        later(T_R2, *radio(R2, 'r2', lock=True)),
+        later(T_P1, msg(P1, 'p1', 'comms', lock=True)),
         # the tips wait for this exchange to finish, so a spoken tip never talks over it
         later(T_DONE, {'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}),
         # a while later, if he's still out here: the android's star count (it pays off when the stars go out)
@@ -402,7 +412,7 @@ BOARDS_GONE = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_boards_seen', 'value': 'true'}],
      'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'},
               {'type': 'hide_object', 'object': 'pn_pilot_open'}, {'type': 'show_object', 'object': 'pn_pilot_turn'},   # he turns to us
-              msg(P4, 'p4', 'comms'),
+              msg(P4, 'p4', 'comms', lock=True),
               # Relay's reply (C2) is the cutscene's first line, over the stars going out
               later(LEN['p4'] + 0.5,
                     {'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,

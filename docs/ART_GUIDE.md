@@ -164,7 +164,7 @@ Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/
 Two more things decide how the walk reads:
 
 - **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
-- **Frame rate matched to the stride.** If the cycle moves him less than `walk_speed` per second, his feet slide. Measure the feet's spread at contact on the side row: a cycle is two steps. The 8-frame walk covers about 52 screen px per cycle, so at `walk_speed` 115 a perfect match would be 14 fps. That looked too fast to be natural. It runs at 7 fps with `walk_speed` 125 and accepts a little slide. The old 4-frame cycle covered only 38 px.
+- **Frame rate matched to the stride.** If the cycle moves him less than `walk_speed` per second, his feet slide. Measure the feet's spread at contact on the side row: a cycle is two steps. The 8-frame walk covers about 52 screen px per cycle, so at `walk_speed` 115 a perfect match would be 14 fps. That looked too fast to be natural. It runs at 6 fps with `walk_speed` 125 and accepts a little slide. The old 4-frame cycle covered only 38 px.
 
 **The 8-frame walk came from Gemini, one sheet per direction.** The prompts and reference images are in https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe. Each sheet is a 4 × 2 grid of 8 frames on flat blue, kept in `sprites/raw/walk_v2/{side,front,back}.webp`.
 - `scripts/build_walk_v2.py` keys the blue, finds the 8 figures in reading order and scales each sheet by one factor to the idle's height, so the bob survives.
