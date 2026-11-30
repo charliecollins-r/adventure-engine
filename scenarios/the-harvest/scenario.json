@@ -24569,7 +24569,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A spider-drone on the far wall, scanning specimens. Its jars' data plates show alien script beside numbers, but it's across the gap, too far to read."
+              "text": "A spider-drone on the far wall, scanning specimens. Its jars' data plates show alien script beside numbers, but it's across the gap, too far to read.",
+              "voice": "audio/voice/robot_look_far.mp3"
             }
           ]
         },
@@ -24594,7 +24595,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up close, the displays under the jars all show the same four alien characters, always in the same order. I learn their shapes by heart. A section code, probably."
+              "text": "Up close, the displays under the jars all show the same four alien characters, always in the same order. I learn their shapes by heart. A section code, probably.",
+              "voice": "audio/voice/robot_look_first.mp3"
             },
             {
               "type": "play_sound",
@@ -24678,7 +24680,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up close, the displays under the jars all show the same four alien characters, always in the same order. I learn their shapes by heart. A section code, probably."
+              "text": "Up close, the displays under the jars all show the same four alien characters, always in the same order. I learn their shapes by heart. A section code, probably.",
+              "voice": "audio/voice/robot_look_first.mp3"
             },
             {
               "type": "play_sound",
@@ -40524,7 +40527,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. But the far railing is solid: something thrown across to catch on it, with me holding the other end..."
+              "text": "Twisted railing over a gap, the pit dark below. Too wide to jump. But the far railing is solid: something thrown across to catch on it, with me holding the other end...",
+              "voice": "audio/voice/gap_look.mp3"
             }
           ]
         },
@@ -40642,7 +40646,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I swing the hook and let it fly. It clangs, slides, and bites the far railing. I lash my end to the stump here. It sags in the middle. It'll hold. Probably."
+              "text": "I swing the hook and let it fly. It clangs, slides, and bites the far railing. I lash my end to the stump here. It sags in the middle. It'll hold. Probably.",
+              "voice": "audio/voice/gap_rig.mp3"
             },
             {
               "type": "remove_item",
@@ -44416,7 +44421,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Legs over the line, hand over hand above the pit. It creaks and dips. Don't look down. I look down. Then there's metal under my boots."
+              "text": "Legs over the line, hand over hand above the pit. It creaks and dips. Don't look down. I look down. Then there's metal under my boots.",
+              "voice": "audio/voice/line_climb_across.mp3"
             },
             {
               "type": "hide_object",
@@ -44487,7 +44493,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back over the pit, hand over hand. No easier, but at least I know the line holds."
+              "text": "Back over the pit, hand over hand. No easier, but at least I know the line holds.",
+              "voice": "audio/voice/line_climb_back.mp3"
             },
             {
               "type": "hide_object",

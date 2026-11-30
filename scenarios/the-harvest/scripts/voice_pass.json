@@ -9,7 +9,12 @@
   "I snap the tag free. On the back, seven alien marks in a ring, six already dark. I don't need a translator to read a countdown. I pocket it anyway.": "audio/voice/specimen_tag_hand.mp3",
   "A shallow floor channel draining slowly to the ship's recyclers. Amber stasis fluid pools here.": "audio/voice/drainage_look.mp3",
   "Pods climb into the dark, specimens from dozens of worlds in amber. A few still pulse with life. All too high to reach.": "audio/voice/pods_look.mp3",
-  "The walkway feels like warm tree bark: grown, not forged. Drainage channels on both sides catch the fluid from damaged pods.": "audio/voice/walkway_look.mp3"
+  "The walkway feels like warm tree bark: grown, not forged. Drainage channels on both sides catch the fluid from damaged pods.": "audio/voice/walkway_look.mp3",
+  "A spider-drone on the far wall, scanning specimens. Its jars' data plates show alien script beside numbers, but it's across the gap, too far to read.": "audio/voice/robot_look_far.mp3",
+  "Twisted railing over a gap, the pit dark below. Too wide to jump. But the far railing is solid: something thrown across to catch on it, with me holding the other end...": "audio/voice/gap_look.mp3",
+  "I swing the hook and let it fly. It clangs, slides, and bites the far railing. I lash my end to the stump here. It sags in the middle. It'll hold. Probably.": "audio/voice/gap_rig.mp3",
+  "Legs over the line, hand over hand above the pit. It creaks and dips. Don't look down. I look down. Then there's metal under my boots.": "audio/voice/line_climb_across.mp3",
+  "Back over the pit, hand over hand. No easier, but at least I know the line holds.": "audio/voice/line_climb_back.mp3"
  },
  "lines": {
   "Your stasis pod is shattered. Search the wreckage — the broken glass and pooling fluid might be useful.": "Your pod is shattered. Search the wreckage: the broken glass and pooling fluid might be useful.",
