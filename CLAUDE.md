@@ -495,6 +495,9 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
   - Every Silas take is backed up in `intro/audio/silas_backup/`, with the restore command in its README.
   - Brian reads about 25% faster, so `build_intro_v2.py` re-timed the opening.
   - `setting.wake.stand_from` (new, 5.1 s) keeps the stand-up where it was, since the shorter wake line would otherwise have got him up before his eyes were open.
+  - The first Brian takes (`eleven_multilingual_v2`) were flat, so all 32 were redone through the ElevenLabs connector (MCP) on **Eleven v4 with acting cues**, one take each (about 2,800 credits including a 3-line test).
+  - The cues are kept in `scripts/voice_cues_intro.json`; takes are installed with `python3 scripts/tts_intro_lines.py --install <dir>`.
+  - The owner's rules: use the connector, not the API key; one take per line; test a small set before a big batch.
 - **Sprite stubs**: none left. All 10 former stubs have art: vent_maintenance_hatch (`sprites/maintenance_hatch.png`), instrument_rack, corridor_emergency_panel, corridor_drag_marks, corridor_organic_growth, neural_tendril_sample, vent_old_remains, nutrient_dispenser all have chroma-keyed art; specimen_tag_hook and personal_log_crystal have procedural placeholder sprites (4-frame animated, generated via node-canvas). Both collectibles now hide on pickup via `hide_object` effect.
 
 ---

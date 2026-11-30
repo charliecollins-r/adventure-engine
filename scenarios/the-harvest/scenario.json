@@ -19707,7 +19707,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 17.8,
+              "seconds": 18.82,
               "effects": [
                 {
                   "type": "play_sound",
@@ -19724,7 +19724,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 28.12,
+              "seconds": 29.14,
               "effects": [
                 {
                   "type": "message",
@@ -19736,7 +19736,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 33.55,
+              "seconds": 35.54,
               "effects": [
                 {
                   "type": "set_flag",
@@ -19747,7 +19747,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 51.55,
+              "seconds": 53.54,
               "effects": [
                 {
                   "type": "conditional_effect",
@@ -85374,7 +85374,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.17,
+                  "seconds": 7.19,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -85435,7 +85435,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.17,
+                  "seconds": 7.19,
                   "effects": [
                     {
                       "type": "play_cutscene",

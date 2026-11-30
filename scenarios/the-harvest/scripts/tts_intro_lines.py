@@ -2,6 +2,8 @@
 
     cd scenarios/the-harvest && python3 scripts/tts_intro_lines.py                 # every pilot line
     python3 scripts/tts_intro_lines.py s05 p3 --voice <voice_id>                   # just these lines
+    python3 scripts/tts_intro_lines.py --install <dir>                              # takes made elsewhere (the ElevenLabs
+                                                                                    # connector), named <line id>.mp3
     python3 scripts/build_intro_v2.py                                               # then re-time the opening
 
 Needs ELEVENLABS_API_KEY in the environment (never in a file in the repo). The texts come from build_intro_v2.py, so
@@ -15,6 +17,9 @@ import importlib.util, json, os, re, subprocess, sys, time, urllib.error, urllib
 
 BRIAN = 'nPczCjzI2devNBz1zQrb'
 args = sys.argv[1:]
+install = None
+if '--install' in args:
+    i = args.index('--install'); install = args[i + 1]; del args[i:i + 2]
 voice = BRIAN
 if '--voice' in args:
     i = args.index('--voice'); voice = args[i + 1]; del args[i:i + 2]
@@ -28,7 +33,12 @@ ids = args or list(lines)
 todo = [(i, *lines[i]) for i in ids if i in lines]
 missing = [i for i in ids if i not in lines]
 if missing: sys.exit(f'unknown line ids: {missing}')
-print(f'{len(todo)} line(s), {sum(len(t) for _, t, _, _ in todo)} characters, voice {voice}')
+if install:
+    import shutil
+    ids = args or [os.path.basename(f)[:-4] for f in sorted(os.listdir(install)) if f.endswith('.mp3')]
+    todo = [(i, *lines[i]) for i in ids if i in lines]
+else:
+    print(f'{len(todo)} line(s), {sum(len(t) for _, t, _, _ in todo)} characters, voice {voice}')
 
 
 def speak(text):
@@ -55,6 +65,9 @@ def master(src, dst, target=-16):
 for lid, text, src_dir, dst_dir in todo:
     os.makedirs(src_dir, exist_ok=True)
     src = f'{src_dir}{lid}.mp3'
-    open(src, 'wb').write(speak(text))
+    if install:
+        shutil.copy(os.path.join(install, lid + '.mp3'), src)
+    else:
+        open(src, 'wb').write(speak(text))
     master(src, f'{dst_dir}{lid}.mp3')
     print(f'  {lid}: {text[:70]}')
