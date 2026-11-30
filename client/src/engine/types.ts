@@ -14,6 +14,8 @@ export interface Metadata {
   cover?: string;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
+  /** Shown on the main menu with this adventure when it is the second one in the manifest: how it was made (e.g. "Built from a single prompt and a few images"). */
+  made_note?: string;
   /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
   menu_audio?: string;

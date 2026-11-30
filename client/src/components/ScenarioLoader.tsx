@@ -36,6 +36,7 @@ interface ScenarioMeta {
   credits?: string;
   cover?: string;
   tagline?: string;
+  madeNote?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
@@ -148,6 +149,8 @@ const styles: Record<string, CSSProperties> = {
     position: 'relative', flex: 1, minWidth: 0, borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)',
     cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
   },
+  doorCol: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px', transition: 'flex 0.45s ease' },
+  madeNote: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#e8d8a8', fontStyle: 'italic', lineHeight: 1.4, textShadow: '0 1px 3px #000' },
   doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
   doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
   doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px' },
@@ -266,6 +269,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         estimated_minutes: data.metadata?.estimated_minutes,
                         credits: data.metadata?.credits,
                         tagline: data.metadata?.tagline,
+                        madeNote: data.metadata?.made_note,
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
@@ -318,6 +322,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
 
   const featured = metas[0];
+  // the second adventure in the manifest sits under the flagship, with a note on how it was made
+  const second = metas[1];
   // metadata.menu_audio: a looping bed under the title screen, faded in; browsers that block autoplay start it on the
   // first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes away.
   const menuAudioUrl = featured?.menuAudio ? `/scenarios/${featured.id}/${featured.menuAudio}` : null;
@@ -359,7 +365,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const demoArt = featured?.cover ? `url(/scenarios/${featured.id}/${featured.cover})` : ART.community.fallback;
   return (
     <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { flex: 1.35 !important; border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="demo"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover { border-color: #f0d27a !important; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 260px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { flex: 1.35 !important; border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="demo"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door-col]:hover, [data-door-col]:focus-within { flex: 1.35 !important; } [data-door-col] [data-door="demo"], [data-door-col] [data-door="demo"]:hover { flex: 2.3 !important; } [data-door-col] [data-door="second"], [data-door-col] [data-door="second"]:hover { flex: 1 !important; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover { border-color: #f0d27a !important; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 260px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleFileUpload} />
 
       <div style={styles.head}>
@@ -373,17 +379,32 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
 
       {/* Three ways in. Each opens onto as much as it needs. */}
       <div data-doors style={styles.doors}>
-        <button data-door="demo" data-play autoFocus style={styles.door} disabled={!ready || !!loadingId} onClick={() => featured && start(featured.id)}>
-          <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
-          <div style={styles.doorShade} />
-          <DoorLife />
-          <div style={styles.doorText}>
-            <div style={styles.doorKicker}>I'm here to play · showcase</div>
-            <div data-door-name style={styles.doorName}>{featured ? `Play ${featured.title}` : 'Play'}</div>
-            <div style={styles.doorLine}>{featured ? short(featured.tagline || featured.description || '', 110) : 'Loading…'}</div>
-            <span data-door-go style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
-          </div>
-        </button>
+        <div data-door-col style={styles.doorCol}>
+          <button data-door="demo" data-play autoFocus style={{ ...styles.door, flex: 2.3 }} disabled={!ready || !!loadingId} onClick={() => featured && start(featured.id)}>
+              <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
+              <div style={styles.doorShade} />
+              <DoorLife />
+              <div style={styles.doorText}>
+                <div style={styles.doorKicker}>I'm here to play · showcase</div>
+                <div data-door-name style={styles.doorName}>{featured ? `Play ${featured.title}` : 'Play'}</div>
+                <div style={styles.doorLine}>{featured ? short(featured.tagline || featured.description || '', 110) : 'Loading…'}</div>
+                <span data-door-go style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
+              </div>
+            </button>
+          {second && (
+            <button data-door="second" data-play-second style={{ ...styles.door, flex: 1 }} disabled={second.loading || !!second.error || !!loadingId} onClick={() => start(second.id)}>
+              <div data-door-art style={{ ...styles.doorArt, backgroundImage: second.cover ? `url(/scenarios/${second.id}/${second.cover})` : 'radial-gradient(ellipse at 70% 30%, #5a3d22 0%, #2a1c10 55%, #0b0a08 100%)' }} />
+              <div style={styles.doorShade} />
+              <DoorLife />
+              <div style={{ ...styles.doorText, gap: '6px', padding: 'clamp(12px, 1.8vw, 22px)' }}>
+                <div style={styles.doorKicker}>{second.madeNote ? 'Made from a single prompt' : 'Also here'}</div>
+                <div data-door-name style={{ ...styles.doorName, fontSize: 'clamp(18px, 1.7vw, 26px)' }}>Play {second.title}</div>
+                {second.madeNote && <div data-made-note style={styles.madeNote}>{second.madeNote}</div>}
+                <span data-door-go style={styles.doorGo}>{loadingId === second.id ? 'Loading…' : 'Play'}</span>
+              </div>
+            </button>
+          )}
+        </div>
         <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
           <div style={styles.doorShade} />
@@ -430,7 +451,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             </div>
             <FitBox>
               <div style={styles.cards}>
-                {metas.slice(1).map((m) => (
+                {metas.slice(2).map((m) => (
                   <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
                     <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
                     <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}</div>
