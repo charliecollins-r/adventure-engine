@@ -185,7 +185,7 @@ Triggered when approaching the exit corridor. The final puzzles must be solved u
 
 ### 5. Water Valve Toggle Panel
 - Puzzle widget: toggle panel controlling irrigation
-- Route water to specific channels (linked toggles — Myst Machine pattern)
+- Route water to specific channels (linked toggles — Machine World pattern)
 - Reward: Reveals submerged cartouche seal, drains flooded passages
 
 ### 6. Treasury Chest Keypad
@@ -225,7 +225,7 @@ Triggered when approaching the exit corridor. The final puzzles must be solved u
 | 19 | **Emergent Combination** | 7 item combinations creating specialized tools |
 | 20 | **Multi-Path Solution** | 3 distinct win conditions with different requirements |
 | 21 | **Rule Subversion** | Forged decree — using the tomb's own authority against its guardian |
-| 22 | **Myst Machine** | Water valve toggle panel — linked environmental controls |
+| 22 | **Machine World** | Water valve toggle panel — linked environmental controls |
 | 23 | **Power Routing** | Water channel routing — limited flow, choose which areas to activate |
 | 24 | **Perspective Alignment** | Star chart alignment reveals hidden passages from specific angles |
 | 25 | **Moral Fork** | Take the golden ushabti (greed, alerts Khepri) or leave it |

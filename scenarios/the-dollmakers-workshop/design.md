@@ -166,7 +166,7 @@ Triggered by bell trap, chemical reaction, or evidence. Voss becomes frantic, ch
 - Sequence puzzle widget: play notes in correct order (learned from Voss's lullaby)
 - Reward: rope coil + music box cylinder
 
-### 7. Furnace Sequence (Myst Machine)
+### 7. Furnace Sequence (Machine World)
 - Furnace startup requires correct lever sequence
 - Wrong sequence: dangerous fumes (noise + damage)
 - Correct sequence: furnace provides heat, opens furnace-area access
@@ -205,7 +205,7 @@ Triggered by bell trap, chemical reaction, or evidence. Voss becomes frantic, ch
 | 19 | **Emergent Combination** | Lacquer thinner + rag = improvised sedative |
 | 20 | **Multi-Path Solution** | 3 distinct escape paths |
 | 21 | **Rule Subversion** | Door pulls instead of pushes — breaking the expected rule |
-| 22 | **Myst Machine** | Furnace startup sequence — multi-step environmental puzzle |
+| 22 | **Machine World** | Furnace startup sequence — multi-step environmental puzzle |
 | 23 | **Power Routing** | Fuse routing — limited fuses for multiple systems |
 | 24 | **Perspective Alignment** | Mirror reveals pattern in dumbwaiter scratches |
 | 25 | **Moral Fork** | Free the sub-basement captive (uses rope) or escape alone |

@@ -664,7 +664,7 @@ You interface directly with the Convergence intelligence. You see what it sees: 
 | 19 | **Emergent Combination** | 18 combinations, many requiring items from multiple acts. The deepest chain: Stasis Fluid (Act 1) → Energy Dampener (Act 3) → Countermeasure (Act 5) |
 | 20 | **Multi-Path Solution** | 6 endings. Multiple routes through each act. Most objectives have 2-3 approaches. The game's core identity is player choice |
 | 21 | **Rule Subversion** | The Curator follows specimen protocols — use them against it (play dead, mimick a docile specimen). The Watcher redirects you — follow its redirections to discover what it's protecting |
-| 22 | **Myst Machine** | Power station toggle panel: route limited power to different city districts. Water valve system in the hydroponics bay controls bio-garden growth cycles |
+| 22 | **Machine World** | Power station toggle panel: route limited power to different city districts. Water valve system in the hydroponics bay controls bio-garden growth cycles |
 | 23 | **Power Routing** | City power grid: limited energy, choose which systems to activate. Shuttle systems: limited power cell charge, prioritize navigation vs. weapons vs. shields |
 | 24 | **Perspective Alignment** | Star chart alignment reveals hidden coordinates. Temple resonance patterns align to reveal hidden text. Observatory lens in the nexus focuses energy beams for puzzle solutions |
 | 25 | **Moral Fork** | Every ending is a moral choice. Smaller forks: free other specimens (risky, noisy, compassionate) or leave them (safe, cold). Help Echoes find peace (time-consuming, rewarding) or ignore them |
@@ -752,7 +752,7 @@ Act 4: Fragment 4 (Library) ─────────┘    Gates ALL alien te
 **6. Engineering Power Reroute (Toggle Panel)**
 - Puzzle widget: toggle panel controlling power distribution
 - Route power to shuttle bay without triggering alarms
-- Pattern: Myst Machine
+- Pattern: Machine World
 
 **7. Shuttle Repair (Multi-step)**
 - Install power cell, reconnect fuel line, initialize navigation
@@ -794,7 +794,7 @@ Act 4: Fragment 4 (Library) ─────────┘    Gates ALL alien te
 **14. Power Station Restoration (Toggle Panel)**
 - Puzzle widget: city power grid toggles
 - Limited total power — choose which districts to activate
-- Pattern: Power Routing + Myst Machine
+- Pattern: Power Routing + Machine World
 
 **15. Weapon Vault Biometric Bypass (Multi-step)**
 - Alien biometric lock → use severed neural tendril + echo stabilizer + power cell adapter

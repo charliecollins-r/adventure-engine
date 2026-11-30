@@ -125,7 +125,7 @@ Waist-deep water. Hull integrity dropping below 52%. Tanaka becomes enraged (che
 
 ## Puzzle Breakdown
 
-### 1. Emergency Keypad (Pattern #22 — Myst Machine)
+### 1. Emergency Keypad (Pattern #22 — Machine World)
 - **Type**: Keypad (4-digit code)
 - **Solution**: `0451` (station registry number, found on supply crate)
 - **View**: Main (on emergency systems panel)
@@ -184,7 +184,7 @@ The emergency override code `0451` is found on the supply crate registration sta
 | 19 | Emergent Combination | Cable + multi-tool = spliced cable. Flare + specimen = creature lure. Visor + sealant = fixed helmet |
 | 20 | Multi-Path Solution | Three complete win conditions, each with distinct requirements and difficulty |
 | 21 | Rule Subversion | Using Tanaka's own specimens against her (creature lure exploits her obsession) |
-| 22 | Myst Machine | Emergency keypad — standalone puzzle widget with code input |
+| 22 | Machine World | Emergency keypad — standalone puzzle widget with code input |
 | 23 | Power Routing | Ballast system: close valves → seal leak → redirect pressure → toggle fill pattern. A multi-step mechanical chain |
 | 24 | Perspective Alignment | Looking through viewport/sonar shows escalating creature behavior that contextualizes the urgency |
 | 25 | Moral Fork | Ballast blow surfaces Tanaka too (she lives, arrested). Pod escape leaves her behind (she dies with the station). Radio rescue — uncertain outcome for her |

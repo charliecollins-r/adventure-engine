@@ -145,7 +145,9 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `author` | string | no | Creator name or "ai-generated". |
 | `difficulty` | `"easy"` `"medium"` `"hard"` `"nightmare"` | yes | Affects expectations, not engine behavior. |
 | `estimated_minutes` | number | yes | Approximate play time. |
+| `made_note` | string | no | A line on how this adventure was made, shown with it on the main menu when it is the second adventure in `scenarios/manifest.json` (its door sits under the flagship's). |
 | `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
+| `tagline` | string | no | A one-line, spoiler-free teaser shown on the title-screen menu (the description can give away too much there). Default: `description`. |
 | `cover` | string | no | A painting (path in the scenario folder) shown full screen behind the title-screen menu. Default: the first view's background. |
 | `menu_audio` | string | no | A looping ambience (path in the scenario folder) under the title screen, faded in. Starts on the first click or key if the browser blocks autoplay; stops when the game starts. Make it a seamless loop. |
 | `menu_audio_volume` | number | no | Its volume, 0..1. Default 0.7. |
@@ -895,7 +897,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text). `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are ignored and the cursor shows a wait sign; **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are ignored and the cursor shows a wait sign; **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -1506,8 +1508,33 @@ A view with `cctv` shows other rooms live, as their cameras see them: each camer
 | `filter` | CSS filter for the camera picture. Default: a green monochrome CCTV grade. |
 | `overlay` | An image drawn over the whole feed, ungraded: scanlines, a screen edge, a recording dot (16:9). |
 | `static` | A sprite sheet of static (frames across one row), shown for a moment when the camera switches. |
+| `camera_flag` | A flag holding the view id of the camera to open on. Set it just before the `set_view` (a monitor's Look sets `cctv_camera` to its room), so each monitor opens its own camera. Default: the first camera. |
 
-The validator checks that every camera is a view and that the overlay and static files exist.
+**Monitors on the wall (`object.screen_feed`).** An object with `screen_feed` shows its room live inside its own hotspot box, like a painted monitor that really works: the room's picture covers the box, centred on `focus`, with soft scanlines, a glass sheen and the corners rounded by `radius`. A patrol walking through that room crosses the little screen too. Give the object a Look that sets the `camera_flag` and opens the feed view, and the player can lean in on any monitor:
+
+```json
+{
+  "id": "hub_screen_center", "name": "Center Monitor", "position": { "x": 390, "y": 180 }, "size": { "width": 127, "height": 114 },
+  "screen_feed": { "view": "act1_stasis_hold", "focus": { "x": 0.42, "y": 0.55 }, "radius": "18%", "opacity": 1,
+    "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
+    "when": [ { "type": "flag_is", "flag": "curator_glimpsed", "value": "true" } ] },
+  "interactions": [ { "verb": "look", "then": [
+    { "type": "set_flag", "flag": "cctv_camera", "value": "act1_stasis_hold" }, { "type": "set_view", "view": "act1_security_cctv" } ] } ]
+}
+```
+
+| `screen_feed` field | Meaning |
+| --- | --- |
+| `view` | The room the camera watches. |
+| `focus` | The part of the room to centre on, as fractions of the picture (default 0.5, 0.5). |
+| `filter` | CSS filter (default: the `cctv` green grade). Match the painting's screens: The Harvest uses teal. |
+| `radius` | CSS border-radius of the glass (default `14%`). |
+| `opacity` | How strongly the feed covers the painted screen (default 0.92). |
+| `when` | Only while these conditions hold (for example once the cameras wake); until then the painted screen shows. |
+
+Paint the monitor's glass blank (dark, faintly glowing, no picture) so the feed sits inside it cleanly: a picture painted on the glass shows around the feed's rounded corners.
+
+The validator checks that every camera and every `screen_feed` is a view, the overlay and static files exist, and the `camera_flag` is in `flags`.
 
 ### Sensing patrols
 
@@ -1717,9 +1744,9 @@ This is terrifying game design. The killer is an active opponent who responds to
 ]
 ```
 
-Win conditions are informational — the actual win is triggered by `game_over` effects on specific interactions. They're listed here for documentation and validation.
+An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
-Lose conditions include `caught` (built into the killer AI system) and optional `time_limit` (global countdown).
+`time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
 
 ---
 
@@ -2140,7 +2167,7 @@ The constraining object (clock, lock housing, sign) has its own `hand` or `use_i
 }
 ```
 
-#### Pattern 22: The Myst Machine
+#### Pattern 22: The Machine World
 *Inspired by: Myst*
 
 An environmental puzzle with multiple interacting controls. A panel with dials, switches, and a lever. Set the controls based on clues found elsewhere, then activate. Wrong settings generate noise.
@@ -2278,7 +2305,7 @@ Speed-runners skip it and gamble. Cautious players spend the extra clicks and st
 
 An action in one view produces an observable effect in another. Bang on the pipes in the main room → water pressure gauge changes in the bathroom closeup. Flip a breaker in the fuse box view → a device powers on in the main room. The player must explore multiple views to understand spatial cause-and-effect.
 
-Different from the Myst Machine (a single panel with co-located controls). The Echo is about understanding how physically separated spaces connect through hidden systems.
+Different from the Machine World (a single panel with co-located controls). The Echo is about understanding how physically separated spaces connect through hidden systems.
 
 *Schema: An interaction in one view's object sets flags or states on objects in another view. The player must `set_view` to observe results and map the connections.*
 

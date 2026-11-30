@@ -547,7 +547,7 @@ This is critical to the 10-hour experience: death isn't common, but setbacks com
 | 19 | **Emergent Combination** | Candle + barometer glass = focused light; Napkin + chemical = filter cloth; Rubber tubing = siphon tool; Quill + ink + signature knowledge = forged document |
 | 20 | **Multi-Path Solution** | 5 distinct endings; multiple ways to access most areas (key vs. lockpick vs. acid); multiple ways to handle Whitmore |
 | 21 | **Rule Subversion** | The brass bell (summon killer item) becomes the escape tool (crystal shatter); the chess knight (game piece) is a lead weight for a balance mechanism; the machine (Blackwood's prison) becomes the key to understanding/ending |
-| 22 | **Myst Machine** | The furnace valve panel (toggle_panel); The machine control panels (multiple dial widgets) |
+| 22 | **Machine World** | The furnace valve panel (toggle_panel); The machine control panels (multiple dial widgets) |
 | 23 | **Power Routing** | Furnace steam routing — limited pressure, choose which systems to power |
 | 24 | **Perspective Alignment** | Gallery sculpture rotation reveals hidden angles; Observatory telescope reveals ground details; Miniature room models reveal real room secrets |
 | 25 | **Moral Fork** | Sedate Whitmore (efficient but drugging an old woman); Save Blackwood (hardest path); Destroy the machine (decisive but violent); Take the keys and leave (selfish but safe); Become the next watcher (tragic) |

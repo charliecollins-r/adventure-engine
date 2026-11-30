@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
-import type { CctvFeed as CctvFeedDef } from '../engine/types';
+import type { CctvFeed as CctvFeedDef, ScreenFeed as ScreenFeedDef } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { resolveAsset } from '../engine/assetResolver';
 import { SpriteObject } from './SpriteObject';
@@ -14,21 +14,75 @@ const SX = 960 / 960, SY = 540 / 720;
 const depthZ = (y: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, y)) * (540 / 720));
 const DEFAULT_FILTER = 'grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)';
 
-export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvFeedDef }) {
-  const [cam, setCam] = useState(0);
-  const [staticUntil, setStaticUntil] = useState(0);
+/** One room's live picture at 960x540: its painting, visible sprites and any patrol walking through it now. */
+export function FeedPicture({ engine, viewId, filter }: { engine: ScenarioEngine; viewId: string; filter?: string }) {
+  const scenarioId = engine.getScenario().metadata.id;
+  const view = engine.getScenario().views.find((v) => v.id === viewId);
+  if (!view) return null;
+  const area = engine.getWalkArea(viewId);
+  const objects = engine.getVisibleObjects(viewId).filter((o) => o.sprite);
+  const patrols = engine.getPatrolSightings(viewId).filter((p) => p.sprite);
+  return (
+    <div style={{ ...styles.picture, filter: filter ?? DEFAULT_FILTER }}>
+      {view.background_file && <img src={resolveAsset(scenarioId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
+      {objects.map((o) => (
+        <SpriteObject key={o.id} sprite={o.sprite!} shadow={o.shadow} scenarioId={scenarioId} x={o.position.x} y={o.position.y}
+          scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} passThrough fixedFrame={engine.getSpriteFrame(o)}
+          layerZ={area ? (o.layer === 'floor' ? 2 : depthZ(o.position.y)) : undefined} />
+      ))}
+      {patrols.map((p) => (
+        <SpriteObject key={`patrol:${p.id}`} patrolId={p.id} passThrough opacity={p.opacity} scenarioId={scenarioId}
+          sprite={{ ...p.sprite!, scale: p.sprite!.scale * (area ? depthScaleAt(area, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
+          shadow={p.shadow} x={p.x} y={p.y} scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} layerZ={area ? depthZ(p.y) : 5} />
+      ))}
+    </div>
+  );
+}
+
+/** Redraws its parent every `ms` (every frame by default): a patrol moves on the game clock. */
+function useTicker(ms = 0) {
   const [, setTick] = useState(0);
+  useEffect(() => {
+    let raf = 0, last = 0;
+    const loop = (t: number) => { if (t - last >= ms) { last = t; setTick((n) => (n + 1) % 1_000_000); } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [ms]);
+}
+
+/**
+ * object.screen_feed: a small live feed fitted into a painted monitor (the object's hotspot box). The room's
+ * 16:9 picture covers the box, centred on `focus`, with soft scanlines and a glass sheen. Never takes clicks.
+ */
+export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; feed: ScreenFeedDef; box: { x: number; y: number; w: number; h: number } }) {
+  useTicker(66);
+  const s = Math.max(box.w / 960, box.h / 540);
+  const fx = feed.focus?.x ?? 0.5, fy = feed.focus?.y ?? 0.5;
+  const left = Math.min(0, Math.max(box.w - 960 * s, box.w / 2 - fx * 960 * s));
+  const top = Math.min(0, Math.max(box.h - 540 * s, box.h / 2 - fy * 540 * s));
+  return (
+    <div data-screen-feed={feed.view} style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden',
+      borderRadius: feed.radius ?? '14%', opacity: feed.opacity ?? 0.92, pointerEvents: 'none', zIndex: 1, background: '#020806' }}>
+      <div style={{ position: 'absolute', left, top, width: 960, height: 540, transform: `scale(${s})`, transformOrigin: '0 0' }}>
+        <FeedPicture engine={engine} viewId={feed.view} filter={feed.filter} />
+      </div>
+      <div style={styles.miniGlass} />
+    </div>
+  );
+}
+
+export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvFeedDef }) {
+  const [cam, setCam] = useState(() => {
+    const want = feed.camera_flag ? engine.getFlags()[feed.camera_flag] : undefined;
+    const i = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view)).findIndex((c) => c.view === want);
+    return Math.max(0, i);
+  });
+  const [staticUntil, setStaticUntil] = useState(0);
+  useTicker();
   const scenarioId = engine.getScenario().metadata.id;
   const cameras = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view));
   const camera = cameras[Math.min(cam, cameras.length - 1)];
 
-  // redraw every frame: the patrol moves on the game clock
-  useEffect(() => {
-    let raf = 0;
-    const loop = () => { setTick((t) => (t + 1) % 1_000_000); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
   const switchTo = (d: number) => {
     if (cameras.length < 2) return;
@@ -46,28 +100,12 @@ export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvF
   }, [cameras.length]);
 
   if (!camera) return null;
-  const view = engine.getScenario().views.find((v) => v.id === camera.view)!;
-  const area = engine.getWalkArea(camera.view);
-  const objects = engine.getVisibleObjects(camera.view).filter((o) => o.sprite);
-  const patrols = engine.getPatrolSightings(camera.view).filter((p) => p.sprite);
   const showStatic = performance.now() < staticUntil && feed.static;
   const staticFrame = Math.floor(performance.now() / 70) % (feed.static?.columns ?? 1);
 
   return (
     <div data-cctv={camera.view} style={styles.root}>
-      <div style={{ ...styles.picture, filter: feed.filter ?? DEFAULT_FILTER }}>
-        {view.background_file && <img src={resolveAsset(scenarioId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
-        {objects.map((o) => (
-          <SpriteObject key={o.id} sprite={o.sprite!} shadow={o.shadow} scenarioId={scenarioId} x={o.position.x} y={o.position.y}
-            scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} passThrough fixedFrame={engine.getSpriteFrame(o)}
-            layerZ={area ? (o.layer === 'floor' ? 2 : depthZ(o.position.y)) : undefined} />
-        ))}
-        {patrols.map((p) => (
-          <SpriteObject key={`patrol:${p.id}`} patrolId={p.id} passThrough opacity={p.opacity} scenarioId={scenarioId}
-            sprite={{ ...p.sprite!, scale: p.sprite!.scale * (area ? depthScaleAt(area, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
-            shadow={p.shadow} x={p.x} y={p.y} scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} layerZ={area ? depthZ(p.y) : 5} />
-        ))}
-      </div>
+      <FeedPicture engine={engine} viewId={camera.view} filter={feed.filter} />
       {showStatic && (
         <div style={{ ...styles.fill, zIndex: 3000, backgroundImage: `url(${resolveAsset(scenarioId, feed.static!.file)})`,
           backgroundSize: `${feed.static!.columns * 100}% 100%`, backgroundPosition: `${(staticFrame / Math.max(1, feed.static!.columns - 1)) * 100}% 0` }} />
@@ -92,5 +130,7 @@ const styles: Record<string, CSSProperties> = {
   controls: { position: 'absolute', left: '50%', top: 12, transform: 'translateX(-50%)', zIndex: 3100, display: 'flex',
     alignItems: 'center', gap: 10, padding: '4px 10px', borderRadius: 6, background: 'rgba(0,20,12,0.65)', border: '1px solid rgba(120,255,180,0.35)' },
   btn: { background: 'transparent', border: 'none', color: '#a8ffc8', fontSize: 18, cursor: 'pointer', padding: '2px 6px' },
+  miniGlass: { position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 3000, boxShadow: 'inset 0 0 10px 3px rgba(0,0,0,0.7)',
+    background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at 30% 20%, rgba(220,255,240,0.16), transparent 55%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)' },
   label: { color: '#a8ffc8', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 14, minWidth: 18, textAlign: 'center' },
 };

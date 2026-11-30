@@ -150,7 +150,7 @@ Triggered after 3+ memory fragments surface or Chen becomes suspicious. Interval
 - Same code as safe (Chen reuses his birthday — Dual-Purpose knowledge)
 - Contains: sedative vial, pipe wrench
 
-### 5. Power Toggle Panel (Myst Machine / Power Routing)
+### 5. Power Toggle Panel (Machine World / Power Routing)
 - Puzzle widget: 3-switch toggle panel with labels
 - EXTRACTION RIG / SECURITY-CAMS / COOLING SYS
 - Solution for broadcast path: [ON, OFF, OFF]
@@ -194,7 +194,7 @@ Triggered after 3+ memory fragments surface or Chen becomes suspicious. Interval
 | 19 | **Emergent Combination** | Electrode patch + data cable = reversed headset; sedative + tea = trap |
 | 20 | **Multi-Path Solution** | 4 win conditions, each with different moral weight |
 | 21 | **Rule Subversion** | Neural extraction headset reversed to WRITE memories instead of read |
-| 22 | **Myst Machine** | Power toggle panel — interconnected system with tradeoffs |
+| 22 | **Machine World** | Power toggle panel — interconnected system with tradeoffs |
 | 23 | **Power Routing** | 3 systems, limited power — choose what to activate |
 | 24 | **Perspective Alignment** | Memory fragments only make sense when cross-referenced with physical evidence |
 | 25 | **Moral Fork** | Escape with evidence (justice) vs. erase Chen's memory (personal safety, no justice) |

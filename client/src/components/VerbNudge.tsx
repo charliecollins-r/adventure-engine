@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { VERB_CURSORS } from './GameView';
+import { VERB_ICONS } from '../cursors';
 
 const ORDER = ['look', 'move', 'hand', 'talk'];
-const iconOf = (verb: string) => VERB_CURSORS[verb]?.match(/url\("([^"]+)"\)/)?.[1] ?? '';
+const iconOf = (verb: string) => VERB_ICONS[verb] ?? '';
 
 /**
  * The quiet tutorial (setting.tutorial.style "nudge"): a small badge at the top of the picture, a mouse with its

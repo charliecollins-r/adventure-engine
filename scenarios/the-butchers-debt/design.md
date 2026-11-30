@@ -210,7 +210,7 @@ Triggered when Sal discovers his evidence is missing. Check interval plummets to
 | 18 | **Red Herring** | Display case, some filing cabinet drawers, coat rack hat |
 | 19 | **Emergent Combination** | Crowbar + chain = reinforced pry bar; knife + apron = wrapped blade |
 | 20 | **Multi-Path Solution** | 3 distinct paths: law, force, blackmail |
-| 22 | **Myst Machine** | Circuit breaker panel controls interconnected dock systems |
+| 22 | **Machine World** | Circuit breaker panel controls interconnected dock systems |
 | 25 | **Moral Fork** | Call police (justice) vs. blackmail Tony (survival, morally gray) |
 | 27 | **Point of No Return** | Taking the black book triggers eventual Closing Time phase |
 | 28 | **Camouflage** | Close the filing cabinet, straighten the office after searching |

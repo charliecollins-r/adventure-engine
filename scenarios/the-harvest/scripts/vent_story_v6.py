@@ -5,6 +5,11 @@ doc. Room geometry (exits, floors, people's hotspots) was read off the paintings
 """
 import copy, json
 
+def tele(text):
+    """The Keth-Vari speaks into his head: a telepathic line (violet italic, the voice doubled with a long echo)."""
+    return {'type': 'message', 'text': text, 'style': 'telepathic'}
+
+
 def S(o):
     return o
 

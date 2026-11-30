@@ -17,6 +17,35 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 6. **A `design.md`** — story/puzzle design doc with ready-to-paste image generation prompts
 7. **Registration** — add to `scenarios/manifest.json`
 
+**Before you write anything, read "Ground Rules" (right below) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
+
+### Ground Rules (read these first)
+
+1. **Schema first, no code.** Everything is JSON. If you think you need engine code, search `docs/SCENARIO_SCHEMA.md` first: it almost always exists.
+2. **Item IDs are not object IDs.** `has_item`, `use_item`'s `item`, `remove_item` and `combinations` take the **item** ID (`brass_key`), never the world object you picked it up from (`key_on_hook`).
+3. **Consumption is explicit.** Items stay in the inventory until `remove_item` or `consumes: true` removes them.
+4. **No soft-locks.** Before any `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, one-shot dialogue choice or meter drain, check every later place that needs it. The soft-lock search (section 10) is the proof; run it after every puzzle change.
+5. **First match wins for interactions, last match wins for hints.** Put the most specific interaction first. Put a view's unconditional hint *first* in its `hints` list, the specific ones after it.
+6. **Never leave a click silent.** Every object has a `look`; give `hand` and `talk` a line wherever a player will try them. The engine has a fallback, but your own line is always better.
+7. **A death is fair only with a warning.** LOOK at the danger warns first; the `game_over` has a `title`, a `reason` that says what went wrong and hints what to do instead, and Undo brings the player back.
+8. **One file, no duplicate keys.** A key written twice in the same object parses fine and the *last* one silently wins. Edit existing blocks; never append a second `sprite` or `shadow`.
+9. **Hotspots are top-left, sprites are bottom-centre.** Object `position` is the hotspot's top-left corner; a `sprite` and a character placement are anchored at the feet (bottom centre). Everything is in the 960x720 space (section 5).
+10. **Floors are open floor only.** A `walk_area` never reaches behind furniture, or the character looks like he is standing on it (Walkable Floors, section 3).
+11. **Voice needs effects, not `response`.** The `response` shorthand is a plain message. Any line you may voice later should be a `message` effect so it can carry `voice`.
+12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
+
+### Fast path: a playable one-room adventure in minutes
+
+A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
+
+1. **Design on paper first** (5 to 8 objects): the goal (a door), the puzzle chain that opens it (an item, a combination, a code you read somewhere), one fair death with a warning, and a hint per step. Write it as a short `design.md`.
+2. **Write `scenario.json`** starting from the reference escape `.claude/skills/scenario-builder/examples/snowbound-observatory/scenario.json` (one room in house style: a combination, a code read in the room and entered on a keypad, a warned death, a meter with a refill, ordered hints, and the door's locked/unlocked interactions in the right order) or from the Complete Minimal Example (section 11): one view, its objects, items, one `combinations` entry, a `puzzle_widgets` keypad for the code (Keypads and Close-ups below), and a winning `game_over` effect.
+3. **Leave the art out for now**: no `background_file`, so nothing is missing (No Art Yet below). Put the Gemini prompts in `design.md`.
+4. **Check it**: `node tools/validate-scenario.mjs <path>/scenario.json`, then `node tools/softlock-search.mjs <path>/scenario.json --goal win`. Fix what they report until the validator shows 0 errors and the search says the start can win with 0 soft-locked states.
+5. **Register and play** (section 10). Then add the paintings, re-run the validator, and fit the hotspots to the art (section 5).
+
+Cold-start agents following this path have built validated, provably winnable one-room escapes in about 90 seconds to two minutes.
+
 ---
 
 ## 1. Package Structure
@@ -131,6 +160,20 @@ When several screens must read as one place (a maze, corridor runs, decks of a s
 - Place in `backgrounds/` subfolder
 - File name should match the `background_file` path in JSON (e.g., `backgrounds/main_room.webp`)
 - Any resolution works — the engine scales to fit with `object-fit: cover`
+
+### Editing a Painting (never install the edit itself)
+
+To remove or add one thing in an approved background (a railing, a pod, a hatch), make a copy with that area filled solid magenta and ask the image tool to "repaint ONLY the magenta area". Image tools re-render every pixel of what they return, a little softer each time, so never install the returned picture whole: merge only the edited area back into the original (The Harvest uses `scenarios/the-harvest/scripts/merge_bg_edit.py`, which aligns the edit to the original and blends in only what changed). Then re-check the hotspots with `tools/preview-hotspots.mjs`.
+
+### Checking a Painting Against Its Hotspots
+
+Before installing a new background, draw your hotspots on it:
+
+```bash
+node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view> --image path/to/new.webp --out /tmp/check.png
+```
+
+Gold boxes are objects, blue boxes are exits, green marks sprite anchors, red the character's feet. Move the boxes to what was actually painted (things never land exactly where the prompt asked), then install the image and run `--clean --ghosts` to see the character standing at sample spots on the floor.
 
 ---
 
@@ -542,7 +585,14 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `item_count` | `count` | Player has >= this many items |
 | `not_in_view` | `view` | Player is NOT in this view |
 | `widget_solved` | `widget` | A puzzle widget has been solved |
+| `meter_below` / `meter_above` | `meter`, `threshold` | A meter's value is < / > the threshold |
+| `cycle_is` | `cycle`, `phase` | A `cycles` rhythm is in this phase |
+| `patrol_near` | `patrol` | That patrol is about to come into, or is in, the player's room |
+| `patrol_active` | `patrol` | That patrol is mid-sweep anywhere |
+| `pursuer_near` | `pursuer`, `threshold` | A pursuer is within `threshold` steps |
+| `checkpoint_is` | `value` | The last checkpoint set has this id |
 | `any_of` | `conditions[]` | At least ONE sub-condition is true (OR) |
+| (not implemented) | | `time_after`, `time_before` (always true) and `killer_is` (always false): don't use them |
 | `all_of` | `conditions[]` | ALL sub-conditions are true (AND) |
 
 ### Effects Reference
@@ -564,6 +614,8 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `show_closeup` | `image` | Show detail image in overlay |
 | `show_dialogue` | `prompt`, `choices[]` | Show branching dialogue UI |
 | `open_widget` | `widget` | Open a puzzle widget overlay (keypad; see `docs/SCENARIO_SCHEMA.md` → Puzzle Widgets) |
+| `meter_add` | `meter`, `amount` | Add to a meter (negative drains it) |
+| `meter_set` | `meter`, `value` | Set a meter (a number, or `"max"` to refill) |
 | `game_over` | `result` ("win"/"lose"), `reason` | End the game |
 | `advance_phase` | `phase` | Move to a new game phase |
 | `start_hiding` | — | Player starts hiding |
@@ -599,6 +651,8 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 - `icon_file`: path to inventory icon image (relative to scenario folder)
 - `examine`: interactions triggered when the player examines the item in inventory
 
+
+**Icons.** `icon` is a built-in icon name: vial, shard, probe, card, crystal, tube, tag, helmet, map, tendril, box, cell, disruptor, chip, flask, beacon, blueprint, weapon, antenna, key, book, badge, rope, knife, wrench, bottle, matches, mirror, compass, gear, coin, lens, scroll, potion, gem, document, note, photo, fire, flashlight. Anything else (an emoji included) shows a plain ◆. For your own art use `icon_file` (a PNG in `items/`; see `docs/ART_GUIDE.md`).
 ### Combinations
 
 Craft two items into a new one:
@@ -663,6 +717,69 @@ The `show_dialogue` effect pauses the game and shows a conversation modal:
 
 Choices with `when` conditions are hidden if conditions aren't met — the player only sees available options.
 
+### Keypads and Close-ups
+
+A **code puzzle** is a `puzzle_widgets` entry opened by an `open_widget` effect. The code is usually something the player reads elsewhere in the room:
+
+```json
+"puzzle_widgets": [
+  { "id": "door_lock", "widget_type": "keypad", "presentation": "overlay",
+    "config": { "title": "Planet lock", "prompt": "Four brass dials, each engraved with a planet.",
+                "keys": ["Saturn", "Luna", "Mars", "Sol", "Venus", "Jupiter"], "solution": ["Saturn", "Luna", "Mars", "Sol"],
+                "fail_text": ["The dials grind back to the start.", "Nothing. The lock stays cold."] },
+    "on_solve": [ { "type": "set_state", "object": "iron_door", "state": "unlocked" }, { "type": "message", "text": "The bolts slide back." } ],
+    "on_fail": [ { "type": "set_flag", "flag": "tried_lock", "value": "true" } ],
+    "max_attempts": 3,
+    "on_max_fail": [ { "type": "message", "text": "Guessing isn't working. Somewhere in this room, someone wrote the order down." } ] }
+],
+```
+
+…and on the door: `{ "verb": "hand", "when": [ { "type": "object_state", "object": "iron_door", "state": "locked" } ], "then": [ { "type": "open_widget", "widget": "door_lock" } ] }`. The code submits itself once `code_length` keys (default: the solution's length) are pressed. `on_fail` runs after every wrong entry (the in-widget `fail_text` lines cycle as well), `on_max_fail` after every `max_attempts` wrong tries; the keypad never locks the player out. Keep both harmless or recoverable: the soft-lock search does try a wrong entry, so a penalty there that can't be undone is a soft-lock. Keys can be plain strings or `{value, label, image}`. Swap the door's interaction once it is unlocked (`object_state` or `widget_solved`) so the keypad doesn't reopen. Full reference: SCENARIO_SCHEMA → Puzzle Widgets.
+
+A **close-up** is just another view with `back_label` (the "◀ Desk" button returns to where you came from). Enter it from an object in the room:
+
+```json
+{ "verb": "look", "then": [ { "type": "set_view", "view": "desk_closeup" } ] }
+```
+
+Close-ups have no character placement and cost nothing on meters.
+
+**Code clues and "No text".** Image prompts end with "No text" because generators garble letters. For a code painted in the world (a stencil reading 4173, glyphs on a wall), either ask for the marks explicitly in that one prompt and check them in the result, or paint the area plain and draw the code on top as a small sprite or a close-up you compose yourself. Never let a puzzle depend on text you haven't read in the final image.
+
+### No Art Yet
+
+A scenario plays without any images. Leave `background_file` out of every view (the view shows `setting.room_style` and each object's `visual.color` box), and leave out sprites and `icon_file`s (items show their `icon` text or emoji). The validator only errors on files you name that don't exist. Put a ready-to-paste Gemini prompt for each view in `design.md` (section 9), then add `background_file` once the painting exists and fit the hotspots to it (section 5).
+
+### Pressure and Timers
+
+What works today:
+- **A countdown you spend**: a `meters` entry (`"candle"`, `max` 6, `"style": "bar"`, `warnings`, and `on_empty` with a losing `game_over`), drained by `{ "type": "meter_add", "meter": "candle", "amount": -1 }` on slow or risky actions. `cost_per_move` drains it on every room change instead (it does nothing in a one-room game). SCENARIO_SCHEMA → Meters.
+- **Something on a timer**: `delay_then` (`seconds`, `effects`) for a beat after an action, e.g. a guard arriving 8 s after a noise. Patrols (SCENARIO_SCHEMA → Patrols and the game clock) sweep rooms on a real clock; they need more than one room to be fair.
+- **Escalation by state**: `events` with a `trigger` condition run their `effects` once when it becomes true (SCENARIO_SCHEMA → Events).
+
+A meter with warnings, a death and a refill (from the reference escape):
+
+```json
+"meters": [
+  { "id": "warmth", "label": "Warmth", "max": 6, "style": "bar",
+    "warnings": [ { "at": 3, "message": "My fingers have stopped arguing with me. That's not a good sign." },
+                  { "at": 1, "message": "I can't feel my feet. I need that stove. Now." } ],
+    "on_empty": [ { "type": "game_over", "result": "lose", "title": "Another Fixed Star",
+                    "reason": "You froze stiff beside a perfectly good stove. Warm your hands at it whenever the cold starts talking." } ] }
+],
+```
+
+Drain it with `{ "type": "meter_add", "meter": "warmth", "amount": -1 }` on a one-time step; refill it with `{ "type": "meter_set", "meter": "warmth", "value": "max" }` (HAND the stove).
+
+**Time pressure without soft-locks.** A meter that can run out leaves states where the player is alive but can no longer win, and the search counts those as soft-locked. Pick one of these, on purpose:
+- **Drain only on one-time progress steps** (the first time each puzzle step happens) and keep the total below `max`. The pressure is felt through `warnings`, and the death never actually fires on the winning route.
+- **Give a refill** on a repeatable action (a vent to breathe at, a candle stub to light) so no state is doomed.
+- **Make running out a death, not a doom**: `on_empty` ends the game with a fair `reason`, and Undo or a checkpoint brings the player back. Then search with `--ignore-meters` (sound only when running out can only kill).
+
+Never drain from a keypad's `on_fail`/`on_max_fail`, a `talk`, a `look`, or any action the player can repeat freely, unless a refill covers it.
+
+What does **not** work yet: `time_after`/`time_before` conditions and event triggers, phase `starts_when`, and `lose_conditions[].time_limit`. Don't build on them.
+
 ### Object Sprites (Animated World Objects)
 
 ```json
@@ -689,6 +806,27 @@ Choices with `when` conditions are hidden if conditions aren't met — the playe
 ```
 
 Object sprites are bottom-center anchored at the object's position, and the rendered sprite itself is the click target. `size` is only used by the editor for sprite objects (see `docs/ART_GUIDE.md` → Anchoring).
+
+### Writing the Words
+
+Text is most of what the player experiences. The house style (King's Quest V/VI, with lessons from playtesting):
+
+- **The character thinks out loud, in first person.** "Locked. Of course it's locked." not "You see a locked door." Short, wry, a little lighter than the situation. Death screens, hints and tutorial tips are the exception: they talk to the player.
+- **He only names what he knows.** No room names, device names or creature names before he has seen or learned them. A strange machine is "a cabinet humming like a fridge", until something tells him what it is. Use flags (`lab_visited`, `cat_seen`) to change a line once he knows.
+- **No English on alien or ancient things.** A screen on an alien ship shows glyphs and pictures; describe what they look like. A code he can read must be written in something he can read.
+- **Never name the verbs in a spoken line.** Not "HAND it to climb across": "I could climb across."
+- **Every clue survives the joke.** Lines can be funny, but the fact the player needs (the order of the dials, which pipe is hot) must still be plainly in the text.
+- **Every click answers.** LOOK, HAND and TALK on anything a player will try get their own line, even if it is "It's bolted down. Everything here is bolted down."
+- **Deaths have bite and a hint.** Sierra-style: a punchline title, then a `reason` that tells the player, kindly, what they should have done ("Maybe find out where that hum is coming from before grabbing it.").
+- **Keep the story consistent.** One backstory, one name per thing, and nothing that contradicts what an earlier room said. Re-read the whole script once at the end.
+
+### Sound and Voices
+
+- **Room sound**: `setting.ambient_audio` (a default) and view `ambient_audio` (per room; `[]` is silence). Tracks fade between rooms by themselves. `setting.music` carries across rooms; view `enter_sound` plays on arrival.
+- **Effects**: `setting.sounds` keys (`item_pickup`, `combine`, `death`, `win`, `room_transition`, plus your own) played by `play_sound`; a `game_over` takes its own `sound`.
+- **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
+- **Making voices** (ElevenLabs or similar): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. Trim the silence at both ends and master every voice clip to the same loudness (the flagship uses about -16 LUFS for voices, quieter for radio voices and background beds) so no line is louder than the room. Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
+- **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
 
 ---
 
@@ -792,7 +930,9 @@ Add dynamic glow effects per view:
 ]
 ```
 
-The engine checks these after every interaction (and after each `delay_then` batch). When one is met, the game shows a win/lose screen with the `description`. Win conditions are checked first.
+The engine checks these after every interaction (and after each `delay_then` batch). When one is met, the game shows a win/lose screen with the `description`. Win conditions are checked first. An entry without `conditions` is only documentation.
+
+The other way to end the game is a `game_over` effect on the action itself, which is usually clearer: `{ "type": "game_over", "result": "win", "title": "Free!", "reason": "You step out into the dawn." }`. `title` is the heading, `reason` the text under it, and an optional `sound` replaces `setting.sounds.death`. Every death should have a fair warning first (a LOOK that says it's dangerous) and its `reason` should hint at what to do instead.
 
 ---
 
@@ -911,10 +1051,18 @@ cd client && npx tsc -b
 
 ```bash
 node tools/validate-scenario.mjs scenarios/my-scenario/scenario.json
-node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal "flag:escaped=true"
+node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal win
 ```
 
+Both take any path, so you can check a package before it is registered or while it lives outside `scenarios/`.
+
 The validator catches duplicate keys, `use_item` without `item`, object IDs used as item IDs, dangling references, missing assets, malformed lights, off-screen pickups and mis-ordered hints. The soft-lock search explores every reachable state with the real engine and reports any state from which the goal can't be reached.
+
+**Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
+
+**Keypads shortcut the shortest win.** The search already knows every code, so with a keypad its shortest win can go straight to the lock and skip the clue. To prove the clue is reachable, run it again with the clue's flag as the goal (`--goal flag:code_read=true`). Don't gate the keypad on that flag just for the proof: a player who guesses the code should still get in.
+
+**What it does not see.** It tracks only what can affect the goal, so "deaths reachable" lists only deaths that touch the goal's flags, states and items: `deaths reachable (0)` next to a perfectly reachable death off the winning path is normal. Keypads: it tries the correct code, one wrong entry and walking away, so `on_fail` effects are explored (repeated wrong entries count too). Meters are part of its state (`--ignore-meters` leaves them out). Patrols and pursuers are off, and cycles stay on their first phase, so playtest those in the browser. It cannot see screen positions: the validator warns on off-screen pickups, but only a look in the browser shows a hotspot hidden behind a sprite.
 
 ### Common Mistakes
 
@@ -923,17 +1071,24 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 | Object ID not in view's `objects` array | Object doesn't appear | Add ID to the view |
 | `position.x + size.width > 960` | Object clipped or off-screen | Reduce position or size |
 | `set_view` references non-existent view ID | "View not found" error | Check view ID spelling |
-| Missing `background_file` on view | Blank room | Add the file path |
+| `background_file` names a file that doesn't exist yet | Validator error, blank room | Leave `background_file` out until the painting exists (No Art Yet) |
 | `use_item` interaction without `"item"` field | Item use has no effect | Add `"item": "item_id"` |
 | Flag checked before it's set | Condition never true | Initialize in `flags` object |
 | Interaction order wrong | Wrong message shown | Most specific conditions first |
 | Closeup view missing `back_label` | Player stuck | Add `"back_label": "Step back"` |
+| Object ID used where an item ID belongs | `has_item` never true; validator error | Use the item's ID |
+| Unconditional hint listed after specific ones | Specific hints never show | Put the always-true hint first |
+| Meter drained by a repeatable action | Search reports soft-locked states | See Pressure and Timers: one-time drains, a refill, or a fair death |
+| `game_over` with `message` instead of `reason` | Death screen says only "Game over." | Use `title` and `reason` |
+| Second `sprite`/`shadow` key in one object | Your edit is ignored | Edit the existing block |
 
 ---
 
 ## 11. Complete Minimal Example
 
-A 3-room scenario with 1 puzzle, ready to extend:
+This example shows the *structure* (two rooms, an item gate, a win). For tone and the patterns a one-room escape needs, copy the reference escape instead: this one uses the `response` shorthand and second-person lines, which Ground Rule 11 and Writing the Words replace with first-person `message` effects in a real scenario.
+
+A 3-room scenario with 1 puzzle, ready to extend. It validates and plays as written, without any art: add `"background_file": "backgrounds/room_a.webp"` (etc.) to each view once its painting exists.
 
 ```json
 {
@@ -962,21 +1117,18 @@ A 3-room scenario with 1 puzzle, ready to extend:
       "id": "room_a",
       "name": "Entrance Hall",
       "background_key": "room_a",
-      "background_file": "backgrounds/room_a.webp",
       "objects": ["cabinet", "nav_to_room_b"]
     },
     {
       "id": "room_b",
       "name": "Study",
       "background_key": "room_b",
-      "background_file": "backgrounds/room_b.webp",
       "objects": ["desk", "locked_door", "nav_back_to_a"]
     },
     {
       "id": "room_c",
       "name": "Garden",
       "background_key": "room_c",
-      "background_file": "backgrounds/room_c.webp",
       "objects": ["gate"]
     }
   ],
@@ -1134,7 +1286,7 @@ A 3-room scenario with 1 puzzle, ready to extend:
 Before registering, verify:
 
 - [ ] Folder name matches `metadata.id`
-- [ ] Every view has a `background_file` that exists in `backgrounds/`
+- [ ] Every `background_file` you name exists (leaving it out is fine while there's no art yet)
 - [ ] Every object referenced in a view's `objects[]` exists in the `objects` array
 - [ ] Every `set_view` target exists as a view ID
 - [ ] Every `add_item`/`remove_item`/`has_item` references an item in the `items` array
@@ -1148,14 +1300,37 @@ Before registering, verify:
 - [ ] Scenario ID added to `scenarios/manifest.json`
 - [ ] `tools/validate-scenario.mjs` reports 0 errors and `tools/softlock-search.mjs` reports 0 soft-locked states
 - [ ] Design doc with image prompts exists at `design.md`
+- [ ] Every death has a warning first and a `reason` that hints at the way out
+- [ ] Every line is in the character's voice and names only what he has seen (Writing the Words)
+- [ ] With art: hotspots refitted to each painting (`preview-hotspots.mjs --image`), floors checked with `--ghosts`, and one walk through in the browser
 
 ---
+
+## Beyond the Basics
+
+Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md section with the full fields and an example.
+
+| You want | Use | Schema section |
+|---|---|---|
+| A voiced line | `message` with `voice` (a clip path); `style: "radio"`/`"comms"`/`"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken: true` moves the player's mouth (default: a quotation mark in the text) | Effect Types |
+| A line the player must hear | `message` with a `voice` and `lock_input: true`: clicks wait until it has played | Effect Types |
+| An opening cinematic or a mid-game cutscene | `setting.intro_scenes`, `setting.cutscenes` + `play_cutscene` (a playable prologue: `setting.prologue`) | Intro Cinematic; Cutscenes and a playable prologue |
+| Walking around the room | `walk_area` (the floor outline), `walk_to` on objects, arrival spots on `set_view.at` | Walkable Areas |
+| Music and room sound | `setting.ambient_audio`, view `ambient_audio` (`[]` = silence), `setting.music`, view `enter_sound`, `setting.sounds` + `play_sound` | Setting & Views |
+| A hunter on a schedule, a place to hide | `patrols` (with `setting.clock`), objects with `hiding_spot`, the `patrol_near` condition | Patrols and the game clock |
+| Breath, a candle, a countdown | `meters`, `meter_add`/`meter_set` | Meters |
+| A danger you can't see, behind the walls | `pursuers` | Pursuers |
+| Save points inside a hard section | `set_checkpoint` | Checkpoints |
+| Security cameras | view `cctv` | Security feeds |
+| A score | `add_score`, `setting.max_score` | Effect Types |
+| Testing shortcuts while you build | `setting.dev_skip` (remove before release) | Testing shortcut |
 
 ## References
 
 - **Full JSON Schema**: `docs/SCENARIO_SCHEMA.md` (1700+ lines — every field documented)
 - **Architecture**: `docs/ARCHITECTURE.md` (engine internals, data flow diagrams)
 - **Builder Guide**: `ADVENTURE_BUILDER.md` (third-party developer reference)
-- **Example Scenario**: `scenarios/the-harvest/` (flagship — 70 views, 30 of them in Act 1; full sprites, ambient audio, keypad widget, vent maze)
+- **Example Scenario**: `scenarios/the-harvest/` (the flagship: a playable prologue, voiced lines, patrols, meters, a keypad and a rhythm widget, a 180-screen vent maze)
+- **Reference one-room escape**: `.claude/skills/scenario-builder/examples/snowbound-observatory/` (scenario.json + design.md; built cold from this guide in 105 s, validated and proven winnable)
 - **Simple Example**: `scenarios/the-lighthouse-keeper/` (3 views, straightforward)
 - **Sprite Splicing Tool**: `node tools/splice-sprites.mjs` (combine frames into sheets)

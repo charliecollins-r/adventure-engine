@@ -121,7 +121,7 @@ Triggered by EMP use, emergency lever pull, distress signal, or 7 minutes elapse
 - Use circuit board on main terminal → systems restore
 - Teaches: the station can be fixed, but needs power routing next
 
-### 2. Power Distribution Panel (Toggle Panel — Myst Machine)
+### 2. Power Distribution Panel (Toggle Panel — Machine World)
 - Puzzle widget: 4-switch toggle panel
 - Install power cell first (from supply cabinet)
 - Solution: TERMINAL on, AIRLOCK on, COMMS off, RESERVE off
@@ -182,7 +182,7 @@ Triggered by EMP use, emergency lever pull, distress signal, or 7 minutes elapse
 | 19 | **Emergent Combination** | Coolant canister + insulated wire = improvised EMP device |
 | 20 | **Multi-Path Solution** | 4 distinct escape paths with different skill requirements |
 | 21 | **Rule Subversion** | Data chip restores ARIA's original directive — captor becomes liberator |
-| 22 | **Myst Machine** | Power distribution toggle panel — multi-switch resource allocation |
+| 22 | **Machine World** | Power distribution toggle panel — multi-switch resource allocation |
 | 23 | **Power Routing** | Half-charged cell means choosing which two of four subsystems to power |
 | 25 | **Moral Fork** | Reprogram ARIA (save her) vs. destroy her (EMP) — same goal, different ethics |
 | 26 | **Accomplice** | Dr. Vasquez in Module B — provides badge, clues, UV tip through intercom |

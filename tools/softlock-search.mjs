@@ -9,7 +9,8 @@
  *
  * Options:
  *   --views <prefix>   Only explore views whose id starts with this (default: all)
- *   --goal <expr>      state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
+ *   --goal <expr>      win | state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
+ *                      (win = any winning game_over effect or matching win_conditions entry: the usual goal)
  *   --max <n>          State cap (default 2,000,000)
  *   --verbose          Print the cone-of-influence variables
  *   --ignore-meters    Meters never cost or run out (sound when running out only ever ends in a death that a checkpoint
@@ -68,7 +69,12 @@ const scopeObjs = new Set(scopeViews.flatMap(v => v.objects));
 // ---- goal ---------------------------------------------------------------
 const [gKind, gRest] = [goalExpr.slice(0, goalExpr.indexOf(':')), goalExpr.slice(goalExpr.indexOf(':') + 1)];
 let goal, goalVars;
-if (gKind === 'view') { goal = e => e.currentViewId.startsWith(gRest); goalVars = []; }
+const WIN_GOAL = goalExpr === 'win';
+if (WIN_GOAL) {
+  // Winning ends the game, so a win is reached by the winning action itself (see the search loop), not by a state.
+  goal = () => false; goalVars = ['win'];
+}
+else if (gKind === 'view') { goal = e => e.currentViewId.startsWith(gRest); goalVars = []; }
 else if (gKind === 'item') { goal = e => e.inventory.includes(gRest); goalVars = ['item:' + gRest]; }
 else {
   const neg = gRest.includes('!='); const [name, val] = gRest.split(neg ? '!=' : '=');
@@ -102,7 +108,7 @@ function effRW(es, r, w) {
       case 'set_view': w.add('view'); break;
       case 'meter_add': case 'meter_set': w.add('meter:' + e.meter); break;
       case 'meter_transfer': w.add('meter:' + e.meter); w.add('meter:' + e.to); break;
-      case 'game_over': w.add('gameover'); break;
+      case 'game_over': w.add('gameover'); if (e.result === 'win') w.add('win'); break;
       case 'show_dialogue': w.add('dialogue'); break;
       case 'open_widget': {
         // Opening a widget can lead to its solve/fail effects, so they count as this group's effects.
@@ -163,6 +169,8 @@ for (const [k] of [...groups]) {
   if (k.startsWith('#') && !obtainable.has(k.slice(1))) groups.delete(k);
 }
 const cone = new Set(goalVars);
+// win_conditions end the game with a win when their conditions hold: what they read leads to the goal
+if (WIN_GOAL) for (const wc of scenario.win_conditions || []) { const r = new Set(); condReads(wc.conditions, r); for (const x of r) cone.add(x); }
 const relevant = new Set();
 let grew = true;
 while (grew) {
@@ -269,6 +277,12 @@ for (let qi = 0; qi < keys.length; qi++) {
   for (const [label, fn] of actions(decode(keys[qi]))) {
     const c = decode(keys[qi]);
     try { fn(c); } catch (err) { console.log('ENGINE THREW on', label, '-', err.message); continue; }
+    if (c._gameOver && WIN_GOAL && c._gameOver.won) {
+      // the winning action: one shared goal state
+      let id = index.get('__WIN__');
+      if (id === undefined) { id = keys.length; index.set('__WIN__', id); keys.push('__WIN__'); parent.push(qi); via.push(label); succ.push([]); terminal.push(1); }
+      succ[qi].push(id); continue;
+    }
     if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, label]); continue; }
     const k = encode(c);
     let id = index.get(k);

@@ -614,14 +614,33 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     releaseLock(0);
   }, [releaseLock]);
 
-  /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter. */
+  /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter; a voice in
+   *  the head ("telepathic") is doubled with a slowly drifting copy and given a long, soft echo. */
   const voiceCtx = useRef<AudioContext | null>(null);
-  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms', signal = 0.3, mouth = false) => {
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms' | 'telepathic', signal = 0.3, mouth = false) => {
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const radio = style === 'radio';
       const src = ctx.createMediaElementSource(audio);
+      if (style === 'telepathic') {
+        const out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+        const dry = ctx.createGain(); dry.gain.value = 0.75; src.connect(dry).connect(out);
+        // two drifting copies a few milliseconds behind: a shimmer, as if several voices said it at once
+        for (const [ms, rate, depth, lvl] of [[17, 0.21, 0.004, 0.5], [29, 0.13, 0.006, 0.38]] as const) {
+          const d = ctx.createDelay(0.1); d.delayTime.value = ms / 1000;
+          const lfo = ctx.createOscillator(); lfo.frequency.value = rate; const lg = ctx.createGain(); lg.gain.value = depth;
+          lfo.connect(lg).connect(d.delayTime); lfo.start();
+          const g = ctx.createGain(); g.gain.value = lvl; src.connect(d).connect(g).connect(out);
+        }
+        // a long, dark echo: the inside of a skull is a big room
+        const len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+        const conv = ctx.createConvolver(); conv.buffer = ir;
+        const wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass'; wetLp.frequency.value = 3200;
+        const wet = ctx.createGain(); wet.gain.value = 0.32; src.connect(conv).connect(wetLp).connect(wet).connect(out);
+        return;
+      }
       if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
@@ -688,7 +707,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const isVoice = file.includes('voice/') || !!lineStyle;
       const audio = new Audio(resolveAsset(scenarioId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
-      const spoken = isVoice && lineStyle?.style !== 'radio' && isSpokenVoice(file);
+      const spoken = isVoice && lineStyle?.style !== 'radio' && lineStyle?.style !== 'telepathic' && isSpokenVoice(file);
       if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken);
       else if (spoken) trackMouth(audio);   // said out loud (not a thought): his mouth moves
       if (isVoice) {
@@ -1862,6 +1881,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 <p key={i} data-radio-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#9ad0e0' }}>
                   <span style={{ fontSize: '10px', letterSpacing: '2px', color: '#5a8a9a', marginRight: '8px', fontStyle: 'normal' }}>RADIO</span>{msg}
                 </p>
+              ) : ls?.style === 'telepathic' ? (
+                <p key={i} data-telepathic-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
               ) : (
                 <p key={i} style={styles.messageText}>{msg}</p>
               );

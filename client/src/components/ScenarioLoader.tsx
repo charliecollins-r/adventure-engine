@@ -1,7 +1,8 @@
+import { BuildMatrix } from './BuildMatrix';
+import { FitBox } from './FitBox';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
-import { GUIDES } from './DocsViewer';
 
 interface ScenarioLoaderProps {
   onLoad: (scenario: Scenario) => void;
@@ -34,44 +35,178 @@ interface ScenarioMeta {
   estimated_minutes?: number;
   credits?: string;
   cover?: string;
+  tagline?: string;
+  madeNote?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
   error?: string;
 }
 
+/** The line under the title: what this is, for the person deciding what to click. */
+const MENU_SUBTITLE = 'Painted worlds, clever puzzles and the occasional untimely death. Play one, or build your own.';
+
+/** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
+const MOTES = Array.from({ length: 18 }, (_, i) => {
+  const r = (k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return { x: 6 + r(1) * 88, s: 2.5 + r(2) * 4, d: 4.5 + r(3) * 4, delay: -r(4) * 8, dx: (r(5) - 0.5) * 60 };
+});
+function DoorLife() {
+  return (
+    <>
+      <div data-door-sheen aria-hidden="true" />
+      <div data-door-motes aria-hidden="true">
+        {MOTES.map((m, i) => (
+          <span key={i} style={{ ['--x' as string]: `${m.x}%`, ['--s' as string]: `${m.s}px`, ['--d' as string]: `${m.d}s`, ['--delay' as string]: `${m.delay}s`, ['--dx' as string]: `${m.dx}px` } as CSSProperties} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Kinds of game one scenario.json can be, each with what makes it possible (all in docs/SCENARIO_SCHEMA.md today). */
+const GENRES = [
+  { name: 'Point-and-click adventure', how: 'Rooms to explore, items to combine, characters to talk to.' },
+  { name: 'Escape room', how: 'One room, a locked door, codes hidden in plain sight. A first one takes minutes.' },
+  { name: 'Mystery', how: 'Clues you carry in your head, suspects with branching dialogue, several endings.' },
+  { name: 'Horror and survival', how: 'Air or light running out, something hunting you from behind the walls.' },
+  { name: 'Stealth', how: 'Guards on a patrol clock, places to hide, security cameras to plan by.' },
+  { name: 'Puzzle box', how: 'Keypads, rhythm locks, machines that only open in the right order.' },
+  { name: 'Interactive story', how: 'Choices that change what people remember, cutscenes, full voice acting.' },
+  { name: "Kids' storybook", how: 'Gentle puzzles, friendly voices, no deaths at all. Your call.' },
+];
+
+/** The Build page's tabs: one screen each, never scrolled. */
+const BUILD_TABS = [
+  { id: 'make', label: 'What you can make' },
+  { id: 'ways', label: 'Two ways to build' },
+  { id: 'guides', label: 'Guides and tools' },
+];
+
+/** The two ways to make one. */
+const AGENT_PROMPT = `Read ${'https://github.com/charliecollins-r/adventure-engine/blob/main/.claude/skills/scenario-builder/SKILL.md'}
+and build me a one-room escape adventure:
+"Break out of a lighthouse before the storm floods it."`;
+const HAND_TOOLS = [
+  'A visual editor: drag hotspots, draw floors, preview sprites',
+  'A validator that catches broken references and missing files',
+  'A soft-lock search that proves the game can be finished',
+  'A preview tool that draws every hotspot on your painting',
+];
+
+/** The Build page's headline numbers: everything in them is plain JSON. */
+const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
+  { n: '39', label: 'effects' },
+  { n: '23', label: 'conditions' },
+  { n: '30', label: 'puzzle patterns', short: 'patterns' },
+  { n: '0', label: 'lines of code' },
+];
+
+/** A taste of the format: one interaction, the whole idea. */
+const JSON_EXAMPLE = `{
+  "verb": "hand",
+  "when": [{ "type": "has_item", "item": "rope" }],
+  "then": [
+    { "type": "message", "text": "It'll hold." },
+    { "type": "set_flag", "flag": "rigged" },
+    { "type": "show_object", "object": "bridge" }
+  ]
+}`;
+
+/** The project on GitHub: the guides live there, for people and for AI agents. */
+const REPO = 'https://github.com/charliecollins-r/adventure-engine';
+const GH = (path: string) => `${REPO}/blob/main/${path}`;
+const HUMAN_GUIDES = [
+  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step.', path: 'ADVENTURE_BUILDER.md', doc: 'builder' },
+  { title: 'Scenario reference', text: 'Every field of scenario.json.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
+  { title: 'Art guide', text: 'Painted rooms, pixel-art sprites, prompts that work.', path: 'docs/ART_GUIDE.md', doc: 'art' },
+  { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
+];
+const AI_GUIDES = [
+  { title: 'Scenario-builder skill', text: 'Hand it to an AI agent with a theme ("a haunted lighthouse in 1890s Maine") and it writes the whole package: story, rooms, puzzles, JSON, art and audio prompts.', path: '.claude/skills/scenario-builder/SKILL.md' },
+  { title: 'Scenario reference', text: 'The full schema an agent writes against.', path: 'docs/SCENARIO_SCHEMA.md' },
+  { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/validate-scenario.mjs' },
+];
+
 const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
   screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'hidden', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
-  head: { padding: 'clamp(16px, 3.5vh, 36px) max(16px, 4vw) 12px', display: 'flex', alignItems: 'baseline', gap: '18px', flexWrap: 'wrap' },
-  title: { fontSize: 'clamp(26px, 3.4vw, 46px)', letterSpacing: '6px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1, animation: 'kq-title-shine 9s ease-in-out infinite' },
-  tagline: { fontSize: 'clamp(14px, 1.2vw, 17px)', color: '#a89a78' },
+  head: { padding: 'clamp(14px, 3.2vh, 34px) max(16px, 4vw) clamp(8px, 1.6vh, 16px)', display: 'grid', justifyItems: 'center', gap: 'clamp(6px, 1.2vh, 12px)', textAlign: 'center' },
+  titleRow: { display: 'flex', alignItems: 'center', gap: 'clamp(10px, 2vw, 28px)', width: '100%', justifyContent: 'center' },
+  titleRule: { flex: '0 1 clamp(40px, 14vw, 240px)', height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0), rgba(217,181,74,0.75))' },
+  titleGem: { color: '#f0d27a', fontSize: 'clamp(10px, 1vw, 14px)', textShadow: '0 0 10px rgba(240,210,122,0.8)' },
+  title: {
+    fontSize: 'clamp(21px, 5vw, 74px)', letterSpacing: '0.16em', marginRight: '-0.16em', textTransform: 'uppercase', lineHeight: 1, whiteSpace: 'nowrap',
+    background: 'linear-gradient(100deg, #9c7a2a 0%, #d9b54a 22%, #f0d27a 38%, #fff4c8 48%, #f0d27a 58%, #d9b54a 76%, #9c7a2a 100%)', backgroundSize: '260% 100%',
+    WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent',
+    filter: 'drop-shadow(0 2px 18px rgba(0,0,0,0.85)) drop-shadow(0 0 22px rgba(217,181,74,0.22))', animation: 'kq-title-sweep 8s ease-in-out infinite',
+  },
+  tagline: { fontSize: 'clamp(14px, 1.25vw, 18px)', color: '#b3a582', fontStyle: 'italic', maxWidth: '95ch', textWrap: 'balance' } as CSSProperties,
   // the three ways in, side by side (stacked on narrow screens: see the media query)
   doors: { flex: 1, minHeight: 0, display: 'flex', gap: '14px', padding: '8px max(16px, 4vw) 12px' },
   door: {
     position: 'relative', flex: 1, minWidth: 0, borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)',
     cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
   },
+  doorCol: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px', transition: 'flex 0.45s ease' },
+  madeNote: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#e8d8a8', fontStyle: 'italic', lineHeight: 1.4, textShadow: '0 1px 3px #000' },
   doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
-  doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.94) 0%, rgba(5,5,4,0.55) 34%, rgba(5,5,4,0) 62%)' },
-  doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gap: '8px' },
+  doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
+  doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px' },
   doorKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
   doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
   doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
   credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right', padding: '0 max(16px, 4vw) 12px' },
   // a door opened: its painting fills the screen, with the page over it
-  page: { position: 'absolute', inset: 0, zIndex: 5, overflowY: 'auto', background: '#050504' },
+  page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
+  // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
+  frame: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 18px)', padding: 'clamp(14px, 3vh, 32px) max(16px, 3.5vw)' },
+  frameHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 22px' },
+  frameTitle: { fontSize: 'clamp(22px, 2.4vw, 36px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
+  frameLead: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.5, flex: '1 1 380px', maxWidth: '80ch' },
+  headFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: 'clamp(12px, 1.1vw, 15px)', color: '#cfc3a6' },
+  headNumbers: { display: 'flex', gap: '18px', marginLeft: 'auto', alignItems: 'flex-end', paddingBottom: '6px' },
+  headNumber: { display: 'grid', gap: '2px' },
+  headNumberN: { fontSize: 'clamp(24px, 2.4vw, 34px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 14px rgba(240,210,122,0.35)' },
+  tabs: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px', borderBottom: '1px solid rgba(217,181,74,0.35)' },
+  tab: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'transparent', border: '1px solid transparent', borderBottom: 'none', borderRadius: '6px 6px 0 0', padding: '9px 16px', cursor: 'pointer', marginBottom: '-1px' },
+  tabOn: { color: '#f0d27a', background: 'rgba(10,9,7,0.85)', borderColor: 'rgba(217,181,74,0.55)', borderBottomColor: 'rgba(10,9,7,0.85)' },
+  threeCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px', alignItems: 'start' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
-  pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gap: '22px' },
+  pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '22px' },
   back: { justifySelf: 'start', background: 'rgba(10,9,7,0.6)', border: '1px solid rgba(217,181,74,0.5)', color: '#f0d27a', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', padding: '7px 14px', borderRadius: '3px', cursor: 'pointer', textTransform: 'uppercase' },
   pageTitle: { fontSize: 'clamp(30px, 4vw, 56px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
   pageLead: { fontSize: 'clamp(16px, 1.4vw, 19px)', color: '#e2d6b8', lineHeight: 1.55, maxWidth: '56ch' },
   formula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: '13px', color: '#cfc3a6' },
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
+  routeTitle: { fontSize: 'clamp(20px, 1.8vw, 26px)', color: '#f0d27a', letterSpacing: '1px' },
+  numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 40%), 1fr))', gap: '14px' },
+  number: { background: 'linear-gradient(180deg, rgba(40,32,14,0.85), rgba(10,9,7,0.85))', border: '1px solid rgba(217,181,74,0.6)', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 0 24px rgba(217,181,74,0.12), inset 0 1px 0 rgba(255,230,160,0.08)' },
+  numberN: { fontSize: 'clamp(38px, 4.2vw, 60px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 18px rgba(240,210,122,0.35)' },
+  infinite: { fontSize: 'clamp(19px, 1.7vw, 26px)', fontStyle: 'italic', color: '#fff0c0', textShadow: '0 0 18px rgba(240,210,122,0.55), 0 1px 3px #000' },
+  genreChips: { display: 'flex', flexWrap: 'wrap', gap: '5px' },
+  genreChip: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', color: '#f0e2b8', background: 'rgba(10,9,7,0.62)', border: '1px solid rgba(217,181,74,0.42)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap' },
+  genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
+  genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
+  doorNumbers: { display: 'flex', flexWrap: 'wrap', gap: '6px 13px', margin: '2px 0' },
+  doorNumber: { display: 'grid', gap: '2px' },
+  doorNumberN: { fontSize: 'clamp(22px, 2vw, 30px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.4), 0 1px 3px #000' },
+  doorNumberL: { fontFamily: MONO, fontSize: '9.5px', letterSpacing: '1.5px', whiteSpace: 'nowrap', color: '#c9b582', textTransform: 'uppercase', textShadow: '0 1px 2px #000' },
+  numberL: { fontFamily: MONO, fontSize: '11px', letterSpacing: '2px', color: '#b8a472', textTransform: 'uppercase', marginTop: '6px' },
+  caps: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: '14px' },
+  cap: { background: 'rgba(10,9,7,0.8)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '14px 16px', display: 'grid', gap: '6px', alignContent: 'start' },
+  capEg: { fontSize: '13px', color: '#c9a95a', fontStyle: 'italic', lineHeight: 1.45 },
+  code: { margin: 0, padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(120,100,60,0.4)', borderRadius: '6px', color: '#e8dcc0', fontFamily: MONO, fontSize: '12px', lineHeight: 1.5, overflowX: 'auto', whiteSpace: 'pre' },
+  get: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#d8ccae', textShadow: '0 1px 3px #000', lineHeight: 1.35 },
+  bigFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontFamily: MONO, fontSize: 'clamp(15px, 1.6vw, 20px)', color: '#cfc3a6' },
+  bigChip: { border: '1px solid #d9b54a', borderRadius: '4px', padding: '7px 13px', background: 'rgba(10,9,7,0.7)', color: '#f0d27a' },
+  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' },
+  panelHead: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
+  guide: { display: 'grid', gap: '2px' },
   panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', backdropFilter: 'blur(4px)' },
   step: { display: 'grid', gridTemplateColumns: '28px 1fr', gap: '10px', alignItems: 'start' },
   stepN: { width: '26px', height: '26px', borderRadius: '50%', border: '1px solid #d9b54a', color: '#d9b54a', display: 'grid', placeItems: 'center', fontFamily: MONO, fontSize: '13px' },
@@ -94,6 +229,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
+  const [buildTab, setBuildTab] = useState('make');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -132,6 +268,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         difficulty: data.metadata?.difficulty,
                         estimated_minutes: data.metadata?.estimated_minutes,
                         credits: data.metadata?.credits,
+                        tagline: data.metadata?.tagline,
+                        madeNote: data.metadata?.made_note,
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
@@ -184,6 +322,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
 
   const featured = metas[0];
+  // the second adventure in the manifest sits under the flagship, with a note on how it was made
+  const second = metas[1];
   // metadata.menu_audio: a looping bed under the title screen, faded in; browsers that block autoplay start it on the
   // first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes away.
   const menuAudioUrl = featured?.menuAudio ? `/scenarios/${featured.id}/${featured.menuAudio}` : null;
@@ -225,44 +365,76 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const demoArt = featured?.cover ? `url(/scenarios/${featured.id}/${featured.cover})` : ART.community.fallback;
   return (
     <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-shine { 0%, 100% { text-shadow: 0 2px 24px rgba(0,0,0,0.7); } 50% { text-shadow: 0 2px 24px rgba(0,0,0,0.7), 0 0 28px rgba(217,181,74,0.35); } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } [data-door]:hover, [data-door]:focus-visible { flex: 1.35 !important; border-color: #f0d27a !important; outline: none; } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1) saturate(1.05) !important; transform: scale(1.06); } [data-door="demo"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover { border-color: #f0d27a !important; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 200px; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name] { animation: none !important; transition: none !important; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { flex: 1.35 !important; border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="demo"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door-col]:hover, [data-door-col]:focus-within { flex: 1.35 !important; } [data-door-col] [data-door="demo"], [data-door-col] [data-door="demo"]:hover { flex: 2.3 !important; } [data-door-col] [data-door="second"], [data-door-col] [data-door="second"]:hover { flex: 1 !important; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover { border-color: #f0d27a !important; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 260px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleFileUpload} />
 
       <div style={styles.head}>
-        <div data-title-name style={styles.title}>Adventure Engine</div>
-        <div data-menu-question style={styles.tagline}>Point-and-click adventures, Sierra style. Are you here to play, or to make your own?</div>
+        <div style={styles.titleRow}>
+          <span data-title-rule style={styles.titleRule} /><span data-title-rule style={styles.titleGem}>✦</span>
+          <h1 data-title-name style={{ ...styles.title, margin: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
+          <span data-title-rule style={styles.titleGem}>✦</span><span data-title-rule style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
+        </div>
+        <div data-menu-question style={styles.tagline}>{MENU_SUBTITLE}</div>
       </div>
 
       {/* Three ways in. Each opens onto as much as it needs. */}
       <div data-doors style={styles.doors}>
-        <button data-door="demo" data-play autoFocus style={styles.door} disabled={!ready || !!loadingId} onClick={() => featured && start(featured.id)}>
-          <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
-          <div style={styles.doorShade} />
-          <div style={styles.doorText}>
-            <div style={styles.doorKicker}>I'm here to play</div>
-            <div style={styles.doorName}>Play the demo</div>
-            <div style={styles.doorLine}>{featured ? `${featured.title}: ${short(featured.description || 'A pilot taken from orbit wakes in an alien harvester.', 110)}` : 'Loading…'}</div>
-            <span style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
-          </div>
-        </button>
+        <div data-door-col style={styles.doorCol}>
+          <button data-door="demo" data-play autoFocus style={{ ...styles.door, flex: 2.3 }} disabled={!ready || !!loadingId} onClick={() => featured && start(featured.id)}>
+              <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
+              <div style={styles.doorShade} />
+              <DoorLife />
+              <div style={styles.doorText}>
+                <div style={styles.doorKicker}>I'm here to play · showcase</div>
+                <div data-door-name style={styles.doorName}>{featured ? `Play ${featured.title}` : 'Play'}</div>
+                <div style={styles.doorLine}>{featured ? short(featured.tagline || featured.description || '', 110) : 'Loading…'}</div>
+                <span data-door-go style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
+              </div>
+            </button>
+          {second && (
+            <button data-door="second" data-play-second style={{ ...styles.door, flex: 1 }} disabled={second.loading || !!second.error || !!loadingId} onClick={() => start(second.id)}>
+              <div data-door-art style={{ ...styles.doorArt, backgroundImage: second.cover ? `url(/scenarios/${second.id}/${second.cover})` : 'radial-gradient(ellipse at 70% 30%, #5a3d22 0%, #2a1c10 55%, #0b0a08 100%)' }} />
+              <div style={styles.doorShade} />
+              <DoorLife />
+              <div style={{ ...styles.doorText, gap: '6px', padding: 'clamp(12px, 1.8vw, 22px)' }}>
+                <div style={styles.doorKicker}>{second.madeNote ? 'Made from a single prompt' : 'Also here'}</div>
+                <div data-door-name style={{ ...styles.doorName, fontSize: 'clamp(18px, 1.7vw, 26px)' }}>Play {second.title}</div>
+                {second.madeNote && <div data-made-note style={styles.madeNote}>{second.madeNote}</div>}
+                <span data-door-go style={styles.doorGo}>{loadingId === second.id ? 'Loading…' : 'Play'}</span>
+              </div>
+            </button>
+          )}
+        </div>
         <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
           <div style={styles.doorShade} />
+          <DoorLife />
           <div style={styles.doorText}>
             <div style={styles.doorKicker}>I'm here to play more</div>
-            <div style={styles.doorName}>Community adventures</div>
+            <div data-door-name style={styles.doorName}>Community adventures</div>
             <div style={styles.doorLine}>New adventures made by other players: haunted manors, lost temples, strange ships. Steam Workshop coming soon.</div>
-            <span style={styles.doorGo}>Browse</span>
+            <span data-door-go style={styles.doorGo}>Browse</span>
           </div>
         </button>
         <button data-door="build" style={styles.door} onClick={() => setSection('build')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.build) }} />
           <div style={styles.doorShade} />
+          <DoorLife />
           <div style={styles.doorText}>
             <div style={styles.doorKicker}>I'm here to make one</div>
-            <div style={styles.doorName}>Build your own</div>
-            <div style={styles.doorLine}>Creators and developers: build your own adventure with your story, your paintings and your sounds. No code.</div>
-            <span style={styles.doorGo}>Start building</span>
+            <div data-door-name style={styles.doorName}>Build your own</div>
+            <div data-infinite style={styles.infinite}>Infinite possibilities.</div>
+            <div data-door-genres style={styles.genreChips}>
+              {GENRES.map((g) => <span key={g.name} style={styles.genreChip}>{g.name}</span>)}
+            </div>
+            <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
+            <div data-door-numbers style={styles.doorNumbers}>
+              {BUILD_NUMBERS.map((x) => (
+                <div key={x.label} style={styles.doorNumber}><div style={styles.doorNumberN}>{x.n}</div><div style={styles.doorNumberL}>{x.short ?? x.label}</div></div>
+              ))}
+            </div>
+            <div style={styles.doorLine}>Generate one in minutes with your own AI agent, or build it by hand with real tools.</div>
+            <span data-door-go style={styles.doorGo}>Start building</span>
           </div>
         </button>
       </div>
@@ -271,26 +443,30 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {section === 'community' && (
         <div data-menu-page="community" style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.community) }} /><div style={styles.pageShade} />
-          <div style={styles.pageBody}>
-            <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-            <div style={styles.pageTitle}>Community adventures</div>
-            <div style={styles.pageLead}>Adventures built by other people with Adventure Engine. Subscribing on the Steam Workshop is coming; for now, play what is here or load an adventure file someone sent you.</div>
-            <div style={styles.cards}>
-              {metas.slice(1).map((m) => (
-                <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
-                  <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
-                  <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{m.description && <div style={styles.cardText}>{short(m.description, 90)}</div>}</div>
-                </button>
-              ))}
-              <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
-                <div style={styles.thumbSoon}>…</div>
-                <div style={styles.cardBody}><div style={styles.cardTitle}>Steam Workshop</div><div style={styles.cardText}>Browse, subscribe and play adventures from everyone.</div><div style={styles.cardTag}>Coming soon</div></div>
-              </div>
-              <button data-card style={{ ...styles.card, ...styles.cardSoon, cursor: 'pointer' }} onClick={() => fileRef.current?.click()}>
-                <div style={styles.thumbSoon}>+</div>
-                <div style={styles.cardBody}><div style={styles.cardTitle}>Load an adventure file</div><div style={styles.cardText}>Play a scenario.json someone shared with you.</div><div style={styles.cardTag}>Open file →</div></div>
-              </button>
+          <div style={styles.frame}>
+            <div style={styles.frameHead}>
+              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
+              <div style={styles.frameTitle}>Community adventures</div>
+              <div style={styles.frameLead}>Adventures built by other people with Adventure Engine. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
             </div>
+            <FitBox>
+              <div style={styles.cards}>
+                {metas.slice(2).map((m) => (
+                  <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
+                    <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
+                    <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}</div>
+                  </button>
+                ))}
+                <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
+                  <div style={styles.thumbSoon}>…</div>
+                  <div style={styles.cardBody}><div style={styles.cardTitle}>Steam Workshop</div><div style={styles.cardText}>Browse, subscribe and play adventures from everyone.</div><div style={styles.cardTag}>Coming soon</div></div>
+                </div>
+                <button data-card style={{ ...styles.card, ...styles.cardSoon, cursor: 'pointer' }} onClick={() => fileRef.current?.click()}>
+                  <div style={styles.thumbSoon}>+</div>
+                  <div style={styles.cardBody}><div style={styles.cardTitle}>Load an adventure file</div><div style={styles.cardText}>Play a scenario.json someone shared with you.</div><div style={styles.cardTag}>Open file →</div></div>
+                </button>
+              </div>
+            </FitBox>
           </div>
         </div>
       )}
@@ -298,34 +474,92 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {section === 'build' && (
         <div data-menu-page="build" style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
-          <div style={styles.pageBody}>
-            <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-            <div style={styles.pageTitle}>Build your own adventure</div>
-            <div style={styles.pageLead}>Make a Sierra-style adventure without writing code. Describe it in one JSON file, add your paintings and sounds, and it plays.</div>
-            <div style={styles.formula} aria-label="scenario.json plus images plus audio equals an adventure">
-              <span style={styles.chip}>scenario.json</span><span style={styles.plus}>+</span>
-              <span style={styles.chip}>images</span><span style={styles.plus}>+</span>
-              <span style={styles.chip}>audio</span><span style={styles.plus}>=</span>
-              <span style={{ color: '#e8dcc0' }}>a whole adventure</span>
-            </div>
-            <div data-build style={styles.panel}>
-              {BUILD_STEPS.map((st) => (
-                <div key={st.n} style={styles.step}>
-                  <div style={styles.stepN}>{st.n}</div>
-                  <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
-                </div>
-              ))}
-            </div>
-            <div style={{ ...styles.panel, gap: '8px' }}>
-              <div style={styles.cardTag}>Guides and tools</div>
-              <div style={styles.links}>
-                {GUIDES.map((g) => (
-                  <button key={g.id} data-doc-link style={styles.docLink} onClick={() => openGuide(g.id)}>{g.title} →</button>
-                ))}
-                <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
-                <button data-doc-link style={styles.docLink} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
+          <div style={styles.frame}>
+            <div style={styles.frameHead}>
+              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
+              <div style={styles.frameTitle}>Build your own</div>
+              <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
+                <span style={styles.bigChip}>scenario.json</span><span style={styles.plus}>+</span>
+                <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
+                <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
+                <span style={{ color: '#f0d27a' }}>a whole adventure. That's it.</span>
               </div>
             </div>
+            <div data-build-tabs style={styles.tabs} role="tablist">
+              {BUILD_TABS.map((t) => (
+                <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
+                  style={{ ...styles.tab, ...(buildTab === t.id ? styles.tabOn : null) }}>{t.label}</button>
+              ))}
+              <div data-build-numbers style={styles.headNumbers}>
+                {BUILD_NUMBERS.map((x) => (
+                  <div key={x.label} style={styles.headNumber}><div style={styles.headNumberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+                ))}
+              </div>
+            </div>
+            <FitBox key={buildTab}>
+              {buildTab === 'make' && <BuildMatrix />}
+              {buildTab === 'ways' && (
+                <div data-build-routes style={styles.threeCol}>
+                  <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
+                    <div style={styles.panelHead}>Generate it with your AI agent</div>
+                    <div style={styles.routeTitle}>An adventure in minutes</div>
+                    <div style={styles.stepText}>Hand any coding agent our agent guide and a one-line idea. It designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
+                    <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{AGENT_PROMPT}</pre>
+                    <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
+                  </div>
+                  <div data-route="hand" style={styles.panel}>
+                    <div style={styles.panelHead}>Build it by hand</div>
+                    <div style={styles.routeTitle}>Every detail, your way</div>
+                    <div data-build style={{ display: 'grid', gap: '12px' }}>
+                      {BUILD_STEPS.map((st) => (
+                        <div key={st.n} style={styles.step}>
+                          <div style={styles.stepN}>{st.n}</div>
+                          <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={styles.stepText}>With tools that catch mistakes as you go:</div>
+                    {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
+                    <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
+                  </div>
+                  <div style={{ ...styles.panel, gap: '10px', alignContent: 'start' }}>
+                    <div style={styles.panelHead}>The whole idea, in one interaction</div>
+                    <pre data-build-example style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON_EXAMPLE}</pre>
+                    <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
+                  </div>
+                </div>
+              )}
+              {buildTab === 'guides' && (
+                <div style={styles.threeCol}>
+                  <div data-guides="human" style={styles.panel}>
+                    <div style={styles.panelHead}>Guides for people</div>
+                    {HUMAN_GUIDES.map((g) => (
+                      <div key={g.title} style={styles.guide}>
+                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                        <div style={styles.stepText}>{g.text} <button data-doc-link style={{ ...styles.docLink, fontSize: '13px', padding: 0 }} onClick={() => openGuide(g.doc)}>Read it here</button></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div data-guides="ai" style={styles.panel}>
+                    <div style={styles.panelHead}>Guides for AI agents</div>
+                    {AI_GUIDES.map((g) => (
+                      <div key={g.title} style={styles.guide}>
+                        <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
+                        <div style={styles.stepText}>{g.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ ...styles.panel, alignContent: 'start' }}>
+                    <div style={styles.panelHead}>Tools</div>
+                    <div style={{ display: 'grid', gap: '10px' }}>
+                      <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
+                      <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
+                      <button data-doc-link style={{ ...styles.docLink, textAlign: 'left' }} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </FitBox>
           </div>
         </div>
       )}

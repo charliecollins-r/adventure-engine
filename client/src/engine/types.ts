@@ -12,6 +12,10 @@ export interface Metadata {
   credits?: string;
   /** A painting (path in the scenario folder) for the title screen behind the menu. Default: the first view's background. */
   cover?: string;
+  /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
+  tagline?: string;
+  /** Shown on the main menu with this adventure when it is the second one in the manifest: how it was made (e.g. "Built from a single prompt and a few images"). */
+  made_note?: string;
   /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
   menu_audio?: string;
@@ -590,8 +594,10 @@ export interface Effect {
    *  and end the prologue. */
   wake?: boolean;
   /** message: how the line is delivered. "radio": a transmission (RADIO tag, cool italic text; the voice gets a
-   *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice). */
-  style?: 'radio' | 'comms';
+   *  band-pass radio filter). "comms": the player talking over his suit radio (a light helmet-mic filter on the voice).
+   *  "telepathic": a voice heard inside the head (violet italic text; the voice is doubled, shimmering, with a long
+   *  soft echo; nobody's mouth moves). */
+  style?: 'radio' | 'comms' | 'telepathic';
   /** message: the player says this line out loud (his mouth moves while its voice plays: sprite set `talk`, or a
    *  sprite's `mouth`). Default: true when the text holds a quotation mark, false for his unspoken thoughts. */
   spoken?: boolean;
@@ -673,6 +679,24 @@ export interface ScenarioObject {
   walk_to?: StandPoint | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
+  /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
+  screen_feed?: ScreenFeed;
+}
+
+/** object.screen_feed: a small live feed of another room, fitted into a painted screen. */
+export interface ScreenFeed {
+  /** The room the camera watches (a view id): its painting, visible sprites and any patrol passing through, live. */
+  view: string;
+  /** What part of the room to centre on, as fractions of the picture (default 0.5, 0.5). */
+  focus?: { x: number; y: number };
+  /** CSS filter for the picture. Default: the same green grade as view.cctv. */
+  filter?: string;
+  /** CSS border-radius of the screen's glass, e.g. "18%". Default "14%". */
+  radius?: string;
+  /** How strongly the feed covers the painting (0-1). Default 0.92. */
+  opacity?: number;
+  /** Only while these hold (e.g. once the cameras are powered). Default: always. */
+  when?: Condition[];
 }
 
 export interface ItemExamine {
@@ -970,6 +994,8 @@ export interface CctvFeed {
   overlay?: string;
   /** A sprite sheet of static, shown for a moment when the camera switches (frames across one row). */
   static?: { file: string; columns: number };
+  /** A flag holding the view id of the camera to open on (set it just before set_view, e.g. from a screen's Look). */
+  camera_flag?: string;
 }
 
 /** One leg of a patrol: the room it sweeps and when. */

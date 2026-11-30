@@ -27,14 +27,23 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   // the status panel reads green until the patrol starts (the Curator glimpse on the Security Hub monitors)
   const calm = await L.A(g, 'look', 'corridor_emergency_panel'); await L.dismiss(g);
   if (!/calm green/.test(calm || '')) fail(`status panel before the patrol: ${calm}`); else ok('the corridor panel is green before the patrol');
-  // the feeding station no longer plays it; waking the Security Hub console does
+  // the feeding station doesn't play it; walking into the Security Hub does, on its monitors
   await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_feeding_station');
-  if (await L.clearCutaways(g)) fail('the Curator glimpse still plays in the feeding station'); else ok('no Curator glimpse in the feeding station');
+  if (await L.clearCutaways(g)) fail('the Curator glimpse plays in the feeding station'); else ok('no Curator glimpse in the feeding station');
   await L.dismiss(g); await L.A(g, 'move', 'nav_act1_feeding_station_to_act1_containment_corridor'); await L.dismiss(g);
-  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_security_hub'); await L.dismiss(g);
-  await L.A(g, 'hand', 'key_card_drawer');
-  if (!(await L.clearCutaways(g))) fail('prying out the key card did not wake the monitors (no Curator glimpse)'); else ok('the key card wakes the monitors: the Curator finds the empty pod on the feed');
+  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_security_hub');
+  if (!(await L.clearCutaways(g))) fail('walking into the Security Hub did not wake the monitors (no Curator glimpse)'); else ok('the Security Hub monitors wake as he walks in: the Curator finds the empty pod');
   if (!(await g.p.evaluate(() => window.__engine.getFlags().curator_glimpsed === 'true'))) fail('curator_glimpsed not set'); else ok('the hunt begins (curator_glimpsed)');
+  await L.dismiss(g);
+  // the two big monitors show their rooms live; Look on one opens that camera
+  const feeds = await g.p.evaluate(() => [...document.querySelectorAll('[data-screen-feed]')].map((d) => d.getAttribute('data-screen-feed')).sort().join(','));
+  if (feeds !== 'act1_containment_corridor,act1_feeding_station,act1_stasis_hold') fail(`live monitors in the Security Hub: ${feeds}`); else ok('three live monitors: the Stasis Hold, the Feeding Station, the corridor');
+  for (const [id, view] of [['hub_screen_center', 'act1_stasis_hold'], ['hub_screen_middle', 'act1_feeding_station'], ['hub_screen_right', 'act1_containment_corridor']]) {
+    await L.A(g, 'look', id); await g.p.waitForTimeout(400);
+    const cam = await g.p.evaluate(() => document.querySelector('[data-cctv]')?.getAttribute('data-cctv'));
+    if (cam !== view) fail(`Look on ${id} opened camera ${cam}`); else ok(`Look on ${id} opens the live feed of ${view}`);
+    await L.dismiss(g); await g.p.evaluate(() => window.__engine.navigateBack()); await g.p.waitForTimeout(400);
+  }
   await L.dismiss(g); await L.A(g, 'move', 'nav_act1_security_hub_to_act1_containment_corridor'); await L.dismiss(g);
   // the cat appears on your second return to the corridor
   for (let i = 0; i < 2; i++) {

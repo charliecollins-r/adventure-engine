@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "snowbound-observatory",
+    "title": "The Snowbound Observatory",
+    "description": "1924. A blizzard, a mountain observatory, and a dome its astronomer locked before he vanished.",
+    "author": "builder",
+    "difficulty": "easy",
+    "estimated_minutes": 10,
+    "tags": ["escape", "mystery", "1920s"],
+    "version": "1.0"
+  },
+  "setting": {
+    "initial_view": "observatory",
+    "ambient_text": "Wind scours the dome. The stove ticks as it cools.",
+    "room_style": { "background_color": "#141a2a", "wall_color": "#22304a", "floor_color": "#3a2a1e" },
+    "intro_text": [
+      "February, 1924. The supply sledge left me at the Kessler Observatory three days late, with the snow coming in behind it.",
+      "Professor Albrecht Kessler was meant to meet me at the door. The door was open. The professor was not.",
+      "Now the snow has buried the way I came in, and the only other way out is through the dome. Which is locked."
+    ]
+  },
+  "meters": [
+    {
+      "id": "warmth", "label": "Warmth", "max": 6, "style": "bar",
+      "warnings": [
+        { "at": 3, "message": "My fingers have stopped arguing with me. That's not a good sign." },
+        { "at": 1, "message": "I can't feel my feet. I need that stove. Now." }
+      ],
+      "on_empty": [
+        { "type": "game_over", "result": "lose", "title": "Another Fixed Star",
+          "reason": "You froze stiff beside a perfectly good stove. Warm your hands at it whenever the cold starts talking." }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "observatory",
+      "name": "Observatory Dome",
+      "background_key": "observatory",
+      "objects": ["dome_door", "writing_desk", "oil_lamp", "cot", "iron_stove", "telescope", "iced_ladder", "frosted_window"],
+      "hints": [
+        { "text": "Everything in this room is cold except the stove. Start by looking around." },
+        { "text": "That lamp on the shelf would help with the dark corner of the desk.", "when": [ { "type": "not_has_item", "item": "empty_lamp" }, { "type": "not_has_item", "item": "filled_lamp" }, { "type": "not_has_item", "item": "lit_lamp" } ] },
+        { "text": "A lamp is useless without fuel. Someone who lived here kept a spare somewhere low.", "when": [ { "type": "has_item", "item": "empty_lamp" }, { "type": "object_state", "object": "cot", "state": "unsearched" } ] },
+        { "text": "Click the lamp, then the kerosene tin, to fill it.", "when": [ { "type": "has_item", "item": "empty_lamp" }, { "type": "has_item", "item": "kerosene_tin" } ] },
+        { "text": "A full lamp still needs a flame. The stove has one.", "when": [ { "type": "has_item", "item": "filled_lamp" } ] },
+        { "text": "Use the lit lamp on the desk to read the logbook.", "when": [ { "type": "has_item", "item": "lit_lamp" }, { "type": "flag_not", "flag": "code_read" } ] },
+        { "text": "The logbook gave four numbers. Enter them on the dome door's dial lock.", "when": [ { "type": "flag_is", "flag": "code_read" }, { "type": "object_state", "object": "dome_door", "state": "locked" } ] }
+      ]
+    }
+  ],
+  "flags": {
+    "code_read": "false",
+    "ladder_warned": "false"
+  },
+  "items": [
+    {
+      "id": "empty_lamp", "name": "Empty Oil Lamp", "description": "A brass hurricane lamp, dry as a bone.", "icon": "flashlight",
+      "examine": [ { "verb": "look", "then": [ { "type": "message", "text": "A good brass lamp. Not a drop of kerosene in it." } ] } ]
+    },
+    {
+      "id": "kerosene_tin", "name": "Kerosene Tin", "description": "A dented tin, sloshing about a quarter full.", "icon": "bottle",
+      "examine": [ { "verb": "look", "then": [ { "type": "message", "text": "Kerosene. Enough for one lamp, if I don't spill it." } ] } ]
+    },
+    {
+      "id": "filled_lamp", "name": "Filled Oil Lamp", "description": "The brass lamp, full of kerosene, unlit.", "icon": "flashlight",
+      "examine": [ { "verb": "look", "then": [ { "type": "message", "text": "Full. Now it just needs a flame." } ] } ]
+    },
+    {
+      "id": "lit_lamp", "name": "Lit Oil Lamp", "description": "The brass lamp, burning steady.", "icon": "fire",
+      "examine": [ { "verb": "look", "then": [ { "type": "message", "text": "A warm little flame. The best thing I've seen all day." } ] } ]
+    }
+  ],
+  "combinations": [
+    {
+      "items": ["empty_lamp", "kerosene_tin"],
+      "result": "filled_lamp",
+      "consumes": true,
+      "message": "I tip the tin into the lamp's reservoir. Not a drop wasted. Mostly."
+    }
+  ],
+  "objects": [
+    {
+      "id": "dome_door",
+      "name": "Dome Door",
+      "description": "An iron door to the dome's outer gallery, fitted with a four-dial brass lock.",
+      "position": { "x": 400, "y": 120 },
+      "size": { "width": 160, "height": 320 },
+      "visual": { "color": "rgba(100, 150, 255, 0.2)", "label": "Dome Door" },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "when": [ { "type": "object_state", "object": "dome_door", "state": "locked" } ],
+          "then": [ { "type": "message", "text": "An iron door with a brass lock: four dials, numbers nought to nine. The professor changed the combination, I'd bet." } ] },
+        { "verb": "look", "then": [ { "type": "message", "text": "Unlocked. Beyond it, the gallery stairs and a lot of snow." } ] },
+        { "verb": "hand", "when": [ { "type": "object_state", "object": "dome_door", "state": "locked" } ],
+          "then": [ { "type": "open_widget", "widget": "dome_lock" } ] },
+        { "verb": "hand", "then": [ { "type": "game_over", "result": "win", "title": "Out Into the White",
+            "reason": "You shoulder the door open and follow the professor's footprints down the gallery stairs, lamp held high. Whatever he found up here, you'll find it too." } ] },
+        { "verb": "move", "when": [ { "type": "object_state", "object": "dome_door", "state": "unlocked" } ],
+          "then": [ { "type": "game_over", "result": "win", "title": "Out Into the White",
+            "reason": "You shoulder the door open and follow the professor's footprints down the gallery stairs, lamp held high. Whatever he found up here, you'll find it too." } ] },
+        { "verb": "move", "then": [ { "type": "message", "text": "I push. The door pushes back. It's winning." } ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Professor? Are you out there?\" Just the wind. The wind is getting on my nerves." } ] }
+      ]
+    },
+    {
+      "id": "writing_desk",
+      "name": "Writing Desk",
+      "description": "A roll-top desk in the darkest corner of the dome, an open logbook on it.",
+      "position": { "x": 60, "y": 380 },
+      "size": { "width": 220, "height": 160 },
+      "visual": { "color": "rgba(101, 67, 33, 0.35)", "label": "Desk" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "when": [ { "type": "flag_is", "flag": "code_read" } ],
+          "then": [ { "type": "message", "text": "The logbook's last entry: 'Lock reset to the comet's number. 3, 1, 1, 7.' And under it, 'Don't follow me up.' Sorry, Professor." } ] },
+        { "verb": "look", "then": [ { "type": "message", "text": "A logbook lies open, but this corner is black as a coal scuttle. I can see ink. I can't see words." } ] },
+        { "verb": "hand", "then": [ { "type": "message", "text": "I run a finger down the page. Ink, paper, frostbite. No braille." } ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Dear diary...\" No. I'm not doing that." } ] },
+        { "verb": "use_item", "item": "lit_lamp", "when": [ { "type": "flag_not", "flag": "code_read" } ],
+          "then": [
+            { "type": "message", "text": "I hold the lamp over the logbook. The last entry, in a shaking hand: 'Lock reset to the comet's number. 3, 1, 1, 7. It is calling from beyond the shutter. Don't follow me up.'" },
+            { "type": "set_flag", "flag": "code_read", "value": "true" },
+            { "type": "meter_add", "meter": "warmth", "amount": -1 }
+          ] },
+        { "verb": "use_item", "item": "lit_lamp", "then": [ { "type": "message", "text": "3, 1, 1, 7. Still there. Still ominous." } ] },
+        { "verb": "use_item", "item": "filled_lamp", "then": [ { "type": "message", "text": "An unlit lamp lights nothing. I'll need a flame first." } ] },
+        { "verb": "use_item", "item": "empty_lamp", "then": [ { "type": "message", "text": "An empty, unlit lamp. Two problems for the price of one." } ] }
+      ]
+    },
+    {
+      "id": "oil_lamp",
+      "name": "Oil Lamp",
+      "description": "A brass hurricane lamp on a high shelf.",
+      "position": { "x": 120, "y": 200 },
+      "size": { "width": 70, "height": 90 },
+      "visual": { "color": "rgba(220, 180, 60, 0.35)", "label": "Lamp", "animation": "glimmer" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "then": [ { "type": "message", "text": "A brass hurricane lamp on the shelf. Cold, and by the look of the glass, empty." } ] },
+        { "verb": "hand", "then": [
+            { "type": "message", "text": "I lift it down. Empty, but sound. It'll do." },
+            { "type": "add_item", "item": "empty_lamp" },
+            { "type": "hide_object", "object": "oil_lamp" },
+            { "type": "meter_add", "meter": "warmth", "amount": -1 }
+          ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Let there be light.\" Nothing. Worth a try." } ] }
+      ]
+    },
+    {
+      "id": "cot",
+      "name": "Camp Cot",
+      "description": "The professor's narrow cot, blankets thrown back.",
+      "position": { "x": 640, "y": 470 },
+      "size": { "width": 260, "height": 110 },
+      "visual": { "color": "rgba(120, 100, 80, 0.35)", "label": "Cot" },
+      "initial_state": "unsearched",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "when": [ { "type": "object_state", "object": "cot", "state": "unsearched" } ],
+          "then": [ { "type": "message", "text": "Blankets thrown back like he left in a hurry. Something square bulges under it, down by the floor." } ] },
+        { "verb": "look", "then": [ { "type": "message", "text": "An empty cot. He didn't sleep here last night." } ] },
+        { "verb": "hand", "when": [ { "type": "object_state", "object": "cot", "state": "unsearched" } ],
+          "then": [
+            { "type": "message", "text": "I reach under the cot. A tin of kerosene, about a quarter full. Bachelors and their emergency supplies." },
+            { "type": "add_item", "item": "kerosene_tin" },
+            { "type": "set_state", "object": "cot", "state": "searched" },
+            { "type": "meter_add", "meter": "warmth", "amount": -1 }
+          ] },
+        { "verb": "hand", "then": [ { "type": "message", "text": "Just dust bunnies under there now. Frozen dust bunnies." } ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Wake up, Professor.\" The cot, wisely, says nothing." } ] }
+      ]
+    },
+    {
+      "id": "iron_stove",
+      "name": "Iron Stove",
+      "description": "A pot-bellied stove with a few embers still glowing in its grate.",
+      "position": { "x": 300, "y": 470 },
+      "size": { "width": 110, "height": 150 },
+      "visual": { "color": "rgba(220, 90, 40, 0.35)", "label": "Stove" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "then": [ { "type": "message", "text": "A pot-bellied stove. A few embers left in the grate. The only warm thing for a mile in any direction." } ] },
+        { "verb": "hand", "then": [
+            { "type": "message", "text": "I hold my hands to the grate until they remember they're hands." },
+            { "type": "meter_set", "meter": "warmth", "value": "max" }
+          ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Don't you go out on me.\" It crackles. I'll take that as a promise." } ] },
+        { "verb": "use_item", "item": "filled_lamp", "then": [
+            { "type": "message", "text": "I touch the wick to an ember. It catches, blue, then gold. Light!" },
+            { "type": "transform_item", "item": "filled_lamp", "into": "lit_lamp" },
+            { "type": "meter_add", "meter": "warmth", "amount": -1 }
+          ] },
+        { "verb": "use_item", "item": "empty_lamp", "then": [ { "type": "message", "text": "Lighting an empty lamp just heats the brass. It needs fuel first." } ] },
+        { "verb": "use_item", "item": "kerosene_tin", "then": [ { "type": "message", "text": "Pour kerosene on a stove in a wooden room? I'd like to see spring." } ] }
+      ]
+    },
+    {
+      "id": "telescope",
+      "name": "Great Telescope",
+      "description": "A brass refractor pointing at the shut dome slit.",
+      "position": { "x": 600, "y": 60 },
+      "size": { "width": 260, "height": 300 },
+      "visual": { "color": "rgba(200, 170, 90, 0.25)", "label": "Telescope" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "then": [ { "type": "message", "text": "A great brass refractor, aimed at the closed shutter. Whatever he was watching, he watched it right up to the end." } ] },
+        { "verb": "hand", "then": [ { "type": "message", "text": "I put my eye to it. Shutter. Very detailed shutter." } ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Seen anything good?\" It keeps its secrets. Like everyone up here." } ] }
+      ]
+    },
+    {
+      "id": "iced_ladder",
+      "name": "Iced Ladder",
+      "description": "An iron ladder up to the shutter catwalk, sheathed in ice.",
+      "position": { "x": 880, "y": 80 },
+      "size": { "width": 70, "height": 420 },
+      "visual": { "color": "rgba(180, 220, 255, 0.3)", "label": "Ladder" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "then": [
+            { "type": "message", "text": "A ladder to the catwalk, every rung glazed in ice. One slip and I'd meet the floor from thirty feet. The shutter's frozen shut anyway." },
+            { "type": "set_flag", "flag": "ladder_warned", "value": "true" }
+          ] },
+        { "verb": "hand", "then": [
+            { "type": "game_over", "result": "lose", "title": "A Brief Ascent",
+              "reason": "The rungs were glass. The floor was not. The dome door is the way out, not the shutter: find the professor's combination instead." }
+          ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Professor, did you go up there?\" If he did, I hope he had better boots." } ] }
+      ]
+    },
+    {
+      "id": "frosted_window",
+      "name": "Frosted Window",
+      "description": "A small window, frosted over from the outside.",
+      "position": { "x": 40, "y": 60 },
+      "size": { "width": 60, "height": 110 },
+      "visual": { "color": "rgba(200, 230, 255, 0.25)", "label": "Window" },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        { "verb": "look", "then": [ { "type": "message", "text": "Snow, pressed flat against the glass. The way I came in is somewhere under that." } ] },
+        { "verb": "hand", "then": [ { "type": "message", "text": "I scrape at the frost. It's on the outside. Of course it is." } ] },
+        { "verb": "talk", "then": [ { "type": "message", "text": "\"Help!\" The snow absorbs it without comment." } ] }
+      ]
+    }
+  ],
+  "puzzle_widgets": [
+    {
+      "id": "dome_lock", "widget_type": "keypad", "presentation": "overlay",
+      "config": {
+        "title": "Dome lock",
+        "prompt": "Four brass dials, each numbered nought to nine.",
+        "keys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        "solution": ["3", "1", "1", "7"],
+        "fail_text": ["The dials clunk back to zero.", "Nothing. The bolt doesn't even twitch."]
+      },
+      "on_solve": [
+        { "type": "set_state", "object": "dome_door", "state": "unlocked" },
+        { "type": "message", "text": "Three, one, one, seven. The bolt draws back with a frozen crack. Thank you, Professor." }
+      ],
+      "on_fail": [],
+      "max_attempts": 3,
+      "on_max_fail": [ { "type": "message", "text": "Guessing won't do it. He wrote everything down. That logbook, maybe, if I could see it." } ]
+    }
+  ]
+}
