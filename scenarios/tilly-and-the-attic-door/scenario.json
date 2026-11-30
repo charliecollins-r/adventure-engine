@@ -261,7 +261,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/little_key.png"
     }
   ],
   "combinations": [
