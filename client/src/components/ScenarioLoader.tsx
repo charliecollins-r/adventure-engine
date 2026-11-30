@@ -43,7 +43,7 @@ interface ScenarioMeta {
 /** What three simple things buy you, at a glance on the Build door (checked against docs/SCENARIO_SCHEMA.md). */
 const BUILD_GETS = [
   'Branching dialogue, cutscenes, full voice acting',
-  'Puzzles built on 30 proven patterns',
+  'Puzzles: items to combine, keypads, rhythm locks',
   'Danger: patrols, pursuers, places to hide',
   'Tools that prove it can be finished',
 ];
@@ -128,7 +128,7 @@ const styles: Record<string, CSSProperties> = {
   page: { position: 'absolute', inset: 0, zIndex: 5, overflowY: 'auto', background: '#050504' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
-  pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gap: '22px' },
+  pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '22px' },
   back: { justifySelf: 'start', background: 'rgba(10,9,7,0.6)', border: '1px solid rgba(217,181,74,0.5)', color: '#f0d27a', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', padding: '7px 14px', borderRadius: '3px', cursor: 'pointer', textTransform: 'uppercase' },
   pageTitle: { fontSize: 'clamp(30px, 4vw, 56px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
   pageLead: { fontSize: 'clamp(16px, 1.4vw, 19px)', color: '#e2d6b8', lineHeight: 1.55, maxWidth: '56ch' },
@@ -136,11 +136,15 @@ const styles: Record<string, CSSProperties> = {
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
   routeTitle: { fontSize: 'clamp(20px, 1.8vw, 26px)', color: '#f0d27a', letterSpacing: '1px' },
-  numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' },
-  number: { background: 'rgba(10,9,7,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '8px', padding: '14px 16px' },
-  numberN: { fontSize: 'clamp(30px, 3.2vw, 44px)', color: '#f0d27a', lineHeight: 1 },
+  numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 40%), 1fr))', gap: '14px' },
+  number: { background: 'linear-gradient(180deg, rgba(40,32,14,0.85), rgba(10,9,7,0.85))', border: '1px solid rgba(217,181,74,0.6)', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 0 24px rgba(217,181,74,0.12), inset 0 1px 0 rgba(255,230,160,0.08)' },
+  numberN: { fontSize: 'clamp(38px, 4.2vw, 60px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 18px rgba(240,210,122,0.35)' },
+  doorNumbers: { display: 'grid', gridTemplateColumns: 'repeat(4, auto)', justifyContent: 'start', gap: '6px 16px', margin: '2px 0' },
+  doorNumber: { display: 'grid', gap: '2px' },
+  doorNumberN: { fontSize: 'clamp(22px, 2vw, 30px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.4), 0 1px 3px #000' },
+  doorNumberL: { fontFamily: MONO, fontSize: '9.5px', letterSpacing: '1.5px', whiteSpace: 'nowrap', color: '#c9b582', textTransform: 'uppercase', textShadow: '0 1px 2px #000' },
   numberL: { fontFamily: MONO, fontSize: '11px', letterSpacing: '2px', color: '#b8a472', textTransform: 'uppercase', marginTop: '6px' },
-  caps: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' },
+  caps: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: '14px' },
   cap: { background: 'rgba(10,9,7,0.8)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '14px 16px', display: 'grid', gap: '6px', alignContent: 'start' },
   capEg: { fontSize: '13px', color: '#c9a95a', fontStyle: 'italic', lineHeight: 1.45 },
   code: { margin: 0, padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(120,100,60,0.4)', borderRadius: '6px', color: '#e8dcc0', fontFamily: MONO, fontSize: '12px', lineHeight: 1.5, overflowX: 'auto', whiteSpace: 'pre' },
@@ -148,7 +152,7 @@ const styles: Record<string, CSSProperties> = {
   get: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#d8ccae', textShadow: '0 1px 3px #000', lineHeight: 1.35 },
   bigFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontFamily: MONO, fontSize: 'clamp(15px, 1.6vw, 20px)', color: '#cfc3a6' },
   bigChip: { border: '1px solid #d9b54a', borderRadius: '4px', padding: '7px 13px', background: 'rgba(10,9,7,0.7)', color: '#f0d27a' },
-  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' },
+  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' },
   panelHead: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
   guide: { display: 'grid', gap: '2px' },
   panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', backdropFilter: 'blur(4px)' },
@@ -343,6 +347,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.doorName}>Build your own</div>
             <div style={styles.doorLine}>Generate one in minutes with your own AI agent, or build it by hand with real tools.</div>
             <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
+            <div data-door-numbers style={styles.doorNumbers}>
+              {BUILD_NUMBERS.map((x) => (
+                <div key={x.label} style={styles.doorNumber}><div style={styles.doorNumberN}>{x.n}</div><div style={styles.doorNumberL}>{x.label}</div></div>
+              ))}
+            </div>
             <div data-build-gets style={styles.gets}>
               {BUILD_GETS.map((g) => <div key={g} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {g}</div>)}
             </div>
@@ -391,6 +400,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <span style={styles.bigChip}>audio</span><span style={styles.plus}>=</span>
               <span style={{ color: '#f0d27a' }}>a whole adventure.</span>
             </div>
+            <div data-build-numbers style={styles.numbers}>
+              {BUILD_NUMBERS.map((x) => (
+                <div key={x.label} style={styles.number}><div style={styles.numberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+              ))}
+            </div>
             <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
             <div data-build-routes style={styles.twoCol}>
               <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
@@ -407,11 +421,6 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
                 <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
               </div>
-            </div>
-            <div data-build-numbers style={styles.numbers}>
-              {BUILD_NUMBERS.map((x) => (
-                <div key={x.label} style={styles.number}><div style={styles.numberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
-              ))}
             </div>
             <div style={styles.panelHead}>What you can make</div>
             <div data-build-caps style={styles.caps}>
