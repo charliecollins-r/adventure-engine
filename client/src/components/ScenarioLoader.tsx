@@ -40,12 +40,42 @@ interface ScenarioMeta {
   error?: string;
 }
 
-/** What three simple things buy you: the engine's reach, at a glance (the Build door). */
+/** What three simple things buy you, at a glance on the Build door (checked against docs/SCENARIO_SCHEMA.md). */
 const BUILD_GETS = [
-  '30+ proven puzzle patterns, ready to use',
-  'Walking, dialogue, cutscenes, voices, patrols',
-  'A validator and soft-lock search that prove it can be finished',
+  'Branching dialogue, cutscenes, full voice acting',
+  'Puzzles built on 30 proven patterns',
+  'Danger: patrols, pursuers, places to hide',
+  'Tools that prove it can be finished',
 ];
+
+/** The Build page's headline numbers: everything in them is plain JSON. */
+const BUILD_NUMBERS = [
+  { n: '39', label: 'effects' },
+  { n: '23', label: 'conditions' },
+  { n: '30', label: 'puzzle patterns' },
+  { n: '0', label: 'lines of code' },
+];
+
+/** What you can make: the schema's capabilities, grouped the way a storyteller thinks about them. */
+const BUILD_CAPS = [
+  { title: 'Stories with choices', text: 'Branching dialogue whose options depend on what you did, acts that change the world, scores and several endings.', eg: 'A prisoner who remembers whether you kept your promise.' },
+  { title: 'Cinematic moments', text: 'Intro cinematics, mid-game cutscenes, a playable prologue, camera moves, and lines the player can\'t click past.', eg: 'A tutorial that is the opening scene.' },
+  { title: 'Voices and sound', text: 'Voiced lines with moving lips, radio and helmet-mic filters, music and ambience that fade from room to room, a sound for every death.', eg: 'A dispatcher crackling in over a helmet radio.' },
+  { title: 'Puzzles', text: '30 documented patterns, items to combine, keypads and rhythm locks, knowledge you carry in your head, hints that grow more specific.', eg: 'A code you can only read once you have crossed a pit on a rope you made.' },
+  { title: 'Danger', text: 'Patrols on a clock, hunters behind the walls, hiding places, breath that runs out, security cameras to plan by, checkpoints and undo.', eg: 'A drone sweep you learn by watching the monitors.' },
+  { title: 'Rooms that feel alive', text: 'Click-to-walk with perspective, animated sprites with shadows, flickering light, rooms that react to what has happened.', eg: 'A corridor whose lights turn red when the alarm goes.' },
+];
+
+/** A taste of the format: one interaction, the whole idea. */
+const JSON_EXAMPLE = `{
+  "verb": "hand",
+  "when": [{ "type": "has_item", "item": "rope" }],
+  "then": [
+    { "type": "message", "text": "It'll hold." },
+    { "type": "set_flag", "flag": "rigged" },
+    { "type": "show_object", "object": "bridge" }
+  ]
+}`;
 
 /** The project on GitHub: the guides live there, for people and for AI agents. */
 const REPO = 'https://github.com/charliecollins-r/adventure-engine';
@@ -94,6 +124,14 @@ const styles: Record<string, CSSProperties> = {
   formula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: '13px', color: '#cfc3a6' },
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
+  numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' },
+  number: { background: 'rgba(10,9,7,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '8px', padding: '14px 16px' },
+  numberN: { fontSize: 'clamp(30px, 3.2vw, 44px)', color: '#f0d27a', lineHeight: 1 },
+  numberL: { fontFamily: MONO, fontSize: '11px', letterSpacing: '2px', color: '#b8a472', textTransform: 'uppercase', marginTop: '6px' },
+  caps: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' },
+  cap: { background: 'rgba(10,9,7,0.8)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '14px 16px', display: 'grid', gap: '6px', alignContent: 'start' },
+  capEg: { fontSize: '13px', color: '#c9a95a', fontStyle: 'italic', lineHeight: 1.45 },
+  code: { margin: 0, padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(120,100,60,0.4)', borderRadius: '6px', color: '#e8dcc0', fontFamily: MONO, fontSize: '12px', lineHeight: 1.5, overflowX: 'auto', whiteSpace: 'pre' },
   gets: { display: 'grid', gap: '3px', marginTop: '2px' },
   get: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#d8ccae', textShadow: '0 1px 3px #000', lineHeight: 1.35 },
   bigFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontFamily: MONO, fontSize: 'clamp(15px, 1.6vw, 20px)', color: '#cfc3a6' },
@@ -342,13 +380,38 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <span style={{ color: '#f0d27a' }}>a whole adventure.</span>
             </div>
             <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
-            <div data-build style={styles.panel}>
+            <div data-build-numbers style={styles.numbers}>
+              {BUILD_NUMBERS.map((x) => (
+                <div key={x.label} style={styles.number}><div style={styles.numberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+              ))}
+            </div>
+            <div style={styles.panelHead}>What you can make</div>
+            <div data-build-caps style={styles.caps}>
+              {BUILD_CAPS.map((c) => (
+                <div key={c.title} style={styles.cap}>
+                  <div style={styles.stepTitle}>{c.title}</div>
+                  <div style={styles.stepText}>{c.text}</div>
+                  <div style={styles.capEg}>e.g. {c.eg}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ ...styles.twoCol, gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))' }}>
+              <div style={{ ...styles.panel, gap: '8px' }}>
+                <div style={styles.panelHead}>The whole idea, in one interaction</div>
+                <pre data-build-example style={styles.code}>{JSON_EXAMPLE}</pre>
+                <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
+              </div>
+              <div style={{ ...styles.panel, gap: '10px', alignContent: 'start' }}>
+                <div style={styles.panelHead}>How it comes together</div>
+            <div data-build style={{ display: 'grid', gap: '14px' }}>
               {BUILD_STEPS.map((st) => (
                 <div key={st.n} style={styles.step}>
                   <div style={styles.stepN}>{st.n}</div>
                   <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
                 </div>
               ))}
+            </div>
+              </div>
             </div>
             <div style={styles.twoCol}>
               <div data-guides="human" style={styles.panel}>
