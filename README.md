@@ -188,6 +188,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 | [The Dollmaker's Workshop](scenarios/the-dollmakers-workshop/) | Psychological Horror | 5 | Hard |
 | [The Pharaoh's Architect](scenarios/the-pharaohs-architect/) | Historical | 24 | Hard |
 | **[The Harvest](scenarios/the-harvest/)** | **Sci-Fi Epic** | **70** | **Nightmare** |
+| [Tilly and the Attic Door](scenarios/tilly-and-the-attic-door/) | Kids' escape room (made by an AI agent from one prompt) | 2 | Easy |
 | [Blackwood Manor](scenarios/blackwood-manor/) | Gothic Mystery | -- | *Design only* |
 | [The Clockmaker's Secret](scenarios/the-clockmakers-secret/) | Steampunk | -- | *Design only* |
 

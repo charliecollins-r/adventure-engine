@@ -1,0 +1,1254 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "tilly-and-the-attic-door",
+    "title": "Tilly and the Attic Door",
+    "description": "Tilly is playing in Grandpa's attic when the little round door clicks shut. Grandpa's cocoa is waiting downstairs. Can you help her find the way out?",
+    "tagline": "Grandpa's cocoa is ready, but the attic door wants a puzzle first.",
+    "author": "builder",
+    "difficulty": "easy",
+    "estimated_minutes": 10,
+    "tags": [
+      "escape",
+      "family",
+      "kids",
+      "cozy"
+    ],
+    "version": "1.0",
+    "made_note": "This one took a single prompt and a couple of images to create."
+  },
+  "setting": {
+    "initial_view": "attic",
+    "ambient_text": "Rain pitter-patters on the roof. Somewhere downstairs, a kettle whistles.",
+    "room_style": {
+      "background_color": "#2a1f2e",
+      "wall_color": "#6b4a36",
+      "floor_color": "#8a5a3a"
+    },
+    "intro_text": [
+      "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
+      "I was playing hide-and-seek with Biscuit the cat when the little round door went CLICK.",
+      "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!"
+    ],
+    "sounds": {
+      "intro_voice": "audio/voice/intro_cocoa.mp3"
+    }
+  },
+  "views": [
+    {
+      "id": "attic",
+      "name": "Grandpa's Attic",
+      "background_key": "attic",
+      "objects": [
+        "round_door",
+        "toy_shelf",
+        "rocking_horse",
+        "floor_crack",
+        "toy_chest",
+        "biscuit_cat",
+        "round_window",
+        "armchair"
+      ],
+      "hints": [
+        {
+          "text": "Look at everything in the attic. Tilly loves to explain things!"
+        },
+        {
+          "text": "Something shiny is stuck down in the crack in the floor. It's too deep for fingers.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            },
+            {
+              "type": "not_has_item",
+              "item": "magnet_on_string"
+            }
+          ]
+        },
+        {
+          "text": "The toy shelf has a magnet. The rocking horse has a yo-yo. Pick them both up!",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "object_state",
+                  "object": "toy_shelf",
+                  "state": "has_magnet"
+                },
+                {
+                  "type": "object_state",
+                  "object": "rocking_horse",
+                  "state": "has_yoyo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Click the magnet in your Items, then click the yo-yo. Tie them together!",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "magnet"
+            },
+            {
+              "type": "has_item",
+              "item": "yoyo"
+            }
+          ]
+        },
+        {
+          "text": "Now click the magnet-on-a-string, then click the crack in the floor to go fishing.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "magnet_on_string"
+            },
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ]
+        },
+        {
+          "text": "A little key! Click it in your Items, then click the toy chest.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "little_key"
+            }
+          ]
+        },
+        {
+          "text": "The chest is open. Look inside it!",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "open"
+            },
+            {
+              "type": "flag_not",
+              "flag": "drawing_seen"
+            }
+          ]
+        },
+        {
+          "text": "The drawing showed balloons: red, yellow, blue, green. Press the door's buttons in that order.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ]
+        },
+        {
+          "text": "The door is open! Click it to go down for cocoa.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "unlocked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chest_closeup",
+      "name": "Inside the Toy Chest",
+      "background_key": "chest_closeup",
+      "back_label": "Attic",
+      "objects": [
+        "balloon_drawing",
+        "teddy_bear",
+        "toy_boat"
+      ],
+      "hints": [
+        {
+          "text": "Look at Grandpa's drawing. Remember the order of the balloons!"
+        }
+      ]
+    }
+  ],
+  "flags": {
+    "drawing_seen": "false"
+  },
+  "items": [
+    {
+      "id": "magnet",
+      "name": "Horseshoe Magnet",
+      "description": "A red horseshoe magnet. It sticks to metal things!",
+      "icon": "gear",
+      "examine": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yoyo",
+      "name": "Yo-Yo",
+      "description": "A wooden yo-yo with a long string.",
+      "icon": "rope",
+      "examine": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "My yo-yo! The string is really, really long."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magnet_on_string",
+      "name": "Magnet on a String",
+      "description": "The magnet tied to the yo-yo string. A fishing rod for metal things!",
+      "icon": "rope",
+      "examine": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "A magnet fishing rod. I am a genius. A small, cocoa-wanting genius."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "little_key",
+      "name": "Little Brass Key",
+      "description": "A tiny brass key with a star on it.",
+      "icon": "key",
+      "examine": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "A tiny key with a star on it. The toy chest has a star on its lock too!"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "items": [
+        "magnet",
+        "yoyo"
+      ],
+      "result": "magnet_on_string",
+      "consumes": true,
+      "message": "I tie the magnet to the end of the yo-yo string. Double knot. Now it's a fishing rod!"
+    }
+  ],
+  "objects": [
+    {
+      "id": "round_door",
+      "name": "Round Door",
+      "description": "A little round wooden door with four rows of colored buttons.",
+      "position": {
+        "x": 400,
+        "y": 150
+      },
+      "size": {
+        "width": 170,
+        "height": 260
+      },
+      "visual": {
+        "color": "rgba(100, 150, 255, 0.2)",
+        "label": "Door"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's puzzle lock! Six colored buttons. I have to press four of them in the right order."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "The door is open! I can smell the cocoa from here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "open_widget",
+              "widget": "color_lock"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "game_over",
+              "result": "win",
+              "title": "Cocoa Time!",
+              "reason": "Tilly skips down the stairs with Biscuit right behind her. Grandpa hands her the biggest mug of cocoa, with three marshmallows. 'I knew you'd solve it,' he says."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "unlocked"
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "win",
+              "title": "Cocoa Time!",
+              "reason": "Tilly skips down the stairs with Biscuit right behind her. Grandpa hands her the biggest mug of cocoa, with three marshmallows. 'I knew you'd solve it,' he says."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "then": [
+            {
+              "type": "message",
+              "text": "I push and push. The door just giggles... no, that was me."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Grandpa! The door's stuck!\" \"It's a puzzle door, Tilly! You can do it!\" he calls back."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you, door!\" It creaks. I think that means you're welcome."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "then": [
+            {
+              "type": "message",
+              "text": "The door has buttons, not a keyhole. This key has a star, like the toy chest."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet doesn't stick. The door is all wood."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy_shelf",
+      "name": "Toy Shelf",
+      "description": "A shelf full of toys, with a red magnet on the end.",
+      "position": {
+        "x": 60,
+        "y": 120
+      },
+      "size": {
+        "width": 220,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(220, 80, 60, 0.3)",
+        "label": "Shelf",
+        "animation": "glimmer"
+      },
+      "initial_state": "has_magnet",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Magnets pick up metal things!"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_shelf",
+              "state": "has_magnet"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take the magnet. It tries to grab my hair clip!"
+            },
+            {
+              "type": "add_item",
+              "item": "magnet"
+            },
+            {
+              "type": "set_state",
+              "object": "toy_shelf",
+              "state": "empty"
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_shelf",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I spin the top. Wheee! Okay, back to work."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"At ease, soldiers.\" They look very relieved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rocking_horse",
+      "name": "Rocking Horse",
+      "description": "A dappled wooden rocking horse. A yo-yo hangs from its ear.",
+      "position": {
+        "x": 620,
+        "y": 330
+      },
+      "size": {
+        "width": 200,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(230, 200, 150, 0.3)",
+        "label": "Horse",
+        "animation": "glimmer"
+      },
+      "initial_state": "has_yoyo",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper, the rocking horse! My yo-yo is hanging off her ear. It has a super long string."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper, the rocking horse. She's the fastest horse that never goes anywhere."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "rocking_horse",
+              "state": "has_yoyo"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I unhook my yo-yo from Pepper's ear. Sorry, Pepper."
+            },
+            {
+              "type": "add_item",
+              "item": "yoyo"
+            },
+            {
+              "type": "set_state",
+              "object": "rocking_horse",
+              "state": "no_yoyo"
+            },
+            {
+              "type": "set_animation",
+              "object": "rocking_horse",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I give Pepper a push. Creak, creak, creak. Giddy-up!"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "floor_crack",
+      "name": "Crack in the Floor",
+      "description": "A gap between two floorboards. Something shiny is down there.",
+      "position": {
+        "x": 300,
+        "y": 560
+      },
+      "size": {
+        "width": 220,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(255, 220, 100, 0.35)",
+        "label": "Crack",
+        "animation": "glimmer"
+      },
+      "initial_state": "key_inside",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Just a crack now. And one very old raisin. Not touching that."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My fingers are too big! I need something long to reach that key with."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing else down there. Except the raisin."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hello down there!\" ...Hello down there, says the echo."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "key_inside"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!"
+            },
+            {
+              "type": "add_item",
+              "item": "little_key"
+            },
+            {
+              "type": "set_state",
+              "object": "floor_crack",
+              "state": "empty"
+            },
+            {
+              "type": "set_animation",
+              "object": "floor_crack",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "then": [
+            {
+              "type": "message",
+              "text": "I fish again. I catch the raisin. I put the raisin back."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet can't reach. If only it was on a long string..."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "then": [
+            {
+              "type": "message",
+              "text": "The string goes down, but the key doesn't stick to it. It needs something sticky for metal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy_chest",
+      "name": "Toy Chest",
+      "description": "A blue toy chest painted with stars. Its lock has a star on it.",
+      "position": {
+        "x": 60,
+        "y": 380
+      },
+      "size": {
+        "width": 220,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(80, 120, 220, 0.3)",
+        "label": "Chest"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's locked."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chest_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tug the lid. Locked! I need a key. Maybe one with a star on it?"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chest_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Open sesame!\" Hmm. That only works in stories."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toy_chest",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Star key, star lock. Click! The lid pops open."
+            },
+            {
+              "type": "set_state",
+              "object": "toy_chest",
+              "state": "open"
+            },
+            {
+              "type": "remove_item",
+              "item": "little_key"
+            },
+            {
+              "type": "set_view",
+              "view": "chest_closeup"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "then": [
+            {
+              "type": "message",
+              "text": "The magnet sticks to the lock. Sticking isn't the same as opening."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biscuit_cat",
+      "name": "Biscuit the Cat",
+      "description": "A fluffy orange cat curled up on a cushion.",
+      "position": {
+        "x": 760,
+        "y": 560
+      },
+      "size": {
+        "width": 150,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(240, 160, 60, 0.3)",
+        "label": "Biscuit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Biscuit is curled up like a cinnamon roll. She won hide-and-seek. Again."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I pet Biscuit. Purrrrrrr. She sounds like a tiny motorboat."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Biscuit, do you know the code?\" She yawns. That's a no."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle the yo-yo. Biscuit bats it twice, then goes back to sleep. Busy cat."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "then": [
+            {
+              "type": "message",
+              "text": "Biscuit sniffs the magnet. Not a fish. She's not impressed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "round_window",
+      "name": "Round Window",
+      "description": "A round window with rain running down it.",
+      "position": {
+        "x": 700,
+        "y": 60
+      },
+      "size": {
+        "width": 160,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(180, 210, 255, 0.25)",
+        "label": "Window"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Raindrops are racing down the glass. The left one is winning!"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "It's stuck shut. Good. It's very wet out there."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Rain, rain, go away.\" It doesn't listen either."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "armchair",
+      "name": "Grandpa's Armchair",
+      "description": "A squashy green armchair with a knitted blanket.",
+      "position": {
+        "x": 820,
+        "y": 260
+      },
+      "size": {
+        "width": 130,
+        "height": 200
+      },
+      "visual": {
+        "color": "rgba(90, 160, 90, 0.3)",
+        "label": "Armchair"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa's reading chair. It smells like peppermints and old books."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I check under the cushion. One peppermint! I'll save it for later."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Hi, chair.\" It's too comfy to answer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balloon_drawing",
+      "name": "Grandpa's Drawing",
+      "description": "A crayon drawing of four balloons tied to a little round door.",
+      "position": {
+        "x": 300,
+        "y": 160
+      },
+      "size": {
+        "width": 360,
+        "height": 280
+      },
+      "visual": {
+        "color": "rgba(255, 255, 220, 0.35)",
+        "label": "Drawing",
+        "animation": "glimmer"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa drew our round door with four balloons on top. Left to right: RED, YELLOW, BLUE, GREEN. That's the door code!",
+              "voice": "audio/voice/drawing_code.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "balloon_drawing",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold it up. Four balloons: red, yellow, blue, green. I'll remember!"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "balloon_drawing",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Red, yellow, blue, green. Red, yellow, blue, green.\" Got it!"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teddy_bear",
+      "name": "Teddy Bear",
+      "description": "A patched-up teddy bear with one button eye.",
+      "position": {
+        "x": 40,
+        "y": 360
+      },
+      "size": {
+        "width": 220,
+        "height": 300
+      },
+      "visual": {
+        "color": "rgba(180, 120, 70, 0.3)",
+        "label": "Teddy"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I give Mr. Buttons a hug. He's too old to come downstairs, so I'll visit him tomorrow."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Night night, Mr. Buttons.\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy_boat",
+      "name": "Toy Boat",
+      "description": "A little wooden sailboat with a striped sail.",
+      "position": {
+        "x": 700,
+        "y": 380
+      },
+      "size": {
+        "width": 220,
+        "height": 250
+      },
+      "visual": {
+        "color": "rgba(220, 220, 255, 0.3)",
+        "label": "Boat"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I sail it across the chest. Whoosh! It lands safely on a sock."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "puzzle_widgets": [
+    {
+      "id": "color_lock",
+      "widget_type": "keypad",
+      "presentation": "overlay",
+      "config": {
+        "title": "Puzzle lock",
+        "prompt": "Six round buttons. Press four colors in the right order.",
+        "keys": [
+          "Red",
+          "Orange",
+          "Yellow",
+          "Green",
+          "Blue",
+          "Purple"
+        ],
+        "solution": [
+          "Red",
+          "Yellow",
+          "Blue",
+          "Green"
+        ],
+        "fail_text": [
+          "Boop! The buttons blink and start over.",
+          "Not quite! The buttons blink again."
+        ]
+      },
+      "on_solve": [
+        {
+          "type": "set_state",
+          "object": "round_door",
+          "state": "unlocked"
+        },
+        {
+          "type": "message",
+          "text": "Red, yellow, blue, green... DING! The little round door swings open. I did it!"
+        }
+      ],
+      "on_fail": [],
+      "max_attempts": 2,
+      "on_max_fail": [
+        {
+          "type": "message",
+          "text": "Guessing is tricky. I bet Grandpa wrote the colors down somewhere. Maybe in his toy chest?"
+        }
+      ]
+    }
+  ]
+}
