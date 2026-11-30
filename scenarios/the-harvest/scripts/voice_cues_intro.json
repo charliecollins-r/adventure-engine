@@ -1,6 +1,6 @@
 {
   "_about": "The acting cues for the opening's pilot lines (Brian, ElevenLabs model eleven_v4, default settings: stability middle, similarity 75%), one take each, generated through the ElevenLabs connector in the flow 'The Harvest: Brian v4 test (3 lines)'. Install takes named <id>.mp3 with: python3 scripts/tts_intro_lines.py --install <dir>.",
-  "p0": "[sarcastic] That's not noise, Relay. [warmly] That's morale.",
+  "p0": "[deadpan, dry and unimpressed] That's not noise, Relay. [flat, matter-of-fact] That's morale.",
   "p1": "[dry] Eyes on it. Big, expensive, and not talking. [casual] Heading for the access panel.",
   "p3": "[casual] Panel's open. [pause] [puzzled] ...Huh.",
   "p4": "[uneasy] Control, the boards are missing. All of them. [incredulous] Somebody unplugged this thing and took the parts home.",

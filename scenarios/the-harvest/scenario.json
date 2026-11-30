@@ -1814,7 +1814,7 @@
         "file": "sprites/character_walk.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 8,
+        "frame_rate": 7,
         "directions": [
           "right",
           "down",
@@ -1846,7 +1846,7 @@
         "file": "sprites/character_walk_helmet.png",
         "columns": 8,
         "rows": 3,
-        "frame_rate": 8,
+        "frame_rate": 7,
         "directions": [
           "right",
           "down",
@@ -44281,7 +44281,7 @@
       "description": "A barbed bio-metal hook hanging from a rail over the drawers.",
       "position": {
         "x": 373,
-        "y": 240
+        "y": 237
       },
       "size": {
         "width": 33,
@@ -86395,10 +86395,6 @@
         {
           "type": "message",
           "text": "“Nnngh… wha…? …Why am I wet?”"
-        },
-        {
-          "type": "play_sound",
-          "sound": "pod_drain"
         }
       ],
       "ambient_text": "The specimen hold hums with the heartbeat of a living ship. Pods glow faintly around you. Something clicks in a distant corridor.",

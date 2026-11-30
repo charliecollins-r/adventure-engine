@@ -19,4 +19,4 @@ non-commercial use only; a paid ElevenLabs plan is needed before any commercial 
 
 `source/` holds the untouched originals; the files here are loudness-mastered from them by `scripts/master_intro_audio.py`.
 
-- `v2/crash.mp3` (the pod coming down at the end of the abduction cutscene, after the glass gives): "custom_metal_crash_with_glass_debris_03022026" by Artninja, https://freesound.org/s/847085/, Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Mastered to -19 LUFS by `scripts/master_intro_audio.py` (original in `v2/source/crash.mp3`).
+- `v2/crash.mp3` (the pod coming down at the end of the abduction cutscene, after the glass gives): "custom_metal_crash_with_glass_debris_03022026" by Artninja, https://freesound.org/s/847085/, Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Cut to its first crash (the download holds the same crash twice, 3.9 s apart) and mastered to -19 LUFS by `scripts/master_intro_audio.py` (original in `v2/source/crash.mp3`).
