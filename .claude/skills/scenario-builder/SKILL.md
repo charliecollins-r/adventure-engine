@@ -77,6 +77,40 @@ The folder name IS the scenario ID. Use kebab-case: `the-haunted-manor`, `escape
 
 ## 2. Background Image Generation
 
+### The Art List: ask for everything up front
+
+Before you send the human a single image prompt, write the scenario's **whole art list** from the puzzle chain, show it to them as numbered steps, and then walk them through it in this order. A room that only gets its paintings and nothing else feels flat. The things that change, and the things that move, are what make it feel alive. Asking for them late means re-doing work.
+
+1. **Room paintings**, one per view (the prompt formula below).
+2. **Close-ups** (a drawer, a note, a keypad, a map).
+3. **State art: everything that visibly changes.** Go through every interaction and list each object the player will see change. For each one, pick a method:
+   - **Something taken from a painted spot** (a yo-yo on a horse's ear, a key on a hook). Ask for the room painting *with* it, then for a mask edit that paints it *out*. The edited painting becomes the background, and the item, cut from the original, becomes a sprite that `hide_object` removes on pickup. This is the best choice when the item touches or overlaps other painted things.
+   - **A loose item** (a cup on a table). Ask for the room *without* it, plus a blue-screen sprite of the item.
+   - **Something that opens, breaks or moves** (a door, a lid, a curtain, a smashed vase). Ask for a mask edit showing the *after* state. Cut the changed area out as a sprite, hidden at first and shown with `show_object` when it happens.
+   - You make the masks yourself: a copy of the painting with the area to repaint filled solid magenta (#FF00FF). Send each mask to the human as a file with its prompt: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. [what to paint]. Match the painting's brushwork, outline and light. No magenta left anywhere."
+4. **Characters and anything alive**: the player character, a pet, an NPC (Ground Rule 13: at least two things that move). Per character, ask for:
+   - an **idle** sheet: 4 frames facing the camera, small changes only (toes, a lean, a head tilt, a blink);
+   - a **walk** sheet: 6 frames, side view facing right (the engine mirrors it for left);
+   - for a creature that only peeks or fidgets: 4 frames (an ear flick, a slow blink, a glance).
+5. **Item icons**, one per inventory item, including crafted ones.
+
+**How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
+
+**Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
+
+> Use the attached painting ONLY as a style reference: match its brushwork, outline and light. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. Exactly N frames in ONE row, evenly spaced with clear blue gaps between them; the subject is the same size and in the same place in every frame (only the described part changes). 16:9.
+
+**What went wrong before, so you can head it off:**
+- Without the word "blue screen" and the hex code, Gemini often returns cream or white. That can't be keyed cleanly: white socks and pale fur vanish along with it.
+- Without the room attached, sprites come back as clean vector "sticker" art, which looks pasted on.
+- Sheets come back as two rows that repeat each other, figures drift in size between frames, a ground line or cast shadow is painted under the feet, or a frame has a glitch (an extra bun of hair). Drop or fix the bad frame, line the rest up on the feet, and erase the ground line.
+- A creature that "peeks from behind something" comes with its own something (a cushion that doesn't match the room's). Cut along its edge so it rests on the room's own object.
+- An edit re-renders the **whole** picture, slightly softer and shifted. Never install it as is: align it to the original and blend in only the edited area.
+- An edit can reach past its mask (an opened door's leaf swinging over the keypad beside it). Decide whether that's fine (here it was: the door only opens once the code is solved), or ask again.
+
+Worked example, all of it in the repo: `scenarios/tilly-and-the-attic-door/`. Its `design.md` has the prompts; `scripts/build_sprites.py` keys and lines up the character sheets and cuts the peeking cat along its cushion; `scripts/build_paint_edits.py` aligns the two edits, merges only their areas, and cuts out the yo-yo and the open-door sprites.
+
+
 ### Art Style
 
 All backgrounds follow the **1990s Sierra On-Line King's Quest V / King's Quest VI** aesthetic:
@@ -186,9 +220,9 @@ Gold boxes are objects, blue boxes are exits, green marks sprite anchors, red th
 - **Animated objects** in the world (NPCs, machines, creatures)
 - Characters need: idle pose (1-2 frames), walk cycle (4 frames), and any special animations
 
-### Style: Pixel Art, Not Painted
+### Style: Match the Room
 
-Backgrounds are painted gouache. **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+Sprites must look like they belong in the room. The Harvest uses **VGA pixel art** for sprites and icons against its painted rooms; a storybook scenario like Tilly uses **painted sprites in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). Pick one per scenario and keep to it. For the pixel-art route: **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
 
 ### Blue Chroma-Key Workflow
 
@@ -1286,6 +1320,7 @@ A 3-room scenario with 1 puzzle, ready to extend. It validates and plays as writ
 
 Before registering, verify:
 
+- [ ] The art list covers every object that visibly changes (taken, opened, broken) and at least two things that move (a character, a pet, a flame), not just the room paintings
 - [ ] Folder name matches `metadata.id`
 - [ ] Every `background_file` you name exists (leaving it out is fine while there's no art yet)
 - [ ] Every object referenced in a view's `objects[]` exists in the `objects` array

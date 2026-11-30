@@ -72,7 +72,9 @@
         "round_window",
         "armchair",
         "window_rain",
-        "biscuit_peek"
+        "biscuit_peek",
+        "yoyo_on_horse",
+        "door_open"
       ],
       "hints": [
         {
@@ -713,6 +715,10 @@
               "type": "set_animation",
               "object": "rocking_horse",
               "value": ""
+            },
+            {
+              "type": "hide_object",
+              "object": "yoyo_on_horse"
             }
           ]
         },
@@ -1408,6 +1414,64 @@
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "yoyo_on_horse",
+      "name": "The yo-yo on Pepper's ear",
+      "description": "The yo-yo on Pepper's ear.",
+      "position": {
+        "x": 561.6,
+        "y": 447.2
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/yoyo_on_horse.png",
+        "frame_width": 52,
+        "frame_height": 126,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "door_open",
+      "name": "The round door, open",
+      "description": "The round door, open.",
+      "position": {
+        "x": 422.1,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/door_open.png",
+        "frame_width": 308,
+        "frame_height": 225,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     }
   ],
   "puzzle_widgets": [
@@ -1442,6 +1506,10 @@
           "type": "set_state",
           "object": "round_door",
           "state": "unlocked"
+        },
+        {
+          "type": "show_object",
+          "object": "door_open"
         },
         {
           "type": "message",

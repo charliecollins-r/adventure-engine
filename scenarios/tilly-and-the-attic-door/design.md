@@ -68,6 +68,6 @@ The fix for all of these is in the prompts below. **Attach `backgrounds/attic.we
 
 5. **Pepper without the yo-yo** (a painting edit): attach `backgrounds/edit_masks/attic_yoyo_masked.png` (the yo-yo and its string filled magenta) and say: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. Paint what is behind it: the rocking horse's dappled grey chest and leg, and the pale lavender wall behind, continuing the shapes and brushwork around the magenta exactly. No yo-yo, no string, no magenta left anywhere."
 
-From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's ear that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
+Done (Nov 2026): both edits are in. From these I cut two sprites: the open door, shown once the code is entered, and the yo-yo, which becomes a sprite on Pepper's ear that disappears when Tilly takes it. The room's background becomes the yo-yo-free painting. Edits are merged into the original with only the edited area blended in, so the rest of the room keeps its sharpness.
 
 Send the results as they are; I key the blue, trim, line the frames up on the feet and place them in the room.
