@@ -48,6 +48,17 @@ const BUILD_GETS = [
   'Tools that prove it can be finished',
 ];
 
+/** The two ways to make one. */
+const AGENT_PROMPT = `Read ${'https://github.com/charliecollins-r/adventure-engine/blob/main/.claude/skills/scenario-builder/SKILL.md'}
+and build me a one-room escape adventure:
+"Break out of a lighthouse before the storm floods it."`;
+const HAND_TOOLS = [
+  'A visual editor: drag hotspots, draw floors, preview sprites',
+  'A validator that catches broken references and missing files',
+  'A soft-lock search that proves the game can be finished',
+  'A preview tool that draws every hotspot on your painting',
+];
+
 /** The Build page's headline numbers: everything in them is plain JSON. */
 const BUILD_NUMBERS = [
   { n: '39', label: 'effects' },
@@ -124,6 +135,7 @@ const styles: Record<string, CSSProperties> = {
   formula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: '13px', color: '#cfc3a6' },
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
+  routeTitle: { fontSize: 'clamp(20px, 1.8vw, 26px)', color: '#f0d27a', letterSpacing: '1px' },
   numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' },
   number: { background: 'rgba(10,9,7,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '8px', padding: '14px 16px' },
   numberN: { fontSize: 'clamp(30px, 3.2vw, 44px)', color: '#f0d27a', lineHeight: 1 },
@@ -329,7 +341,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div style={styles.doorText}>
             <div style={styles.doorKicker}>I'm here to make one</div>
             <div style={styles.doorName}>Build your own</div>
-            <div style={styles.doorLine}>Creators and developers: your whole adventure is three things.</div>
+            <div style={styles.doorLine}>Generate one in minutes with your own AI agent, or build it by hand with real tools.</div>
             <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
             <div data-build-gets style={styles.gets}>
               {BUILD_GETS.map((g) => <div key={g} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {g}</div>)}
@@ -380,6 +392,22 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <span style={{ color: '#f0d27a' }}>a whole adventure.</span>
             </div>
             <div style={styles.pageLead}><b style={{ color: '#f0d27a' }}>That's it.</b> No code and no engine changes: one JSON file describes the rooms, objects, puzzles, dialogue and deaths; the paintings and sounds sit in the same folder. Write it yourself, or hand the job to an AI agent.</div>
+            <div data-build-routes style={styles.twoCol}>
+              <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
+                <div style={styles.panelHead}>Generate it with your AI agent</div>
+                <div style={styles.routeTitle}>An adventure in minutes</div>
+                <div style={styles.stepText}>Hand any coding agent our agent guide and a one-line idea. It designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our test, an agent that had never seen the engine built a one-room escape, provably winnable, in under two minutes.</div>
+                <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{AGENT_PROMPT}</pre>
+                <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
+              </div>
+              <div data-route="hand" style={styles.panel}>
+                <div style={styles.panelHead}>Build it by hand</div>
+                <div style={styles.routeTitle}>Every detail, your way</div>
+                <div style={styles.stepText}>Write the JSON yourself with tools that catch mistakes as you go:</div>
+                {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
+                <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
+              </div>
+            </div>
             <div data-build-numbers style={styles.numbers}>
               {BUILD_NUMBERS.map((x) => (
                 <div key={x.label} style={styles.number}><div style={styles.numberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>

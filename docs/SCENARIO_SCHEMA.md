@@ -1718,9 +1718,9 @@ This is terrifying game design. The killer is an active opponent who responds to
 ]
 ```
 
-Win conditions are informational — the actual win is triggered by `game_over` effects on specific interactions. They're listed here for documentation and validation.
+An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
-Lose conditions include `caught` (built into the killer AI system) and optional `time_limit` (global countdown).
+`time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
 
 ---
 
