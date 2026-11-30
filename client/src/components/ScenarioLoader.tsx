@@ -33,6 +33,7 @@ interface ScenarioMeta {
   estimated_minutes?: number;
   credits?: string;
   cover?: string;
+  tagline?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
@@ -151,6 +152,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         difficulty: data.metadata?.difficulty,
                         estimated_minutes: data.metadata?.estimated_minutes,
                         credits: data.metadata?.credits,
+                        tagline: data.metadata?.tagline,
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
@@ -260,7 +262,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div style={styles.doorText}>
             <div style={styles.doorKicker}>I'm here to play · showcase</div>
             <div style={styles.doorName}>{featured ? `Play ${featured.title}` : 'Play'}</div>
-            <div style={styles.doorLine}>{featured ? short(featured.description || 'A pilot taken from orbit wakes in an alien harvester.', 110) : 'Loading…'}</div>
+            <div style={styles.doorLine}>{featured ? short(featured.tagline || featured.description || '', 110) : 'Loading…'}</div>
             <span style={styles.doorGo}>{loadingId === featured?.id ? 'Loading…' : 'Play'}</span>
           </div>
         </button>
@@ -299,7 +301,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               {metas.slice(1).map((m) => (
                 <button key={m.id} data-card style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
                   <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
-                  <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{m.description && <div style={styles.cardText}>{short(m.description, 90)}</div>}</div>
+                  <div style={styles.cardBody}><div style={styles.cardTitle}>{m.title}</div>{(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}</div>
                 </button>
               ))}
               <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
