@@ -16,6 +16,8 @@ export interface Metadata {
   tagline?: string;
   /** Shown on the main menu with this adventure when it is the second one in the manifest: how it was made (e.g. "Built from a single prompt and a few images"). */
   made_note?: string;
+  /** Big numbers shown with made_note on the menu door, e.g. [{"n": "118 s", "label": "to build"}]. */
+  made_stats?: { n: string; label: string }[];
   /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
   menu_audio?: string;

@@ -15,8 +15,26 @@
       "cozy"
     ],
     "version": "1.0",
-    "made_note": "This one took a single prompt and a couple of images to create.",
-    "cover": "backgrounds/attic.webp"
+    "made_note": "One sentence to an AI agent and a few free Gemini paintings. That's the whole recipe.",
+    "cover": "backgrounds/attic.webp",
+    "made_stats": [
+      {
+        "n": "1",
+        "label": "prompt"
+      },
+      {
+        "n": "< 2 min",
+        "label": "to build"
+      },
+      {
+        "n": "6",
+        "label": "images"
+      },
+      {
+        "n": "0",
+        "label": "lines of code"
+      }
+    ]
   },
   "setting": {
     "initial_view": "attic",
