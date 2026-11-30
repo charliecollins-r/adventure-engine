@@ -392,6 +392,16 @@ export function GameView({
           isNav,
           debugMode,
         );
+        // no painting yet (no background_file): draw each object as its own coloured, labelled box, so the room
+        // is playable from the JSON alone while the art is being made
+        if (!bgFile) {
+          hotspotStyle.backgroundColor = obj.visual.color || 'rgba(217,181,74,0.18)';
+          hotspotStyle.border = `2px solid ${isHovered ? '#f0d27a' : 'rgba(240,210,122,0.45)'}`;
+          hotspotStyle.borderRadius = '8px';
+          hotspotStyle.display = 'flex';
+          hotspotStyle.alignItems = 'center';
+          hotspotStyle.justifyContent = 'center';
+        }
         const showGlint = animation === 'glimmer' && !isHovered;
         const showGlow = animation === 'pulse' && !isHovered;
         return (
@@ -447,6 +457,9 @@ export function GameView({
                   pointerEvents: 'none',
                 }}
               />
+            )}
+            {!bgFile && !debugMode && (
+              <span data-placeholder-label style={{ pointerEvents: 'none', textAlign: 'center', padding: '2px 6px', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f4ead0', textShadow: '0 1px 3px #000', lineHeight: 1.2 }}>{obj.visual.label || obj.name}</span>
             )}
             {isHovered && debugMode && <div style={styles.objectLabel}>{obj.visual.label}</div>}
           </div>
