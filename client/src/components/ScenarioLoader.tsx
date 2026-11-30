@@ -40,6 +40,13 @@ interface ScenarioMeta {
   error?: string;
 }
 
+/** What three simple things buy you: the engine's reach, at a glance (the Build door). */
+const BUILD_GETS = [
+  '30+ proven puzzle patterns, ready to use',
+  'Walking, dialogue, cutscenes, voices, patrols',
+  'A validator and soft-lock search that prove it can be finished',
+];
+
 /** The project on GitHub: the guides live there, for people and for AI agents. */
 const REPO = 'https://github.com/charliecollins-r/adventure-engine';
 const GH = (path: string) => `${REPO}/blob/main/${path}`;
@@ -69,7 +76,7 @@ const styles: Record<string, CSSProperties> = {
     cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
   },
   doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
-  doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.94) 0%, rgba(5,5,4,0.55) 34%, rgba(5,5,4,0) 62%)' },
+  doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
   doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gap: '8px' },
   doorKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
   doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
@@ -87,6 +94,8 @@ const styles: Record<string, CSSProperties> = {
   formula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: '13px', color: '#cfc3a6' },
   chip: { border: '1px solid rgba(217,181,74,0.5)', borderRadius: '3px', padding: '4px 9px', background: 'rgba(10,9,7,0.6)', color: '#f0d27a' },
   plus: { color: '#8a7a5a' },
+  gets: { display: 'grid', gap: '3px', marginTop: '2px' },
+  get: { fontSize: 'clamp(12px, 0.95vw, 14px)', color: '#d8ccae', textShadow: '0 1px 3px #000', lineHeight: 1.35 },
   bigFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontFamily: MONO, fontSize: 'clamp(15px, 1.6vw, 20px)', color: '#cfc3a6' },
   bigChip: { border: '1px solid #d9b54a', borderRadius: '4px', padding: '7px 13px', background: 'rgba(10,9,7,0.7)', color: '#f0d27a' },
   twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' },
@@ -284,6 +293,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.doorName}>Build your own</div>
             <div style={styles.doorLine}>Creators and developers: your whole adventure is three things.</div>
             <div style={{ ...styles.formula, fontSize: '12px' }}><span style={styles.chip}>JSON</span><span style={styles.plus}>+</span><span style={styles.chip}>images</span><span style={styles.plus}>+</span><span style={styles.chip}>audio</span><span style={{ color: '#e8dcc0' }}>That's it.</span></div>
+            <div data-build-gets style={styles.gets}>
+              {BUILD_GETS.map((g) => <div key={g} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {g}</div>)}
+            </div>
             <span style={styles.doorGo}>Start building</span>
           </div>
         </button>
