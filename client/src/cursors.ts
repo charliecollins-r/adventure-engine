@@ -1,37 +1,35 @@
 /**
- * The verb cursors: hand-placed pixel art in the Sierra tradition, carved from weathered stone with a faint alien
- * glow (an eye with a glowing iris, a waymarker arrow, a hand, a speaking tablet, a sigil for using an item),
- * drawn on a 16x16 grid and shown at twice that size so every pixel reads, with a dark outline, three-step
- * shading, a highlight and a soft one-pixel drop shadow. Rendered as crisp-edged SVG, so they stay sharp on
- * high-DPI screens. To change one, edit its grid: one character per pixel, keys in PALETTE.
+ * The verb cursors: hand-placed pixel art in the Sierra tradition, all in one classic gold (an eye, a walking man,
+ * a pointing hand, a speech bubble, and a sigil for using an item), drawn on a 16x16 grid and shown at twice that
+ * size so every pixel reads, with a dark outline, three-step shading, a highlight and a soft one-pixel drop shadow.
+ * Rendered as crisp-edged SVG, so they stay sharp on high-DPI screens. To change one, edit its grid: one character
+ * per pixel, keys in PALETTE.
  */
 
 const PALETTE: Record<string, string> = {
-  K: '#0b0d0e', // outline
-  W: '#f2fffb', // hot centre of the glow
-  // weathered stone
-  A: '#d9d3c3', M: '#a39c88', D: '#6a6455',
-  // the alien glow
-  C: '#6ff5de', c: '#22b3a0', x: '#0e5a54',
+  K: '#140c05', // outline
+  W: '#fff8dc', // highlight
+  // classic gold, light to dark
+  Y: '#ffe08a', G: '#e0b440', O: '#9c6c18',
 };
 const SHADOW = 'rgba(0,0,0,0.42)';
 
 const HAND = [
   '.....KK.........',
-  '....KAMK........',
-  '....KAMK........',
-  '....KAMK........',
-  '....KAMKKK......',
-  '....KAMKAMKKK...',
-  '....KAMKAMKAMKK.',
-  '.KK.KAMKAMKAMKMK',
-  'KAMKKAMDMMDMMDMK',
-  'KAMMKAMMMMMMMMDK',
-  '.KAMMAMMMccMMMDK',
-  '.KAMMMMMMcCMMMDK',
-  '..KAMMMMMMMMMMDK',
-  '..KDMMMMMMMMMDK.',
-  '...KDDMMMMMDDK..',
+  '....KYGK........',
+  '....KYGK........',
+  '....KYGK........',
+  '....KYGKKK......',
+  '....KYGKYGKKK...',
+  '....KYGKYGKYGKK.',
+  '.KK.KYGKYGKYGKGK',
+  'KYGKKYGOGGOGGOGK',
+  'KYGGKYGGGGGGGGOK',
+  '.KYGGYGGGGGGGGOK',
+  '.KYGGGGGGGGGGGOK',
+  '..KYGGGGGGGGGGOK',
+  '..KOGGGGGGGGGOK.',
+  '...KOOGGGGGOOK..',
   '....KKKKKKKKKK..',
 ];
 
@@ -40,14 +38,14 @@ const EYE = [
   '................',
   '................',
   '...KKKKKKKKKK...',
-  '..KKAAAAAAAAKK..',
-  '.KAAAAxccxAAAAK.',
-  'KAAAAxcWCcxAAAAK',
-  'KAAAxcCKKCcxAAMK',
-  'KMAAxcCKKCcxAAMK',
-  '.KMAAxcCCcxAAMK.',
-  '..KMMAxccxAMMK..',
-  '...KKMMMMMMKK...',
+  '..KKYYYYYYYYKK..',
+  '.KYYYYKOOKYYYYK.',
+  'KYYYYKOWGOKYYYYK',
+  'KYYYKOGKKGOKYYGK',
+  'KGYYKOGKKGOKYYGK',
+  '.KGYYKOGGOKYYGK.',
+  '..KGGYKOOKYGGK..',
+  '...KKGGGGGGKK...',
   '.....KKKKKK.....',
   '................',
   '................',
@@ -55,58 +53,58 @@ const EYE = [
 ];
 
 const WALK = [
-  '.......KK.......',
-  '......KAMK......',
-  '.....KAAMDK.....',
-  '....KAAMMDDK....',
-  '...KAAMMMMDDK...',
-  '..KAAMMMMMMDDK..',
-  '.KKKKKAMMDKKKKK.',
-  '.....KAMMDK.....',
-  '.....KAccDK.....',
-  '.....KAcCDK.....',
-  '.....KAccDK.....',
-  '.....KAMMDK.....',
-  '.....KAMMDK.....',
-  '.....KDDDDK.....',
-  '.....KKKKKK.....',
-  '................',
+  '......KKK.......',
+  '.....KYYGK......',
+  '.....KYGGK......',
+  '......KGK.......',
+  '.....KYYGK......',
+  '....KYYGGOK.....',
+  '...KYKYGGKOK....',
+  '...KYKYGGKKOK...',
+  '....KKYGOK.KK...',
+  '.....KYGOK......',
+  '....KYGKGOK.....',
+  '...KYGK.KGOK....',
+  '..KYGK...KGOK...',
+  '..KYGK....KGOK..',
+  '.KYYGK....KOOOK.',
+  '.KKKKK....KKKKK.',
 ];
 
 const TALK = [
   '................',
   '................',
   '..KKKKKKKKKKKK..',
-  '.KAAAAAAAAAAAMK.',
-  'KAMMMMMMMMMMMMDK',
-  'KAMMMMMMMMMMMMDK',
-  'KAMCCMMCCMMCCMDK',
-  'KAMccMMccMMccMDK',
-  'KAMMMMMMMMMMMMDK',
-  'KAMMMMMMMMMMMMDK',
-  '.KDDMDDDDDDDDDK.',
-  '..KKMDKKKKKKKK..',
-  '....KMDK........',
-  '....KDK.........',
+  '.KYYYYYYYYYYYGK.',
+  'KYGGGGGGGGGGGGOK',
+  'KYGGGGGGGGGGGGOK',
+  'KYGKKGGKKGGKKGOK',
+  'KYGKKGGKKGGKKGOK',
+  'KYGGGGGGGGGGGGOK',
+  'KYGGGGGGGGGGGGOK',
+  '.KOOGOOOOOOOOOK.',
+  '..KKGOKKKKKKKK..',
+  '....KGOK........',
+  '....KOK.........',
   '....KK..........',
   '................',
 ];
 
 const USE = [
   '.......KK.......',
-  '......KAMK......',
-  '.....KAMMDK.....',
-  '....KAMKKMDK....',
-  '...KAMKccKMDK...',
-  '..KAMKcCCcKMDK..',
-  '.KAMKcCWWCcKMDK.',
-  'KAMKcCWWWWCcKMDK',
-  '.KDKcCCWWCCcKDK.',
-  '..KDKcCCCCcKDK..',
-  '...KDKccccKDK...',
-  '....KDKKKKDK....',
-  '.....KDDDDK.....',
-  '......KDDK......',
+  '......KYGK......',
+  '.....KYGGOK.....',
+  '....KYGKKGOK....',
+  '...KYGKOOKGOK...',
+  '..KYGKOGGOKGOK..',
+  '.KYGKOGWWGOKGOK.',
+  'KYGKOGWWWWGOKGOK',
+  '.KOKOGGWWGGOKOK.',
+  '..KOKOGGGGOKOK..',
+  '...KOKOOOOKOK...',
+  '....KOKKKKOK....',
+  '.....KOOOOK.....',
+  '......KOOK......',
   '.......KK.......',
   '................',
 ];
@@ -135,7 +133,7 @@ function cursorOf(grid: string[], hotX: number, hotY: number, fallback: string):
 
 export const VERB_CURSORS: Record<string, string> = {
   look: cursorOf(EYE, 8, 8, 'help'),
-  move: cursorOf(WALK, 7, 0, 'crosshair'),
+  move: cursorOf(WALK, 7, 15, 'crosshair'),
   hand: cursorOf(HAND, 5, 0, 'pointer'),
   talk: cursorOf(TALK, 5, 14, 'text'),
 };
