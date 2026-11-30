@@ -15,7 +15,8 @@
       "cozy"
     ],
     "version": "1.0",
-    "made_note": "This one took a single prompt and a couple of images to create."
+    "made_note": "This one took a single prompt and a couple of images to create.",
+    "cover": "backgrounds/attic.webp"
   },
   "setting": {
     "initial_view": "attic",
@@ -166,7 +167,8 @@
             }
           ]
         }
-      ]
+      ],
+      "background_file": "backgrounds/attic.webp"
     },
     {
       "id": "chest_closeup",
@@ -182,7 +184,8 @@
         {
           "text": "Look at Grandpa's drawing. Remember the order of the balloons!"
         }
-      ]
+      ],
+      "background_file": "backgrounds/chest_closeup.webp"
     }
   ],
   "flags": {
@@ -204,7 +207,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/magnet.png"
     },
     {
       "id": "yoyo",
@@ -221,7 +225,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/yoyo.png"
     },
     {
       "id": "magnet_on_string",
@@ -238,7 +243,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/magnet_on_string.png"
     },
     {
       "id": "little_key",
@@ -275,12 +281,12 @@
       "name": "Round Door",
       "description": "A little round wooden door with four rows of colored buttons.",
       "position": {
-        "x": 400,
-        "y": 150
+        "x": 316,
+        "y": 262
       },
       "size": {
-        "width": 170,
-        "height": 260
+        "width": 200,
+        "height": 215
       },
       "visual": {
         "color": "rgba(100, 150, 255, 0.2)",
@@ -420,12 +426,12 @@
       "name": "Toy Shelf",
       "description": "A shelf full of toys, with a red magnet on the end.",
       "position": {
-        "x": 60,
-        "y": 120
+        "x": 34,
+        "y": 145
       },
       "size": {
-        "width": 220,
-        "height": 160
+        "width": 214,
+        "height": 140
       },
       "visual": {
         "color": "rgba(220, 80, 60, 0.3)",
@@ -515,12 +521,12 @@
       "name": "Rocking Horse",
       "description": "A dappled wooden rocking horse. A yo-yo hangs from its ear.",
       "position": {
-        "x": 620,
-        "y": 330
+        "x": 520,
+        "y": 290
       },
       "size": {
-        "width": 200,
-        "height": 220
+        "width": 220,
+        "height": 232
       },
       "visual": {
         "color": "rgba(230, 200, 150, 0.3)",
@@ -610,12 +616,12 @@
       "name": "Crack in the Floor",
       "description": "A gap between two floorboards. Something shiny is down there.",
       "position": {
-        "x": 300,
+        "x": 330,
         "y": 560
       },
       "size": {
-        "width": 220,
-        "height": 60
+        "width": 130,
+        "height": 158
       },
       "visual": {
         "color": "rgba(255, 220, 100, 0.35)",
@@ -752,12 +758,12 @@
       "name": "Toy Chest",
       "description": "A blue toy chest painted with stars. Its lock has a star on it.",
       "position": {
-        "x": 60,
-        "y": 380
+        "x": 46,
+        "y": 378
       },
       "size": {
-        "width": 220,
-        "height": 170
+        "width": 236,
+        "height": 195
       },
       "visual": {
         "color": "rgba(80, 120, 220, 0.3)",
@@ -870,14 +876,14 @@
     {
       "id": "biscuit_cat",
       "name": "Biscuit the Cat",
-      "description": "A fluffy orange cat curled up on a cushion.",
+      "description": "Biscuit's squashy cushion. Biscuit herself is hiding behind it.",
       "position": {
-        "x": 760,
-        "y": 560
+        "x": 752,
+        "y": 590
       },
       "size": {
-        "width": 150,
-        "height": 100
+        "width": 170,
+        "height": 128
       },
       "visual": {
         "color": "rgba(240, 160, 60, 0.3)",
@@ -891,7 +897,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit is curled up like a cinnamon roll. She won hide-and-seek. Again."
+              "text": "Biscuit's cushion. Two orange ears are poking up behind it. She's hiding. She won hide-and-seek. Again."
             }
           ]
         },
@@ -900,7 +906,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I pet Biscuit. Purrrrrrr. She sounds like a tiny motorboat."
+              "text": "I reach behind the cushion and find Biscuit. Purrrrrrr. She sounds like a tiny motorboat."
             }
           ]
         },
@@ -909,7 +915,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Biscuit, do you know the code?\" She yawns. That's a no."
+              "text": "\"Biscuit, do you know the code?\" A yawn comes from behind the cushion. That's a no."
             }
           ]
         },
@@ -919,7 +925,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I dangle the yo-yo. Biscuit bats it twice, then goes back to sleep. Busy cat."
+              "text": "I dangle the yo-yo by the cushion. A paw bats it twice, then disappears. Busy cat."
             }
           ]
         },
@@ -929,7 +935,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit sniffs the magnet. Not a fish. She's not impressed."
+              "text": "A pink nose sniffs the magnet from behind the cushion. Not a fish. She's not impressed."
             }
           ]
         }
@@ -940,12 +946,12 @@
       "name": "Round Window",
       "description": "A round window with rain running down it.",
       "position": {
-        "x": 700,
-        "y": 60
+        "x": 758,
+        "y": 58
       },
       "size": {
-        "width": 160,
-        "height": 150
+        "width": 150,
+        "height": 190
       },
       "visual": {
         "color": "rgba(180, 210, 255, 0.25)",
@@ -988,12 +994,12 @@
       "name": "Grandpa's Armchair",
       "description": "A squashy green armchair with a knitted blanket.",
       "position": {
-        "x": 820,
-        "y": 260
+        "x": 740,
+        "y": 245
       },
       "size": {
-        "width": 130,
-        "height": 200
+        "width": 218,
+        "height": 300
       },
       "visual": {
         "color": "rgba(90, 160, 90, 0.3)",
@@ -1036,12 +1042,12 @@
       "name": "Grandpa's Drawing",
       "description": "A crayon drawing of four balloons tied to a little round door.",
       "position": {
-        "x": 300,
-        "y": 160
+        "x": 326,
+        "y": 122
       },
       "size": {
-        "width": 360,
-        "height": 280
+        "width": 326,
+        "height": 292
       },
       "visual": {
         "color": "rgba(255, 255, 220, 0.35)",
@@ -1111,12 +1117,12 @@
       "name": "Teddy Bear",
       "description": "A patched-up teddy bear with one button eye.",
       "position": {
-        "x": 40,
-        "y": 360
+        "x": 78,
+        "y": 258
       },
       "size": {
-        "width": 220,
-        "height": 300
+        "width": 250,
+        "height": 370
       },
       "visual": {
         "color": "rgba(180, 120, 70, 0.3)",
@@ -1159,12 +1165,12 @@
       "name": "Toy Boat",
       "description": "A little wooden sailboat with a striped sail.",
       "position": {
-        "x": 700,
-        "y": 380
+        "x": 704,
+        "y": 220
       },
       "size": {
-        "width": 220,
-        "height": 250
+        "width": 186,
+        "height": 300
       },
       "visual": {
         "color": "rgba(220, 220, 255, 0.3)",
