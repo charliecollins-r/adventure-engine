@@ -331,7 +331,7 @@
       },
       "character": {
         "x": 560,
-        "y": 650,
+        "y": 612,
         "facing": "down",
         "sprite_set": "idle"
       },
