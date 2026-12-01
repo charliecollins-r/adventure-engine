@@ -626,7 +626,7 @@ python3 scripts/wire_footsteps.py                                               
 node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json \
   --views act1 --goal "state:airlock_override_panel!=locked"
 ```
-Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation, or dialogue choices. Meters are part of its state, cycles are always on their first phase (the player can wait), patrols and pursuers are off. To search one section on its own, start from `setting.dev_skip`:
+`--exclude <prefix>` leaves views out (`--exclude act1_v6` searches The Harvest's upper deck without the vent maze, which is otherwise too big to finish in half an hour). Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation, or dialogue choices. Meters are part of its state, cycles are always on their first phase (the player can wait), patrols and pursuers are off. To search one section on its own, start from `setting.dev_skip`:
 ```bash
 # the v6 maze, zone by zone (each starts at the zone's checkpoint; --ignore-meters is sound because running out only kills)
 N="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --from-dev-skip --ignore-meters"
