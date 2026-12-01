@@ -1947,8 +1947,8 @@
       "name": "Tilly sitting in the armchair",
       "description": "Tilly sitting in the armchair.",
       "position": {
-        "x": 862,
-        "y": 553
+        "x": 812,
+        "y": 510
       },
       "size": {
         "width": 10,
@@ -1960,12 +1960,12 @@
       },
       "sprite": {
         "file": "sprites/tilly_sit.png",
-        "frame_width": 316,
-        "frame_height": 558,
+        "frame_width": 366,
+        "frame_height": 592,
         "columns": 11,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.24,
+        "scale": 0.215,
         "pass_through": true
       },
       "initial_state": "default",

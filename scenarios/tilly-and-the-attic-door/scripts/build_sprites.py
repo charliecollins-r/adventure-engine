@@ -3,7 +3,7 @@
   tilly_walk.png   5 walking frames facing right (raw frame 2 dropped: a stray bun of hair)
   biscuit_loaf.png Biscuit lying in a loaf on the pouf: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
                    flick, tail up), sizes matched, baked into a slow loop
-  tilly_sit.png    Tilly sitting in Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
+  tilly_sit.png    Tilly sitting sideways on the blanket over Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
   tilly_talk.png   her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended onto
                    idle frame 0 after lining the faces up, so only the mouth moves while she speaks
   tilly_ride.png   Tilly riding Pepper: the two frames of tilly_ride_raw_v2 that have her on the horse (the other two
@@ -170,8 +170,9 @@ fwd = big.rotate(-9, resample=Image.BICUBIC, center=(pad_ + level.width / 2, pad
 fwd = fwd.crop(fwd.getbbox())
 loop_sheet([level, back, fwd], [0, 1, 1, 0, 2, 2, 0, 1, 1, 0, 2, 2], 'tilly_ride')
 
-# Tilly in the armchair: legs together, two swings, eyes closed
-figs = [f for f, _ in components('tilly_sit_raw')]
+# Tilly in the armchair, sitting turned a little to the side (the second sheet; the first sat square-on and looked
+# pasted onto the chair): legs together, two swings, eyes closed
+figs = [f for f, _ in components('tilly_sit_raw_b')]
 loop_sheet(figs, [0, 0, 0, 1, 2, 1, 2, 0, 0, 3, 3], 'tilly_sit', anchor=top_anchor)   # her head stays put; only the legs swing
 
 # Biscuit lying on the pouf: sizes matched by area (the first frame came out larger)
