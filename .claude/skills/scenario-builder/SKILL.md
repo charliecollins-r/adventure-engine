@@ -419,12 +419,14 @@ Only `schema_version`, `metadata`, `setting`, `views`, `flags`, `items`, and `ob
   "author": "your-name",
   "difficulty": "easy|medium|hard|nightmare",
   "estimated_minutes": 30,
+  "difficulty_rating": 4,
+  "play_time": "20–40 min",
   "tags": ["horror", "escape", "puzzle"],
   "version": "1.0"
 }
 ```
 
-The `id` MUST match the folder name.
+The `id` MUST match the folder name. Always set `difficulty_rating` (1 to 10, shown as stars on the menu card: 1-2 a child alone, 3-4 a casual player, 5-6 a seasoned adventurer, 7-8 Sierra-hard, 9-10 cruel) and `play_time` (a first play, as a range). Rate honestly from the puzzle chain: steps on the shortest win, how hidden the clues are, deaths.
 
 ### Setting
 

@@ -38,6 +38,8 @@ interface ScenarioMeta {
   tagline?: string;
   madeNote?: string;
   madeStats?: { n: string; label: string }[];
+  rating?: number;
+  playTime?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
@@ -223,6 +225,9 @@ const styles: Record<string, CSSProperties> = {
   genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
   genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
   copyBtn: { position: 'absolute', top: '8px', right: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 10px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)' },
+  cardRating: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 18px', margin: '8px 0 2px', fontSize: '15px' },
+  ratingLabel: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582' },
+  ratingValue: { fontFamily: MONO, fontSize: '12px', color: '#f0d27a' },
   cardKicker: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582', marginBottom: '4px' },
   cardStats: { display: 'flex', flexWrap: 'wrap', gap: '8px 16px', margin: '10px 0 6px', padding: '8px 10px', border: '1px solid rgba(240,210,122,0.3)', borderRadius: '6px', background: 'rgba(240,210,122,0.05)' },
   cardStatN: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.45)' },
@@ -310,6 +315,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         tagline: data.metadata?.tagline,
                         madeNote: data.metadata?.made_note,
                         madeStats: data.metadata?.made_stats,
+                        rating: data.metadata?.difficulty_rating,
+                        playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
@@ -483,6 +490,20 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       {m.madeNote && <div style={styles.cardKicker}>Made by an AI agent</div>}
                       <div style={styles.cardTitle}>{m.title}</div>
                       {(m.tagline || m.description) && <div style={styles.cardText}>{short(m.tagline || m.description, 90)}</div>}
+                      {(m.rating != null || m.playTime) && (
+                        <div data-card-rating style={styles.cardRating}>
+                          {m.rating != null && (
+                            <span aria-label={`Difficulty ${Math.round(m.rating)} out of 10`} title={`Difficulty ${Math.round(m.rating)} out of 10`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <span style={styles.ratingLabel}>Difficulty</span>
+                              <span aria-hidden style={{ letterSpacing: '1px' }}>
+                                {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < Math.round(m.rating!) ? '#f0d27a' : 'rgba(240,210,122,0.22)' }}>★</span>)}
+                              </span>
+                              <span style={styles.ratingValue}>{Math.round(m.rating)}/10</span>
+                            </span>
+                          )}
+                          {m.playTime && <span title="How long a first play takes"><span style={styles.ratingLabel}>Time</span> <span style={styles.ratingValue}>{m.playTime}</span></span>}
+                        </div>
+                      )}
                       {m.madeStats && (
                         <div data-made-stats style={styles.cardStats}>
                           {m.madeStats.map((x) => <div key={x.label} style={styles.madeStat}><div style={styles.cardStatN}>{x.n}</div><div style={styles.doorNumberL}>{x.label}</div></div>)}
