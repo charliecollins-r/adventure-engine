@@ -1546,7 +1546,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.0,
+              "seconds": 0.75,
               "effects": [
                 {
                   "type": "hide_object",
@@ -1558,7 +1558,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 6.6,
+                  "seconds": 6.85,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -1570,7 +1570,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.0,
+                      "seconds": 0.8,
                       "effects": [
                         {
                           "type": "hide_object",
@@ -1993,8 +1993,8 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 619.0,
-        "y": 529.9
+        "x": 631.0,
+        "y": 600.0
       },
       "size": {
         "width": 10,
@@ -2006,12 +2006,12 @@
       },
       "sprite": {
         "file": "sprites/tilly_ride.png",
-        "frame_width": 371,
-        "frame_height": 464,
+        "frame_width": 467,
+        "frame_height": 415,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.45,
+        "scale": 0.6977,
         "pass_through": true,
         "talk": {
           "file": "sprites/tilly_ride_talk.png",
@@ -2147,7 +2147,7 @@
       "description": "Tilly climbing into the armchair.",
       "position": {
         "x": 783.0,
-        "y": 598.7
+        "y": 598.6
       },
       "size": {
         "width": 10,
@@ -2160,10 +2160,10 @@
       "sprite": {
         "file": "sprites/tilly_climb.png",
         "frame_width": 519,
-        "frame_height": 682,
+        "frame_height": 703,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 0.274,
         "pass_through": true,
         "loop": false
@@ -2177,7 +2177,7 @@
       "description": "Tilly climbing down from the armchair.",
       "position": {
         "x": 783.0,
-        "y": 598.7
+        "y": 598.6
       },
       "size": {
         "width": 10,
@@ -2190,10 +2190,10 @@
       "sprite": {
         "file": "sprites/tilly_climb_down.png",
         "frame_width": 519,
-        "frame_height": 682,
+        "frame_height": 703,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 0.274,
         "pass_through": true,
         "loop": false

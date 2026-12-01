@@ -8,8 +8,9 @@
   tilly_sit.png    Tilly sitting sideways on the blanket over Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
   tilly_talk.png   her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended onto
                    idle frame 0 after lining the faces up, so only the mouth moves while she speaks
-  tilly_ride.png   Tilly riding Pepper (tilly_ride_talk_raw: four horses, four mouths): a clean horse pieced from the
-                   sheet, rocked by turning it: a 12-step loop; tilly_ride_talk.png has the same columns with 4 rows
+  tilly_ride.png   Tilly riding Pepper: the painted Pepper cut out of the attic painting (so the ride lines up with
+                   the room), with Tilly from tilly_ride_talk_raw (cut off Gemini's horse by colour) on its saddle,
+                   rocked about the rockers: a 12-step loop; tilly_ride_talk.png has the same columns with 4 rows
                    (closed, oo, oh, ah) so her mouth follows the voice (sprite.talk)
   tilly_fish.png   kneeling by the crack, lowering the magnet, wiggling, the key on it, holding it up (21 steps)
   tilly_climb.png  climbing into the armchair (reach, knee up, kneeling, sitting), each frame drawn where it happens
@@ -17,6 +18,7 @@
 Run from the scenario folder: python3 scripts/build_sprites.py (needs Pillow, NumPy)."""
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 def load(name):
     a = np.asarray(Image.open(f'sprites/raw/{name}.webp').convert('RGB')).astype(float)
@@ -165,7 +167,7 @@ def loop_sheet(frames, order, out, pad=4, anchor=None):
     for j, k in enumerate(order): loop.paste(sh.crop((k * W, 0, (k + 1) * W, H)), (j * W, 0))
     loop.save(f'sprites/{out}.png'); print(out, len(order), 'steps', W, 'x', H)
 
-# Riding Pepper and talking (tilly_ride_talk_raw: four horses, Tilly's mouth closed-smile, ah, oh, oo).
+# Tilly for the ride (tilly_ride_talk_raw: four horses, Tilly's mouth closed-smile, ah, oh, oo).
 # The horses overlap at the rockers, so the base is horse 0 with its rear rocker tail taken from horse 3 (the only
 # clean one there), lined up on the horse's body. Each mouth is blended onto that base after lining the faces up,
 # so only the mouth changes. The rocking is the base turned about the rocker's contact point. Drawn facing left,
@@ -216,28 +218,84 @@ box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
 s_ = 318 / (box[2] - box[0])
 ims = [Image.fromarray(v.clip(0, 255).astype(np.uint8), 'RGBA').crop(box) for v in variants]   # already faces left, like the painted Pepper
 ims = [im.resize((round(im.width * s_), round(im.height * s_)), Image.LANCZOS) for im in ims]
-# rocking: turned about the rockers' bottom centre
-P = 40
-def turned(im, deg):
-    big = Image.new('RGBA', (im.width + 2 * P, im.height + 2 * P)); big.paste(im, (P, P))
-    return big.rotate(deg, resample=Image.BICUBIC, center=(P + im.width / 2, P + im.height))
-poses = [[turned(im, 0), turned(im, 7), turned(im, -9)] for im in ims]   # level, back, forward
-bb = None
-for row in poses:
-    for f in row:
-        b = f.getbbox(); bb = b if bb is None else (min(bb[0], b[0]), min(bb[1], b[1]), max(bb[2], b[2]), max(bb[3], b[3]))
-FW, FH = bb[2] - bb[0] + 8, bb[3] - bb[1] + 4
-order = [0, 1, 1, 0, 2, 2, 0, 1, 1, 0, 2, 2]
+
+ROCKERS = [[(52, 240), (62, 250), (100, 262), (165, 280), (220, 278), (270, 262), (305, 240), (328, 225), (330, 215), (320, 211), (300, 216), (270, 235), (235, 250), (200, 258), (165, 258), (125, 250), (95, 240), (80, 230), (65, 226), (55, 230)],
+           [(10, 230), (15, 220), (30, 219), (50, 225), (100, 229), (150, 230), (200, 230), (235, 226), (260, 225), (280, 228), (270, 235), (235, 240), (200, 240), (150, 239), (100, 238), (60, 235), (35, 242), (18, 244)]]
+def pepper_mask(reg, pgrgb):
+    """The painted Pepper's silhouette in the pepper_gone box. The Pepper-less edit repainted the area around her too,
+    so the difference alone is no clean outline: the body and legs come from GrabCut seeded by the strongest
+    differences, the rockers from the brown wood in the low band where the painting differs."""
+    H_, W_ = reg.shape[:2]
+    d = np.abs(reg[..., ::-1].astype(float) - pgrgb).sum(2)
+    init = np.full((H_, W_), cv2.GC_PR_BGD, np.uint8)
+    strong = cv2.morphologyEx((d > 110).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    init[strong > 0] = cv2.GC_PR_FGD
+    init[:4] = cv2.GC_BGD; init[-2:] = cv2.GC_BGD; init[:, :4] = cv2.GC_BGD; init[:, -4:] = cv2.GC_BGD
+    cv2.grabCut(reg, init, None, np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_MASK)
+    body = (init == cv2.GC_FGD) | (init == cv2.GC_PR_FGD)
+    k, lab, st, _ = cv2.connectedComponentsWithStats(body.astype(np.uint8))
+    body = ndimage.binary_fill_holes(lab == 1 + int(np.argmax(st[1:, 4])))
+    # the rockers, traced by hand (they are the same brown as the repainted floor, so no cut finds them), in the
+    # pepper_gone box's pixels
+    rk = np.zeros((H_, W_), np.uint8)
+    for poly in ROCKERS: cv2.fillPoly(rk, [np.int32(poly)], 1)
+    return body | rk.astype(bool)
+
+# Riding Pepper: the painted Pepper itself, cut out of the room's painting (where it differs from pepper_gone), with
+# Tilly from tilly_ride_talk_raw (cut off its horse by colour) sitting on the painted saddle. The whole rocks about the
+# rockers' bottom centre, so the level frame lines up exactly with the painting. Four rows of mouths (sprite.talk).
+from scipy import ndimage
+bg = np.asarray(Image.open('backgrounds/attic.webp').convert('RGB')).astype(float)
+IH, IW = bg.shape[:2]
+pg = np.asarray(Image.open('sprites/pepper_gone.png').convert('RGBA')).astype(float)
+PH, PW = pg.shape[:2]
+px0 = round(631 * IW / 960 - PW / 2); py0 = round(543.8 * IH / 720 - PH)      # pepper_gone's place in the painting
+reg = bg[py0:py0 + PH, px0:px0 + PW]
+m = pepper_mask(cv2.cvtColor(reg.astype(np.uint8), cv2.COLOR_RGB2BGR), pg[..., :3])
+pep_a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8)
+pepper = np.dstack([reg, pep_a * 255])
+ys, xs = np.where(m); rock_bottom = ys.max(); rock_cx = (xs.min() + xs.max()) / 2
+# the painted saddle: brown, desaturated, in the middle of the horse's back
+r, g, b = reg[..., 0], reg[..., 1], reg[..., 2]
+sad = m & (r > g) & (g > b) & (r - b > 35) & (r < 175) & (ys.min() + 0.2 * (ys.max() - ys.min()) < np.arange(PH)[:, None]) \
+      & (np.arange(PH)[:, None] < ys.min() + 0.5 * (ys.max() - ys.min())) & (np.arange(PW)[None] > xs.min() + 0.35 * (xs.max() - xs.min()))
+k2, lab2, st2, _ = cv2.connectedComponentsWithStats(sad.astype(np.uint8))
+j = 1 + int(np.argmax(st2[1:, 4])); sx, sy, sw, sh, _ = st2[j]
+SEAT = (sx + sw / 2, sy)                                                             # top centre of the painted saddle
+print('pepper', xs.min(), xs.max(), ys.min(), ys.max(), 'saddle', sx, sy, sw, sh)
+
+# Tilly, cut off the generated horse (rows of tilly_ride_talk built above: closed, oo, oh, ah)
+f0 = np.asarray(ims[0]).astype(float)                                            # the closed-mouth Tilly on her horse
+R, G, B, A = [f0[..., i] for i in range(4)]
+warm = (A > 128) & ((R - B > 45) | ((R > 150) & (G < 120)))
+t = cv2.morphologyEx(warm.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+k3, lab3, st3, _ = cv2.connectedComponentsWithStats(t)
+t = ndimage.binary_fill_holes(lab3 == 1 + int(np.argmax(st3[1:, 4])))              # her eyes and teeth back
+yel = t & (R > 180) & (G > 150) & (B < 130)                                          # her skirt: she sits on its bottom
+yy, yx = np.where(yel); seat_t = (np.median(yx[yy > np.percentile(yy, 80)]), yy.max())
+TS = 0.45 / (960 / IW)                                                               # her size from the last ride: right for her depth by Pepper
 rows = []
-for row in poses:
-    r = Image.new('RGBA', (FW * len(order), FH))
-    for j, k in enumerate(order): r.paste(row[k].crop((bb[0] - 4, bb[1] - 2, bb[0] - 4 + FW, bb[1] - 2 + FH)), (j * FW, 0))
-    rows.append(r)
-rows[0].save('sprites/tilly_ride.png')
-talk = Image.new('RGBA', (FW * len(order), FH * 4))
-for i, r in enumerate(rows): talk.paste(r, (0, i * FH))
-talk.save('sprites/tilly_ride_talk.png')
-print('tilly_ride', len(order), 'steps', FW, 'x', FH, '+ tilly_ride_talk (4 rows)')
+for k_ in range(4):
+    fk = np.asarray(ims[k_]).astype(float).copy(); fk[..., 3] = np.where(t, fk[..., 3], 0)
+    im = Image.fromarray(fk.clip(0, 255).astype(np.uint8), 'RGBA')
+    rows.append(im.resize((round(im.width * TS), round(im.height * TS)), Image.LANCZOS))
+P = 60
+def compose(tilly):
+    c = Image.new('RGBA', (PW + 2 * P, PH + 2 * P))
+    c.alpha_composite(Image.fromarray(pepper.clip(0, 255).astype(np.uint8), 'RGBA'), (P, P))
+    c.alpha_composite(tilly, (round(P + SEAT[0] - seat_t[0] * TS), round(P + SEAT[1] + 16 - seat_t[1] * TS)))
+    return c
+def turned(c, deg): return c.rotate(deg, resample=Image.BICUBIC, center=(P + rock_cx, P + rock_bottom))
+poses = [[turned(compose(rows[k_]), d) for d in (0, 5, -6)] for k_ in range(4)]  # level, back, forward
+order = [0, 1, 1, 0, 2, 2, 0, 1, 1, 0, 2, 2]
+FW, FH = PW + 2 * P, PH + 2 * P
+for name, rr in (('tilly_ride', poses[:1]), ('tilly_ride_talk', poses)):
+    sh = Image.new('RGBA', (FW * len(order), FH * len(rr)))
+    for i, row in enumerate(rr):
+        for j, k_ in enumerate(order): sh.paste(row[k_], (j * FW, i * FH))
+    sh.save(f'sprites/{name}.png')
+pos = ((px0 + PW / 2) * 960 / IW, (py0 + PH + P) * 720 / IH)
+print('tilly_ride', len(order), 'steps', FW, 'x', FH, 'scale', round(960 / IW, 4), 'position', round(pos[0], 1), round(pos[1], 1))
 
 # Tilly in the armchair, sitting turned a little to the side (the second sheet; the first sat square-on and looked
 # pasted onto the chair): legs together, two swings, eyes closed
@@ -345,7 +403,11 @@ def feet(im):
 # where each frame goes, in the game's 960x540 picture: frame 0's feet in front of the chair (Tilly's walk_to), a
 # foot still there as her knee goes up, her knees on the seat, then sitting with her feet where tilly_sit's are
 CLIMB_S = 0.274                                    # her size by the chair (131 px standing, like the idle there)
-CLIMB_AT = [(736, 448), (742, 448), (790, 368), (812, 380)]
+CLIMB_AT = [(736, 448), (742, 448), (790, 368)]
+# the last frame (sitting, a hand on the blanket) hands over to tilly_sit, so its head goes exactly where tilly_sit's is
+_sit = Image.open('sprites/tilly_sit.png'); _sit = _sit.crop((0, 0, _sit.width // 11, _sit.height))
+_hx, _hy = top_anchor(_sit)
+SIT_HEAD = (812 + (_hx - _sit.width / 2) * 0.215, 510 * 0.75 - (_sit.height - _hy) * 0.215)   # tilly_sit at (812, 510), scale 0.215
 def place(frames, anchors, targets, s, out):
     tl = [(tx / s - ax, ty / s - ay) for (ax, ay), (tx, ty) in zip(anchors, targets)]
     x0 = min(x for x, _ in tl); y0 = min(y for _, y in tl)
@@ -357,6 +419,8 @@ def place(frames, anchors, targets, s, out):
     pos = ((x0 + W / 2) * s, (y0 + H) * s / 0.75)  # the sprite's bottom centre in scenario coordinates (960x720)
     print(out, len(frames), 'frames', W, 'x', H, 'scale', s, 'position', round(pos[0], 1), round(pos[1], 1))
     return sh, W, H
-place(climb, [feet(f) for f in climb], CLIMB_AT, CLIMB_S, 'tilly_climb')
+anc = [feet(f) for f in climb[:3]] + [top_anchor(climb[3])]
+tgt = CLIMB_AT + [SIT_HEAD]
+place(climb, anc, tgt, CLIMB_S, 'tilly_climb')
 # ...and back down: the same frames the other way, from sitting to her feet on the floor
-place(climb[::-1], [feet(f) for f in climb[::-1]], CLIMB_AT[::-1], CLIMB_S, 'tilly_climb_down')
+place(climb[::-1], anc[::-1], tgt[::-1], CLIMB_S, 'tilly_climb_down')

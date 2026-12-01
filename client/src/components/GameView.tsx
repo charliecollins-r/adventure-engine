@@ -6,7 +6,7 @@ import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
-import { SpriteObject } from './SpriteObject';
+import { SpriteObject, markViewEntered } from './SpriteObject';
 import { VERB_CURSORS } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 
@@ -163,6 +163,8 @@ export function GameView({
   useEffect(() => { injectAnimationStyles(); }, []);
 
   const currentViewId = engine.getCurrentView().id;
+  const enteredRef = useRef<string | null>(null);
+  if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
   useEffect(() => {
     const fadeMs = (engine.getCurrentView().enter_fade ?? 1.8) * 1000;
     if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {

@@ -29,6 +29,11 @@ interface SpriteObjectProps {
   fixedFrame?: number;
 }
 
+// When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
+// room (the chest lid lifting), not when the room is entered with it already showing (back from a close-up).
+let viewEnteredAt = 0;
+export function markViewEntered() { viewEnteredAt = performance.now(); }
+
 export function SpriteObject({
   sprite,
   shadow,
@@ -47,6 +52,7 @@ export function SpriteObject({
   fixedFrame,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
   const animRef = useRef<number>(0);
 
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
@@ -96,7 +102,7 @@ export function SpriteObject({
     imageRendering: 'auto',
     pointerEvents: passThrough ? 'none' : 'auto',
     opacity: opacity ?? 1,
-    animation: sprite.fade_in ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
+    animation: fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
     zIndex: layerZ ?? 4,
     cursor,
     outline: 'none',
