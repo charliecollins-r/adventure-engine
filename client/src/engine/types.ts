@@ -690,6 +690,8 @@ export interface ObjectSprite {
    *  size, one row per mouth shape from closed to wide open. While a spoken line plays, the sprite keeps its current
    *  column and shows the row that matches how loud the voice is. */
   talk?: { file: string; rows: number };
+  /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
+  fade_in?: number;
 }
 
 export interface ScenarioObject {

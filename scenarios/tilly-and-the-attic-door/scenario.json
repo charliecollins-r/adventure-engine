@@ -1312,6 +1312,10 @@
               "item": "little_key"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/chest_open.mp3"
+            },
+            {
               "type": "show_object",
               "object": "chest_open"
             },
@@ -1825,7 +1829,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
-        "pass_through": true
+        "pass_through": true,
+        "fade_in": 1.2
       },
       "initial_state": "default",
       "initially_visible": false
@@ -1913,7 +1918,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
-        "pass_through": true
+        "pass_through": true,
+        "fade_in": 0.5
       },
       "initial_state": "default",
       "initially_visible": false
@@ -2133,6 +2139,10 @@
         "look": "wood"
       },
       "on_solve": [
+        {
+          "type": "play_sound",
+          "sound": "audio/door_creak.mp3"
+        },
         {
           "type": "set_state",
           "object": "round_door",

@@ -96,6 +96,7 @@ export function SpriteObject({
     imageRendering: 'auto',
     pointerEvents: passThrough ? 'none' : 'auto',
     opacity: opacity ?? 1,
+    animation: sprite.fade_in ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
     zIndex: layerZ ?? 4,
     cursor,
     outline: 'none',
@@ -123,6 +124,7 @@ export function SpriteObject({
 
   return (
     <>
+      {sprite.fade_in ? <style>{'@keyframes ae-sprite-in { from { opacity: 0; } to { opacity: 1; } }'}</style> : null}
       {shadowStyle && <div style={shadowStyle} />}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}

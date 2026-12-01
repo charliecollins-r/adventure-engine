@@ -92,3 +92,24 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(
                 '-af', 'loudnorm=I=-20:TP=-2', '-ar', '44100', '-b:a', '128k', 'audio/wah_wah.mp3'],
                input=(y * 32767).astype('<i2').tobytes(), check=True)
 print('wrote audio/wah_wah.mp3')
+
+# the round door easing open: a slow wooden creak (a rough saw sweeping in pitch through a woody band) and a soft bump
+def save(y, name, lufs=-22):
+    y = y / np.abs(y).max() * 0.7
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                    '-af', f'loudnorm=I={lufs}:TP=-3', '-ar', '44100', '-b:a', '128k', f'audio/{name}.mp3'],
+                   input=(y * 32767).astype('<i2').tobytes(), check=True)
+    print(f'wrote audio/{name}.mp3')
+n = int(SR * 1.3); tt = np.arange(n) / SR
+f = 95 + 70 * np.sin(np.pi * tt / 1.3) + 12 * np.sin(2 * np.pi * 7 * tt)
+ph = np.cumsum(f) / SR
+grain = (np.sin(2 * np.pi * ph * 3) > 0.6).astype(float) * (0.6 + 0.4 * rng.random(n))
+creak = lp_fft(grain * np.minimum(1, tt / 0.08) * np.minimum(1, (1.3 - tt) / 0.25), 2400, 250)
+bump = np.zeros(n); k = int(SR * 1.15); m = int(SR * 0.12)
+bump[k:k + m] = lp_fft(rng.standard_normal(m), 300, 30) * np.exp(-np.arange(m) / SR * 40)
+save(creak + 0.8 * bump / max(1e-9, np.abs(bump).max()) * np.abs(creak).max(), 'door_creak')
+# the toy chest's lid lifting: a short wooden knock with a little hinge squeak
+n = int(SR * 0.6); tt = np.arange(n) / SR
+knock = lp_fft(rng.standard_normal(n), 500, 40) * np.exp(-tt * 18)
+sq = np.sin(2 * np.pi * (900 + 400 * tt) * tt) * np.exp(-((tt - 0.12) / 0.06) ** 2) * 0.25
+save(knock + sq, 'chest_open')
