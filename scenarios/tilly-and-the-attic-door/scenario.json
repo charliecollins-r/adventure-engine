@@ -153,7 +153,10 @@
         "tilly_ride",
         "biscuit_loaf",
         "tilly_sit",
-        "tilly_tug"
+        "tilly_tug",
+        "tilly_fish",
+        "tilly_climb",
+        "tilly_climb_down"
       ],
       "hints": [
         {
@@ -1119,11 +1122,15 @@
             {
               "type": "message",
               "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
-              "voice": "audio/voice/floor_crack_4.mp3"
+              "voice": "audio/voice/floor_crack_4.mp3",
+              "lock_input": true
             },
             {
-              "type": "add_item",
-              "item": "little_key"
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_fish"
             },
             {
               "type": "set_state",
@@ -1140,13 +1147,36 @@
               "item": "magnet_on_string"
             },
             {
-              "type": "hide_object",
-              "object": "key_glint"
-            },
-            {
               "type": "add_score",
               "points": 3,
               "id": "key"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.7,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "key_glint"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 7.2,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "tilly_fish"
+                },
+                {
+                  "type": "stop_hiding"
+                },
+                {
+                  "type": "add_item",
+                  "item": "little_key"
+                }
+              ]
             }
           ]
         },
@@ -1183,7 +1213,11 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 627
+      }
     },
     {
       "id": "toy_chest",
@@ -1498,54 +1532,54 @@
           "verb": "hand",
           "then": [
             {
-              "type": "traverse",
-              "path": [
-                [732, 598],
-                [760, 560],
-                [790, 520],
-                [812, 511]
-              ],
-              "seconds": 0.7,
-              "sprite_set": "walk"
+              "type": "message",
+              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
+              "voice": "audio/voice/armchair_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_climb"
             },
             {
               "type": "delay_then",
-              "seconds": 0.7,
+              "seconds": 1.0,
               "effects": [
                 {
-                  "type": "message",
-                  "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
-                  "voice": "audio/voice/armchair_1.mp3",
-                  "lock_input": true
+                  "type": "hide_object",
+                  "object": "tilly_climb"
                 },
                 {
                   "type": "show_object",
                   "object": "tilly_sit"
                 },
                 {
-                  "type": "start_hiding"
-                },
-                {
                   "type": "delay_then",
-                  "seconds": 7.6,
+                  "seconds": 6.6,
                   "effects": [
                     {
                       "type": "hide_object",
                       "object": "tilly_sit"
                     },
                     {
-                      "type": "stop_hiding"
+                      "type": "show_object",
+                      "object": "tilly_climb_down"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [812, 511],
-                        [792, 530],
-                        [762, 570],
-                        [732, 598]
-                      ],
-                      "seconds": 0.6,
-                      "sprite_set": "walk"
+                      "type": "delay_then",
+                      "seconds": 1.0,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "tilly_climb_down"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1959,8 +1993,8 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 631,
-        "y": 543
+        "x": 619.0,
+        "y": 529.9
       },
       "size": {
         "width": 10,
@@ -1972,13 +2006,17 @@
       },
       "sprite": {
         "file": "sprites/tilly_ride.png",
-        "frame_width": 386,
-        "frame_height": 338,
+        "frame_width": 371,
+        "frame_height": 464,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.6,
-        "pass_through": true
+        "scale": 0.45,
+        "pass_through": true,
+        "talk": {
+          "file": "sprites/tilly_ride_talk.png",
+          "rows": 4
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -2070,6 +2108,95 @@
         "frame_rate": 3,
         "scale": 0.231,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_fish",
+      "name": "Tilly fishing in the crack",
+      "description": "Tilly fishing in the crack.",
+      "position": {
+        "x": 432,
+        "y": 627
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_fish.png",
+        "frame_width": 295,
+        "frame_height": 499,
+        "columns": 21,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 0.29,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_climb",
+      "name": "Tilly climbing into the armchair",
+      "description": "Tilly climbing into the armchair.",
+      "position": {
+        "x": 783.0,
+        "y": 598.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_climb.png",
+        "frame_width": 519,
+        "frame_height": 682,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.274,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_climb_down",
+      "name": "Tilly climbing down from the armchair",
+      "description": "Tilly climbing down from the armchair.",
+      "position": {
+        "x": 783.0,
+        "y": 598.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_climb_down.png",
+        "frame_width": 519,
+        "frame_height": 682,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.274,
+        "pass_through": true,
+        "loop": false
       },
       "initial_state": "default",
       "initially_visible": false
