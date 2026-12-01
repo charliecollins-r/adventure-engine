@@ -466,7 +466,7 @@ The Harvest's narration (voice "Silas – Weathered Villain"; the pilot's lines 
 - **Eerie ambient** (`haunted.wav`): Haunted by RCH (2015)
 - **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/); also the intro's ambient bed (`intro/audio/bed_stargazer.mp3`, looped and level-matched)
 - **Tilly and the Attic Door's music** (`scenarios/tilly-and-the-attic-door/audio/music_nursery_rhyme.mp3`): [Nursery Rhyme](https://freesound.org/s/221674/) by PMBROWNE — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/); also credited on its Community card (`metadata.credits`) and in its `audio/CREDITS.md`
-- **Tilly's footsteps** (`scenarios/tilly-and-the-attic-door/audio/steps/rug_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Tilly's footsteps, and The Harvest's in the Gut** (`scenarios/tilly-and-the-attic-door/audio/steps/rug_step_1..6.mp3`, `scenarios/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 ---
 

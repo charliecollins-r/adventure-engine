@@ -4273,7 +4273,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -4338,7 +4349,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -4404,7 +4426,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -4470,7 +4503,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -4536,7 +4580,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5110,7 +5165,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5177,7 +5243,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5250,7 +5327,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5316,7 +5404,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5383,7 +5482,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -5455,7 +5565,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6014,7 +6135,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6081,7 +6213,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6147,7 +6290,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6213,7 +6367,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6291,7 +6456,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6357,7 +6533,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6424,7 +6611,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6490,7 +6688,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6859,7 +7068,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6926,7 +7146,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -6992,7 +7223,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7059,7 +7301,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7125,7 +7378,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7198,7 +7462,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7728,7 +8003,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7795,7 +8081,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7860,7 +8157,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7925,7 +8233,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -7991,7 +8310,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8063,7 +8393,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8434,7 +8775,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8500,7 +8852,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8572,7 +8935,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8650,7 +9024,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8723,7 +9108,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8810,7 +9206,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8888,7 +9295,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -8960,7 +9378,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -9490,7 +9919,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -9556,7 +9996,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -9628,7 +10079,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -9905,7 +10367,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -9977,7 +10450,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10049,7 +10533,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10128,7 +10623,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10194,7 +10700,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10647,7 +11164,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10726,7 +11254,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10805,7 +11344,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10871,7 +11421,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10943,7 +11504,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11020,7 +11592,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11504,7 +12087,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11570,7 +12164,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11641,7 +12246,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11712,7 +12328,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -11779,7 +12406,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12186,7 +12824,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12253,7 +12902,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12319,7 +12979,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12391,7 +13062,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12457,7 +13139,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12522,7 +13215,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12843,7 +13547,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12911,7 +13626,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -12988,7 +13714,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13061,7 +13798,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13126,7 +13874,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13603,7 +14362,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13669,7 +14439,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13735,7 +14516,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13821,7 +14613,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13887,7 +14690,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -13958,7 +14772,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -14519,7 +15344,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -14586,7 +15422,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -14652,7 +15499,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -14718,7 +15576,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15012,7 +15881,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15078,7 +15958,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15143,7 +16034,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15208,7 +16110,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15274,7 +16187,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15346,7 +16270,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15423,7 +16358,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15485,7 +16431,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -15617,7 +16574,18 @@
           [120, 700]
         ],
         "scale": 0.32,
-        "speed": 3
+        "speed": 3,
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "on_enter": [
         {
@@ -15781,7 +16749,18 @@
             [650, 700],
             [560, 700]
           ]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "on_enter": [
         {
@@ -15957,7 +16936,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 560,
@@ -16018,7 +17008,18 @@
             [772, 492],
             [712, 492]
           ]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "on_enter": [
         {
@@ -16175,7 +17176,18 @@
             [160, 700],
             [60, 700]
           ]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "on_enter": [
         {
@@ -16456,7 +17468,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 560,
@@ -16594,7 +17617,18 @@
           [302, 515],
           [263, 528]
         ],
-        "scale": 1
+        "scale": 1,
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 480,
@@ -16671,7 +17705,18 @@
           [100, 700]
         ],
         "scale": 0.5,
-        "speed": 1.3
+        "speed": 1.3,
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 220,
@@ -16737,7 +17782,18 @@
           [150, 652]
         ],
         "scale": 0.25,
-        "speed": 2
+        "speed": 2,
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 480,
@@ -16816,7 +17872,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 480,
@@ -16954,7 +18021,18 @@
           [658, 515],
           [302, 515],
           [263, 528]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "character": {
         "x": 560,

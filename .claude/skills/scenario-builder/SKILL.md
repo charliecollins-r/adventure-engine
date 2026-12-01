@@ -17,7 +17,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 6. **A `design.md`** — story/puzzle design doc with ready-to-paste image generation prompts
 7. **Registration** — add to `scenarios/manifest.json`
 
-**Before you write anything, read "Ground Rules" (right below) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
+**Before you write anything, read "Ground Rules" (right below), "The Showcase Recipe" (after the Fast path) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
 
 ### Ground Rules (read these first)
 
@@ -35,7 +35,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
 13. **Never ship a silent, still room**, even a one-room escape. Every room needs (a) room sound: `setting.ambient_audio` (or a view's own), plus `sounds.item_pickup`, `combine` and `win`; (b) a little light that breathes: `ambient_lighting` on the lamp, the window, the clue; and (c) at least two things that move: animated `sprite` objects (a pet that peeks, a flame, rain on glass, a ticking clock hand). Procedural ones need no art (a short script drawing frames, like Tilly's `scripts/draw_window_rain.py`); purely decorative ones take `pass_through: true` and no interactions. Ask the human for character sprites (a pet, the player) with Gemini prompts in the design doc. Synthesised sound is fine until real audio exists (Tilly's `scripts/make_ambience.py`).
 14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
-15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the intro pages (`intro_voices`), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
+15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
 ### Fast path: a playable one-room adventure in minutes
 
@@ -48,6 +48,51 @@ A one-room escape needs only sections 4, 7 and 10. Art and audio can come later;
 5. **Register and play** (section 10). Then add the paintings, re-run the validator, and fit the hotspots to the art (section 5).
 
 Cold-start agents following this path have built validated, provably winnable one-room escapes in about 90 seconds to two minutes.
+
+### The Showcase Recipe: from one prompt to a finished, charming room
+
+Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase in **under 30 minutes of a person's time and $0** (free Gemini, about 4,500 of a free ElevenLabs month's 10,000 credits, free music and sounds). The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
+
+**The shape of the work (plan it with the human in this order):**
+1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.
+2. **Write the whole art list at once** (The Art List, section 2, plus the poses in step 3 here) as numbered steps, each with the picture to attach and the exact prompt. Put it in one doc or the design file, never scattered through chat. Make every mask and every reference picture yourself and hand them to the human as files to attach.
+3. **Give the hero a pose for every physical interaction** that would otherwise do nothing visible: Tilly rides the rocking horse, sits in the armchair, tugs at the locked chest, and walks out through the door at the end. These little moments are what players remember. Each pose is a 4-frame blue-screen sheet of the hero alone (or the hero with the object, when the object moves with them, like a rocking horse).
+4. **Voices** for every line the player hears often, in one chosen voice, one take each (Sound and Voices, section 4).
+5. **Room sound, music, footsteps** (free, credited), then **polish passes**: play it, fix what looks pasted on, re-record lines the pictures contradict.
+
+**Reference pictures at true size (the most important trick).** Gemini draws a figure at whatever size the reference shows. Before asking for any pose, composite the hero's real game sprite beside the object at the size the hero is *in the game at that spot* (frame height × `character.scale` × the floor's `depth_scale` there), standing on the same floor line, and attach that picture. Tilly's first ride came back with her as tall as the horse because the reference showed her that size; the true-size reference fixed it (`sprites/raw/ref_pepper_and_tilly_v2.png`, `ref_chest_and_tilly.png`). Also say the ratio in words ("the lid's front edge is at about her shoulder height").
+
+**What Gemini gets wrong with pose sheets, and the fix in code** (all in Tilly's `scripts/build_sprites.py`):
+- **Facing**: it often draws the other way even when told. Mirror in code (`Image.FLIP_LEFT_RIGHT`) so the hero faces what they're using.
+- **Missing frames**: some frames come back without the hero (two of four horses were empty) or drawn from another angle (the first cat frame). Use the good frames and make extra ones in code (Tilly's "rocked forward" frame is the level frame rotated 9° about the rocker).
+- **Frames as separate figures**: cut them with connected components, not fixed columns (`components()`), and match their sizes by area when one comes back bigger.
+- **Line the frames up on the part that must not move**: the feet for standing and walking, the **head** for sitting with swinging legs (`top_anchor`), the **hands** for gripping something (so they stay on the lid), the rocker's contact point for a rocking horse. Then bake a loop with an order list (`loop_sheet(frames, [0, 0, 1, 2, 2, 1, ...])`) about as long as the line spoken over it.
+
+**Placing a pose in the room** (pose sprites are `pass_through` sprite objects, hidden until used):
+- The interaction walks the hero to a spot first (`walk_to`, on the floor), then plays the voiced line with `lock_input: true`, does `show_object` on the pose and `start_hiding` (which hides the hero), and after a `delay_then` of the line's length plus a little, does `hide_object` and `stop_hiding`. Put the pose's feet where the hero stands, at the same depth scale, so nothing jumps.
+- Check contact in a screenshot, not in numbers: hands **on** what they grab (Tilly's hands first floated beside the chest's lid), bottom **on** the seat (she first sat square-on and looked pasted onto the chair; sitting sideways on the blanket fixed it), feet **on** the floor.
+- A pose that replaces something painted (a horse that rocks) needs the painting edited to remove it, shown together with the pose (`pepper_gone`).
+- A creature: let it **lie on** its cushion in a loaf (4 frames: calm, eyes closed, an ear flick, the tail lifting) rather than peek from behind something. A peeking head needs an occluder cut from the painting and still looks pasted on.
+
+**Talking.** A voiced hero's mouth must move: `character.lip_sync: "always"` and a `talk` sprite set. Never use the drawn oval mouth on a painted face (it reads as a smudge). Ask for a 4-frame talking sheet of the hero's idle pose (mouth closed, slightly open, wide "ah", round "oo"), then blend just the mouths onto the idle frame after lining the faces up by template matching (the talking-frames section of Tilly's `build_sprites.py`), so only the mouth moves. For a pose that replaces the hero (sitting), give its sprite a `talk` sheet the same way (`sprite.talk`, one row per mouth shape): `tilly_sit_talk.png`.
+
+**The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true`, chained with `delay_then` from the first phase's `on_enter`. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
+
+**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it (`setting.music`, quiet: `music_volume` about 0.35), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, and a silly sting for a joke death. CC BY sounds need a credit: put it in `metadata.credits` (shown on the Community card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
+
+**Voices.** One voice for the hero (ElevenLabs Eleven v4 with short acting cues in brackets, one take per line, a small test batch before a big one), with silence trimmed and loudness matched to -16 LUFS. Re-record a line whenever the pictures change what it describes (Biscuit "peeking" became Biscuit "curled up like a loaf"). Budget about 100 credits per short line.
+
+**Words.** Write `setting.fallbacks` in the hero's voice (empty clicks, clicks on the hero). A clue is something to notice, not the answer printed (the drawing's balloons, not "the code is red, yellow…"). A keypad shows the same buttons, colours and count as the painted panel. Every line describes exactly what is on screen. Add one harmless joke death, points out of about 20, the voiced payoffs and the walk-out ending (Ground Rule 15).
+
+**The card.** Fill `metadata`: `tagline`, `difficulty_rating` (1–10), `play_time`, `credits`, and for an agent-made showcase `made_prompt` (the prompt it came from; the card gets a **Try this prompt** button) and honest `made_stats`.
+
+**Verify like a player.** After every picture, install it and take a screenshot in the game at the moment that matters (mid-ride, seated, mid-tug, the opening line). Drive the real UI with clicks (right-click to change verb, click the hotspot) as well as engine shortcuts, because Undo, input locks and walking only happen through the UI. Read the screenshot before trusting a log: a too-narrow filter once hid voices that were playing fine.
+
+**Traps that cost the most time on Tilly:**
+- Pictures pasted into a chat sometimes arrive only as a preview, not a file you can read. Ask the human to resend the file; don't guess at it.
+- Placeholder art left in place reads as broken. Track what is still a stand-in and replace it.
+- A Gemini edit repaints outside its mask (it once painted over a screen it was never asked to touch). Merge only the masked area, plus what clearly belongs to the change, into the original; never install the edit itself.
+- A painted thing the player can take (a magnet, a yo-yo) must be painted out of the background and become a sprite, or it stays on the shelf after pickup.
 
 ---
 
@@ -93,7 +138,8 @@ Before you send the human a single image prompt, write the scenario's **whole ar
 4. **Characters and anything alive**: the player character, a pet, an NPC (Ground Rule 13: at least two things that move). Per character, ask for:
    - an **idle** sheet: 4 frames facing the camera, small changes only (toes, a lean, a head tilt, a blink);
    - a **walk** sheet: 6 frames, side view facing right (the engine mirrors it for left);
-   - for a creature that only peeks or fidgets: 4 frames (an ear flick, a slow blink, a glance).
+   - for a creature: 4 frames of it lying or sitting on something in the room (a cat in a loaf on its cushion: calm, eyes closed, an ear flick, the tail lifting), not peeking from behind it;
+   - **a pose for every physical interaction** of the hero (riding, sitting, tugging, climbing): see The Showcase Recipe, and always attach a true-size reference.
 5. **Item icons**, one per inventory item, including crafted ones.
 
 **How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
@@ -106,7 +152,7 @@ Before you send the human a single image prompt, write the scenario's **whole ar
 - Without the word "blue screen" and the hex code, Gemini often returns cream or white. That can't be keyed cleanly: white socks and pale fur vanish along with it.
 - Without the room attached, sprites come back as clean vector "sticker" art, which looks pasted on.
 - Sheets come back as two rows that repeat each other, figures drift in size between frames, a ground line or cast shadow is painted under the feet, or a frame has a glitch (an extra bun of hair). Drop or fix the bad frame, line the rest up on the feet, and erase the ground line.
-- A creature that "peeks from behind something" comes with its own something (a cushion that doesn't match the room's). Cut along its edge so it rests on the room's own object.
+- A creature that "peeks from behind something" comes with its own something (a cushion that doesn't match the room's), and even cut out it looks pasted on. Ask for it lying on the room's object instead.
 - An edit re-renders the **whole** picture, slightly softer and shifted. Never install it as is: align it to the original and blend in only the edited area.
 - An edit can reach past its mask (an opened door's leaf swinging over the keypad beside it). Decide whether that's fine (here it was: the door only opens once the code is solved), or ask again.
 
