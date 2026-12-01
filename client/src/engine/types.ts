@@ -18,6 +18,9 @@ export interface Metadata {
   made_note?: string;
   /** Big numbers shown with made_note on the menu door, e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
+  /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
+   *  the agent brief with this idea filled in. */
+  made_prompt?: string;
   /** How hard it is, 1 (a child can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
   /** How long a first play takes, as shown on its menu card, e.g. "5–15 min" or "about 2 hours" (else "about <estimated_minutes> min"). */

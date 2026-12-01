@@ -147,8 +147,9 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `estimated_minutes` | number | yes | Approximate play time. |
 | `difficulty_rating` | number | no | How hard it is from 1 (a child can do it alone) to 10 (Sierra at its cruellest), shown as stars out of 10 on its Community card. Rate a first play, hints used. |
 | `play_time` | string | no | How long a first play takes, shown on its Community card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
-| `made_note` | string | no | A line on how this adventure was made, shown with it on the main menu when it is the second adventure in `scenarios/manifest.json` (its door sits under the flagship's). |
-| `made_stats` | array | no | Big numbers shown with `made_note` on its Community card: `[{"n": "118 s", "label": "to build"}, …]` (keep it to about four). |
+| `made_note` | string | no | A line on how this adventure was made, shown on its Community card. |
+| `made_stats` | array | no | Big numbers shown with `made_note` on its Community card: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to about six, and keep them honest). |
+| `made_prompt` | string | no | The prompt it was made from, shown on its Community card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
 | `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
 | `tagline` | string | no | A one-line, spoiler-free teaser shown on the title-screen menu (the description can give away too much there). Default: `description`. |
 | `cover` | string | no | A painting (path in the scenario folder) shown full screen behind the title-screen menu. Default: the first view's background. |

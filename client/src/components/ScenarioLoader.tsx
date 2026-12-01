@@ -38,6 +38,7 @@ interface ScenarioMeta {
   tagline?: string;
   madeNote?: string;
   madeStats?: { n: string; label: string }[];
+  madePrompt?: string;
   rating?: number;
   playTime?: string;
   menuAudio?: string;
@@ -127,9 +128,11 @@ const HAND_TOOLS = [
 ];
 
 /** The Build page's headline numbers: everything in them is plain JSON. */
+// Only what works today: 39 effects and 23 conditions are specified, but trigger_event, visual_cue, time_after,
+// time_before and killer_is are not implemented yet (BuildMatrix draws those five dashed).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '39', label: 'effects' },
-  { n: '23', label: 'conditions' },
+  { n: '37', label: 'working effects', short: 'effects' },
+  { n: '20', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
 ];
@@ -231,6 +234,8 @@ const styles: Record<string, CSSProperties> = {
   cardKicker: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582', marginBottom: '4px' },
   cardStats: { display: 'flex', flexWrap: 'wrap', gap: '8px 16px', margin: '10px 0 6px', padding: '8px 10px', border: '1px solid rgba(240,210,122,0.3)', borderRadius: '6px', background: 'rgba(240,210,122,0.05)' },
   cardStatN: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.45)' },
+  cardPrompt: { display: 'grid', gap: '5px', padding: '8px 10px', borderLeft: '2px solid rgba(240,210,122,0.5)', background: 'rgba(240,210,122,0.05)', borderRadius: '0 6px 6px 0', justifyItems: 'start' },
+  cardPromptText: { fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.4 },
   cardCredits: { fontFamily: MONO, fontSize: '10px', color: '#a89878', lineHeight: 1.4, margin: '2px 0' },
   cardNote: { fontSize: '13px', color: '#e8d8a8', fontStyle: 'italic', lineHeight: 1.4, margin: '4px 0 2px' },
   madeStats: { display: 'grid', gridTemplateColumns: 'repeat(2, auto)', gap: '8px 14px', padding: '9px 12px', border: '1px solid rgba(240,210,122,0.35)', borderRadius: '8px', background: 'rgba(10,7,3,0.62)', boxShadow: '0 0 18px rgba(240,210,122,0.18)', flexShrink: 0 },
@@ -274,6 +279,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
   const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('make');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -316,6 +322,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         tagline: data.metadata?.tagline,
                         madeNote: data.metadata?.made_note,
                         madeStats: data.metadata?.made_stats,
+                        madePrompt: data.metadata?.made_prompt,
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
@@ -485,7 +492,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <FitBox>
               <div style={styles.cards}>
                 {metas.slice(1).map((m) => (
-                  <button key={m.id} data-card data-play-community={m.id} style={styles.card} disabled={m.loading || !!m.error || !!loadingId} onClick={() => start(m.id)}>
+                  <div key={m.id} role="button" tabIndex={0} data-card data-play-community={m.id} aria-disabled={m.loading || !!m.error || !!loadingId}
+                    style={{ ...styles.card, ...(m.loading || m.error ? { cursor: 'default', opacity: 0.7 } : {}) }}
+                    onClick={() => { if (!m.loading && !m.error && !loadingId) start(m.id); }}
+                    onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); if (!m.loading && !m.error && !loadingId) start(m.id); } }}>
                     <div style={{ ...styles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined }} />
                     <div style={styles.cardBody}>
                       {m.madeNote && <div style={styles.cardKicker}>Made by an AI agent</div>}
@@ -511,10 +521,20 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         </div>
                       )}
                       {m.madeNote && <div data-made-note style={styles.cardNote}>{m.madeNote}</div>}
+                      {m.madePrompt && (
+                        <div data-made-prompt style={styles.cardPrompt}>
+                          <div style={styles.ratingLabel}>The prompt</div>
+                          <div style={styles.cardPromptText}>“{m.madePrompt}”</div>
+                          <button data-try-prompt style={{ ...styles.copyBtn, position: "static", marginTop: 2 }} title="Copies the agent brief with this idea filled in: paste it into your AI agent"
+                            onClick={(e) => { e.stopPropagation(); void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`).then(() => { setCopiedId(m.id); setTimeout(() => setCopiedId(null), 1800); }).catch(() => {}); }}>
+                            {copiedId === m.id ? 'Copied ✓' : 'Try this prompt'}
+                          </button>
+                        </div>
+                      )}
                       {m.credits && <div data-card-credits style={styles.cardCredits}>{m.credits}</div>}
                       <div style={styles.cardTag}>{loadingId === m.id ? 'Loading…' : 'Play →'}</div>
                     </div>
-                  </button>
+                  </div>
                 ))}
                 <div data-card aria-disabled="true" style={{ ...styles.card, ...styles.cardSoon }}>
                   <div style={styles.thumbSoon}>…</div>

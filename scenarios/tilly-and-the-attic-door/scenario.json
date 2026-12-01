@@ -15,20 +15,28 @@
       "cozy"
     ],
     "version": "1.0",
-    "made_note": "One sentence to an AI agent and a few free Gemini paintings. That's the whole recipe.",
+    "made_note": "An AI agent built the whole game from that one sentence in under 2 minutes. Everything after was under 30 minutes of a person's time: free Gemini pictures, free ElevenLabs voices, free music and sounds. No code.",
     "cover": "backgrounds/attic.webp",
     "made_stats": [
       {
         "n": "1",
-        "label": "prompt"
+        "label": "prompt to build it"
       },
       {
-        "n": "< 2 min",
-        "label": "to build"
+        "n": "< 30 min",
+        "label": "of human time, all told"
       },
       {
-        "n": "6",
-        "label": "images"
+        "n": "21",
+        "label": "free Gemini pictures"
+      },
+      {
+        "n": "38",
+        "label": "voiced lines"
+      },
+      {
+        "n": "$0",
+        "label": "spent (free tiers)"
       },
       {
         "n": "0",
@@ -37,7 +45,8 @@
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io). Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."
+    "credits": "Voice by ElevenLabs (elevenlabs.io). Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0.",
+    "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles."
   },
   "setting": {
     "initial_view": "attic",
