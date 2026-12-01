@@ -712,6 +712,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `conditional_effect` | `when[]`, `then[]`, `else[]` | If conditions met → then effects, else → else effects |
 | `delay_then` | `seconds`, `effects[]` | Wait N seconds then apply effects |
 | `play_sound` | `sound` | Play a sound effect: a `setting.sounds` key, or a path relative to the scenario folder |
+| `camera_zoom` | `focus` [x, y], `zoom`, `seconds` | Push the room's camera in on a point (and hold) to lead the eye before a cutscene or reveal; it springs back when the room changes or the cutscene ends |
 
 ### Items
 

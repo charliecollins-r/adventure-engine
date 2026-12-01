@@ -616,6 +616,11 @@ export interface Effect {
   no_undo?: boolean;
   /** play_cutscene: the setting.cutscenes entry to play. */
   cutscene?: string;
+  /** camera_zoom: push the room's camera in on `focus` ([x, y], 960x720) to `zoom` times over `seconds` (default 1.2).
+   *  It holds there until the room changes or a cutscene ends; `zoom: 1` eases back out. Use it to lead the eye
+   *  into a cutscene (looking closer at a monitor before its feed fills the screen). */
+  focus?: [number, number];
+  zoom?: number;
   /** play_cutscene: after it, play the wake-up staging (setting.wake) in the view its `then` effects lead to,
    *  and end the prologue. */
   wake?: boolean;

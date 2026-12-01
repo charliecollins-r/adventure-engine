@@ -836,6 +836,25 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     // interrupted before it ran (React's development double-mount): let the next run start it again
     return () => { cancelAnimationFrame(r); clearTimeout(held); clearTimeout(done); clearTimeout(quiet); if (!finished) { camSeen.current.delete(camView); setEnterCam(null); } };
   }, [camView, cinematicUp, engine]);
+  // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
+  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  useEffect(() => {
+    const c = engine.takeCameraZoom();
+    if (!c) return;
+    const z = Math.max(1, c.zoom);
+    if (z === 1) { setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds } : f)); return; }
+    const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
+    const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
+    setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })));
+    return () => cancelAnimationFrame(r);
+  });
+  const fxCamUp = useRef(false);
+  useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
+    if (cinematicUp) { fxCamUp.current = true; return; }
+    if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); }
+  }, [cinematicUp]);
+  useEffect(() => { setFxCam(null); }, [camView]);
   const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
 
   const prevViewRef = useRef(engine.currentViewId);
@@ -1825,11 +1844,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       <div style={styles.gameArea}>
         <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !engine.isGameOver() ? {
           ['--kq-shake' as string]: `${screenCue.shake}px`, animation: 'kq-cue-jiggle 0.18s linear infinite' } : undefined}>
-        <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} onPointerDownCapture={finishEnterCam}
+        <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} data-camera-zoom={fxCam && fxCam.z > 1 ? 'in' : 'off'} onPointerDownCapture={finishEnterCam}
           style={enterCam ? {
             transformOrigin: '0 0',
             transform: enterCam.going ? 'none' : `translate(${enterCam.tx}px, ${enterCam.ty}px) scale(${enterCam.z})`,
             transition: enterCam.going ? `transform ${enterCam.seconds}s cubic-bezier(0.45, 0, 0.2, 1)` : 'none',
+          } : fxCam ? {
+            transformOrigin: '0 0',
+            transform: `translate(${fxCam.tx}px, ${fxCam.ty}px) scale(${fxCam.z})`,
+            transition: `transform ${fxCam.seconds}s cubic-bezier(0.45, 0, 0.2, 1)`,
           } : undefined}>
         {(() => {
           // view.camera_drift: the whole picture breathes (a slow zoom in and out with a little pan), once any

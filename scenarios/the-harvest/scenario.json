@@ -95,10 +95,6 @@
           },
           {
             "type": "add_item",
-            "item": "severed_neural_tendril"
-          },
-          {
-            "type": "add_item",
             "item": "data_crystal_personal_log"
           },
           {
@@ -210,10 +206,6 @@
           {
             "type": "add_item",
             "item": "specimen_tag"
-          },
-          {
-            "type": "add_item",
-            "item": "severed_neural_tendril"
           },
           {
             "type": "add_item",
@@ -372,10 +364,6 @@
           {
             "type": "add_item",
             "item": "specimen_tag"
-          },
-          {
-            "type": "add_item",
-            "item": "severed_neural_tendril"
           },
           {
             "type": "add_item",
@@ -766,7 +754,7 @@
     },
     "music": "audio/music_explore.mp3",
     "music_volume": 0.28,
-    "max_score": 125,
+    "max_score": 123,
     "clock": {
       "show": true
     },
@@ -3342,7 +3330,6 @@
         "morgue_drawers",
         "autopsy_slab",
         "recycling_vats",
-        "neural_tendril_sample",
         "morgue_chemical_cabinet",
         "morgue_drain_channel",
         "dead_goblin",
@@ -3359,23 +3346,8 @@
           "when": []
         },
         {
-          "text": "A severed neural tendril lies near a slab. Alien neural tissue could be useful elsewhere.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "neural_tendril_taken",
-              "value": "true"
-            }
-          ]
-        },
-        {
           "text": "You've found what's useful here.",
           "when": [
-            {
-              "type": "flag_is",
-              "flag": "neural_tendril_taken",
-              "value": "true"
-            },
             {
               "type": "any_of",
               "conditions": [
@@ -26937,45 +26909,6 @@
           ]
         },
         {
-          "verb": "use_item",
-          "item": "severed_neural_tendril",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "severed_neural_tendril"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I hold the neural tendril to the display. It twitches, and the star map races past dead worlds to a blue one I'd know anywhere. The harvest glyph, and a ring of marks: eleven still lit. Eleven cycles until Earth is empty. The tendril goes dark, spent."
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
-              "flag": "convergence_destination_known",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "points": 2,
-              "id": "convergence_destination_known"
-            },
-            {
-              "type": "remove_item",
-              "item": "severed_neural_tendril"
-            },
-            {
-              "type": "set_animation",
-              "object": "holographic_display",
-              "value": ""
-            }
-          ]
-        },
-        {
           "verb": "hand",
           "when": [],
           "then": [
@@ -43024,7 +42957,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I right the chair. Underneath: five parallel gouges in the floor. Claws, or fingers holding on."
+              "text": "Beside the chair, five parallel gouges in the floor. Claws, or fingers holding on."
             }
           ]
         }
@@ -43125,7 +43058,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I sit. The bench shifts to fit me. Front-row seat to the end of worlds."
+              "text": "A bench grown out of the floor, shaped for something with more legs than me. Front-row seat to the end of worlds."
             }
           ]
         }
@@ -43252,7 +43185,8 @@
             {
               "type": "message",
               "text": "No. The light bites. I have counted its teeth.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_light.mp3"
             }
           ]
         },
@@ -43273,7 +43207,8 @@
             {
               "type": "message",
               "text": "Not with ears, small one. Here.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_ears.mp3"
             },
             {
               "type": "message",
@@ -43282,7 +43217,8 @@
             {
               "type": "message",
               "text": "Keth-Vari. That is what I am. You are the new one. The wet one.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_name.mp3"
             },
             {
               "type": "show_dialogue",
@@ -43294,7 +43230,8 @@
                     {
                       "type": "message",
                       "text": "Both caught. Both counted. But your cage has no door, small one. Run. Do what I cannot.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_run.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43323,7 +43260,8 @@
                     {
                       "type": "message",
                       "text": "Left. Forward. Down. Where the ship breathes out into the dark, a door opens onto the stars. I know the way. I cannot walk it.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_way.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43357,7 +43295,8 @@
                     {
                       "type": "message",
                       "text": "The Choir. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_choir.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43395,7 +43334,8 @@
                     {
                       "type": "message",
                       "text": "Quiet. Good. The quiet ones last longest here. Remember me.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_quiet.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43468,7 +43408,8 @@
                     {
                       "type": "message",
                       "text": "The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_purge.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43489,7 +43430,8 @@
                     {
                       "type": "message",
                       "text": "Many have said this. I will believe you. Do not make me sorry, small one.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_promise.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43528,7 +43470,8 @@
                     {
                       "type": "message",
                       "text": "Warm. Thank you. You have a friend in this place now.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_fed.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -43552,7 +43495,8 @@
                     {
                       "type": "message",
                       "text": "Go. I will be here. I am always here.",
-                      "style": "telepathic"
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_go.mp3"
                     }
                   ]
                 }
@@ -43581,7 +43525,8 @@
             {
               "type": "message",
               "text": "Warm. Thank you. You have a friend in this place now.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_fed.mp3"
             },
             {
               "type": "set_flag",
@@ -45658,7 +45603,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I smash the cracked glass and wrench it open. Most of it is Choir-sized, but the helmet has a universal seal. It sits on me like a fishbowl, but it locks and breathes. Good for toxic air."
+              "text": "The cabinet's glass is cracked clean through. Most of what's inside is Choir-sized, but the helmet has a universal seal. It sits on me like a fishbowl, but it locks and breathes. Good for toxic air."
             },
             {
               "type": "set_state",
@@ -89312,22 +89257,93 @@
       },
       "effects": [
         {
-          "type": "set_flag",
-          "flag": "curator_glimpsed",
-          "value": "true"
+          "type": "delay_then",
+          "seconds": 1.3,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "act1_security_hub"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "play_cutscene",
-          "cutscene": "curator_glimpse",
-          "then": [
+          "type": "delay_then",
+          "seconds": 2.2,
+          "effects": [
             {
-              "type": "play_sound",
-              "sound": "audio/alarm_hunt.mp3"
+              "type": "set_flag",
+              "flag": "curator_glimpsed",
+              "value": "true"
             },
             {
-              "type": "message",
-              "text": "And now something's skittering around out there. Looking for me. Fantastic.",
-              "voice": "audio/voice/glimpse_5.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "act1_security_hub"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "left"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 2.9,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "act1_security_hub"
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera_zoom",
+                  "focus": [454, 238],
+                  "zoom": 3.0,
+                  "seconds": 1.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 4.6,
+          "effects": [
+            {
+              "type": "play_cutscene",
+              "cutscene": "curator_glimpse",
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/alarm_hunt.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "And now something's skittering around out there. Looking for me. Fantastic.",
+                  "voice": "audio/voice/glimpse_5.mp3"
+                }
+              ]
             }
           ]
         }

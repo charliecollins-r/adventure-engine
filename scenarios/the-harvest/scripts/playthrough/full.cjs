@@ -67,7 +67,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await L.dismiss(g); await L.hint(g, 'feeding');
     // 6. Morgue
     await go('act1_morgue'); await shot('11_morgue'); await lookAll(view);
-    await A('hand', 'morgue_carcass_hook'); await A('hand', 'neural_tendril_sample');
+    await A('hand', 'morgue_carcass_hook');
     // 7. Archive
     await go('act1_specimen_archive'); await shot('12_archive'); await lookAll(view);
     await A('hand', 'personal_log_crystal'); await U('data_crystal_personal_log', 'reading_device'); await U('specimen_tag', 'reading_device');

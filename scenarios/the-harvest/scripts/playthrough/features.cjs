@@ -32,6 +32,10 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   if (await L.clearCutaways(g)) fail('the Curator glimpse plays in the feeding station'); else ok('no Curator glimpse in the feeding station');
   await L.dismiss(g); await L.A(g, 'move', 'nav_act1_feeding_station_to_act1_containment_corridor'); await L.dismiss(g);
   await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_security_hub');
+  // he walks in and looks around first; the camera pushes in on the Stasis Hold monitor, then the feed plays
+  const zoomed = await g.p.waitForFunction(() => document.querySelector('[data-camera-zoom]')?.dataset.cameraZoom === 'in', null, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!zoomed) fail('the camera never pushes in on the monitor before the sighting'); else ok('he looks around, then the camera pushes in on the monitor');
+  await g.p.waitForSelector('[data-intro-cinematic]', { timeout: 8000 }).catch(() => {});
   if (!(await L.clearCutaways(g))) fail('walking into the Security Hub did not wake the monitors (no Curator glimpse)'); else ok('the Security Hub monitors wake as he walks in: the Curator finds the empty pod');
   if (!(await g.p.evaluate(() => window.__engine.getFlags().curator_glimpsed === 'true'))) fail('curator_glimpsed not set'); else ok('the hunt begins (curator_glimpsed)');
   await L.dismiss(g);

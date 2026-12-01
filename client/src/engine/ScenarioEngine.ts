@@ -94,6 +94,7 @@ export class ScenarioEngine {
   private scoredIds = new Set<string>();
   /** The transition sound chosen by the last set_view (undefined = use the view's default). */
   private _transitionSound: string | null | undefined = undefined;
+  private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
   private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
@@ -1099,6 +1100,11 @@ export class ScenarioEngine {
     const t = this._traverse; this._traverse = null; return t;
   }
 
+  /** A camera_zoom effect waiting for the player to animate (once). */
+  takeCameraZoom(): { focus: [number, number]; zoom: number; seconds: number } | null {
+    const c = this._cameraZoom; this._cameraZoom = null; return c;
+  }
+
   takeTransitionSound(): string | null | undefined {
     const s = this._transitionSound; this._transitionSound = undefined; return s;
   }
@@ -1639,6 +1645,10 @@ export class ScenarioEngine {
               this.inventory[idx] = e.into;
             }
           }
+          break;
+
+        case 'camera_zoom':
+          this._cameraZoom = { focus: e.focus ?? [480, 360], zoom: e.zoom ?? 1, seconds: e.seconds ?? 1.2 };
           break;
 
         case 'set_character': {

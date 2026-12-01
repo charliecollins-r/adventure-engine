@@ -941,6 +941,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`), or a file path relative to the scenario folder. Keys with no match are tried as paths. |
 | `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. Chain voiced lines by delaying each by the clip lengths before it. |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a `setting.cutscenes` entry full screen (skippable), then apply `then` (usually a `set_view`). With `wake: true` the wake-up staging (`setting.wake`) follows in the view `then` leads to, and the prologue ends. Anything still waiting in a `delay_then` is cancelled. |
+| `camera_zoom` | `focus` ([x, y], 960x720), `zoom`, `seconds`? (default 1.2) | Push the room's camera in on a point and hold there, so the player looks where you want before something happens (The Harvest: he walks into the Security Hub, looks around, then the camera pushes in on the Stasis Hold monitor and its feed plays). It springs back when the room changes or a cutscene ends; `zoom: 1` eases back out. The room stays playable. |
 | `random_message` | `messages` | Show one message randomly from an array. Good for variety. |
 | `conditional_effect` | `when`, `then`, `else` | If condition is met, do `then` effects; otherwise do `else` effects. |
 | `meter_add` | `meter`, `amount` | Add to a meter (negative to spend), clamped to 0..max. |
