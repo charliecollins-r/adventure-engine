@@ -705,6 +705,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       walk(scenario);
       spokenVoices.current = map;
     }
+    // lip_sync "always": every voiced line moves the mouth (radio and telepathic lines are excluded by the caller)
+    if (scenario.character?.lip_sync === 'always') return true;
     return spokenVoices.current.get(file) ?? false;
   }, [scenario]);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old

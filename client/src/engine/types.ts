@@ -938,6 +938,10 @@ export interface CharacterConfig {
   walk_in?: boolean | number;
   /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
   walk_pulse?: number;
+  /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
+   *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
+   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. */
+  lip_sync?: 'spoken' | 'always';
 }
 
 export interface Footsteps {
