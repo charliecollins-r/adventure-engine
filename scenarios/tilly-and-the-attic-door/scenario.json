@@ -1897,7 +1897,7 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 621.8,
+        "x": 623.3,
         "y": 543.0
       },
       "size": {
@@ -1915,7 +1915,7 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.64,
+        "scale": 0.54,
         "pass_through": true
       },
       "initial_state": "default",
