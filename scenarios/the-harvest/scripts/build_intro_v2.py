@@ -34,7 +34,7 @@ R2 = "Noted. Morale is a maintenance item. LUMEN-7 has been silent for nine days
 P1 = "\u201cEyes on it. Big, expensive, and not talking. Heading for the access panel.\u201d"
 R3 = "For your log: star-field reference is nominal. Four thousand, one hundred and twelve stars. I counted them. You are welcome."
 P3 = "\u201cPanel's open. ...Huh.\u201d"
-P4 = "\u201cControl, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.\u201d"
+P4 = "\u201cControl, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just\u2026 evaporated.\u201d"
 # Relay's answer to the missing boards is the old Control line (owner: the android's "Recounting" was long and flat; this one is urgent)
 C2 = "Say again? Missing? ...Okay. Don't touch anything. I'm pulling up long-range... and long-range is acting up. Great."
 P5 = "\u201cControl. The stars.\u201d"
@@ -164,7 +164,7 @@ LINES = {
     's14': "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
     # the panel
     's15': "\u201cControl, you're going to want to see this.\u201d",
-    's16': "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time.",
+    's16': "Rows of empty sockets. Not a scratch on them. The boards didn't come out\u2026 they just stopped being here.",
     's17': "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one.",
     's18': "I swing the door a little. It moves like it was oiled yesterday.",
     's19': "Nothing to say to a door. Not out loud, anyway.",

@@ -85508,14 +85508,14 @@
                 },
                 {
                   "type": "message",
-                  "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
+                  "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
                   "lock_input": true,
                   "voice": "intro/audio/v2/p4.mp3",
                   "style": "comms"
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 7.19,
+                  "seconds": 9.17,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -85535,7 +85535,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time.",
+                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
                   "voice": "intro/audio/v2/voice/s16.mp3"
                 }
               ]
@@ -85570,14 +85570,14 @@
                 },
                 {
                   "type": "message",
-                  "text": "“Control, the boards are missing. All of them. Somebody unplugged this thing and took the parts home.”",
+                  "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
                   "lock_input": true,
                   "voice": "intro/audio/v2/p4.mp3",
                   "style": "comms"
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 7.19,
+                  "seconds": 9.17,
                   "effects": [
                     {
                       "type": "play_cutscene",
@@ -85597,7 +85597,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Rows of empty sockets. Every module pulled, every contact scraped clean. Whoever did this took their time.",
+                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
                   "voice": "intro/audio/v2/voice/s16.mp3"
                 }
               ]
