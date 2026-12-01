@@ -146,7 +146,8 @@
         "pepper_gone",
         "tilly_ride",
         "biscuit_loaf",
-        "tilly_sit"
+        "tilly_sit",
+        "tilly_tug"
       ],
       "hints": [
         {
@@ -1236,7 +1237,28 @@
             {
               "type": "message",
               "text": "I tug the lid. Locked! I need a key. Maybe one with a star on it?",
-              "voice": "audio/voice/toy_chest_2.mp3"
+              "voice": "audio/voice/toy_chest_2.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_tug"
+            },
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 6.2,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "tilly_tug"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
             }
           ]
         },
@@ -1308,7 +1330,11 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 288,
+        "y": 600
+      }
     },
     {
       "id": "biscuit_cat",
@@ -1966,6 +1992,35 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.215,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_tug",
+      "name": "Tilly tugging at the chest",
+      "description": "Tilly tugging at the chest.",
+      "position": {
+        "x": 281,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_tug.png",
+        "frame_width": 340,
+        "frame_height": 561,
+        "columns": 18,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 0.24,
         "pass_through": true
       },
       "initial_state": "default",

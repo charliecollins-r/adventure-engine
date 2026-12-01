@@ -3,6 +3,7 @@
   tilly_walk.png   5 walking frames facing right (raw frame 2 dropped: a stray bun of hair)
   biscuit_loaf.png Biscuit lying in a loaf on the pouf: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
                    flick, tail up), sizes matched, baked into a slow loop
+  tilly_tug.png    Tilly tugging at the locked chest (4 frames, mirrored to face it), a 12-step loop
   tilly_sit.png    Tilly sitting sideways on the blanket over Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
   tilly_talk.png   her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended onto
                    idle frame 0 after lining the faces up, so only the mouth moves while she speaks
@@ -184,3 +185,20 @@ for f, area in figs:
     cats.append(f if abs(s - 1) < 0.03 else f.resize((round(f.width * s), round(f.height * s)), Image.LANCZOS))
 # reading order: open (drawn from another angle: unused), eyes shut, half-shut / open (her rest), eyes shut, ear flick, tail up
 loop_sheet(cats, [3, 3, 3, 3, 4, 4, 4, 3, 3, 2, 2, 3, 3, 5, 3, 3, 6, 6, 3, 3], 'biscuit_loaf')
+
+# Tilly tugging at the locked chest: drawn facing right, mirrored to face the chest on her left. The three gripping
+# frames line up on her hands (their leftmost point, on the lid's edge) and feet; the huff frame keeps her head where
+# it was in the first frame. Grip, pull, strain (three times), then a huff.
+def head_x(im):
+    al = np.asarray(im)[..., 3] > 128; ys, xs = np.where(al); return int(np.median(xs[ys < ys.min() + 60]))
+def left_feet(im):
+    al = np.asarray(im)[..., 3] > 128; ys, xs = np.where(al); return int(xs.min()), int(ys.max())
+figs = [f.transpose(Image.FLIP_LEFT_RIGHT) for f, _ in components('tilly_tug_raw')]
+anc = [left_feet(f) for f in figs[:3]]
+hand_to_head = head_x(figs[0]) - anc[0][0]
+anc.append((head_x(figs[3]) - hand_to_head, left_feet(figs[3])[1]))
+sh, W, H = sheet(figs, anc, pad=4)
+order = [0, 0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3]   # 6 s at 3 fps, the length of her line
+loop = Image.new('RGBA', (W * len(order), H))
+for j, k in enumerate(order): loop.paste(sh.crop((k * W, 0, (k + 1) * W, H)), (j * W, 0))
+loop.save('sprites/tilly_tug.png'); print('tilly_tug', len(order), 'steps', W, 'x', H, 'hands at x', 4 + max(a[0] for a in anc))
