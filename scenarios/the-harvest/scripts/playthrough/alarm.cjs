@@ -18,7 +18,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   // 1. Not ready: the button refuses
   await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); });
   await L.go(g, 'act1_security_hub');
-  const early = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
+  await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const early = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/not ready/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without probe, helmet and key card the override waits');
   const flag = await g.p.evaluate(() => window.__engine.getFlags().security_locks_overridden);
   if (flag === 'true') fail('override fired anyway'); else ok('no alarm yet');

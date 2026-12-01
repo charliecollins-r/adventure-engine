@@ -56,7 +56,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await go('act1_security_hub'); await shot('06_security_hub'); await lookAll(view);
     await A('hand', 'key_card_drawer'); await A('hand', 'emergency_cabinet'); await shot('07_security_hub_helmet');
     await A('look', 'security_console'); await shot('08_security_override_dark'); await A('look', 'hub_override_button');
-    await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');
+    await A('hand', 'hub_override_button'); await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');   // the cover, then the dead button
     await go('act1_containment_corridor'); await shot('09a_corridor_cat'); await A('look', 'black_cat'); await A('hand', 'black_cat');
     // 5. Feeding Station
     await go('act1_feeding_station'); await shot('09_feeding_station'); await lookAll(view);

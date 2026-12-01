@@ -18780,7 +18780,9 @@
         "hub_screen_right",
         "hub_screen_center",
         "hub_screen_middle",
+        "hub_cover_open",
         "hub_override_lit",
+        "hub_override_lit_closed",
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
@@ -25718,6 +25720,36 @@
       "hiding_spot": false
     },
     {
+      "id": "hub_cover_open",
+      "name": "The override cover, open",
+      "description": "The override's clear cover, flipped up.",
+      "position": {
+        "x": 454.9,
+        "y": 453.8
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/hub_cover_open.png",
+        "frame_width": 160,
+        "frame_height": 161,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": []
+    },
+    {
       "id": "hub_override_lit",
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
@@ -25735,6 +25767,36 @@
       },
       "sprite": {
         "file": "sprites/hub_button_glow.png",
+        "frame_width": 220,
+        "frame_height": 190,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": []
+    },
+    {
+      "id": "hub_override_lit_closed",
+      "name": "Emergency Override",
+      "description": "The emergency override glowing under its closed cover.",
+      "position": {
+        "x": 460.5,
+        "y": 496.9
+      },
+      "size": {
+        "width": 52,
+        "height": 76
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "sprite": {
+        "file": "sprites/hub_button_glow_closed.png",
         "frame_width": 220,
         "frame_height": 190,
         "columns": 4,
@@ -87438,8 +87500,26 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The override is glowing now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hub_cover_open",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The override is glowing now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The override is glowing under its cover now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+                }
+              ]
             }
           ]
         },
@@ -87456,6 +87536,56 @@
             {
               "type": "message",
               "text": "The override's dark again. Every lock on the deck is open, thanks to me."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hub_cover_open",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I flip up the clear cover. Click. Nothing between me and the big red button now. That's never good."
+            },
+            {
+              "type": "set_flag",
+              "flag": "hub_cover_open",
+              "value": "true"
+            },
+            {
+              "type": "show_object",
+              "object": "hub_cover_open"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "terminal_unlocked",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "security_locks_overridden",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "hub_override_lit_closed"
+                },
+                {
+                  "type": "show_object",
+                  "object": "hub_override_lit"
+                }
+              ]
             }
           ]
         },
@@ -87549,6 +87679,14 @@
             {
               "type": "show_object",
               "object": "prisoner_cage_scratches"
+            },
+            {
+              "type": "hide_object",
+              "object": "hub_override_lit"
+            },
+            {
+              "type": "hide_object",
+              "object": "hub_override_lit_closed"
             }
           ]
         },
@@ -87700,8 +87838,26 @@
           "value": ""
         },
         {
-          "type": "show_object",
-          "object": "hub_override_lit"
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hub_cover_open",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_object",
+              "object": "hub_override_lit"
+            }
+          ],
+          "else": [
+            {
+              "type": "show_object",
+              "object": "hub_override_lit_closed"
+            }
+          ]
         }
       ],
       "on_fail": [],
