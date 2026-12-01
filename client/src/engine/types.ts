@@ -125,6 +125,11 @@ export interface Setting {
   /** Who tells the story in the engine's own lines (generic refusals, empty clicks): "second_person" (default: "You can't go
    *  that way.") or "first_person" (the hero's thoughts: "I can't go that way."). Match it to how the scenario's text is written. */
   narration?: 'first_person' | 'second_person';
+  /** The scenario's own catch-all lines, in its hero's voice, used instead of the engine's generic ones (one is
+   *  picked at random). Per verb for an object with no matching interaction (`{object}` = its name, lower case);
+   *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
+   *  use_item. A verb left out keeps the engine's line. See SCENARIO_SCHEMA → Fallback lines. */
+  fallbacks?: Fallbacks;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -741,10 +746,19 @@ export interface Combination {
   conditions?: Condition[];
 }
 
+export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', string[]>>;
+export interface Fallbacks extends FallbackPools {
+  empty?: FallbackPools;
+  self?: FallbackPools;
+}
+
 export interface KeypadKey {
   value: string;
   label?: string;
   image?: string;
+  /** A colour key: a round button filled with this colour (CSS colour), no text; entered keys show as dots of it.
+   *  Two keys may share a value (two yellows that both count as yellow). */
+  color?: string;
 }
 
 export interface PuzzleWidgetConfig {
@@ -757,6 +771,8 @@ export interface PuzzleWidgetConfig {
   title?: string;
   prompt?: string;
   fail_text?: string[];
+  /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
+  look?: 'console' | 'wood';
   [key: string]: unknown;
 }
 

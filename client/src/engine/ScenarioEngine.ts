@@ -1838,7 +1838,19 @@ export class ScenarioEngine {
   }
 
   private getDefaultFailMessage(verb: string, objectName: string): string {
-    return this.narrate(this.defaultFailLine(verb, objectName));
+    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName);
+    return own ?? this.narrate(this.defaultFailLine(verb, objectName));
+  }
+
+  /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
+   *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
+  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = ''): string | null {
+    const fb = this.scenario.setting.fallbacks;
+    if (!fb) return null;
+    const pools = where ? fb[where] : fb;
+    const pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
+    if (!pool?.length) return null;
+    return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase());
   }
 
   private defaultFailLine(verb: string, objectName: string): string {

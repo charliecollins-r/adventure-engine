@@ -18,6 +18,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   const sol = cfg.solution;
   const length = cfg.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
   const [entry, setEntry] = useState<string[]>([]);
+  const [pressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
+  const wood = cfg.look === 'wood';
   const [feedback, setFeedback] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -35,6 +37,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
     onKeyPress();
     const next = [...entry, k.value];
     setEntry(next);
+    setPressed((p) => [...p, k]);
     setFeedback(null);
     if (next.length === length) {
       setTimeout(() => {
@@ -42,14 +45,18 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         if (!result.solved) {
           setFeedback(result.feedback ?? 'Nothing happens.');
           setFlash(true);
-          setTimeout(() => { setFlash(false); setEntry([]); }, 450);
+          setTimeout(() => { setFlash(false); setEntry([]); setPressed([]); }, 450);
         }
       }, 250);
     }
   };
 
   const renderGlyph = (k: KeypadKey | undefined, size: number) =>
-    k?.image ? (
+    k?.color ? (
+      <span style={{ width: size * 0.82, height: size * 0.82, borderRadius: '50%', pointerEvents: 'none',
+        background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 28%), ${k.color}`,
+        boxShadow: 'inset 0 -4px 6px rgba(0,0,0,0.28), 0 2px 3px rgba(0,0,0,0.35)', border: '2px solid rgba(60,35,15,0.55)' }} />
+    ) : k?.image ? (
       <img src={resolveAsset(scenarioId, k.image)} alt={k.label ?? k.value} style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none' }} />
     ) : (
       <span style={{ fontSize: size * 0.45 }}>{k?.label ?? k?.value}</span>
@@ -57,13 +64,13 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 
   return (
     <div style={styles.backdrop} onClick={onClose}>
-      <div style={styles.panel} onClick={(e) => e.stopPropagation()}>
-        {cfg.title && <div style={styles.title}>{cfg.title}</div>}
-        {cfg.prompt && <div style={styles.prompt}>{cfg.prompt}</div>}
+      <div data-keypad-look={wood ? 'wood' : 'console'} style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}) }} onClick={(e) => e.stopPropagation()}>
+        {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
+        {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
 
-        <div style={{ ...styles.display, ...(flash ? styles.displayFail : {}) }}>
+        <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
           {Array.from({ length }).map((_, i) => (
-            <div key={i} style={styles.slot}>{entry[i] !== undefined && renderGlyph(byValue(entry[i]), 44)}</div>
+            <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
           ))}
         </div>
         <div style={styles.feedback}>{feedback ?? ' '}</div>
@@ -71,11 +78,11 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         <div style={{ ...styles.grid, gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
           {keys.map((k, i) => (
             <button
-              key={k.value}
+              key={`${k.value}-${i}`}
               title={k.label ?? k.value}
               aria-label={k.label ?? k.value}
               data-key={k.value}
-              style={{ ...styles.key, ...(hovered === i ? styles.keyHover : {}) }}
+              style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}) }}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
               onClick={() => press(k)}
@@ -86,8 +93,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         </div>
 
         <div style={styles.actions}>
-          <button style={styles.action} onClick={() => { setEntry([]); setFeedback(null); }}>Clear</button>
-          <button style={styles.action} onClick={onClose}>Step away</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }}>Clear</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose}>Step away</button>
         </div>
       </div>
     </div>
@@ -131,4 +138,23 @@ const styles: Record<string, CSSProperties> = {
     background: 'transparent', color: '#c0a030', border: '1px solid rgba(192,160,48,0.4)', borderRadius: '4px',
     padding: '6px 14px', fontFamily: 'Georgia, serif', letterSpacing: '1px', cursor: 'pointer',
   },
+};
+
+/** look: "wood": a warm wooden panel with a cream face, for storybook rooms. */
+const woodStyles: Record<string, CSSProperties> = {
+  panel: {
+    background: 'linear-gradient(180deg, #8a5a34 0%, #6e4426 55%, #5a3620 100%)',
+    border: '3px solid #c9a24a', boxShadow: '0 0 40px rgba(255, 200, 120, 0.18), inset 0 0 24px rgba(40, 20, 5, 0.55)',
+  },
+  title: { color: '#ffe7a8' },
+  prompt: { color: '#f3dcb8' },
+  display: { background: '#e9dcc2', border: '2px solid #a07a3c', boxShadow: 'inset 0 2px 8px rgba(80, 50, 20, 0.35)' },
+  slot: { background: 'rgba(160, 120, 70, 0.18)', border: '1px solid #b8955a' },
+  feedback: { color: '#ffe0a0' },
+  key: {
+    background: 'radial-gradient(circle at 40% 30%, #efe3c8 0%, #d9c7a3 70%, #c4ad84 100%)',
+    border: '1px solid #8c6a3a', boxShadow: '0 3px 0 #4a2e18, inset 0 1px 0 rgba(255,255,255,0.5)', color: '#4a2e18',
+  },
+  keyHover: { boxShadow: '0 3px 0 #4a2e18, 0 0 16px rgba(255, 220, 140, 0.6), inset 0 1px 0 rgba(255,255,255,0.5)' },
+  action: { color: '#ffe7a8', border: '1px solid rgba(255, 231, 168, 0.5)' },
 };

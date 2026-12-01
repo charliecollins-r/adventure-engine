@@ -55,7 +55,65 @@
       "combine": "audio/combine.mp3",
       "win": "audio/win.mp3"
     },
-    "ambient_audio": "audio/attic_rain.mp3"
+    "ambient_audio": "audio/attic_rain.mp3",
+    "fallbacks": {
+      "hand": [
+        "I wiggle the {object}. Nothing happens.",
+        "I poke the {object}. Boop. Nothing.",
+        "Hmm. The {object} doesn't do anything when I touch it."
+      ],
+      "talk": [
+        "\"Hello, {object}!\" It doesn't say anything back.",
+        "I tell the {object} a secret. It keeps it.",
+        "The {object} is a very good listener. A very quiet one."
+      ],
+      "move": [
+        "I can't go in there, silly!",
+        "That's not a door. The door is the round one!"
+      ],
+      "use_item": [
+        "Hmm. That doesn't work.",
+        "Nope. Not that.",
+        "I don't think that's what that's for."
+      ],
+      "empty": {
+        "look": [
+          "Just the attic wall. And some dust bunnies.",
+          "Nothing there. Just the rain going pitter-patter.",
+          "I look and look. Nope, nothing."
+        ],
+        "hand": [
+          "I wave at nothing. Hi, nothing!",
+          "My hand finds only air.",
+          "Nothing there to grab."
+        ],
+        "talk": [
+          "\"Hello?\" The attic is quiet. Just the rain.",
+          "\"Anybody there?\" Only Biscuit, and she's busy."
+        ],
+        "use_item": [
+          "There's nothing there to use it on.",
+          "I need to use it ON something!"
+        ]
+      },
+      "self": {
+        "look": [
+          "That's me! Tilly. I have very good pigtails.",
+          "That's me. Freckles and all."
+        ],
+        "hand": [
+          "I give myself a big hug.",
+          "I tickle myself. Hee hee!"
+        ],
+        "talk": [
+          "\"Hi, Tilly!\" Hi, me!",
+          "I tell myself a joke. I laugh. It was a good one."
+        ],
+        "use_item": [
+          "I don't need that on me. I need it on something!"
+        ]
+      }
+    }
   },
   "views": [
     {
@@ -299,6 +357,16 @@
       "hints": [
         {
           "text": "Look at Grandpa's drawing. Remember the order of the balloons!"
+        },
+        {
+          "text": "The balloons go red, yellow, blue, green, from left to right. Press the buttons in that order!",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ]
         }
       ],
       "background_file": "backgrounds/chest_closeup.webp"
@@ -427,7 +495,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa's puzzle lock! Six colored buttons. I have to press four of them in the right order.",
+              "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
               "voice": "audio/voice/round_door_1.mp3"
             }
           ]
@@ -1208,7 +1276,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Grandpa drew our round door with four balloons on top. Left to right: RED, YELLOW, BLUE, GREEN. That's the door code!",
+              "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
               "voice": "audio/voice/drawing_code.mp3"
             },
             {
@@ -1228,7 +1296,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold it up. Four balloons: red, yellow, blue, green. I'll remember!",
+              "text": "I hold it up. Four balloons, left to right. I'll remember the colors!",
               "voice": "audio/voice/balloon_drawing_1.mp3"
             },
             {
@@ -1248,7 +1316,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Red, yellow, blue, green. Red, yellow, blue, green.\" Got it!",
+              "text": "I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
               "voice": "audio/voice/balloon_drawing_2.mp3"
             },
             {
@@ -1481,14 +1549,48 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Six round buttons. Press four colors in the right order.",
+        "prompt": "Eight round buttons. Press four colors in the right order.",
         "keys": [
-          "Red",
-          "Orange",
-          "Yellow",
-          "Green",
-          "Blue",
-          "Purple"
+          {
+            "value": "Red",
+            "label": "Red",
+            "color": "#d8474a"
+          },
+          {
+            "value": "Orange",
+            "label": "Orange",
+            "color": "#ec7f45"
+          },
+          {
+            "value": "Yellow",
+            "label": "Yellow",
+            "color": "#f2b64a"
+          },
+          {
+            "value": "Yellow",
+            "label": "Yellow",
+            "color": "#f1c44c"
+          },
+          {
+            "value": "Green",
+            "label": "Green",
+            "color": "#6cbd5c"
+          },
+          {
+            "value": "Blue",
+            "label": "Blue",
+            "color": "#3c9de0"
+          },
+          {
+            "value": "Blue",
+            "label": "Blue",
+            "color": "#4a7fd0"
+          },
+          {
+            "value": "Purple",
+            "label": "Purple",
+            "color": "#a46ab2"
+          }
         ],
         "solution": [
           "Red",
@@ -1499,7 +1601,9 @@
         "fail_text": [
           "Boop! The buttons blink and start over.",
           "Not quite! The buttons blink again."
-        ]
+        ],
+        "columns": 2,
+        "look": "wood"
       },
       "on_solve": [
         {

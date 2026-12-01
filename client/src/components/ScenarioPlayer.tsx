@@ -521,6 +521,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet;
   // Room sound comes and goes with fades, never a hard cut: a long fade in when it returns after a cinematic or the
   // quiet before the game (the wake-up after the intro), a short one between rooms.
+  // A browser that blocks sound until the player interacts (a game opened from a link) refuses the room's first
+  // play(): try again on the first click or key, if that track is still the one that should be playing.
+  const playOrWait = useCallback((a: HTMLAudioElement, stillWanted: () => boolean) => {
+    a.play().catch(() => {
+      const retry = () => {
+        window.removeEventListener('pointerdown', retry, true);
+        window.removeEventListener('keydown', retry, true);
+        if (stillWanted() && a.paused) a.play().catch(() => {});
+      };
+      window.addEventListener('pointerdown', retry, true);
+      window.addEventListener('keydown', retry, true);
+    });
+  }, []);
   const wasHeld = useRef(roomAudioHeld);
   const fadeInMs = useRef(1200);
   if (wasHeld.current !== roomAudioHeld) { if (wasHeld.current && !roomAudioHeld) fadeInMs.current = 4000; wasHeld.current = roomAudioHeld; }
@@ -547,7 +560,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       audio.loop = true;
       audio.volume = 0;
       audio.muted = muted;
-      audio.play().catch(() => {});
+      playOrWait(audio, () => audioRefs.current.includes(audio));
       fadeAudio(audio, 0.35, inMs);
       elements.push(audio);
     }
@@ -565,10 +578,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     if (!musicFile || roomAudioHeld) return;
     const a = new Audio(resolveAsset(scenario.metadata.id, musicFile));
     a.dataset.file = musicFile; a.loop = true; a.volume = 0; a.muted = muted;
-    a.play().catch(() => {});
+    playOrWait(a, () => musicRef.current === a);
     fadeAudio(a, scenario.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
-  }, [musicFile, roomAudioHeld, muted, scenario, audioRun]);
+  }, [musicFile, roomAudioHeld, muted, scenario, audioRun, playOrWait]);
   useEffect(() => () => { musicRef.current?.pause(); }, []);
 
   useEffect(() => {
@@ -1187,6 +1200,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario],
   );
 
+  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  const onCharacter = useCallback((pt: { x: number; y: number }) => {
+    const pl = engine.getCharacterPlacement();
+    const ch = scenario.character;
+    if (!pl || !ch) return false;
+    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
+    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
+    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
+    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+  }, [engine, scenario]);
+
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (point && activeVerb === 'move' && !selectedItem && walkableNow()) {
       startWalk(point, null);
@@ -1197,6 +1223,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     // The opening has no unvoiced filler: an empty click there just clears the line.
     if (prologueActive) { setSelectedItem(null); bump(); return; }
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
+    // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
+    if (point && onCharacter(point)) {
+      const own = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'self');
+      if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
+    }
+    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'empty');
+    if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
         pick([
@@ -1238,7 +1271,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive]);
+  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
 
   const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
 

@@ -263,7 +263,9 @@ for (const w of s.puzzle_widgets || []) {
     if (!sol.length) errors.push(`${ctx}: keypad has no solution`);
     for (const v of sol) if (!values.has(v)) errors.push(`${ctx}: solution value "${v}" is not one of the keys`);
     if (w.config?.code_length && w.config.code_length !== sol.length) errors.push(`${ctx}: code_length ${w.config.code_length} != solution length ${sol.length}`);
-    if (values.size !== keys.length) errors.push(`${ctx}: duplicate key values`);
+    // two keys may share a value (two yellows that both count as yellow) when they look different: a colour or an image each
+    const looks = keys.map(k => k.color || k.image || k.label || k.value);
+    if (values.size !== keys.length && (keys.some(k => !k.color && !k.image) || new Set(looks).size !== keys.length)) errors.push(`${ctx}: duplicate key values (allowed only when each key has its own color or image)`);
     for (const k of keys) asset(k.image, `${ctx} key ${k.value}`);
   }
 }

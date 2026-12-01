@@ -1855,3 +1855,17 @@ For the complete specification — all condition types, effect types, puzzle wid
 - A view's `character.tether` (`{from: [x, y], attach, sag, color, width}`) draws a safety line from a fixed point to the player that follows him wherever he goes: The Harvest's spacewalk clips him to the satellite. A sprite object can carry the same `tether`; in a cinematic, use the `rope` effect with `to_sprite`.
 - A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound. Keep `notice_seconds` short (0.5–0.6): the warning is the player's chance, not the time in the room.
 - Main menu and Restart cut every sound the game started (room ambience, music, voices, one-shots, cinematic tracks); you don't need to do anything for that.
+
+## Your Hero's Catch-all Lines
+
+When a player clicks something you didn't write a response for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own: `setting.fallbacks` holds lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`, with `{object}` for the thing's name), plus `empty` (a click on nothing) and `self` (a click on the hero). One is picked at random.
+
+```json
+"fallbacks": {
+  "hand": ["I poke the {object}. Boop. Nothing."],
+  "empty": { "look": ["Just the attic wall. And some dust bunnies."] },
+  "self": { "look": ["That's me! Tilly. I have very good pigtails."] }
+}
+```
+
+Colour keypads: a keypad key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button, no text) and the panel can be `"look": "wood"`, so a keypad can match a painted panel of coloured buttons and a child can use it.
