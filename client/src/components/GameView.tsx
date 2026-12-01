@@ -7,7 +7,8 @@ import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject } from './SpriteObject';
-import { VERB_CURSORS, USE_ITEM_CURSOR } from '../cursors';
+import { VERB_CURSORS } from '../cursors';
+import { useItemCursor } from '../itemCursor';
 
 export { VERB_CURSORS };
 
@@ -154,6 +155,7 @@ export function GameView({
   characterPose,
   fadeRooms = true,
 }: GameViewProps) {
+  const itemCursor = useItemCursor(engine, selectedItem);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -179,7 +181,7 @@ export function GameView({
   const bgFile = engine.getBackgroundFile();
   const scenarioId = engine.getScenario().metadata.id;
   const cursor = selectedItem
-    ? USE_ITEM_CURSOR
+    ? itemCursor
     : VERB_CURSORS[activeVerb] ?? 'default';
 
   const cursorLabel = selectedItem

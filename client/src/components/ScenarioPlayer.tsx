@@ -5,7 +5,7 @@ import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolv
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
-import { USE_ITEM_CURSOR } from '../cursors';
+import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
 import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
@@ -402,6 +402,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const audioRefs = useRef<HTMLAudioElement[]>([]);
 
   const engine = engineRef.current;
+  const itemCursor = useItemCursor(engine, selectedItem);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -1595,12 +1596,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     />
   ) : null;
 
+  const introBackdrop = scenario.setting.intro_backdrop === false ? null
+    : scenario.setting.intro_backdrop ?? scenario.views.find((v) => v.id === scenario.setting.initial_view)?.background_file ?? null;
   if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
     return (
       <IntroSequence
         pages={scenario.setting.intro_text}
         title={scenario.metadata.title}
         onComplete={handleIntroComplete}
+        backdrop={introBackdrop ? resolveAsset(scenario.metadata.id, introBackdrop) : undefined}
+        voices={scenario.setting.intro_voices}
+        onVoice={playSound}
+        onStopVoice={stopVoice}
       />
     );
   }
@@ -1648,14 +1655,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
       {/* Game over overlay */}
       {gameOverResult && (
-        <div style={styles.gameOver}>
+        <div data-game-over={gameOverResult.won ? 'win' : 'death'}
+          style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both' } : {}) }}>
+          <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
           <div
             style={{
               ...styles.gameOverResult,
-              color: gameOverResult.won ? '#44cc44' : '#cc4444',
+              color: gameOverResult.won ? '#f4c75a' : '#cc4444',
               textShadow: gameOverResult.won
-                ? '0 0 30px rgba(68, 204, 68, 0.4)'
+                ? '0 0 30px rgba(242, 190, 80, 0.5)'
                 : '0 0 30px rgba(204, 68, 68, 0.4)',
+              ...(gameOverResult.won ? { animation: 'ae-win-glow 3s ease-in-out infinite' } : {}),
             }}
           >
             {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
@@ -1878,7 +1888,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
         {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
-          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? USE_ITEM_CURSOR : VERB_CURSORS[activeVerb] }}
+          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />

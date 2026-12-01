@@ -349,6 +349,8 @@ There is no "Use" verb button. Instead:
 
 In your JSON, define inventory-use interactions with `"verb": "use_item"` and `"item": "the_item_id"`.
 
+While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up.
+
 ### Verb Fallback
 
 The engine tries `hand` first. If no interaction matches, it automatically retries with `take` — this ensures backwards compatibility with older scenario JSONs that used separate hand/take verbs.
@@ -944,6 +946,8 @@ Define how inventory items can be crafted together:
   "conditions": []
 }
 ```
+
+A combination can also have a `voice` (a clip for its message) and `then` (effects run after it, such as `{ "type": "add_score", "points": 3, "id": "note" }`).
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|

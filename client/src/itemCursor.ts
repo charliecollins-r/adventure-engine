@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import type { ScenarioEngine } from './engine/ScenarioEngine';
+import { resolveAsset } from './engine/assetResolver';
+import { USE_ITEM_CURSOR } from './cursors';
+import { ICON_PATHS } from './components/ItemIcon';
+
+/** While an item is selected, the cursor is that item: its `icon_file` picture (or its built-in `icon`), drawn at
+ *  44 px with a dark halo so it reads on any painting, clicking with its centre. Falls back to the use cursor while
+ *  the picture loads or if it can't be drawn. */
+const SIZE = 44;
+const cache = new Map<string, string>();
+
+function draw(paint: (ctx: CanvasRenderingContext2D) => void): string | null {
+  try {
+    const c = document.createElement('canvas');
+    c.width = SIZE; c.height = SIZE;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 3;
+    paint(ctx);
+    return `url("${c.toDataURL('image/png')}") ${SIZE / 2} ${SIZE / 2}, ${USE_ITEM_CURSOR.split(', ').pop()}`;
+  } catch {
+    return null;
+  }
+}
+
+export function useItemCursor(engine: ScenarioEngine, itemId: string | null): string {
+  const [cursor, setCursor] = useState(USE_ITEM_CURSOR);
+  const scenarioId = engine.getScenario().metadata.id;
+  useEffect(() => {
+    if (!itemId) { setCursor(USE_ITEM_CURSOR); return; }
+    const key = `${scenarioId}/${itemId}`;
+    const hit = cache.get(key);
+    if (hit) { setCursor(hit); return; }
+    setCursor(USE_ITEM_CURSOR);
+    const item = engine.getScenario().items?.find((it) => it.id === itemId);
+    if (!item) return;
+    let live = true;
+    const done = (v: string | null) => { if (v) { cache.set(key, v); if (live) setCursor(v); } };
+    if (item.icon_file) {
+      const img = new Image();
+      img.onload = () => done(draw((ctx) => {
+        const pad = 4, box = SIZE - 2 * pad;
+        const s = Math.min(box / img.width, box / img.height);
+        const w = img.width * s, h = img.height * s;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
+      }));
+      img.src = resolveAsset(scenarioId, item.icon_file);
+    } else if (item.icon && ICON_PATHS[item.icon]) {
+      done(draw((ctx) => {
+        ctx.translate(4, 4); ctx.scale((SIZE - 8) / 24, (SIZE - 8) / 24);
+        ctx.strokeStyle = '#f0c860'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.stroke(new Path2D(ICON_PATHS[item.icon!]));
+      }));
+    }
+    return () => { live = false; };
+  }, [engine, scenarioId, itemId]);
+  return cursor;
+}

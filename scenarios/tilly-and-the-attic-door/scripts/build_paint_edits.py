@@ -30,7 +30,7 @@ def feather(r, f=6):
 no_yoyo = align('backgrounds/edit_raw/attic_no_yoyo.webp', YOYO)
 my = feather(YOYO)[..., None]
 bg = (no_yoyo * my + orig * (1 - my)).astype(np.uint8)
-cv2.imwrite('backgrounds/attic.webp', bg, [cv2.IMWRITE_WEBP_QUALITY, 96])
+# (the background is written after Pass 2 below)
 
 def sprite(src, base, r, out, thresh=18):
     """The pixels of src that differ from base inside r, as a trimmed RGBA sprite; returns its box."""
@@ -49,3 +49,23 @@ sprite(orig, bg, YOYO, 'sprites/yoyo_on_horse.png')
 door = align('backgrounds/edit_raw/attic_door_open.webp', DOOR)
 door = (door * feather(DOOR, 8)[..., None] + bg * (1 - feather(DOOR, 8)[..., None])).astype(np.uint8)
 sprite(door, bg, DOOR, 'sprites/door_open.png', thresh=14)
+
+# ── Pass 2 (Dec 2026): the magnet and the key's sparkle painted out of the room, the chest open, Pepper gone ──
+MAGNET = (0.200, 0.300, 0.250, 0.385)     # the magnet on the shelf
+GLINT = (0.385, 0.862, 0.420, 0.930)      # the key glinting in the floor crack
+CHEST = (0.045, 0.405, 0.270, 0.665)      # the chest's lid and the wall above it
+PEPPER = (0.530, 0.370, 0.785, 0.760)     # Pepper and her rockers
+mg = align('backgrounds/edit_raw/attic_no_magnet_glint.webp', MAGNET)
+bg2 = bg.copy()
+for r in (MAGNET, GLINT):
+    f = feather(r, 4)[..., None]
+    bg2 = (mg * f + bg2 * (1 - f)).astype(np.uint8)
+cv2.imwrite('backgrounds/attic.webp', bg2, [cv2.IMWRITE_WEBP_QUALITY, 96])
+sprite(bg, bg2, MAGNET, 'sprites/magnet_on_shelf.png')           # shown until Tilly takes the magnet
+sprite(bg, bg2, GLINT, 'sprites/key_glint.png', thresh=12)       # shown until the key is fished out
+ch = align('backgrounds/edit_raw/attic_chest_open.webp', CHEST)
+f = feather(CHEST, 6)[..., None]; ch = (ch * f + bg2 * (1 - f)).astype(np.uint8)
+sprite(ch, bg2, CHEST, 'sprites/chest_open.png', thresh=14)      # shown once the chest is unlocked
+pp = align('backgrounds/edit_raw/attic_no_pepper.webp', PEPPER)
+f = feather(PEPPER, 6)[..., None]; pp = (pp * f + bg2 * (1 - f)).astype(np.uint8)
+sprite(pp, bg2, PEPPER, 'sprites/pepper_gone.png', thresh=14)    # covers the painted Pepper while Tilly rides her

@@ -1153,7 +1153,9 @@ export class ScenarioEngine {
     }
 
     const messages = combo.message ? [combo.message] : [];
-    this._messages = messages;
+    this._messages = [...messages];
+    if (combo.voice) this._pendingSounds.push(combo.voice);
+    if (combo.then?.length) messages.push(...this.applyEffects(combo.then));
 
     this.checkGameEndConditions();
 
@@ -1580,6 +1582,7 @@ export class ScenarioEngine {
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
           };
+          if (e.voice) this._pendingSounds.push(e.voice);   // the end screen's line, said out loud
           break;
 
         case 'advance_phase':

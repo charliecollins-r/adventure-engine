@@ -52,10 +52,10 @@
       "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!"
     ],
     "sounds": {
-      "intro_voice": "audio/voice/intro_cocoa.mp3",
       "item_pickup": "audio/pickup.mp3",
       "combine": "audio/combine.mp3",
-      "win": "audio/win.mp3"
+      "win": "audio/win.mp3",
+      "score": "audio/score.mp3"
     },
     "ambient_audio": "audio/attic_rain.mp3",
     "fallbacks": {
@@ -115,7 +115,13 @@
           "I don't need that on me. I need it on something!"
         ]
       }
-    }
+    },
+    "intro_voices": [
+      "audio/voice/intro_1.mp3",
+      "audio/voice/intro_2.mp3",
+      "audio/voice/intro_cocoa.mp3"
+    ],
+    "max_score": 20
   },
   "views": [
     {
@@ -134,7 +140,13 @@
         "window_rain",
         "biscuit_peek",
         "yoyo_on_horse",
-        "door_open"
+        "door_open",
+        "magnet_on_shelf",
+        "key_glint",
+        "chest_open",
+        "pepper_gone",
+        "tilly_ride",
+        "pouf_rim_front"
       ],
       "hints": [
         {
@@ -520,7 +532,15 @@
       ],
       "result": "magnet_on_string",
       "consumes": true,
-      "message": "I tie the magnet to the end of the yo-yo string. Double knot. Now it's a fishing rod!"
+      "message": "I tie the magnet to the end of the yo-yo string. Double knot. Now it's a fishing rod!",
+      "voice": "audio/voice/combine_1.mp3",
+      "then": [
+        {
+          "type": "add_score",
+          "points": 3,
+          "id": "rod"
+        }
+      ]
     }
   ],
   "objects": [
@@ -590,10 +610,41 @@
           "verb": "hand",
           "then": [
             {
-              "type": "game_over",
-              "result": "win",
-              "title": "Cocoa Time!",
-              "reason": "Tilly skips down the stairs with Biscuit right behind her. Grandpa hands her the biggest mug of cocoa, with three marshmallows. 'I knew you'd solve it,' he says."
+              "type": "traverse",
+              "path": [
+                [400, 532],
+                [418, 508],
+                [434, 490]
+              ],
+              "seconds": 1.3,
+              "sprite_set": "walk"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.3,
+              "effects": [
+                {
+                  "type": "start_hiding"
+                },
+                {
+                  "type": "add_score",
+                  "points": 2,
+                  "id": "home"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Cocoa Time!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                      "voice": "audio/voice/win_1.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -608,10 +659,41 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "win",
-              "title": "Cocoa Time!",
-              "reason": "Tilly skips down the stairs with Biscuit right behind her. Grandpa hands her the biggest mug of cocoa, with three marshmallows. 'I knew you'd solve it,' he says."
+              "type": "traverse",
+              "path": [
+                [400, 532],
+                [418, 508],
+                [434, 490]
+              ],
+              "seconds": 1.3,
+              "sprite_set": "walk"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.3,
+              "effects": [
+                {
+                  "type": "start_hiding"
+                },
+                {
+                  "type": "add_score",
+                  "points": 2,
+                  "id": "home"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Cocoa Time!",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                      "voice": "audio/voice/win_1.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -670,7 +752,11 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 400,
+        "y": 532
+      }
     },
     {
       "id": "toy_shelf",
@@ -745,6 +831,15 @@
               "type": "set_animation",
               "object": "toy_shelf",
               "value": ""
+            },
+            {
+              "type": "hide_object",
+              "object": "magnet_on_shelf"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "magnet"
             }
           ]
         },
@@ -847,6 +942,11 @@
             {
               "type": "hide_object",
               "object": "yoyo_on_horse"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "yoyo"
             }
           ]
         },
@@ -855,7 +955,37 @@
           "then": [
             {
               "type": "message",
-              "text": "I give Pepper a push. Creak, creak, creak. Giddy-up!"
+              "text": "Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!",
+              "voice": "audio/voice/ride_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "show_object",
+              "object": "pepper_gone"
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_ride"
+            },
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 6.2,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "tilly_ride"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "pepper_gone"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
             }
           ]
         },
@@ -913,7 +1043,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Just a crack now. And one very old raisin. Not touching that."
+              "text": "Just a crack now. And one very old, very wrinkly raisin."
             }
           ]
         },
@@ -939,7 +1069,22 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing else down there. Except the raisin."
+              "text": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
+              "voice": "audio/voice/raisin_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "delay_then",
+              "seconds": 6.9,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Raisin-ache!",
+                  "reason": "Tilly ate a raisin older than Grandpa's slippers. She spent the rest of the evening in bed with a raisin-ache, and nobody got any cocoa. Tip: never eat attic raisins!",
+                  "sound": "audio/wah_wah.mp3"
+                }
+              ]
             }
           ]
         },
@@ -986,6 +1131,15 @@
             {
               "type": "remove_item",
               "item": "magnet_on_string"
+            },
+            {
+              "type": "hide_object",
+              "object": "key_glint"
+            },
+            {
+              "type": "add_score",
+              "points": 3,
+              "id": "key"
             }
           ]
         },
@@ -1128,6 +1282,15 @@
             {
               "type": "remove_item",
               "item": "little_key"
+            },
+            {
+              "type": "show_object",
+              "object": "chest_open"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "chest"
             },
             {
               "type": "set_view",
@@ -1300,7 +1463,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I check under the cushion. One peppermint! I'll save it for later."
+              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
+              "voice": "audio/voice/armchair_1.mp3"
             }
           ]
         },
@@ -1352,6 +1516,11 @@
               "type": "set_animation",
               "object": "balloon_drawing",
               "value": ""
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "drawing"
             }
           ]
         },
@@ -1523,8 +1692,8 @@
       "name": "Biscuit",
       "description": "Biscuit, peeking over her cushion.",
       "position": {
-        "x": 858,
-        "y": 604
+        "x": 858.2,
+        "y": 583.1
       },
       "size": {
         "width": 10,
@@ -1536,7 +1705,7 @@
       },
       "sprite": {
         "file": "sprites/biscuit_peek.png",
-        "frame_width": 283,
+        "frame_width": 329,
         "frame_height": 241,
         "columns": 14,
         "rows": 1,
@@ -1604,6 +1773,182 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "magnet_on_shelf",
+      "name": "The magnet on the shelf",
+      "description": "The magnet on the shelf.",
+      "position": {
+        "x": 215.6,
+        "y": 274.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/magnet_on_shelf.png",
+        "frame_width": 66,
+        "frame_height": 62,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "key_glint",
+      "name": "The key glinting in the crack",
+      "description": "The key glinting in the crack.",
+      "position": {
+        "x": 388.6,
+        "y": 668.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/key_glint.png",
+        "frame_width": 34,
+        "frame_height": 47,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
+    },
+    {
+      "id": "chest_open",
+      "name": "The toy chest, open",
+      "description": "The toy chest, open.",
+      "position": {
+        "x": 150.7,
+        "y": 478.1
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/chest_open.png",
+        "frame_width": 310,
+        "frame_height": 196,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pepper_gone",
+      "name": "The empty spot where Pepper stands",
+      "description": "The empty spot where Pepper stands.",
+      "position": {
+        "x": 631.0,
+        "y": 543.8
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/pepper_gone.png",
+        "frame_width": 347,
+        "frame_height": 295,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "tilly_ride",
+      "name": "Tilly riding Pepper",
+      "description": "Tilly riding Pepper.",
+      "position": {
+        "x": 621.8,
+        "y": 543.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_ride.png",
+        "frame_width": 348,
+        "frame_height": 381,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 0.64,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pouf_rim_front",
+      "name": "The pouf in front of Biscuit",
+      "description": "The pouf in front of Biscuit.",
+      "position": {
+        "x": 861.7,
+        "y": 609.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/pouf_rim_front.png",
+        "frame_width": 130,
+        "frame_height": 80,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.6977,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     }
   ],
   "puzzle_widgets": [
@@ -1681,7 +2026,13 @@
         },
         {
           "type": "message",
-          "text": "Red, yellow, blue, green... DING! The little round door swings open. I did it!"
+          "text": "Red, yellow, blue, green... DING! The little round door swings open. I did it!",
+          "voice": "audio/voice/door_solved.mp3"
+        },
+        {
+          "type": "add_score",
+          "points": 4,
+          "id": "door"
         }
       ],
       "on_fail": [],
@@ -1706,7 +2057,8 @@
         ],
         "frame_width": 307,
         "frame_height": 545,
-        "scale": 0.293
+        "scale": 0.293,
+        "talk": "talk"
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
@@ -1719,6 +2071,18 @@
         "frame_width": 223,
         "frame_height": 411,
         "scale": 0.39
+      },
+      "talk": {
+        "file": "sprites/tilly_talk.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "frame_width": 307,
+        "frame_height": 545,
+        "scale": 0.293
       }
     },
     "frame_width": 307,

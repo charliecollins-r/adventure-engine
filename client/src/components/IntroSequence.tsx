@@ -4,6 +4,12 @@ interface IntroSequenceProps {
   pages: string[];
   title: string;
   onComplete: () => void;
+  /** A painting shown (dimmed, slowly drifting) behind the text instead of black. */
+  backdrop?: string;
+  /** Voice clip per page (same order as pages); played as each page appears. */
+  voices?: (string | null | undefined)[];
+  onVoice?: (clip: string) => void;
+  onStopVoice?: () => void;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -73,6 +79,10 @@ const styles: Record<string, CSSProperties> = {
 };
 
 const KEYFRAMES = `
+@keyframes intro-drift {
+  0% { transform: scale(1.04) translate(0, 0); }
+  100% { transform: scale(1.12) translate(-1.5%, -1%); }
+}
 @keyframes intro-pulse {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 0.8; }
@@ -81,7 +91,7 @@ const KEYFRAMES = `
 
 let introStylesInjected = false;
 
-export function IntroSequence({ pages, title, onComplete }: IntroSequenceProps) {
+export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVoice, onStopVoice }: IntroSequenceProps) {
   const [pageIndex, setPageIndex] = useState(-1);
   const [textVisible, setTextVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
@@ -104,8 +114,14 @@ export function IntroSequence({ pages, title, onComplete }: IntroSequenceProps) 
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const clip = pageIndex >= 0 ? voices?.[pageIndex] : null;
+    if (clip && onVoice) onVoice(clip);
+  }, [pageIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const advance = useCallback(() => {
     if (exiting) return;
+    onStopVoice?.();
 
     setTextVisible(false);
     setTimeout(() => {
@@ -118,14 +134,15 @@ export function IntroSequence({ pages, title, onComplete }: IntroSequenceProps) 
         setTimeout(() => setTextVisible(true), 100);
       }
     }, 600);
-  }, [pageIndex, pages.length, exiting, onComplete]);
+  }, [pageIndex, pages.length, exiting, onComplete, onStopVoice]);
 
   const skip = useCallback(() => {
     if (skippedRef.current) return;
     skippedRef.current = true;
+    onStopVoice?.();
     setExiting(true);
     setTimeout(onComplete, 600);
-  }, [onComplete]);
+  }, [onComplete, onStopVoice]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -151,13 +168,25 @@ export function IntroSequence({ pages, title, onComplete }: IntroSequenceProps) 
 
   return (
     <div
+      data-intro-backdrop={backdrop ? 'painting' : 'black'}
       style={{ ...styles.overlay, opacity: exiting ? 0 : 1 }}
       onClick={handleClick}
     >
-      <div style={{ ...styles.content, opacity: showTitle || textVisible ? 1 : 0 }}>
-        {showTitle && <div style={styles.title}>{title}</div>}
+      {backdrop && (
+        <>
+          <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', inset: 0, backgroundImage: `url("${backdrop}")`, backgroundSize: 'cover',
+              backgroundPosition: 'center', filter: 'blur(2px) brightness(0.55) saturate(1.05)',
+              animation: 'intro-drift 40s ease-in-out infinite alternate' }} />
+          </div>
+          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.6) 100%)' }} />
+        </>
+      )}
+      <div style={{ ...styles.content, position: 'relative', opacity: showTitle || textVisible ? 1 : 0,
+        ...(backdrop ? { background: 'rgba(20, 12, 8, 0.45)', borderRadius: 14, boxShadow: '0 0 60px rgba(0,0,0,0.5)' } : {}) }}>
+        {showTitle && <div style={{ ...styles.title, ...(backdrop ? { color: '#f2c75c', marginBottom: 0, textShadow: '0 2px 12px rgba(0,0,0,0.8), 0 0 24px rgba(242,199,92,0.35)' } : {}) }}>{title}</div>}
         {currentPage && (
-          <div style={styles.text}>
+          <div style={{ ...styles.text, ...(backdrop ? { color: '#f6e6c8', fontSize: '1.2rem', textShadow: '0 1px 6px rgba(0,0,0,0.9)' } : {}) }}>
             {currentPage.split('\n').map((line, i) => (
               <span key={i}>
                 {line}
@@ -170,13 +199,13 @@ export function IntroSequence({ pages, title, onComplete }: IntroSequenceProps) 
 
       {pageIndex >= 0 && !exiting && (
         <div style={styles.bottomPrompts}>
-          <div style={styles.prompt}>click to continue</div>
+          <div style={{ ...styles.prompt, ...(backdrop ? { color: '#e8d2a8' } : {}) }}>click to continue</div>
           <button
             data-skip-intro
-            style={styles.skipLink}
+            style={{ ...styles.skipLink, ...(backdrop ? { color: '#b89a70' } : {}) }}
             onClick={skip}
-            onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#6a5a3a'; }}
-            onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#3a2a1a'; }}
+            onMouseEnter={(e) => { (e.target as HTMLElement).style.color = backdrop ? '#f2d7a0' : '#6a5a3a'; }}
+            onMouseLeave={(e) => { (e.target as HTMLElement).style.color = backdrop ? '#b89a70' : '#3a2a1a'; }}
           >
             skip intro
           </button>

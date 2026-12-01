@@ -76,3 +76,19 @@ C5, E5, G5, C6, A5, D5 = 523.25, 659.25, 783.99, 1046.5, 880.0, 587.33
 tune([G5, C6], 0.11, 'pickup')
 tune([C5, E5, G5, C6], 0.09, 'combine')
 tune([C5, E5, G5, C6, G5, A5, C6, E5 * 2], 0.16, 'win')
+tune([E5 * 2, G5 * 2], 0.07, 'score')   # a quick high sparkle when the score goes up
+
+# the joke death: a sad trombone, wah wah wah waaah (a muted brassy saw sliding down)
+def wah(f0, f1, dur, amp=0.5):
+    n = int(SR * dur); tt = np.arange(n) / SR
+    f = np.linspace(f0, f1, n) * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * tt) * (tt > dur * 0.4))
+    ph = np.cumsum(f) / SR
+    saw = sum(np.sin(2 * np.pi * k * ph) / k for k in range(1, 9))
+    env = np.minimum(1, tt / 0.04) * np.minimum(1, (dur - tt) / 0.12) * (0.6 + 0.4 * np.sin(np.pi * np.minimum(tt / 0.25, 1)))
+    return amp * lp_fft(saw * env, 1500, 60)
+y = np.concatenate([wah(294, 285, 0.42), wah(277, 268, 0.42), wah(262, 252, 0.42), wah(247, 220, 1.3)])
+y = y / np.abs(y).max() * 0.7
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                '-af', 'loudnorm=I=-20:TP=-2', '-ar', '44100', '-b:a', '128k', 'audio/wah_wah.mp3'],
+               input=(y * 32767).astype('<i2').tobytes(), check=True)
+print('wrote audio/wah_wah.mp3')

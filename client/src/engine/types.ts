@@ -73,6 +73,11 @@ export interface Setting {
   room_style: RoomStyle;
   ambient_audio?: string | string[];
   intro_text?: string[];
+  /** A voice clip per intro_text page (same order; null for a silent page), played as each page appears. */
+  intro_voices?: (string | null)[];
+  /** What the paged intro_text shows behind its words: a painting (path), or false for black.
+   *  Default: the starting view's painting, dimmed. */
+  intro_backdrop?: string | false;
   /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
   intro_scenes?: IntroScene[];
   /** Show the scenario's title card before intro_scenes. Default true; false when a scene places it later (title_card). */
@@ -746,6 +751,10 @@ export interface Combination {
   result: string;
   consumes: boolean;
   message: string;
+  /** Optional voice clip for `message`. */
+  voice?: string;
+  /** Optional effects run after the combination (score, flags, more lines). */
+  then?: Effect[];
   noise?: number;
   conditions?: Condition[];
 }

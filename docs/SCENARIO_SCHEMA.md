@@ -181,6 +181,8 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `ambient_text` | string | yes | Atmospheric text shown when no message is on screen. |
 | `room_style` | object | no | Fallback colors when no background image exists. |
 | `intro_text` | string[] | no | Pages of opening narration shown before play, one page per entry. |
+| `intro_voices` | (string\|null)[] | no | A voice clip per `intro_text` page, in the same order (`null` for a silent page); each plays as its page appears. |
+| `intro_backdrop` | string \| false | no | What shows behind `intro_text`: a painting's path, or `false` for black. Default: the starting view's painting, dimmed and slowly drifting. |
 | `intro_scenes` | IntroScene[] | no | An animated intro cinematic, used instead of `intro_text`. See "Intro Cinematic" below. |
 | `intro_title` | boolean | no | Show the title card before the intro. Default `true`; `false` when a scene's `title_card` places it later. |
 | `wake` | object | no | How play begins after the intro: `hold_seconds` of black (default 0.2), the eyes opening over `fade_seconds` (default: the length of `sounds.intro_voice`), `blink` (open halfway, flutter shut, then open fully), and `voice_delay` seconds before `sounds.intro_voice` describes the room. A `standup` sprite set gets up as that voice ends (or by `stand_by` seconds after the eyes start opening, whichever is sooner: a long wake line plays on while he gets up; `stand_from` is the earliest he starts getting up, in seconds from the wake-up's start, so a short line doesn't get him up before his eyes are open), and the tutorial waits until then. Make the first phase's `on_enter` message the same words the voice speaks (check by speaking rate: about 12–13 characters per second for a calm narrator). |
@@ -420,6 +422,8 @@ Define how inventory items can be merged together.
 | `result` | string | yes | ID of the item produced. Must exist in `items[]`. |
 | `consumes` | boolean | yes | If true, both source items are removed. If false, they stay (tool use). |
 | `message` | string | yes | Text shown to the player on successful combination. |
+| `voice` | string | no | A voice clip for `message`. |
+| `then` | effect[] | no | Effects run after a successful combination (points with `add_score`, flags, more lines). |
 | `noise` | number | no | Noise generated. Default 0. |
 | `conditions` | condition[] | no | Additional conditions that must be met. Default: none. |
 
@@ -913,7 +917,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `add_noise` | `amount` | Add to noise level (clamped 0-100). |
 | `set_noise` | `amount` | Set noise to exact value (clamped 0-100). |
 | `advance_phase` | `phase` | Jump to a specific game phase. |
-| `game_over` | `result` (`"win"`/`"lose"`), `reason` (the text shown), optional `title` (the heading; default "Game Over" / "You Escaped"), optional `sound` (this ending's own sound, a `setting.sounds` key or a path; default `sounds.death` / `sounds.win`) | End the game. Give each kind of death its own sound: the fan, the gas, the fall. |
+| `game_over` | `result` (`"win"`/`"lose"`), `reason` (the text shown), optional `title` (the heading; default "Game Over" / "You Escaped"), optional `sound` (this ending's own sound, a `setting.sounds` key or a path; default `sounds.death` / `sounds.win`), optional `voice` (a clip that says `reason` out loud on the end screen) | End the game. A win's heading is warm gold and the screen fades in. Give each kind of death its own sound: the fan, the gas, the fall. |
 | `start_hiding` | — | Player enters hiding. |
 | `stop_hiding` | — | Player leaves hiding. |
 | `transform_item` | `item`, `into` | Replace one inventory item with another, in the same inventory slot. |
