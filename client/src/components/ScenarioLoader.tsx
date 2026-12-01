@@ -231,6 +231,7 @@ const styles: Record<string, CSSProperties> = {
   cardKicker: { fontFamily: MONO, fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582', marginBottom: '4px' },
   cardStats: { display: 'flex', flexWrap: 'wrap', gap: '8px 16px', margin: '10px 0 6px', padding: '8px 10px', border: '1px solid rgba(240,210,122,0.3)', borderRadius: '6px', background: 'rgba(240,210,122,0.05)' },
   cardStatN: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.45)' },
+  cardCredits: { fontFamily: MONO, fontSize: '10px', color: '#a89878', lineHeight: 1.4, margin: '2px 0' },
   cardNote: { fontSize: '13px', color: '#e8d8a8', fontStyle: 'italic', lineHeight: 1.4, margin: '4px 0 2px' },
   madeStats: { display: 'grid', gridTemplateColumns: 'repeat(2, auto)', gap: '8px 14px', padding: '9px 12px', border: '1px solid rgba(240,210,122,0.35)', borderRadius: '8px', background: 'rgba(10,7,3,0.62)', boxShadow: '0 0 18px rgba(240,210,122,0.18)', flexShrink: 0 },
   madeStat: { display: 'grid', gap: '2px' },
@@ -510,6 +511,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         </div>
                       )}
                       {m.madeNote && <div data-made-note style={styles.cardNote}>{m.madeNote}</div>}
+                      {m.credits && <div data-card-credits style={styles.cardCredits}>{m.credits}</div>}
                       <div style={styles.cardTag}>{loadingId === m.id ? 'Loading…' : 'Play →'}</div>
                     </div>
                   </button>

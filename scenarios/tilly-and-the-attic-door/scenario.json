@@ -36,7 +36,8 @@
       }
     ],
     "play_time": "5–15 min",
-    "difficulty_rating": 2
+    "difficulty_rating": 2,
+    "credits": "Voice by ElevenLabs (elevenlabs.io). Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."
   },
   "setting": {
     "initial_view": "attic",
@@ -121,7 +122,9 @@
       "audio/voice/intro_2.mp3",
       "audio/voice/intro_cocoa.mp3"
     ],
-    "max_score": 20
+    "max_score": 20,
+    "music": "audio/music_nursery_rhyme.mp3",
+    "music_volume": 0.35
   },
   "views": [
     {
