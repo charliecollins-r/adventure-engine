@@ -21,7 +21,26 @@ def load(name):
         if occ[max(0, y - 10)] < 0.45 and occ[min(len(occ) - 1, y + 10)] < 0.45:   # thin: empty-ish above and below
             alpha[max(0, y - 3):y + 4] = 0
     alpha[alpha < 0.08] = 0
-    return a, alpha
+    return warm_edges(a, alpha), alpha
+
+def warm_edges(a, alpha, band=4):
+    """The blue screen leaves a navy-purple tint on the outline: within `band` px of the transparent edge, pixels
+    where blue dominates are recoloured to a warm dark brown of the same brightness (her painting inside is untouched)."""
+    solid = alpha > 0.5
+    near = ~solid
+    grown = near.copy()
+    for _ in range(band):
+        g = grown.copy()
+        g[1:] |= grown[:-1]; g[:-1] |= grown[1:]; g[:, 1:] |= grown[:, :-1]; g[:, :-1] |= grown[:, 1:]
+        grown = g
+    r, gch, b = a[..., 0], a[..., 1], a[..., 2]
+    bluish = grown & solid & (b > r + 6) & (b > gch)
+    lum = 0.3 * r + 0.59 * gch + 0.11 * b
+    out = a.copy()
+    out[..., 0] = np.where(bluish, np.clip(lum * 1.3, 0, 255), r)
+    out[..., 1] = np.where(bluish, np.clip(lum * 0.95, 0, 255), gch)
+    out[..., 2] = np.where(bluish, np.clip(lum * 0.7, 0, 255), b)
+    return out
 
 def runs(alpha, gap=6):
     cols = np.where((alpha > 0.5).sum(0) > 3)[0]

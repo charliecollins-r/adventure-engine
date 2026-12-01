@@ -344,7 +344,65 @@
           "near_y": 712,
           "near": 1
         }
-      }
+      },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "object_state",
+              "object": "floor_crack",
+              "state": "empty"
+            }
+          ],
+          "lighting": {
+            "flicker": true,
+            "lights": [
+              {
+                "x": 0.43,
+                "y": 0.16,
+                "radius": 0.3,
+                "color": [
+                  255,
+                  190,
+                  90
+                ],
+                "pulse_speed": 1.6,
+                "pulse_amount": 0.18,
+                "alpha": 0.32,
+                "phase": 0
+              },
+              {
+                "x": 0.5,
+                "y": 0.21,
+                "radius": 0.12,
+                "color": [
+                  255,
+                  210,
+                  120
+                ],
+                "pulse_speed": 0.7,
+                "pulse_amount": 0.1,
+                "alpha": 0.22,
+                "phase": 1.1
+              },
+              {
+                "x": 0.87,
+                "y": 0.22,
+                "radius": 0.2,
+                "color": [
+                  120,
+                  160,
+                  255
+                ],
+                "pulse_speed": 0.35,
+                "pulse_amount": 0.25,
+                "alpha": 0.22,
+                "phase": 2.0
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "chest_closeup",
@@ -924,6 +982,10 @@
               "type": "set_animation",
               "object": "floor_crack",
               "value": ""
+            },
+            {
+              "type": "remove_item",
+              "item": "magnet_on_string"
             }
           ]
         },
@@ -1109,7 +1171,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit's cushion. Two orange ears are poking up behind it. She's hiding. She won hide-and-seek. Again.",
+              "text": "Biscuit's cushion. Biscuit is peeking over the top. She won hide-and-seek. Again.",
               "voice": "audio/voice/biscuit_cat_1.mp3"
             }
           ]
@@ -1129,7 +1191,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Biscuit, do you know the code?\" A yawn comes from behind the cushion. That's a no.",
+              "text": "\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.",
               "voice": "audio/voice/biscuit_cat_3.mp3"
             }
           ]
@@ -1140,7 +1202,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I dangle the yo-yo by the cushion. A paw bats it twice, then disappears. Busy cat."
+              "text": "I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to peeking. Busy cat."
             }
           ]
         },
@@ -1150,7 +1212,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A pink nose sniffs the magnet from behind the cushion. Not a fish. She's not impressed."
+              "text": "Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed."
             }
           ]
         }
@@ -1474,7 +1536,7 @@
       },
       "sprite": {
         "file": "sprites/biscuit_peek.png",
-        "frame_width": 285,
+        "frame_width": 283,
         "frame_height": 241,
         "columns": 14,
         "rows": 1,
@@ -1644,30 +1706,7 @@
         ],
         "frame_width": 307,
         "frame_height": 545,
-        "scale": 0.293,
-        "mouth": {
-          "points": [
-            [150, 150],
-            [150, 150],
-            [150, 150],
-            [150, 150],
-            [150, 135],
-            [150, 150],
-            [150, 150],
-            [150, 150],
-            [160, 146],
-            [160, 146],
-            [150, 150],
-            [150, 150],
-            [150, 150],
-            [178, 158],
-            [178, 158],
-            [150, 150]
-          ],
-          "width": 21,
-          "open": 16,
-          "color": "#5a201e"
-        }
+        "scale": 0.293
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
@@ -1679,29 +1718,17 @@
         ],
         "frame_width": 223,
         "frame_height": 411,
-        "scale": 0.39,
-        "mouth": {
-          "points": [
-            [146, 104],
-            [144, 100],
-            [146, 95],
-            [144, 100],
-            [144, 103]
-          ],
-          "width": 9,
-          "open": 11,
-          "color": "#5a201e"
-        }
+        "scale": 0.39
       }
     },
     "frame_width": 307,
     "frame_height": 545,
     "scale": 0.293,
     "shadow": {
-      "width": 48,
-      "height": 10,
-      "color": "rgba(40,20,30,0.7)",
-      "opacity": 0.6,
+      "width": 52,
+      "height": 11,
+      "color": "rgba(45,25,30,0.75)",
+      "opacity": 0.85,
       "offset_y": -4
     },
     "walk_speed": 140,
