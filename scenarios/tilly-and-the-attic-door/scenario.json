@@ -2179,6 +2179,17 @@
       "offset_y": -4
     },
     "walk_speed": 140,
-    "lip_sync": "always"
+    "lip_sync": "always",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/rug_step_1.mp3",
+        "audio/steps/rug_step_2.mp3",
+        "audio/steps/rug_step_3.mp3",
+        "audio/steps/rug_step_4.mp3",
+        "audio/steps/rug_step_5.mp3",
+        "audio/steps/rug_step_6.mp3"
+      ],
+      "volume": 0.35
+    }
   }
 }
