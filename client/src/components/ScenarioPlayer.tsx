@@ -745,7 +745,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           releaseLock(30000);   // never stuck: a clip that never ends still lets go
         }
       }
-      audio.play().catch(() => {});
+      // A voice the browser refuses to play (autoplay blocked: no click yet) never ends, so it must not hold input.
+      audio.play().catch(() => { if (isVoice && isLockVoice(file) && voiceRef.current === audio) releaseLock(0); });
     },
     [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock],
   );

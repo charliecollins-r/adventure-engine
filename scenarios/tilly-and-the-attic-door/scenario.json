@@ -1494,28 +1494,56 @@
           "verb": "hand",
           "then": [
             {
-              "type": "message",
-              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
-              "voice": "audio/voice/armchair_1.mp3",
-              "lock_input": true
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_sit"
-            },
-            {
-              "type": "start_hiding"
+              "type": "traverse",
+              "path": [
+                [732, 598],
+                [760, 560],
+                [790, 520],
+                [812, 511]
+              ],
+              "seconds": 0.7,
+              "sprite_set": "walk"
             },
             {
               "type": "delay_then",
-              "seconds": 7.6,
+              "seconds": 0.7,
               "effects": [
                 {
-                  "type": "hide_object",
+                  "type": "message",
+                  "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
+                  "voice": "audio/voice/armchair_1.mp3",
+                  "lock_input": true
+                },
+                {
+                  "type": "show_object",
                   "object": "tilly_sit"
                 },
                 {
-                  "type": "stop_hiding"
+                  "type": "start_hiding"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 7.6,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "tilly_sit"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [812, 511],
+                        [792, 530],
+                        [762, 570],
+                        [732, 598]
+                      ],
+                      "seconds": 0.6,
+                      "sprite_set": "walk"
+                    }
+                  ]
                 }
               ]
             }
@@ -1530,7 +1558,11 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 732,
+        "y": 598
+      }
     },
     {
       "id": "balloon_drawing",
