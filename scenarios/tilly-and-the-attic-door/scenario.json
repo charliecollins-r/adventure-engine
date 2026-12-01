@@ -138,7 +138,6 @@
         "round_window",
         "armchair",
         "window_rain",
-        "biscuit_peek",
         "yoyo_on_horse",
         "door_open",
         "magnet_on_shelf",
@@ -146,7 +145,8 @@
         "chest_open",
         "pepper_gone",
         "tilly_ride",
-        "pouf_rim_front"
+        "biscuit_loaf",
+        "tilly_sit"
       ],
       "hints": [
         {
@@ -1313,14 +1313,14 @@
     {
       "id": "biscuit_cat",
       "name": "Biscuit the Cat",
-      "description": "Biscuit's squashy cushion, with Biscuit peeking over the top.",
+      "description": "Biscuit's squashy cushion, with Biscuit curled up on top.",
       "position": {
-        "x": 752,
-        "y": 520
+        "x": 818,
+        "y": 560
       },
       "size": {
-        "width": 200,
-        "height": 198
+        "width": 82,
+        "height": 104
       },
       "visual": {
         "color": "rgba(240, 160, 60, 0.3)",
@@ -1334,7 +1334,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Biscuit's cushion. Biscuit is peeking over the top. She won hide-and-seek. Again.",
+              "text": "Biscuit, curled up like a loaf of bread on her cushion. She won hide-and-seek... then she took a nap.",
               "voice": "audio/voice/biscuit_cat_1.mp3"
             }
           ]
@@ -1344,7 +1344,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach behind the cushion and find Biscuit. Purrrrrrr. She sounds like a tiny motorboat.",
+              "text": "I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
               "voice": "audio/voice/biscuit_cat_2.mp3"
             }
           ]
@@ -1365,7 +1365,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to peeking. Busy cat."
+              "text": "I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat."
             }
           ]
         },
@@ -1464,7 +1464,28 @@
             {
               "type": "message",
               "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
-              "voice": "audio/voice/armchair_1.mp3"
+              "voice": "audio/voice/armchair_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_sit"
+            },
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 7.6,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "tilly_sit"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
             }
           ]
         },
@@ -1688,35 +1709,6 @@
       "initially_visible": true
     },
     {
-      "id": "biscuit_peek",
-      "name": "Biscuit",
-      "description": "Biscuit, peeking over her cushion.",
-      "position": {
-        "x": 858.2,
-        "y": 583.1
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/biscuit_peek.png",
-        "frame_width": 329,
-        "frame_height": 241,
-        "columns": 14,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.15,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
       "id": "yoyo_on_horse",
       "name": "The yo-yo on Pepper's ear",
       "description": "The yo-yo on Pepper's ear.",
@@ -1897,8 +1889,8 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 623.3,
-        "y": 543.0
+        "x": 631,
+        "y": 543
       },
       "size": {
         "width": 10,
@@ -1910,24 +1902,24 @@
       },
       "sprite": {
         "file": "sprites/tilly_ride.png",
-        "frame_width": 348,
-        "frame_height": 381,
+        "frame_width": 386,
+        "frame_height": 338,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.54,
+        "scale": 0.6,
         "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
     },
     {
-      "id": "pouf_rim_front",
-      "name": "The pouf in front of Biscuit",
-      "description": "The pouf in front of Biscuit.",
+      "id": "biscuit_loaf",
+      "name": "Biscuit, lying on her cushion",
+      "description": "Biscuit, lying on her cushion.",
       "position": {
-        "x": 861.7,
-        "y": 609.4
+        "x": 858,
+        "y": 660
       },
       "size": {
         "width": 10,
@@ -1938,17 +1930,46 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/pouf_rim_front.png",
-        "frame_width": 130,
-        "frame_height": 80,
-        "columns": 1,
+        "file": "sprites/biscuit_loaf.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 20,
         "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.6977,
+        "frame_rate": 2,
+        "scale": 0.22,
         "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "tilly_sit",
+      "name": "Tilly sitting in the armchair",
+      "description": "Tilly sitting in the armchair.",
+      "position": {
+        "x": 862,
+        "y": 553
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_sit.png",
+        "frame_width": 316,
+        "frame_height": 558,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.24,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     }
   ],
   "puzzle_widgets": [

@@ -7,6 +7,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
 import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
+import { CharacterSprite } from './CharacterSprite';
 import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
@@ -326,6 +327,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [fullscreen]);
   const [eyeOpen, setEyeOpen] = useState(false);
   const [skipEyeTransition] = useState(() => dev.skipIntro);
+  // A paged intro staged over the start room with the player standing in it ends on the room itself: no fade from black.
+  const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
+    && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
+    && scenario.views.find((v) => v.id === scenario.setting.initial_view)?.character && scenario.character));
   const [activeVerb, setActiveVerb] = useState('look');
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -1596,6 +1601,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     />
   ) : null;
 
+  const introStartView = scenario.views.find((v) => v.id === scenario.setting.initial_view);
+  const introFigurePl = scenario.setting.intro_figure !== false && scenario.character ? introStartView?.character : undefined;
   const introBackdrop = scenario.setting.intro_backdrop === false ? null
     : scenario.setting.intro_backdrop ?? scenario.views.find((v) => v.id === scenario.setting.initial_view)?.background_file ?? null;
   if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
@@ -1608,6 +1615,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         voices={scenario.setting.intro_voices}
         onVoice={playSound}
         onStopVoice={stopVoice}
+        figure={introBackdrop && introFigurePl && scenario.character ? (
+          <CharacterSprite config={scenario.character} placement={introFigurePl} scenarioId={scenario.metadata.id}
+            scaleX={1} scaleY={0.75} depthScale={depthScaleAt(introStartView?.walk_area, introFigurePl.y, introFigurePl.x)} />
+        ) : undefined}
       />
     );
   }
@@ -1903,7 +1914,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
       </div>
 
     </>

@@ -78,6 +78,9 @@ export interface Setting {
   /** What the paged intro_text shows behind its words: a painting (path), or false for black.
    *  Default: the starting view's painting, dimmed. */
   intro_backdrop?: string | false;
+  /** With a painting behind intro_text, the player character stands sharp at the start view's spot, talking through
+   *  the pages; at the end the room comes into focus and play starts on that frame. Default on; false hides them. */
+  intro_figure?: boolean;
   /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
   intro_scenes?: IntroScene[];
   /** Show the scenario's title card before intro_scenes. Default true; false when a scene places it later (title_card). */

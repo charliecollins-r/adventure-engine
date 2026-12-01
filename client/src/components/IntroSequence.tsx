@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
 
 interface IntroSequenceProps {
   pages: string[];
@@ -10,6 +10,9 @@ interface IntroSequenceProps {
   voices?: (string | null | undefined)[];
   onVoice?: (clip: string) => void;
   onStopVoice?: () => void;
+  /** The player character, drawn sharp over the blurred backdrop on a 960x540 stage laid out like the game's
+   *  picture; at the end the painting comes into focus and the game starts on the same frame. */
+  figure?: ReactNode;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -91,7 +94,20 @@ const KEYFRAMES = `
 
 let introStylesInjected = false;
 
-export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVoice, onStopVoice }: IntroSequenceProps) {
+export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVoice, onStopVoice, figure }: IntroSequenceProps) {
+  const staged = !!(backdrop && figure);
+  const [focused, setFocused] = useState(false);   // staged: the painting comes into focus before play
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    if (!staged) return;
+    const f = () => setFit(Math.min(window.innerWidth / 960, window.innerHeight / 540));
+    f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f);
+  }, [staged]);
+  const finish = useCallback((delay: number) => {
+    if (!staged) { setExiting(true); setTimeout(onComplete, delay); return; }
+    setFocused(true);                                 // text fades, the room sharpens, then play starts on it
+    setTimeout(onComplete, 1500);
+  }, [staged, onComplete]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pageIndex, setPageIndex] = useState(-1);
   const [textVisible, setTextVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
@@ -127,22 +143,20 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
     setTimeout(() => {
       const next = pageIndex + 1;
       if (next >= pages.length) {
-        setExiting(true);
-        setTimeout(onComplete, 1200);
+        finish(1200);
       } else {
         setPageIndex(next);
         setTimeout(() => setTextVisible(true), 100);
       }
     }, 600);
-  }, [pageIndex, pages.length, exiting, onComplete, onStopVoice]);
+  }, [pageIndex, pages.length, exiting, finish, onStopVoice]);
 
   const skip = useCallback(() => {
     if (skippedRef.current) return;
     skippedRef.current = true;
     onStopVoice?.();
-    setExiting(true);
-    setTimeout(onComplete, 600);
-  }, [onComplete, onStopVoice]);
+    finish(600);
+  }, [finish, onStopVoice]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -165,6 +179,36 @@ export function IntroSequence({ pages, title, onComplete, backdrop, voices, onVo
 
   const showTitle = pageIndex === -1;
   const currentPage = pageIndex >= 0 && pageIndex < pages.length ? pages[pageIndex] : null;
+
+  if (staged) {
+    const words = (showTitle || textVisible) && !focused;
+    return (
+      <div data-intro-backdrop="stage" style={{ ...styles.overlay, backgroundColor: '#0b0808', cursor: 'pointer' }} onClick={handleClick}>
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: `url("${backdrop}")`, backgroundSize: 'cover', backgroundPosition: 'center',
+          filter: 'blur(24px) brightness(0.35)', transform: 'scale(1.1)' }} />
+        <div style={{ position: 'absolute', left: '50%', top: '50%', width: 960, height: 540, marginLeft: -480, marginTop: -270,
+          transform: `scale(${fit})`, overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: `url("${backdrop}")`, backgroundSize: 'cover', backgroundPosition: 'center',
+            filter: focused ? 'blur(0px) brightness(1)' : 'blur(5px) brightness(0.6)', transform: focused ? 'scale(1)' : 'scale(1.03)',
+            transition: 'filter 1.4s ease-in-out, transform 1.4s ease-in-out' }} />
+          <div data-intro-figure style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>{figure}</div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 34, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+            <div style={{ maxWidth: 640, padding: '18px 30px', textAlign: 'center', borderRadius: 14, background: showTitle ? 'transparent' : 'rgba(20, 12, 8, 0.55)',
+              boxShadow: showTitle ? 'none' : '0 0 40px rgba(0,0,0,0.45)', opacity: words ? 1 : 0, transition: 'opacity 0.8s ease-in-out' }}>
+              {showTitle && <div style={{ ...styles.title, marginBottom: 0, fontSize: '2.6rem', color: '#f2c75c', textShadow: '0 2px 12px rgba(0,0,0,0.85), 0 0 24px rgba(242,199,92,0.35)' }}>{title}</div>}
+              {currentPage && <div style={{ ...styles.text, color: '#f6e6c8', fontSize: '1.25rem', lineHeight: 1.7, textShadow: '0 1px 6px rgba(0,0,0,0.9)' }}>{currentPage}</div>}
+            </div>
+          </div>
+          {pageIndex >= 0 && !focused && (
+            <div style={{ position: 'absolute', bottom: 14, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div style={{ ...styles.prompt, color: '#e8d2a8' }}>click to continue</div>
+              <button data-skip-intro style={{ ...styles.skipLink, color: '#c9ab80' }} onClick={skip}>skip intro</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
