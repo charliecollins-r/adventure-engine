@@ -1332,8 +1332,8 @@
         }
       ],
       "walk_to": {
-        "x": 288,
-        "y": 600
+        "x": 275,
+        "y": 566
       }
     },
     {
@@ -2002,8 +2002,8 @@
       "name": "Tilly tugging at the chest",
       "description": "Tilly tugging at the chest.",
       "position": {
-        "x": 281,
-        "y": 600
+        "x": 256,
+        "y": 559
       },
       "size": {
         "width": 10,
@@ -2020,7 +2020,7 @@
         "columns": 18,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 0.24,
+        "scale": 0.231,
         "pass_through": true
       },
       "initial_state": "default",
