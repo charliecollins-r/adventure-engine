@@ -342,7 +342,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const tipsOffKey = `kq-tips-off:${scenario.metadata.id}`;
   const [tipsOff, setTipsOff] = useState(() => { try { return localStorage.getItem(tipsOffKey) === '1'; } catch { return false; } });
   // "nudge": no tip boxes, just a small right-click badge until the player has changed verbs a few times
-  const nudgeMode = scenario.setting.tutorial?.style === 'nudge';
+  // On by default: every adventure teaches right-click this way unless it has tip boxes or turns it off.
+  const nudgeMode = scenario.setting.verb_nudge !== false
+    && (scenario.setting.tutorial?.style === 'nudge' || !(scenario.setting.tutorial?.steps?.length));
   const [verbCycles, setVerbCycles] = useState(0);
   const [nudgeReady, setNudgeReady] = useState(false);
   const [tutIndex, setTutIndex] = useState<number | null>(null);
@@ -1813,7 +1815,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && !standingUp)
+          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {tipVisible && tutIndex !== null && (

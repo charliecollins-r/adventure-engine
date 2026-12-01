@@ -106,6 +106,10 @@ export interface Setting {
   };
   /** Optional first-play tutorial: short tips that advance when the player does the thing. Skippable. */
   tutorial?: Tutorial;
+  /** The right-click badge at the top of the picture (a mouse with its right button lit, the verb icon turning
+   *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
+   *  tip-box tutorial; `false` turns it off. */
+  verb_nudge?: boolean;
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
   clock?: { show?: boolean };
