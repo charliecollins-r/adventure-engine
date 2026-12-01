@@ -44,11 +44,13 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
   {
     const p = await page(b);
     await p.goto(PLAY); await p.waitForSelector('[data-skip-intro]'); await p.click('[data-skip-intro]');
-    await p.waitForTimeout(1200);
-    if (await eyeState(p) < 0.95) fail('no black hold before the eyes open'); else ok('wake-up starts black');
+    // the black hold is 0.4 s since the crash moved next to the wake-up: catch the overlay as soon as it mounts
+    let firstEye = -1;
+    for (let i = 0; i < 60 && firstEye < 0; i++) { firstEye = await eyeState(p); if (firstEye < 0) await p.waitForTimeout(25); }
+    if (firstEye < 0.95) fail('no black hold before the eyes open'); else ok('wake-up starts black');
     // the whole screen is black during the hold: no subtitle of the line about to be spoken
     if (/Why am I wet/.test(await p.evaluate(() => document.body.innerText))) fail('the wake-up line shows over the black hold'); else ok('no subtitle over the black hold');
-    await p.waitForTimeout(6000);
+    await p.waitForTimeout(2300);   // the line starts 0.6 s in; he is still lying there
     const tipEarly = await p.evaluate(() => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown');
     if (tipEarly) fail('the verb nudge shows while he is still lying down'); else ok('no verb nudge while he lies there');
     const msg = await p.evaluate(() => document.body.innerText);

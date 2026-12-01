@@ -149,27 +149,27 @@ VOICE_DIR = A + 'voice/'
 LINES = {
     # the spacewalk
     's01': "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side.",
-    's02': "I knock on the hull, twice. Nobody home. It's a satellite. What did I expect?",
+    's02': "\u201cAnybody home?\u201d \u2026It's a satellite. What did I expect?",
     's03': "The Outrider. My ship. Small, old, and paid for.",
     's04': "The airlock's right there. But the job's not done.",
     's05': "\u201cBack soon,\u201d I tell her. Ships like to hear it.",
     's06': "The main dish. Still pointed at Earth. Still saying nothing.",
     's07': "Hands off the dish. Control would never let me hear the end of it.",
-    's08': "I lean in and say \u201ctesting.\u201d Somewhere, probably, nobody hears it.",
+    's08': "\u201cTesting.\u201d Somewhere, probably, nobody hears it.",
     's09': "Solar wings, clean and soaking up the sun. The power's fine. That makes the silence worse.",
-    's10': "I run a glove along the edge of a cell. Not a mark. Nobody's been out here but me.",
+    's10': "Not a mark on these cells. Not a smudge. Nobody's been out here but me.",
     's11': "Nothing to say to a solar panel. I've tried.",
     's12': "Home. All of it, every city light still on. Every time. You'd think I'd get used to it.",
-    's13': "It's a long way down. One hand on the satellite.",
+    's13': "It's a long way down. I'll admire it from here.",
     's14': "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
     # the panel
     's15': "\u201cControl, you're going to want to see this.\u201d",
     's16': "Rows of empty sockets. Not a scratch on them. The boards didn't come out\u2026 they just stopped being here.",
     's17': "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one.",
-    's18': "I swing the door a little. It moves like it was oiled yesterday.",
+    's18': "Not a speck of grit in the hinges. Like somebody oiled them yesterday.",
     's19': "Nothing to say to a door. Not out loud, anyway.",
-    's20': "A handrail. I keep one glove on it. Habit.",
-    's21': "I tighten my grip on the rail. Habit, mostly.",
+    's20': "A handrail, bolted under the panel. Something to grab if things go wrong.",
+    's21': "Solid. If anything out here goes wrong, that's what I grab first.",
     's22': "I thank the handrail. Most reliable thing up here.",
     's23': "Earth, over my shoulder. Still there. Good.",
     's24': "Earth's a long way past my glove. Back to the panel.",
@@ -325,11 +325,13 @@ ABDUCTION = [
     },
     {   # the dark: a heartbeat, the glass gives, and the pod comes down hard (the broken pod he wakes beside)
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 2.4},
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 3.0},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
-                   {'file': A + 'crash.mp3', 'delay': 3.6}],
-        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.5)],
-        'hold': 8.0, 'tail': 0.3,   # the crash's debris settles before the wake-up's black pause
+                   {'file': A + 'crash.mp3', 'delay': 4.0}],
+        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.3)],
+        # owner: the crash was several seconds before his eyes opened. Now the scene ends 1.2 s after the impact and
+        # the wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it
+        'hold': 5.2, 'tail': 0.3,
     },
 ]
 

@@ -86,7 +86,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await setVerb(g, 'look');
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'hidden', 3000), 'the nudge has gone after a few verb changes');
     await click(g, 691, 327);
-    check(await waitFor(p, () => /the boards are missing/.test(document.body.innerText), 4000), 'the boards are missing');
+    check(await waitFor(p, () => /the boards are gone/.test(document.body.innerText), 4000), 'the boards are gone');
     // right after his line: Control's reply is the cutscene's first line, over the stars going out
     check(await waitFor(p, () => !!document.querySelector('[data-intro-cinematic]'), 10000), 'the abduction cutscene starts');
     check(await waitFor(p, () => window.__plays.some((x) => /radio_rock_out/.test(x.src || x)), 4000), 'the radio song crackles out into static as the stars go');
