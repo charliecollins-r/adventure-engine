@@ -1799,24 +1799,28 @@
           ],
           "lines": [
             {
-              "text": "The monitors jolt awake. One of them shows... the Stasis Hold.",
-              "pause": 1.1,
-              "voice": "audio/voice/glimpse_1.mp3"
+              "text": "Huh? The monitors just woke up... Wait. That's the room I woke up in.",
+              "pause": 0.5,
+              "voice": "audio/voice/glimpse_1.mp3",
+              "spoken": true
             },
             {
-              "text": "Something tall walks up to my pod.",
+              "text": "Hold on. Something's in there.",
+              "pause": 0.4,
+              "voice": "audio/voice/glimpse_2.mp3",
+              "spoken": true
+            },
+            {
+              "text": "It's at my pod. It's... sticking a finger in my goo?",
               "pause": 0.6,
-              "voice": "audio/voice/glimpse_2.mp3"
+              "voice": "audio/voice/glimpse_3.mp3",
+              "spoken": true
             },
             {
-              "text": "It dips a finger in the fluid. Tilts its head, like a curator missing an exhibit.",
-              "pause": 0.8,
-              "voice": "audio/voice/glimpse_3.mp3"
-            },
-            {
-              "text": "It knows I'm gone.",
+              "text": "Oh no. Oh no no no. It knows I'm gone.",
               "pause": 1.0,
-              "voice": "audio/voice/glimpse_4.mp3"
+              "voice": "audio/voice/glimpse_4.mp3",
+              "spoken": true
             }
           ]
         }
@@ -2355,6 +2359,138 @@
             }
           }
         }
+      ],
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.72,
+                "y": 0.42,
+                "radius": 0.45,
+                "color": [
+                  40,
+                  200,
+                  120
+                ],
+                "pulse_speed": 0.4,
+                "pulse_amount": 0.35,
+                "alpha": 0.45,
+                "phase": 0
+              },
+              {
+                "x": 0.68,
+                "y": 0.2,
+                "radius": 0.25,
+                "color": [
+                  60,
+                  220,
+                  140
+                ],
+                "pulse_speed": 0.55,
+                "pulse_amount": 0.3,
+                "alpha": 0.3,
+                "phase": 1.2
+              },
+              {
+                "x": 0.75,
+                "y": 0.65,
+                "radius": 0.2,
+                "color": [
+                  50,
+                  180,
+                  100
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.25,
+                "alpha": 0.25,
+                "phase": 2.4
+              },
+              {
+                "x": 0.58,
+                "y": 0.35,
+                "radius": 0.18,
+                "color": [
+                  30,
+                  160,
+                  90
+                ],
+                "pulse_speed": 0.65,
+                "pulse_amount": 0.4,
+                "alpha": 0.22,
+                "phase": 0.8
+              },
+              {
+                "x": 0.12,
+                "y": 0.35,
+                "radius": 0.2,
+                "color": [
+                  200,
+                  150,
+                  50
+                ],
+                "pulse_speed": 0.25,
+                "pulse_amount": 0.15,
+                "alpha": 0.18,
+                "phase": 3
+              },
+              {
+                "x": 0.88,
+                "y": 0.35,
+                "radius": 0.18,
+                "color": [
+                  180,
+                  140,
+                  40
+                ],
+                "pulse_speed": 0.3,
+                "pulse_amount": 0.12,
+                "alpha": 0.15,
+                "phase": 1.5
+              },
+              {
+                "x": 0.22,
+                "y": 0.8,
+                "radius": 0.15,
+                "color": [
+                  200,
+                  160,
+                  60
+                ],
+                "pulse_speed": 0.15,
+                "pulse_amount": 0.1,
+                "alpha": 0.15,
+                "phase": 0.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ],
+            "flicker": true
+          }
+        }
       ]
     },
     {
@@ -2732,6 +2868,80 @@
             ],
             "flicker": true
           }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.3,
+                "y": 0.25,
+                "radius": 0.25,
+                "color": [
+                  60,
+                  200,
+                  140
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.3,
+                "alpha": 0.3,
+                "phase": 0
+              },
+              {
+                "x": 0.7,
+                "y": 0.3,
+                "radius": 0.2,
+                "color": [
+                  50,
+                  180,
+                  120
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.25,
+                "alpha": 0.22,
+                "phase": 1.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.1,
+                "radius": 0.3,
+                "color": [
+                  200,
+                  150,
+                  50
+                ],
+                "pulse_speed": 0.2,
+                "pulse_amount": 0.15,
+                "alpha": 0.18,
+                "phase": 0.8
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ],
+            "flicker": true
+          }
         }
       ]
     },
@@ -3034,6 +3244,94 @@
             ],
             "flicker": true
           }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.25,
+                "y": 0.08,
+                "radius": 0.3,
+                "color": [
+                  220,
+                  170,
+                  60
+                ],
+                "pulse_speed": 0.3,
+                "pulse_amount": 0.2,
+                "alpha": 0.3,
+                "phase": 0
+              },
+              {
+                "x": 0.55,
+                "y": 0.06,
+                "radius": 0.25,
+                "color": [
+                  200,
+                  150,
+                  50
+                ],
+                "pulse_speed": 0.35,
+                "pulse_amount": 0.25,
+                "alpha": 0.25,
+                "phase": 1
+              },
+              {
+                "x": 0.85,
+                "y": 0.08,
+                "radius": 0.25,
+                "color": [
+                  210,
+                  160,
+                  55
+                ],
+                "pulse_speed": 0.28,
+                "pulse_amount": 0.2,
+                "alpha": 0.22,
+                "phase": 2
+              },
+              {
+                "x": 0.5,
+                "y": 0.85,
+                "radius": 0.35,
+                "color": [
+                  60,
+                  180,
+                  120
+                ],
+                "pulse_speed": 0.4,
+                "pulse_amount": 0.3,
+                "alpha": 0.22,
+                "phase": 0.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ],
+            "flicker": true
+          }
         }
       ]
     },
@@ -3176,7 +3474,82 @@
           [474, 720],
           [836, 720]
         ]
-      }
+      },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.1,
+                "radius": 0.35,
+                "color": [
+                  80,
+                  120,
+                  180
+                ],
+                "pulse_speed": 0.2,
+                "pulse_amount": 0.15,
+                "alpha": 0.22,
+                "phase": 0
+              },
+              {
+                "x": 0.55,
+                "y": 0.25,
+                "radius": 0.2,
+                "color": [
+                  50,
+                  180,
+                  100
+                ],
+                "pulse_speed": 0.45,
+                "pulse_amount": 0.3,
+                "alpha": 0.25,
+                "phase": 1
+              },
+              {
+                "x": 0.15,
+                "y": 0.4,
+                "radius": 0.18,
+                "color": [
+                  180,
+                  140,
+                  50
+                ],
+                "pulse_speed": 0.3,
+                "pulse_amount": 0.2,
+                "alpha": 0.15,
+                "phase": 2
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "act1_feeding_station",
@@ -3465,6 +3838,94 @@
                 "pulse_speed": 2.2,
                 "pulse_amount": 0.6,
                 "alpha": 0.2
+              }
+            ],
+            "flicker": true
+          }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.18,
+                "y": 0.4,
+                "radius": 0.2,
+                "color": [
+                  140,
+                  60,
+                  200
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.35,
+                "alpha": 0.3,
+                "phase": 0
+              },
+              {
+                "x": 0.15,
+                "y": 0.55,
+                "radius": 0.15,
+                "color": [
+                  160,
+                  70,
+                  220
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.3,
+                "alpha": 0.22,
+                "phase": 1.2
+              },
+              {
+                "x": 0.6,
+                "y": 0.35,
+                "radius": 0.2,
+                "color": [
+                  60,
+                  200,
+                  140
+                ],
+                "pulse_speed": 0.4,
+                "pulse_amount": 0.25,
+                "alpha": 0.22,
+                "phase": 0.5
+              },
+              {
+                "x": 0.85,
+                "y": 0.4,
+                "radius": 0.2,
+                "color": [
+                  50,
+                  180,
+                  120
+                ],
+                "pulse_speed": 0.55,
+                "pulse_amount": 0.3,
+                "alpha": 0.18,
+                "phase": 2
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
               }
             ],
             "flicker": true
@@ -17241,8 +17702,8 @@
         "hub_screen_right",
         "hub_screen_center",
         "hub_screen_middle",
-        "hub_override_dark",
         "hub_override_lit",
+        "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
         "emergency_cabinet",
@@ -17255,7 +17716,7 @@
       "room_animation": "scan",
       "hints": [
         {
-          "text": "The deck's security station. The console and the drawer unit on the wall are worth a closer look.",
+          "text": "The deck's security station. The console, the big red button and the drawer unit on the wall are worth a closer look.",
           "when": []
         },
         {
@@ -17274,20 +17735,6 @@
             {
               "type": "flag_not",
               "flag": "terminal_unlocked"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden"
-            }
-          ]
-        },
-        {
-          "text": "The lab terminal armed the emergency override. Look closely at the console and press it.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "terminal_unlocked",
-              "value": "true"
             },
             {
               "type": "flag_not",
@@ -17317,6 +17764,62 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "text": "The override is armed. Press the red button.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ]
+        },
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "emergency_suit_helmet"
+            }
+          ],
+          "text": "Once the alarm goes, you can't come back for things. The air in the deep ducts isn't safe. Is there anything on this deck to breathe through?"
+        },
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "surgical_probe"
+            }
+          ],
+          "text": "Once the alarm goes, you can't come back for things. Something in the ducts spins very fast; a thin, strong tool from the lab might stop it."
+        },
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "containment_key_card"
+            }
+          ],
+          "text": "Once the alarm goes, you can't come back for things. Doors beyond the ducts will want a key card, and there's one on this deck."
         }
       ],
       "character": {
@@ -17490,112 +17993,95 @@
               }
             ]
           }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.35,
+                "y": 0.3,
+                "radius": 0.2,
+                "color": [
+                  60,
+                  180,
+                  200
+                ],
+                "pulse_speed": 0.7,
+                "pulse_amount": 0.35,
+                "alpha": 0.28,
+                "phase": 0
+              },
+              {
+                "x": 0.65,
+                "y": 0.25,
+                "radius": 0.18,
+                "color": [
+                  50,
+                  160,
+                  180
+                ],
+                "pulse_speed": 0.8,
+                "pulse_amount": 0.3,
+                "alpha": 0.22,
+                "phase": 1
+              },
+              {
+                "x": 0.5,
+                "y": 0.4,
+                "radius": 0.25,
+                "color": [
+                  40,
+                  200,
+                  160
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.25,
+                "alpha": 0.22,
+                "phase": 2
+              },
+              {
+                "x": 0.2,
+                "y": 0.35,
+                "radius": 0.15,
+                "color": [
+                  200,
+                  50,
+                  40
+                ],
+                "pulse_speed": 1.2,
+                "pulse_amount": 0.5,
+                "alpha": 0.2,
+                "phase": 0
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ]
+          }
         }
       ]
-    },
-    {
-      "id": "act1_security_closeup",
-      "name": "Security Console — Close-up",
-      "objects": [
-        "sec_closeup_monitor",
-        "sec_closeup_status",
-        "sec_closeup_override_button_dark",
-        "sec_closeup_override_button"
-      ],
-      "background_key": "act1_security_closeup",
-      "background_file": "closeups/security_closeup.webp",
-      "background_fit": "contain",
-      "back_label": "Security Hub",
-      "hints": [
-        {
-          "text": "The emergency override button is the control that matters here.",
-          "when": []
-        },
-        {
-          "text": "The override button is dead. Something has to arm it: the Processing Lab terminal is on the same network.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "terminal_unlocked"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden"
-            }
-          ]
-        },
-        {
-          "text": "The override is armed. Press the red button.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "terminal_unlocked",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden"
-            }
-          ]
-        },
-        {
-          "text": "The deck's locks are open, including the vent grate in the corridor floor.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "has_item",
-              "item": "containment_key_card"
-            }
-          ]
-        },
-        {
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
-            }
-          ],
-          "text": "Once the alarm goes, you can't come back for things. The air in the deep ducts isn't safe. Is there anything on this deck to breathe through?"
-        },
-        {
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "surgical_probe"
-            }
-          ],
-          "text": "Once the alarm goes, you can't come back for things. Something in the ducts spins very fast; a thin, strong tool from the lab might stop it."
-        },
-        {
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "containment_key_card"
-            }
-          ],
-          "text": "Once the alarm goes, you can't come back for things. Doors beyond the ducts will want a key card, and there's one on this deck."
-        }
-      ],
-      "enter_sound": null
     },
     {
       "id": "act1_security_cctv",
@@ -17783,7 +18269,82 @@
           [314, 488],
           [72, 556]
         ]
-      }
+      },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_glimpsed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.12,
+                "y": 0.4,
+                "radius": 0.25,
+                "color": [
+                  140,
+                  80,
+                  200
+                ],
+                "pulse_speed": 0.35,
+                "pulse_amount": 0.25,
+                "alpha": 0.3,
+                "phase": 0
+              },
+              {
+                "x": 0.88,
+                "y": 0.4,
+                "radius": 0.25,
+                "color": [
+                  120,
+                  60,
+                  180
+                ],
+                "pulse_speed": 0.4,
+                "pulse_amount": 0.2,
+                "alpha": 0.25,
+                "phase": 1.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.3,
+                "radius": 0.25,
+                "color": [
+                  60,
+                  200,
+                  180
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.3,
+                "alpha": 0.22,
+                "phase": 0.8
+              },
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  30,
+                  25
+                ],
+                "pulse_speed": 1.1,
+                "pulse_amount": 0.65,
+                "alpha": 0.13
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "act1_airlock_bay",
@@ -23917,7 +24478,7 @@
     {
       "id": "security_console",
       "name": "Security Console",
-      "description": "The deck's main security station. Screens show surveillance feeds.",
+      "description": "The security console: a status screen with a deck map, and controls for the three big feeds.",
       "position": {
         "x": 406,
         "y": 343
@@ -23935,39 +24496,123 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "I lean in for a closer look at the console..."
+              "text": "Red readouts around a sensor like an eye. On a deck map every door is a red padlock, and so is the grate in the corridor floor. Behind that grate a shaft winds all the way out to a big chamber on the hull with a hatch to the outside. Next to the map, one big symbol sits dark under a red cross: whatever it does, it isn't ready."
             },
             {
               "type": "set_flag",
               "flag": "security_hub_accessed",
               "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Every containment lock on the map is open now, and red warnings pulse across it. I did that."
             },
             {
-              "type": "set_view",
-              "view": "act1_security_closeup"
+              "type": "set_flag",
+              "flag": "security_hub_accessed",
+              "value": "true"
             }
           ]
         },
         {
           "verb": "hand",
-          "when": [],
-          "then": [
+          "when": [
             {
-              "type": "message",
-              "text": "I lean over the console and get my hands on the controls..."
-            },
+              "type": "flag_not",
+              "flag": "curator_location_known"
+            }
+          ],
+          "then": [
             {
               "type": "set_flag",
               "flag": "security_hub_accessed",
               "value": "true"
             },
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "curator_glimpsed",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
+                }
+              ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "discovery"
+            },
+            {
+              "type": "set_flag",
+              "flag": "curator_location_known",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 2,
+              "id": "curator_location_known"
+            },
+            {
               "type": "set_view",
-              "view": "act1_security_closeup"
+              "view": "act1_security_cctv"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "curator_location_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "security_hub_accessed",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Back to the feeds: the hall, the corridor, the cages. The drone's loop runs every forty-five seconds."
+            },
+            {
+              "type": "set_view",
+              "view": "act1_security_cctv"
             }
           ]
         },
@@ -23993,26 +24638,6 @@
         }
       ],
       "hiding_spot": false
-    },
-    {
-      "id": "hub_override_dark",
-      "name": "Emergency Override",
-      "description": "The emergency override on the security console.",
-      "position": {
-        "x": 447,
-        "y": 467
-      },
-      "size": {
-        "width": 52,
-        "height": 76
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Override"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": []
     },
     {
       "id": "hub_override_lit",
@@ -41835,392 +42460,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "sec_closeup_monitor",
-      "name": "Surveillance Feeds",
-      "description": "Screens showing live camera feeds from the deck outside.",
-      "position": {
-        "x": 632,
-        "y": 76
-      },
-      "size": {
-        "width": 218,
-        "height": 222
-      },
-      "visual": {
-        "color": "#2a3a4a",
-        "label": "Feeds"
-      },
-      "initial_state": "static",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "curator_location_known"
-            }
-          ],
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "curator_glimpsed",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. A hunter drone sweeps through on the same loop every forty-five seconds, since my pod turned up empty. Watch it go by, and I can time my moves around it."
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Three live feeds: the hall I woke up in, the corridor outside, and a room of glowing cages. Nothing moving. Somewhere a hunter drone hangs folded in its cradle, waiting for a reason."
-                }
-              ]
-            },
-            {
-              "type": "play_sound",
-              "sound": "discovery"
-            },
-            {
-              "type": "set_flag",
-              "flag": "curator_location_known",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "points": 2,
-              "id": "curator_location_known"
-            },
-            {
-              "type": "set_view",
-              "view": "act1_security_cctv"
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "curator_location_known",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Back to the feeds: the hall, the corridor, the cages. The drone's loop runs every forty-five seconds."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_security_cctv"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I tap a screen. One feed swells to fill the console."
-            },
-            {
-              "type": "set_view",
-              "view": "act1_security_cctv"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "\"Show me where it is,\" I whisper. It's a security console, not a personal assistant.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "sec_closeup_status",
-      "name": "System Status Display",
-      "description": "A readout of the containment deck's systems.",
-      "position": {
-        "x": 132,
-        "y": 100
-      },
-      "size": {
-        "width": 202,
-        "height": 200
-      },
-      "visual": {
-        "color": "#2a4a3a",
-        "label": "Status"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Red readouts around a sensor like an eye. On a deck map every door is a red padlock, and so is the grate in the corridor floor. Behind that grate a shaft winds all the way out to a big chamber on the hull with a hatch to the outside. Next to the map, one big symbol sits dark under a red cross: whatever it does, it isn't ready."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            }
-          ],
-          "response": "All containment locks DISENGAGED. Red warnings pulse across the map. I've opened everything.",
-          "then": []
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "response": "It's a projection. My hand passes through and scrambles the readouts.",
-          "then": []
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "I read the symbols aloud. Choir sounds like grinding stones. Nothing answers.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "sec_closeup_override_button_dark",
-      "name": "Emergency Override (dark)",
-      "description": "A red emergency override button. Its light is dead.",
-      "position": {
-        "x": 98,
-        "y": 560
-      },
-      "size": {
-        "width": 62,
-        "height": 75
-      },
-      "visual": {
-        "color": "rgba(200, 50, 50, 0.3)",
-        "label": "Override"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "A red button under a cracked cowl, marked with a cross: a containment override. Not broken, just unarmed. Something elsewhere on the ship's network has to wake it."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I press it. It sinks limply and springs back. It has to be armed from some other system on this deck."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "response": "It's a button. A dark, sulking button.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
-    },
-    {
-      "id": "sec_closeup_override_button",
-      "name": "Emergency Override",
-      "description": "A red emergency button, lit since the processing terminal was opened.",
-      "position": {
-        "x": 130,
-        "y": 712
-      },
-      "size": {
-        "width": 88,
-        "height": 109
-      },
-      "visual": {
-        "color": "rgba(200, 50, 50, 0.3)",
-        "label": "Override"
-      },
-      "sprite": {
-        "file": "sprites/override_button_glow.png",
-        "frame_width": 357,
-        "frame_height": 344,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 0.5
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The override is glowing now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "has_item",
-              "item": "surgical_probe"
-            },
-            {
-              "type": "has_item",
-              "item": "emergency_suit_helmet"
-            },
-            {
-              "type": "has_item",
-              "item": "containment_key_card"
-            }
-          ],
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "feeding_station_visited",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes out. Four arms. A blur. Gone."
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On one feed, an energy barrier in a purple-lit room goes out. Four arms. A blur. Gone."
-                }
-              ]
-            },
-            {
-              "type": "play_sound",
-              "sound": "alarm"
-            },
-            {
-              "type": "set_flag",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "points": 5,
-              "id": "security_locks_overridden"
-            },
-            {
-              "type": "set_flag",
-              "flag": "prisoner_freed",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "caged_prisoner"
-            },
-            {
-              "type": "show_object",
-              "object": "prisoner_cage_scratches"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "not_has_item",
-                  "item": "surgical_probe"
-                },
-                {
-                  "type": "not_has_item",
-                  "item": "emergency_suit_helmet"
-                },
-                {
-                  "type": "not_has_item",
-                  "item": "containment_key_card"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "My hand hovers. Once this goes, every hunter on the deck comes running, and I won't get back up here for anything I forgot. I'm not ready. I should think about what's waiting in those ducts, and beyond them."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            }
-          ],
-          "response": "The button is dark. Every lock is already open.",
-          "then": []
-        },
-        {
-          "verb": "talk",
-          "response": "\"Big red button,\" I tell it, respectfully.",
-          "then": []
-        }
-      ],
-      "hiding_spot": false
     },
     {
       "id": "nav_act1_vent_entry_to_act1_vent_junction",
@@ -86070,6 +86309,235 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hub_override_button",
+      "name": "Emergency Override",
+      "description": "A big red button in a hazard-striped box on the security console.",
+      "position": {
+        "x": 414,
+        "y": 318
+      },
+      "size": {
+        "width": 92,
+        "height": 112
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Override"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "terminal_unlocked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A big red button in a hazard-striped box, under a clear cover: a containment override. Not broken, just unarmed. Something elsewhere on the ship's network has to wake it."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The override is glowing now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The override's dark again. Every lock on the deck is open, thanks to me."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "terminal_unlocked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I press it. It sinks limply and springs back. It has to be armed from some other system on this deck."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "surgical_probe"
+            },
+            {
+              "type": "has_item",
+              "item": "emergency_suit_helmet"
+            },
+            {
+              "type": "has_item",
+              "item": "containment_key_card"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "feeding_station_visited",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes out. Four arms. A blur. Gone."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On one feed, an energy barrier in a purple-lit room goes out. Four arms. A blur. Gone."
+                }
+              ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "alarm"
+            },
+            {
+              "type": "set_flag",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "points": 5,
+              "id": "security_locks_overridden"
+            },
+            {
+              "type": "set_flag",
+              "flag": "prisoner_freed",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "caged_prisoner"
+            },
+            {
+              "type": "show_object",
+              "object": "prisoner_cage_scratches"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "not_has_item",
+                  "item": "surgical_probe"
+                },
+                {
+                  "type": "not_has_item",
+                  "item": "emergency_suit_helmet"
+                },
+                {
+                  "type": "not_has_item",
+                  "item": "containment_key_card"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My hand hovers. Once this goes, every hunter on the deck comes running, and I won't get back up here for anything I forgot. I'm not ready. I should think about what's waiting in those ducts, and beyond them."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The button is dark. Every lock is already open."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Big red button,\" I tell it, respectfully."
+            }
+          ]
+        }
+      ]
     }
   ],
   "puzzle_widgets": [
@@ -86132,7 +86600,7 @@
       "on_solve": [
         {
           "type": "message",
-          "text": "I press the four characters from the specimen displays, in order. ACCESS GRANTED. Red script crawls past two symbols I know: the cross from the dead button on the security console, and a hand pressing down. The override is armed. It wants a hand on that button in Security."
+          "text": "I press the four characters from the specimen displays, in order. ACCESS GRANTED. Red script crawls past two symbols I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security."
         },
         {
           "type": "play_sound",
@@ -86152,18 +86620,6 @@
           "type": "set_animation",
           "object": "lab_terminal_keypad",
           "value": ""
-        },
-        {
-          "type": "hide_object",
-          "object": "sec_closeup_override_button_dark"
-        },
-        {
-          "type": "show_object",
-          "object": "sec_closeup_override_button"
-        },
-        {
-          "type": "hide_object",
-          "object": "hub_override_dark"
         },
         {
           "type": "show_object",
@@ -87631,8 +88087,12 @@
           "cutscene": "curator_glimpse",
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/alarm_hunt.mp3"
+            },
+            {
               "type": "message",
-              "text": "The feed cuts to snow. Out in the corridor, something skitters to life and heads off. It's not hunting yet. It's looking. For me.",
+              "text": "And now something's skittering around out there. Looking for me. Fantastic.",
               "voice": "audio/voice/glimpse_5.mp3"
             }
           ]

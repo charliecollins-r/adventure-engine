@@ -47,11 +47,6 @@
       "wall_color": "#6b4a36",
       "floor_color": "#8a5a3a"
     },
-    "intro_text": [
-      "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
-      "I was playing hide-and-seek with Biscuit the cat when the little round door went CLICK.",
-      "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!"
-    ],
     "sounds": {
       "item_pickup": "audio/pickup.mp3",
       "combine": "audio/combine.mp3",
@@ -117,14 +112,13 @@
         ]
       }
     },
-    "intro_voices": [
-      "audio/voice/intro_1.mp3",
-      "audio/voice/intro_2.mp3",
-      "audio/voice/intro_cocoa.mp3"
-    ],
     "max_score": 20,
     "music": "audio/music_nursery_rhyme.mp3",
-    "music_volume": 0.35
+    "music_volume": 0.35,
+    "wake": {
+      "hold_seconds": 0.2,
+      "fade_seconds": 0.8
+    }
   },
   "views": [
     {
@@ -2191,5 +2185,49 @@
       ],
       "volume": 0.35
     }
-  }
+  },
+  "phases": [
+    {
+      "id": "attic",
+      "name": "In the attic",
+      "on_enter": [
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "message",
+              "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
+              "voice": "audio/voice/intro_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "delay_then",
+              "seconds": 6.4,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "I was playing hide-and-seek with Biscuit the cat when the little round door went CLICK.",
+                  "voice": "audio/voice/intro_2.mp3",
+                  "lock_input": true
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 5.54,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!",
+                      "voice": "audio/voice/intro_cocoa.mp3",
+                      "lock_input": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -79,6 +79,13 @@ export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvF
   });
   const [staticUntil, setStaticUntil] = useState(0);
   useTicker();
+  // The screen the player clicked picks the camera (camera_flag): follow it on every visit, not just the first.
+  const wantFlag = feed.camera_flag ? engine.getFlags()[feed.camera_flag] : undefined;
+  useEffect(() => {
+    if (!wantFlag) return;
+    const i = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view)).findIndex((c) => c.view === wantFlag);
+    if (i >= 0) setCam(i);
+  }, [wantFlag, engine, feed.cameras]);
   const scenarioId = engine.getScenario().metadata.id;
   const cameras = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view));
   const camera = cameras[Math.min(cam, cameras.length - 1)];
