@@ -82,10 +82,24 @@ const GENRES = [
 
 /** The Build page's tabs: one screen each, never scrolled. */
 const BUILD_TABS = [
-  { id: 'make', label: 'What you can make' },
-  { id: 'ways', label: 'Two ways to build' },
-  { id: 'guides', label: 'Guides and tools' },
+  { id: 'ways', label: 'Two ways to build', color: '#b48cff', glyph: '❦' },
+  { id: 'make', label: 'What you can make', color: '#4fd1c5', glyph: '✦' },
+  { id: 'guides', label: 'Guides and tools', color: '#7fd67f', glyph: '❀' },
 ];
+
+/** The Build page's accents: the same five colours as the capability map (BuildMatrix), one per panel, so the page
+ *  reads as one family instead of all gold. Each panel gets a coloured top edge, a faint wash of its colour fading
+ *  into the dark, and a coloured heading. */
+const ACCENT = { violet: '#b48cff', teal: '#4fd1c5', red: '#ff6b6b', green: '#7fd67f', gold: '#f0c95a' };
+function accentPanel(c: string): CSSProperties {
+  return {
+    borderColor: `${c}55`, borderTop: `2px solid ${c}`,
+    background: `linear-gradient(180deg, ${c}1f 0%, rgba(10,9,7,0.86) 120px, rgba(10,9,7,0.86) 100%)`,
+    boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 24px ${c}14`,
+  };
+}
+function accentHead(c: string): CSSProperties { return { color: c }; }
+const NUMBER_COLORS = [ACCENT.gold, ACCENT.violet, ACCENT.teal, ACCENT.green];
 
 /** The two ways to make one. */
 const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical.
@@ -280,7 +294,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // which door is open: null = the three ways in; 'community' / 'build' = that page
   const [copied, setCopied] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [buildTab, setBuildTab] = useState('make');
+  const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -567,11 +581,12 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div data-build-tabs style={styles.tabs} role="tablist">
               {BUILD_TABS.map((t) => (
                 <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
-                  style={{ ...styles.tab, ...(buildTab === t.id ? styles.tabOn : null) }}>{t.label}</button>
+                  style={{ ...styles.tab, borderColor: 'transparent', borderTop: '2px solid transparent', background: 'transparent', textShadow: 'none', ...(buildTab === t.id ? { ...styles.tabOn, color: t.color, borderColor: `${t.color}88`, borderTop: `2px solid ${t.color}`, textShadow: `0 0 12px ${t.color}55` } : null) }}>
+                  <span style={{ color: t.color, marginRight: '8px', opacity: buildTab === t.id ? 1 : 0.6 }}>{t.glyph}</span>{t.label}</button>
               ))}
               <div data-build-numbers style={styles.headNumbers}>
-                {BUILD_NUMBERS.map((x) => (
-                  <div key={x.label} style={styles.headNumber}><div style={styles.headNumberN}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
+                {BUILD_NUMBERS.map((x, k) => (
+                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{x.label}</div></div>
                 ))}
               </div>
             </div>
@@ -579,8 +594,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               {buildTab === 'make' && <BuildMatrix />}
               {buildTab === 'ways' && (
                 <div data-build-routes style={styles.threeCol}>
-                  <div data-route="agent" style={{ ...styles.panel, borderColor: '#d9b54a' }}>
-                    <div style={styles.panelHead}>Generate it with your AI agent</div>
+                  <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
                     <div style={styles.routeTitle}>An adventure in minutes</div>
                     <div style={styles.stepText}>Copy the prompt below into your AI agent. It asks you a few questions, then designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
                     <div style={{ position: 'relative' }}>
@@ -590,23 +605,23 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.stepText, fontSize: '12.5px' }}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
-                  <div data-route="hand" style={styles.panel}>
-                    <div style={styles.panelHead}>Build it by hand</div>
+                  <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Build it by hand</div>
                     <div style={styles.routeTitle}>Every detail, your way</div>
                     <div data-build style={{ display: 'grid', gap: '12px' }}>
                       {BUILD_STEPS.map((st) => (
                         <div key={st.n} style={styles.step}>
-                          <div style={styles.stepN}>{st.n}</div>
+                          <div style={{ ...styles.stepN, borderColor: ACCENT.teal, color: ACCENT.teal, background: `${ACCENT.teal}14` }}>{st.n}</div>
                           <div><div style={styles.stepTitle}>{st.title}</div><div style={styles.stepText}>{st.text}</div></div>
                         </div>
                       ))}
                     </div>
                     <div style={styles.stepText}>With tools that catch mistakes as you go:</div>
-                    {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: '#d9b54a' }}>✦</span> {t}</div>)}
+                    {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: ACCENT.teal }}>✦</span> {t}</div>)}
                     <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
                   </div>
-                  <div style={{ ...styles.panel, gap: '10px', alignContent: 'start' }}>
-                    <div style={styles.panelHead}>The whole idea, in one interaction</div>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', alignContent: 'start' }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.gold) }}>✧ The whole idea, in one interaction</div>
                     <pre data-build-example style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON_EXAMPLE}</pre>
                     <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
                   </div>
@@ -614,8 +629,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               )}
               {buildTab === 'guides' && (
                 <div style={styles.threeCol}>
-                  <div data-guides="human" style={styles.panel}>
-                    <div style={styles.panelHead}>Guides for people</div>
+                  <div data-guides="human" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
                         <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
@@ -623,8 +638,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       </div>
                     ))}
                   </div>
-                  <div data-guides="ai" style={styles.panel}>
-                    <div style={styles.panelHead}>Guides for AI agents</div>
+                  <div data-guides="ai" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Guides for AI agents</div>
                     {AI_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
                         <a data-doc-link style={styles.docLink} href={GH(g.path)} target="_blank" rel="noopener">{g.title} →</a>
@@ -632,8 +647,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       </div>
                     ))}
                   </div>
-                  <div style={{ ...styles.panel, alignContent: 'start' }}>
-                    <div style={styles.panelHead}>Tools</div>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.green), alignContent: 'start' }}>
+                    <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
                     <div style={{ display: 'grid', gap: '10px' }}>
                       <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
                       <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
