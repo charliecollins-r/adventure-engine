@@ -1992,7 +1992,11 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.215,
-        "pass_through": true
+        "pass_through": true,
+        "talk": {
+          "file": "sprites/tilly_sit_talk.png",
+          "rows": 4
+        }
       },
       "initial_state": "default",
       "initially_visible": false

@@ -683,6 +683,10 @@ export interface ObjectSprite {
   tether?: Tether;
   /** The player's mouth on this sprite (e.g. a close-up of him): it opens with his spoken lines. */
   mouth?: MouthSpec;
+  /** Talking frames for a sprite that shows the player (sitting, riding): a sheet with the same columns and frame
+   *  size, one row per mouth shape from closed to wide open. While a spoken line plays, the sprite keeps its current
+   *  column and shows the row that matches how loud the voice is. */
+  talk?: { file: string; rows: number };
 }
 
 export interface ScenarioObject {
