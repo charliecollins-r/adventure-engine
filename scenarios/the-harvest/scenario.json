@@ -24010,18 +24010,8 @@
         "color": "transparent",
         "label": "Override"
       },
-      "sprite": {
-        "file": "sprites/hub_override_dark.png",
-        "frame_width": 258,
-        "frame_height": 381,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.2,
-        "pass_through": true
-      },
       "initial_state": "default",
-      "initially_visible": true,
+      "initially_visible": false,
       "interactions": []
     },
     {
@@ -24029,8 +24019,8 @@
       "name": "Emergency Override",
       "description": "The emergency override on the security console.",
       "position": {
-        "x": 447,
-        "y": 507
+        "x": 460.5,
+        "y": 496.9
       },
       "size": {
         "width": 52,
@@ -24041,13 +24031,13 @@
         "label": "Override"
       },
       "sprite": {
-        "file": "sprites/hub_override_glow.png",
-        "frame_width": 558,
-        "frame_height": 681,
+        "file": "sprites/hub_button_glow.png",
+        "frame_width": 220,
+        "frame_height": 190,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 0.2,
+        "scale": 0.6977,
         "pass_through": true
       },
       "initial_state": "default",
@@ -85772,12 +85762,12 @@
       "name": "Center Monitor",
       "description": "The big monitor in the middle, watching the hall I woke up in.",
       "position": {
-        "x": 390,
-        "y": 180
+        "x": 389.9,
+        "y": 178.2
       },
       "size": {
-        "width": 127,
-        "height": 114
+        "width": 127.9,
+        "height": 118.8
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -85792,7 +85782,7 @@
           "x": 0.42,
           "y": 0.55
         },
-        "radius": "18%",
+        "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
         "when": [
@@ -85865,12 +85855,12 @@
       "name": "Right Monitor",
       "description": "A monitor watching the corridor outside.",
       "position": {
-        "x": 726,
-        "y": 176
+        "x": 722.7,
+        "y": 167.9
       },
       "size": {
-        "width": 129,
-        "height": 114
+        "width": 139.0,
+        "height": 129.1
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -85885,7 +85875,7 @@
           "x": 0.5,
           "y": 0.5
         },
-        "radius": "18%",
+        "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
         "when": [
@@ -85958,12 +85948,12 @@
       "name": "Middle Monitor",
       "description": "A monitor showing a room of glowing cages.",
       "position": {
-        "x": 556,
-        "y": 178
+        "x": 553.2,
+        "y": 171.7
       },
       "size": {
-        "width": 126,
-        "height": 112
+        "width": 133.4,
+        "height": 129.1
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -85978,7 +85968,7 @@
           "x": 0.5,
           "y": 0.55
         },
-        "radius": "18%",
+        "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
         "when": [
