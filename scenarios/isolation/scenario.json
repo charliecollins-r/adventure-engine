@@ -298,6 +298,94 @@
             "view": "cell"
           }
         ]
+      },
+      {
+        "label": "Skip: kite read",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "spork"
+          },
+          {
+            "type": "add_item",
+            "item": "butter_foil"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "kite"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sched",
+            "value": "yard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "went_out",
+            "value": "false"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
+          }
+        ]
       }
     ],
     "fallbacks": {
