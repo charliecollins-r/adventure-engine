@@ -124,6 +124,11 @@ function effs(es, ctx) {
     if (e.type === 'play_cutscene' && !s.setting?.cutscenes?.[e.cutscene]) errors.push(`${ctx}: play_cutscene for unknown cutscene "${e.cutscene}" (setting.cutscenes)`);
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
+    if ((e.type === 'message' || e.type === 'show_dialogue') && e.portrait) {   // a talking head beside the line
+      const pt = typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait;
+      if (!pt.image) errors.push(`${ctx}: ${e.type} portrait has no "image"`); else asset(pt.image, `${ctx} ${e.type} portrait`);
+      if (pt.side && !['left', 'right'].includes(pt.side)) errors.push(`${ctx}: portrait side "${pt.side}" must be "left" or "right"`);
+    }
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
     if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
     if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
@@ -322,6 +327,9 @@ for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
+{ const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
+  if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 384 x 216)');
+  if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
 if (s.setting?.dev_skip) warnings.push(`setting.dev_skip is present (${[].concat(s.setting.dev_skip).length} testing shortcut(s)): players never see them (only ?dev shows them), but remove them before release`);
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {

@@ -33,7 +33,7 @@ export function PortraitFrame({ portrait, scenarioId, height, pixelArt }: Portra
     <div data-portrait={portrait.image} style={styles.frame}>
       <img src={resolveAsset(scenarioId, portrait.image)} alt={portrait.name ?? ''} style={img}
         onLoad={(e) => { const el = e.currentTarget; setNatural({ w: el.naturalWidth, h: el.naturalHeight }); }} />
-      {portrait.name && <div style={{ ...styles.name, fontSize: Math.max(11, Math.round(height * 0.08)) }}>{portrait.name}</div>}
+      {portrait.name && <div style={{ ...styles.name, fontSize: Math.max(11, Math.round(height * 0.055)) }}>{portrait.name}</div>}
     </div>
   );
 }

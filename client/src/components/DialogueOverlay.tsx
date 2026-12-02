@@ -65,7 +65,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, portrait
   return (
     <div style={styles.backdrop} data-dialogue>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait?.side === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
-      {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.42)} pixelArt={pixelArt} />}
+      {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
       <div style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px` }}>
         <div style={{ ...styles.prompt, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>
