@@ -48,6 +48,8 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
   await page.screenshot({ path: path.join(out, 'shots', '000-start.png') });
 
   let n = 0, failures = 0;
+  let lastLogged = opening.messages.slice();   // a line still on screen from the step before isn't logged twice
+  const fresh = (ms) => { const out = ms.filter((m) => !lastLogged.includes(m)); lastLogged = ms.slice(); return out; };
   for (const step of route) {
     n += 1;
     const id = String(n).padStart(3, '0');
@@ -56,7 +58,7 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
       await page.waitForTimeout(step.ms ?? 3000);
       const st = await state();
       log.push(`**${id}. waits ${((step.ms ?? 3000) / 1000).toFixed(1)} s${step.text ? `: ${step.text}` : ''}** (in \`${st.view}\`)`);
-      for (const m of st.messages) log.push(`> ${m}`);
+      for (const m of fresh(st.messages)) log.push(`> ${m}`);
       if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
       log.push('');
       if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${id}.png`) });
@@ -80,7 +82,7 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
       log.push(`**${id}. presses the keypad: ${pressed.join(', ')}** (in \`${st.view}\`)`);
       if (err) { failures += 1; log.push(`> ROUTE ERROR: ${err}`); }
       log.push(fb ? `> *Keypad still open, it reads:* ${fb}` : '> *Keypad closed.*');
-      for (const m of st.messages) log.push(`> ${m}`);
+      for (const m of fresh(st.messages)) log.push(`> ${m}`);
       if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
       log.push('');
       if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${id}.png`) });
@@ -111,7 +113,7 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
         }
       } catch (err) { return { error: String(err) }; }
       window.__bump && window.__bump();
-      return { ok: true, handled: r && r.handled };
+      return { ok: true, handled: r && r.handled, said: e.getMessages() };
     }, step);
     await page.waitForTimeout(step.wait ?? 900);
     const st = await state();
@@ -120,7 +122,9 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
       : step.do === 'back' ? 'back to the room' : `choose "${step.label}"`;
     log.push(`**${id}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
-    for (const m of st.messages) log.push(`> ${m}`);
+    lastLogged = [];
+    for (const m of fresh([...new Set([...(result.said || []), ...st.messages])])) log.push(`> ${m}`);
+    lastLogged = st.messages.slice();
     if (st.dialogue) log.push(`> *Dialogue:* ${st.dialogue.prompt}`, ...st.dialogue.choices.map((c) => `>   - ${c}`));
     if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
     log.push('');
