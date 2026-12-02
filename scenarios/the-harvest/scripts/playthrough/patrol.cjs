@@ -84,7 +84,14 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   await g.b.close();
 
   // 3b. Next door you hear it pass, and are told so: from the Processing Lab (and its terminal close-up) while it walks the corridor
-  for (const [room, closeup] of [['act1_processing_lab', null], ['act1_processing_lab', 'act1_lab_terminal_closeup'], ['act1_security_hub', null]]) {
+  // (in a close-up the clock waits, setting.clock.hold_in_closeups: reading the terminal never gets him caught)
+  g = await fresh();
+  await L.go(g, 'act1_processing_lab'); await L.dismiss(g);
+  await g.p.evaluate(() => window.__engine.navigateToView('act1_lab_terminal_closeup')); await unheld(g, 3000);
+  { const c0 = await g.p.evaluate(() => window.__engine.getClock()); await g.p.waitForTimeout(1500); const c1 = await g.p.evaluate(() => window.__engine.getClock());
+    if (c1 !== c0) fail(`the clock runs in the terminal close-up (${c0} -> ${c1})`); else ok('the clock waits while he is in a close-up'); }
+  await g.b.close();
+  for (const [room, closeup] of [['act1_processing_lab', null], ['act1_security_hub', null]]) {
     g = await fresh();
     await L.go(g, room); await L.dismiss(g);
     if (closeup) { await g.p.evaluate((v) => window.__engine.navigateToView(v), closeup); }
@@ -105,7 +112,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
     await L.go(g, view); await L.dismiss(g);
     await g.p.evaluate(() => window.__engine.restore({ ...window.__engine.snapshot(), clock: 0 }));
     await g.p.evaluate((view) => window.__engine.navigateToView(view), view);
-    await setClock(g, t); await g.p.waitForTimeout(300);
+    await unheld(g); await setClock(g, t); await g.p.waitForTimeout(300);
     if (!(await bot(g))) fail(`bot not drawn in ${view}`); else ok(`bot drawn in ${view}`);
     if (SHOTS) await L.shot(g, `${SHOTS}/patrol_${view.replace('act1_', '')}`);
     await g.p.waitForTimeout(2000);

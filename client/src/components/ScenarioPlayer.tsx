@@ -121,6 +121,8 @@ const styles: Record<string, CSSProperties> = {
   },
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
+  // beside an open widget (keypad, rhythm): the panel is ~380 px wide and centred, so the line keeps to the left of it
+  fsLinesBeside: { left: '2%', right: 'auto', width: 'max(200px, calc(50% - 240px))', bottom: '6%' },
   fsMessagePanel: {
     background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',

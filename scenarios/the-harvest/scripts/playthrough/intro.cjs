@@ -88,6 +88,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await click(g, 120, 120); await p.waitForTimeout(300);
     await setVerb(g, 'talk'); await click(g, 120, 120);
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'hidden', 3000), 'the nudge has gone once look, move, hand and talk have all been used');
+    await setVerb(g, 'look');
     await click(g, 691, 327);
     check(await waitFor(p, () => /the boards are gone/.test(document.body.innerText), 4000), 'the boards are gone');
     // right after his line: Control's reply is the cutscene's first line, over the stars going out
