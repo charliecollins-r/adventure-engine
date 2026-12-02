@@ -16,7 +16,12 @@ EDITS = {
     'grille_open': ('cell_night', 'grille_open_edit', (590, 440, 905, 640)),
     'dummy_in_bunk': ('cell_night', 'dummy_edit', (75, 400, 525, 625)),
     'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
+    'food_slot_open': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
+    'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
 }
+# Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
+# these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
+CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)]}
 
 def palette_of(room):
     img = Image.open(f'backgrounds/raw/{room}_raw.webp').convert('RGB').resize(LOW, Image.BOX)
@@ -26,6 +31,13 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
     pal = palette_of(room)
     e = Image.open(f'backgrounds/edits/{edit}.webp').convert('RGB').resize(RAW, Image.LANCZOS).resize(LOW, Image.BOX)
     e = e.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB').resize(OUT, Image.NEAREST)
+    if name in CHANGED_ONLY:
+        base = np.asarray(pal.convert('RGB').resize(OUT, Image.NEAREST)).astype(int)
+        ea = np.asarray(e).astype(int)
+        changed = np.abs(ea - base).sum(2) > 60
+        for bx0, by0, bx1, by1 in CHANGED_ONLY[name]:
+            changed[int(by0 * OUT[1] / RAW[1]):int(by1 * OUT[1] / RAW[1]), int(bx0 * OUT[0] / RAW[0]):int(bx1 * OUT[0] / RAW[0])] = False
+        e = Image.fromarray(np.dstack([ea, changed * 255]).astype(np.uint8), 'RGBA')
     # raw box to the 1920x1080 picture, snapped to whole game pixels (5 px)
     sx, sy = OUT[0] / RAW[0], OUT[1] / RAW[1]
     X0, Y0 = int(x0 * sx) // 5 * 5, int(y0 * sy) // 5 * 5

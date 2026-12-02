@@ -229,6 +229,40 @@
       }
     }
   },
+  "character": {
+    "sprite_sets": {
+      "idle": {
+        "file": "sprites/gus_idle.png",
+        "columns": 12,
+        "rows": 3,
+        "frame_rate": 2,
+        "directions": [
+          "down",
+          "right",
+          "up"
+        ]
+      },
+      "walk": {
+        "file": "sprites/gus_walk.png",
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 8,
+        "directions": [
+          "right"
+        ]
+      }
+    },
+    "frame_width": 55,
+    "frame_height": 98,
+    "scale": 2.5,
+    "walk_speed": 130,
+    "shadow": {
+      "width": 52,
+      "height": 10,
+      "opacity": 0.55,
+      "offset_y": -2
+    }
+  },
   "cycles": [
     {
       "id": "camera_sweep",
@@ -252,6 +286,20 @@
   "views": [
     {
       "id": "cell",
+      "walk_area": {
+        "floor": [
+          [380, 585],
+          [770, 585],
+          [790, 700],
+          [385, 705]
+        ]
+      },
+      "character": {
+        "x": 560,
+        "y": 660,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
       "name": "Cell D-14",
       "background_key": "cell_day",
       "background_file": "backgrounds/cell_day.webp",
@@ -543,6 +591,20 @@
     },
     {
       "id": "cell_night",
+      "walk_area": {
+        "floor": [
+          [380, 585],
+          [770, 585],
+          [790, 700],
+          [385, 705]
+        ]
+      },
+      "character": {
+        "x": 560,
+        "y": 660,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
       "name": "Cell D-14, Night",
       "background_key": "cell_night",
       "background_file": "backgrounds/cell_night.webp",
@@ -650,6 +712,26 @@
     },
     {
       "id": "yard",
+      "walk_area": {
+        "floor": [
+          [200, 545],
+          [760, 545],
+          [860, 705],
+          [110, 705]
+        ],
+        "depth_scale": {
+          "far_y": 545,
+          "far": 0.8,
+          "near_y": 705,
+          "near": 1.0
+        }
+      },
+      "character": {
+        "x": 430,
+        "y": 640,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
       "name": "Yard Cage",
       "background_key": "yard",
       "background_file": "backgrounds/yard.webp",
@@ -779,6 +861,20 @@
     },
     {
       "id": "showers",
+      "walk_area": {
+        "floor": [
+          [330, 590],
+          [770, 590],
+          [775, 705],
+          [330, 705]
+        ]
+      },
+      "character": {
+        "x": 560,
+        "y": 650,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
       "name": "Shower Block",
       "background_key": "showers",
       "background_file": "backgrounds/showers.webp",
@@ -864,6 +960,20 @@
     },
     {
       "id": "chase_dark",
+      "walk_area": {
+        "floor": [
+          [175, 590],
+          [800, 590],
+          [815, 705],
+          [165, 705]
+        ]
+      },
+      "character": {
+        "x": 230,
+        "y": 650,
+        "facing": "right",
+        "sprite_set": "idle"
+      },
       "name": "The Pipe Chase",
       "background_key": "chase_dark",
       "background_file": "backgrounds/chase_dark.webp",
@@ -879,6 +989,20 @@
     },
     {
       "id": "chow_hall",
+      "walk_area": {
+        "floor": [
+          [345, 530],
+          [735, 530],
+          [735, 705],
+          [345, 705]
+        ]
+      },
+      "character": {
+        "x": 540,
+        "y": 640,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
       "name": "Chow Hall",
       "background_key": "chow_hall",
       "background_file": "backgrounds/chow_hall.webp",
@@ -942,6 +1066,20 @@
     },
     {
       "id": "chase",
+      "walk_area": {
+        "floor": [
+          [175, 590],
+          [800, 590],
+          [815, 705],
+          [165, 705]
+        ]
+      },
+      "character": {
+        "x": 230,
+        "y": 650,
+        "facing": "right",
+        "sprite_set": "idle"
+      },
       "name": "The Pipe Chase",
       "background_key": "chase",
       "background_file": "backgrounds/chase.webp",
@@ -949,6 +1087,7 @@
         "chase_hole",
         "chase_pipes",
         "left_gate",
+        "gate_open",
         "right_passage"
       ],
       "hints": [
@@ -2803,12 +2942,12 @@
       "name": "Breakfast Tray",
       "description": "A grey plastic tray on the open slot.",
       "position": {
-        "x": 805,
-        "y": 395
+        "x": 796.2,
+        "y": 466.7
       },
       "size": {
-        "width": 60,
-        "height": 24
+        "width": 152,
+        "height": 115
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -2904,7 +3043,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/food_slot_open.png",
+        "frame_width": 305,
+        "frame_height": 230,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5
+      }
     },
     {
       "id": "door_gap",
@@ -7773,6 +7921,10 @@
               "state": "open"
             },
             {
+              "type": "show_object",
+              "object": "gate_open"
+            },
+            {
               "type": "add_score",
               "id": "padlock",
               "points": 1
@@ -7791,6 +7943,36 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gate_open",
+      "name": "Open Gate",
+      "description": "The gate, swung open.",
+      "position": {
+        "x": 341.2,
+        "y": 656.7
+      },
+      "size": {
+        "width": 267,
+        "height": 410
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Open Gate"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gate_open.png",
+        "frame_width": 535,
+        "frame_height": 820,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5,
+        "pass_through": true
+      }
     },
     {
       "id": "right_passage",
