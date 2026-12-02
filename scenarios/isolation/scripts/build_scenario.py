@@ -823,7 +823,7 @@ views = [
         {"text": "Dunleavy has to look away. In the showers you'll learn what he needs.", "when": [F("order_sent"), NF("bribed"), NF("knows_debt")]},
         {"text": "Dunleavy owes three hundred. Pay him on a yard-day morning, through the door: Shoes's stamps, or Ruiz's marker.", "when": [F("order_sent"), NF("bribed"), F("knows_debt")]},
         {"text": "You need a mirror for the signal. There's a loose one in the showers.", "when": [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped")]},
-        {"text": "Wait for the camera to swing away (it tells you), then use the mirror on the treeline.", "when": [F("bribed"), HAS("steel_mirror"), NF("drone_dropped")]},
+        {"text": "Watch the camera: when it turns to the wall (listen for its motor), use the mirror on the treeline.", "when": [F("bribed"), HAS("steel_mirror"), NF("drone_dropped")]},
         {"text": "The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.", "when": [F("drone_dropped"), NF("sock_got")]},
      ]},
     {"id": "showers", "walk_area": {"floor": [[330, 590], [770, 590], [775, 705], [330, 705]]}, "character": {"x": 560, "y": 650, "facing": "down", "sprite_set": "idle"}, "name": "Shower Block", "background_key": "showers", "background_file": "backgrounds/showers.webp",
@@ -977,6 +977,7 @@ objects.append(obj("spoon_on_table", "Spoon", "A steel spoon left on the table."
                    sprite=sp("spoon_on_table", 130, 65, scale=0.5, pass_through=True)))
 byid = {o["id"]: o for o in objects}
 byid["gus_crawl"]["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
+byid["gate_open"]["layer"] = "floor"     # the swung-open gate stays behind Gus (it anchors lower than his start spot and drew over him)
 byid["shoes_face"]["sprite"] = sp("face_shoes", 34, 119, 10, 2, 1.0)
 byid["shoes_face"]["position"] = {"x": 833, "y": 300}
 byid["preacher_yard"]["sprite"] = sp("preacher", 36, 94, 13, 1.5, 2.0)
@@ -1155,9 +1156,11 @@ scenario = {
         "frame_width": 55, "frame_height": 99, "scale": 2.5, "walk_speed": 130,
         "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
     },
+    # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
+    # playthrough). The camera sprite turns on screen and its motor whirs (camera_servo) on every turn instead.
     "cycles": [{"id": "camera_sweep", "phases": [
-        {"id": "away", "seconds": 8, "message": "The camera whirs and swings away, toward the wall."},
-        {"id": "watching", "seconds": 6, "message": "The camera whirs back round to stare at me."}], "views": ["yard"]}],
+        {"id": "away", "seconds": 8},
+        {"id": "watching", "seconds": 6}], "views": ["yard"]}],
     "views": views,
     "flags": flags,
     "items": items,

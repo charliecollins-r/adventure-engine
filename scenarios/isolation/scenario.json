@@ -515,13 +515,11 @@
         {
           "id": "away",
           "seconds": 8,
-          "message": "The camera whirs and swings away, toward the wall.",
           "sound": "camera_servo"
         },
         {
           "id": "watching",
           "seconds": 6,
-          "message": "The camera whirs back round to stare at me.",
           "sound": "camera_servo"
         }
       ],
@@ -1250,7 +1248,7 @@
           ]
         },
         {
-          "text": "Wait for the camera to swing away (it tells you), then use the mirror on the treeline.",
+          "text": "Watch the camera: when it turns to the wall (listen for its motor), use the mirror on the treeline.",
           "when": [
             {
               "type": "flag_is",
@@ -10239,7 +10237,8 @@
         "frame_rate": 0,
         "scale": 0.5,
         "pass_through": true
-      }
+      },
+      "layer": "floor"
     },
     {
       "id": "right_passage",
