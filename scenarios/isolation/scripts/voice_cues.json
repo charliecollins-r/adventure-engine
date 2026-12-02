@@ -1,0 +1,327 @@
+{
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py",
+  "voices": {
+    "gus": {
+      "name": "Jerry B.",
+      "voice_id": "UZvBfqEdvCFLqsBOo9Zr"
+    },
+    "preacher": {
+      "name": "Brother Wayne Hudson",
+      "voice_id": "a4BsmeT8RITKlxlCY9PO"
+    }
+  },
+  "lines": {
+    "intro_1": {
+      "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
+      "file": "audio/voice/intro_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "intro_1",
+          "prompt": "[tired, low, quiet] Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. [dry] Breakfast just came through the slot."
+        }
+      ]
+    },
+    "intro_2": {
+      "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose.",
+      "file": "audio/voice/intro_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "intro_2",
+          "prompt": "[quiet, bitter] Twelve years for a robbery my kid brother Danny pulled. [softer] He was nineteen. I was the one with no record to lose."
+        }
+      ]
+    },
+    "intro_3": {
+      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+      "file": "audio/voice/intro_3.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "intro_3",
+          "prompt": "[low] Somebody on the other side of my left wall is coughing, slow and patient."
+        }
+      ]
+    },
+    "door_look": {
+      "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+      "file": "audio/voice/door_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "door_look",
+          "prompt": "[low, flat] Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. [beat] Or a line."
+        }
+      ]
+    },
+    "window_look": {
+      "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
+      "file": "audio/voice/window_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "window_look",
+          "prompt": "[quiet] A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. [beat] I never write back."
+        }
+      ]
+    },
+    "tray_look": {
+      "text": "Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil.",
+      "file": "audio/voice/tray_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "tray_look",
+          "prompt": "[dry] Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."
+        }
+      ]
+    },
+    "tray_hand": {
+      "text": "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen.",
+      "file": "audio/voice/tray_hand.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "tray_hand",
+          "prompt": "[dry, low] I eat the oatmeal standing up. It doesn't fight back. [thoughtful] I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."
+        }
+      ]
+    },
+    "toilet_look": {
+      "text": "A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door.",
+      "file": "audio/voice/toilet_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "toilet_look",
+          "prompt": "[deadpan] A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. [quiet] The pipes behind it run right into the cell next door."
+        }
+      ]
+    },
+    "wall_look": {
+      "text": "The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.",
+      "file": "audio/voice/wall_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "wall_look",
+          "prompt": "[quiet] The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world."
+        }
+      ]
+    },
+    "wall_knock": {
+      "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\"",
+      "file": "audio/voice/wall_knock.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "wall_knock_1",
+          "prompt": "[quiet] I knock three times. Three knocks come back. [surprised, low] Then a muffled voice:"
+        },
+        {
+          "voice": "preacher",
+          "take": "wall_knock_2",
+          "prompt": "[slow, warm] Use the phone, son. Bail your bowl."
+        }
+      ]
+    },
+    "bible_look": {
+      "text": "A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over.",
+      "file": "audio/voice/bible_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "bible_look",
+          "prompt": "[low] A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over."
+        }
+      ]
+    },
+    "grille_look": {
+      "text": "A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw.",
+      "file": "audio/voice/grille_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "grille_look",
+          "prompt": "[interested, low] A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. [flat] Steel bolts want a hacksaw."
+        }
+      ]
+    },
+    "cup_bail": {
+      "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough.",
+      "file": "audio/voice/cup_bail.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "cup_bail",
+          "prompt": "[quiet, disgusted] I bail the bowl with the cup, scoop by scoop, into the sink. Gross. [dry] Effective. [hushed] Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."
+        }
+      ]
+    },
+    "pipe_hello": {
+      "text": "I put my head down to the dry bowl. \"Hello? Anybody down there?\"",
+      "file": "audio/voice/pipe_hello.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "pipe_hello",
+          "prompt": "[quiet] I put my head down to the dry bowl. [half-whisper] \"Hello? Anybody down there?\""
+        }
+      ]
+    },
+    "pipe_preacher_1": {
+      "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
+      "file": "audio/voice/pipe_preacher_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "pipe_preacher_1_1",
+          "prompt": "[low] A slow voice comes up the pipe, warm as a radiator:"
+        },
+        {
+          "voice": "preacher",
+          "take": "pipe_preacher_1_2",
+          "prompt": "[amused] Well, now. The new man found the phone. Abel Tate, son. They call me Preacher."
+        }
+      ]
+    },
+    "pipe_preacher_2": {
+      "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"",
+      "file": "audio/voice/pipe_preacher_2.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "pipe_preacher_2",
+          "prompt": "[slow, warm] That was my cell you're in, my first six years. Mind the grille. I did some work on it. [lower] There's old tunnels under us, son."
+        }
+      ]
+    },
+    "pipe_preacher_3": {
+      "text": "\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
+      "file": "audio/voice/pipe_preacher_3.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "pipe_preacher_3_1",
+          "prompt": "[quiet, serious] \"I need out, Preacher.\" [beat] A long pause, a cough."
+        },
+        {
+          "voice": "preacher",
+          "take": "pipe_preacher_3_2",
+          "prompt": "[coughs] Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on."
+        }
+      ]
+    },
+    "cell_1": {
+      "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\"",
+      "file": "audio/voice/cell_1.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "cell_1",
+          "prompt": "[slow, warm, amused] \"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. [chuckles] Bricked up the doors in '58 and forgot.\""
+        }
+      ]
+    },
+    "cell_2": {
+      "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\"",
+      "file": "audio/voice/cell_2.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "cell_2",
+          "prompt": "[reminiscing] My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. [amused] Somebody ought to use my hole, son."
+        }
+      ]
+    },
+    "blanket_hand": {
+      "text": "I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.",
+      "file": "audio/voice/blanket_hand.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "blanket_hand",
+          "prompt": "[quiet] I find the loose end in the hem and pull. And pull. [dry] A long grey thread unravels, ten feet if it's an inch."
+        }
+      ]
+    },
+    "chess_hand": {
+      "text": "I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.",
+      "file": "audio/voice/chess_hand.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "chess_hand",
+          "prompt": "[low] I pry a white pawn off the board. Hard as a pebble and about as heavy. [dry] Bread, aged in the Hole."
+        }
+      ]
+    },
+    "line_cast": {
+      "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
+      "file": "audio/voice/line_cast.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "line_cast",
+          "prompt": "[hushed, focused] I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. [quiet] A kite."
+        }
+      ]
+    },
+    "kite_look": {
+      "text": "Rows of numbers in pencil: 124:7:7, 23:4:9, 91:5:3... Chapter, verse, word. It's a book code, and I know which book.",
+      "file": "audio/voice/kite_look.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "kite_look",
+          "prompt": "[muttering] Rows of numbers in pencil: one twenty-four, seven, seven; twenty-three, four, nine; ninety-one, five, three... [realising] Chapter, verse, word. It's a book code, and I know which book."
+        }
+      ]
+    },
+    "kite_decode": {
+      "text": "Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:",
+      "file": "audio/voice/kite_decode.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "kite_decode",
+          "prompt": "[quiet] Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. [tired] Twenty minutes of counting, and the kite reads:"
+        }
+      ]
+    },
+    "kite_text": {
+      "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\"",
+      "file": "audio/voice/kite_text.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "kite_text",
+          "prompt": "[reading slowly, low] The bird flies when the watcher looks away, and when the guard does too. Write what you need."
+        }
+      ]
+    },
+    "kite_think": {
+      "text": "A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. The guard's a guard. And Preacher has a plan.",
+      "file": "audio/voice/kite_think.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "kite_think",
+          "prompt": "[thinking it through] A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. [dry] The guard's a guard. [quiet] And Preacher has a plan."
+        }
+      ]
+    },
+    "pencil_problem": {
+      "text": "I have a pencil problem.",
+      "file": "audio/voice/pencil_problem.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "pencil_problem",
+          "prompt": "[deadpan] I have a pencil problem."
+        }
+      ]
+    }
+  }
+}

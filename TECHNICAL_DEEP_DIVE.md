@@ -210,7 +210,7 @@ An empty `when` array always passes — unconditional interactions fire regardle
 | `widget_solved` | A puzzle widget has been solved | `widget` | Implemented |
 | `patrol_near` | A patrol is about to come into, or is in, the player's room | `patrol` | Implemented |
 | `killer_is` | Killer AI is in a specific state | *(stub)* | **Stub — returns `false`** |
-| `time_after` / `time_before` | Game clock past / before a time | *(not read)* | **Not implemented** (unknown types fall through to `true`) |
+| `time_after` / `time_before` | Game clock past / before a time | `seconds` | Compares `_clock`; `advanceClock` runs `runEvents()` when any event trigger reads the clock |
 
 ### Composite Conditions
 
@@ -288,7 +288,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`) | Implemented |
+| `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`), `image`/`image_fit` (`GameOverResult.image`/`imageFit`, through `resolveAsset()`, `data-end-image`; the validator checks the file), `celebrate` (`GameOverResult.celebrate`, unset = wins only; `shouldCelebrate()`). The end screen is `components/EndScreen.tsx`: a win (`data-game-over="win"`) is a light warm wash over the room and a cream-and-gold card (`data-win-card`) with the picture framed at its top, the score as a pill and a canvas confetti burst (`Confetti`, `data-confetti="on"|"done"`, 2.6 s, skipped under prefers-reduced-motion); a death (`data-game-over="death"`) is the dark curtain with the picture as backdrop, **Restart from…**/**Undo**/**Restart**/**Main menu**. ScenarioPlayer still decides when it appears (the full-screen card waits for the last line) and plays `voice` then | Implemented |
 | `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects | Implemented |
 | `start_hiding` | *(none)* | Player enters hiding | Implemented |
 | `stop_hiding` | *(none)* | Player exits hiding | Implemented |
@@ -314,7 +314,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Purpose | Status |
 |------|---------|--------|
-| `visual_cue` | Screen effects (flicker, shake) | No-op |
+| `visual_cue` | Screen effects (shake, red_pulse, flash, flicker, dim) | Sets the same screen cue as a patrol's `warn_cue` (`takeScreenCue()`) |
 | `trigger_event` | Activate a scenario event | No-op (condition-triggered events run automatically) |
 
 ### Recursive Effects
@@ -366,7 +366,7 @@ Static checks for mistakes that parse fine but silently break play. It scans for
 
 ### Game Clock and Patrols
 
-`ScenarioEngine` keeps `_clock` (seconds of play). The engine never reads real time: `ScenarioPlayer` runs a `requestAnimationFrame` loop that calls `advanceClock(dt)` (dt capped at 0.25 s) while the player is in control, and stops it for the intro, the wake-up, dialogue, widgets, close-up overlays, game over and a hidden tab. `advanceClock` runs `scenario.patrols`: `patrolStatus()` works out, for the room the player is in, whether a patrol is approaching (within `warn_seconds` of a leg's `enter`) or here (between `enter` and `leave`) in the current or next sweep. On approach it queues `warn_sound` (a `setting.sounds` key or a path) and sets the warning message, once per leg; when it comes in it queues `enter_sound`; when it comes into a room next door to the player's (rooms linked by a Move interaction's `set_view`, either way, indexed on first use) it queues `nearby_sound` once per leg and shows the leg's `nearby_message` (the player's room is `playerRoom()`: a close-up sub-view with `back_label` counts as the room it was opened from); while it is here and the player is neither hiding nor covered by the leg's `safe_when`, a per-patrol timer counts up (at most 0.25 s per call) and at `notice_seconds` runs `on_caught`. It returns true when the UI should redraw (and play pending sounds). `getPatrolSightings()` gives GameView each patrol in the player's room with its position along its `path` (even pace), mirroring and fade; GameView draws it with `SpriteObject` (`passThrough`, scaled by `depth_scale`) and hides the character while `isHiding()`. Hiding ends on any non-LOOK/TALK interaction and when a walk starts (`stopHiding()`). A patrol with `first_after` has no fixed start: the first `advanceClock` at which its `when` holds records the clock in `patrolStarted`, and `patrolFirst()` puts the first sweep `first_after` seconds later (null, so no patrol, until then). The clock and `patrolStarted` are part of `snapshot()`/`restore()`, so Undo after a patrol death rewinds time too. `patrolStatus()` and `getPatrolSightings()` take an optional view id: a security feed (`view.cctv`, drawn by `components/CctvFeed.tsx` inside GameView) asks where patrols are in the room its camera shows. `getVisibleObjects()` and `getWalkArea()` take one too. `CctvFeed` keeps its own camera index, redraws every animation frame (the player's redraw loop only ticks for patrols in his own room), draws the camera room's painting, its visible sprite objects and patrols under a CSS grade, then the overlay, the static on a switch and the camera arrows. `patrolsEnabled = false` (the `?noPatrols` URL parameter) switches patrols off for tools and long browser tests. `time_after`/`time_before` still do not read the clock.
+`ScenarioEngine` keeps `_clock` (seconds of play). The engine never reads real time: `ScenarioPlayer` runs a `requestAnimationFrame` loop that calls `advanceClock(dt)` (dt capped at 0.25 s) while the player is in control, and stops it for the intro, the wake-up, dialogue, widgets, close-up overlays, game over and a hidden tab. The engine also refuses to advance while `isClockHeld()`: a dialogue or widget is open, a hold is on (`holdClock('voice', …)`, set by the player each frame when `setting.clock.hold_for_voice` and a voice or `lock_input` line is playing), or the view is a close-up and `hold_in_closeups` is set (not a `cctv` view). `restore(snap, { patrolGrace })` (the death screen's Undo passes 15) shifts any patrol due in the player's room within that many seconds (`patrolShift`, part of the snapshot). An `on_caught` that doesn't end the game adds the visit to `patrolSpared`, so it doesn't catch him again that visit. `advanceClock` runs `scenario.patrols`: `patrolStatus()` works out, for the room the player is in, whether a patrol is approaching (within `warn_seconds` of a leg's `enter`) or here (between `enter` and `leave`) in the current or next sweep. On approach it queues `warn_sound` (a `setting.sounds` key or a path) and sets the warning message, once per leg; when it comes in it queues `enter_sound`; when it comes into a room next door to the player's (rooms linked by a Move interaction's `set_view`, either way, indexed on first use) it queues `nearby_sound` once per leg and shows the leg's `nearby_message` (the player's room is `playerRoom()`: a close-up sub-view with `back_label` counts as the room it was opened from); while it is here and the player is neither hiding nor covered by the leg's `safe_when`, a per-patrol timer counts up (at most 0.25 s per call) and at `notice_seconds` runs `on_caught`. It returns true when the UI should redraw (and play pending sounds). `getPatrolSightings()` gives GameView each patrol in the player's room with its position along its `path` (even pace), mirroring and fade; GameView draws it with `SpriteObject` (`passThrough`, scaled by `depth_scale`) and hides the character while `isHiding()`. Hiding ends on any non-LOOK/TALK interaction and when a walk starts (`stopHiding()`). A patrol with `first_after` has no fixed start: the first `advanceClock` at which its `when` holds records the clock in `patrolStarted`, and `patrolFirst()` puts the first sweep `first_after` seconds later (null, so no patrol, until then). The clock and `patrolStarted` are part of `snapshot()`/`restore()`, so Undo after a patrol death rewinds time too. `patrolStatus()` and `getPatrolSightings()` take an optional view id: a security feed (`view.cctv`, drawn by `components/CctvFeed.tsx` inside GameView) asks where patrols are in the room its camera shows. `getVisibleObjects()` and `getWalkArea()` take one too. `CctvFeed` keeps its own camera index, redraws every animation frame (the player's redraw loop only ticks for patrols in his own room), draws the camera room's painting, its visible sprite objects and patrols under a CSS grade, then the overlay, the static on a switch and the camera arrows. `patrolsEnabled = false` (the `?noPatrols` URL parameter) switches patrols off for tools and long browser tests. `time_after`/`time_before` still do not read the clock.
 
 Walk-in (`character.walk_in`): `set_view` with `at` calls `planWalkIn()`, which routes from `at` toward the floor's area centroid with `findPath`, cuts the route at 140 px × `depth_scale` (at least 30 px), puts the character at its end and stores the route; ScenarioPlayer takes it (`takeWalkIn()`, after an interaction and in the engine change listener) and runs it as an ordinary, interruptible walk job with footsteps. `set_view.walk_in: false` skips it.
 
@@ -1032,13 +1032,12 @@ After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds bl
 | `item_count` | Yes | 1/13 |
 | `widget_solved` | Yes | — (The Harvest's keypad uses `on_solve` flags instead) |
 | `killer_is` | **Stub (returns false)** | 8/13 |
-| `time_after` | **Not implemented** | 13/13 (events) |
+| `time_after` / `time_before` | Yes (game clock) | 13/13 (events) |
 
 ### Effects
 
 All 20+ effect types have implementations. Remaining no-ops:
 - `trigger_event` — needs events system
-- `visual_cue` — cosmetic, acceptable for MVP
 
 ### Major Unimplemented Systems
 
@@ -1047,7 +1046,6 @@ All 20+ effect types have implementations. Remaining no-ops:
 | Events system | 13/13 | HIGH | Condition triggers done; timed triggers need a game clock |
 | Puzzle widgets | 13/13 | HIGH | `keypad` overlay implemented (`KeypadWidget.tsx`, `open_widget`, `widget_solved`); dials, toggles and sequence puzzles still TODO |
 | Killer AI | 13/13 | MEDIUM | Patrol, detection, search, personality |
-| `time_after` condition | 13/13 | HIGH (with events) | Needs game clock |
 
 ---
 

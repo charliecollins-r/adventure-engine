@@ -84,7 +84,11 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     check(await waitFor(p, () => /Panel's open/.test(document.body.innerText), 5000), 'he says the panel is open once the door has swung');
     await shot(p, 'v2_03_panel');
     await setVerb(g, 'look');
-    check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'hidden', 3000), 'the nudge has gone after a few verb changes');
+    check(await p.evaluate(() => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown'), 'the nudge stays until all four verbs have been used');
+    await click(g, 120, 120); await p.waitForTimeout(300);
+    await setVerb(g, 'talk'); await click(g, 120, 120);
+    check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'hidden', 3000), 'the nudge has gone once look, move, hand and talk have all been used');
+    await setVerb(g, 'look');
     await click(g, 691, 327);
     check(await waitFor(p, () => /the boards are gone/.test(document.body.innerText), 4000), 'the boards are gone');
     // right after his line: Control's reply is the cutscene's first line, over the stars going out
@@ -97,7 +101,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     let under = []; let titleSeen = false;
     for (let i = 0; i < 30 && (await view(p)) === null; i++) {
       if (!titleSeen) titleSeen = await p.evaluate(() => /HARVEST/i.test(document.querySelector('[data-title-card]')?.innerText || ''));
-      const u = await p.evaluate(() => (document.querySelector('[data-intro-cinematic]') ? window.__plays.filter((x) => !x.el.paused && /ambient_lab|haunted/.test(x.src)).map((x) => x.src) : []));
+      const u = await p.evaluate(() => (document.querySelector('[data-intro-cinematic]') ? window.__plays.filter((x) => !x.el.paused && /ambient_lab|haunted|ambient_ship_drone/.test(x.src)).map((x) => x.src) : []));
       if (u.length) under = u;
       await p.mouse.click(640, 300); await p.waitForTimeout(1500);
     }

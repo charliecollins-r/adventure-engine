@@ -1,0 +1,279 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { GameOverResult } from '../engine/types';
+import { resolveAsset } from '../engine/assetResolver';
+
+/**
+ * The end screen (game_over). A death keeps the dark curtain with a red heading. A win is a celebration: the room
+ * stays bright under a light warm wash, the card is a bright cream-and-gold panel with dark text, a big score line,
+ * the ending's own picture framed on the card (game_over `image`), and a burst of confetti (game_over `celebrate`).
+ */
+
+/** Does this ending throw confetti? `celebrate` decides when set; otherwise wins do and deaths don't. */
+export function shouldCelebrate(result: Pick<GameOverResult, 'won' | 'celebrate'>): boolean {
+  return result.celebrate ?? result.won;
+}
+
+function prefersReducedMotion(): boolean {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
+// ── Confetti ──────────────────────────────────────────────────────────────────
+const CONFETTI_COLORS = ['#f4c75a', '#ffdf80', '#f39a3c', '#e8613c', '#fff2c8', '#f4a7a0', '#d9822b', '#c94f4f'];
+const CONFETTI_MS = 2600;
+
+interface Bit { x: number; y: number; vx: number; vy: number; rot: number; vr: number; w: number; h: number; color: string; shape: 'rect' | 'disc' | 'star'; wobble: number; }
+
+function star(ctx: CanvasRenderingContext2D, r: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** A ~2.6 s burst of warm confetti and a few gold stars, thrown up from two points and drifting down as it fades. */
+export function Confetti() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [running, setRunning] = useState(true);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.scale(dpr, dpr);
+    const unit = Math.max(0.7, Math.min(1.6, Math.min(W, H) / 720));   // bigger bits on bigger screens
+    const bits: Bit[] = [];
+    const burst = (cx: number, n: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+        const sp = (9 + Math.random() * 11) * unit;
+        const s = Math.random();
+        const shape: Bit['shape'] = s < 0.1 ? 'star' : s < 0.3 ? 'disc' : 'rect';
+        bits.push({
+          x: cx + (Math.random() - 0.5) * 40 * unit, y: H * 0.62 + (Math.random() - 0.5) * 30 * unit,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.35,
+          w: (shape === 'star' ? 9 : 6 + Math.random() * 5) * unit, h: (4 + Math.random() * 4) * unit,
+          color: shape === 'star' ? '#ffd65a' : CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          shape, wobble: Math.random() * Math.PI * 2,
+        });
+      }
+    };
+    burst(W * 0.28, 80);
+    burst(W * 0.72, 80);
+    const t0 = performance.now();
+    let last = t0;
+    let raf = 0;
+    const frame = (now: number) => {
+      const t = now - t0;
+      const dt = Math.min(2, (now - last) / 16.67);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      const fade = t < CONFETTI_MS - 800 ? 1 : Math.max(0, (CONFETTI_MS - t) / 800);
+      ctx.globalAlpha = fade;
+      for (const b of bits) {
+        b.vy += 0.32 * unit * dt;            // gravity
+        b.vx *= 0.985 ** dt; b.vy *= 0.985 ** dt;   // air
+        if (b.vy > 4.5 * unit) b.vy = 4.5 * unit;   // paper flutters, it doesn't drop like a stone
+        b.wobble += 0.12 * dt;
+        b.x += (b.vx + Math.sin(b.wobble) * 0.8 * unit) * dt; b.y += b.vy * dt;
+        b.rot += b.vr * dt;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        ctx.fillStyle = b.color;
+        if (b.shape === 'star') {
+          ctx.shadowColor = 'rgba(255, 220, 120, 0.9)'; ctx.shadowBlur = 8 * unit;
+          star(ctx, b.w);
+        } else if (b.shape === 'disc') {
+          ctx.beginPath(); ctx.arc(0, 0, b.h * 0.7, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.scale(1, Math.abs(Math.cos(b.wobble)) * 0.8 + 0.2);   // turning over as it falls
+          ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        }
+        ctx.restore();
+      }
+      if (t < CONFETTI_MS) raf = requestAnimationFrame(frame);
+      else { ctx.clearRect(0, 0, W, H); setRunning(false); }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <canvas ref={ref} data-confetti={running ? 'on' : 'done'} aria-hidden
+      style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: 1002 }} />
+  );
+}
+
+// ── Styles ────────────────────────────────────────────────────────────────────
+const overlay: CSSProperties = {
+  position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
+};
+const deathStyles = {
+  overlay: { ...overlay, backgroundColor: 'rgba(0, 0, 0, 0.88)' } as CSSProperties,
+  title: {
+    fontSize: '3.5rem', fontFamily: '"Georgia", serif', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '16px',
+    color: '#cc4444', textShadow: '0 0 30px rgba(204, 68, 68, 0.4)',
+  } as CSSProperties,
+  text: {
+    fontSize: '1.1rem', fontFamily: '"Georgia", serif', color: '#c8b890', marginBottom: '32px', textAlign: 'center',
+    maxWidth: '500px', lineHeight: '1.6',
+  } as CSSProperties,
+  score: { fontSize: '0.9rem', fontFamily: '"Georgia", serif', color: '#c0a030', marginTop: '-16px', marginBottom: '24px', letterSpacing: '1px' } as CSSProperties,
+  button: {
+    padding: '10px 28px', fontSize: '18px', fontFamily: '"Georgia", serif', color: '#c0a030', backgroundColor: '#2a1a10',
+    border: '2px solid #3a2a18', borderRadius: '4px', cursor: 'pointer',
+  } as CSSProperties,
+};
+
+const WIN_CSS = `
+@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ae-win-pop { 0% { opacity: 0; transform: translateY(18px) scale(0.92); } 60% { opacity: 1; transform: translateY(-3px) scale(1.015); } 100% { opacity: 1; transform: none; } }
+@keyframes ae-win-shine { 0%,100% { box-shadow: 0 0 0 5px rgba(255,236,180,0.35), 0 22px 60px rgba(70,35,0,0.45), 0 0 70px rgba(255,200,90,0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(255,236,180,0.5), 0 22px 60px rgba(70,35,0,0.45), 0 0 110px rgba(255,210,110,0.75); } }
+[data-win-card] button { transition: transform 0.12s ease, filter 0.12s ease; }
+[data-win-card] button:hover, [data-win-card] button:focus-visible { transform: translateY(-1px); filter: brightness(1.08); outline: none; }
+@media (prefers-reduced-motion: reduce) { [data-win-card], [data-game-over="win"] { animation: none !important; } }
+`;
+
+const win = {
+  overlay: {
+    ...overlay, animation: 'ae-win-fade 0.9s ease-out both', padding: '2vh 4vw', boxSizing: 'border-box',
+    // no dark curtain: the room stays bright under a light warm wash, a little deeper at the edges
+    background: 'radial-gradient(ellipse at 50% 48%, rgba(255,232,170,0.30) 0%, rgba(255,205,120,0.16) 55%, rgba(90,45,10,0.30) 100%)',
+  } as CSSProperties,
+  card: {
+    position: 'relative', boxSizing: 'border-box', width: 'min(92vw, clamp(440px, 44vw, 860px))', maxHeight: '96vh', overflowY: 'auto',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
+    padding: 'clamp(16px, 2.4vh, 34px) clamp(18px, 2.6vw, 48px) clamp(18px, 2.8vh, 38px)',
+    background: 'linear-gradient(180deg, #fffaf0 0%, #fbeccb 55%, #f3d99c 100%)',
+    border: '3px solid #c8952e', borderRadius: 16, color: '#3b2410', fontFamily: '"Georgia", serif',
+    animation: 'ae-win-pop 0.7s cubic-bezier(.2,.8,.3,1.2) both, ae-win-shine 3.2s ease-in-out 0.7s infinite',
+  } as CSSProperties,
+  inner: { position: 'absolute', inset: 6, border: '1px solid rgba(176, 124, 34, 0.45)', borderRadius: 11, pointerEvents: 'none' } as CSSProperties,
+  frame: {
+    boxSizing: 'border-box', width: '100%', marginBottom: 'clamp(10px, 1.8vh, 22px)', padding: 5, borderRadius: 10,
+    background: 'linear-gradient(135deg, #d9a640, #a8731c 50%, #e7bd5a)',
+    boxShadow: '0 6px 18px rgba(80, 45, 5, 0.35)',
+  } as CSSProperties,
+  title: {
+    fontSize: 'clamp(1.9rem, 3.3vw, 3.6rem)', letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1.1,
+    color: '#8a4f0e', textShadow: '0 1px 0 #fff6dc, 0 0 18px rgba(255, 196, 80, 0.55)', margin: '0 0 clamp(8px, 1.4vh, 16px)',
+  } as CSSProperties,
+  text: {
+    fontSize: 'clamp(1.02rem, 1.3vw, 1.45rem)', lineHeight: 1.55, color: '#3b2410', maxWidth: '40em',
+    margin: '0 0 clamp(12px, 2vh, 24px)',
+  } as CSSProperties,
+  score: {
+    display: 'inline-flex', alignItems: 'center', gap: '0.5em', fontWeight: 'bold',
+    fontSize: 'clamp(1.25rem, 1.8vw, 2rem)', color: '#5a3206', letterSpacing: '0.03em',
+    padding: '0.3em 1.1em', borderRadius: 999, margin: '0 0 clamp(14px, 2.4vh, 28px)',
+    background: 'linear-gradient(180deg, #ffe39a, #f2c55a)', border: '2px solid #c8952e',
+    boxShadow: 'inset 0 1px 0 #fff4cf, 0 3px 10px rgba(120, 70, 10, 0.3)',
+  } as CSSProperties,
+  star: { color: '#c97a12', fontSize: '0.85em' } as CSSProperties,
+  buttons: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 } as CSSProperties,
+  primary: {
+    padding: '0.55em 1.5em', fontSize: 'clamp(16px, 1.15vw, 20px)', fontFamily: '"Georgia", serif', cursor: 'pointer',
+    color: '#fff6dc', background: 'linear-gradient(180deg, #a5661a, #7c4a10)', border: '2px solid #6a3e0c', borderRadius: 8,
+    boxShadow: '0 3px 8px rgba(90, 50, 5, 0.35)',
+  } as CSSProperties,
+  secondary: {
+    padding: '0.55em 1.5em', fontSize: 'clamp(16px, 1.15vw, 20px)', fontFamily: '"Georgia", serif', cursor: 'pointer',
+    color: '#6a3e0c', background: '#fff4d6', border: '2px solid #c8952e', borderRadius: 8,
+  } as CSSProperties,
+};
+
+export interface EndScreenProps {
+  result: GameOverResult;
+  scenarioId: string;
+  /** The score line ("Score: 7 of 20"), or null when the scenario keeps no score. */
+  scoreLine: string | null;
+  /** Full-screen play: the death card's text grows with the picture's scale. */
+  fullscreen: boolean;
+  stageScale: number;
+  /** Death only: "Restart from …" (a checkpoint). */
+  checkpointLabel?: string | null;
+  onCheckpoint?: () => void;
+  /** Death only: Undo last move, when allowed. */
+  onUndo?: (() => void) | null;
+  onRestart: () => void;
+  onExit: () => void;
+}
+
+export function EndScreen(props: EndScreenProps) {
+  return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
+}
+
+function WinScreen({ result, scenarioId, scoreLine, onRestart, onExit }: EndScreenProps) {
+  const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
+  const fit = result.imageFit ?? 'cover';
+  return (
+    <div data-game-over="win" style={win.overlay}>
+      <style>{WIN_CSS}</style>
+      <div data-win-card style={win.card} role="dialog" aria-label={result.title ?? 'You Escaped'}>
+        <div style={win.inner} />
+        {result.image && (
+          <div style={win.frame}>
+            <img data-end-image src={resolveAsset(scenarioId, result.image)} alt=""
+              style={{
+                display: 'block', width: '100%', borderRadius: 6, background: '#2a1a0c',
+                // a framed illustration: 16:9 and cropped ("cover"), or the whole picture at its own shape ("contain"),
+                // never taller than leaves room for the words and buttons
+                ...(fit === 'cover' ? { aspectRatio: '16 / 9', objectFit: 'cover', maxHeight: '44vh' } : { height: 'auto', maxHeight: '44vh', objectFit: 'contain' }),
+              }} />
+          </div>
+        )}
+        <div style={win.title}>{result.title ?? 'You Escaped'}</div>
+        <div style={win.text}>{result.text}</div>
+        {scoreLine && (
+          <div data-end-score style={win.score}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
+        )}
+        <div style={win.buttons}>
+          <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>
+          <button style={win.secondary} onClick={onExit}>Main menu</button>
+        </div>
+      </div>
+      {celebrate && <Confetti />}
+    </div>
+  );
+}
+
+function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestart, onExit }: EndScreenProps) {
+  const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
+  return (
+    <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
+      {result.image && (<>
+        <img data-end-image src={resolveAsset(scenarioId, result.image)} alt=""
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: result.imageFit ?? 'cover', zIndex: -1, pointerEvents: 'none' }} />
+        {/* a readable pool of shade behind the text in the middle; the picture stays clear toward the edges */}
+        <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
+          background: 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.68) 55%, rgba(0,0,0,0.25) 100%)' }} />
+      </>)}
+      <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
+      <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
+      {scoreLine && <div data-end-score style={deathStyles.score}>{scoreLine}</div>}
+      <div style={{ display: 'flex', gap: '16px' }}>
+        {checkpointLabel && onCheckpoint && (
+          <button style={{ ...deathStyles.button, borderColor: '#c0a030' }} onClick={onCheckpoint} data-checkpoint autoFocus>
+            Restart from {checkpointLabel}
+          </button>
+        )}
+        {onUndo && (
+          <button style={{ ...deathStyles.button, borderColor: '#c0a030' }} onClick={onUndo} data-undo autoFocus>
+            Undo last move
+          </button>
+        )}
+        <button style={deathStyles.button} onClick={onRestart}>Restart</button>
+        <button style={deathStyles.button} onClick={onExit}>Main menu</button>
+      </div>
+      {celebrate && <Confetti />}
+    </div>
+  );
+}

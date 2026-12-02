@@ -29,7 +29,7 @@ Character standing spot in the generic cells: `(560, 650)` on left-handed frames
 
 ## Maze Graph (v3)
 
-Run `python3 scripts/design_vent_maze.py` to print the current layout (ASCII, north up, ☠ = purge). The walkthrough's `walkthrough/vent_maze_route.webp` draws it with the way out in gold. Cells are named by column letter and row number (`A1`…`G7`, view `act1_vent_maze_a1` etc.); the special rooms keep their names (`J`, `GAS`, `FAN`, `EXIT`, `COLL`, `ENTRY`).
+Run `python3 scripts/retired/design_vent_maze.py` (v3, retired) to print the current layout (ASCII, north up, ☠ = purge). The walkthrough's `walkthrough/vent_maze_route.webp` draws it with the way out in gold. Cells are named by column letter and row number (`A1`…`G7`, view `act1_vent_maze_a1` etc.); the special rooms keep their names (`J`, `GAS`, `FAN`, `EXIT`, `COLL`, `ENTRY`).
 
 > The v2 notes below (cells, map, names) describe the previous 13-cell layout and are kept for history; the conventions (fixed compass, nav box geometry, character spots, frames) are unchanged in v3.
 
@@ -341,7 +341,7 @@ Make it look like an ordinary, anonymous stretch of the same duct system: no scr
   - Junction west → cell `a`; junction east → cell `g`;
   - Gas Chamber south → cell `f`;
   - Collapsed Section south → cell `i`.
-- **Map:** LOOKing at `ventilation_map` shows `closeups/vent_map.webp`. It is drawn by `scenarios/the-harvest/scripts/draw_vent_map.py` (Python 3 + Pillow + NumPy) from the same grid as the table above. If the layout changes, edit the `CELLS` and `ROUTE` tables in that script and re-run `python3 scripts/draw_vent_map.py closeups/vent_map.webp` from the scenario folder.
+- **Map:** LOOKing at `ventilation_map` shows `closeups/vent_map.webp`. It is drawn by `scenarios/the-harvest/scripts/retired/draw_vent_map.py` (Python 3 + Pillow + NumPy) from the same grid as the table above. If the layout changes, edit the `CELLS` and `ROUTE` tables in that script and re-run `python3 scripts/draw_vent_map.py closeups/vent_map.webp` from the scenario folder.
 - **Hints:** in every cell, the map hint names the direction of a shortest path to the Gas Chamber.
 - **Verified:**
   - `validate-scenario.mjs`: clean except two known missing assets;

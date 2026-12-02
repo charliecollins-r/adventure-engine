@@ -382,7 +382,7 @@ SPACE_VIEW = {
                                                                     {'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
                             'then': radio(R3, 'r3')}),
     ]}],
-    'hints': [{'text': "LUMEN-7's service panel is on the gold body. Drift over with Move (the feet), then use Hand on the gold body."}],
+    'hints': [{'text': "Right-click until you see the hand, then click the gold satellite."}],
 }
 
 OPEN_PANEL = [

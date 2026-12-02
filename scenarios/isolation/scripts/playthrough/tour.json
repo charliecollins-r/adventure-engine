@@ -1326,7 +1326,7 @@
     "verb": "hand"
    }
   ],
-  "wait": 4500
+  "wait": 14000
  },
  {
   "name": "kite-decode",

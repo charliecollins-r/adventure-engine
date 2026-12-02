@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson (Eleven v4, ElevenLabs paid plan).",
     "id": "isolation",
     "title": "Isolation",
     "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
@@ -386,6 +386,16 @@
           {
             "type": "set_flag",
             "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
             "value": "true"
           },
           {
@@ -3433,7 +3443,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Rows of numbers in pencil: 124:7:7, 23:4:9, 91:5:3... Chapter, verse, word. It's a book code, and I know which book."
+              "text": "Rows of numbers in pencil: 124:7:7, 23:4:9, 91:5:3... Chapter, verse, word. It's a book code, and I know which book.",
+              "voice": "audio/voice/kite_look.mp3"
             }
           ]
         }
@@ -4127,7 +4138,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line."
+              "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+              "voice": "audio/voice/door_look.mp3"
             }
           ]
         },
@@ -5962,7 +5974,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."
+              "text": "Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil.",
+              "voice": "audio/voice/tray_look.mp3"
             }
           ]
         },
@@ -5978,7 +5991,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."
+              "text": "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen.",
+              "voice": "audio/voice/tray_hand.mp3"
             },
             {
               "type": "add_item",
@@ -6254,7 +6268,8 @@
             },
             {
               "type": "message",
-              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
+              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
+              "voice": "audio/voice/line_cast.mp3"
             },
             {
               "type": "play_sound",
@@ -6309,7 +6324,8 @@
             },
             {
               "type": "message",
-              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
+              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
+              "voice": "audio/voice/line_cast.mp3"
             },
             {
               "type": "play_sound",
@@ -7824,7 +7840,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch."
+              "text": "I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.",
+              "voice": "audio/voice/blanket_hand.mp3"
             },
             {
               "type": "add_item",
@@ -8927,7 +8944,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."
+              "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
+              "voice": "audio/voice/window_look.mp3"
             }
           ]
         },
@@ -9015,7 +9033,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over."
+              "text": "A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over.",
+              "voice": "audio/voice/bible_look.mp3"
             }
           ]
         },
@@ -9068,36 +9087,9 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:"
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\""
-                    },
-                    {
-                      "type": "message",
-                      "text": "A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. The guard's a guard. And Preacher has a plan."
-                    },
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "pencil_stub"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "message",
-                          "text": "And I've got a pencil."
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "message",
-                          "text": "I have a pencil problem."
-                        }
-                      ]
+                      "text": "Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:",
+                      "voice": "audio/voice/kite_decode.mp3",
+                      "lock_input": true
                     },
                     {
                       "type": "set_flag",
@@ -9108,6 +9100,58 @@
                       "type": "add_score",
                       "id": "kite_read",
                       "points": 2
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 10.11,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\"",
+                          "voice": "audio/voice/kite_text.mp3",
+                          "lock_input": true
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 6.66,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. The guard's a guard. And Preacher has a plan.",
+                              "voice": "audio/voice/kite_think.mp3",
+                              "lock_input": true
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 10.92,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "pencil_stub"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "And I've got a pencil."
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "message",
+                                      "text": "I have a pencil problem.",
+                                      "voice": "audio/voice/pencil_problem.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -9290,7 +9334,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole."
+              "text": "I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.",
+              "voice": "audio/voice/chess_hand.mp3"
             },
             {
               "type": "add_item",
@@ -9935,7 +9980,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw."
+              "text": "A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw.",
+              "voice": "audio/voice/grille_look.mp3"
             },
             {
               "type": "set_flag",
@@ -11060,7 +11106,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."
+              "text": "A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door.",
+              "voice": "audio/voice/toilet_look.mp3"
             }
           ]
         },
@@ -11180,7 +11227,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 7,
+              "seconds": 30.19,
               "effects": [
                 {
                   "type": "hide_object",
@@ -11193,19 +11240,9 @@
             },
             {
               "type": "message",
-              "text": "I put my head down to the dry bowl. \"Hello? Anybody down there?\""
-            },
-            {
-              "type": "message",
-              "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""
-            },
-            {
-              "type": "message",
-              "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\""
-            },
-            {
-              "type": "message",
-              "text": "\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\""
+              "text": "I put my head down to the dry bowl. \"Hello? Anybody down there?\"",
+              "voice": "audio/voice/pipe_hello.mp3",
+              "lock_input": true
             },
             {
               "type": "set_flag",
@@ -11216,6 +11253,41 @@
               "type": "add_score",
               "id": "met_preacher",
               "points": 1
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.99,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
+                  "voice": "audio/voice/pipe_preacher_1.mp3",
+                  "lock_input": true
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 11.5,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"",
+                      "voice": "audio/voice/pipe_preacher_2.mp3",
+                      "lock_input": true
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 9.7,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
+                          "voice": "audio/voice/pipe_preacher_3.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -11523,16 +11595,25 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\""
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\""
+                      "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\"",
+                      "voice": "audio/voice/cell_1.mp3",
+                      "lock_input": true
                     },
                     {
                       "type": "set_flag",
                       "flag": "tunnels_known",
                       "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 11.45,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\"",
+                          "voice": "audio/voice/cell_2.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -11652,7 +11733,8 @@
             },
             {
               "type": "message",
-              "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."
+              "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough.",
+              "voice": "audio/voice/cup_bail.mp3"
             },
             {
               "type": "set_state",
@@ -12041,7 +12123,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world."
+              "text": "The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.",
+              "voice": "audio/voice/wall_look.mp3"
             }
           ]
         },
@@ -12076,7 +12159,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\""
+              "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\"",
+              "voice": "audio/voice/wall_knock.mp3"
             },
             {
               "type": "play_sound",
@@ -12539,6 +12623,24 @@
               "type": "set_flag",
               "flag": "cam_warned",
               "value": "true"
+            },
+            {
+              "type": "camera_zoom",
+              "focus": [606, 175],
+              "zoom": 1.6,
+              "seconds": 0.8
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.5,
+              "effects": [
+                {
+                  "type": "camera_zoom",
+                  "focus": [480, 360],
+                  "zoom": 1,
+                  "seconds": 1.2
+                }
+              ]
             }
           ]
         },
@@ -17170,20 +17272,43 @@
       "id": "hole",
       "on_enter": [
         {
-          "type": "message",
-          "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
-        },
-        {
-          "type": "play_sound",
-          "sound": "slot_clank"
-        },
-        {
-          "type": "message",
-          "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."
-        },
-        {
-          "type": "message",
-          "text": "Somebody on the other side of my left wall is coughing, slow and patient."
+          "type": "delay_then",
+          "seconds": 1.0,
+          "effects": [
+            {
+              "type": "message",
+              "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
+              "voice": "audio/voice/intro_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 11.97,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose.",
+                  "voice": "audio/voice/intro_2.mp3",
+                  "lock_input": true
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 7.68,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                      "voice": "audio/voice/intro_3.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

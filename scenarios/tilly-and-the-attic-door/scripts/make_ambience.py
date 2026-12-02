@@ -107,9 +107,9 @@ grain = (np.sin(2 * np.pi * ph * 3) > 0.6).astype(float) * (0.6 + 0.4 * rng.rand
 creak = lp_fft(grain * np.minimum(1, tt / 0.08) * np.minimum(1, (1.3 - tt) / 0.25), 2400, 250)
 bump = np.zeros(n); k = int(SR * 1.15); m = int(SR * 0.12)
 bump[k:k + m] = lp_fft(rng.standard_normal(m), 300, 30) * np.exp(-np.arange(m) / SR * 40)
-save(creak + 0.8 * bump / max(1e-9, np.abs(bump).max()) * np.abs(creak).max(), 'door_creak')
+save(creak + 0.8 * bump / max(1e-9, np.abs(bump).max()) * np.abs(creak).max(), 'door_creak', lufs=-18)   # a payoff: as loud as the effects
 # the toy chest's lid lifting: a short wooden knock with a little hinge squeak
 n = int(SR * 0.6); tt = np.arange(n) / SR
 knock = lp_fft(rng.standard_normal(n), 500, 40) * np.exp(-tt * 18)
 sq = np.sin(2 * np.pi * (900 + 400 * tt) * tt) * np.exp(-((tt - 0.12) / 0.06) ** 2) * 0.25
-save(knock + sq, 'chest_open')
+save(knock + sq, 'chest_open', lufs=-18)

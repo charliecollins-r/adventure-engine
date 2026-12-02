@@ -55,7 +55,9 @@
   "The archway's edge is warm and damp, like the inside of a mouth. I wipe my hand on my tunic.": "audio/voice/door_hand.mp3",
   "I call into the corridor. My voice comes back flat, as if something swallowed it.": "audio/voice/door_talk.mp3",
   "It's already looking at me.": "audio/voice/drone_look.mp3",
-  "A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening.": "audio/voice/drone_alarm.mp3"
+  "A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening.": "audio/voice/drone_alarm.mp3",
+  "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.": "audio/voice/gap_look_v2.mp3",
+  "Right where the walls are scratched. Forward. Down. Where the ship breathes out into the dark, a door opens onto the stars. I know the way. I cannot walk it.": "audio/voice/keth_way_v2.mp3"
  },
  "lines": {
   "Your stasis pod is shattered. Search the wreckage — the broken glass and pooling fluid might be useful.": "Your pod is shattered. Search the wreckage: the broken glass and pooling fluid might be useful.",
@@ -1040,6 +1042,21 @@
   "You squeeze the lung-sac and breathe.": "I squeeze the lung-sac and breathe.",
   "My line, hooked on the far railing and lashed on this side. HAND it to climb across.": "My line, hooked on the far railing and lashed on this side. Hand over hand, I could climb across.",
   "The cataloguer is across the pit, too far to read its displays. My line is rigged: HAND it to climb across.": "The cataloguer is across the pit, too far to read its displays. My line is rigged: I can climb across to it.",
-  "I can't reach it from this side. The line is rigged: HAND it to climb across.": "I can't reach it from this side. The line is rigged, though. I can climb across."
+  "I can't reach it from this side. The line is rigged: HAND it to climb across.": "I can't reach it from this side. The line is rigged, though. I can climb across.",
+  "A lean, grey-blue, four-armed creature my height paces behind the middle barrier, dark eyes tracking me. The monitor reads 'sapient, cooperative.' Maybe we can talk.": "A lean, grey-blue, four-armed creature my height paces behind the middle barrier, dark eyes tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can.",
+  "Alien script, but numbers are numbers: some of these creatures have been here for decades. The middle one is noted 'communicative: further study warranted.'": "Alien script, but tally marks are tally marks: some of these creatures have been here for decades. The middle cage's screen has three times as many notes as the rest.",
+  "Weight, metabolism, aggression index. The middle occupant is flagged 'sapient, cooperative.' It might be able to help.": "Little pictures flick past: a heart, a scale, a bared tooth. Beside the middle cage, a mouth and an open hand. It talks, and it's tame. Or it fooled them.",
+  "I slot in my specimen tag. My vitals appear, and a label: 'Sol-3 Primate, Batch 7, Priority: LOW.' Not even high priority. And a schedule: Batch 7 is next.": "I slot in my tag. Up come my vitals, a little primate, the third planet of a yellow star, and a queue of seven marks with mine near the front, glowing. Low priority, next in line. Great.",
+  "I press the four characters from the specimen displays, in order. ACCESS GRANTED. Red script crawls past two symbols I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security.": "I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock. Red pictures crawl past, two I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security.",
+  "A processing queue now. One entry, 'XY-97-A | C44', reads 'INTAKE PENDING'. That's my tag. Next on my schedule: Neural Integration. No thank you.": "A processing queue now, in pictures: a row of tags, mine among them, marching toward a drawing of a head full of wires. No thank you.",
+  "The registry reads my tag: XY-97-A, C44, Homo sapiens, SOL-3. 'Unusual cognitive resistance. Recommend accelerated processing.' I'm flattered, and terrified.": "The registry knows my tag. Up comes a little primate, a blue planet, and a brain drawn in angry red, circled twice. They've noticed I'm stubborn. I'm flattered, and terrified.",
+  "Thanks to the security console's translation overlays: 'Containment Deck 7: Multiple Breach Events.' One entry repeats with a moving marker. Something is patrolling the deck.": "The same deck map as the security console: a red marker crawling room to room on a loop. Something is patrolling the deck.",
+  "\"I'm not just a number.\" The hologram flips to a note: talking to objects is a 'common stress response in specimen 7G.'": "\"I'm not just a number.\" The hologram flips to a little drawing of a man talking to a box, filed under something with a lot of red ticks. Noted.",
+  "Left. Forward. Down. Where the ship breathes out into the dark, a door opens onto the stars. I know the way. I cannot walk it.": "Right where the walls are scratched. Forward. Down. Where the ship breathes out into the dark, a door opens onto the stars. I know the way. I cannot walk it.",
+  "Twisted railing over a gap, the pit dark below. Too wide to jump. But the far railing is solid: something thrown across to catch on it, with me holding the other end...": "Twisted railing over a gap, the pit dark below. Too wide to jump. The far side's railing is still bolted on solid. Lucky railing.",
+  "A heavy carcass hook hanging from a rail over the drawers, for dragging bodies out. The tip is barbed. Barbed things catch, and they hold.": "A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.",
+  "I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top. I could tie a line to that.": "I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.",
+  "Thick straps, worn smooth. The buckles fit something far bigger, but new holes are punched in my size. They're built to take a lot of weight.": "Thick straps, worn smooth. The buckles fit something far bigger, but new holes are punched in my size.",
+  "A barbed carcass hook is jammed in the lip of an open drawer. It's made to catch and hold: handy where there's a gap to cross.": "A barbed carcass hook hangs on the rail over the drawers. It's made to catch and hold: handy where there's a gap to cross."
  }
 }

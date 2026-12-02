@@ -10,6 +10,10 @@
 | `patrol_skitter.mp3` | Synthesised for this project (metal leg ticks and a servo whine, getting closer; loudness-normalised with ffmpeg) | Creative Commons 0 |
 | `patrol_skitter_far.mp3` | `patrol_skitter.mp3`, softened with a slight room echo (heard through a wall), made with ffmpeg | Creative Commons 0 |
 | `deaths/caught_drone.mp3`, `deaths/caught_curator.mp3`, `deaths/fall_gap.mp3`, `deaths/gas.mp3`, `deaths/fan.mp3` | ElevenLabs sound effects ([elevenlabs.io](https://elevenlabs.io)); originals in `deaths/source/`, mastered by `scripts/master_intro_audio.py` | ElevenLabs terms (see README → Attribution) |
+| `ambient_ship_drone.mp3` (the ship's default bed, also the Security Hub's), `ambient_feeding.mp3` (the Feeding Station: the barrier's hum and crackle, drips, the trough's gurgle) | Synthesised for this project by `scripts/make_room_beds.py` (tools/sfx.py), -20 LUFS loops | Creative Commons 0 |
+| `door_open_close.mp3` | "door_open_close" by primeval_polypod, https://freesound.org/s/156507/ (tail cut to 1.1 s, mastered to -24 LUFS by `scripts/make_room_beds.py`; original in `source/door_open_close.wav`) | Attribution NonCommercial 3.0 |
+| `source/alarm.mp3`, `source/music_stasis.mp3` | Originals of `alarm.mp3` (now -20 LUFS) and `music_stasis.mp3` (now 3.9 dB quieter), mastered by `scripts/make_room_beds.py` | as the files they come from |
+| `source/retired/haunted.wav` | "Haunted" by RCH (2015): no licence found, so it is no longer used (replaced by `ambient_ship_drone.mp3`) | unknown: do not ship |
 
 Intro cinematic audio: see `../intro/audio/CREDITS.md`.
 

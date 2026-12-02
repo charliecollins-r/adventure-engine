@@ -39,3 +39,17 @@ describe('delayed lines', () => {
     expect(e.getMessages()).toEqual(['First.', 'And then.']);
   });
 });
+
+describe('events after the back button', () => {
+  it('an event can notice the player stepping back out of a close-up', () => {
+    const e = new ScenarioEngine({
+      schema_version: '1.0', metadata: { id: 'back', title: 'Back' }, setting: { initial_view: 'room' }, flags: {}, items: [],
+      views: [{ id: 'room', name: 'Room', background_key: 'room', objects: ['chest'] }, { id: 'inside', name: 'Inside', background_key: 'i', back_label: 'Room', objects: [] }],
+      objects: [obj('chest', [{ verb: 'look', when: [], then: [{ type: 'set_view', view: 'inside' }] }])],
+      events: [{ id: 'missed', trigger: { type: 'all_of', conditions: [{ type: 'view_is', view: 'room' }, { type: 'flag_not', flag: 'seen' }] }, effects: [{ type: 'message', text: 'Wait, I missed something!' }] }],
+    } as unknown as Scenario);
+    e.interact('chest', 'look');
+    e.navigateBack();
+    expect(e.getMessages()).toEqual(['Wait, I missed something!']);
+  });
+});

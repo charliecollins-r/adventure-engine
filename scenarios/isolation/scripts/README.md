@@ -32,7 +32,9 @@ Playwright with Chromium.
 | art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
 | art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
 | art | `build_props.py` | `sprites/raw/*` (props, people, icons) | Dunleavy behind the gate, the camera, drone, sock, tray, shower fan and drips, shelf items, the chow hall people, `items/*.png` icons |
+| (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
 | audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds, effects and music (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
+| voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
 | prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, each exhaustive, 0 soft-locked |

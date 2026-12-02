@@ -597,7 +597,40 @@ for (const i of locked) { const lab = labelI.vals[via.a[i]]; if (parent.a[i] >= 
 for (const [a, i] of doom) console.log(`\n  ✗ dooming action: ${a}\n    reachable via: ${path(i).join(' → ')}`);
 if (goals.length) {
   let best = goals[0]; for (const g of goals) if (dist.a[g] < dist.a[best]) best = g;
-  console.log(`\nshortest win (${dist.a[best]} goal-relevant actions):\n  ` + path(best).join('\n  '));
+  const winPath = path(best);
+  console.log(`\nshortest win (${dist.a[best]} goal-relevant actions):\n  ` + winPath.join('\n  '));
+  // The search knows every keypad code, so a win that types one proves nothing about the clue. Say so, and suggest
+  // the flags the clue probably sets (an interaction that sets a flag named like a clue, or whose text names the code).
+  const entered = [...new Set(winPath.filter((l) => /^ENTER /.test(l) && !l.endsWith('(wrong)')).map((l) => l.slice(6).split(' = ')[0]))];
+  for (const wid of entered) {
+    const w = WIDGETS[wid]; const sol = widgetSolution(w);
+    const keys = (w.config?.keys || []).map((k) => (typeof k === 'string' ? { value: k } : k));
+    const tokens = [...new Set(sol.flatMap((v) => [v, ...keys.filter((k) => k.value === v).map((k) => k.label)]).filter(Boolean)
+      .map((t) => String(t).toLowerCase()).filter((t) => t.length >= 3))];
+    const cand = new Map();   // "flag=value" -> score
+    const scan = (es, texts, sets) => { for (const e of es || []) {
+      if (e.type === 'message' && e.text) texts.push(String(e.text).toLowerCase());
+      if (e.type === 'set_flag' && e.flag) sets.push(`${e.flag}=${e.value ?? 'true'}`);
+      for (const k of ['then', 'else', 'effects']) scan(e[k], texts, sets);
+      for (const ch of e.choices || []) scan(ch.then, texts, sets);
+    } };
+    const consider = (es, extra = '') => {
+      const texts = extra ? [extra.toLowerCase()] : [], sets = [];
+      scan(es, texts, sets);
+      const named = new Set(tokens.filter((t) => texts.some((x) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(x))));
+      for (const f of sets) {
+        const score = (named.size >= Math.min(2, tokens.length) ? 2 : 0) + (/code|clue|combination|cipher|sequence|order/i.test(f.split('=')[0]) ? 1 : 0);
+        if (score && !goalExpr.includes(f.split('=')[0])) cand.set(f, Math.max(score, cand.get(f) || 0));
+      }
+    };
+    for (const o of scenario.objects) for (const it of o.interactions || []) consider(it.then, it.response || '');
+    for (const it of scenario.items || []) for (const x of it.examine || []) consider(x.then);
+    for (const ev of scenario.events || []) consider(ev.effects);
+    const best3 = [...cand].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f]) => `--goal flag:${f}`);
+    console.log(`\n  note: this win guesses a code: it enters ${wid} (${sol.join(',')}) and the search knows every solution, so it` +
+      ` doesn't show the player can find the clue. Prove the clue with ${best3.length ? best3.join(' or ') : '--goal flag:<flag>=<value> (nothing sets a flag where the code is shown: give the clue\'s look a set_flag first)'}` +
+      `${best3.length ? ' (flags set near the clue)' : ''}.`);
+  }
 }
 if (!win[0]) {
   // Diagnose: what never happened anywhere in the explored space?

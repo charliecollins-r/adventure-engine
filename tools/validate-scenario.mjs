@@ -17,6 +17,10 @@
  *   - items that are used/required but never granted by anything
  *   - flags read by conditions but never set and not initialised
  *   - unconditional hints placed after conditional ones (getHint returns the LAST match)
+ *   - files in the scenario folder that nothing references (one summarised warning, plus one listing unused
+ *     audio/voice/ clips); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
+ *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/scenario-files.mjs → isWorkingFile).
+ *     `node tools/pack-scenario.mjs <folder> --report --list` lists them all.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -24,6 +28,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
+import { unusedAssets } from './scenario-files.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -120,6 +125,9 @@ function effs(es, ctx) {
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
+    if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
+    if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
+    if (e.type === 'game_over' && e.image_fit && !['cover', 'contain'].includes(e.image_fit)) errors.push(`${ctx}: game_over image_fit "${e.image_fit}" must be "cover" or "contain"`);
     if (e.type === 'sense') for (const k of e.kinds || []) {
       if (k.patrol && !patrolIds.has(k.patrol)) errors.push(`${ctx}: sense kind "${k.label}" on unknown patrol "${k.patrol}"`);
       for (const v of k.views || []) if (!viewIds.has(v)) errors.push(`${ctx}: sense kind "${k.label}" names unknown view "${v}"`);
@@ -385,6 +393,18 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
       for (const f of (r.stdout || '').split('\n').filter(Boolean)) errors.push(`file is git-ignored, so it never reaches the repository: ${f} (fix .gitignore or git add -f it)`);
     } catch { /* not a git checkout: nothing to check */ }
   }
+}
+
+// Files nothing references: they bloat the repository and confuse the next builder. Summarised, so a big
+// scenario isn't flooded; working files (raw art, sources, scripts, masks, backups) are not counted.
+{
+  const unused = unusedAssets(s, dir);
+  const voice = unused.filter((r) => /^audio\/voice\//.test(r));
+  const other = unused.filter((r) => !voice.includes(r));
+  const first = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? `, … ${l.length - n} more` : '');
+  if (other.length) warnings.push(`${other.length} file(s) in the folder that scenario.json never references (unused or retired art and sound; ` +
+    `move keepers into a raw/, source/ or *_backup/ folder, delete the rest): ${first(other, 5)}. All of them: node tools/pack-scenario.mjs ${dir}${prefix ? ` --views ${prefix}` : ""} --report --list`);
+  if (voice.length) warnings.push(`${voice.length} voice clip(s) in audio/voice/ that no line uses (a line whose text changed lost its clip, or a retired take): ${first(voice, 15)}`);
 }
 
 for (const e of errors) console.log('ERROR   ', e);

@@ -99,6 +99,56 @@ Keep the human out of these rounds. The only things to ask for are the ones you 
 
 Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
 
+### Work in Parallel: Sub-agents Make It Fast
+
+If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
+
+**What is safe to run in parallel.** The rule is **one owner per file**. Two agents writing the same file is how work gets lost.
+
+| Lane | Owns | Runs in parallel with |
+| --- | --- | --- |
+| Content | The scenario's generator (`scripts/build_scenario.py`) and therefore `scenario.json`. One agent only. | Everything else |
+| Art | Sprite and background build scripts and their outputs. It edits `scenario.json` only through small load-patch-write scripts, or hands the values to the content agent. | Content, audio, engine, docs |
+| Audio | Sound recipes, songs, beds, voice clips, `audio/CREDITS.md` | Content, art, engine, docs |
+| Engine | One feature per agent, in `client/src/`: schema doc, types, engine, component, tests | Content, art, audio |
+| Docs and tools | The guides, `tools/` | Everything, unless it touches the same doc |
+| Read-only | Reviews, audits, playthrough and tour capture, plans | Always safe |
+
+- **Read-only work is always safe**: run the five review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
+- **Shared files** that several lanes need, such as `ScenarioPlayer.tsx` or `CLAUDE.md`: brief each agent to check `git diff` first, re-read right before each edit, keep edits small and local, and stage only its own lines.
+- **Generated JSON**: only the generator writes it. If two agents must patch it, each loads, patches only its own keys, writes it straight back and validates. Neither ever writes from a copy it read earlier.
+- Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
+
+**A pipeline, not batches.**
+1. Start the five panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
+2. As soon as two or three reviews agree on something, start a fix agent on it. Forward each later review to that fix agent as it lands.
+3. When the fixes land, a capture agent re-records the playthrough, the tour, the script dump and the audio facts for the next round. It also writes a list of each earlier finding as fixed, not fixed, or needs the human, checked against the running game.
+4. Meanwhile, start the jobs nobody is waiting on: a soft-lock proof, a tool the reviews asked for, a docs chapter, the human's runbook with its pictures inline.
+
+**Brief every agent like a colleague who has never seen the project.** The brief is all it knows. Give it:
+- the goal;
+- the files to read first;
+- exactly what it owns and what it must not touch;
+- the other agents working nearby, and how to share with them;
+- the proof to run before it commits: type check, tests, validator, soft-lock search, the playthrough, and screenshots it must look at;
+- the commit rules: only its own files, wait and retry if `.git/index.lock` exists, never commit screenshots or scratch files, and the commit message footer;
+- what to report: commits, what it skipped and why, proof numbers, and asks for the human with complete prompts.
+
+Tell agents not to spend money: credits, paid APIs. They list what needs it, with an estimate, and you ask the human.
+
+**Your job while they work.**
+- Commit agents' in-progress files as checkpoints only when the type check passes and the scenario validates, so nothing is lost if a session ends. Leave scratch files out.
+- Keep a progress page current if the human wants one: what each agent is doing, scores per round, and the improvements and their status.
+- Schedule a check-in every 40 minutes or so to look for newly unblocked work.
+- Pass the human only what needs them, as one batched report or runbook with every picture to attach embedded, in order.
+
+**Traps we hit.**
+- **Hot reload:** browser runs break when another agent edits the client mid-run. The dev server reloads and the game restarts. Make the harness detect a page reload and fail loudly, then re-run.
+- **Memory:** heavy jobs together exhaust it. Big soft-lock searches plus several browsers ran out at 13 GB. Run proofs one at a time, or use milestone proofs.
+- **Mixed commits:** one agent's files get swept into another's checkpoint commit. That's harmless; have each agent confirm its final version is in HEAD rather than re-committing.
+- **Inconsistent ids:** dashboard rows written under two names (`tilly` vs the scenario's real id) split the data. Use the scenario's real id everywhere.
+- **Generator drift:** a generator rebuild can silently undo hand edits made elsewhere. Put every edit in the generator, and check with `make.py check --strict`.
+
 ### Fast path: a playable one-room adventure in minutes
 
 A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
@@ -308,7 +358,7 @@ When several screens must read as one place (a maze, corridor runs, decks of a s
 5. **Make interchangeable screens as numbered EDITS of one hero frame:** "Keep EVERYTHING identical … change ONLY: 1) 2) 3)", plus "anonymous, no landmarks". Never fresh prompts.
 6. **Mirror right-handed variants** (`ImageOps.mirror`), and mirror their hotspots: `x → 960−x−w`.
 7. **Reuse one hotspot geometry** in every generic screen.
-8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze.py`, `draw_vent_map.py`.
+8. **Design the layout around the frame classes you have art for**, and generate cells, maps and hints from data. Reference scripts: `scenarios/the-harvest/scripts/build_vent_maze_v6.py`, `draw_player_map_v6.py` (the simpler v3 originals are in `scripts/retired/`: `build_vent_maze.py`, `draw_vent_map.py`).
 9. **Verify** with `tools/validate-scenario.mjs`, `tools/softlock-search.mjs`, and a browser walk with screenshots.
 
 ### Image Format
@@ -378,6 +428,8 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 ### Build Scripts: Let Code Line Up the Art
 
 Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example of the scripts; build yours on the shared kit below instead of copying its helpers.
+
+**For a big scenario, read ADVENTURE_BUILDER.md → "Building a Big Scenario From Scripts" first.** It covers when to switch from hand-written JSON to a generator, declaring each object once with advkit, tagging sounds where the line is written, the art scripts, `make.py` (`all`, `art`, `audio`, `scenario`, `check --strict`, `prove`, `play`), the playthrough route and tour, proving the game in milestones from `setting.dev_skip`, the puzzle graph, packaging with `--with-sources`, The Harvest as a half-generated example, and a checklist.
 
 **Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
 - `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
@@ -840,7 +892,8 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `pursuer_near` | `pursuer`, `threshold` | A pursuer is within `threshold` steps |
 | `checkpoint_is` | `value` | The last checkpoint set has this id |
 | `any_of` | `conditions[]` | At least ONE sub-condition is true (OR) |
-| (not implemented) | | `time_after`, `time_before` (always true) and `killer_is` (always false): don't use them |
+| `time_after`, `time_before` | `seconds` | the game clock (seconds of play) is past / still under `seconds`; event triggers with them fire as the clock runs. Gate them with a view or phase |
+| (not implemented) | | `killer_is` (always false): don't use it |
 | `all_of` | `conditions[]` | ALL sub-conditions are true (AND) |
 
 ### Effects Reference
@@ -1027,7 +1080,7 @@ Drain it with `{ "type": "meter_add", "meter": "warmth", "amount": -1 }` on a on
 
 Never drain from a keypad's `on_fail`/`on_max_fail`, a `talk`, a `look`, or any action the player can repeat freely, unless a refill covers it.
 
-What does **not** work yet: `time_after`/`time_before` conditions and event triggers, phase `starts_when`, and `lose_conditions[].time_limit`. Don't build on them.
+`time_after`/`time_before` work on the game clock (seconds of play; it stops for dialogue, widgets, death screens and, with `setting.clock.hold_in_closeups`/`hold_for_voice`, close-ups and voiced lines). What does **not** work yet: phase `starts_when` and `lose_conditions[].time_limit`. Don't build on them.
 
 ### Object Sprites (Animated World Objects)
 
@@ -1391,22 +1444,23 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
 
-**Big games outgrow the default cap.** The search stops at 2,000,000 states and then says `CAPPED` (its results are only a lower bound, and "start state can win: NO" may just mean it ran out of room). About two dozen independent pickups multiply the orders a player can do things in. Raise the cap and node's memory (`node --max-old-space-size=13000 tools/softlock-search.mjs … --max 7000000`: Isolation's three rooms finished exhaustively at 2.16 million states), and prove the second half on its own from a `setting.dev_skip` shortcut with `--from-dev-skip`.
+**Big games.** The search stores each state in a few dozen bytes and goes layer by layer: a one-way flag, state, visibility or item (only ever set one way) can never be undone, so once every state with N of them done has been expanded, none can be reached again and that layer's visited set is freed. The result is exactly that of a plain search (every move is checked; a variable caught going back is dropped and the search restarts without it). Progress goes to stderr every million states, and the last line gives the time and peak memory. It stops at 2,000,000 states by default and then says `CAPPED` (only a lower bound: "start state can win: NO" may just mean it ran out of room), so raise the cap for a bigger game: `node --max-old-space-size=12000 tools/softlock-search.mjs … --goal win --max 400000000`. Memory is rarely the limit now (about 100 bytes per state); time is (a few thousand states a second). About two dozen independent pickups multiply the orders a player can do things in, so a four-room game can run to tens of millions of states.
 
-**Prove a big game in milestones.** Isolation's four rooms pass 13 GB in one search, so it is proven in four exhaustive pieces:
+**Prove a big game in milestones** when the whole search takes too long. Isolation is also proven in four exhaustive pieces:
 1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, the guard bribed, drop day.
 2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game; remove it before release.
 3. **Search each piece from its shortcut to the next milestone.** A goal needs a value (`flag:bribed=true`; `flag:bribed` alone is never met and reads as "unreachable, everything soft-locked"). Leave out a room that can't matter yet (`--exclude chow`).
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
-$N --exclude chow --goal flag:kite_read=true                  # 5,251,140 states, 0 soft-locked, 8 actions
-$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # 4,850,040 states, 0 soft-locked, 6 actions
-$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # 601,376 states, 0 soft-locked, 9 actions
-$N --from-dev-skip --dev-skip 0 --goal win                    # 29,383 states, 0 soft-locked, 17 actions
+N="node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 400000000"
+$N --goal win                                                 # the whole game in one search
+$N --exclude chow --goal flag:kite_read=true                  # the start to the kite read
+$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # "Skip: kite read" to the order sent
+$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # "Skip: plan sent" to Dunleavy bribed
+$N --from-dev-skip --dev-skip 0 --goal win                    # "Skip: drop day" to the win
 ```
 
-If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command.
+If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command. `--no-layers` turns the layering off (same answer, more memory; useful only to cross-check).
 
 **A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`.
 

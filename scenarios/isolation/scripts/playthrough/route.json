@@ -74,7 +74,7 @@
   "do": "interact",
   "obj": "toilet",
   "verb": "talk",
-  "wait": 7700
+  "wait": 36000
  },
  {
   "do": "interact",
@@ -83,7 +83,8 @@
  },
  {
   "do": "choose",
-  "label": "Tell me about this cell"
+  "label": "Tell me about this cell",
+  "wait": 12000
  },
  {
   "do": "interact",
@@ -123,7 +124,8 @@
  },
  {
   "do": "choose",
-  "label": "\"bird\""
+  "label": "\"bird\"",
+  "wait": 29000
  },
  {
   "do": "interact",

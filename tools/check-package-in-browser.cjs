@@ -44,7 +44,14 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   const after = [];
   p.on('pageerror', (e) => fail(`page error: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error' || /\[package\]/.test(m.text())) console.log('console', m.type(), m.text()); });
-  p.on('requestfailed', (r) => { if (!r.url().startsWith('blob:') || opened) fail(`request failed: ${r.url()} (${r.failure()?.errorText})`); });
+  // a media element that is paused or swapped mid-load aborts its blob: request (net::ERR_ABORTED): only a problem
+  // if that URL never loaded at all, which is checked at the end
+  const aborted = new Set();
+  p.on('requestfailed', (r) => {
+    const why = r.failure()?.errorText || '';
+    if (r.url().startsWith('blob:') && /ERR_ABORTED/.test(why)) { aborted.add(r.url()); return; }
+    if (!r.url().startsWith('blob:') || opened) fail(`request failed: ${r.url()} (${why})`);
+  });
   p.on('response', (r) => {
     if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`);
     if (opened) after.push(r.url());
@@ -102,8 +109,13 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   const scenario = JSON.parse(Buffer.from(Object.entries(entries).find(([n]) => /(^|\/)scenario\.json$/.test(n))[1]).toString('utf8'));
   const sounds = seen.played.filter((s) => s.src);
   for (const s of sounds) if (s.size !== undefined) s.name = (bySize[s.size] || ['?']).join(' | ');
-  const startView = scenario.views.find((v) => v.id === (scenario.setting?.initial_view ?? scenario.views[0].id)) || scenario.views[0];
-  const roomSound = [startView.ambient_audio, scenario.setting?.ambient_audio].flat().filter(Boolean);
+  // a playable prologue (setting.prologue) starts in its own view and holds the start view's sound back until it ends
+  const firstId = scenario.setting?.prologue?.view ?? scenario.setting?.initial_view ?? scenario.views[0].id;
+  const startView = scenario.views.find((v) => v.id === firstId) || scenario.views[0];
+  const roomSound = [startView.ambient_audio ?? (scenario.setting?.prologue ? [] : scenario.setting?.ambient_audio)].flat().filter(Boolean);
+  const loadedUrls = new Set([...seen.played.filter((x) => x.ok === true).map((x) => x.src), ...blobBgs.filter((x) => x.w > 0).map((x) => x.src), ...after]);
+  for (const u of aborted) if (!loadedUrls.has(u)) fail(`request failed and never loaded: ${u} (net::ERR_ABORTED)`);
+  if (aborted.size) console.log(`     ${aborted.size} blob: request(s) aborted mid-load (a media element paused or swapped); ${[...aborted].filter((u) => loadedUrls.has(u)).length} of them loaded too`);
   if (roomSound.length) {
     if (sounds.some((s) => s.ok === true && roomSound.some((r) => (s.name || '').split(' | ').includes(r)))) ok(`room sound ${roomSound.join(', ')} plays from the package`);
     else fail(`the room sound (${roomSound.join(', ')}) did not play from the package`);

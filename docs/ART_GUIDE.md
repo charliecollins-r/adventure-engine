@@ -132,7 +132,7 @@ For a creature or machine that should feel alive but stay in place, don't ask fo
 
 ### Close-ups from art you already have (the security console)
 
-A close-up doesn't always need a new painting. The room's own background already shows what's behind the object, and a close-up is just a zoom. The security close-up is the Security Hub background cropped to the wall of screens behind the console, scaled to 1920×1080, blurred slightly and darkened (depth of field), with the console's detailed art chroma-keyed and laid across the bottom on a soft drop shadow (`scenarios/the-harvest/scripts/compose_security_closeup.py`). The painted wall screens then become hotspots (surveillance feeds, status screen) for free, and the close-up matches the room exactly because it *is* the room.
+A close-up doesn't always need a new painting. The room's own background already shows what's behind the object, and a close-up is just a zoom. The security close-up is the Security Hub background cropped to the wall of screens behind the console, scaled to 1920×1080, blurred slightly and darkened (depth of field), with the console's detailed art chroma-keyed and laid across the bottom on a soft drop shadow (`scenarios/the-harvest/scripts/retired/compose_security_closeup.py`; the close-up has since been retired). The painted wall screens then become hotspots (surveillance feeds, status screen) for free, and the close-up matches the room exactly because it *is* the room.
 
 Pass `--cols 1` when keying a single wide image with `tools/process-chromakey-sprite.mjs`; without it the image is treated as several frames and cropped per frame, which leaves vertical seams.
 
@@ -436,8 +436,8 @@ Lay out the grid using **only frame classes you have art for**. The Harvest has 
 
 ### Step 9: Generate the cells and the map from data
 
-- **`scenarios/the-harvest/scripts/build_vent_maze.py`** turns the grid (`CELLS`) into views and nav objects using the Step 7 geometry, re-routes the special rooms' exits, and writes per-cell hints. The hints come from a breadth-first search toward the gas room, so each one names the right direction. The script is idempotent: change the grid, re-run, and it rebuilds.
-- **`scenarios/the-harvest/scripts/draw_vent_map.py`** draws the in-game map from the *same* grid. Anything that must be accurate (a map, a diagram, a code) should be drawn from data, never AI-generated. Technique:
+- **`scenarios/the-harvest/scripts/retired/build_vent_maze.py`** turns the grid (`CELLS`) into views and nav objects using the Step 7 geometry, re-routes the special rooms' exits, and writes per-cell hints. The hints come from a breadth-first search toward the gas room, so each one names the right direction. The script is idempotent: change the grid, re-run, and it rebuilds.
+- **`scenarios/the-harvest/scripts/retired/draw_vent_map.py`** draws the in-game map from the *same* grid. Anything that must be accurate (a map, a diagram, a code) should be drawn from data, never AI-generated. Technique:
   - multi-scale value noise blended between two rust colors, plus brushed streaks, for the metal plate;
   - a riveted bevel border;
   - engraved strokes (a dark line offset 2px under a light line, three jittered passes) for passages;

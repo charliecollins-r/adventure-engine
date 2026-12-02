@@ -136,14 +136,26 @@ export interface Setting {
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
-  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it. */
-  item_tip?: boolean;
+  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
+   *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
+  item_tip?: boolean | string;
+  /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
+   *  stars!"). Default "Score: {score} of {max}". */
+  score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
    *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
-  clock?: { show?: boolean };
+  clock?: {
+    show?: boolean;
+    /** true: the clock (and so every patrol, cycle and time_after trigger) waits while a voiced line is playing or a
+     *  line the player must hear (`lock_input`) holds the picture, so a player who listens is never caught for it. */
+    hold_for_voice?: boolean;
+    /** true: the clock waits while the player is in a close-up (a view with `back_label`, unless it is a `cctv`
+     *  feed, which exists to watch things move): reading a clue up close never gets him caught. */
+    hold_in_closeups?: boolean;
+  };
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
    *  section). Remove from the scenario before release. */
   dev_skip?: DevSkip | DevSkip[];
@@ -571,6 +583,8 @@ export interface Condition {
   cycle?: string;
   /** pursuer_near: the pursuer's id; true while it is `threshold` moves or fewer from reaching you. */
   pursuer?: string;
+  /** time_after / time_before: seconds of play on the game clock (setting.clock). */
+  seconds?: number;
 }
 
 export interface DialogueChoice {
@@ -604,8 +618,17 @@ export interface Effect {
   title?: string;
   seconds?: number;
   effects?: Effect[];
+  /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
+   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it. */
   cue?: string;
+  shake?: number;
+  color?: [number, number, number];
+  /** show_closeup: the picture. game_over: the ending's picture (framed on a win's card; a death's backdrop instead of the dimmed room). */
   image?: string;
+  /** game_over: how `image` fills the end screen: "cover" (default, crops to fill) or "contain" (whole picture, dark bars). */
+  image_fit?: 'cover' | 'contain';
+  /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
+  celebrate?: boolean;
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
@@ -712,6 +735,8 @@ export interface ObjectSprite {
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
   /** true: clicks go through the picture to whatever is behind it (a figure in the foreground of a close-up). */
+  /** A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite. */
+  hit_min?: number;
   pass_through?: boolean;
   /** A safety tether from a fixed point to this figure (drawn behind it). */
   tether?: Tether;
@@ -942,6 +967,9 @@ export interface ViewHint {
   /** A gentler first answer: the first time this hint is asked for, the nudge is shown; asked again (while the hint
    *  still matches), the full text. */
   nudge?: string;
+  /** A recorded clip of `text` (and of `nudge`), played when the hint is shown: a pre-reader hears the help. */
+  voice?: string;
+  nudge_voice?: string;
 }
 
 export interface SpriteSet {
@@ -1172,6 +1200,12 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
+  /** The ending's picture (game_over effect `image`), scenario-relative: framed on a win's card, the backdrop of a death. */
+  image?: string;
+  /** How `image` fills the screen: "cover" (default) or "contain". */
+  imageFit?: 'cover' | 'contain';
+  /** game_over `celebrate`: confetti on the end screen (unset: wins yes, losses no). */
+  celebrate?: boolean;
 }
 
 export interface InteractionResult {

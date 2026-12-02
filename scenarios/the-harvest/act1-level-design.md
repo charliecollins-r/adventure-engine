@@ -1,33 +1,33 @@
 # The Harvest — Act 1 Level Design
 
-> **Status.** This is the original Act 1 level design. The shipped Act 1 has changed since: the Pod Cluster close-up was never built (the cataloguer close-up across the walkway gap took its place), the ventilation shaft is entered through a gated grate in the **Containment Corridor** (not the Feeding Station), the shaft leads into an 18-screen vent maze before the Airlock Bay, and the security puzzle is one route through the lab terminal's glyph keypad. The map and puzzle flow below are current. Object positions in the room tables are design-time sketches; `scenario.json` is authoritative (use `tools/preview-hotspots.mjs` to see real positions). For the current step-by-step solution see [`walkthrough.md`](walkthrough.md); for the maze see [`vent-maze-design.md`](vent-maze-design.md).
+> **Status (Dec 2026).** This began as the original Act 1 level design and has been brought up to date for the first floor (the upper deck). What changed since the first draft: the Pod Cluster close-up was never built (the cataloguer close-up across the walkway gap took its place); the vent is a gated grate in the **Containment Corridor**; the security close-up is retired, so the Emergency Override is pressed in the Security Hub itself; the morgue's neural tendril is gone (the morgue's prize is the carcass hook); and the shaft leads into the v6 vent maze ("The Colony", 180 generated screens; see [`vent-maze-design.md`](vent-maze-design.md) and CLAUDE.md), not the 13-cell maze drawn in older copies of this doc. Object positions in the room tables are design-time sketches unless marked; `scenario.json` is authoritative (use `tools/preview-hotspots.mjs` to see real positions). The step-by-step solution is [`walkthrough.md`](walkthrough.md); where each feature lives in the JSON is [`FEATURES.md`](FEATURES.md).
 
 ## Navigation Map
 
 ```
-   [CATALOGUER CLOSE-UP]                      [LAB TERMINAL CLOSE-UP]   [SECURITY CONSOLE CLOSE-UP]
-   (across the walkway gap)                    (glyph keypad)            (Emergency Override)
+   [CATALOGUER CLOSE-UP]                      [LAB TERMINAL CLOSE-UP]     [SECURITY CCTV]
+   (from the far ledge, across the gap)        (glyph keypad)              (live cameras)
             |                                          |                          |
 [STASIS HOLD] ←——— archway ———→ [CONTAINMENT CORRIDOR] (hub)                      |
   (START)                       |       |        |        \                      |
                            left door  far end  right door  floor vent grate       |
-                               |        |        |          (needs security_      |
-                        [PROCESSING  [FEEDING  [SECURITY ———  locks_overridden) —-+
+                               |        |        |          (opens with the       |
+                        [PROCESSING  [FEEDING  [SECURITY ——  override's alarm)  --+
                             LAB]     STATION]    HUB]              |
-                             |        /    \                [VENTILATION SHAFT]
-                             |   rear pass. right door            |
-                             |      /          \           [VENT JUNCTION] → vent maze
-                    (close-up) [MORGUE]   [SPECIMEN              (13 duct cells + gas chamber,
-                                           ARCHIVE]               fan chamber, collapsed section)
-                                                                   |
-                                                             [EXIT PASSAGE]
+                                      /    \              [VENTILATION SHAFT]
+                                rear pass. right door             |
+                                    /          \           [VENT JUNCTION]
+                               [MORGUE]   [SPECIMEN               |
+                                           ARCHIVE]        v6 vent maze: Outer Ducts,
+                                                           the Gut, the Purge Core
                                                                    |
                                                              [AIRLOCK BAY] (END)
 ```
 
-> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (locked until the security override is pressed).
+> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (it opens when the override's alarm sounds).
 > **Feeding Station** is a secondary hub with 3 exits: back to Corridor, rear passage to Morgue, right door to Specimen Archive.
-> **Processing Lab** and **Security Hub** are dead ends — back to Corridor only (each has a close-up sub-view).
+> **Processing Lab** and **Security Hub** are dead ends: back to Corridor only. The lab has the terminal close-up; the hub's console opens the camera feeds (`act1_security_cctv`).
+> **Danger on the first floor:** the first visit to the Security Hub plays the Curator sighting and starts the hunter drone's sweep (Stasis Hold, Corridor, Feeding Station, Archive, every 45 s). Hide in your old pod or behind the archive benches, or leave the room. After the override, hunter drones wait in every side room except the Feeding Station.
 
 ## Room-by-Room Design
 
@@ -145,7 +145,7 @@
 
 ### 5. Morgue
 **Background**: `act1_morgue.webp`
-**Purpose**: Find the neural tendril sample, discover what happens to "processed" specimens.
+**Purpose**: Take the carcass hook (half of the grappling line), discover what happens to "processed" specimens.
 **Mood**: Cold dread. Blue-lit. Things died here. Things were... recycled.
 
 **Key Visual Features**:
@@ -162,7 +162,10 @@
 | morgue_drawers | (130, 300) | Look: describe contents. Hand: open more drawers. |
 | autopsy_slab | (500, 400) | Look: describe surgical marks. |
 | recycling_vats | (550, 160) | Look: describe processing. Hand: too hot to touch. |
-| neural_tendril_sample | (130, 530) | Hand: take severed neural tendril from open drawer. |
+| morgue_carcass_hook | (373, 237) as built | Hand: work the hook free from its rail over the drawers → carcass_hook. |
+| dead_goblin | (416, 211) as built | A dead human, like you (the id is a leftover from the goblin era). Look/Hand: the surgical marks. |
+
+> The neural tendril that used to lie in the open drawer is gone (its art didn't hold up). Its item and later-act uses stay defined in scenario.json for when it returns.
 
 **Navigation**:
 | Exit | Position | Destination |
@@ -175,26 +178,26 @@
 
 ### 6. Security Hub
 **Background**: `act1_security_hub.webp`
-**Purpose**: Find containment key card, observe other rooms through monitors, discover the ship's surveillance system.
+**Purpose**: Find the containment key card and the helmet, watch other rooms on live monitors, and press the Emergency Override (the way into the vents).
 **Mood**: Voyeuristic unease. You're watching the monitors — but who watches you?
 
 **Key Visual Features**:
-- Back wall: 5 monitors in organic frames showing different rooms
-  - Far left: Specimen jars (Processing Lab feed)
-  - Left: Corridor view
-  - Center: Red circular view (Ventilation Shaft feed)
-  - Center-right: CRACKED monitor (spider-web pattern)
-  - Far right: Archive room with crystal shelves (Specimen Archive feed)
-- Center-foreground: Large organic control console with buttons/tubes
-- Left: Bone/organic ergonomic chair
-- Dense green indicator lights on walls
+- Back wall: three big screens (painted blank; the game draws the Stasis Hold, the Feeding Station and the corridor on them live, once the sighting has happened)
+- Centre: the console with the Emergency Override, a red button under a clear safety cover on a hazard-striped pedestal
+- Left: overturned bone chair with claw gouges; emergency cabinet low on the left
+- Right wall: the jammed key-card drawer
 
-**Interactive Objects**:
+**Interactive Objects** (as built):
 | Object | Position (960x720) | What It Does |
 |--------|-------------------|-------------|
-| security_console | (480, 470) | Look/Hand: opens the Security Console close-up (Emergency Override button, feeds, status). |
-| cracked_screen | (540, 200) | Look: "Spider-web cracks. Whatever hit this was angry." |
-| key_card_drawer | (350, 560) | Hand: take the containment key card (one per game). |
+| security_console | (406, 343) | Look: the status screen in icons. Hand: opens the camera feeds (`act1_security_cctv`). |
+| hub_screen_center / _middle / _right | (390, 178) / (553, 172) / (723, 168) | Live feeds (`screen_feed`); Look/Hand opens that camera. |
+| hub_override_button | (414, 318) | First Hand flips the cover up; the next presses it, once the lab terminal has armed it and you carry the probe, the helmet and the key card. Sets `security_locks_overridden`: alarm, red strobe, the corridor grate opens. |
+| key_card_drawer | (793, 376) | Hand: take the containment key card. |
+| emergency_cabinet | (356, 543) | Hand: break the glass, take the emergency helmet. |
+| overturned_chair | (219, 388) | Look: claw gouges. A hiding spot. |
+
+**Events**: `curator_glimpse` on the first visit (he turns, the monitors wake, the camera pushes in, the CCTV cutscene of the Curator at his empty pod; starts the hunt).
 
 **Navigation**:
 | Exit | Position | Destination | Visual Feature |
@@ -309,11 +312,12 @@
 **Interactive Objects**:
 | Object | Position (960x720) | What It Does |
 |--------|-------------------|-------------|
-| airlock_viewport | (150, 300) | Look: "Earth. You're in orbit. You have to get down there." |
-| blast_doors | (500, 320) | Hand/Use: locked. Need key card + override sequence. |
-| airlock_override_panel | (370, 460) | Hand/Use: access override (needs key card first). |
-| suit_locker | (810, 330) | Hand: take emergency suit helmet. |
-| empty_docking_clamps | (500, 580) | Look: "Heavy clamps. Something used to dock here." |
+| airlock_viewport | (16, 42) as built | Look: armoured shutters over the window. After the key card opens them: Earth (the `act1_earth_closeup`, the end of Act 1). |
+| airlock_shutters | sprite | Hidden when the key card opens them. |
+| blast_doors | (498, 192) | Look/Hand: sealed, the last barrier (Act 2). |
+| airlock_override_panel | (377, 239) | USE containment_key_card: the panel opens and the shutters lift. |
+| suit_locker | (744, 191) | Choir-sized suits, unwearable (the helmet comes from the Security Hub's emergency cabinet). |
+| empty_docking_clamps | (683, 0) | Look: the scuffed outline of your own ship, the *Outrider*. |
 
 **Navigation**:
 | Exit | Position | Destination |
@@ -324,51 +328,52 @@
 
 ## Puzzle Flow
 
-As built (the soft-lock search proves every reachable state can still win; shortest win: 27 goal-relevant actions):
+As built (Dec 2026), the first floor in the order a player usually meets it:
 
 ```
-START: Wake in Stasis Hold
+START: the opening (spacewalk, panel, abduction), then wake in the Stasis Hold
   │
-  ├─ Take: pod_glass_shard, specimen_tag (broken pod / tag hook), stasis_fluid_vial (drainage channel)
+  ├─ Take: pod_glass_shard (broken pod), specimen_tag (tag hook, in the spilled fluid), stasis_fluid_vial (drainage channel)
   │
-  └─ Move: to Containment Corridor (hub)
+  └─ Move: to Containment Corridor (hub; the black cat, the alien status panel)
       │
       ├─ LEFT → Processing Lab
       │   ├─ Take: surgical_probe (instrument rack)
       │   ├─ USE surgical_probe ON restraint straps → restraint_strap (probe is kept)
-      │   └─ LOOK lab terminal → Lab Terminal close-up (glyph keypad, locked)
+      │   └─ LOOK lab terminal → Lab Terminal close-up (glyph keypad, locked; 6 wrong codes call a hunter drone)
       │
       ├─ FAR END → Feeding Station (secondary hub)
-      │   ├─ Take: nutrient_paste_tube; talk to the caged prisoner (4-way dialogue)
-      │   ├─ → Morgue: HAND the carcass hook in the open drawer → carcass_hook
-      │   │            (also: severed_neural_tendril)
-      │   └─ → Specimen Archive: data crystal, reading device, holographic display (lore)
+      │   ├─ Take: nutrient_paste_tube; the caged Keth-Vari speaks into your head (dialogue: bond, promise, paste)
+      │   ├─ → Morgue: HAND the carcass hook on the rail over the drawers → carcass_hook
+      │   └─ → Specimen Archive: data crystal, reading device, holographic display (lore, toys)
       │
-      ├─ COMBINE restraint_strap + carcass_hook → grappling_line
-      ├─ Back in Stasis Hold: USE grappling_line ON the walkway gap → gap crossed
-      │   └─ LOOK cataloguer robot → close-up: the four glyphs (fern, curl, sprout, sprout)
+      ├─ COMBINE restraint_strap + carcass_hook → grappling_line (consumed)
+      ├─ Back in Stasis Hold: USE grappling_line ON the walkway gap → the line is rigged
+      │   ├─ HAND the rigged line → climb across hand over hand to the far ledge (a second floor)
+      │   └─ LOOK cataloguer robot (from the ledge) → close-up: the four glyphs (fern, curl, sprout, sprout)
       │
       ├─ Lab Terminal close-up: enter the glyph code on the keypad widget
-      │   └─ arms the Emergency Override in the security close-up
+      │   └─ arms the Emergency Override in the Security Hub (its button starts to glow)
       │
-      ├─ RIGHT → Security Hub
-      │   ├─ Take: containment_key_card (key card drawer), emergency_suit_helmet (emergency cabinet)
-      │   └─ LOOK console → Security Console close-up: press the lit override
-      │       └─ security_locks_overridden → the corridor vent grate unlocks
+      ├─ RIGHT → Security Hub (first visit: the Curator sighting; the hunter drone starts its sweep)
+      │   ├─ Take: containment_key_card (key card drawer), emergency helmet (emergency cabinet)
+      │   └─ HAND the override: flip the cover, then press (needs probe, helmet and key card)
+      │       └─ security_locks_overridden → alarm, red strobe, the prisoner escapes,
+      │          the corridor grate opens, hunter drones wait in the side rooms
       │
-      └─ FLOOR GRATE → Ventilation Shaft (take: ventilation_map) → Vent Junction → maze
-          ├─ Gas-filled passage: needs the helmet (☠ without it)
-          ├─ Fan chamber: USE surgical_probe ON fan mechanism (probe consumed; ☠ walking in)
-          ├─ Optional: collapsed section (crew_datapad, hidden choir_access_chip)
-          └─ Exit passage → Airlock Bay (END)
-              └─ USE containment_key_card ON airlock override panel
+      └─ FLOOR GRATE → Ventilation Shaft → Vent Junction → the v6 maze (see vent-maze-design.md)
+          └─ … → Airlock Bay (END): the key card opens the window's shutters → Earth → End of Act 1
 ```
+
+The soft-lock search does not yet prove the first floor in one exhaustive run (it is too big); the maze is proven zone by zone (`python3 scripts/make.py prove`).
 
 ---
 
 ## Background Regeneration Prompts (Gemini / Imagen 3)
 
-Each prompt follows the standard formula. Use these to regenerate backgrounds that better align with the hotspot layout described above.
+> **Historical.** These are the prompts the first Act 1 backgrounds were made with (Imagen 3, the old prefix/suffix formula). The rooms have since been edited with magenta-mask Nano Banana edits merged by `scripts/merge_bg_edit.py`, so regenerating from these would lose that work. For new art use `docs/ART_GUIDE.md` (one complete prompt per step, the room attached as a reference).
+
+Each prompt follows the standard formula.
 
 ### Common Prefix
 ```

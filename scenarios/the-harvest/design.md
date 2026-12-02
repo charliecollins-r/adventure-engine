@@ -34,6 +34,8 @@ Five acts. Fifty views. Thirty patterns. Multiple endings — from selfish escap
 
 ### How to Use These Prompts
 
+> **Historical (Dec 2026).** These prompts use the original formula ("Hand-painted game background art in the style of 1990s Sierra On-Line…", Imagen 3 via Gemini). Act 1's backgrounds were made from them and then reworked with magenta-mask edits, so the Act 1 entries no longer describe what is in the game; the Act 2-5 entries are first drafts for rooms not yet built. For any new picture, use the current method in [`docs/ART_GUIDE.md`](../../docs/ART_GUIDE.md) (one complete, copy-ready prompt per step with the reference pictures attached), and the room-by-room state of Act 1 in [`act1-level-design.md`](act1-level-design.md).
+
 Each entry below includes the filename and a ready-to-paste prompt for **Google Gemini (free tier)**. Tips for best results:
 - Use Gemini's image generation (Imagen 3 via Gemini)
 - Specify "game background art" and "16:9 aspect ratio" in every prompt

@@ -242,10 +242,6 @@
   "verb": "hand"
  },
  {
-  "do": "examine",
-  "item": "grandpas_drawing"
- },
- {
   "do": "interact",
   "obj": "balloon_drawing",
   "verb": "talk"
