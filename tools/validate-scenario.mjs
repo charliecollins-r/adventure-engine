@@ -138,6 +138,29 @@ function effs(es, ctx) {
   }
 }
 const asset = (p, ctx) => { if (p && !existsSync(join(dir, p))) errors.push(`${ctx}: missing file ${p}`); };
+// talk_overlay (sprite sets and object sprites): the file, its shapes and size, one anchor per frame/column, patches inside the frame
+const pngSize = (p) => { try { const b = readFileSync(join(dir, p)); return b.toString('ascii', 12, 16) === 'IHDR' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; } catch { return null; } };
+function checkTalkOverlay(t, base, ctx) {
+  if (!t) return;
+  ctx = `${ctx}.talk_overlay`;
+  if (!t.file) { errors.push(`${ctx}: no file`); return; }
+  asset(t.file, ctx);
+  const cols = base.columns || 1, rows = base.rows || 1, n = cols * rows;
+  if (!(t.shapes >= 1)) errors.push(`${ctx}: "shapes" must be at least 1 (rows of the overlay sheet, closed to wide open)`);
+  if (!(t.frame_width > 0 && t.frame_height > 0)) { errors.push(`${ctx}: frame_width and frame_height must be positive`); return; }
+  const oc = t.columns ?? 1;
+  if (![1, cols, n].includes(oc)) errors.push(`${ctx}: columns ${oc} must be 1, the sprite's columns (${cols}) or columns x rows (${n})`);
+  const an = t.anchor || [];
+  if (![1, cols, n].includes(an.length)) errors.push(`${ctx}: ${an.length} anchors; give 1, one per column (${cols}) or one per frame (${n})`);
+  an.forEach((a, i) => {
+    if (!Array.isArray(a) || a.length !== 2 || a.some((v) => typeof v !== 'number')) { errors.push(`${ctx}: anchor #${i} must be [x, y]`); return; }
+    if (base.frame_width && base.frame_height && (a[0] < 0 || a[1] < 0 || a[0] + t.frame_width > base.frame_width || a[1] + t.frame_height > base.frame_height))
+      warnings.push(`${ctx}: anchor #${i} [${a}] puts the ${t.frame_width}x${t.frame_height} patch outside the ${base.frame_width}x${base.frame_height} frame`);
+  });
+  const size = /\.png$/i.test(t.file) ? pngSize(t.file) : null;
+  if (size && (size[0] < oc * t.frame_width || size[1] < t.shapes * t.frame_height))
+    errors.push(`${ctx}: ${t.file} is ${size[0]}x${size[1]}, smaller than ${oc} x ${t.shapes} patches of ${t.frame_width}x${t.frame_height}`);
+}
 
 // Meters, cycles, pursuers, player actions (SCENARIO_SCHEMA: Meters ... Rhythm widget)
 for (const m of s.meters || []) {
@@ -251,6 +274,7 @@ for (const o of s.objects) {
   const { x, y } = o.position || {}; const { width: w, height: h } = o.size || {};
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
+    checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
   for (const it of o.interactions || []) {
@@ -287,7 +311,10 @@ for (const c of s.combinations || []) {
 }
 for (const [k, p] of Object.entries(s.setting?.sounds || {})) asset(p, `setting.sounds.${k}`);
 const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : ambient ? [ambient] : []).forEach(p => asset(p, 'setting.ambient_audio'));
-if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) asset(ss.file, `character.sprite_sets.${k}`);
+if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
+  asset(ss.file, `character.sprite_sets.${k}`);
+  checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
+}
 
 const scopedItemRefs = new Set();
 for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) if (it.item) scopedItemRefs.add(it.item);

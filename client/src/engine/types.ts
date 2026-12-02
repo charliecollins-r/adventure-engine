@@ -305,6 +305,30 @@ export interface IntroLine {
 
 /** Where a sprite's mouth is, so it can open while the player speaks (no extra art needed): one point per column
  *  of the sheet (frame pixels, the middle of the closed mouth), the mouth's width, and how far it opens. */
+/**
+ * A mouth-only talking overlay: small mouth patches drawn over the sprite's current frame while its voice plays,
+ * instead of a whole second sheet per mouth shape. The overlay sheet has one row per shape, from closed (row 0) to
+ * wide open (the last row); its columns are 1 (one patch for every frame), the base sheet's columns (a patch per
+ * column, when the face turns or rocks), or columns x rows (a patch per frame, row-major). Silent, nothing is drawn:
+ * the base frame already has the closed mouth. `tools/advkit/sprites.py` → talk_overlay() cuts one from a full talk
+ * sheet. See SCENARIO_SCHEMA → "Talking overlays".
+ */
+export interface TalkOverlay {
+  file: string;
+  /** One patch's size, in the base sheet's frame pixels. */
+  frame_width: number;
+  frame_height: number;
+  /** Mouth shapes (rows of the overlay sheet), closed to wide open. */
+  shapes: number;
+  /** Top-left of the patch inside the base frame: one [x, y] for every frame, one per base column, or one per
+   *  frame (base columns x rows, row-major). */
+  anchor: XY[];
+  /** Columns of the overlay sheet: 1, the base columns, or base columns x rows. Default 1. */
+  columns?: number;
+  /** Character sprite sets: the facings it is drawn for. Default every facing but "up" (his back has no mouth). */
+  directions?: ('down' | 'left' | 'right' | 'up')[];
+}
+
 export interface MouthSpec {
   points: XY[];
   width: number;
@@ -746,6 +770,8 @@ export interface ObjectSprite {
    *  size, one row per mouth shape from closed to wide open. While a spoken line plays, the sprite keeps its current
    *  column and shows the row that matches how loud the voice is. */
   talk?: { file: string; rows: number };
+  /** Mouth patches over the current frame while a spoken line plays (wins over `talk`; far smaller files). */
+  talk_overlay?: TalkOverlay;
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
@@ -987,6 +1013,9 @@ export interface SpriteSet {
   talk?: string;
   /** Instead of (or without) talk frames: where the mouth is on each column, opened over the art while he speaks. */
   mouth?: MouthSpec;
+  /** Mouth patches drawn over this set's current frame while he speaks (wins over `talk` and `mouth`); the set keeps
+   *  animating underneath. */
+  talk_overlay?: TalkOverlay;
   /** "top": the character's point is the top-centre of the frame (hands on a rope he hangs from), not the feet.
    *  For hanging and climbing poses used with the traverse effect. No shadow is drawn. Default "feet". */
   anchor?: 'feet' | 'top';

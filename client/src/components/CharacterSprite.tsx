@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
+import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
+import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -38,6 +40,7 @@ function preloadSheets(scenarioId: string, config: CharacterConfig) {
     img.src = url;
     img.decode?.().catch(() => {});
     preloaded.set(url, img);
+    preloadOverlay(scenarioId, set.talk_overlay);
   }
 }
 
@@ -64,7 +67,9 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   const baseSet = config.sprite_sets[placement.sprite_set];
-  const talkName = mouth !== null && placement.frame === undefined ? baseSet?.talk : undefined;
+  // A set with a talk_overlay keeps animating and gets mouth patches drawn over it instead (see below).
+  const overlay = baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
+  const talkName = mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
   // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
   const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
   const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
@@ -208,7 +213,10 @@ export function CharacterSprite({
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
       <div data-object-hotspot style={style} onClick={handleClick}>
-        {!talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+        {overlay
+          ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
+              column={frame} row={row} openness={mouth} scale={scale} />
+          : !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
       </div>
       {overlayElements}
     </>
