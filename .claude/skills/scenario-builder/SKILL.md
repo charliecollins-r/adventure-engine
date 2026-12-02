@@ -198,6 +198,7 @@ palette colors]. No text, no UI elements, no characters.
 
 ### Prompt Tips That Actually Work
 
+- **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
 - If results are too bright/friendly, add: "dark atmosphere, muted colors, unsettling"
 - If results have wrong aspect ratio, re-emphasize "16:9 aspect ratio, 1920x1080"
 - If you get 3D renders, add: "hand-painted, painterly style, lush detailed backgrounds"

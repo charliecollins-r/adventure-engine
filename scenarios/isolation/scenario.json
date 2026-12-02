@@ -254,7 +254,9 @@
       "id": "cell",
       "name": "Cell D-14",
       "background_key": "cell_day",
+      "background_file": "backgrounds/cell_day.webp",
       "objects": [
+        "wall_shelf",
         "cell_door",
         "door_window",
         "food_slot",
@@ -435,11 +437,64 @@
           ]
         },
         {
-          "text": "Dunleavy runs the yard. On a yard-day morning, slip him the stamps through the door, once you know what he owes.",
+          "text": "The request form on the shelf can ask for more than paper dreams: the step-down program gets you evening chow with other people. Use the pencil on it.",
           "when": [
             {
               "type": "has_item",
-              "item": "stamp_book"
+              "item": "pencil_stub"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "false"
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "chow_left",
+              "value": "0"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Dunleavy runs the yard. On a yard-day morning, slip him the stamps through the door, once you know what he owes.",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "stamp_book"
+                },
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                }
+              ]
             }
           ]
         },
@@ -490,7 +545,9 @@
       "id": "cell_night",
       "name": "Cell D-14, Night",
       "background_key": "cell_night",
+      "background_file": "backgrounds/cell_night.webp",
       "objects": [
+        "wall_shelf",
         "cell_door",
         "door_window",
         "food_slot",
@@ -595,6 +652,7 @@
       "id": "yard",
       "name": "Yard Cage",
       "background_key": "yard",
+      "background_file": "backgrounds/yard.webp",
       "objects": [
         "cage_roof",
         "yard_gate",
@@ -723,6 +781,7 @@
       "id": "showers",
       "name": "Shower Block",
       "background_key": "showers",
+      "background_file": "backgrounds/showers.webp",
       "objects": [
         "shower_bars",
         "shower_head",
@@ -803,15 +862,92 @@
       ]
     },
     {
+      "id": "chase_dark",
+      "name": "The Pipe Chase",
+      "background_key": "chase_dark",
+      "background_file": "backgrounds/chase_dark.webp",
+      "objects": [
+        "chase_hole",
+        "chase_dark"
+      ],
+      "hints": [
+        {
+          "text": "It's pitch black. Use the penlight."
+        }
+      ]
+    },
+    {
+      "id": "chow_hall",
+      "name": "Chow Hall",
+      "background_key": "chow_hall",
+      "objects": [
+        "serving_line",
+        "kitchen_door",
+        "dish_cart",
+        "left_table",
+        "tank",
+        "ruiz",
+        "chow_clock",
+        "metal_detector"
+      ],
+      "hints": [
+        {
+          "text": "Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."
+        },
+        {
+          "text": "Ruiz holds Dunleavy's debt. Ask him what would clear it.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Ruiz wants music. Shoes's radio plays, once it's fixed.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "flag_not",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Anything metal sets off the detector at the door. Put it back where you found it before you leave.",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "chase",
       "name": "The Pipe Chase",
       "background_key": "chase",
+      "background_file": "backgrounds/chase.webp",
       "objects": [
         "chase_hole",
         "chase_pipes",
         "left_gate",
-        "right_passage",
-        "chase_dark"
+        "right_passage"
       ],
       "hints": [
         {
@@ -880,7 +1016,13 @@
     "mirror_taken": "false",
     "chase_lit": "false",
     "time": "morning",
-    "sched": "yard"
+    "sched": "yard",
+    "chow_privilege": "false",
+    "chow_left": "3",
+    "ate_chow": "false",
+    "spoon_gone": "false",
+    "tank_fed": "false",
+    "marker_given": "false"
   },
   "items": [
     {
@@ -1370,6 +1512,60 @@
       ]
     },
     {
+      "id": "steel_spoon",
+      "name": "Steel Spoon",
+      "description": "A real steel spoon from the chow hall.",
+      "icon": "knife",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A steel spoon. Heavy, real, and exactly the kind of metal a metal detector was built for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pie_tin",
+      "name": "Pie Tin",
+      "description": "A shiny aluminium pie tin.",
+      "icon": "mirror",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruiz_marker",
+      "name": "Dunleavy's Marker",
+      "description": "A page torn from Ruiz's notebook.",
+      "icon": "note",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A notebook page: DUNLEAVY, $300, crossed out twice and marked PAID in Ruiz's tidy hand. Worth more than stamps to the right man."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "tunnel_map",
       "name": "Tunnel Map",
       "description": "A hand-drawn map of the steam tunnels.",
@@ -1466,12 +1662,12 @@
       "name": "Cell Door",
       "description": "Riveted steel, painted the green of old hospitals.",
       "position": {
-        "x": 800,
-        "y": 120
+        "x": 788,
+        "y": 70
       },
       "size": {
-        "width": 150,
-        "height": 465
+        "width": 95,
+        "height": 592
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -1754,6 +1950,212 @@
           ]
         },
         {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "chow_left",
+              "value": "0"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "choices": [
+                {
+                  "label": "Coming.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "3"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "1"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "ate_chow",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "chow_hall"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not tonight.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Your loss. That's one meal you don't get back.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "chow_left",
+              "value": "0"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "choices": [
+                {
+                  "label": "Coming.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "3"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "1"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "ate_chow",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "chow_hall"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not tonight.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Your loss. That's one meal you don't get back.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "verb": "talk",
           "when": [
             {
@@ -1918,6 +2320,75 @@
         },
         {
           "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14.\" He folds it into his shirt pocket like it's a love letter. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "ruiz_marker"
+            },
+            {
+              "type": "set_flag",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "bribe",
+              "points": 3
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "showers"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's Kroll on the door today. The marker's for Dunleavy's eyes only."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy does the mornings on yard days. I'll show him then."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "stamp_book",
           "when": [
             {
@@ -1956,12 +2427,12 @@
       "name": "Door Window",
       "description": "A narrow pane of wired glass.",
       "position": {
-        "x": 845,
-        "y": 180
+        "x": 816,
+        "y": 141
       },
       "size": {
-        "width": 60,
-        "height": 120
+        "width": 34,
+        "height": 159
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -2043,12 +2514,12 @@
       "name": "Shoes",
       "description": "Shoes, the trusty, at the window with his food cart.",
       "position": {
-        "x": 845,
-        "y": 180
+        "x": 816,
+        "y": 141
       },
       "size": {
-        "width": 60,
-        "height": 120
+        "width": 34,
+        "height": 159
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -2268,12 +2739,12 @@
       "name": "Food Slot",
       "description": "A steel flap at waist height.",
       "position": {
-        "x": 835,
-        "y": 360
+        "x": 807,
+        "y": 339
       },
       "size": {
-        "width": 80,
-        "height": 40
+        "width": 51,
+        "height": 74
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -2330,12 +2801,12 @@
       "name": "Breakfast Tray",
       "description": "A grey plastic tray on the open slot.",
       "position": {
-        "x": 830,
-        "y": 340
+        "x": 805,
+        "y": 395
       },
       "size": {
-        "width": 95,
-        "height": 30
+        "width": 60,
+        "height": 24
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -2438,12 +2909,12 @@
       "name": "Gap Under the Door",
       "description": "A dark half-inch under the door.",
       "position": {
-        "x": 810,
-        "y": 585
+        "x": 788,
+        "y": 662
       },
       "size": {
-        "width": 140,
-        "height": 30
+        "width": 100,
+        "height": 22
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -2679,12 +3150,12 @@
       "name": "Bunk",
       "description": "A steel bunk bolted to the wall.",
       "position": {
-        "x": 40,
-        "y": 400
+        "x": 42,
+        "y": 403
       },
       "size": {
-        "width": 340,
-        "height": 160
+        "width": 317,
+        "height": 197
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -2940,6 +3411,11 @@
               "object": "shoes_face"
             },
             {
+              "type": "set_flag",
+              "flag": "ate_chow",
+              "value": "false"
+            },
+            {
               "type": "set_view",
               "view": "cell"
             },
@@ -2966,6 +3442,27 @@
                 {
                   "type": "message",
                   "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "pending"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
                 }
               ]
             }
@@ -3053,6 +3550,11 @@
               "object": "shoes_face"
             },
             {
+              "type": "set_flag",
+              "flag": "ate_chow",
+              "value": "false"
+            },
+            {
               "type": "set_view",
               "view": "cell"
             },
@@ -3079,6 +3581,27 @@
                 {
                   "type": "message",
                   "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "pending"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
                 }
               ]
             }
@@ -3176,12 +3699,12 @@
       "name": "Dummy",
       "description": "A lumpy someone asleep under the blanket.",
       "position": {
-        "x": 150,
-        "y": 395
+        "x": 120,
+        "y": 420
       },
       "size": {
         "width": 200,
-        "height": 60
+        "height": 45
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -3240,12 +3763,12 @@
       "name": "Wool Blanket",
       "description": "A grey state-issue blanket, folded at the foot of the bunk.",
       "position": {
-        "x": 60,
-        "y": 395
+        "x": 87,
+        "y": 459
       },
       "size": {
-        "width": 90,
-        "height": 50
+        "width": 199,
+        "height": 71
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3316,12 +3839,12 @@
       "name": "Sheet",
       "description": "A thin white sheet over the mattress.",
       "position": {
-        "x": 260,
-        "y": 405
+        "x": 240,
+        "y": 400
       },
       "size": {
         "width": 110,
-        "height": 45
+        "height": 50
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3392,12 +3915,12 @@
       "name": "Slit Window",
       "description": "A window four inches wide.",
       "position": {
-        "x": 250,
-        "y": 90
+        "x": 361,
+        "y": 86
       },
       "size": {
-        "width": 40,
-        "height": 210
+        "width": 33,
+        "height": 172
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3458,12 +3981,12 @@
       "name": "Bible",
       "description": "A worn black Bible on the shelf.",
       "position": {
-        "x": 420,
-        "y": 200
+        "x": 403,
+        "y": 274
       },
       "size": {
-        "width": 55,
-        "height": 45
+        "width": 54,
+        "height": 34
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3551,12 +4074,12 @@
       "name": "Bread Chess Set",
       "description": "A chess set moulded out of bread.",
       "position": {
-        "x": 478,
-        "y": 200
+        "x": 464,
+        "y": 272
       },
       "size": {
-        "width": 55,
-        "height": 45
+        "width": 72,
+        "height": 35
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3641,14 +4164,14 @@
     {
       "id": "request_form",
       "name": "Request Form",
-      "description": "An inmate request form, blank on the back.",
+      "description": "A pad of inmate request forms.",
       "position": {
-        "x": 540,
-        "y": 205
+        "x": 538,
+        "y": 268
       },
       "size": {
-        "width": 30,
-        "height": 40
+        "width": 16,
+        "height": 30
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3663,7 +4186,7 @@
           "then": [
             {
               "type": "message",
-              "text": "An INMATE REQUEST form: medical, dental, legal, other. Nobody has ever got anything with one. But the back is blank, and blank paper in here is gold."
+              "text": "A pad of INMATE REQUEST forms: medical, dental, legal, other. Nobody gets anything with one. Almost nobody. But the backs are blank, and blank paper in here is gold."
             }
           ]
         },
@@ -3690,83 +4213,97 @@
         {
           "verb": "use_item",
           "item": "pencil_stub",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "kite_read",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Write what? I don't know what we need yet. Preacher seems to have a plan; I should find out what it is."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "pencil_stub",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "flag_is",
-                  "flag": "order_sent",
-                  "value": "true"
-                },
-                {
-                  "type": "has_item",
-                  "item": "order_kite"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I've already sent my order. I'm not writing the warden a thank-you note."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "pencil_stub",
           "when": [],
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "I lick the pencil. On the back of the form, in Preacher's word-numbers, I write:",
+              "prompt": "I lick the pencil and pull a form off the pad. What do I write?",
               "choices": [
                 {
-                  "label": "\"Two hacksaw blades. A light. The tunnel map.\"",
+                  "label": "On the back, in Preacher's book code: what I need from outside.",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "I count out the words in the Good Book and fold it small. An order a man could escape with."
+                      "type": "show_dialogue",
+                      "prompt": "In the Good Book's numbers, I write:",
+                      "choices": [
+                        {
+                          "label": "\"Two hacksaw blades. A light. The tunnel map.\"",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I count out the words and fold it small. An order a man could escape with."
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "order_kite"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"A gun.\"",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me."
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"A cheeseburger.\"",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
                     },
                     {
-                      "type": "add_item",
+                      "type": "flag_not",
+                      "flag": "order_sent",
+                      "value": "true"
+                    },
+                    {
+                      "type": "not_has_item",
                       "item": "order_kite"
                     }
                   ]
                 },
                 {
-                  "label": "\"A gun.\"",
+                  "label": "On the front: OTHER. \"Request step-down program. Evening chow.\"",
                   "then": [
                     {
                       "type": "message",
-                      "text": "I picture Preacher reading that. I picture his face. I rub it out. Nobody's getting shot over me."
+                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Two weeks of good behaviour, the rule book says. Let's see if anybody reads the rule book."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "chow_privilege",
+                      "value": "pending"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_privilege",
+                      "value": "false"
                     }
                   ]
                 },
                 {
-                  "label": "\"A cheeseburger.\"",
+                  "label": "Nothing. Not yet.",
                   "then": [
                     {
                       "type": "message",
-                      "text": "Tempting. So tempting. I rub it out. Escape first, cheeseburger second."
+                      "text": "I put the pencil down. Blank paper is a promise. I'll keep it for now."
                     }
                   ]
                 }
@@ -3777,16 +4314,67 @@
       ]
     },
     {
+      "id": "wall_shelf",
+      "name": "Upper Shelf",
+      "description": "A second steel shelf bolted above the bunk.",
+      "position": {
+        "x": 42,
+        "y": 242
+      },
+      "size": {
+        "width": 315,
+        "height": 77
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Upper Shelf"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A second steel shelf over the bunk, for the cellmate they promised and never sent. It holds dust and a view of the ceiling."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Nice to have the place to myself.\" Nobody argues."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "toilet_paper_roll",
       "name": "Toilet Paper",
       "description": "A roll of grey toilet paper.",
       "position": {
-        "x": 572,
-        "y": 205
+        "x": 556,
+        "y": 272
       },
       "size": {
-        "width": 25,
-        "height": 40
+        "width": 14,
+        "height": 26
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -3840,12 +4428,12 @@
       "name": "Toothpaste",
       "description": "A squeezed tube of toothpaste.",
       "position": {
-        "x": 598,
-        "y": 210
+        "x": 571,
+        "y": 284
       },
       "size": {
-        "width": 22,
-        "height": 35
+        "width": 14,
+        "height": 14
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -3899,12 +4487,12 @@
       "name": "Floor Grille",
       "description": "A rusted iron grille at the foot of the back wall.",
       "position": {
-        "x": 470,
-        "y": 470
+        "x": 431,
+        "y": 427
       },
       "size": {
-        "width": 100,
-        "height": 70
+        "width": 103,
+        "height": 79
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -4062,8 +4650,26 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "set_view",
-              "view": "chase"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chase_lit",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "chase"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "chase_dark"
+                }
+              ]
             }
           ]
         },
@@ -4105,8 +4711,26 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "set_view",
-              "view": "chase"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chase_lit",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "chase"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "chase_dark"
+                }
+              ]
             }
           ]
         },
@@ -4271,12 +4895,12 @@
       "name": "Hole in the Wall",
       "description": "A black square into the crawlspace.",
       "position": {
-        "x": 470,
-        "y": 470
+        "x": 431,
+        "y": 427
       },
       "size": {
-        "width": 100,
-        "height": 70
+        "width": 103,
+        "height": 79
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -4310,8 +4934,26 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "set_view",
-              "view": "chase"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chase_lit",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "chase"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "chase_dark"
+                }
+              ]
             }
           ]
         },
@@ -4342,8 +4984,26 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "set_view",
-              "view": "chase"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chase_lit",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "chase"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "chase_dark"
+                }
+              ]
             }
           ]
         },
@@ -4376,12 +5036,12 @@
       "name": "Toilet",
       "description": "A stainless-steel toilet and sink in one unit.",
       "position": {
-        "x": 620,
-        "y": 380
+        "x": 604,
+        "y": 370
       },
       "size": {
-        "width": 90,
-        "height": 180
+        "width": 94,
+        "height": 202
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -4752,12 +5412,12 @@
       "name": "Sink",
       "description": "The little steel sink on top of the toilet unit.",
       "position": {
-        "x": 640,
-        "y": 360
+        "x": 604,
+        "y": 326
       },
       "size": {
-        "width": 70,
-        "height": 30
+        "width": 74,
+        "height": 44
       },
       "visual": {
         "color": "rgba(160,200,220,0.35)",
@@ -4833,12 +5493,12 @@
       "name": "Steel Mirror",
       "description": "A polished-steel mirror bolted over the sink.",
       "position": {
-        "x": 650,
-        "y": 230
+        "x": 611,
+        "y": 188
       },
       "size": {
-        "width": 80,
-        "height": 90
+        "width": 62,
+        "height": 114
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -4895,12 +5555,12 @@
       "name": "Caged Light",
       "description": "A bulb in a steel cage.",
       "position": {
-        "x": 430,
-        "y": 20
+        "x": 444,
+        "y": 9
       },
       "size": {
-        "width": 100,
-        "height": 60
+        "width": 76,
+        "height": 61
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -4973,11 +5633,11 @@
       "description": "The wall I share with D-13.",
       "position": {
         "x": 0,
-        "y": 120
+        "y": 100
       },
       "size": {
         "width": 40,
-        "height": 400
+        "height": 330
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -5028,12 +5688,12 @@
       "name": "Cage Gate",
       "description": "The cage's gate, and Dunleavy outside it.",
       "position": {
-        "x": 20,
-        "y": 220
+        "x": 35,
+        "y": 155
       },
       "size": {
-        "width": 120,
-        "height": 380
+        "width": 132,
+        "height": 515
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -5201,12 +5861,12 @@
       "name": "Camera",
       "description": "A security camera on a pole.",
       "position": {
-        "x": 560,
-        "y": 60
+        "x": 555,
+        "y": 117
       },
       "size": {
-        "width": 50,
-        "height": 170
+        "width": 69,
+        "height": 342
       },
       "visual": {
         "color": "rgba(220,90,90,0.40)",
@@ -5268,12 +5928,12 @@
       "name": "Treeline",
       "description": "Pines and marsh beyond the wall.",
       "position": {
-        "x": 300,
-        "y": 180
+        "x": 202,
+        "y": 183
       },
       "size": {
-        "width": 350,
-        "height": 110
+        "width": 586,
+        "height": 126
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5470,7 +6130,7 @@
       },
       "size": {
         "width": 960,
-        "height": 60
+        "height": 85
       },
       "visual": {
         "color": "rgba(200,200,200,0.25)",
@@ -5647,7 +6307,7 @@
       "description": "A knotted grey sock on the mesh roof.",
       "position": {
         "x": 420,
-        "y": 10
+        "y": 20
       },
       "size": {
         "width": 90,
@@ -5813,12 +6473,12 @@
       "name": "Preacher",
       "description": "An old man in the next cage.",
       "position": {
-        "x": 700,
-        "y": 260
+        "x": 800,
+        "y": 250
       },
       "size": {
-        "width": 240,
-        "height": 340
+        "width": 150,
+        "height": 400
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -5909,12 +6569,12 @@
       "name": "Drain Grate",
       "description": "A small iron drain in the cage floor.",
       "position": {
-        "x": 380,
-        "y": 600
+        "x": 440,
+        "y": 606
       },
       "size": {
-        "width": 90,
-        "height": 50
+        "width": 87,
+        "height": 52
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5960,12 +6620,12 @@
       "name": "Dandelion",
       "description": "A dandelion in a crack.",
       "position": {
-        "x": 250,
-        "y": 560
+        "x": 255,
+        "y": 480
       },
       "size": {
-        "width": 50,
-        "height": 60
+        "width": 62,
+        "height": 85
       },
       "visual": {
         "color": "rgba(240,220,60,0.45)",
@@ -6011,12 +6671,12 @@
       "name": "Basketball",
       "description": "A deflated basketball.",
       "position": {
-        "x": 610,
-        "y": 590
+        "x": 760,
+        "y": 500
       },
       "size": {
-        "width": 70,
-        "height": 50
+        "width": 58,
+        "height": 76
       },
       "visual": {
         "color": "rgba(220,120,60,0.40)",
@@ -6062,12 +6722,12 @@
       "name": "Bars",
       "description": "The stall's barred door, and the guards outside.",
       "position": {
-        "x": 800,
-        "y": 90
+        "x": 788,
+        "y": 20
       },
       "size": {
-        "width": 150,
-        "height": 520
+        "width": 172,
+        "height": 680
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6235,12 +6895,12 @@
       "name": "Shower",
       "description": "A push-button shower head.",
       "position": {
-        "x": 380,
-        "y": 120
+        "x": 430,
+        "y": 80
       },
       "size": {
-        "width": 180,
-        "height": 440
+        "width": 100,
+        "height": 300
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -6286,12 +6946,12 @@
       "name": "Drain",
       "description": "A round floor drain.",
       "position": {
-        "x": 430,
-        "y": 600
+        "x": 446,
+        "y": 606
       },
       "size": {
-        "width": 70,
-        "height": 40
+        "width": 74,
+        "height": 44
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -6378,11 +7038,11 @@
       "name": "Soap",
       "description": "A fresh bar of white soap in the dish.",
       "position": {
-        "x": 580,
-        "y": 330
+        "x": 567,
+        "y": 315
       },
       "size": {
-        "width": 60,
+        "width": 56,
         "height": 40
       },
       "visual": {
@@ -6442,11 +7102,11 @@
       "name": "Soap Dish",
       "description": "A small steel soap dish.",
       "position": {
-        "x": 580,
-        "y": 330
+        "x": 567,
+        "y": 315
       },
       "size": {
-        "width": 60,
+        "width": 56,
         "height": 40
       },
       "visual": {
@@ -6493,12 +7153,12 @@
       "name": "Loose Mirror",
       "description": "A small steel mirror hanging by one screw.",
       "position": {
-        "x": 680,
-        "y": 200
+        "x": 701,
+        "y": 159
       },
       "size": {
-        "width": 80,
-        "height": 100
+        "width": 59,
+        "height": 164
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -6613,12 +7273,12 @@
       "name": "Mop Bucket",
       "description": "Shoes's mop bucket on wheels.",
       "position": {
-        "x": 60,
-        "y": 420
+        "x": 150,
+        "y": 262
       },
       "size": {
-        "width": 160,
-        "height": 200
+        "width": 153,
+        "height": 399
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -6664,12 +7324,12 @@
       "name": "Extractor Fan",
       "description": "A fan behind bars, high on the wall.",
       "position": {
-        "x": 120,
-        "y": 40
+        "x": 61,
+        "y": 28
       },
       "size": {
-        "width": 140,
-        "height": 100
+        "width": 101,
+        "height": 158
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -6784,13 +7444,13 @@
               "value": "true"
             },
             {
-              "type": "hide_object",
-              "object": "chase_dark"
-            },
-            {
               "type": "add_score",
               "id": "lit",
               "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
             }
           ]
         }
@@ -6801,12 +7461,12 @@
       "name": "Way Back",
       "description": "The hole back into my cell.",
       "position": {
-        "x": 20,
-        "y": 500
+        "x": 60,
+        "y": 430
       },
       "size": {
-        "width": 120,
-        "height": 160
+        "width": 85,
+        "height": 155
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6870,12 +7530,12 @@
       "name": "Iron Gate",
       "description": "A rusted gate across the left passage.",
       "position": {
-        "x": 115,
-        "y": 250
+        "x": 225,
+        "y": 150
       },
       "size": {
-        "width": 230,
-        "height": 320
+        "width": 225,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7049,12 +7709,12 @@
       "name": "Right Passage",
       "description": "A hot, hissing tunnel lit orange.",
       "position": {
-        "x": 575,
-        "y": 220
+        "x": 527,
+        "y": 122
       },
       "size": {
-        "width": 280,
-        "height": 360
+        "width": 240,
+        "height": 497
       },
       "visual": {
         "color": "rgba(230,120,40,0.35)",
@@ -7112,12 +7772,12 @@
       "name": "Pipes",
       "description": "Sweating iron pipes.",
       "position": {
-        "x": 380,
-        "y": 110
+        "x": 440,
+        "y": 0
       },
       "size": {
-        "width": 180,
-        "height": 120
+        "width": 120,
+        "height": 180
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -7153,6 +7813,728 @@
             {
               "type": "message",
               "text": "\"Thank you, Preacher.\" The pipes gurgle. Close enough."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metal_detector",
+      "name": "Metal Detector",
+      "description": "A walk-through metal detector at the door.",
+      "position": {
+        "x": 845,
+        "y": 144
+      },
+      "size": {
+        "width": 105,
+        "height": 432
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Detector (back)"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A walk-through metal detector at the only door, a CO beside it with a wand. Everybody in, everybody out, everybody beeps or doesn't. Anything metal on the way out and the whole hall knows."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Beep Beep",
+              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found what you were carrying in about four seconds. The step-down program ended there, and so did your privileges. Anything metal stays in the chow hall."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Beep Beep",
+              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found what you were carrying in about four seconds. The step-down program ended there, and so did your privileges. Anything metal stays in the chow hall."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
+            },
+            {
+              "type": "set_view",
+              "view": "cell"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
+            },
+            {
+              "type": "set_view",
+              "view": "cell"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Evening, officer.\" \"Keep walking, Mulvaney.\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serving_line",
+      "name": "Serving Line",
+      "description": "The steam table, and Shoes behind it.",
+      "position": {
+        "x": 288,
+        "y": 252
+      },
+      "size": {
+        "width": 432,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Serving Line"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "random_message",
+              "messages": [
+                "Shoes, out of the side of his mouth: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons last month. Guess where they went.\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen_door",
+      "name": "Kitchen Door",
+      "description": "A swinging door with a porthole.",
+      "position": {
+        "x": 96,
+        "y": 158
+      },
+      "size": {
+        "width": 115,
+        "height": 310
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Kitchen Door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A CO by the wall clears his throat. I let go of the door like it's hot. It is, a bit."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Inmates on step-down don't go in the kitchen. That's the deal, and the CO's face says it twice."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Through the porthole, the cook hits a high note. I applaud. He bows. Culture."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dish_cart",
+      "name": "Dish Cart",
+      "description": "A cart of stacked aluminium pie tins.",
+      "position": {
+        "x": 211,
+        "y": 360
+      },
+      "size": {
+        "width": 77,
+        "height": 130
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Dish Cart"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "pie_tin"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I slide a pie tin under my shirt. It's cold, it's shiny, and it's very, very metal."
+            },
+            {
+              "type": "add_item",
+              "item": "pie_tin"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "One's plenty. One might already be one too many."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Lemon meringue, Thursdays?\" The cart doesn't know. Nobody knows."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I slide the tin back onto the stack. Nobody saw. Probably."
+            },
+            {
+              "type": "remove_item",
+              "item": "pie_tin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left_table",
+      "name": "Steel Table",
+      "description": "A steel table bolted to the floor.",
+      "position": {
+        "x": 48,
+        "y": 504
+      },
+      "size": {
+        "width": 317,
+        "height": 130
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Steel Table"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "steel_spoon"
+            },
+            {
+              "type": "flag_not",
+              "flag": "spoon_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "spoon_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I palm the spoon. Real steel. Heavy. Good for digging, prying, everything a spork dreams of."
+            },
+            {
+              "type": "add_item",
+              "item": "steel_spoon"
+            },
+            {
+              "type": "set_flag",
+              "flag": "spoon_gone",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wipe the table. Old habits."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I say grace. Tank stares. I add a line about Tank."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I set the spoon back on the table, casual, like I was admiring the craftsmanship."
+            },
+            {
+              "type": "remove_item",
+              "item": "steel_spoon"
+            },
+            {
+              "type": "set_flag",
+              "flag": "spoon_gone",
+              "value": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tank",
+      "name": "Tank",
+      "description": "A very large man at the left table.",
+      "position": {
+        "x": 100,
+        "y": 380
+      },
+      "size": {
+        "width": 140,
+        "height": 130
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Tank"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I am not touching Tank. Nobody touches Tank."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Tank looks at my tray. Then at me. \"That your cornbread?\"",
+              "choices": [
+                {
+                  "label": "\"It's your cornbread, Tank.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_fed",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Food Fight",
+                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Look! A guard!\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruiz",
+      "name": "Ruiz",
+      "description": "A neat man at the corner table.",
+      "position": {
+        "x": 691,
+        "y": 324
+      },
+      "size": {
+        "width": 135,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Ruiz"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You don't touch Ruiz. You don't even touch Ruiz's table."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Ruiz looks at me over his glasses. \"D-14. The man who fixes things. Sit, if you have business.\"",
+              "choices": [
+                {
+                  "label": "\"Dunleavy owes you, doesn't he?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Ruiz smiles like a closing door. \"Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "debt",
+                      "points": 2
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What would it take to clear Dunleavy's marker?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out. What Dunleavy does then is between him and his conscience. And you.\""
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Here. It plays.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I hand him Shoes's little radio. He clicks it on: a saxophone. He closes his eyes for a whole bar. Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "ruiz_marker"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man looks at the trees and not at the camera.\""
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Mm.\" He's already back in his notebook."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chow_clock",
+      "name": "Clock",
+      "description": "A big wall clock behind a cage.",
+      "position": {
+        "x": 461,
+        "y": 58
+      },
+      "size": {
+        "width": 58,
+        "height": 72
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Clock"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Caged. Like the rest of us. At least it's going somewhere."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Slow down.\" It doesn't. Typical."
             }
           ]
         }

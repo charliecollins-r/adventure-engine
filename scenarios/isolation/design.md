@@ -16,9 +16,10 @@ Over about four in-game days Gus talks to Preacher through the bailed toilet bow
 | `cell_night` | The same cell after lights out | Preacher's cover, the dummy, the cut, the way in |
 | `yard` | Rooftop dog-run cage, on yard days (optional) | Camera on a `cycles` sweep (`camera_sweep`: away 8 s, watching 6 s) |
 | `showers` | Shower stall, on shower days (forced) | Overhear the debt, soap, drain hair, the loose mirror |
-| `chase` | The pipe chase behind the cell (finale) | Dark until the penlight; left to the river, right to a live boiler |
+| `chow_hall` | The chow hall, three evenings once step-down is approved (optional) | Ruiz the bookie (the debt, and Dunleavy's marker for a fixed radio), Tank and his cornbread, a steel spoon and pie tins that the metal detector catches |
+| `chase_dark`, `chase` | The pipe chase behind the cell (finale) | Pitch black until the penlight (`chase_dark` is the lit painting darkened); left to the river, right to a live boiler |
 
-Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers today, alternating from yard on day 1). The bunk moves time on (lights out, then sleep to the next morning). Every room repeats, so nothing can be missed for good.
+Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers today, alternating from yard on day 1). The bunk moves time on (lights out, then sleep to the next morning). Every room repeats, so nothing can be missed for good. The chow hall is the exception on purpose: the request form's step-down request (`chow_privilege` false, pending, true) gives three evening trips (`chow_left` 3 to 0), and everything there is a second route (the debt, Dunleavy's marker instead of the stamps) or trouble (the detector, Tank), never the only way.
 
 ## Proof
 
@@ -28,4 +29,4 @@ Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers
 
 ## Status
 
-Playable without art (every object is a labelled box). Next: the art runbook in the doc (Steps 1 to 36: rooms, state edits, Gus and his poses, the other people, things that move, icons), then sound stand-ins, then walking floors and hotspots fitted to the paintings. Remove `setting.dev_skip` before release.
+The owner's Gemini rooms are in for the cell (day and night), the yard, the showers and the pipe chase, pixelated by `scripts/build_backgrounds.py` (raw pictures in `backgrounds/raw/`), hotspots fitted to them. The chow hall has no painting yet (Step 5b), so it shows labelled boxes. Next: the rest of the runbook (state edits, Gus and his poses, the other people, things that move, icons, Steps 6 to 38), then sound stand-ins and walking floors. Remove `setting.dev_skip` before release.
