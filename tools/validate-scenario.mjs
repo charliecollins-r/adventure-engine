@@ -283,6 +283,7 @@ for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
+if (s.setting?.dev_skip) warnings.push(`setting.dev_skip is present (${[].concat(s.setting.dev_skip).length} testing shortcut(s)): players never see them (only ?dev shows them), but remove them before release`);
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {
   const ctx = `patrol ${p.id}`;
