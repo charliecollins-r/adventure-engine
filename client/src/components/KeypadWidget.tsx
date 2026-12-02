@@ -10,11 +10,13 @@ interface KeypadWidgetProps {
   onClose: () => void;
   /** Plays a key's sound or the fail sound (a setting.sounds key or a file path). */
   playSound?: (sound: string) => void;
+  /** config.reference's picture when its conditions hold (the player has the clue with them). */
+  referenceImage?: string;
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = (cfg.keys ?? []).map(normalize);
   const sol = cfg.solution;
@@ -72,6 +74,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       <div data-keypad-look={wood ? 'wood' : 'console'} style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}) }} onClick={(e) => e.stopPropagation()}>
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
         {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
+        {referenceImage && <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={styles.reference} />}
 
         <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
           {Array.from({ length }).map((_, i) => (
@@ -107,6 +110,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 }
 
 const styles: Record<string, CSSProperties> = {
+  reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
   actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
     position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.72)',

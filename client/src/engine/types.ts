@@ -839,6 +839,9 @@ export interface PuzzleWidgetConfig {
   press_sound?: string;
   /** A sound when a wrong code is entered (the buttons blink and start over). */
   fail_sound?: string;
+  /** A picture shown above the keys while `when` holds, e.g. the clue once the player carries it, so the code is
+   *  read off the picture rather than remembered from another screen. */
+  reference?: { image: string; when?: Condition[] };
   [key: string]: unknown;
 }
 

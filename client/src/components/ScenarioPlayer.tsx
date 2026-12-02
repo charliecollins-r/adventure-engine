@@ -1803,6 +1803,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onSubmit={handleWidgetSubmit}
           onClose={handleWidgetClose}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
+          referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
         />
       )}
 
