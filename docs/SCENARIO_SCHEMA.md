@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints)
+18. [Hints](#hints) · [Journal](#journal)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -201,6 +201,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `allow_undo` | boolean | no | Death screens offer **Undo last move**, which puts the game back to just before the fatal action. Default `true`; set `false` for a hardcore scenario. |
 | `sounds` | object | no | Sound effect paths. `room_transition`, `item_pickup` and `intro_voice` are played by the engine on those events, `noise` whenever the noise level jumps by 3 or more, `combine` when two items are combined successfully (falls back to `item_pickup`), `death` when the game ends in a death (the music fades out under it) and `win` when it ends in a win; any other key (e.g. `discovery`) can be played by name with the `play_sound` effect. |
 | `tutorial` | object | no | First-play tips: `{ "steps": [{ "text": "...", "done_when": "verb_changed" }] }`. Shown one at a time in the top-left of the picture after the intro; each moves on when the player does what `done_when` names: `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (shows a button). The box is click-through, has **Skip tutorial**, and is remembered per scenario in the browser. Hidden in `?dev`/`?skipIntro` mode unless the URL has `?tutorial`. A step can also take `when` (conditions: the tip waits, hidden, until they hold, e.g. a `view_is`; a tip left behind in another room is passed over when a later one fits where the player is) and `prologue`: `"only"` (a prologue tip, dropped when the prologue ends) or `"if_skipped"` (shown only to a player who skipped the prologue, to repeat what it taught). Tips are numbered along the player's own route. `"style": "nudge"` shows no boxes at all: one quiet badge at the top of the picture (a mouse with its right button glowing, next to the verb icon turning through the four verbs) once the player has control, fading after three verb changes. If the player hasn't right-clicked for 8 s while it shows, it swells and glows once (and again every 8 s); the ☰ menu's Tips switch still turns it off. Use it when the icons explain themselves (The Harvest does). |
+| `journal` | boolean | no | The player's journal (default **on**; `false` hides it): every line shown this game, newest first, with key lines (message `journal: true`) pinned on top. Opened with ☰ → Journal or the J key. See [Journal](#journal). |
 | `verb_nudge` | boolean | no | The right-click badge (the `nudge` style above) is **on by default** in every adventure that has no tip-box tutorial, so every player learns right-click without a formal tutorial. `false` turns it off: only for a scenario that teaches the verbs some other way. |
 | `narration` | string | no | Who speaks in the engine's own lines (generic refusals, empty clicks, "nothing here"): `"second_person"` (default: "You can't go that way.") or `"first_person"` (the hero's thoughts: "I can't go that way."). Match it to how your text is written. The Harvest is first person. |
 | `item_tip` | boolean | no | The first time the player gets an item, a one-time tip in the style of the right-click badge: "Click an item to use it on something, or on another item to combine. Right-click it to look." **On by default**; `false` hides it. |
@@ -921,7 +922,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -1773,6 +1774,21 @@ This is terrifying game design. The killer is an active opponent who responds to
 An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
 `time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
+
+---
+
+## Journal
+
+Subtitles fade by themselves, so a line can be gone before it is read. The journal keeps every line shown this game (text, delivery style, the room and the game clock) so the player can read it again: ☰ → **Journal** in full-screen play, a **Journal** button under the message line in the framed layout, or the **J** key. Key lines come first, then everything else, newest first. Escape, J or a click outside closes it; the game clock (and so every patrol) waits while it is open.
+
+```json
+{ "type": "message", "text": "\"One: the spoon. Two: the tray at six. Three: the guard looks left. Four: you go.\"", "journal": true }
+```
+
+- `journal: true` on a `message` pins it (once per text; at most 50 pinned). Pin what the player needs later and can't get again: a plan, a code, directions, a one-time clue. Not every line.
+- The log keeps the last 200 lines; a line repeated straight after itself in the same room is logged once.
+- Undo and **Restart from checkpoint** roll the journal back with everything else, so it never remembers a future the player undid.
+- `setting.journal: false` turns the feature off (no menu entry, no J key). Lines are still logged, harmlessly.
 
 ---
 
