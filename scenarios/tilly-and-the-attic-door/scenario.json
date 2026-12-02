@@ -517,9 +517,11 @@
   ],
   "flags": {
     "drawing_seen": "false",
+    "code_seen": "false",
     "lock_missed": "false",
     "chest_visited": "false",
-    "teddy_said_night": "false"
+    "teddy_said_night": "false",
+    "walking_out": "false"
   },
   "items": [
     {
@@ -739,6 +741,11 @@
               "sprite_set": "walk"
             },
             {
+              "type": "set_flag",
+              "flag": "walking_out",
+              "value": "true"
+            },
+            {
               "type": "play_sound",
               "sound": "audio/sfx/mrrp.mp3"
             },
@@ -806,6 +813,11 @@
               ],
               "seconds": 1.8,
               "sprite_set": "walk"
+            },
+            {
+              "type": "set_flag",
+              "flag": "walking_out",
+              "value": "true"
             },
             {
               "type": "play_sound",
@@ -2102,6 +2114,11 @@
               "value": "true"
             },
             {
+              "type": "set_flag",
+              "flag": "code_seen",
+              "value": "true"
+            },
+            {
               "type": "set_animation",
               "object": "balloon_drawing",
               "value": ""
@@ -2154,6 +2171,11 @@
               "value": "true"
             },
             {
+              "type": "set_flag",
+              "flag": "code_seen",
+              "value": "true"
+            },
+            {
               "type": "set_animation",
               "object": "balloon_drawing",
               "value": ""
@@ -2181,6 +2203,11 @@
             {
               "type": "set_flag",
               "flag": "drawing_seen",
+              "value": "true"
+            },
+            {
+              "type": "set_flag",
+              "flag": "code_seen",
               "value": "true"
             },
             {
@@ -2945,8 +2972,19 @@
           "seconds": 9.6,
           "effects": [
             {
-              "type": "message",
-              "text": "Left to right, just like reading! Grandpa's going to be so proud."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "walking_out"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Left to right, just like reading! Grandpa's going to be so proud."
+                }
+              ]
             }
           ]
         },

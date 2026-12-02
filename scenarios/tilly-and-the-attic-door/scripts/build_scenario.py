@@ -131,7 +131,7 @@ def OPEN_LOCK_AFTER(seconds):
 # with a "mrrp" and follows (she slips out of sight as Tilly goes).
 WALK_OUT = [
     {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8, "sprite_set": "walk"},
-    SOUND("audio/sfx/mrrp.mp3"),
+    SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
     DELAY(1.15, [SHOW("door_rim_front")]),
     DELAY(1.8, [START_HIDING, HIDE("biscuit_loaf"), PTS("home", 2), DELAY(0.6, [
         WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
@@ -446,7 +446,7 @@ color_lock = {
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
         DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")]),
-        DELAY(9.6, [SAY("Left to right, just like reading! Grandpa's going to be so proud.")]),
+        DELAY(9.6, [IF([NOFLAG("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud.")])]),
         PTS("door", 4),
     ],
     # a miss after seeing the drawing turns on the hint that names the colours
@@ -666,7 +666,7 @@ scenario = {
     "setting": setting,
     "views": [attic, chest_closeup],
     "flags": {"drawing_seen": "false", "code_seen": "false", "lock_missed": "false", "chest_visited": "false",
-              "teddy_said_night": "false"},
+              "teddy_said_night": "false", "walking_out": "false"},
     "items": items,
     "combinations": combinations,
     "objects": objects,
