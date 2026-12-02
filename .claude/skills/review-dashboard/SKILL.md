@@ -54,10 +54,26 @@ Ask each for **exactly this JSON** (and nothing else), so the dashboard can read
   "ready": false,
   "verdict": "One line: would this persona recommend it to a human today, and why not.",
   "improvements": [
-    { "title": "Give Preacher an ending", "detail": "Where, what to change, the draft line.", "gain": 0.8, "effort": "S", "needs_owner": false }
+    { "title": "Give Preacher an ending", "detail": "Where, what to change, the draft line.", "gain": 0.8, "effort": "S", "needs_owner": false,
+      "summary": "One plain sentence: what is wrong, as a player sees it.",
+      "where": "The screen, object or file (e.g. Yard, sprites/dunleavy_smoke.png).",
+      "fix": "What to do, in a few sentences (line breaks and '- ' bullets are kept).",
+      "prompt": "Owner asks only: the ONE complete, copy-ready picture or voice prompt, nothing to stitch together.",
+      "prompt_label": "Prompt (Gemini)",
+      "attach": [ { "label": "The yard painting", "path": "backgrounds/yard.webp", "role": "attach" },
+                  { "label": "Now: the yard", "path": "<screenshot file>", "role": "now" } ],
+      "result": "What to do with the result (e.g. Drop the sheet into this chat; the agent keys it and places it)." }
   ]
 }
 ```
+
+Every improvement is a card the owner can act on, never a wall of text: `summary`, `where` and `fix` always;
+`prompt`, `attach` and `result` for every owner ask (and for any other row whose fix carries a prompt). `detail`
+stays as the reviewer's full note. `attach` lists, in the order to attach them, every picture the prompt names, as
+paths relative to the scenario folder (`backgrounds/attic.webp`, `sprites/tilly_idle.png`,
+`backgrounds/edit_masks/...`), checked to exist; screenshots of how it looks now go in with `role: "now"`. When a
+step needs a picture that doesn't exist yet (a magenta mask, a crop, a true-size reference with the hero pasted at
+his in-game size), make it first and attach that. Never invent a prompt: restructure the reviewer's own words.
 
 `score` and `potential` are out of 10. `potential` is what the scenario would score after the listed improvements.
 `gain` is each improvement's own share of the difference. `effort` is S (an hour), M (a session) or L (several
@@ -97,7 +113,14 @@ happens:
   the `stage` the moment a scenario's run starts, and update it at every step.
 - `data/progress/scores/<id>-<round>-<persona>`: `{scenario, round, persona, score, potential, ready, verdict}`.
 - `data/progress/improvements/<id>-<round>-<persona>-<n>`: `{scenario, round, persona, title, detail, gain, effort,
-  owner, status: open|in progress|fixed}`. Mark them fixed as fixes land.
+  owner, status: open|in progress|fixed, summary, where, fix, prompt, prompt_label, result, attach}`. Mark them fixed
+  as fixes land. `attach` entries are `{label, path, role: attach|now, url, w, h}`: before pushing, upload every
+  picture to the artifact's asset store (`Artifact` publish with this `url`, `asset: true`, `file_paths`, up to 25 per
+  call; copy paintings wider than 1600 px down to 1600 px WebP first, but upload masks, sprite sheets and true-size
+  references untouched, since the owner attaches those files to Gemini as they are), then store each returned
+  `/_blob/<id>` as the entry's `url`. The push helper (`panel/push.py <scenario> <round> <review.json>... [--blobs
+  blobs.json]`, where `blobs.json` maps a local path to its `/_blob/` url) carries all of these fields through. To add
+  fields to rows that already exist, `update` them in batches of at most 50, each pinned to the version just read.
 - `data/progress/activity/<timestamp-ish id>`: `{at (ISO time), scenario, text}`, one row per event worth knowing.
 
 Writes to an existing row need its `version` (read it first). The page itself (`files/index.html`) only changes when
@@ -105,7 +128,11 @@ the owner asks for a different view. It shows:
 
 - a status light per scenario (green, yellow, red) with its `why`;
 - a column per scenario: each persona's score against the bar, its potential, its verdict;
-- within each column, the improvements sorted by `gain` per effort, the owner asks marked;
+- the improvements for the chosen scenario and round, biggest `gain` first, filterable by reviewer, by who does it
+  and by status: each a one-line row (reviewer, title, gain, effort, Needs you or Agent, status) that expands into
+  its card: summary, where, the fix, how it looks now, and for owner asks a numbered "Do this" (the pictures to
+  attach shown inline in order, click to enlarge, the prompt with a one-click Copy, then what to do with the result),
+  plus "Copy everything" for the whole card as plain text;
 - the score history per scenario, so progress over time is visible;
 - at the top: which scenario is closest to green, and the single highest-value next step for each.
 
