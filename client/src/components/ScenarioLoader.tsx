@@ -339,10 +339,10 @@ function AdventureCard({ m, showcase, busy, loading, copied, onPlay, onTry }: {
           <section data-made-stats style={cardStyles.block}>
             <div style={cardStyles.blockLabel}>{m.madeStatsTitle ?? 'How it was made'}</div>
             {!!m.madeStats?.length && (
-              <div data-fact-grid style={cardStyles.factGrid}>
+              <div data-fact-grid style={cardStyles.statGrid}>
                 {m.madeStats.map((x) => (
                   <div key={x.label} style={cardStyles.fact}>
-                    <div style={{ ...cardStyles.statN, ...(showcase ? { fontSize: '28px' } : null) }}>{x.n}</div>
+                    <div style={{ ...cardStyles.statN, ...(showcase ? { fontSize: '28px' } : null), ...(String(x.n).length > 4 ? { fontSize: showcase ? '22px' : '17px', lineHeight: 1.25 } : null) }}>{x.n}</div>
                     <div style={cardStyles.factLabel}>{x.label}</div>
                   </div>
                 ))}
@@ -407,6 +407,9 @@ const cardStyles: Record<string, CSSProperties> = {
   fact: { display: 'grid', alignContent: 'start', gap: '4px', paddingLeft: '10px', borderLeft: '2px solid rgba(217,181,74,0.35)' },
   factValue: { fontSize: '16px', color: '#f0e2bc', lineHeight: 1.2 },
   factLabel: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', lineHeight: 1.35 },
+  // the stats: six columns like the facts above when the card is wide enough, fewer (wrapping onto a second row)
+  // when a value would not fit, so a long one ("< 30 min") never runs into its neighbour
+  statGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(96px, calc((100% - 60px) / 6)), 1fr))', gap: '10px 12px' },
   statN: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)', whiteSpace: 'nowrap' },
   note: { margin: 0, fontSize: '13px', color: '#d8c89c', fontStyle: 'italic', lineHeight: 1.45 },
   prompt: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '4px 14px', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 6px 6px 0', justifyItems: 'start' },

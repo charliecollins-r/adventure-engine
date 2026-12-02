@@ -1668,8 +1668,10 @@ export class ScenarioEngine {
             text: e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
+            // the end screen's line, said out loud: the player plays it when the end screen appears, so it never
+            // cuts off the last line's voice while that line is still on screen
+            ...(e.voice ? { voice: e.voice } : {}),
           };
-          if (e.voice) this._pendingSounds.push(e.voice);   // the end screen's line, said out loud
           break;
 
         case 'advance_phase':

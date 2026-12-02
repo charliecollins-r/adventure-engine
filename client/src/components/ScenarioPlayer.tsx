@@ -1650,8 +1650,51 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [itemTip]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
+  // The end screen waits for the last line. Full screen: if a line is on screen (or its voice is still playing) when
+  // the game ends, the end screen comes once there has been time to read it and the voice is done (or on a click or
+  // key), so the ending's last words are never dimmed behind the card. The framed (?dev) layout shows it at once.
+  const endSig = gameOverResult ? `${gameOverResult.won}|${gameOverResult.title ?? ''}|${gameOverResult.text}` : '';
+  const [endShown, setEndShown] = useState('');
+  useEffect(() => {
+    if (!endSig) { setEndShown(''); return; }
+    const lines = engine.getMessages();
+    const v = voiceRef.current;
+    const voiceOn = () => { const a = voiceRef.current; return !!a && !a.paused && !a.ended; };
+    if (!fullscreen || (lines.length === 0 && !(v && !v.paused))) { setEndShown(endSig); return; }
+    const t0 = performance.now();
+    const readMs = Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      clearInterval(poll);
+      window.removeEventListener('pointerdown', onInput, true);
+      window.removeEventListener('keydown', onInput, true);
+      setEndShown(endSig);
+    };
+    const onInput = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.('[data-hud-menu],[data-hud-menu-panel]')) return;
+      e.preventDefault(); e.stopPropagation(); reveal();
+    };
+    const poll = window.setInterval(() => {
+      const t = performance.now() - t0;
+      if ((t >= readMs && !voiceOn()) || t > 25000) reveal();
+    }, 200);
+    window.addEventListener('pointerdown', onInput, true);
+    window.addEventListener('keydown', onInput, true);
+    return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
+  }, [endSig, engine, fullscreen]);
+  const endCardUp = !!endSig && endShown === endSig;
+  // its voice (game_over `voice`) is said as the card appears
+  const endVoiceSaid = useRef('');
+  useEffect(() => {
+    if (!endCardUp) { if (!endSig) endVoiceSaid.current = ''; return; }
+    if (endVoiceSaid.current === endSig) return;
+    endVoiceSaid.current = endSig;
+    if (gameOverResult?.voice) playSound(gameOverResult.voice);
+  }, [endCardUp, endSig, gameOverResult?.voice, playSound]);
   // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
-  const endKey = gameOverResult ? (gameOverResult.won ? 'win' : 'death') : null;
+  const endKey = gameOverResult ? (gameOverResult.won ? (endCardUp ? 'win' : null) : 'death') : null;
   const prevEndKey = useRef<string | null>(null);
   useEffect(() => {
     if (endKey === prevEndKey.current) return;
@@ -1770,7 +1813,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       )}
 
       {/* Game over overlay */}
-      {gameOverResult && (
+      {gameOverResult && endCardUp && (
         <div data-game-over={gameOverResult.won ? 'win' : 'death'}
           style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both' } : {}) }}>
           <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>

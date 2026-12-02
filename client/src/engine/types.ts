@@ -1157,6 +1157,8 @@ export interface GameOverResult {
   title?: string;
   /** This ending's own sound (game_over effect `sound`), played instead of setting.sounds.death / win. */
   sound?: string;
+  /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
+  voice?: string;
 }
 
 export interface InteractionResult {
