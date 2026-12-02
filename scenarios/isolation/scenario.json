@@ -442,6 +442,7 @@
       "objects": [
         "gus_kneel_bail",
         "gus_kneel_talk",
+        "gus_saw",
         "gus_lie_back",
         "gus_lie_side",
         "wall_shelf",
@@ -751,6 +752,7 @@
       "objects": [
         "gus_kneel_bail",
         "gus_kneel_talk",
+        "gus_saw",
         "gus_lie_back",
         "gus_lie_side",
         "wall_shelf",
@@ -5200,6 +5202,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_saw"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.5,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_saw"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Four bolts, four flushes each, an hour and a half. The last bolt goes with a tiny ping, and the grille is free in its frame."
             },
@@ -5256,7 +5278,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 482,
+        "y": 600,
+        "facing": "up"
+      }
     },
     {
       "id": "grille_hole",
@@ -9162,6 +9189,36 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_saw",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 482,
+        "y": 600
+      },
+      "size": {
+        "width": 142,
+        "height": 240
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_saw.png",
+        "frame_width": 57,
+        "frame_height": 72,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
         "scale": 2.5,
         "pass_through": true
       }

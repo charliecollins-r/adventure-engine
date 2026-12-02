@@ -11,6 +11,7 @@ Writes (run from the scenario folder):
   sprites/gus_talk.png    4 columns x 1 row (down): mouth closed, oo, open, wide
   sprites/gus_kneel_bail.png, gus_kneel_talk.png   kneeling at the toilet (faces right)
   sprites/gus_lie_back.png, gus_lie_side.png       lying on the bunk (head to the right, on the pillow)
+  sprites/gus_saw.png                              kneeling at the grille from behind, sawing (4 frames)
 and prints the frame sizes and object fields.
 """
 import numpy as np
@@ -96,6 +97,7 @@ walk_u = sized('sprites/raw/gus_walk_up_raw.webp', TARGET)
 talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)
 kneel = sized('sprites/raw/gus_kneel_raw.webp', KNEEL)
 lie = sized('sprites/raw/gus_lie_raw.webp', LIE, measure='w')
+saw = sized('sprites/raw/gus_saw_raw.webp', KNEEL)                 # kneeling from behind, sawing
 lie = [np.ascontiguousarray(f[:, ::-1]) for f in lie[:3]] + lie[3:]   # Gemini drew him head-left: the pillow is on the right
 
 stand = model + idle + walk_r + walk_d + walk_u + talk
@@ -111,6 +113,8 @@ sheets = {
 KW, KH = max(f.shape[1] for f in kneel) + 2 * PAD, max(f.shape[0] for f in kneel) + PAD
 sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # lean in, scoop
 sheets['gus_kneel_talk'] = grid([[place(kneel[2], KW, KH, 'left')]])                       # head down to the bowl
+SW, SH = max(f.shape[1] for f in saw) + 2 * PAD, max(f.shape[0] for f in saw) + PAD
+sheets['gus_saw'] = grid([[place(f, SW, SH) for f in saw]])
 LW, LH = max(f.shape[1] for f in lie) + 2 * PAD, max(f.shape[0] for f in lie) + PAD
 sheets['gus_lie_back'] = grid([[place(lie[i], LW, LH, 'right') for i in (0, 0, 0, 1, 2, 2)]])   # eyes open, then closing
 sheets['gus_lie_side'] = grid([[place(lie[3], LW, LH, 'right')]])                                # asleep on his side
@@ -123,4 +127,4 @@ pal = Image.fromarray(sample.reshape(side, side, 3)).quantize(colors=32, method=
 for name, img in sheets.items():
     q = np.asarray(Image.fromarray(img[..., :3]).quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB'))
     Image.fromarray(np.dstack([q, img[..., 3]]).astype(np.uint8), 'RGBA').save(f'sprites/{name}.png')
-print(f'standing frame {W}x{H}; kneel frame {KW}x{KH}; lie frame {LW}x{LH} (all drawn at scale 2.5)')
+print(f'standing frame {W}x{H}; kneel frame {KW}x{KH}; saw frame {SW}x{SH}; lie frame {LW}x{LH} (all drawn at scale 2.5)')
