@@ -882,7 +882,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       // Undo on a death the clock causes (a patrol): when no move has been made since the last Undo or restart,
       // the moment before the clock moves on is the one to go back to.
       if (!paused && !undoRef.current && !engine.isGameOver()) undoRef.current = engine.snapshot();
-      if (!paused) {
+      if (!paused && !engine.isClockHeld()) {
         if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
         lastSecond = Math.floor(engine.getClock());
@@ -1855,7 +1855,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         <div data-game-over={gameOverResult.won ? 'win' : 'death'}
           style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both',
             // a win is warm and lit, not a dark curtain: the room stays visible through an amber glow
-            backgroundColor: 'transparent', background: 'radial-gradient(ellipse at 50% 45%, rgba(96,54,16,0.66) 0%, rgba(62,34,10,0.62) 55%, rgba(25,12,4,0.7) 100%)' } : {}) }}>
+            backgroundColor: 'transparent', background: 'radial-gradient(ellipse at 50% 45%, rgba(96,54,16,0.66) 0%, rgba(62,34,10,0.62) 55%, rgba(25,12,4,0.7) 100%)' } : {}),
+            // an ending's own picture (game_over `image`) replaces the dimmed room: drawn behind everything below
+            ...(gameOverResult.image ? { background: '#000' } : {}) }}>
+          {gameOverResult.image && (<>
+            <img data-end-image src={resolveAsset(scenario.metadata.id, gameOverResult.image)} alt=""
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: gameOverResult.imageFit ?? 'cover', zIndex: -1, pointerEvents: 'none' }} />
+            {/* a readable band behind the text: dark through the middle and bottom, the picture clear at the top */}
+            <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
+              background: gameOverResult.won
+                ? 'linear-gradient(to bottom, rgba(25,12,4,0.05) 0%, rgba(25,12,4,0.35) 35%, rgba(25,12,4,0.72) 62%, rgba(18,9,3,0.86) 100%)'
+                : 'linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,0.78) 62%, rgba(0,0,0,0.9) 100%)' }} />
+          </>)}
           <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
           <div
             style={{

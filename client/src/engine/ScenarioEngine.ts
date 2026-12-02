@@ -436,7 +436,9 @@ export class ScenarioEngine {
   }
 
   /** Hold the game clock for a reason (the player: a voiced line is playing) or let it run again. While any hold is on,
-   *  or a dialogue is open, advanceClock() does nothing: patrols, cycles and time_after triggers wait. */
+   *  or a dialogue or widget is open (or a close-up, with setting.clock.hold_in_closeups), isClockHeld() is true and the
+   *  player's clock loop doesn't advance the clock: patrols, cycles and time_after triggers wait. (Tools and tests that
+   *  call advanceClock() directly still move it.) */
   holdClock(reason: string, on: boolean): void {
     if (on) this.clockHolds.add(reason); else this.clockHolds.delete(reason);
   }
@@ -1065,7 +1067,7 @@ export class ScenarioEngine {
    * him in plain sight for notice_seconds. Returns true when something changed that needs a redraw.
    */
   advanceClock(seconds: number): boolean {
-    if (this._gameOver || seconds <= 0 || this.isClockHeld()) return false;
+    if (this._gameOver || seconds <= 0) return false;   // the player's loop checks isClockHeld() before calling this
     this._clock += seconds;
     let changed = this.advanceCycles();
     if (this.hasTimeEvents()) {
@@ -1722,6 +1724,8 @@ export class ScenarioEngine {
             // the end screen's line, said out loud: the player plays it when the end screen appears, so it never
             // cuts off the last line's voice while that line is still on screen
             ...(e.voice ? { voice: e.voice } : {}),
+            // the end screen's own picture, drawn behind the title and text instead of the dimmed room
+            ...(e.image ? { image: e.image, ...(e.image_fit ? { imageFit: e.image_fit } : {}) } : {}),
           };
           break;
 

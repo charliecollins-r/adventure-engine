@@ -6,9 +6,12 @@ const L = require('./lib.cjs');
 let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); }; const ok = (m) => console.log('ok   ' + m);
 const SHOTS = process.env.SHOTS || null;
 
-async function fresh({ search = true } = {}) {
+// grace: false = the drone's one free pass (drone_grace) is already used, so the first catch is a real one
+async function fresh({ search = true, grace = false } = {}) {
   const g = await L.start({ patrols: true });
-  if (search) await g.p.evaluate(() => { const e = window.__engine; e.advanceClock(40 - e.getClock()); e.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); e.advanceClock(0.001); window.__bump(); });
+  if (search) await g.p.evaluate((grace) => { const e = window.__engine; e.advanceClock(40 - e.getClock());
+    e.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }, { type: 'set_flag', flag: 'curator_seen_in_hold', value: 'true' }]
+      .concat(grace ? [] : [{ type: 'set_flag', flag: 'drone_grace', value: 'true' }])); e.advanceClock(0.001); window.__bump(); }, grace);
   await g.p.evaluate(() => { window.__plays = []; const orig = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); return orig.call(this).catch(() => {}); }; });
   return g;
 }
@@ -19,13 +22,14 @@ const over = (g) => g.p.evaluate(() => window.__engine.isGameOver());
 const page = (g) => g.p.evaluate(() => document.body.innerText);
 
 (async () => {
-  // 1. The clock shows and runs; the first warning comes at 0:55 in the Stasis Hold, the bot at 1:00, then it catches you
-  let g = await fresh();
+  // 1. The clock shows and runs; the first warning comes at 0:51 in the Stasis Hold (9 s ahead), the bot at 1:00; the first
+  //    time it finds him it lets him go (drone_grace), the next sweep catches him, and Undo gives him room
+  let g = await fresh({ grace: true });
   const t0 = await clockText(g); await g.p.waitForTimeout(2200); const t1 = await clockText(g);
   if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
   await setClock(g, 54);
   await g.p.waitForTimeout(1500);
-  if (!/hunter drone searching/.test(await page(g))) fail('no warning in the Stasis Hold'); else ok('warned 5 s before it comes in');
+  if (!/hunter drone searching/.test(await page(g))) fail('no warning in the Stasis Hold'); else ok('warned before it comes in');
   if (!(await g.p.evaluate(() => window.__plays)).includes('patrol_skitter.mp3')) fail('no skitter sound'); else ok('the skitter sound plays');
   if ((await g.p.evaluate(() => document.querySelector('[data-screen-cue]')?.dataset.screenCue)) !== 'on') fail('no screen jiggle and red pulse with the warning'); else ok('the picture jiggles and pulses red with the warning');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_warning`);
@@ -34,8 +38,18 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   if (!(await bot(g))) fail('bot not drawn in the Stasis Hold'); else ok('the hunter drone walks through the Stasis Hold');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_stasis`);
   await g.p.waitForTimeout(700);   // it notices you in half a second
-  if (!(await over(g)) || (await g.p.evaluate(() => window.__engine.getGameOverResult()?.title)) !== 'Caught') fail('standing in its way did not get you caught'); else ok('standing in its way: caught');
+  if (await over(g) || !/leaking specimen/.test(await page(g))) fail('the first catch was not the grace'); else ok('the first time it finds him, it lets him go');
+  await g.p.waitForTimeout(3000);
+  if (await over(g)) fail('caught again on the same visit'); else ok('and it does not catch him again on that visit');
+  await setClock(g, 105.5); await g.p.waitForTimeout(800);   // the next sweep comes in at 1:45
+  if (!(await over(g)) || (await g.p.evaluate(() => window.__engine.getGameOverResult()?.title)) !== 'Caught') fail('standing in its way did not get you caught'); else ok('next sweep, standing in its way: caught');
   if (SHOTS) await L.shotFull(g, `${SHOTS}/patrol_death`);
+  if (!(await g.p.$('[data-undo]'))) fail('no Undo on the patrol death'); else {
+    await g.p.click('[data-undo]'); await g.p.waitForTimeout(400);
+    const c0 = await g.p.evaluate(() => window.__engine.getClock());
+    await setClock(g, c0 + 14); await g.p.waitForTimeout(600);
+    if (await over(g) || await bot(g)) fail('Undo dropped him back into the same sweep'); else ok('Undo on the patrol death gives him room (no drone for 14 s)');
+  }
   await g.b.close();
 
   // 2. Hiding in the pod: it passes you by
@@ -106,8 +120,9 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   if (await bot(g) || await over(g) || /coming this way/.test(await page(g))) fail('the drone patrols before the Curator has found the pod'); else ok('no patrol before the Curator finds the empty pod');
   await g.b.close();
 
-  // 5. After the alarm the hunters take over: no patrol
+  // 5. After the alarm the hunters take over: no sweep (checked from the Feeding Station, the one room the alarm leaves open)
   g = await fresh();
+  await L.go(g, 'act1_feeding_station'); await L.dismiss(g);
   await g.p.evaluate(() => { window.__engine.restore({ ...window.__engine.snapshot(), flags: { ...window.__engine.getFlags(), alarm_hunters_out: 'true' } }); });
   await setClock(g, 61); await g.p.waitForTimeout(2500);
   if (await bot(g) || await over(g)) fail('patrol runs during the alarm'); else ok('no patrol once the hunters are out');

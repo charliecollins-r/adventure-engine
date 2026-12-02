@@ -76,6 +76,19 @@ describe('cutscenes', () => {
     expect(f.getGameOverResult()?.sound).toBeUndefined();
   });
 
+  it('an ending can carry its own picture (image, image_fit) onto the end screen', () => {
+    const e = new ScenarioEngine(mini());
+    e.runEffects([{ type: 'game_over', result: 'win', reason: 'Cocoa.', image: 'closeups/kitchen.webp', image_fit: 'contain' }]);
+    expect(e.getGameOverResult()).toMatchObject({ won: true, image: 'closeups/kitchen.webp', imageFit: 'contain' });
+    const f = new ScenarioEngine(mini());
+    f.runEffects([{ type: 'game_over', result: 'lose', reason: 'x', image: 'deaths/fall.webp' }]);
+    expect(f.getGameOverResult()?.image).toBe('deaths/fall.webp');
+    expect(f.getGameOverResult()?.imageFit).toBeUndefined();
+    const g = new ScenarioEngine(mini());
+    g.runEffects([{ type: 'game_over', result: 'lose', reason: 'x' }]);
+    expect(g.getGameOverResult()?.image).toBeUndefined();
+  });
+
   it('setting.narration first_person turns the engine\'s own lines into the hero\'s thoughts', () => {
     const sc = mini();
     expect(new ScenarioEngine(sc).narrate("You can't go that way.")).toBe("You can't go that way.");

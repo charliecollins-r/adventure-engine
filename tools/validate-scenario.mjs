@@ -120,6 +120,9 @@ function effs(es, ctx) {
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
+    if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
+    if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
+    if (e.type === 'game_over' && e.image_fit && !['cover', 'contain'].includes(e.image_fit)) errors.push(`${ctx}: game_over image_fit "${e.image_fit}" must be "cover" or "contain"`);
     if (e.type === 'sense') for (const k of e.kinds || []) {
       if (k.patrol && !patrolIds.has(k.patrol)) errors.push(`${ctx}: sense kind "${k.label}" on unknown patrol "${k.patrol}"`);
       for (const v of k.views || []) if (!viewIds.has(v)) errors.push(`${ctx}: sense kind "${k.label}" names unknown view "${v}"`);

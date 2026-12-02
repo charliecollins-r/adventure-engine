@@ -619,7 +619,10 @@ export interface Effect {
   cue?: string;
   shake?: number;
   color?: [number, number, number];
+  /** show_closeup: the picture. game_over: the end screen's backdrop picture (instead of the dimmed room). */
   image?: string;
+  /** game_over: how `image` fills the end screen: "cover" (default, crops to fill) or "contain" (whole picture, dark bars). */
+  image_fit?: 'cover' | 'contain';
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
@@ -1188,6 +1191,10 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
+  /** The end screen's backdrop picture (game_over effect `image`), scenario-relative; replaces the dimmed room. */
+  image?: string;
+  /** How `image` fills the screen: "cover" (default) or "contain". */
+  imageFit?: 'cover' | 'contain';
 }
 
 export interface InteractionResult {

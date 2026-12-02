@@ -31,8 +31,9 @@ function scenario(extra: Record<string, unknown> = {}): Scenario {
   } as unknown as Scenario;
 }
 
+/** Like the player's clock loop: small steps, none while the clock is held. */
 function run(e: ScenarioEngine, seconds: number) {
-  for (let t = 0; t < seconds - 1e-9; t += 0.1) e.advanceClock(Math.min(0.1, seconds - t));
+  for (let t = 0; t < seconds - 1e-9; t += 0.1) if (!e.isClockHeld()) e.advanceClock(Math.min(0.1, seconds - t));
 }
 
 describe('game clock: time triggers, holds, visual cues, spared catches', () => {
