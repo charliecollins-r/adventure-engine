@@ -10,7 +10,14 @@ Re-run them after any change; they always produce the same files. `scenario.json
 ```bash
 python3 scenarios/isolation/scripts/make.py all     # everything below except play, in order
 python3 scenarios/isolation/scripts/make.py check   # quick: validator, puzzle graph (after any script change)
+python3 scenarios/isolation/scripts/make.py check --strict   # before committing: did anyone hand-edit a generated file?
 ```
+
+`check --strict` writes nothing. It runs the validator, rebuilds `scenario.json`, `puzzle-graph.md` and
+`walkthrough.md` into a temp dir, and compares them with the committed files. On drift it prints a short diff of each
+file and exits 1. The fix is to change the script and rebuild (`make.py scenario check`, or `make.py play` for the
+walkthrough), never to hand-edit the generated file. Without a play log the walkthrough is compared step by step
+(the quoted lines come from a playthrough); with `PLAY_LOG=<play>/log.md` it is compared exactly.
 
 Steps (run in this order whatever order you name them): `art`, `audio`, `scenario`, `check`, `prove`, `play [dir]`.
 Install first: `pip install -r scenarios/isolation/requirements.txt`, plus ffmpeg, Node 20+ and (for `play`)
@@ -29,7 +36,7 @@ Playwright with Chromium.
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
 | prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, each exhaustive, 0 soft-locked |
-| play | `playthrough/play.cjs`, `tour.cjs`, `audio_facts.py`, `walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, `walkthrough.md` |
+| play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
 ## Proving it can be finished
 
@@ -50,8 +57,22 @@ before release.
 ## The playthrough (what the review panel reads)
 
 With the dev server running (`cd client && npm run dev`): `make.py play <dir>` plays `playthrough/route.json` through
-the real game (every action, line and a screenshot), takes the tour in `playthrough/tour.json`, lists the audio, and
-regenerates `walkthrough.md` from the run. The route must end in the win with 0 route errors.
+the real game (every action, line and a screenshot), takes the tour in `playthrough/tour.json`, lists the audio and
+every line, and regenerates `walkthrough.md` from the run. The route must end in the win with 0 route errors (the
+step exits non-zero otherwise).
+
+The harness is the shared one in [`tools/playthrough/`](../../../tools/playthrough/README.md), which documents the
+`route.json` and `tour.json` formats; only the route, the tour and the walkthrough's wording
+(`playthrough/walkthrough.py`) belong to Isolation. The other files in `playthrough/` are thin wrappers, so the old
+commands still work:
+
+```bash
+node tools/playthrough/play.cjs isolation /tmp/iso/play        # = node scenarios/isolation/scripts/playthrough/play.cjs /tmp/iso/play
+node tools/playthrough/tour.cjs isolation /tmp/iso/tour
+python3 tools/playthrough/audio_facts.py isolation /tmp/iso/audio.md
+python3 tools/playthrough/script_dump.py isolation /tmp/iso/script.md
+python3 scenarios/isolation/scripts/playthrough/walkthrough.py /tmp/iso/play/log.md
+```
 
 ## Layout edits
 

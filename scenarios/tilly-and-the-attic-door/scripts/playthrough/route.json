@@ -210,6 +210,12 @@
  },
  {
   "do": "interact",
+  "obj": "floor_crack",
+  "verb": "hand",
+  "wait": 3000
+ },
+ {
+  "do": "interact",
   "obj": "round_door",
   "verb": "use_item",
   "item": "little_key"
@@ -223,7 +229,7 @@
   "obj": "toy_chest",
   "verb": "use_item",
   "item": "little_key",
-  "wait": 1500
+  "wait": 2600
  },
  {
   "do": "interact",
@@ -234,6 +240,10 @@
   "do": "interact",
   "obj": "balloon_drawing",
   "verb": "hand"
+ },
+ {
+  "do": "examine",
+  "item": "grandpas_drawing"
  },
  {
   "do": "interact",
@@ -280,7 +290,8 @@
  {
   "do": "interact",
   "obj": "round_door",
-  "verb": "hand",
+  "verb": "use_item",
+  "item": "grandpas_drawing",
   "wait": 1200
  },
  {

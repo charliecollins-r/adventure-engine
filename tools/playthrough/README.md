@@ -1,0 +1,101 @@
+# tools/playthrough: play a scenario like a player, and record it
+
+A route file and a tour file are all a scenario needs to get a full record of itself: a playthrough log with a
+screenshot after every step, a picture of every room in every state, every sound with its measured loudness, and every
+line a player can read. The review panel judges a scenario from these, and `walkthrough.py` turns the route into a
+human walkthrough. Isolation and Tilly and the Attic Door use it; `tools/new-scenario.mjs --generated` sets it up for a
+new scenario.
+
+Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Playwright with Chromium
+(`npm i -g playwright && npx playwright install chromium`) for the browser tools; Python 3 with NumPy and ffmpeg for
+`audio_facts.py`. Run from anywhere: scenario ids are looked up in `scenarios/<id>/`.
+
+| Tool | Command | Writes |
+| --- | --- | --- |
+| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors |
+| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--base url]` | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
+| `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind |
+| `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `scenarios/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
+
+`route.json` and `tour.json` default to `scenarios/<id>/scripts/playthrough/`. `--base` (or `PLAYTHROUGH_BASE`) points
+at another server. `--settle` is how long the game runs after loading before the first step or a tour stop's state
+(play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
+The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
+
+## route.json: the winning route
+
+A JSON list of steps, played in order through the real engine (`window.__engine`), exactly as a player's clicks would
+call it. Each step's lines go in the log; a screenshot is taken after it. Write it in the order a person plays, with
+`note` headings: `walkthrough.py` turns the same file into the walkthrough.
+
+| Step | Fields | What it does |
+| --- | --- | --- |
+| `interact` | `obj`, `verb` (`look`, `hand`, `talk`, `move`, or `use_item` with `item`) | an action on a world object |
+| `choose` | `label` | picks the open dialogue's choice whose label contains this text (case-insensitive) |
+| `combine` | `a`, `b` | combines two items |
+| `examine` | `item`, optional `verb` | looks at (or uses a verb on) an item in the inventory |
+| `back` | | the close-up's back button |
+| `keypad` | `keys` | clicks the open keypad's real buttons (`data-key`), logs what the keypad shows after |
+| `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
+| `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
+| `note` | `text` | a heading in the log and the walkthrough (not a step) |
+
+On any step: `"wait"` (ms after it before the state is read, default 900; poses and `delay_then` effects need more),
+`"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
+A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
+counted; a death stops the run.
+
+```json
+[
+  { "do": "note", "text": "Day 1, morning: the cell" },
+  { "do": "interact", "obj": "tray", "verb": "hand" },
+  { "do": "interact", "obj": "cell_door", "verb": "talk" },
+  { "do": "choose", "label": "Yard" },
+  { "do": "combine", "a": "fishing_line", "b": "bent_spork" },
+  { "do": "waitcycle", "cycle": "camera_sweep", "phase": "away" },
+  { "do": "interact", "obj": "treeline", "verb": "use_item", "item": "steel_mirror", "wait": 2500 }
+]
+```
+
+## tour.json: every room in every state
+
+A JSON list of stops. Each starts from a fresh load, sets up a state with engine effects, optionally takes a few
+steps, and takes one screenshot named after the stop.
+
+| Field | What it does |
+| --- | --- |
+| `name` | the screenshot's file name (`<name>.png`) |
+| `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
+| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose) |
+| `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
+| `advance` | seconds to run the game clock first |
+| `patrols` | `true` loads with patrols on |
+| `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
+| `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
+
+```json
+[
+  { "name": "cell-day", "effects": [{ "type": "set_view", "view": "cell" }] },
+  { "name": "cell-night-dummy", "effects": [{ "type": "set_view", "view": "cell_night" },
+      { "type": "show_object", "object": "dummy_in_bunk" }], "wait": 2500 },
+  { "name": "death-gate", "effects": [{ "type": "set_view", "view": "yard" }],
+    "steps": [{ "do": "interact", "obj": "yard_gate", "verb": "hand" }] }
+]
+```
+
+Cover every view, every state sprite and pose, every death and the win: the tour is what the Art and Sound Director
+judges, and anything not on it goes unseen.
+
+## A scenario's own copy
+
+Keep `route.json` and `tour.json` in `scenarios/<id>/scripts/playthrough/`. A scenario may keep thin wrappers there
+so `node scenarios/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Isolation and Tilly do): a wrapper only
+names the scenario and its own settings, for example Tilly's tour waits out her spoken opening:
+
+```js
+const path = require('path');
+const { main } = require('../../../../tools/playthrough/tour.cjs');
+main(['tilly-and-the-attic-door', process.argv[2] || 'tour-out', process.argv[3] || path.join(__dirname, 'tour.json'), '--settle', '20000'])
+  .then((r) => { process.exitCode = r.pageErrors || r.stepErrors ? 1 : 0; });
+```

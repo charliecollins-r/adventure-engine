@@ -240,14 +240,26 @@ const VIS_BYTES = (coneVis.length + 7) >> 3, INV_BYTES = (coneItemList.length + 
 const dlgObjects = [];
 viewI.id(''); widgetI.id(0); solvedI.id('');
 
-function encodeTo(e, buf) {
+const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
+const fcodes = new Int32Array(coneFlags.length), scodes = new Int32Array(coneStates.length);
+/** Write engine e's state into buf; returns the length. With `t` (the template e was made from), flags and object
+ * states the move didn't write (not own properties of e's objects) keep the parent's codes without a lookup. */
+function encodeTo(e, buf, t) {
   let p = 0;
   const put = (v) => { while (v >= 128) { buf[p++] = (v & 127) | 128; v >>>= 7; } buf[p++] = v; };
   put(viewI.id(e._currentViewId));
   // the previous view only matters where the game shows a Back button (close-ups with a back_label)
   put(viewI.id((VIEWBACK.has(e._currentViewId) && e.viewHistory.at(-1)) || ''));
-  for (let i = 0; i < coneFlags.length; i++) put(flagI[i].id(e.flags[coneFlags[i]]));
-  for (let i = 0; i < coneStates.length; i++) put(stateI[i].id(e.objectStates[coneStates[i]]));
+  if (t && Object.getPrototypeOf(e.flags) === t.flags) {
+    fcodes.set(t.fc);
+    for (const k of Object.keys(e.flags)) { const i = coneFlagIdx.get(k); if (i !== undefined) fcodes[i] = flagI[i].id(e.flags[k]); }
+  } else for (let i = 0; i < coneFlags.length; i++) fcodes[i] = flagI[i].id(e.flags[coneFlags[i]]);
+  if (t && Object.getPrototypeOf(e.objectStates) === t.objectStates) {
+    scodes.set(t.sc);
+    for (const k of Object.keys(e.objectStates)) { const i = coneStateIdx.get(k); if (i !== undefined) scodes[i] = stateI[i].id(e.objectStates[k]); }
+  } else for (let i = 0; i < coneStates.length; i++) scodes[i] = stateI[i].id(e.objectStates[coneStates[i]]);
+  for (let i = 0; i < coneFlags.length; i++) put(fcodes[i]);
+  for (let i = 0; i < coneStates.length; i++) put(scodes[i]);
   for (let b = 0; b < VIS_BYTES; b++) buf[p + b] = 0;
   for (let i = 0; i < coneVis.length; i++) if (e.objectVisibility[coneVis[i]] !== false) buf[p + (i >> 3)] |= 1 << (i & 7);
   p += VIS_BYTES;
@@ -269,15 +281,15 @@ function unpackBytes(bytes, p0) {
   let p = p0;
   const get = () => { let v = 0, s = 0, b; do { b = bytes[p++]; v += (b & 127) * 2 ** s; s += 7; } while (b & 128); return v; };
   const view = viewI.vals[get()], back = viewI.vals[get()];
-  const f = coneFlags.map((_, i) => flagI[i].vals[get()]);
-  const s = coneStates.map((_, i) => stateI[i].vals[get()]);
+  const fc = Int32Array.from(coneFlags, get), sc = Int32Array.from(coneStates, get);
+  const f = Array.from(fc, (c, i) => flagI[i].vals[c]), s = Array.from(sc, (c, i) => stateI[i].vals[c]);
   const v = coneVis.map((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += VIS_BYTES;
   const inv = coneItemList.filter((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += INV_BYTES;
   const d = get(); const dlg = d ? dlgObjects[d - 1] : 0;
   const aw = widgetI.vals[get()];
   const solvedStr = solvedI.vals[get()]; const solved = solvedStr ? solvedStr.split('\n') : [];
   const meters = METERS.map((_, i) => meterI[i].vals[get()]);
-  return { view, back, f, s, v, inv, dlg, aw, solved, meters };
+  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc };
 }
 // Engines are built from a prototype holding the base engine's fields (scenario, tables, settings), so making one per
 // action costs only the few fields that differ. The journal is display-only, so it is switched off.
@@ -289,12 +301,12 @@ const pursuerJson = JSON.stringify(base.pursuerState || {});
 /** What a state's engines share: built once per state; each action's engine reads through it (prototype chains), so
  * making one copies nothing but the few fields an action replaces. */
 const pursuerEmpty = pursuerJson === '{}';
-function template({ view, back, f, s, v, inv, dlg, aw, solved, meters }) {
+function template({ view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc }) {
   const flags = Object.create(baseFlags), objectStates = Object.create(baseStates), objectVisibility = Object.create(baseVis);
   coneFlags.forEach((n, i) => { flags[n] = f[i]; });
   coneStates.forEach((n, i) => { objectStates[n] = s[i]; });
   coneVis.forEach((n, i) => { objectVisibility[n] = !!v[i]; });
-  return { view, back, flags, objectStates, objectVisibility, inv, dlg, aw, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
+  return { view, back, flags, objectStates, objectVisibility, fc, sc, inv, dlg, aw, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
 }
 function materialize(t) {
   const e = Object.create(proto);
@@ -310,6 +322,16 @@ function materialize(t) {
   e._closeupImage = null; e._closeupLayers = [];
   return e;
 }
+// The relevant interactions per object, worked out once (labels included).
+const OBJ_VERBS = new Map(), OBJ_USES = new Map(), COMBOS = new Set();
+for (const k of relevant) {
+  if (k.startsWith('+')) { const [a, b] = k.slice(1).split('+'); COMBOS.add(a + '+' + b); COMBOS.add(b + '+' + a); continue; }
+  const [o, v, it] = k.split('|');
+  if (v === undefined || k.startsWith('#') || k.startsWith('!')) continue;
+  if (v === 'use_item') { if (!OBJ_USES.has(o)) OBJ_USES.set(o, new Map()); OBJ_USES.get(o).set(it, `USE ${it} ON ${o}`); }
+  else if (['look', 'move', 'hand', 'talk'].includes(v) && !it) { if (!OBJ_VERBS.has(o)) OBJ_VERBS.set(o, []); OBJ_VERBS.get(o).push([v, `${v.toUpperCase()} ${o}`]); }
+}
+for (const l of OBJ_VERBS.values()) l.sort((x, y) => ['look', 'move', 'hand', 'talk'].indexOf(x[0]) - ['look', 'move', 'hand', 'talk'].indexOf(y[0]));
 function actions(e) {
   const out = [];
   if (e._activeWidgetId) {
@@ -326,13 +348,15 @@ function actions(e) {
     return out;
   }
   for (const o of e.getVisibleObjects()) {
-    for (const v of ['look', 'move', 'hand', 'talk']) if (relevant.has(`${o.id}|${v}|`)) out.push([`${v.toUpperCase()} ${o.id}`, x => x.interact(o.id, v)]);
-    for (const it of e.inventory) if (relevant.has(`${o.id}|use_item|${it}`)) out.push([`USE ${it} ON ${o.id}`, x => x.interact(o.id, 'use_item', it)]);
+    const verbs = OBJ_VERBS.get(o.id);
+    if (verbs) for (const [v, label] of verbs) out.push([label, x => x.interact(o.id, v)]);
+    const uses = OBJ_USES.get(o.id);
+    if (uses) for (const it of e.inventory) { const label = uses.get(it); if (label) out.push([label, x => x.interact(o.id, 'use_item', it)]); }
   }
   const inv = e.inventory;
   for (let i = 0; i < inv.length; i++) {
     if (relevant.has('#' + inv[i])) out.push([`EXAMINE ${inv[i]}`, x => x.examineItem(inv[i], 'look')]);
-    for (let j = i + 1; j < inv.length; j++) if (relevant.has(`+${inv[i]}+${inv[j]}`) || relevant.has(`+${inv[j]}+${inv[i]}`)) out.push([`COMBINE ${inv[i]} + ${inv[j]}`, x => x.combineItems(inv[i], inv[j])]);
+    for (let j = i + 1; j < inv.length; j++) if (COMBOS.has(inv[i] + '+' + inv[j])) out.push([`COMBINE ${inv[i]} + ${inv[j]}`, x => x.combineItems(inv[i], inv[j])]);
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
   for (const a of e.getActions ? e.getActions() : []) if (relevant.has('!' + a.id)) out.push([`ACTION ${a.id}`, x => x.runAction(a.id)]);
@@ -509,7 +533,7 @@ function search(oneWay) {
             succ.push(winId); continue;
           }
           if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, label]); continue; }
-          const id = intern(c, encodeTo(c, scratch), qi, label, curD + 1, goal(c) || !inScope(c._currentViewId), W ? layerOf(c, null, pBits) : 0);
+          const id = intern(c, encodeTo(c, scratch, vals), qi, label, curD + 1, goal(c) || !inScope(c._currentViewId), W ? layerOf(c, null, pBits) : 0);
           if (id !== qi) succ.push(id);
         }
         succ.sort((a, b) => a - b);
