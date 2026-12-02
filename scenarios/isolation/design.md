@@ -24,11 +24,11 @@ Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers
 ## Proof
 
 - `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
-- The whole four-room game is too big for one exhaustive soft-lock search on a 15 GB machine (the day cycle, the chow hall and two dozen independent pickups multiply the states past 9 million), so it is proven in milestones, each exhaustive, from `setting.dev_skip` shortcuts (goals need a value: `flag:bribed=true`):
-  - From the start to the kite read (chow hall excluded: nothing there matters yet): `--exclude chow --goal flag:kite_read=true`, 4,634,040 states, 0 soft-locked, 8 actions.
-  - From "Skip: kite read" (`--dev-skip 2`) to the order kite sent: `--goal flag:order_sent=true`, chow hall included, 3,907,980 states, 0 soft-locked, 6 actions.
-  - From "Skip: plan sent" (`--from-dev-skip --dev-skip 1`) to Dunleavy bribed, chow hall included: `--goal flag:bribed=true`, 492,736 states, 0 soft-locked, 9 actions.
-  - From "Skip: drop day" (`--dev-skip 0`) to the win: `--goal win`, 9,313 states, 0 soft-locked, 17 actions.
+- The whole four-room game is too big for one exhaustive soft-lock search on a 15 GB machine (the day cycle, the chow hall and two dozen independent pickups multiply the states past 9 million), so it is proven in milestones, each exhaustive, from `setting.dev_skip` shortcuts (goals need a value: `flag:bribed=true`; these numbers are after the script audit):
+  - From the start to the kite read (chow hall excluded: nothing there matters yet): `--exclude chow --goal flag:kite_read=true`, 5,251,140 states, 0 soft-locked, 8 actions.
+  - From "Skip: kite read" (`--dev-skip 2`) to the order kite sent: `--goal flag:order_sent=true`, chow hall included, 4,850,040 states, 0 soft-locked, 6 actions.
+  - From "Skip: plan sent" (`--from-dev-skip --dev-skip 1`) to Dunleavy bribed, chow hall included: `--goal flag:bribed=true`, 601,376 states, 0 soft-locked, 9 actions.
+  - From "Skip: drop day" (`--dev-skip 0`) to the win: `--goal win`, 29,383 states, 0 soft-locked, 17 actions.
 - Before the chow hall, the whole three-room game searched exhaustively: 2,159,429 states, 0 soft-locked, shortest win 52 actions.
 
 ## Status

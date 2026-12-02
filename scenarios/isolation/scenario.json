@@ -21,7 +21,7 @@
   },
   "setting": {
     "initial_view": "cell",
-    "ambient_text": "The Hole hums: a bulb, a pipe, a cough two doors down.",
+    "ambient_text": "The Hole hums: a bulb, a pipe, a cough through the left wall.",
     "room_style": {
       "background_color": "#1c2a22",
       "wall_color": "#4a6b4f",
@@ -391,18 +391,22 @@
     ],
     "fallbacks": {
       "look": [
-        "The {object}. In here, even that's interesting. For about a minute."
+        "In here, even that's interesting. For about a minute."
       ],
       "hand": [
-        "I give the {object} a try. It gives me nothing back. Very prison of it.",
-        "Nothing doing. The {object} is as stuck as I am."
+        "I give it a try. It gives me nothing back. Very prison of it.",
+        "Nothing doing. It's as stuck as I am."
       ],
       "talk": [
-        "I talk to the {object}. Sixty days of this and it'll start answering.",
-        "\"Hello, {object}.\" Silence. Tough crowd."
+        "I talk to it. Sixty days of this and it'll start answering.",
+        "\"Hello?\" Silence. Tough crowd."
       ],
       "move": [
-        "Walk into the {object}? I've had enough walls for one lifetime."
+        "Walk into that? I've had enough walls for one lifetime."
+      ],
+      "combine": [
+        "The {a} and the {b}? Not even in here.",
+        "I try the {a} with the {b}. Nothing. Wrong order, or wrong idea."
       ],
       "use_item": [
         "That doesn't go with that. Not even in here.",
@@ -427,7 +431,7 @@
       },
       "self": {
         "look": [
-          "Gus Mulvaney. Forty, broke, framed, and in better shape than the furniture."
+          "Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst Tuesday."
         ],
         "hand": [
           "I pinch myself. Still here."
@@ -585,6 +589,16 @@
           "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."
         },
         {
+          "text": "Nothing more today. Lie on the bunk to pass the night.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            }
+          ]
+        },
+        {
           "text": "Breakfast came with more than breakfast. Take the tray.",
           "when": [
             {
@@ -599,8 +613,33 @@
           ]
         },
         {
+          "text": "Somebody's coughing through the left wall. Knock.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knocked",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "full"
+            },
+            {
+              "type": "flag_not",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "text": "Your neighbour knocked back. The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.",
           "when": [
+            {
+              "type": "flag_is",
+              "flag": "knocked",
+              "value": "true"
+            },
             {
               "type": "object_state",
               "object": "toilet",
@@ -614,6 +653,21 @@
             {
               "type": "has_item",
               "item": "styrofoam_cup"
+            }
+          ]
+        },
+        {
+          "text": "The bowl's dry. Talk into it.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "dry"
+            },
+            {
+              "type": "flag_not",
+              "flag": "met_preacher",
+              "value": "true"
             }
           ]
         },
@@ -725,15 +779,25 @@
                   "item": "cleaned_radio"
                 }
               ]
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
             }
           ]
         },
         {
-          "text": "Shoes only comes round in the morning. Give him the radio then.",
+          "text": "Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.",
           "when": [
             {
               "type": "has_item",
               "item": "fixed_radio"
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
             }
           ]
         },
@@ -782,7 +846,7 @@
           ]
         },
         {
-          "text": "Dunleavy runs the yard. On a yard-day morning, slip him the stamps through the door, once you know what he owes.",
+          "text": "Dunleavy runs the yard. On a yard-day morning, slip him the stamps or Ruiz's marker through the door, once you know what he owes.",
           "when": [
             {
               "type": "any_of",
@@ -796,6 +860,31 @@
                   "item": "ruiz_marker"
                 }
               ]
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Next yard day: the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "sock_got",
+              "value": "true"
             }
           ]
         },
@@ -810,6 +899,41 @@
             {
               "type": "not_has_item",
               "item": "steel_mirror"
+            }
+          ]
+        },
+        {
+          "text": "Dunleavy needs paying, and you're broke. Shoes's radio died: ask him about it at breakfast, then fix it.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "not_has_item",
+              "item": "ruiz_marker"
+            },
+            {
+              "type": "not_has_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "not_has_item",
+              "item": "broken_radio"
+            },
+            {
+              "type": "not_has_item",
+              "item": "cleaned_radio"
             }
           ]
         },
@@ -899,7 +1023,7 @@
       ],
       "hints": [
         {
-          "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."
+          "text": "Night. Preacher's awake: the toilet's your phone. The bunk sleeps you to morning."
         },
         {
           "text": "Tuck the dummy head into the bunk.",
@@ -1043,6 +1167,12 @@
               "type": "message",
               "text": "Dunleavy locks the gate, lights a cigarette and turns his back. \"Twenty minutes,\" he says to nobody. \"I smoke slow.\""
             }
+          ],
+          "else": [
+            {
+              "type": "message",
+              "text": "Dunleavy locks the gate behind me and leans on the fence outside, watching."
+            }
           ]
         }
       ],
@@ -1061,7 +1191,7 @@
           ]
         },
         {
-          "text": "Dunleavy has to look away. In the showers you'll learn what he needs; then pay him on a yard-day morning.",
+          "text": "Dunleavy has to look away. In the showers you'll learn what he needs.",
           "when": [
             {
               "type": "flag_is",
@@ -1071,6 +1201,31 @@
             {
               "type": "flag_not",
               "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Dunleavy owes three hundred. Pay him on a yard-day morning, through the door: Shoes's stamps, or Ruiz's marker.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
               "value": "true"
             }
           ]
@@ -1187,16 +1342,6 @@
           "text": "Ten minutes alone in a stall, with the guards talking outside. Listen, and look around."
         },
         {
-          "text": "Listen in: look at the guards through the bars.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "knows_debt",
-              "value": "true"
-            }
-          ]
-        },
-        {
           "text": "That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double.",
           "when": [
             {
@@ -1228,6 +1373,16 @@
                   "value": "true"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "text": "Listen in: look at the guards through the bars.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
             }
           ]
         }
@@ -1309,6 +1464,16 @@
               "type": "flag_not",
               "flag": "marker_given",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
+              "value": "true"
             }
           ]
         },
@@ -1376,26 +1541,11 @@
       ],
       "hints": [
         {
-          "text": "Use the penlight."
+          "text": "Read the map in your items: left or right?"
         },
         {
-          "text": "Read the map in your items: left or right?",
+          "text": "The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.",
           "when": [
-            {
-              "type": "flag_is",
-              "flag": "chase_lit",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "text": "The left gate is padlocked. You still have a wrapped blade.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "chase_lit",
-              "value": "true"
-            },
             {
               "type": "object_state",
               "object": "left_gate",
@@ -1444,6 +1594,11 @@
     "chase_lit": "false",
     "time": "morning",
     "sched": "yard",
+    "yard_met": "false",
+    "crawl_warned": "false",
+    "tank_told": "false",
+    "shoes_heard": "false",
+    "shoes_bye": "false",
     "chow_privilege": "false",
     "chow_left": "3",
     "ate_chow": "false",
@@ -1645,7 +1800,7 @@
     {
       "id": "order_kite",
       "name": "Order Kite",
-      "description": "My order, written in Preacher's book code.",
+      "description": "Gus's order, in Preacher's book code.",
       "icon": "document",
       "examine": [
         {
@@ -1654,7 +1809,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Two hacksaw blades, a light, the tunnel map. In numbers. Folded small."
+              "text": "Two hacksaw blades, a light, a map of whatever's under this floor. In numbers. Folded small."
             }
           ]
         }
@@ -1749,7 +1904,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Twenty stamps. In here that's three hundred dollars' worth of goodwill, if you know who needs it."
+              "text": "Twenty stamps. Not a fortune, but real money in here, if you know who needs it."
             }
           ]
         }
@@ -1930,7 +2085,7 @@
     {
       "id": "wrapped_blade",
       "name": "Wrapped Blade",
-      "description": "A hacksaw blade with a sheet-strip grip.",
+      "description": "Two hacksaw blades, one with a sheet-strip grip.",
       "icon": "weapon",
       "examine": [
         {
@@ -1939,7 +2094,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A blade with a grip wrapped round one end. Now I can saw without sawing myself."
+              "text": "Two blades: one wrapped for a grip, the spare tucked in the wrap. Now I can saw without sawing myself."
             }
           ]
         }
@@ -2021,6 +2176,24 @@
         }
       ],
       "icon_file": "items/ruiz_marker.png"
+    },
+    {
+      "id": "white_king",
+      "name": "White King",
+      "description": "The white king from Preacher's bread chess set.",
+      "icon": "gem",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The white king, moulded out of bread by a patient man. When I'm out, I hold it up for Birdie. The white side won."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "tunnel_map",
@@ -2111,7 +2284,7 @@
       ],
       "result": "wrapped_blade",
       "consumes": true,
-      "message": "I wrap the strip tight round one end of a blade. A handle. Now I can saw without sawing myself."
+      "message": "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."
     }
   ],
   "objects": [
@@ -2181,7 +2354,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
+              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself."
             },
             {
               "type": "play_sound",
@@ -2228,7 +2401,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
+              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself."
             },
             {
               "type": "play_sound",
@@ -2570,7 +2743,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Your loss. That's one meal you don't get back.\""
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\""
                     }
                   ]
                 }
@@ -2693,7 +2866,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Your loss. That's one meal you don't get back.\""
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\""
                     }
                   ]
                 }
@@ -2783,7 +2956,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I've had my hour for today. The door's not opening again till the morning count."
+              "text": "Nobody's opening that door again till the morning count."
             }
           ]
         },
@@ -2794,16 +2967,6 @@
             {
               "type": "message",
               "text": "\"Hello?\" Nobody. The tier only talks back in the mornings."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Locked. It's been locked since 1911."
             }
           ]
         },
@@ -2900,11 +3063,15 @@
             },
             {
               "type": "message",
-              "text": "I fold the stamps small and push them through the slot with my breakfast tray. Dunleavy's eyes go to them, then up and down the tier. \"Three hundred, I heard you owe,\" I say. \"This is a start.\" They vanish. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
+              "text": "I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Three hundred, I heard you owe,\" I say. \"A start. My friends outside cover the rest.\""
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "message",
+              "text": "They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\""
             },
             {
               "type": "remove_item",
@@ -2978,11 +3145,15 @@
             },
             {
               "type": "message",
-              "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14.\" He folds it into his shirt pocket like it's a love letter. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
+              "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say."
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "message",
+              "text": "He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\""
             },
             {
               "type": "remove_item",
@@ -3109,7 +3280,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, neighbour!\""
+              "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, D-14!\""
             }
           ]
         },
@@ -3180,12 +3351,83 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "marker_given",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_heard",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Heard my radio's playing in Ruiz's cell.\" Shoes shrugs. \"Hope it bought you something good, D-14.\""
+            },
+            {
+              "type": "set_flag",
+              "flag": "shoes_heard",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_bye",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "shoes_bye",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon."
+              "text": "Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber."
             }
           ]
         },
@@ -3201,7 +3443,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. What you need?\"",
+              "prompt": "\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
               "choices": [
                 {
                   "label": "Got a pencil?",
@@ -3233,7 +3475,7 @@
                   ]
                 },
                 {
-                  "label": "What's wrong with your radio?",
+                  "label": "Your radio died?",
                   "then": [
                     {
                       "type": "message",
@@ -3266,7 +3508,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\" A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
                     },
                     {
                       "type": "play_sound",
@@ -3311,7 +3557,7 @@
                       "messages": [
                         "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
                         "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
-                        "\"Old Preacher next door to you? Thirty-one years. Knows this building better than the architect did.\""
+                        "\"Old man next door to you, Preacher? Knows this building better than the architect did.\""
                       ]
                     }
                   ]
@@ -3356,7 +3602,11 @@
             },
             {
               "type": "message",
-              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\" A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
             },
             {
               "type": "play_sound",
@@ -3405,7 +3655,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Getting there? It still don't play.\" He hands it back. Something about the battery door, then."
+              "text": "\"Getting there? It still don't play.\" He hands it back. That snapped tab, then."
             }
           ]
         },
@@ -3481,6 +3731,59 @@
             {
               "type": "message",
               "text": "I put my mouth to the slot. \"Hello?\" It smells of oatmeal and despair."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "set_flag",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "radio_fixed",
+              "points": 2
+            },
+            {
+              "type": "add_score",
+              "id": "stamps",
+              "points": 1
             }
           ]
         },
@@ -3649,10 +3952,6 @@
             {
               "type": "message",
               "text": "Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one."
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
             }
           ]
         },
@@ -3673,10 +3972,6 @@
             {
               "type": "message",
               "text": "I whisper under the door. A cockroach leaves, offended."
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
             }
           ]
         },
@@ -3712,11 +4007,15 @@
             },
             {
               "type": "message",
-              "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
+              "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it."
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "message",
+              "text": "Five minutes later the line comes back with an answer in numbers. I count them against the Bible: \"ANY YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
             },
             {
               "type": "remove_item",
@@ -3761,11 +4060,15 @@
             },
             {
               "type": "message",
-              "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
+              "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it."
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "message",
+              "text": "Five minutes later the line comes back with an answer in numbers. I count them against the Bible: \"ANY YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
             },
             {
               "type": "remove_item",
@@ -3894,6 +4197,23 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Preacher's got my order. The rest happens in the yard."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fishing_line",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "met_preacher",
               "value": "true"
             }
@@ -3902,6 +4222,23 @@
             {
               "type": "message",
               "text": "I flick the line out. Nothing comes back. Preacher's got nothing more to say until I've done my part."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Preacher's got my order. The rest happens in the yard."
             }
           ]
         },
@@ -3930,10 +4267,6 @@
             {
               "type": "message",
               "text": "I flick the line out under the door. It comes back empty. Nobody out there knows to tie anything on. Yet."
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
             }
           ]
         },
@@ -3945,10 +4278,68 @@
             {
               "type": "message",
               "text": "I flick the line out under the door. It comes back empty. Nobody out there knows to tie anything on. Yet."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "order_kite",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "fishing_line"
+                },
+                {
+                  "type": "has_item",
+                  "item": "hook_line"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_crouch"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it."
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
+            },
+            {
+              "type": "message",
+              "text": "Five minutes later the line comes back with an answer in numbers. I count them against the Bible: \"ANY YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "order_kite"
+            },
+            {
+              "type": "set_flag",
+              "flag": "order_sent",
+              "value": "true"
             }
           ]
         },
@@ -4011,7 +4402,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The bunk. A steel shelf with a two-inch mattress, bolted to the wall like everything in here that might have an opinion."
+              "text": "The bunk. A steel shelf with a two-inch mattress, bolted to the wall like everything else in here that might wander off."
             }
           ]
         },
@@ -4063,7 +4454,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
+              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself."
             },
             {
               "type": "play_sound",
@@ -4344,7 +4735,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
                     }
                   ]
                 }
@@ -4507,7 +4898,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
                     }
                   ]
                 }
@@ -4521,7 +4912,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Goodnight, bunk.\" The bunk says nothing. The bunk has been here since 1911 and has heard it all."
+              "text": "\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all."
             }
           ]
         },
@@ -4556,7 +4947,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. A worse-looking me, but me."
+              "text": "I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me."
             },
             {
               "type": "remove_item",
@@ -4585,7 +4976,7 @@
           "then": [
             {
               "type": "message",
-              "text": "In daylight Kroll would spot that in one look. This is night work."
+              "text": "In daylight Kroll would spot that in one look. It waits for lights out."
             }
           ]
         },
@@ -4862,7 +5253,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that is a marsh, a river and the rest of my life."
+              "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."
             }
           ]
         },
@@ -4895,6 +5286,17 @@
               "text": "\"Hello, sky.\" A gull answers. Rude."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Four inches, facing a wall. The pines are only in sight from the yard."
+            }
+          ]
         }
       ]
     },
@@ -4919,11 +5321,27 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Preacher's Bible, the spine taped twice. Shoes slid it in the day before I arrived. \"From next door,\" he said. Pages dog-eared all over."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "A Gideon Bible, older than me, the spine taped twice. Preacher left it here when they moved him next door. Pages are dog-eared all over."
+              "text": "A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over."
             }
           ]
         },
@@ -4964,7 +5382,32 @@
             },
             {
               "type": "message",
-              "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY. A MIRROR TALKS TO THE TREES. A GUARD MUST LOOK AT HIS SHOES. WRITE WHAT YOU NEED.\" Preacher's nephew has a drone. Preacher has a plan. I have a pencil problem."
+              "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY. A MIRROR TALKS TO THE TREES. A GUARD MUST LOOK AT HIS SHOES. WRITE WHAT YOU NEED.\""
+            },
+            {
+              "type": "message",
+              "text": "His shoes. Not Shoes: a guard looking down, looking away. And a bird that flies on cue isn't a bird. Somebody outside has a toy, and Preacher has a plan."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "pencil_stub"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "And I've got a pencil."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "I have a pencil problem."
+                }
+              ]
             },
             {
               "type": "set_flag",
@@ -5017,12 +5460,33 @@
               "type": "flag_not",
               "flag": "pawn_taken",
               "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
             }
           ],
           "then": [
             {
               "type": "message",
-              "text": "A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. Thirty years of patience in thirty-two pieces."
+              "text": "A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. Thirty-one years of patience in thirty-two pieces."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "pawn_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A chess set made of bread: chewed, moulded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time."
             }
           ]
         },
@@ -5077,7 +5541,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Pawn to king four.\" Through the wall, faintly: \"Knight to bishop three, son. Same as '87.\""
+              "text": "\"Pawn to king four.\" Through the wall, muffled: \"...knight... bishop three...\" Whoever's over there always opens like that."
             }
           ]
         }
@@ -5109,6 +5573,21 @@
             {
               "type": "message",
               "text": "A pad of INMATE REQUEST forms: medical, dental, legal, other. Nobody gets anything with one. Almost nobody. But the backs are blank, and blank paper in here is gold."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pencil_stub"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Paper, yes. I'll want the pencil on it."
             }
           ]
         },
@@ -5149,7 +5628,7 @@
                       "prompt": "In the Good Book's numbers, I write:",
                       "choices": [
                         {
-                          "label": "\"Two hacksaw blades. A light. The tunnel map.\"",
+                          "label": "\"Two hacksaw blades. A light. A map of whatever's under this floor.\"",
                           "then": [
                             {
                               "type": "message",
@@ -5204,7 +5683,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Two weeks of good behaviour, the rule book says. Let's see if anybody reads the rule book."
+                      "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Good behaviour required, the rule book says. Let's see if anybody reads the rule book."
                     },
                     {
                       "type": "play_sound",
@@ -5221,6 +5700,15 @@
                       "type": "flag_is",
                       "flag": "chow_privilege",
                       "value": "false"
+                    }
+                  ]
+                },
+                {
+                  "label": "A letter to Danny.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part."
                     }
                   ]
                 },
@@ -5554,7 +6042,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Kroll walks past every ten minutes in daylight. Anything I do to this grille is night work."
+              "text": "Kroll walks past every ten minutes in daylight. This waits for dark."
             }
           ]
         },
@@ -5653,6 +6141,32 @@
               "type": "object_state",
               "object": "vent_grille",
               "state": "open"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I start to crawl in, then stop. The two a.m. count shines a light on every bunk, and mine's empty."
+            },
+            {
+              "type": "set_flag",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "open"
             }
           ],
           "then": [
@@ -5734,6 +6248,32 @@
               "type": "object_state",
               "object": "vent_grille",
               "state": "open"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I start to crawl in, then stop. The two a.m. count shines a light on every bunk, and mine's empty."
+            },
+            {
+              "type": "set_flag",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "open"
             }
           ],
           "then": [
@@ -5742,6 +6282,42 @@
               "result": "lose",
               "title": "Count Off",
               "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "cut"
+            },
+            {
+              "type": "view_is",
+              "view": "cell"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with Kroll strolling past. This waits for dark."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "cut"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's cut. I need to lift it out first."
             }
           ]
         },
@@ -5777,7 +6353,7 @@
           "then": [
             {
               "type": "message",
-              "text": "In daylight, with Kroll walking past every ten minutes? This is night work."
+              "text": "In daylight, with Kroll walking past every ten minutes? Not a chance."
             }
           ]
         },
@@ -5793,7 +6369,7 @@
           "then": [
             {
               "type": "message",
-              "text": "In daylight, with Kroll walking past every ten minutes? This is night work."
+              "text": "In daylight, with Kroll walking past every ten minutes? Not a chance."
             }
           ]
         },
@@ -5846,7 +6422,7 @@
             },
             {
               "type": "message",
-              "text": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Four bolts, four flushes each, an hour and a half. The last bolt goes with a tiny ping, and the grille is free in its frame."
+              "text": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Flush, saw, flush, saw, for an hour and a half."
             },
             {
               "type": "play_sound",
@@ -5857,6 +6433,10 @@
               "sound": "saw_rasp"
             },
             {
+              "type": "message",
+              "text": "The last bolt goes with a tiny ping, and the grille is free in its frame."
+            },
+            {
               "type": "set_state",
               "object": "vent_grille",
               "state": "cut"
@@ -5865,6 +6445,28 @@
               "type": "add_score",
               "id": "grille_cut",
               "points": 2
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "object_state",
+                  "object": "bunk",
+                  "state": "dummy"
+                }
+              ],
+              "then": [
+                {
+                  "type": "delay_then",
+                  "seconds": 6,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Kroll's light stops on my bunk. Longer than usual. \"Sleep tight, Mulvaney.\" It moves on. The dummy didn't blink. Neither did I."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -6005,6 +6607,27 @@
         },
         {
           "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I start to crawl in, then stop. The two a.m. count shines a light on every bunk, and mine's empty."
+            },
+            {
+              "type": "set_flag",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
           "when": [],
           "then": [
             {
@@ -6070,6 +6693,27 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "crawl_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I start to crawl in, then stop. The two a.m. count shines a light on every bunk, and mine's empty."
+            },
+            {
+              "type": "set_flag",
+              "flag": "crawl_warned",
+              "value": "true"
             }
           ]
         },
@@ -6142,7 +6786,28 @@
           "then": [
             {
               "type": "message",
-              "text": "A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into Preacher's cell next door."
+              "text": "A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "dry"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bowl's bailed dry. Down the pipe I can hear Preacher humming a hymn. It's a phone, if you've got nobody else to call."
             }
           ]
         },
@@ -6158,7 +6823,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The bowl's bailed dry. Down the pipe I can hear Preacher humming a hymn. It's a phone, if you've got nobody else to call."
+              "text": "The bowl's bailed dry. Down the pipe, someone next door is humming a hymn. It's a phone, if you've got nobody else to call."
             }
           ]
         },
@@ -6254,7 +6919,15 @@
             },
             {
               "type": "message",
-              "text": "I put my head down to the dry bowl. \"Preacher?\" A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher. That was my cell you're in, from '91 to '96. Mind the grille. I did some work on it.\""
+              "text": "I put my head down to the dry bowl. \"Hello? Anybody down there?\""
+            },
+            {
+              "type": "message",
+              "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""
+            },
+            {
+              "type": "message",
+              "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\""
             },
             {
               "type": "message",
@@ -6305,7 +6978,30 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday. Go on.\" The first flush roars. The pipes bang."
+                      "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "not_has_item",
+                          "item": "white_king"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\" I pocket it."
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "white_king"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Go on.\" The first flush roars. The pipes bang."
                     },
                     {
                       "type": "play_sound",
@@ -6444,7 +7140,11 @@
                                       "else": [
                                         {
                                           "type": "message",
-                                          "text": "\"You got the sock? Then: a body in your bunk for the count, a grip on that blade, and me flushing like a fool. Then left at the junction, son. LEFT. The right-hand tunnel's still got a live boiler in it.\""
+                                          "text": "\"You got the sock? Then: a body in your bunk for the count, a grip on that blade, and me flushing like a fool. Then left at the junction, son. LEFT.\""
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "\"I stoked that boiler house as a trusty, years back. They never shut the right side off. Too cheap, and too scared.\""
                                         }
                                       ]
                                     }
@@ -6470,7 +7170,54 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Built 1911, for the madhouse. They had steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot. In '94 I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\""
+                      "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\""
+                    }
+                  ]
+                },
+                {
+                  "label": "What are you in for?",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"A man hurt my sister, son. I was quicker than the law. Thirty-one years, and I'd still be quicker.\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"The Hole? They keep me here 'cause I keep walking out of everywhere else. On paper.\""
+                    }
+                  ]
+                },
+                {
+                  "label": "Who's Birdie?",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"My sister's boy. Six when they put me in. Flies his little machine like it's a kite now. Patient boy.\""
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "order_sent",
+                      "value": "true"
                     }
                   ]
                 },
@@ -6486,12 +7233,16 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something. You get out, I win.\""
+                      "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something.\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\""
                     }
                   ]
                 },
                 {
-                  "label": "Goodnight, Preacher.",
+                  "label": "That's all for now.",
                   "then": [
                     {
                       "type": "hide_object",
@@ -6578,6 +7329,17 @@
               "text": "I am not flushing my only roll of toilet paper. It has a destiny."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "order_kite",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Down the pipe? Preacher said the line, and he'd know."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -6627,11 +7389,27 @@
         },
         {
           "verb": "talk",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "I gargle a hymn. Preacher gargles back."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I gargle a hymn. Somewhere next door, someone gargles back."
             }
           ]
         },
@@ -6787,7 +7565,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Lights Out, Permanently",
-              "reason": "You poked a bent spork into a live light fitting while standing on a wet floor. The whole tier went dark, and so did you. Leave the wiring alone."
+              "reason": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."
             }
           ]
         },
@@ -6800,7 +7578,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Lights Out, Permanently",
-              "reason": "You poked a spork into a live light fitting while standing on a wet floor. The whole tier went dark, and so did you. Leave the wiring alone."
+              "reason": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."
             }
           ]
         }
@@ -6831,7 +7609,32 @@
           "then": [
             {
               "type": "message",
-              "text": "The wall I share with D-13. Somebody on the other side coughs at night, slow and patient."
+              "text": "The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I knock twice. Two knocks come back. Preacher's still there. So am I."
+            },
+            {
+              "type": "play_sound",
+              "sound": "pipe_knock"
+            },
+            {
+              "type": "set_flag",
+              "flag": "knocked",
+              "value": "true"
             }
           ]
         },
@@ -6932,20 +7735,12 @@
                 {
                   "type": "play_sound",
                   "sound": "door_slam"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
                 }
               ],
               "else": [
                 {
                   "type": "message",
                   "text": "Dunleavy pats me down and walks me back to the Hole."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
                 },
                 {
                   "type": "play_sound",
@@ -6982,64 +7777,38 @@
           "when": [],
           "then": [
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "sock_got",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Dunleavy pats me down and walks me back to the Hole."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ]
+              "type": "message",
+              "text": "I rattle the gate. Locked. Walking back to it means my hour's over, and I'm not done."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not out here, with the camera on us. Mornings, through the slot."
             },
             {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
+              "type": "play_sound",
+              "sound": "slot_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not out here, with the camera on us. Mornings, through the slot."
             },
             {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_view",
-              "view": "cell"
+              "type": "play_sound",
+              "sound": "slot_clank"
             }
           ]
         },
@@ -7135,6 +7904,17 @@
               "text": "\"Morning, camera.\" It whirs. That's either hello or a report."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Flash the camera? That's how you lose a yard. The pines are where the mirror talks."
+            }
+          ]
         }
       ]
     },
@@ -7159,11 +7939,27 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, Birdie is waiting."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, a nephew is waiting."
+              "text": "Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way."
             }
           ]
         },
@@ -7200,7 +7996,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with Dunleavy watching me like I owe him money. He's got to be looking somewhere else."
+              "text": "Not with Dunleavy watching me like a dog he's been told bites. He's got to be looking somewhere else."
             }
           ]
         },
@@ -7227,6 +8023,40 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Birdie's done his part. No sense lighting up the yard twice."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drone_dropped",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've signalled. Now the sock's up there on the roof, waiting."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "signal_sent",
               "value": "true"
             },
@@ -7239,7 +8069,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Wait for it. Something flashed back from the pines."
+              "text": "Something flashed back from the pines. Now I wait."
             }
           ]
         },
@@ -7259,23 +8089,6 @@
               "result": "lose",
               "title": "Lights, Camera, Lockdown",
               "reason": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "steel_mirror",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "drone_dropped",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I've signalled. Now the sock's up there on the roof, waiting."
             }
           ]
         },
@@ -7396,6 +8209,22 @@
             {
               "type": "message",
               "text": "Chain-link across the top of the cage, so nobody climbs out. Or so nothing drops in. Thanks, architects."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Chain-link and pigeons. Birdie's delivery is down my jumpsuit leg."
             }
           ]
         },
@@ -7605,7 +8434,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I jump. I miss. I'm forty."
+              "text": "I jump. I miss. Forty-year-old knees file a complaint."
             }
           ]
         },
@@ -7801,11 +8630,27 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "The man from D-13, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."
+              "text": "An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."
             }
           ]
         },
@@ -7821,8 +8666,35 @@
         },
         {
           "verb": "talk",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
           "then": [
+            {
+              "type": "message",
+              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl tonight, son. We'll talk proper.\""
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "yard_met",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "yard_met",
+              "value": "true"
+            },
             {
               "type": "show_dialogue",
               "prompt": "Preacher squints at me through two fences. \"So that's the face that goes with the voice.\"",
@@ -7841,7 +8713,14 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "He nods at the pines without moving his head. \"In there. Patient boy. Gets it from his uncle.\""
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\""
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "order_sent",
+                      "value": "true"
                     }
                   ]
                 },
@@ -7854,6 +8733,78 @@
                     }
                   ],
                   "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "bribed",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Nice day.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Every day's a nice day you're still breathing, son.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Preacher nods through the wire. \"Son.\"",
+              "choices": [
+                {
+                  "label": "Tell me about the camera.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Watch it, son. Looks at you, looks at the wall. A man with a mirror, standing where we're standing, only flashes while it looks at the wall.\""
+                    }
+                  ]
+                },
+                {
+                  "label": "Where's Birdie?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\""
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "order_sent",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "How do I get Dunleavy to look away?",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Money. He owes the wrong people. Listen in the showers. Guards talk in the showers like we're furniture.\""
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    },
                     {
                       "type": "flag_not",
                       "flag": "bribed",
@@ -7910,7 +8861,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A drain. Four-inch holes. I know what you're thinking. I'm not that thin, and neither is anyone."
+              "text": "A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone."
             }
           ]
         },
@@ -7920,7 +8871,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Welded shut. And full of cigarette butts and despair."
+              "text": "Welded shut. And full of cigarette butts."
             }
           ]
         },
@@ -8032,7 +8983,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Wilson?\" No. Different movie."
+              "text": "\"Nice dribble,\" I tell it. It does not dribble."
             }
           ]
         }
@@ -8073,7 +9024,11 @@
             },
             {
               "type": "message",
-              "text": "Kroll: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\" Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
+            },
+            {
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -8103,11 +9058,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Through the bars, Dunleavy and Kroll, with their backs to me. I keep my head down and my ears open."
+              "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll have their backs to me."
             },
             {
               "type": "message",
-              "text": "Kroll: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\" Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
+            },
+            {
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -8122,6 +9081,22 @@
               "type": "add_score",
               "id": "debt",
               "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll, to Dunleavy: \"You look rested. Pay somebody off?\" Dunleavy says nothing, very loudly."
             }
           ]
         },
@@ -8187,33 +9162,29 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
-            },
+              "text": "I wrap my hands round the bars. Kroll taps my knuckles with his keys. I let go."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
             {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
             {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_view",
-              "view": "cell"
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
             }
           ]
         }
@@ -8244,7 +9215,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A push-button shower: thirty seconds of water per push, either boiling or freezing, never both. Steam rolls off the tiles."
+              "text": "A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles."
             }
           ]
         },
@@ -8456,6 +9427,51 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "soap_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A steel soap dish, and in it a fresh bar of soap."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "soap_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take the soap. Shoes stocks these by the case. Nobody will miss one, and one is all a head needs."
+            },
+            {
+              "type": "add_item",
+              "item": "soap_bar"
+            },
+            {
+              "type": "hide_object",
+              "object": "soap_on_dish"
+            },
+            {
+              "type": "set_flag",
+              "flag": "soap_taken",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -8470,7 +9486,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Empty."
+              "text": "Empty. Even the soap got out."
             }
           ]
         },
@@ -8480,7 +9496,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing to say to an empty dish."
+              "text": "I've got nothing to say to a dish. It's got nothing to say back. We understand each other."
             }
           ]
         }
@@ -8553,7 +9569,11 @@
           "then": [
             {
               "type": "message",
-              "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand. Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
+              "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."
+            },
+            {
+              "type": "message",
+              "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
             },
             {
               "type": "add_item",
@@ -8586,7 +9606,11 @@
           "then": [
             {
               "type": "message",
-              "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand. Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
+              "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."
+            },
+            {
+              "type": "message",
+              "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
             },
             {
               "type": "add_item",
@@ -8699,7 +9723,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoes's mop bucket, with a mop that has seen things. The water's grey and has opinions."
+              "text": "Shoes's mop bucket, with a mop that has seen things. The water's grey and has seen things too."
             }
           ]
         },
@@ -8928,6 +9952,37 @@
               "text": "\"Preacher?\" Faint, through the pipes: a flush. A thumbs-up, in plumbing."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "penlight",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "chase_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
+            }
+          ]
         }
       ]
     },
@@ -9014,7 +10069,26 @@
           "then": [
             {
               "type": "message",
-              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once, dips, and turns for the pines."
+              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "white_king"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
             },
             {
               "type": "message",
@@ -9022,13 +10096,13 @@
             },
             {
               "type": "delay_then",
-              "seconds": 5,
+              "seconds": 6,
               "effects": [
                 {
                   "type": "game_over",
                   "result": "win",
                   "title": "Free",
-                  "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, with a dummy in his bunk, a sock full of contraband and an old man flushing his toilet for an hour and a half. Preacher won something. So did you."
+                  "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
                 }
               ]
             }
@@ -9040,7 +10114,26 @@
           "then": [
             {
               "type": "message",
-              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once, dips, and turns for the pines."
+              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "white_king"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
             },
             {
               "type": "message",
@@ -9048,15 +10141,26 @@
             },
             {
               "type": "delay_then",
-              "seconds": 5,
+              "seconds": 6,
               "effects": [
                 {
                   "type": "game_over",
                   "result": "win",
                   "title": "Free",
-                  "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, with a dummy in his bunk, a sock full of contraband and an old man flushing his toilet for an hour and a half. Preacher won something. So did you."
+                  "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tunnel_map",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Left: the river, and a little sun. Right: a fire, and NO, underlined twice. Left it is."
             }
           ]
         },
@@ -9102,17 +10206,6 @@
               "type": "add_score",
               "id": "padlock",
               "points": 1
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "hacksaw_blade",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Bare, the blade bites my palm. I need a grip."
             }
           ]
         }
@@ -9208,6 +10301,17 @@
               "text": "The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tunnel_map",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map."
+            }
+          ]
         }
       ]
     },
@@ -9232,11 +10336,27 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cover",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Iron pipes, sweating, ticking. Somewhere up there, an old man is flushing for me."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "Iron pipes, sweating, ticking. Somewhere up there is Preacher's toilet. Somewhere up there, an old man is flushing for me."
+              "text": "Iron pipes, sweating, ticking. Somewhere up there, Preacher's asleep. He's earned it."
             }
           ]
         },
@@ -9291,7 +10411,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A walk-through metal detector at the only door, a CO beside it with a wand. Everybody in, everybody out, everybody beeps or doesn't. Anything metal on the way out and the whole hall knows."
+              "text": "A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel."
             }
           ]
         },
@@ -9317,7 +10437,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Beep Beep",
-              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found what you were carrying in about four seconds. The step-down program ended there, and so did your privileges. Anything metal stays in the chow hall."
+              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
             }
           ]
         },
@@ -9340,28 +10460,8 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Beep Beep",
-              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found what you were carrying in about four seconds. The step-down program ended there, and so did your privileges. Anything metal stays in the chow hall."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
               "type": "message",
-              "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
-            {
-              "type": "set_view",
-              "view": "cell"
+              "text": "Not yet. Once I walk through, I'm leaving, and right now this thing would sing."
             }
           ]
         },
@@ -9371,7 +10471,17 @@
           "then": [
             {
               "type": "message",
-              "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
+              "text": "Through there is the long walk back. I'll go when I'm ready."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
             },
             {
               "type": "play_sound",
@@ -9443,8 +10553,46 @@
               "messages": [
                 "Shoes, out of the side of his mouth: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
                 "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
-                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons last month. Guess where they went.\""
+                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
               ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes spots it across the counter and lights up. He clicks it on under the sneeze guard: a saxophone. \"Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps slides under my tray. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "set_flag",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "radio_fixed",
+              "points": 2
+            },
+            {
+              "type": "add_score",
+              "id": "stamps",
+              "points": 1
             }
           ]
         }
@@ -9505,7 +10653,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Through the porthole, the cook hits a high note. I applaud. He bows. Culture."
+              "text": "Through the porthole, the cook hits a high note. I applaud. He bows."
             }
           ]
         }
@@ -9551,7 +10699,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I slide a pie tin under my shirt. It's cold, it's shiny, and it's very, very metal."
+              "text": "I slide a pie tin under my shirt. Cold, shiny, and very, very metal. The detector by the door is going to love this."
             },
             {
               "type": "add_item",
@@ -9761,6 +10909,48 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank leans over. \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\" Then he takes my cornbread again."
+            },
+            {
+              "type": "set_flag",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank nods. We're square."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -9851,7 +11041,43 @@
           "then": [
             {
               "type": "message",
-              "text": "You don't touch Ruiz. You don't even touch Ruiz's table."
+              "text": "I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Ruiz doesn't look up. \"Our business is done, D-14. Enjoy your evening.\"",
+              "choices": [
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\""
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Mm.\" He's already back in his notebook."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -9861,14 +11087,14 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "Ruiz looks at me over his glasses. \"D-14. The man who fixes things. Sit, if you have business.\"",
+              "prompt": "Ruiz looks at me over his glasses. \"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
               "choices": [
                 {
-                  "label": "\"Dunleavy owes you, doesn't he?\"",
+                  "label": "\"Any of the guards on your books?\"",
                   "then": [
                     {
                       "type": "message",
-                      "text": "Ruiz smiles like a closing door. \"Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""
+                      "text": "Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""
                     },
                     {
                       "type": "set_flag",
@@ -9894,10 +11120,19 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out. What Dunleavy does then is between him and his conscience. And you.\""
+                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"What Dunleavy does then is between him and his conscience. And you.\""
                     }
                   ],
                   "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
                     {
                       "type": "flag_not",
                       "flag": "marker_given",
@@ -9910,7 +11145,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "I hand him Shoes's little radio. He clicks it on: a saxophone. He closes his eyes for a whole bar. Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
+                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."
+                    },
+                    {
+                      "type": "message",
+                      "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
                     },
                     {
                       "type": "remove_item",
@@ -9943,7 +11182,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man looks at the trees and not at the camera.\""
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\""
                     }
                   ]
                 },
@@ -9957,6 +11196,40 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."
+            },
+            {
+              "type": "message",
+              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "ruiz_marker"
+            },
+            {
+              "type": "set_flag",
+              "flag": "marker_given",
+              "value": "true"
             }
           ]
         }
@@ -10432,7 +11705,158 @@
       },
       "initial_state": "default",
       "initially_visible": true,
-      "interactions": [],
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "sock_got",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Dunleavy pats me down and walks me back to the Hole."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "set_flag",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "tray"
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "set_view",
+              "view": "cell"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I rattle the gate. Locked. Walking back to it means my hour's over, and I'm not done."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not out here, with the camera on us. Mornings, through the slot."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not out here, with the camera on us. Mornings, through the slot."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Twenty minutes, Mulvaney. I said twenty.\" He doesn't turn round."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Got something to say, say it to the camera.\""
+            }
+          ]
+        }
+      ],
       "sprite": {
         "file": "sprites/dunleavy_smoke.png",
         "frame_width": 50,
@@ -10440,8 +11864,7 @@
         "columns": 20,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
-        "pass_through": true
+        "scale": 2.5
       }
     },
     {
@@ -10553,7 +11976,80 @@
       },
       "initial_state": "default",
       "initially_visible": true,
-      "interactions": [],
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "random_message",
+              "messages": [
+                "Shoes, out of the side of his mouth: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
+                "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes spots it across the counter and lights up. He clicks it on under the sneeze guard: a saxophone. \"Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps slides under my tray. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "set_flag",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "radio_fixed",
+              "points": 2
+            },
+            {
+              "type": "add_score",
+              "id": "stamps",
+              "points": 1
+            }
+          ]
+        }
+      ],
       "sprite": {
         "file": "sprites/chow_shoes.png",
         "frame_width": 43,
@@ -10561,8 +12057,7 @@
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5,
-        "pass_through": true
+        "scale": 2.5
       }
     },
     {
@@ -10583,7 +12078,106 @@
       },
       "initial_state": "default",
       "initially_visible": true,
-      "interactions": [],
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Beep Beep",
+              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not yet. Once I walk through, I'm leaving, and right now this thing would sing."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Through there is the long walk back. I'll go when I'm ready."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+            },
+            {
+              "type": "play_sound",
+              "sound": "door_slam"
+            },
+            {
+              "type": "set_view",
+              "view": "cell"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Evening, officer.\" \"Keep walking, Mulvaney.\""
+            }
+          ]
+        }
+      ],
       "sprite": {
         "file": "sprites/chow_guard.png",
         "frame_width": 55,
@@ -10591,8 +12185,7 @@
         "columns": 15,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5,
-        "pass_through": true
+        "scale": 2.5
       }
     }
   ],
@@ -10602,11 +12195,19 @@
       "on_enter": [
         {
           "type": "message",
-          "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot. Somebody on the other side of my left wall is coughing, slow and patient."
+          "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
         },
         {
           "type": "play_sound",
           "sound": "slot_clank"
+        },
+        {
+          "type": "message",
+          "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."
+        },
+        {
+          "type": "message",
+          "text": "Somebody on the other side of my left wall is coughing, slow and patient."
         }
       ]
     }
