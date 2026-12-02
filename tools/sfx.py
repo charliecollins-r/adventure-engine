@@ -108,6 +108,73 @@ def snap(secs=0.5):
     click = noise(secs, 2000, 12000) * decay(secs, 0.004)
     return norm(click + 0.5 * tone([2250, 3900], secs, [0.06, 0.03]))
 
+def footstep(surface='concrete', variant=0, weight=1.0):
+    """One footstep of a rubber sandal: a soft heel thud and a sole slap, about 0.2 s.
+    surface: 'concrete' (dry and dull), 'tile' (wet: a sharper slap and a small splash) or 'brick' (gritty, with a
+    short tunnel echo). `variant` (any int) changes the timing, pitch and grain a little so a set of steps never
+    repeats; `weight` above 1 is a heavier man (a deeper, longer thud)."""
+    r = np.random.default_rng(1000 + 17 * variant + {'concrete': 0, 'tile': 1, 'brick': 2}.get(surface, 3))
+    secs = 0.3 if surface == 'brick' else 0.22
+    n = int(secs * SR); out = np.zeros(n)
+    f0 = (62 + 10 * r.random()) / weight
+    thump = np.sin(2 * np.pi * np.cumsum(f0 + 50 * decay(secs, 0.015)) / SR) * decay(secs, 0.035 * weight)
+    out += 0.9 * thump
+    g = r.standard_normal(n)                                    # the rubber sole slapping down, a beat after the heel
+    slap_at = int((0.025 + 0.02 * r.random()) * SR)
+    lo, hi = (250, 2500) if surface != 'tile' else (600, 6000)
+    slap = band(g, lo, hi)[:n - slap_at] * decay(secs, 0.012 if surface == 'tile' else 0.02)[:n - slap_at]
+    slap[:int(0.004 * SR)] *= np.linspace(0, 1, int(0.004 * SR))     # a soft onset: rubber, not a click
+    out[slap_at:] += (0.9 if surface == 'tile' else 0.55) * slap / max(1e-9, np.abs(slap).max())
+    if surface == 'tile':                                       # a small splash: a few droplets and wet hiss
+        s0 = slap_at + int(0.01 * SR)
+        hissy = band(r.standard_normal(n - s0), 2500, 9000) * decay(secs, 0.03)[:n - s0]
+        hissy[:int(0.005 * SR)] *= np.linspace(0, 1, int(0.005 * SR))
+        out[s0:] += 0.25 * hissy / max(1e-9, np.abs(hissy).max())
+        for k in range(3):
+            d = drip(1.6 + 0.5 * r.random()) * 0.2
+            d0 = s0 + int((0.02 + 0.05 * r.random()) * SR)
+            m = min(len(d), n - d0); out[d0:d0 + m] += d[:m]
+    if surface == 'brick':                                      # grit crunching under the sole
+        grit = (r.random(n) < 0.004) * r.standard_normal(n)
+        grit = band(grit, 1500, 7000) * decay(secs, 0.06)
+        out += 0.5 * grit / max(1e-9, np.abs(grit).max())
+        dry = out.copy()                                        # and the tunnel answering once, short and dull
+        for delay, gain in ((0.045, 0.35), (0.09, 0.18)):
+            d = int(delay * SR); out[d:] += gain * band(dry[:n - d], None, 2500)
+    a = int(0.002 * SR); out[:a] *= np.linspace(0, 1, a)
+    out *= np.minimum(1, np.linspace(2.5, 0, n))               # let the tail die before the clip ends
+    return norm(out)
+
+def twist(secs=0.9):
+    """Fiddly foley: tape tearing off a roll, then something twisted tight, a few small creaks and taps."""
+    r = np.random.default_rng(31)
+    n = int(secs * SR); out = np.zeros(n)
+    tear = int(0.28 * SR)                                       # tape: a fast crackle of tiny clicks, rising then stopping
+    clicks = (r.random(tear) < np.linspace(0.004, 0.03, tear)) * r.standard_normal(tear)
+    out[:tear] += 0.8 * band(clicks, 1200, 9000) * np.minimum(1, np.linspace(0, 6, tear))
+    for k in range(4):                                          # twisting: short squeaky creaks
+        c0 = int((0.36 + 0.12 * k) * SR); c = int(0.07 * SR)
+        f = 700 + 180 * k + 60 * r.random()
+        tt = np.arange(c) / SR
+        creak = np.sign(np.sin(2 * np.pi * f * tt)) * (r.random(c) < 0.5) * np.hanning(c)
+        out[c0:c0 + c] += 0.35 * band(creak, 400, 5000)
+    for k in range(2):                                          # two small taps as it's pressed into place
+        tap = tone([900 + 300 * k, 2100], 0.1, [0.02, 0.01]) * 0.5
+        t0 = int((0.78 + 0.05 * k) * SR); m = min(len(tap), n - t0)
+        out[t0:t0 + m] += tap[:m]
+    return norm(out)
+
+def clunk(secs=0.9):
+    """A heavy lock throwing: a bolt sliding, then a deep clunk with a short steel ring, no slam."""
+    n = int(secs * SR); out = np.zeros(n)
+    s = int(0.12 * SR)                                          # the bolt sliding home
+    out[:s] += 0.3 * band(noise(0.12), 300, 2500) * np.linspace(0.3, 1, s)
+    hit = np.sin(2 * np.pi * np.cumsum(55 + 90 * decay(secs, 0.02)) / SR) * decay(secs, 0.08)
+    ring = tone([310, 742, 1460], secs, [0.18, 0.1, 0.05], [0.5, 0.35, 0.2])
+    body = hit + 0.45 * ring + 0.35 * noise(secs, 800, 5000) * decay(secs, 0.008)
+    out[s:] += body[:n - s]
+    return norm(out)
+
 def drip(pitch=1.0):
     """A water drop: a quick upward blip."""
     secs = 0.12
@@ -214,6 +281,29 @@ def save(x, path, lufs=-18, loop=False):
         x.astype('<f4').tofile(raw)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, wav], check=True)
         gain = lufs - loudness(wav)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false',
+                        '-ac', '2', '-ar', str(SR), '-c:a', 'libmp3lame', '-q:a', '3', path], check=True)
+    return len(x) / SR
+
+def loudness_short(path, min_secs=1.2):
+    """Loudness in LUFS of a clip too short for loudness() (under 0.4 s the gating returns -inf): the clip is
+    repeated back to back until it lasts `min_secs`, so the figure is how loud it is while it plays."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'x.wav')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', path, '-t', str(min_secs), wav], check=True)
+        return loudness(wav)
+
+def save_short(x, path, lufs=-24):
+    """save() for very short one-shots (footsteps, clicks): masters with loudness_short() so a 0.2 s clip lands on
+    `lufs` instead of being pushed into the limiter. Same tiny fade-out, limiter and MP3 settings as save()."""
+    x = np.asarray(x, dtype=np.float64)
+    n = min(len(x), int(0.01 * SR)); x[-n:] *= np.linspace(1, 0, n)
+    x = norm(x, 0.9)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'x.wav'); raw = os.path.join(tmp, 'x.f32')
+        x.astype('<f4').tofile(raw)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, wav], check=True)
+        gain = lufs - loudness_short(wav)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false',
                         '-ac', '2', '-ar', str(SR), '-c:a', 'libmp3lame', '-q:a', '3', path], check=True)
     return len(x) / SR

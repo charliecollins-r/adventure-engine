@@ -77,13 +77,28 @@ def effects():
     for name, (make, lufs) in EFFECTS.items():
         sfx.save(make(), f'audio/{name}.mp3', lufs=lufs)
 
+STEPS = {'sandal': 'concrete', 'tile': 'tile', 'brick': 'brick'}   # file prefix: surface (Gus in rubber sandals)
+
+def steps():
+    """Four footsteps per floor, each slightly different, quiet under the room (-24 LUFS)."""
+    os.makedirs('audio/steps', exist_ok=True)
+    for name, surface in STEPS.items():
+        for i in range(1, 5):
+            path = f'audio/steps/{name}_{i}.mp3'
+            sfx.save_short(sfx.footstep(surface, i, weight=1.25), path, lufs=-24)
+
+def foley():
+    """Combining items (tape and twist) and the cell door's lock between rooms."""
+    sfx.save(sfx.twist(), 'audio/combine.mp3', lufs=-18)
+    sfx.save(sfx.clunk(), 'audio/door_clunk.mp3', lufs=-22)
+
 def music():
     for path in sorted(glob.glob('audio/songs/*.json')):
         name = os.path.basename(path)[:-5]
         chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['beds', 'effects', 'music']
+    what = sys.argv[1:] or ['beds', 'effects', 'steps', 'foley', 'music']
     for step in what:
         globals()[step]()
         print('made', step)
