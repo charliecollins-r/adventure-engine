@@ -373,7 +373,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
     && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
     && scenario.views.find((v) => v.id === scenario.setting.initial_view)?.character && scenario.character));
-  const [activeVerb, setActiveVerb] = useState('look');
+  const simpleVerbs = !!scenario.setting.simple_verbs;   // one smart click (auto) before look/move/hand/talk
+  const [activeVerb, setActiveVerb] = useState(simpleVerbs ? 'auto' : 'look');
+  const plainVerb = activeVerb === 'auto' ? 'look' : activeVerb;   // what an auto click on nothing means
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [debugMode, setDebugMode] = useState(() => dev.debug);
@@ -1245,7 +1247,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     (objectId: string) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
-      const verb = itemId ? 'use_item' : activeVerb;
+      const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
@@ -1290,7 +1292,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [engine, scenario]);
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
-    if (point && activeVerb === 'move' && !selectedItem && walkableNow()) {
+    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
       startWalk(point, null);
       bump();
       return;
@@ -1301,10 +1303,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
     if (point && onCharacter(point)) {
-      const own = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'self');
+      const own = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'self');
       if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
     }
-    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'empty');
+    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'empty');
     if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
@@ -1343,13 +1345,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           "Nobody responds.",
         ],
       };
-      const pool = pools[activeVerb] ?? ['Nothing happens.', "That doesn't do anything."];
+      const pool = pools[plainVerb] ?? ['Nothing happens.', "That doesn't do anything."];
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
+  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
 
-  const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
+  const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
   const handleCycleVerb = useCallback(() => {
     setActiveVerb((prev) => {
@@ -1431,7 +1433,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     setAudioRun((n) => n + 1);
     engineRef.current = new ScenarioEngine(scenario);
     engineRef.current.beginGame();   // a restart starts in the ship, past any prologue
-    setActiveVerb('look');
+    setActiveVerb(simpleVerbs ? 'auto' : 'look');
     setSelectedItem(null);
     setInventoryOpen(false);
     bump();

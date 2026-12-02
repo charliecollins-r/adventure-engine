@@ -161,6 +161,10 @@ export interface Setting {
    *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
    *  use_item. A verb left out keeps the engine's line. See SCENARIO_SCHEMA → Fallback lines. */
   fallbacks?: Fallbacks;
+  /** One smart click for young players: the starting verb is "auto", and a left-click on a thing runs Hand when it
+   *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
+   *  look, move, hand and talk (and back to auto). Default false. See SCENARIO_SCHEMA → Setting. */
+  simple_verbs?: boolean;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps

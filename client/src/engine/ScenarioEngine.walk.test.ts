@@ -204,3 +204,18 @@ describe('walk_in: coming through a door', () => {
     expect(f.takeWalkIn()).toBeNull();
   });
 });
+
+describe('smartVerb (setting.simple_verbs)', () => {
+  it('Hand when a thing answers to Hand, Move when it is an exit, otherwise Look', () => {
+    const sc = scenario();
+    sc.objects.push(obj({ id: 'toy', interactions: [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'Wheee.' }] }, { verb: 'look', when: [], then: [{ type: 'message', text: 'A top.' }] }] }));
+    sc.objects.push(obj({ id: 'old_toy', interactions: [{ verb: 'take', when: [], then: [{ type: 'message', text: 'Got it.' }] }] }));
+    sc.objects.push(obj({ id: 'window', interactions: [{ verb: 'look', when: [], then: [{ type: 'message', text: 'Rain.' }] }] }));
+    const e = new ScenarioEngine(sc);
+    expect(e.smartVerb('toy')).toBe('hand');
+    expect(e.smartVerb('old_toy')).toBe('hand');
+    expect(e.smartVerb('door')).toBe('move');
+    expect(e.smartVerb('window')).toBe('look');
+    expect(e.smartVerb('nope')).toBe('look');
+  });
+});

@@ -309,6 +309,14 @@ export class ScenarioEngine {
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
   }
 
+  /** The verb one smart click means (setting.simple_verbs): Hand if the thing answers to Hand, Move if it is an exit,
+   *  otherwise Look. */
+  smartVerb(objectId: string): 'hand' | 'move' | 'look' {
+    if (this.hasInteraction(objectId, 'hand') || this.hasInteraction(objectId, 'take')) return 'hand';
+    if (this.isExit(objectId)) return 'move';
+    return 'look';
+  }
+
   /** Does this object have any interaction for `verb`? */
   hasInteraction(objectId: string, verb: string): boolean {
     const obj = this.scenario.objects.find((o) => o.id === objectId);

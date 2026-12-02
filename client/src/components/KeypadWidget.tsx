@@ -98,8 +98,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         </div>
 
         <div style={styles.actions}>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }}>Clear</button>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose}>Step away</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
         </div>
       </div>
     </div>
@@ -107,6 +107,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 }
 
 const styles: Record<string, CSSProperties> = {
+  actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
     position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.72)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50,
