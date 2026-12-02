@@ -1219,6 +1219,9 @@ for c in combinations:
     if c["result"] == "dummy_head":
         c["then"] = c.get("then", []) + [SF("dummy_made")]
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
+# sprites cut from the paintings already carry the room's light: the room's sprite_filter must not tint them again
+for oid in ("dummy_in_bunk", "grille_hole", "gate_open", "tray", "mirror_gone"):
+    byid[oid]["sprite"]["filter"] = "none"
 
 # ── people in the chow hall and at the yard gate answer clicks like what they stand at ──
 byid = {o["id"]: o for o in objects}
