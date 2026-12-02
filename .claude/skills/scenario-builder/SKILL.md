@@ -37,7 +37,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
 15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the five-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -58,6 +58,46 @@ Building with Adventure Engine should feel like magic: the human brings an idea,
 5. **Written down what's still a stand-in** (placeholder art, synthesised sound, unvoiced lines), so the human knows what a first look will and won't show.
 
 **Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
+
+### The Review Panel: Five Personas, Three Rounds
+
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of five personas, fix what they find, and do it three times.** Only then report to the human.
+
+**The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
+
+| Persona | Who they are | What they judge |
+| --- | --- | --- |
+| **The Critic** | Reviews adventure games for a living and expects a lot, because Adventure Engine promises a lot. Has played every Sierra and LucasArts classic and the best modern ones. | Is it actually good? Story, characters, writing, humour, pacing, the ending. Would they recommend it? A score out of 10, with no grade inflation. |
+| **The Adventure Veteran** | A die-hard who loves hard puzzles and hates unfair ones. | Puzzle logic and fairness, clues before the need, deaths warned first, no pixel hunts, no moon logic, every obvious action answered. |
+| **The Casual Player** | Plays in twenty-minute sessions, won't read a manual, quits when stuck or bored. | The first five minutes, knowing what to do next, the hints, frustration points, whether they'd come back tomorrow. |
+| **The Builder** | A developer deciding whether to make their own adventures with this engine. | Does this showcase what the engine can do? Is the package clean (scripts, docs, runbooks)? Could they build something like it? What's missing from the tools? |
+| **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), sprites that sit in their rooms, animation, sound in every room, loudness, anything that looks or sounds placeholder. |
+
+Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic.
+
+**What each persona gets.** They review what a player sees, so give them the playthrough, not just the code:
+- **The playthrough log:** a Playwright run of the winning route through the real game. Every action, the line it printed, and a screenshot after each step.
+- **A tour:** a screenshot of every room in every state (day and night, before and after each change), every pose and person, every death screen and the win.
+- **The script dump:** every line with its location and conditions. The scenario's design doc goes in too.
+- **The game itself**, running locally: they may drive it in Playwright to try things off the main route. The Veteran and the Casual Player should.
+- **The audio:** the file list, and the loudness and length of each file. A persona can't hear, so the Art and Sound Director judges from that list.
+
+Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
+
+**The three rounds.**
+1. **Round 1:** the panel reviews. Merge the five reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
+2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
+3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
+
+Keep the human out of these rounds. The only things to ask for are the ones you cannot make yourself: a picture that must be re-generated (give the complete runbook step), or a recording. Batch those asks into the final report rather than stopping to ask.
+
+**The report.** One doc for the human, with the verdict as its first line:
+- 🟢 **Ready for your first look**, or 🔴 **Not ready yet** (🟡 if it is playable but held back by something only the human can supply).
+- Under it: why, in two or three sentences, and each persona's score in round 1, 2 and 3.
+- Then what the human must provide, if anything: each item as a complete runbook step.
+- Then what changed across the rounds, and what is still a stand-in.
+
+Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
 
 ### Fast path: a playable one-room adventure in minutes
 
