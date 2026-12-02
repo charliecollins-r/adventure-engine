@@ -624,7 +624,7 @@ export class ScenarioEngine {
         this._messages = [obj.description];
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
-      const msg = this.getDefaultFailMessage(verb, obj.name);
+      const msg = this.getDefaultFailMessage(verb, obj.name, itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined);
       this._messages = [msg];
       return {
         success: false,
@@ -1438,9 +1438,21 @@ export class ScenarioEngine {
     const key = `${view.id}#${best}`;
     if (hint.nudge && !this.hintsNudged.has(key)) {   // a gentle push first; asking again gives the answer
       this.hintsNudged.add(key);
+      this.hintVoice = hint.nudge_voice;
       return hint.nudge;
     }
+    this.hintVoice = hint.voice;
     return hint.text;
+  }
+
+  private hintVoice: string | undefined;
+  /** The player asks for a hint: getHint(), plus the hint's recorded voice (ViewHint.voice / nudge_voice) queued
+   *  with the pending sounds. */
+  askHint(): string | null {
+    this.hintVoice = undefined;
+    const text = this.getHint();
+    if (text && this.hintVoice) this._pendingSounds.push(this.hintVoice);
+    return text;
   }
 
   /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in. */
@@ -2025,20 +2037,21 @@ export class ScenarioEngine {
     return line.replace(/\bYour\b/g, 'My').replace(/\byour\b/g, 'my').replace(/\bYou\b/g, 'I').replace(/\byou\b/g, 'me');
   }
 
-  private getDefaultFailMessage(verb: string, objectName: string): string {
-    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName);
+  private getDefaultFailMessage(verb: string, objectName: string, itemName?: string): string {
+    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName, itemName);
     return own ?? this.narrate(this.defaultFailLine(verb, objectName));
   }
 
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
-  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = ''): string | null {
+  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = ''): string | null {
     const fb = this.scenario.setting.fallbacks;
     if (!fb) return null;
     const pools = where ? fb[where] : fb;
-    const pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
+    let pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
+    if (!itemName) pool = pool?.filter((l) => !l.includes('{item}'));   // {item} lines need an item in hand
     if (!pool?.length) return null;
-    return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase());
+    return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
   }
 
   private defaultFailLine(verb: string, name: string): string {

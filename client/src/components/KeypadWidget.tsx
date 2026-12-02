@@ -27,6 +27,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   const [feedback, setFeedback] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
+  const [lit, setLit] = useState<{ value: string; seq: number } | null>(null);   // keys sharing the pressed key's value glow together
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -41,6 +42,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
     onKeyPress();
     const keySound = k.sound ?? cfg.press_sound;
     if (keySound) playSound?.(keySound);
+    setLit((l) => ({ value: k.value, seq: (l?.seq ?? 0) + 1 }));
     const next = [...entry, k.value];
     setEntry(next);
     setPressed((p) => [...p, k]);
@@ -90,7 +92,9 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
               title={k.label ?? k.value}
               aria-label={k.label ?? k.value}
               data-key={k.value}
-              style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}) }}
+              data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
+              style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
+                ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
               onClick={() => press(k)}
@@ -100,6 +104,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
           ))}
         </div>
 
+        <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
         <div style={styles.actions}>
           <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
           <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
@@ -113,8 +118,9 @@ const styles: Record<string, CSSProperties> = {
   reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
   actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
-    position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.84)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50,
+    // dark enough that only the lock reads (no tip boxes or room detail showing through)
   },
   panel: {
     background: 'radial-gradient(ellipse at 50% 0%, #22302c 0%, #141a18 60%, #0d100f 100%)',
@@ -134,7 +140,7 @@ const styles: Record<string, CSSProperties> = {
     width: '54px', height: '54px', borderRadius: '6px', background: 'rgba(40, 80, 70, 0.25)',
     border: '1px solid #234a40', display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
-  feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '13px', minHeight: '20px', margin: '8px 0 6px', textAlign: 'center' },
+  feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '19px', minHeight: '26px', margin: '8px 0 6px', textAlign: 'center', maxWidth: '360px', textShadow: '0 1px 2px rgba(0,0,0,0.5)' },
   grid: { display: 'grid', gap: '10px', margin: '4px 0 14px' },
   key: {
     width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0,

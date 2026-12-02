@@ -207,6 +207,11 @@ const styles: Record<string, CSSProperties> = {
     cursor: 'pointer',
     transition: 'color 0.2s ease',
   },
+  lockPing: {
+    position: 'absolute', transform: 'translate(-50%, -130%)', padding: '4px 12px', borderRadius: 14, whiteSpace: 'nowrap',
+    background: 'rgba(40, 26, 10, 0.82)', border: '1px solid rgba(255, 220, 140, 0.6)', color: '#ffe7a8',
+    fontFamily: '"Georgia", serif', fontSize: '15px', pointerEvents: 'none', animation: 'ae-lock-ping 1.4s ease-out both',
+  },
   itemTip: {
     position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 40, maxWidth: 560, textAlign: 'center',
     padding: '6px 14px', borderRadius: 16, background: 'rgba(10, 8, 5, 0.78)', border: '1px solid rgba(192, 160, 48, 0.55)',
@@ -243,6 +248,7 @@ const styles: Record<string, CSSProperties> = {
     lineHeight: '1.6',
   },
   score: { fontSize: '11px', fontFamily: 'monospace', color: '#8a7a5a', letterSpacing: '1px', marginLeft: '12px' },
+  gameOverScoreWin: { fontSize: '1.45rem', color: '#ffe08a', textShadow: '0 0 14px rgba(255, 200, 90, 0.55), 0 1px 2px #000', marginTop: '-8px' },
   gameOverScore: { fontSize: '0.9rem', fontFamily: '"Georgia", serif', color: '#c0a030', marginTop: '-16px', marginBottom: '24px', letterSpacing: '1px' },
   gameOverButtons: {
     display: 'flex',
@@ -677,6 +683,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
   // back-and-forth stays locked between lines), clicks in the picture are ignored.
   const [inputLocked, setInputLocked] = useState(false);
+  const [lockPing, setLockPing] = useState<{ x: number; y: number; seq: number } | null>(null);
+  useEffect(() => { if (!inputLocked) setLockPing(null); }, [inputLocked]);
   const inputLockedRef = useRef(false);
   inputLockedRef.current = inputLocked;
   const lockTimer = useRef(0);
@@ -1487,14 +1495,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const handleHint = useCallback(() => {
     tutorialEvent('hint_used');
-    const hint = engine.getHint();
+    const hint = engine.askHint();
     if (hint) {
       engine.showMessage(hint);
+      playPendingSounds();              // a voiced hint (ViewHint.voice) is heard as well as read
     } else {
       engine.showMessage('No hints available for this room.');
     }
     bump();
-  }, [engine, bump, tutorialEvent]);
+  }, [engine, bump, tutorialEvent, playPendingSounds]);
 
   const handleDevViewChange = useCallback(
     (viewId: string) => {
@@ -1681,6 +1690,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     else if (itemTipView.current !== viewNow) setItemTip('done');
   }, [itemTip, viewNow]);
   useEffect(() => { if (selectedItem && itemTip === 'shown') setItemTip('done'); }, [selectedItem, itemTip]);
+  const widgetOpenNow = !!engine.getActiveWidget();
+  useEffect(() => { if (widgetOpenNow && itemTip === 'shown') setItemTip('done'); }, [widgetOpenNow, itemTip]);   // a widget opening ends the tip
+  // setting.score_format: the score in the scenario's own words ("{score} of {max} stars!"); default "Score: 7 of 20"
+  const scoreText = () => {
+    const max = scenario.setting.max_score;
+    const fmt = scenario.setting.score_format ?? (max ? 'Score: {score} of {max}' : 'Score: {score}');
+    return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
+  };
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);
@@ -1884,7 +1901,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
           <div style={{ ...styles.gameOverText, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{gameOverResult.text}</div>
           {(scenario.setting.max_score || engine.getScore() > 0) && (
-            <div style={styles.gameOverScore}>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
+            <div data-end-score style={{ ...styles.gameOverScore, ...(gameOverResult.won ? styles.gameOverScoreWin : {}) }}>{scoreText()}</div>
           )}
           <div style={styles.gameOverButtons}>
             {!gameOverResult.won && engine.getCheckpoint() && (
@@ -2098,11 +2115,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && (
+        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
-            Click an item to use it on something, or on another item to combine. Right-click it to look.
+            {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
+              : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
+              : 'Click an item to use it on something, or on another item to combine. Right-click it to look.'}
           </div>
         )}
+        <style>{'@keyframes ae-lock-ping { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }'}</style>
 
         {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress */}
         <div style={styles.bottomHud}>
@@ -2138,8 +2158,23 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         {inputLocked && (
           <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+            onClick={(e) => {
+              e.preventDefault(); e.stopPropagation();
+              // a click that can't act yet still gets an answer: a small "listening" ear where the player clicked
+              const r = e.currentTarget.getBoundingClientRect();
+              setLockPing((p) => ({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, seq: (p?.seq ?? 0) + 1 }));
+            }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+            {lockPing && (
+              <div key={lockPing.seq} data-lock-ping style={{ ...styles.lockPing, left: `${lockPing.x}%`, top: `${lockPing.y}%` }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden style={{ verticalAlign: '-4px', marginRight: 6 }}>
+                  <path d="M8 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0" fill="none" stroke="#ffe7a8" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M11 10a2 2 0 0 1 4 0c0 1.2-1.4 1.6-1.4 2.6" fill="none" stroke="#ffe7a8" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                listening…
+              </div>
+            )}
+          </div>
         )}
 
         {cinematic}

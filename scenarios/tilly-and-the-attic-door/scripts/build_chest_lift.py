@@ -5,7 +5,8 @@ sprites/chest_open.png (bottom-centre at 150.7, 478.1):
   3    the open chest (sprites/chest_open.png) with a soft glow over the toys
   4    the open chest
 Played once (loop: false) when the star key opens the chest, then sprites/chest_open.png takes over.
-Run from the scenario folder after build_paint_edits.py: python3 scripts/build_chest_lift.py (Pillow, NumPy)."""
+Run from the scenario folder after build_paint_edits.py: python3 scripts/build_chest_lift.py (Pillow, NumPy, OpenCV)."""
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -35,7 +36,13 @@ def lifted(dy, squash):
     # only the pixels that changed from the room are drawn (the rest is the painting itself)
     a = np.asarray(f).astype(int); r = np.asarray(room).astype(int)
     diff = np.abs(a[..., :3] - r[..., :3]).max(2) > 3
-    out = np.asarray(f).copy(); out[..., 3] = np.where(diff, 255, 0)
+    # keep only the lid and the gap: close small holes, then drop the specks where the shifted wall barely differs
+    # from the wall (separate little islands around the dome)
+    m = cv2.morphologyEx(diff.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    big = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 400]
+    m = np.isin(lab, big)
+    out = np.asarray(f).copy(); out[..., 3] = cv2.GaussianBlur(np.where(m, 255, 0).astype(np.float32), (0, 0), 1.2).astype(np.uint8)
     # anything the lid used to cover above its new top is wall again: the room already shows the closed lid there,
     # so cover the old dome with the wall colour from just above it
     top_old, top_new = LID[1], SEAM - dy - lh

@@ -136,8 +136,12 @@ export interface Setting {
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
-  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it. */
-  item_tip?: boolean;
+  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
+   *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
+  item_tip?: boolean | string;
+  /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
+   *  stars!"). Default "Score: {score} of {max}". */
+  score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
    *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
   status_line?: { when: Condition[]; text: string }[];
@@ -961,6 +965,9 @@ export interface ViewHint {
   /** A gentler first answer: the first time this hint is asked for, the nudge is shown; asked again (while the hint
    *  still matches), the full text. */
   nudge?: string;
+  /** A recorded clip of `text` (and of `nudge`), played when the hint is shown: a pre-reader hears the help. */
+  voice?: string;
+  nudge_voice?: string;
 }
 
 export interface SpriteSet {
