@@ -343,6 +343,17 @@ cats = []
 for f, area in figs:
     s = (ref_area / area) ** 0.5
     cats.append(f if abs(s - 1) < 0.03 else f.resize((round(f.width * s), round(f.height * s)), Image.LANCZOS))
+def room_tone(im, warm=0.08, desat=0.10, soften=0.6):
+    """Gemini's cat is crisper and brighter than the gouache pouf: a warm multiply, a little less saturation and a
+    slightly softer outline make her sit in the painting instead of on it."""
+    from PIL import ImageFilter
+    a = np.asarray(im).astype(float); rgb, al = a[..., :3], a[..., 3]
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    rgb = rgb + (lum[..., None] - rgb) * desat
+    rgb = rgb * (1 - warm) + rgb * np.array([1.0, 0.86, 0.66]) * warm
+    al = np.asarray(Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(soften))).astype(float)
+    return Image.fromarray(np.dstack([rgb, np.minimum(al, a[..., 3])]).clip(0, 255).astype(np.uint8), 'RGBA')
+cats = [room_tone(c) for c in cats]
 # reading order: open (drawn from another angle: unused), eyes shut, half-shut / open (her rest), eyes shut, ear flick, tail up
 loop_sheet(cats, [3, 3, 3, 3, 4, 4, 4, 3, 3, 2, 2, 3, 3, 5, 3, 3, 6, 6, 3, 3], 'biscuit_loaf')
 
@@ -382,6 +393,22 @@ sh, FW_, FH_ = sheet(fish, [body_anchor(f) for f in fish], pad=4)
 order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2, 2, 3, 3, 3, 3]
 loop = Image.new('RGBA', (FW_ * len(order), FH_))
 for j, k in enumerate(order): loop.paste(sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)), (j * FW_, 0))
+# The key is small at her size, so it twinkles as it comes up: a four-point star over it from "CLINK!" on (raw frame
+# 2: the key on the magnet; raw frame 3: held up by her face), growing and shrinking step by step.
+def twinkle(im, cx, cy, r):
+    g = Image.new('RGBA', im.size, (0, 0, 0, 0)); px = np.zeros((im.height, im.width, 4), np.float32)
+    yy, xx = np.mgrid[0:im.height, 0:im.width]; dx, dy = np.abs(xx - cx), np.abs(yy - cy)
+    star = np.clip(1 - (dx * dy) ** 0.5 / (r * 0.16) - np.hypot(dx, dy) / r, 0, 1)   # thin cross arms
+    halo = np.clip(1 - np.hypot(dx, dy) / (r * 0.5), 0, 1) ** 1.5 * 0.85
+    a = np.clip(star + halo, 0, 1)
+    px[..., 0], px[..., 1], px[..., 2], px[..., 3] = 255, 246, 190, a * 255
+    g = Image.fromarray(px.astype(np.uint8), 'RGBA'); im.alpha_composite(g)
+KEY_AT = {2: (42, 280), 3: (62, 86)}            # the key in each raw frame, in the sheet's frame pixels
+for j, k in enumerate(order):
+    if k in KEY_AT:
+        cell = loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))
+        twinkle(cell, *KEY_AT[k], (52, 80, 64)[j % 3])
+        loop.paste(cell, (j * FW_, 0))
 loop.save('sprites/tilly_fish.png'); print('tilly_fish', len(order), 'steps', FW_, 'x', FH_, 'anchor', body_anchor(fish[0]), fish[0].size)
 
 # Climbing into the armchair (tilly_climb_raw: reaching for the seat, a knee up, kneeling on it, sitting). Drawn facing

@@ -126,7 +126,7 @@ const styles: Record<string, CSSProperties> = {
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
   fsItems: {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
-    borderRadius: '6px', background: 'rgba(8,7,5,0.3)',
+    borderRadius: '6px',
   },
   fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
   messagePanel: {

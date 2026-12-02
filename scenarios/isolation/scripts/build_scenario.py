@@ -679,8 +679,13 @@ V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385,
     H("Nothing more today. Lie on the bunk to pass the night.", [EVENING, F("order_sent")]),
     H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("order_sent"), F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]),
     H("Mornings, use the door: yard or showers, depending on the day.", [MORNING, NOT_OUT, F("order_sent")]),
+    H("Yard-day morning: before you go out, pay Dunleavy through the door. Use the stamps or Ruiz's marker on it.",
+      [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))],
+      "Dunleavy's at your door on yard days, and you've got something he wants."),
     H("Shower day. The loose mirror's in there; bring the folded spork.", [MORNING, SHOWER_DAY, NOT_OUT, F("reply_read"), NF("mirror_taken")]),
     H("Yard day, and Dunleavy's paid. Out to the yard: the mirror at the pines while the camera looks away.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got")]),
+    H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
+      "Your signal lamp's still hidden."),
 ])
 V["cell_night"] = view("cell_night", "Cell D-14, Night", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
     CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[

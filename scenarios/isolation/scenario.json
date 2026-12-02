@@ -1993,6 +1993,55 @@
           "nudge": "Some things only happen outside this cell."
         },
         {
+          "text": "Yard-day morning: before you go out, pay Dunleavy through the door. Use the stamps or Ruiz's marker on it.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nudge": "Dunleavy's at your door on yard days, and you've got something he wants."
+        },
+        {
           "text": "Shower day. The loose mirror's in there; bring the folded spork.",
           "when": [
             {
@@ -2053,6 +2102,42 @@
             }
           ],
           "nudge": "Dunleavy's paid, and it's a yard day. Birdie's waiting."
+        },
+        {
+          "text": "Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "mirror_stashed",
+              "value": "true"
+            }
+          ],
+          "nudge": "Your signal lamp's still hidden."
         }
       ],
       "ambient_lighting": {
