@@ -1,0 +1,787 @@
+[
+ {
+  "do": "note",
+  "text": "Day 1, morning: the cell (a yard day)"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "slit_window",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "tray",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "tray",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "left_wall",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "left_wall",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "chess_set",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "use_item",
+  "item": "styrofoam_cup",
+  "wait": 3900
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk",
+  "wait": 7700
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Tell me about this cell"
+ },
+ {
+  "do": "interact",
+  "obj": "blanket",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "chess_set",
+  "verb": "hand"
+ },
+ {
+  "do": "examine",
+  "item": "blanket_thread"
+ },
+ {
+  "do": "combine",
+  "a": "blanket_thread",
+  "b": "bread_pawn"
+ },
+ {
+  "do": "interact",
+  "obj": "door_gap",
+  "verb": "use_item",
+  "item": "fishing_line",
+  "wait": 3800
+ },
+ {
+  "do": "examine",
+  "item": "kite"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "use_item",
+  "item": "kite"
+ },
+ {
+  "do": "choose",
+  "label": "\"bird\""
+ },
+ {
+  "do": "interact",
+  "obj": "shoes_face",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "shoes_face",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Got a pencil?"
+ },
+ {
+  "do": "interact",
+  "obj": "shoes_face",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Your radio died?"
+ },
+ {
+  "do": "examine",
+  "item": "broken_radio"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "use_item",
+  "item": "pencil_stub"
+ },
+ {
+  "do": "choose",
+  "label": "On the back"
+ },
+ {
+  "do": "choose",
+  "label": "Two hacksaw blades"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "use_item",
+  "item": "pencil_stub"
+ },
+ {
+  "do": "choose",
+  "label": "On the front"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "use_item",
+  "item": "pencil_stub"
+ },
+ {
+  "do": "choose",
+  "label": "A letter to Danny"
+ },
+ {
+  "do": "interact",
+  "obj": "door_gap",
+  "verb": "use_item",
+  "item": "order_kite",
+  "wait": 3800
+ },
+ {
+  "do": "examine",
+  "item": "reply_kite"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "use_item",
+  "item": "reply_kite"
+ },
+ {
+  "do": "choose",
+  "label": "\"light\""
+ },
+ {
+  "do": "interact",
+  "obj": "toothpaste_tube",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet_paper_roll",
+  "verb": "hand"
+ },
+ {
+  "do": "combine",
+  "a": "broken_radio",
+  "b": "toothpaste"
+ },
+ {
+  "do": "combine",
+  "a": "cleaned_radio",
+  "b": "butter_foil"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "use_item",
+  "item": "spork"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_mirror",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Yard. Yes."
+ },
+ {
+  "do": "note",
+  "text": "Day 1: the yard"
+ },
+ {
+  "do": "interact",
+  "obj": "yard_camera",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "treeline",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "preacher_yard",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "preacher_yard",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Tell me about the camera"
+ },
+ {
+  "do": "interact",
+  "obj": "preacher_yard",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "How do I get Dunleavy"
+ },
+ {
+  "do": "interact",
+  "obj": "dandelion",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "basketball",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "yard_gate",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "Day 1, evening and night"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
+  "wait": 4800
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "No, Sergeant"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "What are you in for?"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Why help me?"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Tell me about this cell"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "hand",
+  "wait": 4300
+ },
+ {
+  "do": "note",
+  "text": "Day 2, morning: the showers"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_bars",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_head",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_drain",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_drain",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "soap_on_dish",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_mirror",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_mirror",
+  "verb": "use_item",
+  "item": "bent_spork"
+ },
+ {
+  "do": "examine",
+  "item": "steel_mirror"
+ },
+ {
+  "do": "interact",
+  "obj": "shower_bars",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "Day 2, evening: the chow hall"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Coming."
+ },
+ {
+  "do": "interact",
+  "obj": "serving_line",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "serving_line",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "tank",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "tank",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "It's your cornbread"
+ },
+ {
+  "do": "interact",
+  "obj": "tank",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "ruiz",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "ruiz",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "What would it take"
+ },
+ {
+  "do": "interact",
+  "obj": "ruiz",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Here. It plays."
+ },
+ {
+  "do": "examine",
+  "item": "ruiz_marker"
+ },
+ {
+  "do": "interact",
+  "obj": "metal_detector",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "metal_detector",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "Day 2, night: making a head"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
+  "wait": 4800
+ },
+ {
+  "do": "interact",
+  "obj": "sink",
+  "verb": "use_item",
+  "item": "toilet_paper"
+ },
+ {
+  "do": "combine",
+  "a": "wet_paper",
+  "b": "soap_bar"
+ },
+ {
+  "do": "combine",
+  "a": "blank_head",
+  "b": "hair_clump"
+ },
+ {
+  "do": "examine",
+  "item": "dummy_head"
+ },
+ {
+  "do": "combine",
+  "a": "fishing_line",
+  "b": "bent_spork"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "What's the plan?"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "use_item",
+  "item": "steel_mirror"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "hand",
+  "wait": 4300
+ },
+ {
+  "do": "note",
+  "text": "Day 3, morning: the bribe (a yard day)"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "shoes_face",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "use_item",
+  "item": "ruiz_marker",
+  "wait": 5600
+ },
+ {
+  "do": "interact",
+  "obj": "cell_door",
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Yard. Yes."
+ },
+ {
+  "do": "note",
+  "text": "Day 3: the drone"
+ },
+ {
+  "do": "interact",
+  "obj": "yard_gate",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "preacher_yard",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Where's Birdie?"
+ },
+ {
+  "do": "interact",
+  "obj": "yard_camera",
+  "verb": "look"
+ },
+ {
+  "do": "waitcycle",
+  "cycle": "camera_sweep",
+  "phase": "away"
+ },
+ {
+  "do": "interact",
+  "obj": "treeline",
+  "verb": "use_item",
+  "item": "steel_mirror",
+  "wait": 7200
+ },
+ {
+  "do": "interact",
+  "obj": "sock_on_roof",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "sock_on_roof",
+  "verb": "use_item",
+  "item": "hook_line",
+  "wait": 3800
+ },
+ {
+  "do": "examine",
+  "item": "tunnel_map"
+ },
+ {
+  "do": "examine",
+  "item": "hacksaw_blade"
+ },
+ {
+  "do": "interact",
+  "obj": "yard_gate",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "Day 3, night: the escape"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
+  "wait": 4800
+ },
+ {
+  "do": "interact",
+  "obj": "bunk_sheet",
+  "verb": "hand"
+ },
+ {
+  "do": "combine",
+  "a": "hacksaw_blade",
+  "b": "sheet_strip"
+ },
+ {
+  "do": "interact",
+  "obj": "bunk",
+  "verb": "use_item",
+  "item": "dummy_head"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Cover me tonight"
+ },
+ {
+  "do": "examine",
+  "item": "white_king"
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "use_item",
+  "item": "wrapped_blade",
+  "wait": 5400
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "use_item",
+  "item": "wrapped_blade",
+  "wait": 5400
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk",
+  "wait": 900
+ },
+ {
+  "do": "choose",
+  "label": "Grille's off",
+  "wait": 1200
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "use_item",
+  "item": "pencil_stub"
+ },
+ {
+  "do": "choose",
+  "label": "Tonight, I can finish it"
+ },
+ {
+  "do": "interact",
+  "obj": "door_gap",
+  "verb": "use_item",
+  "item": "danny_letter"
+ },
+ {
+  "do": "interact",
+  "obj": "grille_hole",
+  "verb": "hand",
+  "wait": 3200
+ },
+ {
+  "do": "note",
+  "text": "The pipe chase"
+ },
+ {
+  "do": "interact",
+  "obj": "chase_dark",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "chase_dark",
+  "verb": "use_item",
+  "item": "penlight"
+ },
+ {
+  "do": "interact",
+  "obj": "right_passage",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "left_gate",
+  "verb": "use_item",
+  "item": "tunnel_map"
+ },
+ {
+  "do": "interact",
+  "obj": "left_gate",
+  "verb": "use_item",
+  "item": "wrapped_blade"
+ },
+ {
+  "do": "interact",
+  "obj": "left_gate",
+  "verb": "move",
+  "wait": 7500
+ }
+]

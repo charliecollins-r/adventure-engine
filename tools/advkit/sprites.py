@@ -1,0 +1,469 @@
+"""Turn raw generated pictures (figures on a pure #0000FF background) into game sprites, the same way every time.
+
+The pipeline, in the order a build script uses it:
+
+    1. key        keyed(path) / key_blue(rgb)        what is figure and what is blue screen (soft_key: soft alpha)
+    2. clean      drop_ground_line, strip_thin, split_touching, fill holes
+    3. split      components(mask) / frames(rgb, mask)  each figure as an RGBA frame, in reading order
+    4. scale      shrink(frame, k) / scale_to(frames, target)   box filter over the figure's OWN pixels
+    5. align      anchors (head_x, feet_xy, pole_x, top_xy) + cells()/align() + place_at()
+    6. sheet      loop(cells, order) (loops are columns), grid(rows)
+    7. colours    palette(imgs, n) one palette per character; pixelate()/snap_to_grid() for pixel-art games
+    8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits)
+
+Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
+soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
+
+    from advkit.sprites import *
+    rgb, fg = keyed("sprites/raw/hero_walk_raw.webp")
+    fg = drop_ground_line(fg)
+    walk = scale_to(frames(rgb, fg), 96)                    # 96 game pixels tall
+    cells_, W, H = cells(walk, anchor="head")               # head still, feet on the bottom row
+    apply = palette(cells_, 32)
+    save(loop([apply(c) for c in cells_], [0, 1, 2, 3, 4, 5]), "sprites/hero_walk.png")
+"""
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+__all__ = [
+    "load_rgb", "load_rgba", "save", "key_blue", "keyed", "soft_key", "despill", "warm_edges",
+    "drop_ground_line", "strip_thin", "split_touching", "components", "rgba", "frames", "crop_to_content",
+    "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
+    "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
+    "upscale", "behind", "lattice", "merge_edit", "changed_only",
+]
+
+# ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def load_rgb(path):
+    """Any image file as an (h, w, 3) int array (int, so differences like b - r don't wrap)."""
+    return np.asarray(Image.open(path).convert("RGB")).astype(int)
+
+def load_rgba(path):
+    return np.asarray(Image.open(path).convert("RGBA")).copy()
+
+def save(img, path):
+    """Save an RGBA (or RGB) array as PNG/WebP by extension."""
+    img = np.asarray(img).clip(0, 255).astype(np.uint8)
+    Image.fromarray(img, "RGBA" if img.shape[-1] == 4 else "RGB").save(path)
+    return path
+
+# ── 1. keying ────────────────────────────────────────────────────────────────────────────────────────────────────
+def key_blue(rgb, b_min=140, margin=90):
+    """Figure mask (True = figure) for art on a pure #0000FF screen. A pixel is screen when
+    b > b_min and b - r > margin and b - g > margin. Lower `margin` keys more of the blue fringe but starts to eat
+    blue clothing; the default is what Isolation and The Harvest use."""
+    rgb = np.asarray(rgb).astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    screen = (b > b_min) & (b - r > margin) & (b - g > margin)
+    return ~screen
+
+def keyed(path, b_min=140, margin=90):
+    """Load a raw sheet and key it: returns (rgb int array, figure mask)."""
+    rgb = load_rgb(path)
+    return rgb, key_blue(rgb, b_min, margin)
+
+def soft_key(rgb, hard=120, soft=50, despill_to=12):
+    """Soft alpha (0..1) for painterly art whose edges blend into the blue: alpha falls from 1 to 0 as blue's lead
+    over red and green rises from hard - soft to hard. Edge pixels get their blue pulled down (despill). Use for
+    smooth, high-resolution sprites (Tilly); use key_blue for pixel art, which wants hard edges.
+    Returns (rgb float array, alpha float array)."""
+    a = np.asarray(rgb).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lead = b - np.maximum(r, g)
+    alpha = np.clip((hard - lead) / soft, 0, 1)
+    alpha[alpha < 0.08] = 0
+    return despill(a, alpha < 1, despill_to), alpha
+
+def despill(rgb, where, allowance=12):
+    """Pull blue down to at most max(r, g) + allowance at the pixels in `where` (edge fringe)."""
+    a = np.asarray(rgb).astype(float).copy()
+    cap = np.maximum(a[..., 0], a[..., 1]) + allowance
+    a[..., 2] = np.where(where, np.minimum(a[..., 2], cap), a[..., 2])
+    return a
+
+def warm_edges(rgb, alpha, band=4):
+    """Recolour blue-tinted pixels within `band` px of the transparent edge to a warm dark brown of the same
+    brightness (the navy outline a blue screen leaves on painterly art). The inside is untouched."""
+    a = np.asarray(rgb).astype(float)
+    solid = np.asarray(alpha) > 0.5
+    near = ndimage.binary_dilation(~solid, iterations=band) & solid
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    bluish = near & (b > r + 6) & (b > g)
+    lum = 0.3 * r + 0.59 * g + 0.11 * b
+    out = a.copy()
+    out[bluish] = np.stack([lum * 1.3, lum * 0.95, lum * 0.7], -1)[bluish].clip(0, 255)
+    return out
+
+# ── 2. cleaning masks ────────────────────────────────────────────────────────────────────────────────────────────
+def drop_ground_line(mask, bottom_rows=30, fill=0.8):
+    """Remove a ground line the generator drew under the feet: rows in the bottom `bottom_rows` that are more than
+    `fill` covered. Only the bottom rows are checked: checking the whole height also catches a fence bar or a table
+    edge behind the figure and cuts it in half. Works on a whole sheet or one frame's mask."""
+    m = np.asarray(mask, bool).copy()
+    wide = m.mean(1) > fill
+    wide[:-bottom_rows] = False
+    m[wide] = False
+    return m
+
+def strip_thin(mask, iterations=6, regrow=None):
+    """Keep the solid figure and drop thin structures (a mesh square under an object, a fence wire behind a man):
+    a morphological opening removes everything thinner than about 2 * iterations px, the largest piece left is the
+    figure, and it is regrown by `regrow` px (default iterations + 1) inside the original mask, so its own edges
+    and thin parts that touch it (fingers, a cigarette) come back."""
+    m = np.asarray(mask, bool)
+    core = ndimage.binary_opening(m, iterations=iterations)
+    lab, n = ndimage.label(core)
+    if n == 0:
+        return np.zeros_like(m)
+    big = lab == (np.bincount(lab.ravel())[1:].argmax() + 1)
+    return m & ndimage.binary_dilation(big, iterations=iterations + 1 if regrow is None else regrow)
+
+def split_touching(mask, count, search=60):
+    """Separate `count` figures in a row that touch (hands nearly meeting): cut a one-pixel blank column at the
+    emptiest column within `search` px of each even split. Use when components() returns fewer frames than drawn."""
+    m = np.asarray(mask, bool).copy()
+    cols = m.sum(0)
+    xs = np.nonzero(cols)[0]
+    if len(xs) == 0 or count < 2:
+        return m
+    x0, x1 = xs.min(), xs.max()
+    for k in range(1, count):
+        c = int(x0 + (x1 - x0) * k / count)
+        lo, hi = max(0, c - search), min(m.shape[1], c + search)
+        m[:, lo + int(np.argmin(cols[lo:hi]))] = False
+    return m
+
+# ── 3. splitting into frames ─────────────────────────────────────────────────────────────────────────────────────
+def components(mask, min_px=3000, row_height=None, group=0):
+    """The figures in a mask as [(slice, own_mask)], in reading order: rows (by top edge // row_height) then left to
+    right; with row_height None, simply left to right. Pieces under min_px are dropped (specks, stray marks).
+    group=N first joins pieces within N px of each other (a smoke puff, a thread or a loose blade stays with its
+    frame); the returned own_mask is still only the real figure pixels."""
+    m = np.asarray(mask, bool)
+    lab, _ = ndimage.label(ndimage.binary_dilation(m, iterations=group) if group else m)
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
+            continue
+        own = (lab[sl] == i) & m[sl]
+        if own.sum() >= min_px:
+            out.append((sl, own))
+    key = (lambda t: (t[0][0].start // row_height, t[0][1].start)) if row_height else (lambda t: t[0][1].start)
+    return sorted(out, key=key)
+
+def rgba(rgb, sl, own):
+    """Cut one component out as an RGBA frame (alpha 255 on its own pixels)."""
+    out = np.zeros(own.shape + (4,), np.uint8)
+    out[..., :3] = np.asarray(rgb)[sl].clip(0, 255)
+    out[..., 3] = own * 255
+    return out
+
+def frames(rgb, mask, min_px=3000, row_height=None, count=None, fill_holes=False, group=0):
+    """Every figure on a keyed sheet as an RGBA frame, in reading order.
+    count=N cuts touching figures apart first (split_touching). fill_holes=True closes holes inside a figure (a
+    gap between arm and body showing blue would otherwise be see-through); leave it off for things you see through
+    (chain-link, a ladder)."""
+    m = np.asarray(mask, bool)
+    if count:
+        m = split_touching(m, count)
+    out = []
+    for sl, own in components(m, min_px, row_height, group):
+        if fill_holes:
+            own = ndimage.binary_fill_holes(own)
+        out.append(rgba(rgb, sl, own))
+    return out
+
+def crop_to_content(img):
+    """Trim fully transparent rows and columns."""
+    al = img[..., 3] > 0
+    if not al.any():
+        return img[:0, :0]
+    ys, xs = np.nonzero(al)
+    return img[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+def mirror(img):
+    """Flip left to right (a figure drawn facing the wrong way)."""
+    return np.ascontiguousarray(img[:, ::-1])
+
+def outline(img, color=(28, 28, 32)):
+    """A one-pixel dark outline round the figure (pads by 1 px), so a small sprite reads on a busy background."""
+    f = np.pad(img, ((1, 1), (1, 1), (0, 0)))
+    al = f[..., 3] > 0
+    ring = ndimage.binary_dilation(al) & ~al
+    f[ring] = (*color, 255)
+    return f
+
+# ── 4. scaling ───────────────────────────────────────────────────────────────────────────────────────────────────
+def shrink(img, k, coverage=0.5, fringe=(60, 60, 66), fringe_margin=30):
+    """Box-filter an RGBA frame down by factor k (0 < k <= 1), averaging colour over the figure's OWN pixels only.
+
+    A plain resize averages the transparent (blue-screen) pixels into the colour, which turns thin or dithered art
+    (steam, drops, chain-link, a checkerboard of light pixels) dark and blue. Here each output pixel's colour is the
+    mean of only the opaque input pixels under it, and it is opaque when at least `coverage` of it was covered.
+    Output pixels still blue-tinted by more than `fringe_margin` are repainted `fringe` (set fringe=None to keep)."""
+    h, w = img.shape[:2]
+    size = (max(1, round(w * k)), max(1, round(h * k)))
+    a = (img[..., 3] > 0).astype(np.float32)
+
+    def box(ch):
+        return np.asarray(Image.fromarray(np.asarray(ch, np.float32), "F").resize(size, Image.BOX))
+
+    cov = box(a)
+    rgb = np.dstack([box(img[..., c].astype(np.float32) * a) for c in range(3)]) / np.maximum(cov, 1e-6)[..., None]
+    al = cov >= coverage
+    out = np.zeros((size[1], size[0], 4), np.uint8)
+    out[..., :3] = np.clip(np.round(rgb), 0, 255)
+    out[..., 3] = al * 255
+    if fringe is not None:
+        tint = al & (out[..., 2].astype(int) - np.maximum(out[..., 0], out[..., 1]).astype(int) > fringe_margin)
+        out[tint, :3] = fringe
+    return out
+
+def scale_to(frame_list, target, measure="h", **kw):
+    """Scale a sheet's frames together so they come out `target` pixels in the game. Generated sheets are each drawn
+    at their own size, so measure every sheet: measure "h" maps the median frame height to target, "w" the median
+    width, "max" the tallest frame (use when frames include a crouch that would skew the median). kw go to shrink."""
+    if measure == "max":
+        ref = max(f.shape[0] for f in frame_list)
+    elif measure == "w":
+        ref = float(np.median([f.shape[1] for f in frame_list]))
+    else:
+        ref = float(np.median([f.shape[0] for f in frame_list]))
+    return [shrink(f, target / ref, **kw) for f in frame_list]
+
+# ── 5. anchors and alignment ─────────────────────────────────────────────────────────────────────────────────────
+def head_x(img, frac=0.2):
+    """Centre x of the top `frac` of the figure: line standing figures up on the head, so nothing wobbles
+    sideways while arms and legs swing."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    if len(ys) == 0:
+        return img.shape[1] / 2
+    top = al[ys[0]: ys[0] + max(1, int(round((ys[-1] - ys[0] + 1) * frac)))]
+    xs = np.nonzero(top.any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2
+
+def feet_xy(img, rows=None):
+    """(x, y) of the feet: the centre of the lowest `rows` rows of the figure (default a sixth of its height) and
+    the row just below the lowest opaque pixel."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    if len(ys) == 0:
+        return img.shape[1] / 2, img.shape[0]
+    n = rows or max(1, (ys[-1] - ys[0] + 1) // 6)
+    xs = np.nonzero(al[ys[-1] - n + 1: ys[-1] + 1].any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2, ys[-1] + 1
+
+def top_xy(img, rows=None):
+    """(x, y) of the top of the head: the centre of the top `rows` rows (default a tenth of the height)."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    if len(ys) == 0:
+        return img.shape[1] / 2, 0
+    n = rows or max(1, (ys[-1] - ys[0] + 1) // 10)
+    xs = np.nonzero(al[ys[0]: ys[0] + n].any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2, ys[0]
+
+def pole_x(img, rows=None):
+    """Centre x of the bottom `rows` rows of the figure (default a third of its height): for something on a pole or
+    stalk (a camera that turns), line the pole up."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    if len(ys) == 0:
+        return img.shape[1] / 2
+    n = rows or max(1, (ys[-1] - ys[0] + 1) // 3)
+    xs = np.nonzero(al[max(0, ys[-1] - n + 1): ys[-1] + 1].any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2 if len(xs) else img.shape[1] / 2
+
+_ANCHORS = {"head": head_x, "pole": pole_x, "feet": lambda f: feet_xy(f)[0]}
+
+def place(img, W, H, anchor="head", pad=2):
+    """Put a frame into a W x H cell with its lowest row on the cell's bottom row. anchor: "head" (head centred),
+    "feet", "pole" (that point centred), "center" (box centred), "left"/"right" (feet against that edge, `pad` in:
+    a kneeling or lying figure that must stay against the toilet or the pillow)."""
+    cell = np.zeros((H, W, 4), np.uint8)
+    f = crop_to_content(img)
+    h, w = f.shape[:2]
+    if anchor in _ANCHORS:
+        x0 = int(round(W / 2 - _ANCHORS[anchor](f)))
+    elif anchor == "left":
+        al = f[..., 3] > 0
+        foot = al[-max(1, h // 6):]
+        x0 = pad - int(np.nonzero(foot.any(0))[0].min())
+    elif anchor == "right":
+        x0 = W - pad - w
+    else:
+        x0 = (W - w) // 2
+    x0 = min(max(x0, 0), max(0, W - w))      # never push the figure out of the cell
+    paste(cell, f, x0, H - h)
+    return cell
+
+def cells(frame_list, anchor="head", pad=2):
+    """Place every frame in one shared cell size (just big enough for all, plus `pad` at the sides and top) with the
+    same anchor. Returns (cells, W, H). Because each frame is centred on its anchor, the cell is sized to fit the
+    widest reach on either side of it."""
+    fs = [crop_to_content(f) for f in frame_list]
+    if anchor in _ANCHORS:
+        ax = [_ANCHORS[anchor](f) for f in fs]
+        half = max(max(a, f.shape[1] - a) for a, f in zip(ax, fs))
+        W = int(np.ceil(2 * half)) + 2 * pad
+    else:
+        W = max(f.shape[1] for f in fs) + 2 * pad
+    H = max(f.shape[0] for f in fs) + pad
+    return [place(f, W, H, anchor, pad) for f in fs], W, H
+
+def align(frame_list, anchors, pad=2):
+    """Line frames up on arbitrary points: anchors[i] = (x, y) in frame i that must land on the same spot in every
+    cell (a hand on a grab bar, a head that must not move, a pole's foot). Returns (cells, W, H, (ax, ay)) where
+    (ax, ay) is where the anchor sits in each cell."""
+    left = max(x for x, _ in anchors)
+    top = max(y for _, y in anchors)
+    right = max(f.shape[1] - x for f, (x, _) in zip(frame_list, anchors))
+    bottom = max(f.shape[0] - y for f, (_, y) in zip(frame_list, anchors))
+    W, H = int(np.ceil(left + right)) + 2 * pad, int(np.ceil(top + bottom)) + 2 * pad
+    out = []
+    for f, (x, y) in zip(frame_list, anchors):
+        c = np.zeros((H, W, 4), np.uint8)
+        paste(c, f, int(round(pad + left - x)), int(round(pad + top - y)))
+        out.append(c)
+    return out, W, H, (pad + left, pad + top)
+
+def place_at(frame_list, anchors, targets, scale, screen_h_ratio=0.75):
+    """Draw each frame where it happens in the room inside one shared box, so the sprite object never moves
+    (a climb: feet on the floor, then knees on the seat, then sitting). targets[i] is where anchors[i] must land in
+    the game's 960x540 picture; the sprite is drawn at `scale`. Returns (sheet, W, H, position) with position the
+    sprite's bottom-centre in the 960x720 scenario space (y / screen_h_ratio)."""
+    tl = [(tx / scale - ax, ty / scale - ay) for (ax, ay), (tx, ty) in zip(anchors, targets)]
+    x0 = min(x for x, _ in tl)
+    y0 = min(y for _, y in tl)
+    x1 = max(x + f.shape[1] for (x, _), f in zip(tl, frame_list))
+    y1 = max(y + f.shape[0] for (_, y), f in zip(tl, frame_list))
+    W, H = int(np.ceil(x1 - x0)) + 2, int(np.ceil(y1 - y0)) + 2
+    sheet = np.zeros((H, W * len(frame_list), 4), np.uint8)
+    for i, ((x, y), f) in enumerate(zip(tl, frame_list)):
+        cell = sheet[:, i * W:(i + 1) * W]
+        paste(cell, f, int(round(x - x0)), int(round(y - y0)))
+    pos = ((x0 + W / 2) * scale, (y0 + H) * scale / screen_h_ratio)
+    return sheet, W, H, pos
+
+def paste(cell, f, x0, y0):
+    """Alpha-paste f into cell IN PLACE with its top-left at (x0, y0), clipped to the cell (opaque pixels win)."""
+    h, w = f.shape[:2]
+    cx0, cy0 = max(0, x0), max(0, y0)
+    cx1, cy1 = min(cell.shape[1], x0 + w), min(cell.shape[0], y0 + h)
+    if cx1 <= cx0 or cy1 <= cy0:
+        return cell
+    sub = f[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
+    on = sub[..., 3] > 0
+    cell[cy0:cy1, cx0:cx1][on] = sub[on]
+    return cell
+
+# ── 6. sheets ────────────────────────────────────────────────────────────────────────────────────────────────────
+def grid(rows):
+    """Rows of equal-size cells into one sheet (rows = directions, columns = frames)."""
+    return np.concatenate([np.concatenate(list(r), axis=1) for r in rows], axis=0)
+
+def loop(cell_list, order):
+    """Loops are columns: bake an idle or smoking loop as a sequence of columns ([0, 0, 0, 1, 0, 2, 2, 0]) played at
+    1.5 to 2 fps, so held frames cost nothing and the engine just plays the row."""
+    return np.concatenate([cell_list[i] for i in order], axis=1)
+
+def steps(frame_list, n):
+    """Spread frames over n steps (5 walk frames into a 6-step row, keeping the sheet's columns equal)."""
+    return [frame_list[min(len(frame_list) - 1, int(i * len(frame_list) / n))] for i in range(n)]
+
+# ── 7. colours ───────────────────────────────────────────────────────────────────────────────────────────────────
+def palette(imgs, colours):
+    """One palette for a whole character or prop (12 to 32 colours; median cut, no dither) built from every opaque
+    pixel of `imgs`. Returns apply(img) that maps an RGBA image onto it, keeping alpha. Use one palette per
+    character so his sheets never disagree on a colour."""
+    flat = np.concatenate([np.asarray(i)[..., :3].reshape(-1, 3)[np.asarray(i)[..., 3].reshape(-1) > 0] for i in imgs])
+    if len(flat) == 0:
+        raise ValueError("palette(): no opaque pixels")
+    side = int(np.ceil(np.sqrt(len(flat))))
+    sample = np.zeros((side * side, 3), np.uint8)
+    sample[:len(flat)] = flat
+    sample[len(flat):] = flat[0]
+    pal = Image.fromarray(sample.reshape(side, side, 3)).quantize(colors=colours, method=Image.Quantize.MEDIANCUT,
+                                                                   dither=Image.Dither.NONE)
+
+    def apply(img):
+        img = np.asarray(img)
+        q = np.asarray(Image.fromarray(img[..., :3].astype(np.uint8)).quantize(palette=pal, dither=Image.Dither.NONE)
+                       .convert("RGB"))
+        return np.dstack([q, img[..., 3]]).astype(np.uint8)
+    apply.palette = pal
+    return apply
+
+def quantize(img, colours):
+    """Quantize one RGBA image to its own `colours`-colour palette."""
+    return palette([img], colours)(img)
+
+def pixelate(rgb, low=(384, 216), out=(1920, 1080), colours=48, pal=None):
+    """Force the 1990 VGA look on a painting: box-filter down to `low` game pixels, reduce to `colours` (or onto an
+    existing PIL palette `pal`, e.g. the room's own for a state sprite), then blow up with hard square pixels to
+    `out`. Returns an RGB array."""
+    img = Image.fromarray(np.asarray(rgb).clip(0, 255).astype(np.uint8)).convert("RGB").resize(low, Image.BOX)
+    if pal is not None:
+        img = img.quantize(palette=pal, dither=Image.Dither.NONE)
+    else:
+        img = img.quantize(colors=colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    return np.asarray(img.convert("RGB").resize(out, Image.NEAREST))
+
+def snap_to_grid(box, cell=5):
+    """Snap a box (x0, y0, x1, y1) outward to whole game pixels of `cell` screen pixels, so a sprite cut from a
+    pixelated room lines up with the room's pixel grid."""
+    x0, y0, x1, y1 = box
+    return (int(x0) // cell * cell, int(y0) // cell * cell, -(-int(np.ceil(x1)) // cell) * cell,
+            -(-int(np.ceil(y1)) // cell) * cell)
+
+def upscale(img, k):
+    """Nearest-neighbour blow-up by an integer k (a prop in game pixels pasted onto a sprite cut in screen pixels)."""
+    return np.repeat(np.repeat(np.asarray(img), k, 0), k, 1)
+
+# ── 8. compositing ───────────────────────────────────────────────────────────────────────────────────────────────
+def lattice(shape, spacing=7, offset=(0, 0)):
+    """A diagonal chain-link mask of the given (h, w), for drawing a fence across a figure behind it."""
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]]
+    yy, xx = yy + offset[1], xx + offset[0]
+    return ((xx + yy) % spacing == 0) | ((xx - yy) % spacing == 0)
+
+def behind(cell, background, structure, mesh=None, mesh_color=(122, 131, 136)):
+    """Put a figure BEHIND painted scenery without a mask edit: wherever the figure is opaque and `structure` is True
+    (the gate's frame and rails, the bars, a table top), copy the painting's own pixels back over him; where `mesh`
+    is True (lattice()), draw the mesh colour across him. cell (RGBA), background (RGB) and the masks are the same
+    region of the room, in the same pixels. Returns a new RGBA cell holding only his visible pixels and the
+    scenery that covers him."""
+    out = np.asarray(cell).copy()
+    him = out[..., 3] > 0
+    bg = np.asarray(background)[..., :3]
+    if mesh is not None:
+        m = him & mesh & ~structure
+        out[m, :3] = mesh_color
+    s = him & structure
+    out[s, :3] = bg[s]
+    return out
+
+def merge_edit(original, edit, box):
+    """Take only `box` (x0, y0, x1, y1, in the original's pixels) from a mask edit and paste it into the original
+    painting. The edit is resized to the original first (generators often hand back a different size). Everything
+    outside the box stays the original's paint, so the edit's soft re-rendering never spreads over the room.
+    Both are RGB arrays or paths; returns an RGB array."""
+    o = Image.open(original).convert("RGB") if isinstance(original, str) else Image.fromarray(np.asarray(original).astype(np.uint8))
+    e = Image.open(edit).convert("RGB") if isinstance(edit, str) else Image.fromarray(np.asarray(edit).astype(np.uint8))
+    e = e.resize(o.size, Image.LANCZOS)
+    o = o.copy()
+    o.paste(e.crop(tuple(box)), tuple(box[:2]))
+    return np.asarray(o)
+
+def changed_only(base, edit, threshold=60, ignore=()):
+    """An RGBA sprite of only what an edit changed: alpha 255 where |edit - base| summed over RGB exceeds
+    `threshold`. `ignore` lists boxes (x0, y0, x1, y1) to leave out (something the generator added outside the
+    mask). base and edit are same-size RGB arrays."""
+    b = np.asarray(base).astype(int)[..., :3]
+    e = np.asarray(edit).astype(int)[..., :3]
+    changed = np.abs(e - b).sum(2) > threshold
+    for x0, y0, x1, y1 in ignore:
+        changed[y0:y1, x0:x1] = False
+    return np.dstack([e, changed * 255]).astype(np.uint8)

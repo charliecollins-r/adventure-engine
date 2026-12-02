@@ -34,8 +34,8 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 11. **Voice needs effects, not `response`.** The `response` shorthand is a plain message. Any line you may voice later should be a `message` effect so it can carry `voice`.
 12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
 13. **Never ship a silent, still room**, even a one-room escape. Every room needs (a) room sound: `setting.ambient_audio` (or a view's own), plus `sounds.item_pickup`, `combine` and `win`; (b) a little light that breathes: `ambient_lighting` on the lamp, the window, the clue; and (c) at least two things that move: animated `sprite` objects (a pet that peeks, a flame, rain on glass, a ticking clock hand). Procedural ones need no art (a short script drawing frames, like Tilly's `scripts/draw_window_rain.py`); purely decorative ones take `pass_through: true` and no interactions. Ask the human for character sprites (a pet, the player) with Gemini prompts in the design doc. Synthesised sound is fine until real audio exists (Tilly's `scripts/make_ambience.py`).
-14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
-15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
+14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach. **For young children, turn on `setting.simple_verbs`** (one smart click: Hand when a thing answers to Hand, through it when it is an exit, otherwise Look; right-click still cycles the verbs) and set `verb_nudge: false`: a five-year-old shouldn't have to learn verbs, and a review panel's casual player marked Tilly down for it.
+15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death suits a game for older players, as long as Undo brings it straight back and it is never on the way to winning. **Never in a game for young children**: a red end screen punishes curiosity, and a five-year-old doesn't know Undo. Keep the joke as a gag with a sound and play on (Tilly's raisin: she makes a face, puts it back, a sad trombone plays). Tilly and the Attic Door does all of this.
 
 **The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the five-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
 
@@ -71,7 +71,7 @@ Building should feel like a black box: a loose idea goes in, and a finished, del
 | **The Adventure Veteran** | A die-hard who loves hard puzzles and hates unfair ones. | Puzzle logic and fairness, clues before the need, deaths warned first, no pixel hunts, no moon logic, every obvious action answered. |
 | **The Casual Player** | Plays in twenty-minute sessions, won't read a manual, quits when stuck or bored. | The first five minutes, knowing what to do next, the hints, frustration points, whether they'd come back tomorrow. |
 | **The Builder** | A developer deciding whether to make their own adventures with this engine. | Does this showcase what the engine can do? Is the package clean (scripts, docs, runbooks)? Could they build something like it? What's missing from the tools? |
-| **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), sprites that sit in their rooms, animation, sound in every room, loudness, anything that looks or sounds placeholder. |
+| **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), animation, sound in every room, loudness, anything that looks or sounds placeholder. Above all, **whether every sprite looks natural in the space it was given**: its size against the hero and the furniture, its perspective and facing, feet or bottom on the floor or seat, lit like the room, hidden behind what is in front of it, nothing floating, clipped or pasted on. Where the space needs more sprites to look right (a body for a face, a second pose, people in an empty room the lines describe), they list them as asks for the human, each with its complete picture prompt. |
 
 Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic.
 
@@ -142,11 +142,11 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
 
 **The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true`, chained with `delay_then` from the first phase's `on_enter`. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
 
-**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it (`setting.music`, quiet: `music_volume` about 0.35), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, and a silly sting for a joke death. CC BY sounds need a credit: put it in `metadata.credits` (shown on the Community card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
+**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it (`setting.music`, quiet: `music_volume` about 0.35), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, a silly sting for the joke, and a sound for every physical action (a creak, a clink, a purr, a note per keypad button with `keys[].sound`, a `fail_sound`; Tilly's `scripts/make_sfx.py` synthesises them all). CC BY sounds need a credit: put it in `metadata.credits` (shown on the Community card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
 
 **Voices.** One voice for the hero (ElevenLabs Eleven v4 with short acting cues in brackets, one take per line, a small test batch before a big one), with silence trimmed and loudness matched to -16 LUFS. Re-record a line whenever the pictures change what it describes (Biscuit "peeking" became Biscuit "curled up like a loaf"). Budget about 100 credits per short line.
 
-**Words.** Write `setting.fallbacks` in the hero's voice (empty clicks, clicks on the hero). A clue is something to notice, not the answer printed (the drawing's balloons, not "the code is red, yellow…"). A keypad shows the same buttons, colours and count as the painted panel. Every line describes exactly what is on screen. Add one harmless joke death, points out of about 20, the voiced payoffs and the walk-out ending (Ground Rule 15).
+**Words.** Write `setting.fallbacks` in the hero's voice (empty clicks, clicks on the hero). A clue is something to notice, not the answer printed (the drawing's balloons, not "the code is red, yellow…"). A keypad shows the same buttons, colours and count as the painted panel. Every line describes exactly what is on screen. Add one harmless joke (a gag with a sound in a kids' game, a fair Sierra death for older players), points out of about 20, the voiced payoffs and the walk-out ending (Ground Rule 15).
 
 **The card.** Fill `metadata`: `tagline`, `difficulty_rating` (1–10), `play_time`, `size` ("One room"), `credits`, and for an agent-made showcase `made_by` ("an AI agent"), `made_prompt` (the prompt it came from; the card gets a **Try this prompt** button) and up to six honest `made_stats` with short labels (they sit in a "How it was made" grid). Leave `showcase` alone: it marks the engine creator's own flagship.
 
@@ -377,7 +377,24 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 
 ### Build Scripts: Let Code Line Up the Art
 
-Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example; copy its scripts and change the numbers.
+Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example of the scripts; build yours on the shared kit below instead of copying its helpers.
+
+**Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
+- `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
+- `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`).
+- `advkit.sfx`, `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`.
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # in scenarios/<id>/scripts/
+from advkit.scenario import *
+from advkit import sprites as S
+rgb, fg = S.keyed("sprites/raw/hero_walk_raw.webp")
+walk = S.scale_to(S.frames(rgb, S.drop_ground_line(fg), row_height=200, fill_holes=True), 96)
+cells, W, H = S.cells(walk, anchor="head")
+apply = S.palette(cells, 32)                      # one palette for the whole hero
+S.save(S.loop([apply(c) for c in cells], range(len(cells))), "sprites/hero_walk.png")
+```
+If the kit lacks something you need, add it there with a test (`python3 -m pytest tools/advkit`) rather than in your scenario.
 
 **The ground rules for these scripts**
 - **Raw in, game art out.** Save each picture exactly as it arrived under `raw/` (`backgrounds/raw/`, `sprites/raw/`, `backgrounds/edits/`, `audio/source/`) and never write to it. The script writes the finished files. Re-running it is always safe, so you can change a number and rebuild everything.
@@ -387,9 +404,13 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
   - `build_<hero>.py` builds the hero's sheets and poses.
   - `build_people.py` and `build_props.py` handle the other characters and the things that move.
   - `make_audio.py` builds the room beds and effects.
-- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder. Add one block at the end per art round, wiring in what the build scripts made.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with the `advkit.scenario` helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`, `write_json`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder.
+  - **Declare at the object; don't patch by search.** Give `obj()` and `I()` parameters (`pose=`, `walk_to=`, `sprite=`, `same_as=`), so each object's whole definition lives in one place. The trap: Isolation's later art rounds changed interactions written earlier by searching for them (`it["when"][0] == ST("toilet", "dry")`, "the first message effect"). Reword a line or reorder a condition and the patch silently stops applying, and nothing fails. If you must patch, assert that every patch matched at least once.
+  - **Layout edits flow back into the generator.** The visual editor refuses to save into a scenario that has `scripts/build_scenario.py` (or `metadata.generated_by`), because the next build would wipe the edit. Draw the floor or move a hotspot in the editor, press **Copy JSON**, and paste the points into the generator.
+- **One command rebuilds and proves it all.** Add `scripts/make.py` (steps `art`, `audio`, `scenario`, `check`, `prove`, `play`), `scripts/README.md` (what each script reads and writes, in order) and `requirements.txt`. Isolation's are the model: `python3 scenarios/isolation/scripts/make.py all`.
+- **Ship the design in the package.** `design.md` is the whole design (story, characters, rooms, the chain, items, deaths, proof, status), never only a link to a doc. Add `puzzle-graph.md` (`node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md`: the main chain as a Mermaid chart) and `walkthrough.md` (generated from the playthrough route).
 
-**What every sheet goes through** (`frames()`, `shrink()`, `palette()` in `build_gus.py` and `build_props.py`)
+**What every sheet goes through** (`advkit.sprites`: `keyed()`, `frames()`, `shrink()`, `cells()`, `palette()`)
 1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
 2. **Split the frames** by connected pieces, sorted into rows, then left to right.
    - Figures that touch: cut at the emptiest column near each even split.
@@ -1134,7 +1155,7 @@ sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9)]), 'audio/ambie
 sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
 ```
 
-**Wire effects to their moments from the generator, not by hand.** Isolation's `build_scenario.py` has a cue table: a test on a message's words or an effect (`says("I flush.")`, `shows("drone")`), and the sound to play with it. A pass over every interaction, dialogue choice, delay and phase then inserts the `play_sound` effects. One table, every moment covered, and a new line with the same words gets its sound for free. A cycle's phases take a `sound` too (a camera's motor on every turn).
+**Wire effects to their moments from the generator, not by hand.** Tag the moment where you write it, `M("I flush. It roars…", sfx="flush")` or `SHOW("drone", sfx="drone_buzz")`, and let the helper add the `play_sound` effect. Isolation started with a cue table that matched words in the text (`says("I flush.")`); it works, but rewording a line silently drops its sound. If you use a table, print every cue that matched nothing on each build. A cycle's phases take a `sound` too (a camera's motor on every turn).
 
 **What a game needs**, room by room: a bed for every view, so no room is silent. Then the moments the player causes (doors, the thing that changes), pickup, score, death and win (`setting.sounds`: `item_pickup`, `score`, `death`, `win`), and one music cue per mood. Write the list into the runbook doc with what is real and what is still a stand-in.
 
@@ -1371,6 +1392,21 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
 
 **Big games outgrow the default cap.** The search stops at 2,000,000 states and then says `CAPPED` (its results are only a lower bound, and "start state can win: NO" may just mean it ran out of room). About two dozen independent pickups multiply the orders a player can do things in. Raise the cap and node's memory (`node --max-old-space-size=13000 tools/softlock-search.mjs … --max 7000000`: Isolation's three rooms finished exhaustively at 2.16 million states), and prove the second half on its own from a `setting.dev_skip` shortcut with `--from-dev-skip`.
+
+**Prove a big game in milestones.** Isolation's four rooms pass 13 GB in one search, so it is proven in four exhaustive pieces:
+1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, the guard bribed, drop day.
+2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game; remove it before release.
+3. **Search each piece from its shortcut to the next milestone.** A goal needs a value (`flag:bribed=true`; `flag:bribed` alone is never met and reads as "unreachable, everything soft-locked"). Leave out a room that can't matter yet (`--exclude chow`).
+
+```bash
+N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
+$N --exclude chow --goal flag:kite_read=true                  # 5,251,140 states, 0 soft-locked, 8 actions
+$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # 4,850,040 states, 0 soft-locked, 6 actions
+$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # 601,376 states, 0 soft-locked, 9 actions
+$N --from-dev-skip --dev-skip 0 --goal win                    # 29,383 states, 0 soft-locked, 17 actions
+```
+
+If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command.
 
 **A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`.
 

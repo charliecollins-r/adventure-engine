@@ -4,6 +4,7 @@ import type { Scenario } from './engine/types';
 import { ScenarioPlayer } from './components/ScenarioPlayer';
 import { ScenarioLoader } from './components/ScenarioLoader';
 import { DocsViewer } from './components/DocsViewer';
+import { unloadPackage } from './engine/assetResolver';
 
 const docsParam = () => new URLSearchParams(window.location.search).get('docs');
 
@@ -18,6 +19,9 @@ function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  // a package's files are blob: URLs; once its game has gone (unmounted), revoke them
+  useEffect(() => { if (!scenario) unloadPackage(); }, [scenario]);
 
   if (docs !== null) return <DocsViewer docId={docs} />;
 

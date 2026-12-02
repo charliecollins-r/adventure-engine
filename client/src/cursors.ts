@@ -137,6 +137,8 @@ export const VERB_CURSORS: Record<string, string> = {
   hand: cursorOf(HAND, 5, 0, 'pointer'),
   talk: cursorOf(TALK, 5, 14, 'text'),
 };
+/** setting.simple_verbs: the one smart click wears the pointing hand. */
+VERB_CURSORS.auto = VERB_CURSORS.hand;
 
 export const USE_ITEM_CURSOR = cursorOf(USE, 8, 7, 'crosshair');
 

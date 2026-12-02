@@ -1,0 +1,337 @@
+[
+ {
+  "do": "note",
+  "text": "The opening: Tilly talks to us in the attic"
+ },
+ {
+  "do": "wait",
+  "ms": 6500,
+  "text": "the first intro line"
+ },
+ {
+  "do": "wait",
+  "ms": 6000,
+  "text": "the second intro line"
+ },
+ {
+  "do": "wait",
+  "ms": 7000,
+  "text": "the third intro line"
+ },
+ {
+  "do": "note",
+  "text": "Looking around"
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "round_window",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "round_window",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "biscuit_cat",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "biscuit_cat",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "biscuit_cat",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "armchair",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "armchair",
+  "verb": "hand",
+  "wait": 9500
+ },
+ {
+  "do": "interact",
+  "obj": "toy_chest",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_chest",
+  "verb": "hand",
+  "wait": 7000
+ },
+ {
+  "do": "interact",
+  "obj": "toy_chest",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "talk"
+ },
+ {
+  "do": "note",
+  "text": "Pepper the rocking horse and the yo-yo"
+ },
+ {
+  "do": "interact",
+  "obj": "rocking_horse",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "rocking_horse",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "rocking_horse",
+  "verb": "hand"
+ },
+ {
+  "do": "examine",
+  "item": "yoyo"
+ },
+ {
+  "do": "interact",
+  "obj": "rocking_horse",
+  "verb": "hand",
+  "wait": 3000
+ },
+ {
+  "do": "wait",
+  "ms": 4000,
+  "text": "the ride ends"
+ },
+ {
+  "do": "interact",
+  "obj": "biscuit_cat",
+  "verb": "use_item",
+  "item": "yoyo"
+ },
+ {
+  "do": "note",
+  "text": "The toy shelf and the magnet"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_shelf",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_shelf",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_shelf",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_shelf",
+  "verb": "talk"
+ },
+ {
+  "do": "examine",
+  "item": "magnet"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "use_item",
+  "item": "magnet"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "use_item",
+  "item": "yoyo"
+ },
+ {
+  "do": "note",
+  "text": "Making a fishing rod"
+ },
+ {
+  "do": "combine",
+  "a": "magnet",
+  "b": "yoyo",
+  "wait": 1500
+ },
+ {
+  "do": "examine",
+  "item": "magnet_on_string"
+ },
+ {
+  "do": "note",
+  "text": "Fishing the key out of the crack"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "use_item",
+  "item": "magnet_on_string",
+  "wait": 3000
+ },
+ {
+  "do": "wait",
+  "ms": 5000,
+  "text": "she fishes up the key"
+ },
+ {
+  "do": "examine",
+  "item": "little_key"
+ },
+ {
+  "do": "interact",
+  "obj": "floor_crack",
+  "verb": "hand",
+  "wait": 3000
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "use_item",
+  "item": "little_key"
+ },
+ {
+  "do": "note",
+  "text": "The toy chest"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_chest",
+  "verb": "use_item",
+  "item": "little_key",
+  "wait": 2600
+ },
+ {
+  "do": "interact",
+  "obj": "balloon_drawing",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "balloon_drawing",
+  "verb": "hand"
+ },
+ {
+  "do": "examine",
+  "item": "grandpas_drawing"
+ },
+ {
+  "do": "interact",
+  "obj": "balloon_drawing",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "teddy_bear",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "teddy_bear",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_boat",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "toy_boat",
+  "verb": "hand"
+ },
+ {
+  "do": "back"
+ },
+ {
+  "do": "note",
+  "text": "The colour lock on the round door"
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "use_item",
+  "item": "grandpas_drawing",
+  "wait": 1200
+ },
+ {
+  "do": "keypad",
+  "keys": [
+   "Red",
+   "Blue",
+   "Yellow",
+   "Green"
+  ],
+  "wait": 1200
+ },
+ {
+  "do": "keypad",
+  "keys": [
+   "Red",
+   "Yellow",
+   "Blue",
+   "Green"
+  ],
+  "wait": 2500
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "look"
+ },
+ {
+  "do": "note",
+  "text": "Walking out"
+ },
+ {
+  "do": "interact",
+  "obj": "round_door",
+  "verb": "move",
+  "wait": 3500
+ },
+ {
+  "do": "wait",
+  "ms": 4000,
+  "text": "the win screen"
+ }
+]

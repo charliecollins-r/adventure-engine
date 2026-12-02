@@ -162,7 +162,8 @@ All state is exposed through read-only getter methods. The engine never hands ou
 | `getAmbientText` | `() → string` | Phase-aware ambient text (falls back to setting) |
 | `canGoBack` | `() → boolean` | Whether the view history stack has entries |
 | `getBackLabel` | `() → string \| undefined` | Custom back button text for close-up views |
-| `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array |
+| `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array; an entry with a `nudge` returns the nudge the first time (remembered in `hintsNudged`, kept by snapshots), then its text |
+| `getStatusLine` | `() → string \| null` | The first `setting.status_line` entry whose conditions hold, with `{flag:name}` filled in |
 | `getCharacterPlacement` / `setCharacterOverride` | | Current view's character placement, merged with any `set_character` override |
 | `getCloseupImage` / `dismissCloseup` | | Image set by `show_closeup` |
 | `getDialogue` / `selectDialogueChoice` / `dismissDialogue` | | Branching dialogue opened by `show_dialogue` |
@@ -287,7 +288,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `game_over` | `result` (win/lose), `reason` | End the game with a message | Implemented |
+| `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`) | Implemented |
 | `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects | Implemented |
 | `start_hiding` | *(none)* | Player enters hiding | Implemented |
 | `stop_hiding` | *(none)* | Player exits hiding | Implemented |
@@ -554,7 +555,7 @@ Owns all game state coordination:
 | `handleEmptyClick` | Dismisses messages and shows a verb-specific "nothing there" line. If an item is selected, says it can't be used there and deselects it. |
 | `handleItemSelect` | If different item selected → `combineItems()`. Same item → deselect. No item → select it and show its `description`. |
 | `handleItemExamine` | `engine.examineItem(itemId, 'look')` |
-| `handleHint` | Shows `engine.getHint()` as a message |
+| `handleHint` | Shows `engine.getHint()` as a message. The "?" button glows (`data-hint-pulse`) after 60 s with no new line or item |
 | `handleDismiss` | `engine.dismissMessages()` |
 | `handleWidgetKey` / `handleWidgetSubmit` / `handleWidgetClose` | Forward keypad input to `pressWidgetKey()` / `submitWidget()` / `closeWidget()` |
 | `handleRestart` | Constructs a new `ScenarioEngine` from the same scenario |
@@ -1000,6 +1001,8 @@ After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds bl
 
 **Lines the player must hear.** A voiced `message` with `lock_input: true` is collected once from the scenario (`isLockVoice`, by voice file). When `playSound` starts one, `ScenarioPlayer` sets `inputLocked` and draws a transparent `data-input-locked` layer over the picture (z-index 2500, wait cursor) that swallows mouse-down, click and right-click, so nothing reaches `GameView`. The clip's end releases it 1.2 s later (a following locked line re-locks before that), `stopVoice` releases it at once, and a 30 s guard lets go of a clip that never ends. **Skip intro** sits above the layer (z-index 2600); the full-screen HUD is outside the picture and stays live.
 
+**Journal.** The lines on screen live in `_lines`, reached through a private `_messages` accessor: its setter logs every line that wasn't already showing (a multiset difference, so a list rebuilt with carried-over lines doesn't log them twice), and `say()` appends and logs one line. Each `JournalEntry` holds `id`, `text`, `style` (from `lineStyles`), `view` and the game clock; a line identical to the newest entry in the same view only updates its clock. The log is capped at `JOURNAL_MAX` (200, oldest dropped); `message` effects with `journal: true` also go to `journalPinned` (deduped by text, `JOURNAL_PINNED_MAX` 50). Both and the id counter are part of `snapshot()`/`restore()`, so undo and checkpoints (which store a snapshot) roll them back. `getJournal()` returns pinned lines and recent lines newest first, with view names; `hasJournal()` reads `setting.journal`. `ScenarioPlayer` opens `Journal.tsx` (a full-window overlay at z-index 600) from the ☰ menu, the framed layout's button under the message line, or the J key; while it is open the clock loop counts as paused. Tests: `ScenarioEngine.journal.test.ts`.
+
 **Traverse.** The `traverse` effect moves the stored character position to the end of its route and queues the route (`takeTraverse()`); `ScenarioPlayer` animates it as a locked walk job at `path length / seconds` (no footsteps, clicks ignored until arrival). `getWalkArea()` returns the first `walk_area_variants` entry whose `when` matches, so a flag can switch the floor. Sprite sets with `anchor: "top"` are drawn hanging from the point. The soft-lock search sets `immediateDelays` so `delay_then` effects apply in the same step.
 
 **Delayed effects redraw the UI.** `delay_then` effects run on a timer, outside any action; when one fires, the engine calls the listener registered with `ScenarioEngine.setChangeListener()` (`ScenarioPlayer` registers its re-render), so a delayed message or game over appears immediately instead of on the next click. The end of a game plays `setting.sounds.death` or `win`, and the music fades out under a death. Otherwise, if `setting.intro_text` is set, `IntroSequence` pages through it first; then the viewport fades in from black (with the `standup` sprite set, if the scenario has one). The engine's initial view is rendered. If the first phase has `on_enter` effects, those fire immediately (e.g., opening narrative message).
@@ -1083,11 +1086,12 @@ cd server && mvn spring-boot:run
 | `client/src/engine/types.ts` | All TypeScript interfaces matching the JSON schema |
 | `client/src/engine/ScenarioEngine.ts` | Core game engine — state machine |
 | `client/src/components/ScenarioPlayer.tsx` | Top-level game orchestrator |
-| `client/src/components/ScenarioLoader.tsx` | Main menu: play, Steam Workshop placeholders, load your own |
-| `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL |
+| `client/src/components/ScenarioLoader.tsx` | Main menu: play, Steam Workshop placeholders, load your own (a package `.zip` or a `scenario.json`, from the file picker or dropped on the Community page) |
+| `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL. A loaded package (`registerPackage(id, path → blob URL)`) wins for its scenario id; a path it lacks resolves to `/__package-missing/<path>` with a console warning; `unloadPackage()` revokes the URLs (App calls it once the game has unmounted) |
+| `client/src/packageLoader.ts` | `openAdventureFile(file)`: unzips an adventure package with `fflate` (pinned 0.8.2), finds `scenario.json` at the root or in one top folder, checks it parses and has metadata and views, makes a typed `blob:` URL per file and registers them; a bare `scenario.json` opens with no package. Throws `PackageError` with a player-facing message. Tests: `packageLoader.test.ts` |
 | `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
-| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects |
+| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |
 | `client/src/components/AmbientCanvas.tsx` | Canvas ambient lighting (`ambient_lighting`) |
 | `client/src/components/InventoryPanel.tsx` | Inventory item display |
 | `client/src/components/ItemIcon.tsx` | Built-in SVG item icons (by `icon` keyword) |

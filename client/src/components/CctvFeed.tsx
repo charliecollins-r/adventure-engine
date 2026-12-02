@@ -27,13 +27,13 @@ export function FeedPicture({ engine, viewId, filter }: { engine: ScenarioEngine
       {view.background_file && <img src={resolveAsset(scenarioId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
       {objects.map((o) => (
         <SpriteObject key={o.id} sprite={o.sprite!} shadow={o.shadow} scenarioId={scenarioId} x={o.position.x} y={o.position.y}
-          scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} passThrough fixedFrame={engine.getSpriteFrame(o)}
+          scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} passThrough fixedFrame={engine.getSpriteFrame(o)} roomFilter={view.sprite_filter}
           layerZ={area ? (o.layer === 'floor' ? 2 : depthZ(o.position.y)) : undefined} />
       ))}
       {patrols.map((p) => (
         <SpriteObject key={`patrol:${p.id}`} patrolId={p.id} passThrough opacity={p.opacity} scenarioId={scenarioId}
           sprite={{ ...p.sprite!, scale: p.sprite!.scale * (area ? depthScaleAt(area, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
-          shadow={p.shadow} x={p.x} y={p.y} scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} layerZ={area ? depthZ(p.y) : 5} />
+          shadow={p.shadow} x={p.x} y={p.y} scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} layerZ={area ? depthZ(p.y) : 5} roomFilter={view.sprite_filter} />
       ))}
     </div>
   );

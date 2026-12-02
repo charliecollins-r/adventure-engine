@@ -25,6 +25,8 @@ interface CharacterSpriteProps {
   depthScale?: number;
   /** z-index of his shadow in the depth layer (default 1: under every sprite). */
   shadowZ?: number;
+  /** The view's sprite_filter: lights him like the room (moonlight, a dark tunnel). */
+  roomFilter?: string;
 }
 
 const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
@@ -50,6 +52,7 @@ export function CharacterSprite({
   equippedOverlays,
   layerZ,
   depthScale = 1,
+  roomFilter,
   shadowZ,
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -141,6 +144,7 @@ export function CharacterSprite({
     zIndex: layerZ ?? 5,
     cursor: interactive ? cursor : undefined,
     transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
+    filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
     ...(spriteSet.bob ? {
       ['--kq-bob' as string]: `${-spriteSet.bob.amount * scaleY}px`,
       animation: `kq-char-bob ${spriteSet.bob.period}s ease-in-out infinite`,
@@ -188,6 +192,7 @@ export function CharacterSprite({
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
       transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
+      filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
     };
     return <div key={itemId} style={overlayStyle} />;
   });

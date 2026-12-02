@@ -138,7 +138,14 @@ describe('isExit', () => {
       { verb: 'move', when: [], then: [{ type: 'conditional_effect', when: [], then: [{ type: 'set_view', view: 'yard' }] }] },
     ] }));
     sc.objects.push(obj({ id: 'pit', interactions: [{ verb: 'move', when: [], then: [{ type: 'game_over', text: 'You fall.' }] }] }));
+    sc.objects.push(obj({ id: 'stairs', interactions: [{ verb: 'move', when: [], then: [
+      { type: 'traverse', path: [[400, 532], [434, 490]], seconds: 1.3 },
+      { type: 'delay_then', seconds: 1.3, effects: [{ type: 'delay_then', seconds: 0.5, effects: [{ type: 'game_over', result: 'win', reason: 'Home.' }] }] },
+    ] }] }));
+    sc.objects.push(obj({ id: 'later', interactions: [{ verb: 'move', when: [], then: [{ type: 'delay_then', seconds: 1, effects: [{ type: 'message', text: 'Nope.' }] }] }] }));
     const e = new ScenarioEngine(sc);
+    expect(e.isExit('stairs')).toBe(true);
+    expect(e.isExit('later')).toBe(false);
     expect(e.isExit('door')).toBe(true);
     expect(e.isExit('locked_door')).toBe(true);
     expect(e.isExit('pit')).toBe(true);
@@ -195,5 +202,20 @@ describe('walk_in: coming through a door', () => {
     const f = new ScenarioEngine(off);
     f.runEffects([{ type: 'set_view', view: 'b', at: { x: 900, y: 420 } }]);
     expect(f.takeWalkIn()).toBeNull();
+  });
+});
+
+describe('smartVerb (setting.simple_verbs)', () => {
+  it('Hand when a thing answers to Hand, Move when it is an exit, otherwise Look', () => {
+    const sc = scenario();
+    sc.objects.push(obj({ id: 'toy', interactions: [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'Wheee.' }] }, { verb: 'look', when: [], then: [{ type: 'message', text: 'A top.' }] }] }));
+    sc.objects.push(obj({ id: 'old_toy', interactions: [{ verb: 'take', when: [], then: [{ type: 'message', text: 'Got it.' }] }] }));
+    sc.objects.push(obj({ id: 'window', interactions: [{ verb: 'look', when: [], then: [{ type: 'message', text: 'Rain.' }] }] }));
+    const e = new ScenarioEngine(sc);
+    expect(e.smartVerb('toy')).toBe('hand');
+    expect(e.smartVerb('old_toy')).toBe('hand');
+    expect(e.smartVerb('door')).toBe('move');
+    expect(e.smartVerb('window')).toBe('look');
+    expect(e.smartVerb('nope')).toBe('look');
   });
 });

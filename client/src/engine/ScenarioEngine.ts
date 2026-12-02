@@ -41,7 +41,16 @@ export interface EngineSnapshot {
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
+  hintsNudged?: string[];
+  journal?: JournalEntry[]; journalPinned?: JournalEntry[]; journalSeq?: number;
 }
+
+/** A line in the player's journal: what was shown, how it was delivered, where and when (game-clock seconds). */
+export interface JournalEntry { id: number; text: string; style?: 'radio' | 'comms' | 'telepathic'; view: string; clock: number; pinned?: boolean }
+
+/** How many lines the journal keeps (oldest dropped first), and how many key lines it pins. */
+export const JOURNAL_MAX = 200;
+export const JOURNAL_PINNED_MAX = 50;
 
 /** A saved zone start (set_checkpoint): the death screen restarts from here. */
 export interface Checkpoint { id: string; label: string; noUndo: boolean; snap: EngineSnapshot }
@@ -61,7 +70,12 @@ export class ScenarioEngine {
   private objectAnimations: Record<string, string>;
   private inventory: string[];
   private _noiseLevel: number;
-  private _messages: string[];
+  /** The lines on screen now (read and written through `_messages`, which logs new lines in the journal). */
+  private _lines: string[] = [];
+  /** Every line shown this game, oldest first (capped), and the key lines (message `journal: true`). */
+  private journalLog: JournalEntry[] = [];
+  private journalPinned: JournalEntry[] = [];
+  private journalSeq = 0;
   /** Tools (the soft-lock search) set this: delay_then effects then apply at once instead of on a timer. */
   immediateDelays = false;
   /** Called when state changes outside an action (a delay_then firing), so the UI can redraw. */
@@ -92,6 +106,8 @@ export class ScenarioEngine {
   private epoch = 0;
   private _score = 0;
   private scoredIds = new Set<string>();
+  /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
+  private hintsNudged = new Set<string>();
   /** The transition sound chosen by the last set_view (undefined = use the view's default). */
   private _transitionSound: string | null | undefined = undefined;
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
@@ -286,9 +302,19 @@ export class ScenarioEngine {
   isExit(objectId: string): boolean {
     const obj = this.scenario.objects.find((o) => o.id === objectId);
     if (!obj) return false;
+    // Look inside conditional_effect (then/else) and delay_then (effects): a door that walks her
+    // through and then ends the game after a beat is still an exit.
     const leads = (effects: Effect[] | undefined): boolean =>
-      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else));
+      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects));
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
+  }
+
+  /** The verb one smart click means (setting.simple_verbs): Hand if the thing answers to Hand, Move if it is an exit,
+   *  otherwise Look. */
+  smartVerb(objectId: string): 'hand' | 'move' | 'look' {
+    if (this.hasInteraction(objectId, 'hand') || this.hasInteraction(objectId, 'take')) return 'hand';
+    if (this.isExit(objectId)) return 'move';
+    return 'look';
   }
 
   /** Does this object have any interaction for `verb`? */
@@ -419,6 +445,54 @@ export class ScenarioEngine {
 
   getMessages(): string[] {
     return [...this._messages];
+  }
+
+  /** The lines on screen. Setting them logs every line that wasn't already showing in the journal. */
+  private get _messages(): string[] { return this._lines; }
+  private set _messages(lines: string[]) {
+    const old = [...(this._lines ?? [])];
+    for (const line of lines) {
+      const i = old.indexOf(line);
+      if (i >= 0) old.splice(i, 1);   // already on screen (carried over): logged when it first appeared
+      else this.logLine(line);
+    }
+    this._lines = lines;
+  }
+
+  /** Show one more line (and log it; `pin` marks a key line). */
+  private say(line: string, pin?: boolean): void {
+    this._lines.push(line);
+    this.logLine(line, pin);
+  }
+
+  private logLine(text: string, pin?: boolean): void {
+    if (!text || !this.journalLog) return;
+    const ls = this.lineStyles?.get(text);
+    const view = this._currentViewId;
+    const last = this.journalLog[this.journalLog.length - 1];
+    if (last && last.text === text && last.view === view && !pin) { last.clock = this._clock; return; }   // the same line again: no repeats
+    const entry: JournalEntry = { id: ++this.journalSeq, text, view, clock: this._clock, ...(ls ? { style: ls.style } : {}), ...(pin ? { pinned: true } : {}) };
+    this.journalLog.push(entry);
+    if (this.journalLog.length > JOURNAL_MAX) this.journalLog.splice(0, this.journalLog.length - JOURNAL_MAX);
+    if (pin && !this.journalPinned.some((p) => p.text === text)) {
+      this.journalPinned.push({ ...entry });
+      if (this.journalPinned.length > JOURNAL_PINNED_MAX) this.journalPinned.splice(0, this.journalPinned.length - JOURNAL_PINNED_MAX);
+    }
+  }
+
+  /** Whether the scenario has a journal (setting.journal, default on). */
+  hasJournal(): boolean {
+    return this.scenario.setting.journal !== false;
+  }
+
+  /** The journal: key lines (oldest first) and every line shown this game, newest first, with view names. */
+  getJournal(): { pinned: (JournalEntry & { viewName: string })[]; recent: (JournalEntry & { viewName: string })[] } {
+    const named = (e: JournalEntry) => ({ ...e, viewName: this.viewIndexName(e.view) });
+    return { pinned: this.journalPinned.map(named), recent: [...this.journalLog].reverse().map(named) };
+  }
+
+  private viewIndexName(id: string): string {
+    return this.scenario.views.find((v) => v.id === id)?.name ?? id;
   }
 
   isGameOver(): boolean {
@@ -588,7 +662,7 @@ export class ScenarioEngine {
     if (after < before && this.evaluateConditions(m.active_when)) {
       for (const w of m.warnings ?? []) {
         if (before > w.at && after <= w.at && after > 0) {
-          if (w.message) { messages.push(w.message); this._messages.push(w.message); }
+          if (w.message) { messages.push(w.message); this.say(w.message); }
           if (w.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[w.sound] ?? w.sound);
         }
       }
@@ -652,7 +726,7 @@ export class ScenarioEngine {
       if (p.hum_message) out.push(p.hum_message);
       if (p.hum_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.hum_sound] ?? p.hum_sound);
     }
-    for (const m of out) this._messages.push(m);
+    for (const m of out) this.say(m);
     return out;
   }
 
@@ -719,7 +793,8 @@ export class ScenarioEngine {
       if (first || !ph || !c.views?.includes(this._currentViewId)) continue;
       const def = c.phases.find((x) => x.id === ph);
       if (def?.sound) { this._pendingSounds.push(this.scenario.setting.sounds?.[def.sound] ?? def.sound); changed = true; }
-      if (def?.message) { this._messages = [def.message]; changed = true; }
+      // added after whatever line is showing, never in its place (it used to wipe the hero's line mid-read)
+      if (def?.message) { this._messages = [...this._messages, def.message]; changed = true; }
     }
     return changed;
   }
@@ -1138,7 +1213,12 @@ export class ScenarioEngine {
     });
 
     if (!combo) {
-      return { success: false, messages: ["Those items can't be combined."], noiseGenerated: 0 };
+      const pool = this.scenario.setting.fallbacks?.combine;
+      const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
+      const line = pool?.length
+        ? ScenarioEngine.pick(pool).replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
+        : "Those items can't be combined.";
+      return { success: false, messages: [line], noiseGenerated: 0 };
     }
 
     if (combo.conditions && !this.evaluateConditions(combo.conditions)) {
@@ -1312,13 +1392,24 @@ export class ScenarioEngine {
     const view = this.getCurrentView();
     if (!view.hints || view.hints.length === 0) return null;
 
-    let best: string | null = null;
-    for (const hint of view.hints) {
-      if (this.evaluateConditions(hint.when)) {
-        best = hint.text;
-      }
+    let best: number = -1;
+    view.hints.forEach((hint, i) => { if (this.evaluateConditions(hint.when)) best = i; });
+    if (best < 0) return null;
+    const hint = view.hints[best];
+    const key = `${view.id}#${best}`;
+    if (hint.nudge && !this.hintsNudged.has(key)) {   // a gentle push first; asking again gives the answer
+      this.hintsNudged.add(key);
+      return hint.nudge;
     }
-    return best;
+    return hint.text;
+  }
+
+  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in. */
+  getStatusLine(): string | null {
+    for (const entry of this.scenario.setting.status_line ?? []) {
+      if (this.evaluateConditions(entry.when)) return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '');
+    }
+    return null;
   }
 
   decayNoise(amount: number): void {
@@ -1435,12 +1526,12 @@ export class ScenarioEngine {
         case 'message':
           if (e.text) {
             messages.push(e.text);
-            this._messages.push(e.text);
-            if (e.voice) this._pendingSounds.push(e.voice);
             if (e.style) {
               this.lineStyles.set(e.text, { style: e.style, static: e.static });
               if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
             }
+            this.say(e.text, e.journal);
+            if (e.voice) this._pendingSounds.push(e.voice);
           }
           break;
 
@@ -1448,7 +1539,7 @@ export class ScenarioEngine {
           if (e.messages && e.messages.length > 0) {
             const text = e.messages[Math.floor(Math.random() * e.messages.length)];
             messages.push(text);
-            this._messages.push(text);
+            this.say(text);
           }
           break;
 
@@ -1587,8 +1678,10 @@ export class ScenarioEngine {
             text: e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
+            // the end screen's line, said out loud: the player plays it when the end screen appears, so it never
+            // cuts off the last line's voice while that line is still on screen
+            ...(e.voice ? { voice: e.voice } : {}),
           };
-          if (e.voice) this._pendingSounds.push(e.voice);   // the end screen's line, said out loud
           break;
 
         case 'advance_phase':
@@ -1619,6 +1712,9 @@ export class ScenarioEngine {
             const epoch = this.epoch;
             setTimeout(() => {
               if (epoch !== this.epoch) return;
+              // A new voiced line replaces whatever is still on screen (an opening told in delayed lines would
+              // otherwise stack: the last line lingering under the one being said).
+              if (delayedEffects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
               this.applyEffects(delayedEffects);   // message effects add their own lines to _messages
               this.checkGameEndConditions();
               this.changeListener?.();
@@ -1738,7 +1834,7 @@ export class ScenarioEngine {
 
         case 'sense': {
           const text = this.sense(e);
-          if (text) { messages.push(text); this._messages.push(text); }
+          if (text) { messages.push(text); this.say(text); }
           break;
         }
 
@@ -1787,6 +1883,8 @@ export class ScenarioEngine {
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
+      hintsNudged: [...this.hintsNudged],
+      journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
     });
   }
 
@@ -1804,6 +1902,8 @@ export class ScenarioEngine {
     this.meterEmptied = new Set(s.meterEmptied ?? []);
     if (s.pursuers) this.pursuerState = s.pursuers;
     this._checkpoint = s.checkpoint ?? null;
+    this.hintsNudged = new Set(s.hintsNudged ?? []);
+    if (s.journal) { this.journalLog = s.journal; this.journalPinned = s.journalPinned ?? []; this.journalSeq = s.journalSeq ?? this.journalSeq; }
     this.cyclePhaseSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
     this._activeWidgetId = null; this._closeupImage = null;

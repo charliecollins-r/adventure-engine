@@ -34,8 +34,10 @@ This guide covers everything you need to build a scenario package for the Advent
 17. [Advanced Features](#advanced-features)
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
-20. [Design Patterns](#design-patterns)
-21. [Art Direction](#art-direction)
+20. [Packaging and Sharing](#packaging-and-sharing)
+21. [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts)
+22. [Design Patterns](#design-patterns)
+23. [Art Direction](#art-direction)
 
 ---
 
@@ -1107,6 +1109,8 @@ Animations pause when the player hovers over the object. They only show on plain
 
 ### Ambient Lighting
 
+**Light the people too.** `sprite_filter` on a view (a CSS filter) is applied to the player character and every object sprite in it, so a hero painted in daylight doesn't glow in a moonlit cell: `"sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"`. A sprite that gives off its own light keeps its colours with `"sprite": { ..., "filter": "none" }`.
+
 Give a static background life with soft, pulsing light glows drawn over it. Add `ambient_lighting` to any view:
 
 ```json
@@ -1374,6 +1378,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Walking in through doors**: `"walk_in": true` on `character` makes him enter each walking room by the door he came through and take a few steps toward the middle of the floor (shorter at the far end of a perspective floor), instead of appearing standing still. Needs arrival spots (`set_view.at`, filled by `tools/arrival-spots.mjs`). `"walk_in": false` on a `set_view` keeps him still for that entrance.
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking**: only lines he says out loud move his mouth (quoted text, or `"spoken": true` on the message); thoughts don't. Quickest: add `"mouth": {"points": [[x, y]], "width": 20}` to a sprite set or sprite (where his mouth is on each frame, in frame pixels) and a mouth opens there with his voice. Or give a sprite set `"talk": "<set>"`: the talk set's columns run from mouth closed to wide open (2 to 4 frames is plenty), one row per direction, and the engine picks the column from the voice's loudness. Radio-style lines don't move it.
+- **The journal**: every line shown is kept in the player's journal (☰ → Journal, or the J key), so a subtitle that faded can be read again. Add `"journal": true` to a message to pin a key line (a plan, a code, a one-time clue) at the top. `setting.journal: false` turns it off. Full reference: [SCENARIO_SCHEMA.md → Journal](docs/SCENARIO_SCHEMA.md#journal).
 - **Lines the player must hear**: add `"lock_input": true` to a voiced message and clicks in the picture are ignored while it plays (a back-and-forth of locked lines stays locked between them). Keep it for story beats a player can't miss; skip intro still works.
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
@@ -1449,6 +1454,21 @@ Progressive hint system. Each view has a `hints` array of context-sensitive guid
 - Each hint's conditions should be a superset of the previous, so the last match is the most specific
 - Guide the player toward the **next action** — what to look at, where to go, what to try
 - Keep the tone atmospheric and in-character, not "game guide" voice
+- Give a spoiler a `nudge`: the first ask shows the nudge ("Preacher asked for something long and something heavy. You're sitting on one of them."), the next ask the full answer. Players who only need a push never see the solution.
+- The "?" button is a gold ring at the bottom right of the picture; after a minute without a new line or a new item it glows, so a stuck player finds it.
+
+### Status Line
+
+A scenario that runs on a day loop or a schedule shows where the player is in it with `setting.status_line`: the first entry whose conditions hold appears as a small chip at the top left of the picture.
+
+```json
+"status_line": [
+  { "when": [{ "type": "flag_is", "flag": "time", "value": "night" }], "text": "Night · Lights out" },
+  { "when": [{ "type": "flag_is", "flag": "sched", "value": "yard" }], "text": "{flag:time} · Yard day" }
+]
+```
+
+`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off.
 
 ### Hiding Spots
 
@@ -1505,6 +1525,19 @@ node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal "flag:
 ```
 
 Run both before you share a scenario. The validator takes a second. The search takes seconds for a small scenario; The Harvest's Act 1 (about 27,000 states) takes around 20 seconds.
+
+Two more get a scenario started and reviewed:
+
+```bash
+# Start a scenario: a one-room adventure that validates and can be won, design.md and the manifest entry
+node tools/new-scenario.mjs my-scenario --title "My Scenario"            # add --generated for a script-built package
+
+# Play it like a player, with a screenshot per step; a picture tour of every state (dev server running)
+node tools/playthrough/play.cjs my-scenario /tmp/my/play                # route: scenarios/my-scenario/scripts/playthrough/route.json
+node tools/playthrough/tour.cjs my-scenario /tmp/my/tour
+```
+
+See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts) and `tools/playthrough/README.md`.
 
 ### In-Game Dev Panel (`?dev`)
 
@@ -1641,6 +1674,186 @@ This checks the engine code, not your JSON. For the JSON, use `tools/validate-sc
 | Item use does nothing | No `use_item` interaction matches | Add an interaction with `"verb": "use_item"` and the correct `"item"` ID |
 | Background not loading | Wrong path in `background_file` | Path is relative to scenario folder: `"backgrounds/room.webp"` |
 | No way back from close-up | Missing `back_label` on view or missing nav object | Add `back_label` to the close-up view |
+
+---
+
+## Packaging and Sharing
+
+To give your adventure to someone else, pack it into an **adventure package**: one `.zip` with `scenario.json` and every picture and sound it uses. This is the format Steam Workshop items will use.
+
+```bash
+node tools/pack-scenario.mjs scenarios/my-first-escape
+# validator: 0 error(s), 0 warning(s)
+# packed 42 files (6.10 MB unpacked): audio/ 3.90 MB, sprites/ 1.70 MB, backgrounds/ 0.42 MB, …
+# packages/my-first-escape.zip: 5.80 MB
+```
+
+- **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
+- **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
+- **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes.
+
+**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
+
+If a package can't be opened, a message says why: no `scenario.json` (or one buried more than one folder deep), JSON that doesn't parse, or a scenario with no views. A file the package lacks shows as a failed load, with a `[package] <path> is not in the adventure package` warning in the browser console, never as a same-named file from the server.
+
+**Check it like a player.** With the dev server running:
+
+```bash
+node tools/check-package-in-browser.cjs packages/my-first-escape.zip          # or --drop to drag it in
+```
+
+It loads the package through the Community page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
+
+---
+
+## Building a Big Scenario From Scripts
+
+A one-room escape is easy to write by hand. A scenario with hundreds of objects, a day loop, a dozen poses and a
+soundtrack is not: the same line gets fixed in one place and not another, a renamed flag breaks a puzzle three rooms
+away, and nobody remembers how a sprite sheet was cut. Isolation (four rooms, 80 objects, 34 items, a provably
+winnable four-day prison break) is built the other way round, and its
+[`scripts/README.md`](scenarios/isolation/scripts/README.md) is the model to copy.
+
+### The generator is the source of truth
+
+`scenario.json` is generated by `scripts/build_scenario.py`, and **nobody edits the JSON**. Every art file is made by a
+script from the untouched raw pictures (`backgrounds/raw/`, `sprites/raw/`), and every sound by a script from its
+recipe or recording. Rebuilding twice gives the same bytes, so a diff of `scenario.json` shows exactly what a change
+did. Set `metadata.generated_by` (or keep a `scripts/build_scenario.py`): the visual editor then refuses to save into
+the JSON, since the next build would wipe the edit; copy its numbers into the script instead.
+
+**advkit** (`tools/advkit/`, documented in [its README](tools/advkit/README.md)) is the library those scripts are
+written with, lifted from Isolation and Tilly and tested:
+
+- `advkit.scenario`: effect and condition helpers (`M`, `SF`, `ADD`, `VIEW`, `DIE`, `WIN`, `F`, `HAS`...),
+  `I(verb, then, when, item=)` for an interaction, `obj()` and `item()` (which refuse an off-canvas hotspot or a
+  `use_item` without an item), hints, the cue pass (`Cues`: each sound written once, against the line that makes it),
+  `patch()` and `write_json()` (the canonical format).
+- `advkit.sprites`: keying, cleaning, splitting, scaling, aligning poses on a hand or the feet, palettes and pixel
+  grids, compositing behind scenery, merging a masked edit.
+- `advkit.sfx` and `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`, effects, room beds and music from code.
+
+### Start one: `tools/new-scenario.mjs`
+
+```bash
+node tools/new-scenario.mjs the-haunted-lighthouse --title "The Haunted Lighthouse" --generated
+```
+
+This writes `scenarios/the-haunted-lighthouse/` with a one-room adventure that already validates and can be won
+(a drawer, a key, a locked door), `design.md`, the manifest entry, and, with `--generated`, the package below. Without
+`--generated` you get just `scenario.json` and `design.md`, for editing by hand. `--out-dir <dir>` scaffolds somewhere
+else (the manifest is only touched if that folder has one), so you can try it in a scratch folder first.
+
+| File | What it is |
+| --- | --- |
+| `scripts/build_scenario.py` | the generator, on advkit: grow the game here |
+| `scripts/make.py` | one command per job: `scenario`, `audio`, `check`, `check --strict`, `play` |
+| `scripts/make_audio.py` | stand-in effects, a room bed and a tune from `tools/sfx.py` and `tools/chiptune.py` |
+| `scripts/playthrough/route.json`, `tour.json` | the winning route and the picture tour, for the shared harness |
+| `scripts/README.md`, `requirements.txt` | what each script does; the Python packages |
+
+### `make.py`: one command per job
+
+Isolation's `make.py` runs its steps in a fixed order whatever order you name them in:
+
+```bash
+python3 scenarios/isolation/scripts/make.py all             # art, audio, scenario, check, prove
+python3 scenarios/isolation/scripts/make.py scenario check  # after any change to build_scenario.py
+python3 scenarios/isolation/scripts/make.py check --strict  # before committing
+python3 scenarios/isolation/scripts/make.py play /tmp/iso   # the review harness (dev server running)
+```
+
+`check` runs the validator and writes the puzzle graph (`puzzle-graph.md`, from `tools/puzzle-graph.mjs`).
+`check --strict` writes nothing: it rebuilds `scenario.json`, `puzzle-graph.md` and `walkthrough.md` in a temp
+folder, compares them with the committed files, and exits 1 with a short diff when they differ. Drift means someone
+hand-edited a generated file, or changed a script and forgot to rebuild; either way, fix the script and rebuild. A
+scaffolded `make.py` has the same `check --strict` for its `scenario.json`.
+
+### The review harness: `tools/playthrough/`
+
+The shared harness ([README](tools/playthrough/README.md)) plays a scenario in a real browser the way a player
+would, and records everything a reviewer needs:
+
+```bash
+node tools/playthrough/play.cjs isolation /tmp/iso/play        # route.json: a log with a screenshot per step; exits 1 unless it wins cleanly
+node tools/playthrough/tour.cjs isolation /tmp/iso/tour        # tour.json: every room in every state, every pose, death and the win
+python3 tools/playthrough/audio_facts.py isolation /tmp/iso/audio.md     # every sound, its length and loudness; voiced and unvoiced lines
+python3 tools/playthrough/script_dump.py isolation /tmp/iso/script.md    # every line a player can read, where and when
+python3 tools/playthrough/walkthrough.py isolation /tmp/iso/play/log.md  # walkthrough.md from the route, quoting the game
+```
+
+`route.json` is the winning route in the order a person plays it (with `note` headings for the walkthrough's
+chapters); `tour.json` sets up each state with engine effects and takes one picture. Both live in the scenario's
+`scripts/playthrough/`. The route is the source of truth for the walkthrough, so the walkthrough can never describe a
+route that doesn't win. The five-persona review panel (the scenario-builder guide, "The Review Panel") reads these
+files: a persona judges what a player sees, hears and reads.
+
+### Prove it in milestones
+
+`tools/softlock-search.mjs` explores every state the real engine can reach. A small game is proven in one run
+(`--goal win`). A big one isn't: Isolation's full state space passes 13 GB. Prove it in stages instead, each
+exhaustive, each starting where the last ended:
+
+1. Pick milestones that every winning route passes through (the kite read, the order sent, the guard bribed, the
+   drop), each a flag with a value (`--goal flag:bribed=true`, not `flag:bribed`).
+2. Give each milestone's start a shortcut in `setting.dev_skip` (a label and the effects that set the state a player
+   would have there), written in the generator next to the puzzle it skips.
+3. Search each stage: `--from-dev-skip --dev-skip N --goal <next milestone>`, and `--exclude <view prefix>` for
+   optional rooms that only add states.
+
+Every stage must say `exhaustive` and `SOFT-LOCKED states: 0`. If a change of flags breaks a shortcut, the search
+starts from an impossible state: fix the shortcut in the generator. Remove `dev_skip` before release.
+Isolation's four stages are its `make.py prove`.
+
+### Package it
+
+`node tools/pack-scenario.mjs scenarios/<id>` zips what a player needs ([Packaging and Sharing](#packaging-and-sharing)).
+The scripts and raw pictures stay out unless you pass `--with-sources`, which packs the whole folder for another
+builder.
+
+### Worked example: change one puzzle
+
+In Isolation, the shower's loose mirror comes free with the bent spork (or the hook line). Say the spork should no
+longer be enough: Gus must use the hook line.
+
+1. **Change the generator.** In `scenarios/isolation/scripts/build_scenario.py`, find the `shower_mirror` object and
+   take `bent_spork` out of the list of items that turn the screw. Give the spork a line of its own that points at the
+   answer, so the click isn't silent:
+
+   ```python
+   I("use_item", M("The spork bends against the screw. I need more reach, and something to grip with."), item="bent_spork"),
+   ```
+
+   Update the hint that names the spork, and the shortcut in `dev_skip` if one hands out the mirror.
+2. **Rebuild and validate.**
+
+   ```bash
+   python3 scenarios/isolation/scripts/make.py scenario check
+   ```
+
+   The validator must say `0 error(s), 0 warning(s)`; `git diff scenarios/isolation/scenario.json` shows just the
+   mirror's interactions and the hint.
+3. **Re-prove.** The mirror lives in the stage that ends with the kite read, so re-run that stage (and every later
+   one, if it changes what a later shortcut must hold):
+
+   ```bash
+   node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000 \
+     --exclude chow --goal flag:kite_read=true
+   ```
+
+   The hook line now has to exist before the showers; if the search finds a state where the spork was the only way,
+   it reports it as soft-locked, with the action that doomed it.
+4. **Replay.** The route still uses the spork on the mirror, so the playthrough now logs a route error. Change that
+   step in `scripts/playthrough/route.json` to the hook line (moving it after the step that makes the line), then:
+
+   ```bash
+   python3 scenarios/isolation/scripts/make.py play /tmp/iso
+   ```
+
+   It must end `route errors 0 ... end win`, and it rewrites `walkthrough.md` with the new step and its line.
+5. **Check and commit.** `make.py check --strict` must report no drift; commit `build_scenario.py`, `scenario.json`,
+   `puzzle-graph.md`, `walkthrough.md` and `route.json` together.
 
 ---
 

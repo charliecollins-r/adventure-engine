@@ -96,7 +96,8 @@ def gate_structure(x, y):
     bottom = y >= 206 - 0.6 * x
     return left | right | top | rail | bottom
 
-def dunleavy():
+def dunleavy_frames():
+    """Dunleavy's four frames from the Step 25 sheet, cut out (no post, bar or ground line), facing left."""
     a, mask = keyed('sprites/raw/dunleavy_smoke_raw.webp')
     frames = []
     lab_all, _ = ndimage.label(mask)
@@ -118,6 +119,10 @@ def dunleavy():
         ys, xs = np.nonzero(m)
         f = f[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         frames.append(np.ascontiguousarray(f[:, ::-1]))       # face away from the yard
+    return frames
+
+def dunleavy():
+    frames = dunleavy_frames()
     k = DUN_H / np.median([f.shape[0] for f in frames])
     frames = [shrink(f, k) for f in frames]
     apply = palette(frames, 24)
@@ -206,6 +211,10 @@ def sock():
     f = rgba(a, sl, m[sl])
     f = shrink(f, SOCK_W / f.shape[1])
     f = palette([f], 12)(f)
+    f = np.pad(f, ((1, 1), (1, 1), (0, 0)))                    # a dark outline, so it reads against the roof mesh
+    al = f[..., 3] > 0
+    ring = ndimage.binary_dilation(al) & ~al
+    f[ring] = (28, 28, 32, 255)
     save(f, 'sock_on_roof')
     print(f'sock_on_roof: frame {f.shape[1]}x{f.shape[0]}, scale 2.5')
 
@@ -391,6 +400,80 @@ def staff():
         save(np.concatenate([cells[i] for i in loop], axis=1), f'chow_{name}')
         print(f'chow_{name}: frame {W}x{H}, {len(loop)} columns, position ({fx * 2.5}, {by * 720 / 216:.1f}), scale 2.5')
 
+# ── Round-1 panel: the drone's fly-in (it skims in from the treeline, hovers over the cage, drops the sock, leaves) ──
+FLY_BOX = (40, 0, 300, 80)                    # the sprite's canvas in game px (x0, y0, x1, y1)
+SOCK_AT = (186, 23)                           # bottom-centre of sock_on_roof, game px (465, 78 in the 960x720 space)
+def drone_flyin():
+    sheet = np.asarray(Image.open('sprites/drone.png').convert('RGBA'))
+    fw = sheet.shape[1] // 2
+    drones = [sheet[:, i * fw:(i + 1) * fw] for i in range(2)]
+    bare = [d[:14].copy() for d in drones]                   # body and rotors only: rows 14+ are the hanging sock
+    sock = np.asarray(Image.open('sprites/sock_on_roof.png').convert('RGBA'))
+    x0, y0, x1, y1 = FLY_BOX
+    W, H = x1 - x0, y1 - y0
+    hover = (SOCK_AT[0], 1)                                  # the drone's top-centre while it hovers over the cage
+    def frame(n, pos, img, sock_pos=None):
+        cell = np.zeros((H, W, 4), np.uint8)
+        if sock_pos:
+            paste(cell, sock, int(round(sock_pos[0] - sock.shape[1] / 2 - x0)), int(round(sock_pos[1] - sock.shape[0] - y0)))
+        if img is not None:
+            px, py = int(round(pos[0] - img.shape[1] / 2 - x0)), int(round(pos[1] - y0))
+            if -img.shape[1] < px < W and -img.shape[0] < py < H:
+                paste(cell, img, px, py)
+        return cell
+    ease = lambda t: 1 - (1 - t) ** 2
+    frames = []
+    start = (70, 62)
+    for i in range(14):                                     # skims in from the treeline, rising over the wire
+        t = ease((i + 1) / 14)
+        frames.append(frame(i, (start[0] + (hover[0] - start[0]) * t, start[1] + (hover[1] - start[1]) * t), drones[i % 2]))
+    for i in range(4):                                      # hangs over the cage
+        frames.append(frame(i, (hover[0], hover[1] + (i % 2)), drones[i % 2]))
+    sock_fall = [(SOCK_AT[0], 27), (SOCK_AT[0], SOCK_AT[1])]
+    for i, sp in enumerate(sock_fall):                      # lets go: the sock drops onto the mesh
+        frames.append(frame(i, hover, bare[i % 2], sp))
+    for i in range(3):
+        frames.append(frame(i, (hover[0], hover[1] - i), bare[i % 2], SOCK_AT))
+    end = (x1 + 20, -6)
+    for i in range(8):                                      # and leaves, up and away to the right
+        t = ((i + 1) / 8) ** 1.6
+        frames.append(frame(i, (hover[0] + (end[0] - hover[0]) * t, hover[1] + (end[1] - hover[1]) * t), bare[i % 2], SOCK_AT))
+    frames.append(frame(0, (0, 0), None, SOCK_AT))     # the last frame: only the sock (held while the sprite is up)
+    save(np.concatenate(frames, axis=1), 'drone_flyin')
+    print(f'drone_flyin: frame {W}x{H}, {len(frames)} columns, position ({(x0 + x1) / 2 * 2.5}, {y1 * 720 / 216:.1f}), scale 2.5, 8 fps')
+
+# ── Round-1 panel: Kroll and Dunleavy in the corridor behind the shower bars, the painted bars in front of them ──
+BARS_BOX = (312, 100, 384, 212)                # game px region of the bars and the corridor behind them
+GUARDS = {'kroll': (373, 207, 88), 'dunleavy': (343, 207, 86)}   # feet bottom-centre (game px) and height
+def shower_guards():
+    a, mask = keyed('sprites/raw/chow_staff_raw.webp')
+    comps = components(mask, 20000)
+    comps.sort(key=lambda t: ((t[0][0].start + t[0][0].stop) // 768, t[0][1].start))
+    kroll = rgba(a, *comps[4])                              # the guard's first frame: standing still
+    dun = dunleavy_frames()[3]                              # Dunleavy looking at his watch (his phone, the lines say)
+    x0, y0, x1, y1 = BARS_BOX
+    W, H = x1 - x0, y1 - y0
+    bg = np.asarray(Image.open('backgrounds/showers.webp').convert('RGB'))[2::5, 2::5].astype(int)
+    region = bg[y0:y1, x0:x1]
+    lum = region.mean(2)
+    dark = lum < 150
+    cols = dark.mean(0)
+    bar_cols = cols > 0.55                                  # the vertical bars: columns that are dark most of the way down
+    bar_rows = dark.mean(1) > 0.6                           # the crossbar
+    front = (bar_cols[None, :] & dark) | (bar_rows[:, None] & dark)
+    cell = np.zeros((H, W, 4), np.uint8)
+    for who, img in (('kroll', kroll), ('dunleavy', dun)):  # Kroll behind, Dunleavy in front
+        fx, fy, size = GUARDS[who]
+        f = shrink(img, size / img.shape[0])
+        f = palette([f], 20)(f)
+        lit = f.copy()
+        lit[..., :3] = np.clip(f[..., :3].astype(float) * np.array([0.62, 0.72, 0.70]), 0, 255).astype(np.uint8)   # the corridor's dim green light
+        paste(cell, lit, int(round(fx - f.shape[1] / 2 - x0)), fy - f.shape[0] - y0)
+    him = cell[..., 3] > 0
+    cell[him & front, :3] = region[him & front].astype(np.uint8)   # the painted bars in front of them
+    save(cell, 'shower_guards')
+    print(f'shower_guards: frame {W}x{H}, position ({(x0 + x1) / 2 * 2.5}, {y1 * 720 / 216:.1f}), scale 2.5')
+
 if __name__ == '__main__':
     camera()
     dunleavy()
@@ -403,3 +486,5 @@ if __name__ == '__main__':
     icons()
     people()
     staff()
+    drone_flyin()
+    shower_guards()

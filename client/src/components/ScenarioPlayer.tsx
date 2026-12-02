@@ -12,6 +12,7 @@ import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
+import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget } from './KeypadWidget';
@@ -97,9 +98,13 @@ const styles: Record<string, CSSProperties> = {
   fsStage: { position: 'relative', width: 'min(100vw, calc(100vh * 16 / 9))', aspectRatio: '16 / 9', overflow: 'hidden' },
   fsTop: {
     position: 'absolute', top: 0, left: 0, right: 0, zIndex: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    padding: '8px 64px 8px 12px', pointerEvents: 'none',   // right: clear of the current-verb label
+    padding: '8px 64px 8px 12px', pointerEvents: 'none',   // the top-right corner stays picture (right-click there changes the verb); the verb label sits below this row
   },
   fsTopLeft: { pointerEvents: 'auto', opacity: 0.85 },
+  fsStatus: {
+    display: 'inline-block', marginLeft: 0, fontSize: '13px', color: '#e0d0a8', background: 'rgba(8,8,6,0.6)',
+    border: '1px solid rgba(120,100,60,0.5)', borderRadius: '4px', padding: '4px 9px', letterSpacing: '0.5px',
+  },
   fsButton: {
     pointerEvents: 'auto', background: 'rgba(8,8,6,0.55)', border: '1px solid rgba(120,100,60,0.45)', color: '#b8a878',
     fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
@@ -115,13 +120,13 @@ const styles: Record<string, CSSProperties> = {
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   fsMessagePanel: {
-    background: 'linear-gradient(to top, rgba(0,0,0,0.5), rgba(0,0,0,0.25))', border: 'none', borderTop: 'none', borderRadius: '6px',
-    maxHeight: '28vh', cursor: 'inherit', textShadow: '0 1px 3px #000, 0 0 8px #000',
+    background: 'rgba(6, 5, 3, 0.86)', border: 'none', borderTop: 'none', borderRadius: '6px',
+    maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
   },
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
   fsItems: {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
-    borderRadius: '6px', background: 'rgba(8,7,5,0.3)',
+    borderRadius: '6px',
   },
   fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
   messagePanel: {
@@ -174,16 +179,35 @@ const styles: Record<string, CSSProperties> = {
     letterSpacing: '1px',
     transition: 'color 0.2s ease',
   },
+  hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
+  roomName: {
+    marginBottom: '8px', padding: '2px 9px', borderRadius: '10px', maxWidth: '420px', whiteSpace: 'nowrap' as const,
+    overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
+    fontSize: '12px', lineHeight: '17px', fontFamily: '"Georgia", serif', letterSpacing: '1px', color: '#ecd79a',
+    backgroundColor: 'rgba(10, 8, 5, 0.62)', textShadow: '0 1px 2px #000', pointerEvents: 'none' as const,
+  },
   hintTab: {
     pointerEvents: 'auto' as const,
-    padding: '3px 10px',
-    fontSize: '14px',
+    width: '24px',
+    height: '24px',
+    margin: '0 8px 8px 0',
+    padding: 0,
+    fontSize: '15px',
+    fontWeight: 'bold',
+    lineHeight: '22px',
     fontFamily: '"Georgia", serif',
-    backgroundColor: 'rgba(13, 13, 10, 0.6)',
-    border: 'none',
-    borderRadius: '0 0 3px 3px',
+    color: '#c0a030',
+    backgroundColor: 'rgba(13, 11, 6, 0.78)',
+    border: '1.5px solid rgba(192, 160, 48, 0.85)',
+    borderRadius: '50%',
     cursor: 'pointer',
     transition: 'color 0.2s ease',
+  },
+  itemTip: {
+    position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 40, maxWidth: 560, textAlign: 'center',
+    padding: '6px 14px', borderRadius: 16, background: 'rgba(10, 8, 5, 0.78)', border: '1px solid rgba(192, 160, 48, 0.55)',
+    color: '#e8d8a8', fontFamily: '"Georgia", serif', fontSize: '13px', lineHeight: 1.4, pointerEvents: 'none',
+    textShadow: '0 1px 2px #000',
   },
   gameOver: {
     position: 'fixed' as const,
@@ -208,7 +232,7 @@ const styles: Record<string, CSSProperties> = {
   gameOverText: {
     fontSize: '1.1rem',
     fontFamily: '"Georgia", serif',
-    color: '#8a7a5a',
+    color: '#c8b890',
     marginBottom: '32px',
     textAlign: 'center' as const,
     maxWidth: '500px',
@@ -222,7 +246,7 @@ const styles: Record<string, CSSProperties> = {
   },
   gameOverButton: {
     padding: '10px 28px',
-    fontSize: '1rem',
+    fontSize: '18px',
     fontFamily: '"Georgia", serif',
     color: '#c0a030',
     backgroundColor: '#2a1a10',
@@ -300,6 +324,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // The journal (setting.journal, default on): every line shown this game, so a faded subtitle can be read again.
+  const journalOn = scenario.setting.journal !== false;
+  const [journalOpen, setJournalOpen] = useState(false);
+  const journalOpenRef = useRef(false);
+  journalOpenRef.current = journalOpen;
+  const closeJournal = useCallback(() => setJournalOpen(false), []);
+  useEffect(() => {
+    if (!journalOn) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === 'j' || e.key === 'J') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) {
+        setJournalOpen(true);
+        setHudMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [journalOn]);
   // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [hudIdle, setHudIdle] = useState(false);
@@ -331,7 +373,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
     && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
     && scenario.views.find((v) => v.id === scenario.setting.initial_view)?.character && scenario.character));
-  const [activeVerb, setActiveVerb] = useState('look');
+  const simpleVerbs = !!scenario.setting.simple_verbs;   // one smart click (auto) before look/move/hand/talk
+  const [activeVerb, setActiveVerb] = useState(simpleVerbs ? 'auto' : 'look');
+  const plainVerb = activeVerb === 'auto' ? 'look' : activeVerb;   // what an auto click on nothing means
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [debugMode, setDebugMode] = useState(() => dev.debug);
@@ -588,7 +632,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     fadeAudio(a, scenario.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
   }, [musicFile, roomAudioHeld, muted, scenario, audioRun, playOrWait]);
-  useEffect(() => () => { musicRef.current?.pause(); }, []);
+  // Unmount: stop the music and forget it. Forgetting matters: React's StrictMode mounts, unmounts and remounts once,
+  // and a paused track left in musicRef looked like "already playing this file" to the remount, so the room's music
+  // stayed silent (play() interrupted by pause()). Now the remount starts it afresh.
+  useEffect(() => () => {
+    const m = musicRef.current;
+    if (m) { m.pause(); musicRef.current = null; }
+  }, []);
 
   useEffect(() => {
     for (const a of audioRefs.current) {
@@ -800,7 +850,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const step = (now: number) => {
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
-      const paused = document.hidden || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = document.hidden || journalOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       if (!paused) {
         if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
@@ -1197,7 +1247,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     (objectId: string) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
-      const verb = itemId ? 'use_item' : activeVerb;
+      const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
@@ -1242,7 +1292,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [engine, scenario]);
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
-    if (point && activeVerb === 'move' && !selectedItem && walkableNow()) {
+    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
       startWalk(point, null);
       bump();
       return;
@@ -1253,10 +1303,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
     if (point && onCharacter(point)) {
-      const own = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'self');
+      const own = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'self');
       if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
     }
-    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'empty');
+    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'empty');
     if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
@@ -1295,13 +1345,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           "Nobody responds.",
         ],
       };
-      const pool = pools[activeVerb] ?? ['Nothing happens.', "That doesn't do anything."];
+      const pool = pools[plainVerb] ?? ['Nothing happens.', "That doesn't do anything."];
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
+  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
 
-  const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
+  const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
   const handleCycleVerb = useCallback(() => {
     setActiveVerb((prev) => {
@@ -1383,7 +1433,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     setAudioRun((n) => n + 1);
     engineRef.current = new ScenarioEngine(scenario);
     engineRef.current.beginGame();   // a restart starts in the ship, past any prologue
-    setActiveVerb('look');
+    setActiveVerb(simpleVerbs ? 'auto' : 'look');
     setSelectedItem(null);
     setInventoryOpen(false);
     bump();
@@ -1567,10 +1617,86 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const messages = engine.getMessages();
   const inventory = engine.getInventory();
+  // The "?" button glows after a minute with no new line and no new item: a player who is stuck may not know it's there.
+  const [hintPulse, setHintPulse] = useState(false);
+  const progressKey = `${messages.join('|')}#${inventory.length}`;
+  useEffect(() => {
+    setHintPulse(false);
+    const t = window.setTimeout(() => setHintPulse(true), 60000);
+    return () => clearTimeout(t);
+  }, [progressKey]);
+  // setting.item_tip: the first item of a game brings a one-time tip on how items work. It shows once, the first
+  // time the player holds an item with nothing else on screen (no cinematic, no death screen), and never again
+  // this session: not on other screens, not after Undo, a checkpoint or a restart (the state lives here, not in the
+  // engine's snapshots).
+  const itemTipOn = scenario.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
+  const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
+  const itemTipBlocked = cinematicUp || engine.isGameOver();
+  useEffect(() => {
+    if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
+    setItemTip('shown');
+  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked]);
+  useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
+  // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
+  const itemTipView = useRef<string | null>(null);
+  useEffect(() => {
+    if (itemTip !== 'shown') { itemTipView.current = null; return; }
+    if (itemTipView.current === null) itemTipView.current = viewNow;
+    else if (itemTipView.current !== viewNow) setItemTip('done');
+  }, [itemTip, viewNow]);
+  useEffect(() => { if (selectedItem && itemTip === 'shown') setItemTip('done'); }, [selectedItem, itemTip]);
+  useEffect(() => {
+    if (itemTip !== 'shown') return;
+    const t = window.setTimeout(() => setItemTip('done'), 9000);
+    return () => clearTimeout(t);
+  }, [itemTip]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
+  // The end screen waits for the last line. Full screen: if a line is on screen (or its voice is still playing) when
+  // the game ends, the end screen comes once there has been time to read it and the voice is done (or on a click or
+  // key), so the ending's last words are never dimmed behind the card. The framed (?dev) layout shows it at once.
+  const endSig = gameOverResult ? `${gameOverResult.won}|${gameOverResult.title ?? ''}|${gameOverResult.text}` : '';
+  const [endShown, setEndShown] = useState('');
+  useEffect(() => {
+    if (!endSig) { setEndShown(''); return; }
+    const lines = engine.getMessages();
+    const v = voiceRef.current;
+    const voiceOn = () => { const a = voiceRef.current; return !!a && !a.paused && !a.ended; };
+    if (!fullscreen || (lines.length === 0 && !(v && !v.paused))) { setEndShown(endSig); return; }
+    const t0 = performance.now();
+    const readMs = Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      clearInterval(poll);
+      window.removeEventListener('pointerdown', onInput, true);
+      window.removeEventListener('keydown', onInput, true);
+      setEndShown(endSig);
+    };
+    const onInput = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.('[data-hud-menu],[data-hud-menu-panel]')) return;
+      e.preventDefault(); e.stopPropagation(); reveal();
+    };
+    const poll = window.setInterval(() => {
+      const t = performance.now() - t0;
+      if ((t >= readMs && !voiceOn()) || t > 25000) reveal();
+    }, 200);
+    window.addEventListener('pointerdown', onInput, true);
+    window.addEventListener('keydown', onInput, true);
+    return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
+  }, [endSig, engine, fullscreen]);
+  const endCardUp = !!endSig && endShown === endSig;
+  // its voice (game_over `voice`) is said as the card appears
+  const endVoiceSaid = useRef('');
+  useEffect(() => {
+    if (!endCardUp) { if (!endSig) endVoiceSaid.current = ''; return; }
+    if (endVoiceSaid.current === endSig) return;
+    endVoiceSaid.current = endSig;
+    if (gameOverResult?.voice) playSound(gameOverResult.voice);
+  }, [endCardUp, endSig, gameOverResult?.voice, playSound]);
   // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
-  const endKey = gameOverResult ? (gameOverResult.won ? 'win' : 'death') : null;
+  const endKey = gameOverResult ? (gameOverResult.won ? (endCardUp ? 'win' : null) : 'death') : null;
   const prevEndKey = useRef<string | null>(null);
   useEffect(() => {
     if (endKey === prevEndKey.current) return;
@@ -1645,6 +1771,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const overlays = (
     <>
+      {/* The journal: lines shown this game, key lines pinned first */}
+      {journalOpen && journalOn && (() => { const j = engine.getJournal(); return <Journal pinned={j.pinned} recent={j.recent} onClose={closeJournal} />; })()}
+
       {/* Closeup overlay */}
       {closeupImage && (
         <CloseupOverlay
@@ -1660,6 +1789,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           prompt={dialogue.prompt}
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
+          scale={fullscreen ? stageScale : 1}
         />
       )}
 
@@ -1672,6 +1802,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onKeyPress={handleWidgetKey}
           onSubmit={handleWidgetSubmit}
           onClose={handleWidgetClose}
+          playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
+          referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
         />
       )}
 
@@ -1685,7 +1817,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       )}
 
       {/* Game over overlay */}
-      {gameOverResult && (
+      {gameOverResult && endCardUp && (
         <div data-game-over={gameOverResult.won ? 'win' : 'death'}
           style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both' } : {}) }}>
           <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
@@ -1701,7 +1833,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           >
             {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
           </div>
-          <div style={styles.gameOverText}>{gameOverResult.text}</div>
+          <div style={{ ...styles.gameOverText, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{gameOverResult.text}</div>
           {(scenario.setting.max_score || engine.getScore() > 0) && (
             <div style={styles.gameOverScore}>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
           )}
@@ -1730,12 +1862,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   );
 
   // ── Layout parts, shared by the framed (?dev) layout and full-screen play ──
+  const statusLine = engine.getStatusLine();
   const titleLeft = (
         <div style={styles.titleLeft}>
           {!fullscreen && <div style={styles.title}>{scenario.metadata.title}</div>}
           {(!fullscreen || noiseLevel > 0) && <NoiseIndicator level={noiseLevel} />}
           {(scenario.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
+          )}
+          {statusLine && !prologueActive && !cinematicUp && (
+            <span data-status-line style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }) }}>{statusLine}</span>
           )}
           {scenario.setting.clock?.show && !prologueActive && (
             <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
@@ -1762,7 +1898,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               {a.label}
             </button>
           ))}
-          {scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(scenario.setting.dev_skip).map((skip, i) => (
+          {/* testing shortcuts only under ?dev: players never see them */}
+          {dev.isDev && scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(scenario.setting.dev_skip).map((skip, i) => (
             <button
               key={i}
               data-dev-skip={i}
@@ -1880,6 +2017,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           fadeRooms={!seamlessCut}
+          labelTop={fullscreen ? Math.ceil(44 / stageScale) + 2 : 6}
+          showRoomName={false}
         />
         </div>
         </div>
@@ -1902,22 +2041,39 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {/* Bottom HUD overlay — hint button only */}
+        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && (
+          <div data-item-tip aria-hidden style={styles.itemTip}>
+            Click an item to use it on something, or on another item to combine. Right-click it to look.
+          </div>
+        )}
+
+        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress */}
         <div style={styles.bottomHud}>
+          <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
+            <div style={styles.hintCorner}>
+            {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
+                and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
+            {engine.getCurrentView().name && !cinematicUp && (
+              <span data-room-name style={styles.roomName}>{engine.getCurrentView().name}</span>
+            )}
             <button
-              style={{ ...styles.hintTab, color: '#5a4a30' }}
-              onClick={handleHint}
+              data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
+              aria-label="Hint"
+              title="Hint"
+              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}) }}
+              onClick={() => { setHintPulse(false); handleHint(); }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.color = '#c0a030';
+                (e.target as HTMLElement).style.color = '#f0c040';
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.color = '#5a4a30';
+                (e.target as HTMLElement).style.color = '#c0a030';
               }}
             >
               ?
             </button>
+            </div>
           </div>
         </div>
 
@@ -1950,24 +2106,27 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             scenarioId={scenario.metadata.id}
             onItemSelect={handleItemSelect}
             onItemExamine={handleItemExamine}
-            showCombineTip={!combinedOnce}
+            showCombineTip={!combinedOnce && itemTip !== 'done'}
           />
   );
+  // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
+  const fsLine = Math.round(540 * stageScale * 0.022);
+  const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? styles.fsMessagePanel : {}), width: '100%' }} onClick={handleDismiss}>
+          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%' }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
-                <p key={i} data-radio-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#9ad0e0' }}>
+                <p key={i} data-radio-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#9ad0e0' }}>
                   <span style={{ fontSize: '10px', letterSpacing: '2px', color: '#5a8a9a', marginRight: '8px', fontStyle: 'normal' }}>RADIO</span>{msg}
                 </p>
               ) : ls?.style === 'telepathic' ? (
-                <p key={i} data-telepathic-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
+                <p key={i} data-telepathic-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
               ) : (
-                <p key={i} style={styles.messageText}>{msg}</p>
+                <p key={i} style={{ ...styles.messageText, ...lineSize }}>{msg}</p>
               );
             })}
             {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}
@@ -2020,6 +2179,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               }}>
                 {tipsOff ? 'Tips: off' : 'Tips: on'}
               </button>
+              {journalOn && (
+                <button data-journal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
+                  Journal (J)
+                </button>
+              )}
               {titleRight}
             </div>
           )}
@@ -2033,7 +2197,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 scenarioId={scenario.metadata.id}
                 onItemSelect={handleItemSelect}
                 onItemExamine={handleItemExamine}
-                showCombineTip={!combinedOnce}
+                showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
               />
             </div>
@@ -2101,6 +2265,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {inventoryPanel}
         </div>
         {messageBlock}
+        {journalOn && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '2px 4px 4px' }}>
+            <button data-journal-open style={{ ...styles.chromeButton, padding: '2px 10px', fontSize: '11px' }} onClick={() => setJournalOpen(true)}>
+              Journal (J)
+            </button>
+          </div>
+        )}
       </div>
 
       {overlays}

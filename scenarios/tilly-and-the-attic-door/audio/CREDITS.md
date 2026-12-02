@@ -6,3 +6,5 @@
 | `steps/rug_step_1..6.mp3` | Tilly's footsteps | "Rug Doll Footsteps" by IENBA, https://freesound.org/s/757485/ (six steps cut from the original in `source/rug_doll_footsteps_ienba.wav`) | Creative Commons 0 |
 | `voice/*.mp3` | Tilly's voice | ElevenLabs (elevenlabs.io), voice "Aspyn", Eleven v4 | ElevenLabs paid-plan output |
 | `attic_rain.mp3`, `pickup.mp3`, `combine.mp3`, `win.mp3`, `score.mp3`, `wah_wah.mp3` | Rain, chimes, sad trombone | Synthesised by `scripts/make_ambience.py` | Made for this project |
+| `sfx/*.mp3` | Rocker creak, key clink, sparkle, purr, a boop per colour button and a wrong-code boop, cushion, chest rattle, spinning top, raisin plop | Synthesised by `scripts/make_sfx.py` (with `tools/sfx.py`) | Made for this project |
+| `door_creak.mp3`, `chest_open.mp3` | The round door and the chest lid | Synthesised by `scripts/make_ambience.py` | Made for this project |

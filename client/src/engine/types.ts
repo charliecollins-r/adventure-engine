@@ -133,6 +133,14 @@ export interface Setting {
    *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
    *  tip-box tutorial; `false` turns it off. */
   verb_nudge?: boolean;
+  /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
+   *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
+  journal?: boolean;
+  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it. */
+  item_tip?: boolean;
+  /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+  status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
   clock?: { show?: boolean };
@@ -153,6 +161,10 @@ export interface Setting {
    *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
    *  use_item. A verb left out keeps the engine's line. See SCENARIO_SCHEMA → Fallback lines. */
   fallbacks?: Fallbacks;
+  /** One smart click for young players: the starting verb is "auto", and a left-click on a thing runs Hand when it
+   *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
+   *  look, move, hand and talk (and back to auto). Default false. See SCENARIO_SCHEMA → Setting. */
+  simple_verbs?: boolean;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -467,6 +479,9 @@ export interface View {
   back_label?: string;
   room_animation?: string;
   hints?: ViewHint[];
+  /** A CSS filter applied to the player character and every object sprite in this view, so they are lit like the
+   *  room (moonlight, a dark tunnel). An object sprite's own `sprite.filter` overrides it ("none" opts out). */
+  sprite_filter?: string;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
   /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
@@ -646,6 +661,9 @@ export interface Effect {
    *  locked lines stays locked between them), clicks in the picture are ignored and the cursor waits. Skip intro and
    *  the menu still work. */
   lock_input?: boolean;
+  /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
+   *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
+  journal?: boolean;
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };
@@ -705,6 +723,8 @@ export interface ObjectSprite {
   talk?: { file: string; rows: number };
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
+  /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
+  filter?: string;
 }
 
 export interface ScenarioObject {
@@ -788,6 +808,8 @@ export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | '
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
   self?: FallbackPools;
+  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names in lower case. */
+  combine?: string[];
 }
 
 export interface KeypadKey {
@@ -797,6 +819,8 @@ export interface KeypadKey {
   /** A colour key: a round button filled with this colour (CSS colour), no text; entered keys show as dots of it.
    *  Two keys may share a value (two yellows that both count as yellow). */
   color?: string;
+  /** A sound played when this key is pressed (a setting.sounds key or a file path), e.g. a different note per colour. */
+  sound?: string;
 }
 
 export interface PuzzleWidgetConfig {
@@ -811,6 +835,13 @@ export interface PuzzleWidgetConfig {
   fail_text?: string[];
   /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
   look?: 'console' | 'wood';
+  /** A sound for every key press without its own `sound` (a setting.sounds key or a file path). */
+  press_sound?: string;
+  /** A sound when a wrong code is entered (the buttons blink and start over). */
+  fail_sound?: string;
+  /** A picture shown above the keys while `when` holds, e.g. the clue once the player carries it, so the code is
+   *  read off the picture rather than remembered from another screen. */
+  reference?: { image: string; when?: Condition[] };
   [key: string]: unknown;
 }
 
@@ -908,6 +939,9 @@ export interface LoseCondition {
 export interface ViewHint {
   text: string;
   when: Condition[];
+  /** A gentler first answer: the first time this hint is asked for, the nudge is shown; asked again (while the hint
+   *  still matches), the full text. */
+  nudge?: string;
 }
 
 export interface SpriteSet {
@@ -1136,6 +1170,8 @@ export interface GameOverResult {
   title?: string;
   /** This ending's own sound (game_over effect `sound`), played instead of setting.sounds.death / win. */
   sound?: string;
+  /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
+  voice?: string;
 }
 
 export interface InteractionResult {

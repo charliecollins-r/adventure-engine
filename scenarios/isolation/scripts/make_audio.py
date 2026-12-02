@@ -43,7 +43,23 @@ def beds():
     sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(1.6 + 0.3 * ((i * 7) % 4)), 1.3 + 2.6 * i + (i % 3) * 0.4, L, gain=0.18 + 0.1 * (i % 2), far=True) for i in range(17)]]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
 
+def kroll_round():
+    """Hard soles coming down the tier, closer each step, and a ring of keys swinging on a belt."""
+    import numpy as np
+    n = int(4.5 * sfx.SR)
+    out = np.zeros(n)
+    for i in range(7):                                   # seven steps, louder as he comes
+        step = sfx.band(sfx.noise(0.25), 90, 1400) * sfx.decay(0.25, 0.03) + 0.6 * sfx.tone([95], 0.25, [0.05])
+        s0 = int((0.25 + i * 0.58) * sfx.SR)
+        out[s0:s0 + len(step)] += step * (0.35 + 0.1 * i)
+        for j in range(3):                               # the keys jingle on each step
+            k = sfx.tone([3100 + 410 * j, 4700 + 230 * j], 0.12, [0.03, 0.02]) * 0.12 * (0.35 + 0.1 * i)
+            k0 = s0 + int((0.04 + 0.03 * j) * sfx.SR)
+            out[k0:k0 + len(k)] += k
+    return sfx.distant(out)[:n]
+
 EFFECTS = {   # file: (recipe, loudness)
+    'kroll_round':  (kroll_round, -20),
     'slot_clank':   (lambda: sfx.clank(), -18),
     'door_slam':    (lambda: sfx.slam(), -17),
     'pipe_knock':   (lambda: sfx.knock(3), -18),
@@ -61,13 +77,28 @@ def effects():
     for name, (make, lufs) in EFFECTS.items():
         sfx.save(make(), f'audio/{name}.mp3', lufs=lufs)
 
+STEPS = {'sandal': 'concrete', 'tile': 'tile', 'brick': 'brick'}   # file prefix: surface (Gus in rubber sandals)
+
+def steps():
+    """Four footsteps per floor, each slightly different, quiet under the room (-24 LUFS)."""
+    os.makedirs('audio/steps', exist_ok=True)
+    for name, surface in STEPS.items():
+        for i in range(1, 5):
+            path = f'audio/steps/{name}_{i}.mp3'
+            sfx.save_short(sfx.footstep(surface, i, weight=1.25), path, lufs=-24)
+
+def foley():
+    """Combining items (tape and twist) and the cell door's lock between rooms."""
+    sfx.save(sfx.twist(), 'audio/combine.mp3', lufs=-18)
+    sfx.save(sfx.clunk(), 'audio/door_clunk.mp3', lufs=-22)
+
 def music():
     for path in sorted(glob.glob('audio/songs/*.json')):
         name = os.path.basename(path)[:-5]
         chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['beds', 'effects', 'music']
+    what = sys.argv[1:] or ['beds', 'effects', 'steps', 'foley', 'music']
     for step in what:
         globals()[step]()
         print('made', step)

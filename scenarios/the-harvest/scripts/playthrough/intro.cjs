@@ -110,7 +110,8 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     check(/Why am I wet/.test(await text(p)), 'the wake-up message is the narrated text');
     check(!(await p.$('[data-skip-prologue]')), 'no skip intro button once the prologue is over');
     await p.click('[data-hud-menu]'); await p.waitForTimeout(300);
-    check(!!(await p.$('[data-hud-menu-panel] [data-dev-skip]')), 'game-only controls come back with the Stasis Hold (in the menu)');
+    check(!!(await p.$('[data-hud-menu-panel] [data-score]')), 'game-only controls come back with the Stasis Hold (in the menu)');
+    check(!(await p.$('[data-dev-skip]')), 'no testing shortcuts for players (setting.dev_skip shows only under ?dev)');
     await p.click('[data-hud-menu]'); await p.waitForTimeout(200);
     check(!(await tip(p)), 'no tip boxes in the Stasis Hold either');
     check((await p.evaluate(() => window.__engine.getClock())) < 30, 'the clock starts with the wake-up');

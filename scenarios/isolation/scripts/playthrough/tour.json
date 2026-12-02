@@ -1,0 +1,1392 @@
+[
+ {
+  "name": "cell-morning",
+  "effects": []
+ },
+ {
+  "name": "cell-evening",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ]
+ },
+ {
+  "name": "cell-night",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ]
+ },
+ {
+  "name": "cell-night-dummy",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   }
+  ]
+ },
+ {
+  "name": "cell-night-kroll-passes",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   }
+  ],
+  "patrols": true,
+  "advance": 32,
+  "wait": 900
+ },
+ {
+  "name": "cell-night-grille-open",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "grille_hole"
+   }
+  ]
+ },
+ {
+  "name": "cell-night-kroll-near-miss",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cover",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "vent_grille",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "wait": 7200
+ },
+ {
+  "name": "yard-unbribed",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ]
+ },
+ {
+  "name": "yard-bribed",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ]
+ },
+ {
+  "name": "yard-drone",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "signal_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "show_object",
+    "object": "drone_flyin"
+   }
+  ],
+  "wait": 2000
+ },
+ {
+  "name": "yard-sock-on-roof",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "drone_dropped",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "show_object",
+    "object": "sock_on_roof"
+   }
+  ]
+ },
+ {
+  "name": "showers-before",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "showers"
+   }
+  ]
+ },
+ {
+  "name": "showers-after",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "knows_debt",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "mirror_taken",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "shower_mirror"
+   },
+   {
+    "type": "show_object",
+    "object": "mirror_gone"
+   },
+   {
+    "type": "set_flag",
+    "flag": "soap_taken",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "soap_on_dish"
+   },
+   {
+    "type": "set_flag",
+    "flag": "hair_taken",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "showers"
+   }
+  ]
+ },
+ {
+  "name": "chow-hall",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ]
+ },
+ {
+  "name": "chow-hall-spoon-taken",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_table",
+    "verb": "hand"
+   }
+  ]
+ },
+ {
+  "name": "chase-dark",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_view",
+    "view": "chase_dark"
+   }
+  ]
+ },
+ {
+  "name": "chase-lit",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   }
+  ]
+ },
+ {
+  "name": "chase-gate-open",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   }
+  ]
+ },
+ {
+  "name": "face-dunleavy",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "show_object",
+    "object": "dunleavy_face"
+   }
+  ]
+ },
+ {
+  "name": "face-kroll",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "show_object",
+    "object": "kroll_face"
+   }
+  ]
+ },
+ {
+  "name": "pose-bail",
+  "effects": [
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_kneel_bail"
+   }
+  ]
+ },
+ {
+  "name": "pose-talk-at-bowl",
+  "effects": [
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_kneel_talk"
+   }
+  ]
+ },
+ {
+  "name": "pose-lie-back",
+  "effects": [
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_lie_back"
+   }
+  ]
+ },
+ {
+  "name": "pose-lie-side",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_lie_side"
+   }
+  ]
+ },
+ {
+  "name": "pose-slot",
+  "effects": [
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_slot"
+   }
+  ]
+ },
+ {
+  "name": "pose-crouch",
+  "effects": [
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_crouch"
+   }
+  ]
+ },
+ {
+  "name": "pose-saw",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_saw"
+   }
+  ]
+ },
+ {
+  "name": "pose-crawl",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "grille_hole"
+   },
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_crawl"
+   }
+  ],
+  "wait": 2500
+ },
+ {
+  "name": "pose-mirror",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_mirror"
+   }
+  ]
+ },
+ {
+  "name": "pose-hook",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "show_object",
+    "object": "sock_on_roof"
+   },
+   {
+    "type": "start_hiding"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_hook"
+   }
+  ]
+ },
+ {
+  "name": "death-extended-stay",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cell_door",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Tell him"
+   }
+  ]
+ },
+ {
+  "name": "death-count-off",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "grille_hole"
+   },
+   {
+    "type": "set_flag",
+    "flag": "crawl_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "grille_hole",
+    "verb": "hand"
+   }
+  ]
+ },
+ {
+  "name": "warning-ring-of-steel",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "vent_grille",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ]
+ },
+ {
+  "name": "death-ring-of-steel",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   },
+   {
+    "type": "set_flag",
+    "flag": "saw_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "vent_grille",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ]
+ },
+ {
+  "name": "warning-lights-out",
+  "effects": [
+   {
+    "type": "add_item",
+    "item": "bent_spork"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ceiling_light",
+    "verb": "use_item",
+    "item": "bent_spork"
+   }
+  ]
+ },
+ {
+  "name": "death-lights-out",
+  "effects": [
+   {
+    "type": "add_item",
+    "item": "bent_spork"
+   },
+   {
+    "type": "set_flag",
+    "flag": "light_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ceiling_light",
+    "verb": "use_item",
+    "item": "bent_spork"
+   }
+  ]
+ },
+ {
+  "name": "warning-lights-camera-lockdown",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_mirror"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "treeline",
+    "verb": "use_item",
+    "item": "steel_mirror"
+   }
+  ],
+  "until": [
+   "camera_sweep",
+   "watching"
+  ]
+ },
+ {
+  "name": "death-lights-camera-lockdown",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_mirror"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cam_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "treeline",
+    "verb": "use_item",
+    "item": "steel_mirror"
+   }
+  ],
+  "until": [
+   "camera_sweep",
+   "watching"
+  ]
+ },
+ {
+  "name": "warning-beep-beep",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_spoon"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "metal_detector",
+    "verb": "move"
+   }
+  ]
+ },
+ {
+  "name": "death-beep-beep",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_spoon"
+   },
+   {
+    "type": "set_flag",
+    "flag": "detector_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "metal_detector",
+    "verb": "move"
+   }
+  ]
+ },
+ {
+  "name": "death-food-fight",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Get your own"
+   }
+  ]
+ },
+ {
+  "name": "warning-steam-bath",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "right_passage",
+    "verb": "move"
+   }
+  ]
+ },
+ {
+  "name": "death-steam-bath",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_flag",
+    "flag": "steam_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "right_passage",
+    "verb": "move"
+   }
+  ]
+ },
+ {
+  "name": "win",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 7500
+ },
+ {
+  "name": "death-bed-check",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "patrols": true,
+  "advance": 33,
+  "wait": 2500
+ },
+ {
+  "name": "death-shakedown",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "mirror_taken",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_mirror"
+   },
+   {
+    "type": "set_flag",
+    "flag": "shake_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   }
+  ],
+  "wait": 4500
+ },
+ {
+  "name": "kite-decode",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "kite_received",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "kite"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bible",
+    "verb": "use_item",
+    "item": "kite"
+   }
+  ]
+ },
+ {
+  "name": "night-kroll-flashlight",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   }
+  ],
+  "patrols": true,
+  "advance": 27,
+  "wait": 900
+ }
+]

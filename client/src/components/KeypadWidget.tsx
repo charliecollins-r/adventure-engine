@@ -8,11 +8,15 @@ interface KeypadWidgetProps {
   onKeyPress: () => void;
   onSubmit: (entry: string[]) => WidgetSubmitResult;
   onClose: () => void;
+  /** Plays a key's sound or the fail sound (a setting.sounds key or a file path). */
+  playSound?: (sound: string) => void;
+  /** config.reference's picture when its conditions hold (the player has the clue with them). */
+  referenceImage?: string;
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = (cfg.keys ?? []).map(normalize);
   const sol = cfg.solution;
@@ -35,6 +39,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   const press = (k: KeypadKey) => {
     if (entry.length >= length) return;
     onKeyPress();
+    const keySound = k.sound ?? cfg.press_sound;
+    if (keySound) playSound?.(keySound);
     const next = [...entry, k.value];
     setEntry(next);
     setPressed((p) => [...p, k]);
@@ -43,6 +49,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       setTimeout(() => {
         const result = onSubmit(next);
         if (!result.solved) {
+          if (cfg.fail_sound) playSound?.(cfg.fail_sound);
           setFeedback(result.feedback ?? 'Nothing happens.');
           setFlash(true);
           setTimeout(() => { setFlash(false); setEntry([]); setPressed([]); }, 450);
@@ -67,6 +74,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       <div data-keypad-look={wood ? 'wood' : 'console'} style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}) }} onClick={(e) => e.stopPropagation()}>
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
         {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
+        {referenceImage && <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={styles.reference} />}
 
         <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
           {Array.from({ length }).map((_, i) => (
@@ -93,8 +101,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         </div>
 
         <div style={styles.actions}>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }}>Clear</button>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose}>Step away</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
         </div>
       </div>
     </div>
@@ -102,6 +110,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 }
 
 const styles: Record<string, CSSProperties> = {
+  reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
+  actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
     position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.72)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50,

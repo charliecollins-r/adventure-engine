@@ -1,0 +1,89 @@
+"""Tilly's sound effects for the things she does, synthesised (no licence to worry about), each mastered to about
+-18 LUFS with tools/sfx.py:
+  audio/sfx/rocker_creak.mp3   Pepper's rockers creaking, back and forth, for the 6 s ride
+  audio/sfx/clink.mp3          the key snapping onto the magnet at "CLINK!"
+  audio/sfx/sparkle.mp3        a little rising sparkle (the key coming up, the chest lid lifting)
+  audio/sfx/purr.mp3           Biscuit purring when Tilly scratches her ears
+  audio/sfx/boop_*.mp3         a soft wooden boop per colour button on the round door (red, orange, yellow, green,
+                               blue, purple: notes of a pentatonic scale), and boop_wrong.mp3 for a wrong code
+  audio/sfx/cushion.mp3        the armchair's cushion squashing as she climbs in
+  audio/sfx/chest_rattle.mp3   the locked lid rattling as she tugs it
+  audio/sfx/top_spin.mp3       the spinning top whirring on the shelf
+  audio/sfx/raisin_plop.mp3    the raisin dropping back into the crack (before the sad trombone)
+Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
+import os, sys
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+import sfx
+from sfx import SR, t, decay, band, noise, norm
+
+rng = np.random.default_rng(11)
+os.makedirs('audio/sfx', exist_ok=True)
+def out(x, name, lufs=-18, short=False):
+    (sfx.save_short if short else sfx.save)(x, f'audio/sfx/{name}.mp3', lufs=lufs); print('wrote', name)
+def place(total, parts):
+    y = np.zeros(int(total * SR))
+    for at, s in parts:
+        i = int(at * SR); y[i:i + len(s)] += s[:len(y) - i]
+    return y
+
+# a wooden creak: a rough saw whose pitch bends, through a woody band
+def creak(secs=0.45, f0=180, f1=120):
+    tt = t(secs); f = np.linspace(f0, f1, len(tt)) * (1 + 0.04 * np.sin(2 * np.pi * 9 * tt))
+    ph = np.cumsum(f) / SR
+    grain = (np.sin(2 * np.pi * ph * 3) > 0.55).astype(float) * (0.6 + 0.4 * rng.random(len(tt)))
+    env = np.sin(np.pi * tt / secs) ** 1.5
+    return norm(band(grain * env, 250, 2600))
+out(place(6.4, [(0.15 + i * 1.0, creak(0.5, 190, 140) if i % 2 == 0 else creak(0.45, 150, 190) * 0.8) for i in range(6)]), 'rocker_creak')
+
+# a bright metal clink, two partials of a small bar, plus a tiny tick of contact
+def bar(f, secs=0.9, tau=0.18):
+    return sum(a * np.sin(2 * np.pi * f * k * t(secs)) * decay(secs, tau / k ** 0.5) for k, a in ((1, 1), (2.76, 0.5), (5.4, 0.25)))
+clink = place(0.9, [(0, bar(2350, 0.9, 0.16)), (0.05, 0.6 * bar(3100, 0.7, 0.1))])
+clink[:200] += noise(200 / SR, 3000, 9000) * 0.8
+out(clink, 'clink', lufs=-17)
+
+# a sparkle: quick rising bell notes
+def bell(f, secs=0.7):
+    return (np.sin(2 * np.pi * f * t(secs)) + 0.3 * np.sin(2 * np.pi * f * 2.76 * t(secs)) * decay(secs, 0.08)) * decay(secs, 0.22)
+notes = [1568, 1976, 2349, 2637, 3136]
+out(place(1.2, [(i * 0.06, bell(f) * (0.6 + 0.1 * i)) for i, f in enumerate(notes)]), 'sparkle', lufs=-20)
+
+# a purr: low rumbling noise pulsing about 26 times a second, in and out breaths
+tt = t(3.0)
+rumble = band(rng.standard_normal(len(tt)), 40, 420)
+am = (0.5 + 0.5 * np.sin(2 * np.pi * 26 * tt)) ** 2
+breath = np.clip(np.sin(np.pi * tt / 1.5), 0, None) ** 0.6 * np.where(tt < 1.5, 1.0, 0.75) + np.clip(np.sin(np.pi * (tt - 1.5) / 1.5), 0, None) ** 0.6 * (tt >= 1.5)
+out(rumble * am * breath, 'purr', lufs=-20)
+
+# soft wooden boops: a marimba-ish note (sine plus a fast-decaying 4th partial) and a little knock
+def boop(f, secs=0.45):
+    x = np.sin(2 * np.pi * f * t(secs)) * decay(secs, 0.12) + 0.35 * np.sin(2 * np.pi * f * 3.9 * t(secs)) * decay(secs, 0.02)
+    x[:300] += band(rng.standard_normal(300), 200, 1500) * 0.3
+    return x
+for name, f in (('red', 523.25), ('orange', 587.33), ('yellow', 659.25), ('green', 783.99), ('blue', 880.0), ('purple', 1046.5)):
+    out(boop(f), f'boop_{name}', lufs=-19, short=True)
+out(place(0.9, [(0, boop(392, 0.4)), (0.18, boop(330, 0.6) * 1.1)]), 'boop_wrong', lufs=-19)
+
+# the armchair's cushion: a soft low puff of air, squashed
+tt = t(0.6)
+puff = band(rng.standard_normal(len(tt)), 60, 900) * np.clip(tt / 0.03, 0, 1) * decay(0.6, 0.14)
+out(puff + 0.4 * np.sin(2 * np.pi * 70 * tt) * decay(0.6, 0.08), 'cushion', lufs=-20)
+
+# the locked chest rattling: three tugs, each a wooden knock and a latch jingle
+def knock(secs=0.25):
+    return band(rng.standard_normal(int(secs * SR)), 80, 900) * decay(secs, 0.03)
+def latch(secs=0.3):
+    x = sum(bar(f, secs, 0.05) for f in (1900, 2450)) * 0.3
+    return x * (0.5 + 0.5 * (rng.random(len(x)) > 0.6))
+out(place(2.4, [p for i in range(3) for p in ((0.1 + i * 0.75, knock()), (0.12 + i * 0.75, latch(0.25)))]), 'chest_rattle')
+
+# the spinning top: a whirr that rises then wobbles down
+tt = t(2.2)
+f = 260 + 140 * np.sin(np.pi * np.clip(tt / 0.3, 0, 1) / 2) - 120 * np.clip((tt - 0.6) / 1.6, 0, 1)
+whirr = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * (6 - 3 * tt / 2.2) * tt))
+env = np.clip(tt / 0.08, 0, 1) * np.clip((2.2 - tt) / 0.6, 0, 1)
+out(band(whirr * env + 0.2 * rng.standard_normal(len(tt)) * env, 150, 3000), 'top_spin', lufs=-20)
+
+# the raisin going back in the crack: a tiny tap, then a smaller one further down
+out(place(0.7, [(0.0, knock(0.12) * 0.8), (0.32, knock(0.1) * 0.35)]), 'raisin_plop', lufs=-21, short=True)

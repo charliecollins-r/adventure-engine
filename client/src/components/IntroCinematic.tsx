@@ -364,7 +364,9 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
       <div style={embedded ? styles.stageEmbedded : styles.stage}>
         <canvas ref={canvasRef} width={W} height={H} style={styles.canvas} />
         {phase === 'title' && title && <div style={styles.title}>{title}</div>}
-        {phase === 'scene' && scene?.title_card && <div key={`title-${sceneIndex}`} data-title-card style={styles.title}>{scene.title_card}</div>}
+        {/* a title card scene lands at full strength with its blast (a quick rise), holds for the scene and fades at its end */}
+        {phase === 'scene' && scene?.title_card && <div key={`title-${sceneIndex}`} data-title-card style={{ ...styles.title, ...styles.titleCard,
+          animation: `intro-title-card ${(scene.hold ?? 4) + (scene.tail ?? 0)}s ease-out both` }}>{scene.title_card}</div>}
         {line && (
           <div data-intro-line style={{
             ...(card ? styles.card : styles.band),
@@ -635,6 +637,10 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: 'Georgia, serif', fontSize: 'clamp(22px, 4vw, 44px)', letterSpacing: '6px', color: '#c0a030',
     textTransform: 'uppercase', textShadow: '0 0 24px rgba(192,160,48,0.35)', animation: `intro-title ${TITLE_MS}ms ease-in-out both`,
   },
+  titleCard: {
+    color: '#f2cf5c', fontSize: 'clamp(28px, 5.4vw, 64px)',
+    textShadow: '0 0 18px rgba(255,210,90,0.75), 0 0 54px rgba(255,170,40,0.45), 0 2px 0 #3a2a08',
+  },
   band: {
     position: 'absolute', left: 0, right: 0, bottom: 0, padding: '5% 8% 3.5%',
     background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.55) 60%, rgba(0,0,0,0))',
@@ -670,6 +676,7 @@ const styles: Record<string, CSSProperties> = {
 if (typeof document !== 'undefined' && !document.getElementById('intro-cinematic-kf')) {
   const el = document.createElement('style');
   el.id = 'intro-cinematic-kf';
-  el.textContent = '@keyframes intro-title { 0% { opacity: 0 } 12% { opacity: 0 } 50% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }';
+  el.textContent = '@keyframes intro-title { 0% { opacity: 0 } 12% { opacity: 0 } 50% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }'
+    + ' @keyframes intro-title-card { 0% { opacity: 0; transform: scale(1.06) } 5% { opacity: 1; transform: scale(1) } 88% { opacity: 1 } 100% { opacity: 0 } }';
   document.head.appendChild(el);
 }

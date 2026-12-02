@@ -189,7 +189,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 | [The Pharaoh's Architect](scenarios/the-pharaohs-architect/) | Historical | 24 | Hard |
 | **[The Harvest](scenarios/the-harvest/)** | **Sci-Fi Epic** | **70** | **Nightmare** |
 | [Tilly and the Attic Door](scenarios/tilly-and-the-attic-door/) | Kids' escape room (made by an AI agent from one prompt) | 2 | Easy |
-| [Isolation](scenarios/isolation/) | Three-room prison break in 1990 VGA style (made by an AI agent from one prompt; art to come) | 5 | Medium |
+| [Isolation](scenarios/isolation/) | Four-room prison break in 1990 VGA pixel art, built by an AI agent from one prompt with the owner's Gemini pictures (design, walkthrough and puzzle graph in its folder) | 7 | Medium |
 | [Blackwood Manor](scenarios/blackwood-manor/) | Gothic Mystery | -- | *Design only* |
 | [The Clockmaker's Secret](scenarios/the-clockmakers-secret/) | Steampunk | -- | *Design only* |
 
@@ -260,13 +260,18 @@ Per-view hint arrays in the scenario JSON. The engine evaluates conditions and r
 ### Builder Tools
 Built-in tools for scenario authors:
 
+- **Puzzle graph** (`node tools/puzzle-graph.mjs <scenario.json> --out puzzle-graph.md`): the main puzzle chain, from the start to the win, as a Mermaid chart of what each step needs and gives (`--all` for every step).
+- **A scenario that builds itself**: Isolation's `scripts/make.py` rebuilds its art, audio and JSON from the raw pictures and sounds, validates it and proves it can be finished, in one command (`python3 scenarios/isolation/scripts/make.py all`); its `scripts/README.md` is the model for a scenario's build scripts.
 - **In-game Dev Panel** (`?dev` URL param) — collapsible side panel with 5 tabs: Views (jump to any view with metadata badges), Objects (position/size/visibility/state inspector), Character (live sprite animation preview), Sprites (browse all sprite sheets), Export (copy-to-clipboard position data). Auto-enables debug hitbox overlays and skips intro.
 - **Visual Editor** (`/editor.html`) — standalone visual editor with actual animated sprite rendering. Drag/resize hotspot boxes, position character and object sprites, adjust shadow properties with real-time sliders, toggle overlays, and export changes in 3 formats.
 - **Scenario validator** (`node tools/validate-scenario.mjs <scenario.json>`) — catches what parses fine but silently breaks play: duplicate keys, `use_item` with no item, object IDs used as item IDs, dangling references, malformed lights, missing assets, off-screen pickups.
 - **Hotspot preview** (`node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image new.webp]`) — renders a background, or a raw image you're about to install, at game resolution with every hotspot, sprite anchor and the character's footprint drawn on, so art and clicks can be checked against each other.
 - **Music from a text file** (`python3 tools/chiptune.py song.json out.mp3`): a song written as JSON (tempo, chords, notes) rendered with AdLib-style FM voices to a seamlessly looping, loudness-matched MP3. An agent can compose a whole score this way.
 - **Stand-in effects and room beds** (`tools/sfx.py`): recipes for clanks, slams, knocks, drips, drones, stings, wind, hum and steam, plus placing real recordings in a loop and mastering to an exact loudness.
+- **New scenario** (`node tools/new-scenario.mjs <id> [--title "..."] [--generated]`): scaffolds `scenarios/<id>/` with a one-room adventure that already validates and can be won, `design.md` and the manifest entry; `--generated` adds a script-built package (`scripts/build_scenario.py` on `tools/advkit`, `make.py` with `scenario`/`check`/`check --strict`/`play`, stand-in audio from `tools/sfx.py` and `tools/chiptune.py`, and a route and tour for the playthrough harness).
+- **Playthrough harness** (`tools/playthrough/`): plays a scenario's winning route (`route.json`) in a real browser with a screenshot per step, photographs every room in every state (`tour.json`), and lists every sound with its loudness, every line, and the walkthrough; what the review panel judges from. See `tools/playthrough/README.md` and [ADVENTURE_BUILDER.md → Building a Big Scenario From Scripts](ADVENTURE_BUILDER.md#building-a-big-scenario-from-scripts).
 - **Soft-lock search** (`node tools/softlock-search.mjs <scenario.json> --goal <expr>`) — explores every reachable game state with the real engine and reports any state from which the goal can no longer be reached, plus deaths and the shortest win.
+- **Adventure packages** (`node tools/pack-scenario.mjs scenarios/<id>`): zips a scenario into one shareable file (`scenario.json` plus every picture and sound it references, `design.md` and credits; `--with-sources` for the whole folder), prints its size, and refuses if the validator finds errors. Players open the `.zip` with **Load an adventure file** on the Community page, or drop it there: it is unzipped in the browser and played from memory. `node tools/check-package-in-browser.cjs <package.zip>` proves it loads, like a player would. This is the format Steam Workshop items will use. See [ADVENTURE_BUILDER.md → Packaging and Sharing](ADVENTURE_BUILDER.md#packaging-and-sharing).
 
 <p align="center">
   <img src="docs/images/screenshot-dev-panel.png" width="400" alt="Dev Panel — Views tab" />
@@ -395,6 +400,8 @@ adventure-engine/
 |   +-- images/                       Screenshots and diagrams
 |
 +-- tools/                            Node scripts: validator, soft-lock search, hotspot preview,
+|                                     new-scenario scaffolding, playthrough/ (the review harness),
+|                                     adventure packages (pack-scenario, check-package-in-browser),
 |                                     chroma-key sprite processing, sprite splicing, voiceover
 |
 +-- ADVENTURE_BUILDER.md              The builder's guide

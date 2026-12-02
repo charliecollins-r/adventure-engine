@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints)
+18. [Hints](#hints) · [Journal](#journal)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -201,9 +201,13 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `allow_undo` | boolean | no | Death screens offer **Undo last move**, which puts the game back to just before the fatal action. Default `true`; set `false` for a hardcore scenario. |
 | `sounds` | object | no | Sound effect paths. `room_transition`, `item_pickup` and `intro_voice` are played by the engine on those events, `noise` whenever the noise level jumps by 3 or more, `combine` when two items are combined successfully (falls back to `item_pickup`), `death` when the game ends in a death (the music fades out under it) and `win` when it ends in a win; any other key (e.g. `discovery`) can be played by name with the `play_sound` effect. |
 | `tutorial` | object | no | First-play tips: `{ "steps": [{ "text": "...", "done_when": "verb_changed" }] }`. Shown one at a time in the top-left of the picture after the intro; each moves on when the player does what `done_when` names: `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (shows a button). The box is click-through, has **Skip tutorial**, and is remembered per scenario in the browser. Hidden in `?dev`/`?skipIntro` mode unless the URL has `?tutorial`. A step can also take `when` (conditions: the tip waits, hidden, until they hold, e.g. a `view_is`; a tip left behind in another room is passed over when a later one fits where the player is) and `prologue`: `"only"` (a prologue tip, dropped when the prologue ends) or `"if_skipped"` (shown only to a player who skipped the prologue, to repeat what it taught). Tips are numbered along the player's own route. `"style": "nudge"` shows no boxes at all: one quiet badge at the top of the picture (a mouse with its right button glowing, next to the verb icon turning through the four verbs) once the player has control, fading after three verb changes. If the player hasn't right-clicked for 8 s while it shows, it swells and glows once (and again every 8 s); the ☰ menu's Tips switch still turns it off. Use it when the icons explain themselves (The Harvest does). |
+| `journal` | boolean | no | The player's journal (default **on**; `false` hides it): every line shown this game, newest first, with key lines (message `journal: true`) pinned on top. Opened with ☰ → Journal or the J key. See [Journal](#journal). |
 | `verb_nudge` | boolean | no | The right-click badge (the `nudge` style above) is **on by default** in every adventure that has no tip-box tutorial, so every player learns right-click without a formal tutorial. `false` turns it off: only for a scenario that teaches the verbs some other way. |
 | `narration` | string | no | Who speaks in the engine's own lines (generic refusals, empty clicks, "nothing here"): `"second_person"` (default: "You can't go that way.") or `"first_person"` (the hero's thoughts: "I can't go that way."). Match it to how your text is written. The Harvest is first person. |
-| `fallbacks` | object | no | The scenario's own catch-all lines, in its hero's voice, used instead of the engine's generic ones ("You grasp at nothing.", "Teddy Bear isn't an exit."). One is picked at random. Keys `look`, `move`, `hand`, `talk`, `use_item` (lists of lines) cover an object with no matching interaction (`{object}` = its name in lower case); `empty` (the same keys) covers a click on nothing; `self` (the same keys) covers a click on the player character. A verb left out keeps the engine's line (adjusted by `narration`). Example: `"fallbacks": {"hand": ["I poke the {object}. Boop. Nothing."], "empty": {"look": ["Just the attic wall."]}, "self": {"look": ["That's me! Tilly."]}}`. |
+| `item_tip` | boolean | no | The first time the player gets an item, a one-time tip in the style of the right-click badge: "Click an item to use it on something, or on another item to combine. Right-click it to look." **On by default**; `false` hides it. |
+| `status_line` | object[] | no | A small chip at the top left of the picture that says where the player is in the scenario's own time: `[{ "when": [conditions], "text": "Morning · Yard day" }, …]`. The first entry whose conditions hold is shown (nothing when none do); `{flag:name}` in the text becomes that flag's value (`"Chow trips left: {flag:chow_left}"`). It fades with the other top controls. Use it whenever a scenario runs on a day loop or a schedule the player must track. |
+| `fallbacks` | object | no | The scenario's own catch-all lines, in its hero's voice, used instead of the engine's generic ones ("You grasp at nothing.", "Teddy Bear isn't an exit."). One is picked at random. Keys `look`, `move`, `hand`, `talk`, `use_item` (lists of lines) cover an object with no matching interaction (`{object}` = its name in lower case); `empty` (the same keys) covers a click on nothing; `self` (the same keys) covers a click on the player character; `combine` (a list of lines) answers two items that don't combine, with `{a}` and `{b}` for their names in lower case (default: "Those items can't be combined."). A verb left out keeps the engine's line (adjusted by `narration`). Example: `"fallbacks": {"hand": ["I poke the {object}. Boop. Nothing."], "empty": {"look": ["Just the attic wall."]}, "self": {"look": ["That's me! Tilly."]}}`. |
+| `simple_verbs` | boolean | no | One smart click, for young players (default `false`). The starting verb is "auto" (the pointing-hand cursor): a left-click on a thing runs its Hand interaction when it has one, walks through it when it is an exit, and otherwise Looks at it; a click on the floor walks there. Right-click still cycles look, move, hand and talk, then back to auto, for players who want to Look at or Talk to something that also answers to Hand. A kids' scenario should turn it on (and usually `verb_nudge: false`, since there is nothing to teach). |
 | `cutscenes` | object | no | Named cinematics, `{ "id": [IntroScene, ...] }` in the intro's format, played mid-game by the `play_cutscene` effect. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
 | `prologue` | object | no | `{ "view": "...", "skip_label"? }`: a playable opening. After the intro cinematic the game starts in `view` instead of `initial_view`, with no wake-up; a `play_cutscene` with `wake: true` ends it. See [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue). |
 
@@ -243,6 +247,7 @@ Views define what the player sees. The main view is always the room. Closeup vie
 | `enter_camera` | object | no | A camera move the first time the player enters (or every time, with `every_time: true`): the picture starts zoomed `zoom`× on `focus` ([x, y], 960x720) and eases out to the whole room over `seconds`. The room is playable during the move, and any click finishes it at once. `fade_in`: seconds of fade up from black when this is a prologue's first view. Use it for an opening shot instead of a separate cinematic, so the player is the game's own sprite from the first frame. `quiet_seconds`: seconds from arrival during which the view's ambience and music stay silent, so the player takes in the place before hearing anything (a click that finishes the move ends the quiet; start timed `on_enter` lines after it). `hold`: seconds of black before the fade and the move begin, with the room's sound already playing. The Harvest's spacewalk: `{ "focus": [334, 332], "zoom": 2.3, "seconds": 12, "fade_in": 12, "hold": 3.5 }` (3.5 s of black with only his radio playing, then the fade lasts the whole move; the first voice line 5 s into the fade). The fade eases in and out, so the first seconds stay dark and the picture arrives gently. |
 | `ambient_text` | string | no | The idle line under the picture in this view, instead of `setting.ambient_text` (`""` for none). |
 | `hints` | ViewHint[] | no | Progressive hints for this view (see below). |
+| `sprite_filter` | string | no | A CSS filter applied to the player character and every object sprite in this view (people, props), so they are lit like the room: `"brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"` for a moonlit cell, `"brightness(0.25)"` for a pitch-dark tunnel. An object sprite's own `sprite.filter` overrides it; `"none"` draws that sprite as painted (a lamp, a glowing screen). Security feeds of this view use it too. |
 | `character` | object | no | Character sprite placement for this view: `{x, y, facing, sprite_set, frame, shadow}`. Position is bottom-center anchor in 960x720 space. Optional `shadow` overrides the global character shadow for this view only. Optional `tether`: a safety line from a fixed point to him that follows him as he walks or drifts (a spacewalk): `{from: [x, y] (960x720), attach: [fx, fy] (where it clips on, fractions of his frame; default [0.5, 0.55], the waist), sag (how loosely it curves, default 30), color [r,g,b], width (default 2; it thins with the floor's `depth_scale`, at 60% of the rate he shrinks), dashed}`. It rises and falls with a sprite set's `bob`. |
 | `ambient_audio` | string or string[] | no | Ambient audio track(s) for this view, overriding the scenario-level `setting.ambient_audio`. Loops continuously while the player is in this view. Falls back to `setting.ambient_audio` when not specified. |
 | `lighting_variants` | array | no | Lighting that replaces `ambient_lighting` while its conditions hold: `[{ "when": [conditions], "lighting": { "lights": [...] } }]`, the first match wins. Example: red alarm strobes after an override (`flag_is security_locks_overridden`). |
@@ -268,6 +273,7 @@ Each view can have a `hints` array that provides progressive guidance to the pla
 |-------|------|----------|-------------|
 | `text` | string | yes | The hint text shown to the player. |
 | `when` | Condition[] | yes | Conditions that must ALL be true for this hint to be active. Empty array `[]` means always active. |
+| `nudge` | string | no | A gentler first answer. The first time this hint is the one asked for, the player gets the nudge ("Preacher asked for something long and something heavy. You're sitting on one of them."); asking again while the same hint still matches gives `text`, the full answer. Players who only need a push never see the spoiler. Undo and checkpoints keep which nudges were seen. |
 
 When the player transitions to a closeup view (via a `set_view` effect), the viewport switches to that view's background and shows only that view's objects. On views with a `back_label`, a back button at the top-left returns to the previous view.
 
@@ -549,6 +555,7 @@ Objects can optionally render as animated sprite sheets instead of (or in additi
 | `frame_rate` | number | yes | Animation frames per second. `0` = static (shows first frame). |
 | `loop` | boolean | no | `false` plays the frames once and holds the last one; the `play_animation` effect restarts it. Default `true`. |
 | `flip` | boolean | no | `true` draws the sheet mirrored left-to-right, so a figure painted facing right faces left. Default `false`. |
+| `filter` | string | no | A CSS filter for this sprite, overriding its view's `sprite_filter`. `"none"` draws it as painted (something that gives off its own light). |
 | `tether` | object | no | A safety line from a fixed point to this figure, drawn behind it: the same fields as a character placement's `tether`. |
 | `scale` | number | yes | Render scale multiplier. Rendered size = `frame_width × scale` by `frame_height × scale`. |
 
@@ -664,7 +671,7 @@ The view's `character.x`/`y` is where he appears on entering and must be on the 
 | Action | Result |
 |---|---|
 | **Move** on the floor, or on any object that isn't an exit | Walk to the clicked spot (or the nearest reachable floor point if it's off the floor or blocked). Flavour-only Move text on such objects is not shown in walking views. |
-| **Move** on an exit (an object with a Move interaction that can `set_view` or `game_over`, even behind a condition, e.g. a locked vent) | Walk to it, then the interaction runs. |
+| **Move** on an exit (an object with a Move interaction that can `set_view` or `game_over`, even behind a condition, e.g. a locked vent, or inside a `conditional_effect` or a `delay_then`, e.g. a door she walks through before the win screen) | Walk to it, then the interaction runs. |
 | **Hand**, or use an inventory item, on an object | Walk to it and face it, then the interaction runs. |
 | **Look** or **Talk** | He stops, turns toward it, and the interaction runs at once. |
 | Click while walking | The new click replaces the destination and any pending action. |
@@ -916,7 +923,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -943,7 +950,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` (all optional) | Override the player sprite placement for the rest of the session. See [Character Sprite](#character-sprite). |
 | `equip_item` / `unequip_item` | `item` | Equip or unequip a held item that has a `wearable` overlay (`{slot, sprite_file, frame_width, frame_height, offset_x, offset_y, scale?, auto_equip?}`), drawn on top of the character. `add_item` auto-equips when `auto_equip` is true; `remove_item` unequips. |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`), or a file path relative to the scenario folder. Keys with no match are tried as paths. |
-| `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. Chain voiced lines by delaying each by the clip lengths before it. |
+| `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. Chain voiced lines by delaying each by the clip lengths before it. A delayed voiced `message` replaces the lines still on screen (so a spoken opening never stacks two lines); an unvoiced one is added under them. |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a `setting.cutscenes` entry full screen (skippable), then apply `then` (usually a `set_view`). With `wake: true` the wake-up staging (`setting.wake`) follows in the view `then` leads to, and the prologue ends. Anything still waiting in a `delay_then` is cancelled. |
 | `camera_zoom` | `focus` ([x, y], 960x720), `zoom`, `seconds`? (default 1.2) | Push the room's camera in on a point and hold there, so the player looks where you want before something happens (The Harvest: he walks into the Security Hub, looks around, then the camera pushes in on the Stasis Hold monitor and its feed plays). It springs back when the room changes or a cutscene ends; `zoom: 1` eases back out. The room stays playable. |
 | `random_message` | `messages` | Show one message randomly from an array. Good for variety. |
@@ -1086,7 +1093,7 @@ The solution lives in the player's head, not in a flag. Anyone who knows the cod
 
 | Config Field | Type | Required | Description |
 |-------------|------|----------|-------------|
-| `keys` | `(string \| {value, label?, image?, color?})[]` | yes | Keys in display order. A plain string is both value and label. `image` is a path relative to the scenario folder (transparent PNG; rendered about 56px). `color` (any CSS colour) makes a colour key: a round glossy button in that colour with no text (the label is its tooltip), and entered keys show as dots of that colour, so a child who can't read can use it. Two keys may share a `value` when each has its own `color` or `image` (two yellows that both count as yellow), so the widget can match a painted panel exactly. |
+| `keys` | `(string \| {value, label?, image?, color?, sound?})[]` | yes | Keys in display order. A plain string is both value and label. `image` is a path relative to the scenario folder (transparent PNG; rendered about 56px). `color` (any CSS colour) makes a colour key: a round glossy button in that colour with no text (the label is its tooltip), and entered keys show as dots of that colour, so a child who can't read can use it. Two keys may share a `value` when each has its own `color` or `image` (two yellows that both count as yellow), so the widget can match a painted panel exactly. `sound` (a `setting.sounds` key or a file path) plays when that key is pressed, e.g. a different note per colour. |
 | `solution` | `string[]` or `string` | yes | Key **values** in order. A string is split into characters (for digit keypads like `"7319"`). |
 | `code_length` | number | no | Keys per attempt. Default: length of `solution`. |
 | `columns` | number | no | Key grid columns. Default 4. |
@@ -1094,6 +1101,9 @@ The solution lives in the player's head, not in a flag. Anyone who knows the cod
 | `prompt` | string | no | Line of flavour text under the title. |
 | `fail_text` | string[] | no | In-widget feedback for wrong entries, cycled in order. |
 | `look` | string | no | The panel: `"console"` (default, a dark machine panel) or `"wood"` (a warm wooden panel with a cream face, for storybook rooms). Pick the one that fits the room. |
+| `press_sound` | string | no | A sound for every key press that has no `sound` of its own. |
+| `fail_sound` | string | no | A sound when a wrong code is entered (the buttons blink and start over). |
+| `reference` | object | no | `{ image, when? }`: a picture shown above the keys while the conditions hold, e.g. the clue once the player carries it (`has_item`), so the code is read off the picture instead of remembered from another screen. Tilly shows Grandpa's balloon drawing once she has taken it. |
 
 #### Overlay widget fields
 
@@ -1388,7 +1398,7 @@ The soft-lock search resets noise to 0 between states, so noise-based deaths nev
 "dev_skip": { "label": "Skip to the maze", "effects": [ { "type": "add_item", "item": "surgical_probe" }, { "type": "set_view", "view": "act1_ventilation_shaft" } ] }
 ```
 
-Puts a button in the player's title bar that runs `effects` (any effect types) at once, so a tester can jump past earlier content with the items and flags it would have earned. Undo goes back to before it. It can also be a list of shortcuts, one button each (The Harvest has three: the maze, the Gut, the Purge Core, each ending with that zone's `set_checkpoint` so dying there restarts in place). `softlock-search.mjs --from-dev-skip --dev-skip N` searches from shortcut N (default 0). A testing aid only: remove it before publishing a scenario.
+Under `?dev` only (the framed developer layout), puts a button in the title bar that runs `effects` (any effect types) at once, so a tester can jump past earlier content with the items and flags it would have earned. Undo goes back to before it. It can also be a list of shortcuts, one button each (The Harvest has three: the maze, the Gut, the Purge Core, each ending with that zone's `set_checkpoint` so dying there restarts in place). `softlock-search.mjs --from-dev-skip --dev-skip N` searches from shortcut N (default 0). Players never see the buttons (full-screen play and `?framed` without `?dev` leave them out). A testing aid only: the validator and `pack-scenario.mjs` warn while it is present, so remove it before publishing a scenario.
 
 ### Patrols and the game clock
 
@@ -1482,7 +1492,7 @@ A **cycle** is a rhythm on the game clock with named phases: a lung breathing in
               "offset": 0, "views": ["warren_1", "warren_2"] } ]
 ```
 
-`cycle_is` reads it. `offset` puts cycles out of step; `when` switches it off; a phase's `sound` and `message` are given only to a player in one of `views`. A sprite can follow a cycle: `"sprite": { ..., "sync_cycle": "gut_breath" }` spreads its frames over the period (a throat opening and closing), and `"frame_when": [ { "when": [...], "frame": 1 } ]` picks a still frame by state (a membrane shut during a surge).
+`cycle_is` reads it. `offset` puts cycles out of step; `when` switches it off; a phase's `sound` and `message` are given only to a player in one of `views` (the message is added after any line already showing, never in its place). A sprite can follow a cycle: `"sprite": { ..., "sync_cycle": "gut_breath" }` spreads its frames over the period (a throat opening and closing), and `"frame_when": [ { "when": [...], "frame": 1 } ]` picks a still frame by state (a membrane shut during a surge).
 
 Gate an exit on a cycle with ordinary interactions: put the `cycle_is` one first.
 
@@ -1768,6 +1778,21 @@ This is terrifying game design. The killer is an active opponent who responds to
 An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
 `time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
+
+---
+
+## Journal
+
+Subtitles fade by themselves, so a line can be gone before it is read. The journal keeps every line shown this game (text, delivery style, the room and the game clock) so the player can read it again: ☰ → **Journal** in full-screen play, a **Journal** button under the message line in the framed layout, or the **J** key. Key lines come first, then everything else, newest first. Escape, J or a click outside closes it; the game clock (and so every patrol) waits while it is open.
+
+```json
+{ "type": "message", "text": "\"One: the spoon. Two: the tray at six. Three: the guard looks left. Four: you go.\"", "journal": true }
+```
+
+- `journal: true` on a `message` pins it (once per text; at most 50 pinned). Pin what the player needs later and can't get again: a plan, a code, directions, a one-time clue. Not every line.
+- The log keeps the last 200 lines; a line repeated straight after itself in the same room is logged once.
+- Undo and **Restart from checkpoint** roll the journal back with everything else, so it never remembers a future the player undid.
+- `setting.journal: false` turns the feature off (no menu entry, no J key). Lines are still logged, harmlessly.
 
 ---
 

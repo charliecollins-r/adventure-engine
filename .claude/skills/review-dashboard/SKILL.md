@@ -14,7 +14,7 @@ Red: anything else.
 
 ## 1. Which scenarios
 
-The showcase set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`. A scenario whose
+The showcase set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. A scenario whose
 `reviews/<id>/latest.json` is newer than its last commit under `scenarios/<id>/` doesn't need a new run (nothing
 changed since); say so and reuse it, unless the owner asked for a fresh run.
 
@@ -42,7 +42,7 @@ Five sub-agents in parallel, each with fresh eyes and only the material above (m
 | `veteran` | Puzzle logic and fairness, clues before the need, deaths warned first, every obvious action answered. |
 | `casual` | The first five minutes, knowing what to do next, hints, frustration, would they come back. |
 | `builder` | Does it showcase the engine, is the package clean, could they build something like it, what tools are missing. |
-| `art_sound` | One consistent look, sprites that sit in their rooms, animation, sound in every room, loudness, placeholders. |
+| `art_sound` | One consistent look, animation, sound in every room, loudness, placeholders, and above all whether every sprite looks natural in its space (scale, perspective, contact with the floor, light, occlusion). Sprites the space still needs are listed as owner asks with their complete prompts. |
 
 Ask each for **exactly this JSON** (and nothing else), so the dashboard can read it:
 
@@ -86,11 +86,22 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
 `status` follows the completion bar: green when all five `ready` and the critic's `score` is 8 or more, yellow when
 the only blockers have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
 
-## 5. Refresh the dashboard
+## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
 
-The dashboard is a Data artifact: **Adventure Progress** (URL in `reviews/README.md`). Update its data from every
-`reviews/*/latest.json` and the dated history (follow the Data type's own instructions for writing its data files),
-so it shows:
+The dashboard is the Data artifact **Adventure Progress**, https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR. Its page
+reads four collections of saved rows, written with the `ArtifactData` tool (`url` above), so the owner sees work as it
+happens:
+
+- `data/progress/scenarios/<id>`: `{order, title, light: green|yellow|red|none, state: processing|done|queued,
+  step: 0-5 (Built, Script audit, Round 1, Round 2, Round 3, Report), stage, why, next}`. Set `state: processing` and
+  the `stage` the moment a scenario's run starts, and update it at every step.
+- `data/progress/scores/<id>-<round>-<persona>`: `{scenario, round, persona, score, potential, ready, verdict}`.
+- `data/progress/improvements/<id>-<round>-<persona>-<n>`: `{scenario, round, persona, title, detail, gain, effort,
+  owner, status: open|in progress|fixed}`. Mark them fixed as fixes land.
+- `data/progress/activity/<timestamp-ish id>`: `{at (ISO time), scenario, text}`, one row per event worth knowing.
+
+Writes to an existing row need its `version` (read it first). The page itself (`files/index.html`) only changes when
+the owner asks for a different view. It shows:
 
 - a status light per scenario (green, yellow, red) with its `why`;
 - a column per scenario: each persona's score against the bar, its potential, its verdict;

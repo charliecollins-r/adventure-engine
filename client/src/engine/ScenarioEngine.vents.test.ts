@@ -124,6 +124,16 @@ describe('cycles', () => {
     expect(off.getCyclePhase('lung')).toBe('out');
   });
 
+  it('adds a phase\'s message after the line already showing, never in its place', () => {
+    const e = new ScenarioEngine(scenario());
+    move(e, 'b');
+    run(e, 3.1);
+    run(e, 1.0);
+    e.showMessage('Gus is mid-sentence.');
+    run(e, 1.0);
+    expect(e.getMessages()).toEqual(['Gus is mid-sentence.', 'The lung breathes in.']);
+  });
+
   it('gives a phase\'s message and sound only in its views', () => {
     const e = new ScenarioEngine(scenario());
     run(e, 3.1);
