@@ -594,6 +594,506 @@
             "text": "Skipped to the Purge Core (testing only): allied with the Vesk (sworn), the Queen's gifts (lung-sac, call-stone, egg), the claw ring, Vera's patch, full breath."
           }
         ]
+      },
+      {
+        "label": "Skip: after the wake-up",
+        "effects": [
+          {
+            "type": "set_view",
+            "view": "act1_stasis_hold"
+          },
+          {
+            "type": "message",
+            "text": "Skipped to after the wake-up (testing only)."
+          }
+        ]
+      },
+      {
+        "label": "Skip: across the gap",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pod_glass_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_animation",
+            "object": "broken_pod",
+            "value": ""
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "hide_object",
+            "object": "specimen_tag_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "specimen_tag_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "hide_object",
+            "object": "instrument_rack"
+          },
+          {
+            "type": "set_animation",
+            "object": "instrument_rack",
+            "value": ""
+          },
+          {
+            "type": "set_flag",
+            "flag": "surgical_probe_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "morgue_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "feeding_station_visited",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "set_state",
+            "object": "restraint_straps",
+            "state": "cut"
+          },
+          {
+            "type": "set_flag",
+            "flag": "restraint_strap_cut",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "restraint_strap_cut"
+          },
+          {
+            "type": "add_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "carcass_hook_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 1,
+            "id": "carcass_hook_taken"
+          },
+          {
+            "type": "hide_object",
+            "object": "morgue_carcass_hook"
+          },
+          {
+            "type": "remove_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "remove_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "remove_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "gap_crossed"
+          },
+          {
+            "type": "show_object",
+            "object": "gap_grappling_line"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_stasis_hold"
+          },
+          {
+            "type": "message",
+            "text": "Skipped to across the gap (testing only): the line is rigged; the code is still to read."
+          }
+        ]
+      },
+      {
+        "label": "Skip: after the override",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "pod_glass_shard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pod_glass_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_animation",
+            "object": "broken_pod",
+            "value": ""
+          },
+          {
+            "type": "add_item",
+            "item": "specimen_tag"
+          },
+          {
+            "type": "hide_object",
+            "object": "specimen_tag_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "specimen_tag_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "surgical_probe"
+          },
+          {
+            "type": "hide_object",
+            "object": "instrument_rack"
+          },
+          {
+            "type": "set_animation",
+            "object": "instrument_rack",
+            "value": ""
+          },
+          {
+            "type": "set_flag",
+            "flag": "surgical_probe_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "morgue_visited",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "feeding_station_visited",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "set_state",
+            "object": "restraint_straps",
+            "state": "cut"
+          },
+          {
+            "type": "set_flag",
+            "flag": "restraint_strap_cut",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "restraint_strap_cut"
+          },
+          {
+            "type": "add_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "set_flag",
+            "flag": "carcass_hook_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 1,
+            "id": "carcass_hook_taken"
+          },
+          {
+            "type": "hide_object",
+            "object": "morgue_carcass_hook"
+          },
+          {
+            "type": "remove_item",
+            "item": "restraint_strap"
+          },
+          {
+            "type": "remove_item",
+            "item": "carcass_hook"
+          },
+          {
+            "type": "add_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "remove_item",
+            "item": "grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "gap_crossed",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "gap_crossed"
+          },
+          {
+            "type": "show_object",
+            "object": "gap_grappling_line"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lab_code_known",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 3,
+            "id": "lab_code_known"
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "has_item",
+                "item": "specimen_tag"
+              },
+              {
+                "type": "flag_not",
+                "flag": "tag_code_scratched"
+              }
+            ],
+            "then": [
+              {
+                "type": "set_flag",
+                "flag": "tag_code_scratched",
+                "value": "true"
+              }
+            ],
+            "else": []
+          },
+          {
+            "type": "set_flag",
+            "flag": "terminal_unlocked",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "terminal_unlocked"
+          },
+          {
+            "type": "set_animation",
+            "object": "lab_terminal_keypad",
+            "value": ""
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "hub_cover_open",
+                "value": "true"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "hub_override_lit"
+              }
+            ],
+            "else": [
+              {
+                "type": "show_object",
+                "object": "hub_override_lit_closed"
+              }
+            ]
+          },
+          {
+            "type": "add_item",
+            "item": "containment_key_card"
+          },
+          {
+            "type": "set_flag",
+            "flag": "containment_key_obtained",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "containment_key_obtained"
+          },
+          {
+            "type": "set_animation",
+            "object": "key_card_drawer",
+            "value": ""
+          },
+          {
+            "type": "set_state",
+            "object": "emergency_cabinet",
+            "state": "open"
+          },
+          {
+            "type": "add_item",
+            "item": "emergency_suit_helmet"
+          },
+          {
+            "type": "set_flag",
+            "flag": "emergency_helmet_taken",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 2,
+            "id": "emergency_helmet_taken"
+          },
+          {
+            "type": "set_animation",
+            "object": "emergency_cabinet",
+            "value": ""
+          },
+          {
+            "type": "hide_object",
+            "object": "emergency_cabinet"
+          },
+          {
+            "type": "set_flag",
+            "flag": "curator_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_hub_accessed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hub_cover_open",
+            "value": "true"
+          },
+          {
+            "type": "show_object",
+            "object": "hub_cover_open"
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "terminal_unlocked",
+                "value": "true"
+              },
+              {
+                "type": "flag_not",
+                "flag": "security_locks_overridden",
+                "value": "true"
+              }
+            ],
+            "then": [
+              {
+                "type": "hide_object",
+                "object": "hub_override_lit_closed"
+              },
+              {
+                "type": "show_object",
+                "object": "hub_override_lit"
+              }
+            ],
+            "else": []
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "feeding_station_visited",
+                "value": "true"
+              }
+            ],
+            "then": [],
+            "else": []
+          },
+          {
+            "type": "set_flag",
+            "flag": "security_locks_overridden",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "points": 5,
+            "id": "security_locks_overridden"
+          },
+          {
+            "type": "set_flag",
+            "flag": "prisoner_freed",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "caged_prisoner"
+          },
+          {
+            "type": "show_object",
+            "object": "prisoner_cage_scratches"
+          },
+          {
+            "type": "hide_object",
+            "object": "hub_override_lit"
+          },
+          {
+            "type": "hide_object",
+            "object": "hub_override_lit_closed"
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle_helmet"
+          },
+          {
+            "type": "set_view",
+            "view": "act1_security_hub"
+          },
+          {
+            "type": "message",
+            "text": "Skipped to after the override (testing only): the alarm is on; the vent opens when you go out to the corridor."
+          }
+        ]
       }
     ],
     "initial_view": "act1_stasis_hold",
