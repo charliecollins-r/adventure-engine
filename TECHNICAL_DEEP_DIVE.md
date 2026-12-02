@@ -1086,8 +1086,9 @@ cd server && mvn spring-boot:run
 | `client/src/engine/types.ts` | All TypeScript interfaces matching the JSON schema |
 | `client/src/engine/ScenarioEngine.ts` | Core game engine — state machine |
 | `client/src/components/ScenarioPlayer.tsx` | Top-level game orchestrator |
-| `client/src/components/ScenarioLoader.tsx` | Main menu: play, Steam Workshop placeholders, load your own |
-| `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL |
+| `client/src/components/ScenarioLoader.tsx` | Main menu: play, Steam Workshop placeholders, load your own (a package `.zip` or a `scenario.json`, from the file picker or dropped on the Community page) |
+| `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL. A loaded package (`registerPackage(id, path → blob URL)`) wins for its scenario id; a path it lacks resolves to `/__package-missing/<path>` with a console warning; `unloadPackage()` revokes the URLs (App calls it once the game has unmounted) |
+| `client/src/packageLoader.ts` | `openAdventureFile(file)`: unzips an adventure package with `fflate` (pinned 0.8.2), finds `scenario.json` at the root or in one top folder, checks it parses and has metadata and views, makes a typed `blob:` URL per file and registers them; a bare `scenario.json` opens with no package. Throws `PackageError` with a player-facing message. Tests: `packageLoader.test.ts` |
 | `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
 | `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |

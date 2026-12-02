@@ -34,8 +34,9 @@ This guide covers everything you need to build a scenario package for the Advent
 17. [Advanced Features](#advanced-features)
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
-20. [Design Patterns](#design-patterns)
-21. [Art Direction](#art-direction)
+20. [Packaging and Sharing](#packaging-and-sharing)
+21. [Design Patterns](#design-patterns)
+22. [Art Direction](#art-direction)
 
 ---
 
@@ -1659,6 +1660,36 @@ This checks the engine code, not your JSON. For the JSON, use `tools/validate-sc
 | Item use does nothing | No `use_item` interaction matches | Add an interaction with `"verb": "use_item"` and the correct `"item"` ID |
 | Background not loading | Wrong path in `background_file` | Path is relative to scenario folder: `"backgrounds/room.webp"` |
 | No way back from close-up | Missing `back_label` on view or missing nav object | Add `back_label` to the close-up view |
+
+---
+
+## Packaging and Sharing
+
+To give your adventure to someone else, pack it into an **adventure package**: one `.zip` with `scenario.json` and every picture and sound it uses. This is the format Steam Workshop items will use.
+
+```bash
+node tools/pack-scenario.mjs scenarios/my-first-escape
+# validator: 0 error(s), 0 warning(s)
+# packed 42 files (6.10 MB unpacked): audio/ 3.90 MB, sprites/ 1.70 MB, backgrounds/ 0.42 MB, …
+# packages/my-first-escape.zip: 5.80 MB
+```
+
+- **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
+- **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
+- **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes.
+
+**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
+
+If a package can't be opened, a message says why: no `scenario.json` (or one buried more than one folder deep), JSON that doesn't parse, or a scenario with no views. A file the package lacks shows as a failed load, with a `[package] <path> is not in the adventure package` warning in the browser console, never as a same-named file from the server.
+
+**Check it like a player.** With the dev server running:
+
+```bash
+node tools/check-package-in-browser.cjs packages/my-first-escape.zip          # or --drop to drag it in
+```
+
+It loads the package through the Community page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
 
 ---
 

@@ -269,6 +269,7 @@ Built-in tools for scenario authors:
 - **Music from a text file** (`python3 tools/chiptune.py song.json out.mp3`): a song written as JSON (tempo, chords, notes) rendered with AdLib-style FM voices to a seamlessly looping, loudness-matched MP3. An agent can compose a whole score this way.
 - **Stand-in effects and room beds** (`tools/sfx.py`): recipes for clanks, slams, knocks, drips, drones, stings, wind, hum and steam, plus placing real recordings in a loop and mastering to an exact loudness.
 - **Soft-lock search** (`node tools/softlock-search.mjs <scenario.json> --goal <expr>`) — explores every reachable game state with the real engine and reports any state from which the goal can no longer be reached, plus deaths and the shortest win.
+- **Adventure packages** (`node tools/pack-scenario.mjs scenarios/<id>`): zips a scenario into one shareable file (`scenario.json` plus every picture and sound it references, `design.md` and credits; `--with-sources` for the whole folder), prints its size, and refuses if the validator finds errors. Players open the `.zip` with **Load an adventure file** on the Community page, or drop it there: it is unzipped in the browser and played from memory. `node tools/check-package-in-browser.cjs <package.zip>` proves it loads, like a player would. This is the format Steam Workshop items will use. See [ADVENTURE_BUILDER.md → Packaging and Sharing](ADVENTURE_BUILDER.md#packaging-and-sharing).
 
 <p align="center">
   <img src="docs/images/screenshot-dev-panel.png" width="400" alt="Dev Panel — Views tab" />
@@ -397,6 +398,7 @@ adventure-engine/
 |   +-- images/                       Screenshots and diagrams
 |
 +-- tools/                            Node scripts: validator, soft-lock search, hotspot preview,
+|                                     adventure packages (pack-scenario, check-package-in-browser),
 |                                     chroma-key sprite processing, sprite splicing, voiceover
 |
 +-- ADVENTURE_BUILDER.md              The builder's guide
