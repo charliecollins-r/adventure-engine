@@ -111,7 +111,6 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
         }
       } catch (err) { return { error: String(err) }; }
       window.__bump && window.__bump();
-      if (s.do === 'interact' && r && r.handled === false) return { ok: true, handled: false };
       return { ok: true, handled: r && r.handled };
     }, step);
     await page.waitForTimeout(step.wait ?? 900);
