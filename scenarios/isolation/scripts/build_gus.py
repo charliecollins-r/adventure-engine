@@ -102,7 +102,10 @@ talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)
 kneel = sized('sprites/raw/gus_kneel_raw.webp', KNEEL)
 lie = sized('sprites/raw/gus_lie_raw.webp', LIE, measure='w')
 saw = sized('sprites/raw/gus_saw_raw.webp', KNEEL)                 # kneeling from behind, sawing
-arm = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08) # mirror up, tilt, reach up with the line, pull down (arm above the head)
+# mirror up, tilt, reach up with the line, pull down (arm above the head). Each pose is built at the size it is shown
+# (scale 2.5, one sprite pixel per game pixel), so its pixels are the room's pixels.
+arm_m = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.3 / 2.5)
+arm_h = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.17 / 2.5)
 slot = sized('sprites/raw/gus_slot_raw.webp', TARGET, measure='max')   # push through the slot, crouch and listen, stand
 
 # Crawling into the hole: Gemini drew the hole as a black square behind him. Cut every frame the same size,
@@ -137,9 +140,10 @@ sheets = {
 KW, KH = max(f.shape[1] for f in kneel) + 2 * PAD, max(f.shape[0] for f in kneel) + PAD
 sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # lean in, scoop
 sheets['gus_kneel_talk'] = grid([[place(kneel[2], KW, KH, 'left')]])                       # head down to the bowl
-AW, AH = max(f.shape[1] for f in arm) + 2 * PAD, max(f.shape[0] for f in arm) + PAD
-sheets['gus_mirror'] = grid([[place(arm[i], AW, AH) for i in (0, 1)]])
-sheets['gus_hook'] = grid([[place(arm[i], AW, AH) for i in (2, 3)]])
+AW, AH = max(f.shape[1] for f in arm_m) + 2 * PAD, max(f.shape[0] for f in arm_m) + PAD
+sheets['gus_mirror'] = grid([[place(arm_m[i], AW, AH) for i in (0, 1)]])
+HW, HH = max(f.shape[1] for f in arm_h) + 2 * PAD, max(f.shape[0] for f in arm_h) + PAD
+sheets['gus_hook'] = grid([[place(arm_h[i], HW, HH) for i in (2, 3)]])
 OW, OH = max(f.shape[1] for f in slot) + 2 * PAD, max(f.shape[0] for f in slot) + PAD
 sheets['gus_slot'] = grid([[place(slot[0], OW, OH)]])
 sheets['gus_crouch'] = grid([[place(slot[1], OW, OH)]])
@@ -158,4 +162,4 @@ pal = Image.fromarray(sample.reshape(side, side, 3)).quantize(colors=32, method=
 for name, img in sheets.items():
     q = np.asarray(Image.fromarray(img[..., :3]).quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB'))
     Image.fromarray(np.dstack([q, img[..., 3]]).astype(np.uint8), 'RGBA').save(f'sprites/{name}.png')
-print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; arm {AW}x{AH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} (all drawn at scale 2.5)')
+print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; hook {HW}x{HH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} (all drawn at scale 2.5)')

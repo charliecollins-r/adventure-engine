@@ -13597,12 +13597,12 @@
       ],
       "sprite": {
         "file": "sprites/preacher.png",
-        "frame_width": 36,
-        "frame_height": 94,
+        "frame_width": 30,
+        "frame_height": 76,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.5
       }
     },
     {
@@ -16536,8 +16536,8 @@
         "y": 640
       },
       "size": {
-        "width": 128,
-        "height": 389
+        "width": 127,
+        "height": 390
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16548,12 +16548,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_mirror.png",
-        "frame_width": 56,
-        "frame_height": 127,
+        "frame_width": 51,
+        "frame_height": 117,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.3,
+        "scale": 2.5,
         "pass_through": true
       }
     },
@@ -16566,8 +16566,8 @@
         "y": 600
       },
       "size": {
-        "width": 121,
-        "height": 367
+        "width": 122,
+        "height": 366
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16578,12 +16578,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_hook.png",
-        "frame_width": 56,
-        "frame_height": 127,
+        "frame_width": 49,
+        "frame_height": 110,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.17,
+        "scale": 2.5,
         "pass_through": true
       }
     },

@@ -43,7 +43,7 @@ def save_quantized(img, path, colours=32):
 
 # ── Preacher: 92 game pixels tall, feet on one line ──
 pf = keyed_frames('sprites/raw/preacher_raw.webp')
-k = 92 / max(f.shape[0] for f in pf)
+k = 74 / max(f.shape[0] for f in pf)     # 74 game px, drawn at 2.5 like everyone (it was 92 px at 2.0: finer pixels than the room's)
 pf = [shrink(f, k) for f in pf]
 W, H = max(f.shape[1] for f in pf) + 4, max(f.shape[0] for f in pf) + 2
 def cell(f):

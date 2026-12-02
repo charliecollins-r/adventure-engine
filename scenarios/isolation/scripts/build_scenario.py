@@ -795,7 +795,7 @@ add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 875, 600, 1
     I("talk", [SF("yard_met"), yard_preacher_dlg("Preacher squints at me through two fences. \"So that's the face that goes with the voice.\"")], [NF("yard_met")]),
     I("talk", yard_preacher_dlg("Preacher nods through the wire. \"Son.\"")),
     I("use_item", M("\"Not at me, son. At the trees. And not while that thing's looking.\""), item="steel_mirror"),
-], color=PERSON, sprite=sp("preacher", 36, 94, 13, 1.5, 2.0)))
+], color=PERSON, sprite=sp("preacher", 30, 76, 13, 1.5)))
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
     I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),
@@ -1184,8 +1184,8 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_slot", 760, 640, 61, 98, 1, 0, 2.5, {}),
         ("gus_crouch", 760, 640, 61, 98, 1, 0, 2.5, {}),
         ("gus_crawl", 486.5, 596, 64, 87, 4, 2, 2.5, {"loop": False}),
-        ("gus_mirror", 430, 640, 56, 127, 2, 2, 2.3, {}),
-        ("gus_hook", 465, 600, 56, 127, 2, 2, 2.17, {})]:
+        ("gus_mirror", 430, 640, 51, 117, 2, 2, 2.5, {}),
+        ("gus_hook", 465, 600, 49, 110, 2, 2, 2.5, {})]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
     if oid == "gus_crawl":
