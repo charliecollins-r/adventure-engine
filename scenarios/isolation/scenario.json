@@ -387,6 +387,10 @@
             "view": "cell"
           }
         ]
+      },
+      {
+        "label": "Skip: none (the start, for proofs)",
+        "effects": []
       }
     ],
     "fallbacks": {

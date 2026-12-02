@@ -1262,7 +1262,10 @@ scenario = {
             *[ADD(i) for i in ("styrofoam_cup", "spork", "butter_foil", "fishing_line", "kite")],
             *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "tray_kept", "thread_taken", "pawn_taken")],
             SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
-            VIEW("cell")]}],
+            VIEW("cell")]},
+            # the start itself, for the soft-lock proof: --from-dev-skip --dev-skip 3 --then '<the warned flags set>' lets the search
+            # treat the four one-time warnings as already seen (they only print a line and set their own flag), which halves the states
+            {"label": "Skip: none (the start, for proofs)", "effects": []}],
         "fallbacks": {
             "look": ["In here, even that's interesting. For about a minute."],
             "hand": ["I give it a try. It gives me nothing back. Very prison of it.", "Nothing doing. It's as stuck as I am."],
