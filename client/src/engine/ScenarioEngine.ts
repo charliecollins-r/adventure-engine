@@ -125,6 +125,11 @@ export class ScenarioEngine {
   private patrolEntered = new Set<string>();
   /** Seconds each patrol has had the player in plain sight. */
   private patrolSeen: Record<string, number> = {};
+  /** Patrol visits (patrol:sweep:stop) whose on_caught let the player go: they don't catch him again. */
+  private patrolSpared = new Set<string>();
+  /** Reasons the game clock is held (holdClock): a voiced line playing, a line the player must hear. */
+  private clockHolds = new Set<string>();
+  private timeEvents: boolean | null = null;
   /** When each `first_after` patrol's `when` first held (game-clock seconds). */
   private patrolStarted: Record<string, number> = {};
   /** Patrol legs already heard from next door ("patrol:sweep:stop"). */
@@ -426,6 +431,24 @@ export class ScenarioEngine {
     this._messages = [];
     this.runEffects(c.then);
     return { wake: c.wake };
+  }
+
+  /** Hold the game clock for a reason (the player: a voiced line is playing) or let it run again. While any hold is on,
+   *  or a dialogue is open, advanceClock() does nothing: patrols, cycles and time_after triggers wait. */
+  holdClock(reason: string, on: boolean): void {
+    if (on) this.clockHolds.add(reason); else this.clockHolds.delete(reason);
+  }
+
+  isClockHeld(): boolean {
+    return this.clockHolds.size > 0 || !!this._dialoguePrompt;
+  }
+
+  /** Does any event trigger read the game clock (time_after / time_before)? */
+  private hasTimeEvents(): boolean {
+    if (this.timeEvents == null) {
+      this.timeEvents = (this.scenario.events ?? []).some((ev) => /"time_(after|before)"/.test(JSON.stringify(ev.trigger ?? null)));
+    }
+    return this.timeEvents;
   }
 
   /** Cancel every delay_then still waiting (leaving a prologue, skipping a scene). */
@@ -1036,9 +1059,15 @@ export class ScenarioEngine {
    * him in plain sight for notice_seconds. Returns true when something changed that needs a redraw.
    */
   advanceClock(seconds: number): boolean {
-    if (this._gameOver || seconds <= 0) return false;
+    if (this._gameOver || seconds <= 0 || this.clockHolds.size || this._dialoguePrompt) return false;
     this._clock += seconds;
     let changed = this.advanceCycles();
+    if (this.hasTimeEvents()) {
+      const before = this._messages.length;
+      this.runEvents();
+      if (this._gameOver) return true;
+      if (this._messages.length !== before || this._pendingSounds.length) changed = true;
+    }
     if (this.advancePursuers(seconds)) { if (this._gameOver) return true; changed = true; }
     for (const p of this.scenario.patrols ?? []) {
       if (p.first_after != null && this.patrolStarted[p.id] == null && this.evaluateConditions(p.when)) this.patrolStarted[p.id] = this._clock;
@@ -1091,11 +1120,13 @@ export class ScenarioEngine {
           safe = !near || masked || !!still || (!!me && this.inShadow(me));
         }
         this.patrolSeen[p.id] = safe ? 0 : (this.patrolSeen[p.id] ?? 0) + Math.min(seconds, 0.25); // a jump in the clock never counts as being seen for long
-        if (this.patrolSeen[p.id] >= (p.notice_seconds ?? 1.5)) {
+        if (this.patrolSeen[p.id] >= (p.notice_seconds ?? 1.5) && !this.patrolSpared.has(key)) {
           this.patrolSeen[p.id] = 0;
           const msgs = this.applyEffects(p.on_caught ?? []);
           if (msgs.length) this._messages = msgs;
           this.checkGameEndConditions();
+          // A catch that doesn't end the game (a grace, a bribe) lets him go for the rest of this visit.
+          if (!this._gameOver) this.patrolSpared.add(key);
           return true;
         }
       } else {
@@ -1479,6 +1510,10 @@ export class ScenarioEngine {
         return this.inventory.length >= (c.count ?? 0);
       case 'killer_is':
         return false;
+      case 'time_after':
+        return this._clock >= (c.seconds ?? 0);
+      case 'time_before':
+        return this._clock < (c.seconds ?? 0);
       case 'widget_solved':
         return !!(c.widget && this.solvedWidgets[c.widget]);
       case 'meter_below':
@@ -1838,7 +1873,15 @@ export class ScenarioEngine {
           break;
         }
 
-        case 'visual_cue':
+        case 'visual_cue': {
+          // Drawn by the player like a patrol's warn_cue: a jiggle and/or a coloured pulse at the picture's edges.
+          const kind = e.cue ?? 'shake';
+          const shake = e.shake ?? (kind === 'shake' ? 2.5 : 0);
+          const color = (Array.isArray(e.color) ? e.color : kind === 'red_pulse' || kind === 'shake' ? [255, 30, 20]
+            : kind === 'dim' ? [0, 0, 0] : [255, 240, 200]) as [number, number, number];
+          this._screenCue = { shake, color, seconds: e.seconds ?? (kind === 'red_pulse' ? 2.4 : 1.2), seq: ++this._screenCueSeq };
+          break;
+        }
         case 'trigger_event':
           break;
       }
@@ -1850,13 +1893,13 @@ export class ScenarioEngine {
   /**
    * Condition-triggered events (scenario.events): after every player action, an event whose trigger
    * has just become true runs its effects. one_shot events run at most once; others run again each
-   * time their trigger becomes true after having been false. Time-based triggers (time_after,
-   * time_before) are not evaluated here.
+   * time their trigger becomes true after having been false. time_after / time_before compare the game
+   * clock, so events are also checked as the clock runs (advanceClock).
    */
   private runEvents(): void {
     for (const ev of this.scenario.events ?? []) {
       const t = ev.trigger as Condition | undefined;
-      if (!t || typeof t.type !== 'string' || t.type.startsWith('time_')) continue;
+      if (!t || typeof t.type !== 'string') continue;
       if (ev.one_shot && this.eventsFired.has(ev.id)) continue;
       const on = this.evaluateConditions([t]);
       if (on && !this.eventsActive.has(ev.id)) {
@@ -1897,7 +1940,7 @@ export class ScenarioEngine {
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
-    this._clock = s.clock ?? 0; this.patrolSeen = {}; this.patrolStarted = { ...(s.patrolStarted ?? {}) };
+    this._clock = s.clock ?? 0; this.patrolSeen = {}; this.patrolSpared.clear(); this.patrolStarted = { ...(s.patrolStarted ?? {}) };
     if (s.meters) this.meterValues = s.meters;
     this.meterEmptied = new Set(s.meterEmptied ?? []);
     if (s.pursuers) this.pursuerState = s.pursuers;
@@ -1966,43 +2009,47 @@ export class ScenarioEngine {
     return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase());
   }
 
-  private defaultFailLine(verb: string, objectName: string): string {
+  private defaultFailLine(verb: string, name: string): string {
+    // At the start of a sentence the name is as written ("Broken Pod doesn't budge."); mid-sentence it is lower case
+    // ("You reach for the broken pod"), so a name like "My Broken Pod" never shouts from the middle of a line.
+    const objectName = name;
+    const lower = name ? (/^(my|your|his|her|its|our|their|the|a|an) /i.test(name) ? name.toLowerCase() : `the ${name.toLowerCase()}`) : 'it';
     switch (verb) {
       case 'move':
         return ScenarioEngine.pick([
           `You can't go that way.`,
           `That doesn't lead anywhere.`,
-          `There's no passage through ${objectName}.`,
+          `There's no passage through ${lower}.`,
           `${objectName} isn't an exit.`,
         ]);
       case 'hand':
         return ScenarioEngine.pick([
-          `You can't do anything useful with ${objectName} right now.`,
+          `You can't do anything useful with ${lower} right now.`,
           `${objectName} doesn't budge.`,
-          `You reach for ${objectName}, but nothing happens.`,
-          `Touching ${objectName} accomplishes nothing.`,
-          `You prod ${objectName}. Nothing useful comes of it.`,
+          `You reach for ${lower}, but nothing happens.`,
+          `Touching ${lower} accomplishes nothing.`,
+          `You prod ${lower}. Nothing useful comes of it.`,
         ]);
       case 'take':
         return ScenarioEngine.pick([
-          `You can't take ${objectName}.`,
+          `You can't take ${lower}.`,
           `${objectName} won't come loose.`,
-          `You tug at ${objectName}, but it's firmly in place.`,
+          `You tug at ${lower}, but it's firmly in place.`,
         ]);
       case 'talk':
         return ScenarioEngine.pick([
-          `Talking to ${objectName} doesn't accomplish anything.`,
+          `Talking to ${lower} doesn't accomplish anything.`,
           `${objectName} has nothing to say.`,
-          `You mutter at ${objectName}. Unsurprisingly, no response.`,
+          `You mutter at ${lower}. Unsurprisingly, no response.`,
           `${objectName} remains silent.`,
         ]);
       case 'use':
       case 'use_item':
         return ScenarioEngine.pick([
           `That doesn't seem to work.`,
-          `That combination doesn't do anything useful.`,
+          `You try it on ${lower}, but nothing happens.`,
           `You try, but nothing happens.`,
-          `Those two things don't go together.`,
+          `Nothing useful comes of that.`,
         ]);
       default:
         return ScenarioEngine.pick([

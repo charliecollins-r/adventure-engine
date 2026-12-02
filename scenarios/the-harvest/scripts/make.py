@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Rebuild The Harvest from its scripts, check it, and prove what can be proven: one command.
+
+    python3 scenarios/the-harvest/scripts/make.py all          # art, audio, opening, maze, check, prove (not play)
+    python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
+    python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
+    python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json, then master the audio
+    python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
+    python3 scenarios/the-harvest/scripts/make.py scenario     # opening + maze: every step that writes scenario.json
+    python3 scenarios/the-harvest/scripts/make.py check        # the validator (Act 1)
+    python3 scenarios/the-harvest/scripts/make.py idempotence  # the scenario steps twice on a COPY: the 2nd run must change nothing
+    python3 scenarios/the-harvest/scripts/make.py prove        # the soft-lock milestones (each exhaustive; the maze zones)
+    python3 scenarios/the-harvest/scripts/make.py play         # every browser suite (dev server on :5173)
+
+Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
+
+scenario.json is part hand-written and part generated: these scripts patch it in place, and their order matters.
+build_vent_maze_v6.py regenerates every vent view and object, which brings back the old wording, the generic death
+sting and the metal footsteps, so the voice pass, the death sounds and the Gut's footsteps always run after it.
+`idempotence` proves the order is stable without touching the real file: it copies the whole scenario folder into a
+temp dir, runs the scenario steps there twice, and fails if the second run changed any file. It also says how far the
+committed scenario.json is from a fresh rebuild (drift: a hand edit a script will undo, or a script not re-run).
+
+Dependencies: Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright for `play`.
+What each script reads and writes: scripts/README.md.
+"""
+import difflib, hashlib, json, os, shutil, subprocess, sys, tempfile, time
+
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(SCRIPTS)
+ROOT = os.path.dirname(os.path.dirname(SCN))
+REL = os.path.relpath(SCN, ROOT)                       # scenarios/the-harvest
+JSON = f'{REL}/scenario.json'
+PY = sys.executable
+
+def run(cmd, cwd):
+    t = time.time()
+    print(f'\n$ {" ".join(cmd)}   (in {os.path.relpath(cwd, ROOT) or "."})', flush=True)
+    subprocess.run(cmd, cwd=cwd, check=True)
+    print(f'  done in {time.time() - t:.0f} s', flush=True)
+
+# ---- art: from the raw Gemini pictures (sprites/raw/, intro/sprites/raw/, backgrounds/edit_raw/ ...) ------------
+# Order matters inside each group. Pictures are rewritten in place: look at `git status` afterwards.
+# Not here, because they need arguments or a hand step: build_player_idle.py <gemini look frame>, build_rope_sheet.py
+# (writes sprites/character_rope.png; copy it to sprites/source/ before clean_player_sprites.py), draw_rigged_line.py
+# (prints the crossing path for the traverse), merge_bg_edit.py (one edit at a time), install_voice_takes.py,
+# tts_intro_lines.py (ElevenLabs).
+ART = [
+    # the player: the walk sheet into sprites/source/, then the cleaned sheets, then what is built from them
+    'build_walk_v2.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_helmet_sheets.py', 'build_talk_sheet.py',
+    # the opening: the pilot, the panel, the cutscene poses (build_intro_v2.py reads their sizes and eva_rail_v3.json)
+    'build_eva_v3.py', 'build_eva_tune.py', 'build_intro_v2_sprites.py', 'build_intro_sprites.py', 'gut_panel.py',
+    # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow
+    'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_glimpse_feed.py',
+    'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_button_glow.py', 'build_hook_on_rail.py',
+    'build_hunter_drone.py', 'build_curator_sheet.py',
+    # the vents: the runbook's sprites and icons, the escapee's map
+    'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
+]
+
+def art():
+    for script in ART:
+        run([PY, f'scripts/{script}'], SCN)
+
+def audio():
+    # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
+    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py'):
+        run([PY, f'scripts/{script}'], SCN)
+
+# ---- the steps that write scenario.json, as functions of the folder they work in (the real one or a copy) -------
+def opening_json(scn):
+    run([PY, 'scripts/build_intro_v2.py'], scn)        # cwd-relative: scenario.json, intro/audio clip lengths
+
+def maze_json(scn):
+    js = os.path.join(scn, 'scenario.json')
+    run([PY, os.path.join(scn, 'scripts/build_vent_maze_v6.py'), js], ROOT)   # also writes mirrored frames and grates
+    run(['node', 'tools/arrival-spots.mjs', js, '--views', 'act1', '--write'], ROOT)
+    for script in ('apply_voice_pass.py', 'wire_death_sounds.py', 'wire_footsteps.py'):   # the maze build undoes these
+        run([PY, f'scripts/{script}'], scn)
+
+def opening():
+    opening_json(SCN)
+    run([PY, 'scripts/master_intro_audio.py'], SCN)    # rebuilds every mastered clip from its untouched source
+
+def maze():
+    maze_json(SCN)
+
+def scenario():
+    opening_json(SCN)
+    maze_json(SCN)
+
+def check():
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
+
+# ---- idempotence: everything on a copy ----------------------------------------------------------------------------
+SKIP = shutil.ignore_patterns('__pycache__', 'shots', 'full_log.json', '*.pyc')
+
+def _hashes(d):
+    out = {}
+    for base, dirs, files in os.walk(d):
+        dirs[:] = [x for x in dirs if x not in ('__pycache__', 'shots')]
+        for f in files:
+            p = os.path.join(base, f)
+            if f.endswith('.pyc'):
+                continue
+            with open(p, 'rb') as fh:
+                out[os.path.relpath(p, d)] = hashlib.sha1(fh.read()).hexdigest()
+    return out
+
+def _diff(name, a, b, show=14):
+    if a == b:
+        return 0
+    diff = list(difflib.unified_diff(a.splitlines(), b.splitlines(), f'{name} (a)', f'{name} (b)', n=0, lineterm=''))
+    changed = sum(1 for l in diff if l[:1] in '+-' and not l.startswith(('+++', '---')))
+    for l in diff[2:2 + show]:
+        print('    ' + l[:160])
+    if len(diff) > 2 + show:
+        print(f'    ... ({len(diff) - 2 - show} more diff lines)')
+    return changed
+
+def _paths(a, b, path='', out=None):
+    """Where two parsed JSON values differ, as readable paths (objects by id where they have one); 1 == 1.0."""
+    out = [] if out is None else out
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in list(a) + [k for k in b if k not in a]:
+            if k not in b: out.append(f'{path}.{k}: removed by the rebuild')
+            elif k not in a: out.append(f'{path}.{k}: added by the rebuild')
+            else: _paths(a[k], b[k], f'{path}.{k}', out)
+    elif isinstance(a, list) and isinstance(b, list):
+        ida = {x.get('id'): x for x in a if isinstance(x, dict) and 'id' in x}
+        idb = {x.get('id'): x for x in b if isinstance(x, dict) and 'id' in x}
+        if ida and len(ida) == len(a) and len(idb) == len(b):
+            for k in list(ida) + [k for k in idb if k not in ida]:
+                if k not in idb: out.append(f'{path}[{k}]: removed by the rebuild')
+                elif k not in ida: out.append(f'{path}[{k}]: added by the rebuild')
+                else: _paths(ida[k], idb[k], f'{path}[{k}]', out)
+        elif len(a) != len(b):
+            out.append(f'{path}: {len(a)} entries committed, {len(b)} rebuilt')
+        else:
+            for i, (x, y) in enumerate(zip(a, b)): _paths(x, y, f'{path}[{i}]', out)
+    elif a != b:
+        out.append(f'{path}: {json.dumps(a, ensure_ascii=False)[:60]} -> {json.dumps(b, ensure_ascii=False)[:60]}')
+    return out
+
+def idempotence():
+    """Copy the scenario folder to a temp dir, run the scenario.json steps there twice, and compare. Writes nothing in
+    the repo. Exit 1 if the second run changed any file in the copy."""
+    real = os.path.join(SCN, 'scenario.json')
+    with open(real, 'rb') as fh:
+        before_real = hashlib.sha1(fh.read()).hexdigest()
+    with tempfile.TemporaryDirectory(prefix='harvest-idem-') as tmp:
+        copy = os.path.join(tmp, os.path.basename(SCN))
+        print(f'copying {REL} to {copy} ...', flush=True)
+        shutil.copytree(SCN, copy, ignore=SKIP)        # copy2: keeps mtimes (apply_voice_pass compares recording times)
+        committed = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read()
+        print('\n=== run 1 (on the copy) ===')
+        opening_json(copy); maze_json(copy)
+        first, h1 = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read(), _hashes(copy)
+        print('\n=== run 2 (on the copy) ===')
+        opening_json(copy); maze_json(copy)
+        second, h2 = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read(), _hashes(copy)
+
+        print('\n=== result ===')
+        changed = sorted(k for k in set(h1) | set(h2) if h1.get(k) != h2.get(k))
+        n = _diff('scenario.json', first, second)
+        if changed:
+            print(f'NOT idempotent: the second run changed {len(changed)} file(s): {", ".join(changed[:10])}')
+            if n:
+                print(f'  scenario.json: {n} lines differ between run 1 and run 2 (shown above)')
+        else:
+            print('Idempotent: the second run changed nothing (scenario.json and every other file in the folder).')
+        print('\nDrift (the committed scenario.json against one rebuild, compared as data; informational):')
+        d = _paths(json.loads(committed), json.loads(first))
+        for path in d[:15]:
+            print('    ' + path)
+        if len(d) > 15:
+            print(f'    ... ({len(d) - 15} more)')
+        print(f'  {len(d)} value(s) differ: a hand edit the scripts will undo on the next rebuild, or a script that was not re-run'
+              if d else '  none: the committed file is what the scripts make')
+        if first != committed and not d:
+            print('  (the text differs only in number formatting: 1.0 against 1)')
+    with open(real, 'rb') as fh:
+        if hashlib.sha1(fh.read()).hexdigest() != before_real:
+            print('\nnote: the real scenario.json changed while this ran (someone else is editing it); this check never writes it.')
+    if changed:
+        sys.exit(1)
+
+# ---- prove: the soft-lock milestones ------------------------------------------------------------------------------
+# The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
+# joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
+# (running out only kills, and checkpoints recover). The first floor (the upper deck) is not proven exhaustively yet.
+INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
+MILESTONES = [
+    ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
+    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core']),
+    ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+]
+
+def prove():
+    for name, args in MILESTONES:
+        print(f'\n## {name}')
+        run(['node', '--max-old-space-size=7000', 'tools/softlock-search.mjs', JSON, '--views', 'act1', '--ignore-meters'] + args, ROOT)
+
+def play():
+    run(['node', 'run-all.cjs'], os.path.join(SCRIPTS, 'playthrough'))
+
+STEPS = {'art': art, 'audio': audio, 'opening': opening, 'maze': maze, 'scenario': scenario, 'check': check,
+         'idempotence': idempotence, 'prove': prove, 'play': play}
+ALL = ['art', 'audio', 'opening', 'maze', 'check', 'prove']
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if not args or args[0] in ('-h', '--help'):
+        sys.exit(__doc__)
+    bad = [a for a in args if a not in STEPS and a != 'all']
+    if bad:
+        sys.exit(f'unknown step: {", ".join(bad)} (steps: all, {", ".join(STEPS)})')
+    names = set(ALL if 'all' in args else args)
+    if 'scenario' in names and names & {'opening', 'maze'}:   # scenario is opening + maze: never run a step twice
+        names = (names - {'scenario'}) | {'opening', 'maze'}
+    for name in [n for n in STEPS if n in names]:
+        print(f'\n=== {name} ===', flush=True)
+        STEPS[name]()
+    print('\nAll steps passed.')
