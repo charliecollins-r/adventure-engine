@@ -90,7 +90,8 @@ breath = 0.7 + 0.3 * np.sin(2 * np.pi * tt * (6 / L))          # the ship breath
 drone = (np.sin(2 * np.pi * 41 * tt) * 0.55 + np.sin(2 * np.pi * 61.5 * tt + 1) * 0.25
          + np.sin(2 * np.pi * 82 * tt + 2) * 0.12 * (0.5 + 0.5 * np.sin(2 * np.pi * tt * (3 / L))))
 air = sfx.norm(sfx.band(sfx.noise(L + 2, kind='brown'), 30, 320)) * 0.35
-bed = seamless((drone + air) * breath, L)
+hiss = sfx.norm(sfx.band(sfx.noise(L + 2, kind='brown'), 250, 1400)) * 0.07   # air moving in the ducts, so it reads on small speakers
+bed = seamless((drone + air + hiss) * breath, L)
 for at_s, g, f0, f1 in ((9, 0.5, 72, 50), (31, 0.35, 64, 44), (47, 0.42, 80, 57)):
     bed += sfx.at(groan(3.5, f0, f1), at_s, L, gain=g, far=True)
 for at_s in (17.3, 17.6, 40.2):                                 # distant ticks somewhere in the walls
