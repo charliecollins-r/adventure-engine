@@ -1691,7 +1691,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes.
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting. A scenario that still has `setting.dev_skip` gets a warning (its buttons only show under `?dev`, but remove it before you publish).
 
 **Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
 
@@ -1803,7 +1803,8 @@ exhaustive, each starting where the last ended:
    optional rooms that only add states.
 
 Every stage must say `exhaustive` and `SOFT-LOCKED states: 0`. If a change of flags breaks a shortcut, the search
-starts from an impossible state: fix the shortcut in the generator. Remove `dev_skip` before release.
+starts from an impossible state: fix the shortcut in the generator. The shortcuts' buttons show only under `?dev`,
+so players never see them, but remove `dev_skip` before release (the validator and the packer warn while it is there).
 Isolation's four stages are its `make.py prove`.
 
 ### Package it
