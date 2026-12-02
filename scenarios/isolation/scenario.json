@@ -528,6 +528,11 @@
       "background_key": "cell_day",
       "background_file": "backgrounds/cell_day.webp",
       "objects": [
+        "gus_slot",
+        "gus_crouch",
+        "gus_crawl",
+        "dunleavy_face",
+        "kroll_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -838,6 +843,11 @@
       "background_key": "cell_night",
       "background_file": "backgrounds/cell_night.webp",
       "objects": [
+        "gus_slot",
+        "gus_crouch",
+        "gus_crawl",
+        "dunleavy_face",
+        "kroll_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -979,7 +989,9 @@
         "dandelion",
         "basketball",
         "sock_on_roof",
-        "drone"
+        "drone",
+        "gus_mirror",
+        "gus_hook"
       ],
       "on_enter": [
         {
@@ -1245,6 +1257,7 @@
         "kitchen_door",
         "dish_cart",
         "left_table",
+        "spoon_on_table",
         "tank",
         "ruiz",
         "chow_clock",
@@ -2183,12 +2196,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
@@ -2215,6 +2240,10 @@
                 {
                   "label": "Not today.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\" His keys jingle off down the tier."
@@ -2264,12 +2293,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
@@ -2296,6 +2337,10 @@
                 {
                   "label": "Not today.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\" His keys jingle off down the tier."
@@ -2350,12 +2395,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
@@ -2417,6 +2474,10 @@
                 {
                   "label": "Not tonight.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Your loss. That's one meal you don't get back.\""
@@ -2453,12 +2514,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
                     {
                       "type": "message",
                       "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
@@ -2521,6 +2594,10 @@
                   "label": "Not tonight.",
                   "then": [
                     {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
                       "type": "message",
                       "text": "\"Your loss. That's one meal you don't get back.\""
                     }
@@ -2541,12 +2618,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_face"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Footsteps stop. Kroll's flashlight hits my face through the glass. \"Something to say, Mulvaney?\"",
               "choices": [
                 {
                   "label": "No, Sergeant.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_face"
+                    },
                     {
                       "type": "message",
                       "text": "\"Didn't think so.\" The light moves on."
@@ -2556,6 +2645,10 @@
                 {
                   "label": "Tell him what you really think of him.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_face"
+                    },
                     {
                       "type": "game_over",
                       "result": "lose",
@@ -2674,6 +2767,44 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_slot"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 5,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "dunleavy_face"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I fold the stamps small and push them through the slot with my breakfast tray. Dunleavy's eyes go to them, then up and down the tier. \"Three hundred, I heard you owe,\" I say. \"This is a start.\" They vanish. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
             },
@@ -2709,6 +2840,44 @@
             }
           ],
           "then": [
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_slot"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 5,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "dunleavy_face"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14.\" He folds it into his shirt pocket like it's a love letter. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
@@ -2795,7 +2964,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      }
     },
     {
       "id": "door_window",
@@ -2889,8 +3063,8 @@
       "name": "Shoes",
       "description": "Shoes, the trusty, at the window with his food cart.",
       "position": {
-        "x": 816,
-        "y": 141
+        "x": 833,
+        "y": 300
       },
       "size": {
         "width": 34,
@@ -3047,6 +3221,26 @@
           "when": [],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_slot"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\" A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
             },
@@ -3107,7 +3301,21 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/face_shoes.png",
+        "frame_width": 34,
+        "frame_height": 119,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 1.0
+      },
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      }
     },
     {
       "id": "food_slot",
@@ -3169,7 +3377,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      }
     },
     {
       "id": "tray",
@@ -3348,6 +3561,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_crouch"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
             },
@@ -3372,6 +3605,26 @@
             }
           ],
           "then": [
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_crouch"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
@@ -3404,6 +3657,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_crouch"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
             },
@@ -3434,6 +3707,26 @@
             }
           ],
           "then": [
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_crouch"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
@@ -3527,7 +3820,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      }
     },
     {
       "id": "bunk",
@@ -5108,24 +5406,44 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "conditional_effect",
-              "when": [
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.2,
+              "effects": [
                 {
-                  "type": "flag_is",
-                  "flag": "chase_lit",
-                  "value": "true"
-                }
-              ],
-              "then": [
+                  "type": "hide_object",
+                  "object": "gus_crawl"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase"
-                }
-              ],
-              "else": [
+                  "type": "stop_hiding"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase_dark"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "chase"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "chase_dark"
+                    }
+                  ]
                 }
               ]
             }
@@ -5169,24 +5487,44 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "conditional_effect",
-              "when": [
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.2,
+              "effects": [
                 {
-                  "type": "flag_is",
-                  "flag": "chase_lit",
-                  "value": "true"
-                }
-              ],
-              "then": [
+                  "type": "hide_object",
+                  "object": "gus_crawl"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase"
-                }
-              ],
-              "else": [
+                  "type": "stop_hiding"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase_dark"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "chase"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "chase_dark"
+                    }
+                  ]
                 }
               ]
             }
@@ -5417,24 +5755,44 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "conditional_effect",
-              "when": [
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.2,
+              "effects": [
                 {
-                  "type": "flag_is",
-                  "flag": "chase_lit",
-                  "value": "true"
-                }
-              ],
-              "then": [
+                  "type": "hide_object",
+                  "object": "gus_crawl"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase"
-                }
-              ],
-              "else": [
+                  "type": "stop_hiding"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase_dark"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "chase"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "chase_dark"
+                    }
+                  ]
                 }
               ]
             }
@@ -5467,24 +5825,44 @@
               "text": "I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."
             },
             {
-              "type": "conditional_effect",
-              "when": [
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.2,
+              "effects": [
                 {
-                  "type": "flag_is",
-                  "flag": "chase_lit",
-                  "value": "true"
-                }
-              ],
-              "then": [
+                  "type": "hide_object",
+                  "object": "gus_crawl"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase"
-                }
-              ],
-              "else": [
+                  "type": "stop_hiding"
+                },
                 {
-                  "type": "set_view",
-                  "view": "chase_dark"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chase_lit",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "chase"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "chase_dark"
+                    }
+                  ]
                 }
               ]
             }
@@ -5521,6 +5899,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5
+      },
+      "walk_to": {
+        "x": 482,
+        "y": 600,
+        "facing": "up"
       }
     },
     {
@@ -6649,6 +7032,26 @@
           "when": [],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_mirror"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_mirror"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."
             },
@@ -6697,7 +7100,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 430,
+        "y": 640,
+        "facing": "up"
+      }
     },
     {
       "id": "cage_roof",
@@ -6781,6 +7189,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_hook"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_hook"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg."
             },
@@ -6878,7 +7306,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 465,
+        "y": 600,
+        "facing": "up"
+      }
     },
     {
       "id": "sock_on_roof",
@@ -6941,6 +7374,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_hook"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_hook"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg."
             },
@@ -6994,7 +7447,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 465,
+        "y": 600,
+        "facing": "up"
+      }
     },
     {
       "id": "drone",
@@ -7052,8 +7510,8 @@
       "name": "Preacher",
       "description": "An old man in the next cage.",
       "position": {
-        "x": 800,
-        "y": 250
+        "x": 875,
+        "y": 600
       },
       "size": {
         "width": 150,
@@ -7141,7 +7599,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/preacher.png",
+        "frame_width": 36,
+        "frame_height": 94,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.0
+      }
     },
     {
       "id": "yard_drain",
@@ -8892,6 +9359,10 @@
               "type": "set_flag",
               "flag": "spoon_gone",
               "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "spoon_on_table"
             }
           ]
         },
@@ -8932,6 +9403,10 @@
               "type": "set_flag",
               "flag": "spoon_gone",
               "value": "false"
+            },
+            {
+              "type": "show_object",
+              "object": "spoon_on_table"
             }
           ]
         }
@@ -9368,6 +9843,248 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_slot",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 760,
+        "y": 640
+      },
+      "size": {
+        "width": 152,
+        "height": 326
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_slot.png",
+        "frame_width": 61,
+        "frame_height": 98,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_crouch",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 760,
+        "y": 640
+      },
+      "size": {
+        "width": 152,
+        "height": 326
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_crouch.png",
+        "frame_width": 61,
+        "frame_height": 98,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_crawl",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 486.5,
+        "y": 596
+      },
+      "size": {
+        "width": 160,
+        "height": 290
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_crawl.png",
+        "frame_width": 64,
+        "frame_height": 87,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "layer": "front"
+    },
+    {
+      "id": "gus_mirror",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 430,
+        "y": 640
+      },
+      "size": {
+        "width": 128,
+        "height": 389
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_mirror.png",
+        "frame_width": 56,
+        "frame_height": 127,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.3,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_hook",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 465,
+        "y": 600
+      },
+      "size": {
+        "width": 121,
+        "height": 367
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_hook.png",
+        "frame_width": 56,
+        "frame_height": 127,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.17,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "dunleavy_face",
+      "name": "Dunleavy",
+      "description": "Dunleavy, at the door window.",
+      "position": {
+        "x": 833,
+        "y": 300
+      },
+      "size": {
+        "width": 34,
+        "height": 159
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Dunleavy"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/face_dunleavy.png",
+        "frame_width": 34,
+        "frame_height": 119,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 1.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "kroll_face",
+      "name": "Kroll",
+      "description": "Kroll, at the door window.",
+      "position": {
+        "x": 833,
+        "y": 300
+      },
+      "size": {
+        "width": 34,
+        "height": 159
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/face_kroll.png",
+        "frame_width": 34,
+        "frame_height": 119,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 1.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "spoon_on_table",
+      "name": "Spoon",
+      "description": "A steel spoon left on the table.",
+      "position": {
+        "x": 240,
+        "y": 556.7
+      },
+      "size": {
+        "width": 65,
+        "height": 43
+      },
+      "visual": {
+        "color": "rgba(240,220,120,0.50)",
+        "label": "Spoon"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/spoon_on_table.png",
+        "frame_width": 130,
+        "frame_height": 65,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5,
         "pass_through": true
       }
     }

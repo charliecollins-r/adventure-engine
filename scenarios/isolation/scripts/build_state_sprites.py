@@ -18,6 +18,7 @@ EDITS = {
     'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
     'food_slot_open': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
     'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
+    'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the painting before the spoon came out
 }
 # Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
 # these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).

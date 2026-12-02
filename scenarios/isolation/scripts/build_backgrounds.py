@@ -17,8 +17,20 @@ def pixelate(rgb):
     img = img.quantize(colors=COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
     return img.resize(OUT, Image.NEAREST)
 
+# Mask edits that change a room for good: (original, edit, box in raw 1376x768 pixels). Only the box is taken
+# from the edit; the rest stays the original painting. The chow hall's spoon is a sprite (build_state_sprites.py).
+MERGES = {'chow_hall': ('backgrounds/raw/chow_hall_original.webp', 'backgrounds/edits/spoon_gone_edit.webp', (300, 548, 390, 592))}
+
+def merge(original, edit, box):
+    o = Image.open(original).convert('RGB')
+    e = Image.open(edit).convert('RGB').resize(o.size, Image.LANCZOS)
+    o.paste(e.crop(box), box[:2])
+    return o
+
 if __name__ == '__main__':
     import glob, os
+    for room, (orig, edit, box) in MERGES.items():
+        merge(orig, edit, box).save(f'backgrounds/raw/{room}_raw.webp', lossless=True)
     for raw in sorted(glob.glob('backgrounds/raw/*_raw.webp')):
         name = os.path.basename(raw)[:-len('_raw.webp')]
         pixelate(np.asarray(Image.open(raw).convert('RGB'))).save(f'backgrounds/{name}.webp', lossless=True)
