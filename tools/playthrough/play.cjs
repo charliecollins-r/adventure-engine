@@ -40,6 +40,9 @@ async function main(argv) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await load(page, base, id, false, opts.settle);
+  // a dev-server hot reload mid-run restarts the game and garbles the rest of the route: count it, say so
+  let reloads = 0;
+  page.on('load', () => { reloads += 1; });
 
   const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
   const state = () => page.evaluate(() => {
@@ -147,10 +150,12 @@ async function main(argv) {
   const end = await state();
   log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
   log.push(`Route errors: ${failures}. Page errors: ${errors.length ? errors.join(' | ') : 'none'}.`);
+  if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
   fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
-  console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`);
+  console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
+    + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));
   await browser.close();
-  return { failures, pageErrors: errors.length, won: !!(end.over && end.over.result === 'win') };
+  return { failures: failures + reloads, pageErrors: errors.length, reloads, won: !!(end.over && end.over.result === 'win') };
 }
 
 module.exports = { main };

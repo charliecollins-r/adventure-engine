@@ -379,6 +379,8 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 
 Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example of the scripts; build yours on the shared kit below instead of copying its helpers.
 
+**For a big scenario, read ADVENTURE_BUILDER.md → "Building a Big Scenario From Scripts" first.** It covers when to switch from hand-written JSON to a generator, declaring each object once with advkit, tagging sounds where the line is written, the art scripts, `make.py` (`all`, `art`, `audio`, `scenario`, `check --strict`, `prove`, `play`), the playthrough route and tour, proving the game in milestones from `setting.dev_skip`, the puzzle graph, packaging with `--with-sources`, The Harvest as a half-generated example, and a checklist.
+
 **Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
 - `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
 - `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`).
@@ -1391,22 +1393,23 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
 
-**Big games outgrow the default cap.** The search stops at 2,000,000 states and then says `CAPPED` (its results are only a lower bound, and "start state can win: NO" may just mean it ran out of room). About two dozen independent pickups multiply the orders a player can do things in. Raise the cap and node's memory (`node --max-old-space-size=13000 tools/softlock-search.mjs … --max 7000000`: Isolation's three rooms finished exhaustively at 2.16 million states), and prove the second half on its own from a `setting.dev_skip` shortcut with `--from-dev-skip`.
+**Big games.** The search stores each state in a few dozen bytes and goes layer by layer: a one-way flag, state, visibility or item (only ever set one way) can never be undone, so once every state with N of them done has been expanded, none can be reached again and that layer's visited set is freed. The result is exactly that of a plain search (every move is checked; a variable caught going back is dropped and the search restarts without it). Progress goes to stderr every million states, and the last line gives the time and peak memory. It stops at 2,000,000 states by default and then says `CAPPED` (only a lower bound: "start state can win: NO" may just mean it ran out of room), so raise the cap for a bigger game: `node --max-old-space-size=12000 tools/softlock-search.mjs … --goal win --max 400000000`. Memory is rarely the limit now (about 100 bytes per state); time is (a few thousand states a second). About two dozen independent pickups multiply the orders a player can do things in, so a four-room game can run to tens of millions of states.
 
-**Prove a big game in milestones.** Isolation's four rooms pass 13 GB in one search, so it is proven in four exhaustive pieces:
+**Prove a big game in milestones** when the whole search takes too long. Isolation is also proven in four exhaustive pieces:
 1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, the guard bribed, drop day.
 2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game; remove it before release.
 3. **Search each piece from its shortcut to the next milestone.** A goal needs a value (`flag:bribed=true`; `flag:bribed` alone is never met and reads as "unreachable, everything soft-locked"). Leave out a room that can't matter yet (`--exclude chow`).
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
-$N --exclude chow --goal flag:kite_read=true                  # 5,251,140 states, 0 soft-locked, 8 actions
-$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # 4,850,040 states, 0 soft-locked, 6 actions
-$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # 601,376 states, 0 soft-locked, 9 actions
-$N --from-dev-skip --dev-skip 0 --goal win                    # 29,383 states, 0 soft-locked, 17 actions
+N="node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 400000000"
+$N --goal win                                                 # the whole game in one search
+$N --exclude chow --goal flag:kite_read=true                  # the start to the kite read
+$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # "Skip: kite read" to the order sent
+$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # "Skip: plan sent" to Dunleavy bribed
+$N --from-dev-skip --dev-skip 0 --goal win                    # "Skip: drop day" to the win
 ```
 
-If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command.
+If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command. `--no-layers` turns the layering off (same answer, more memory; useful only to cross-check).
 
 **A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`.
 

@@ -5,6 +5,8 @@ import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolv
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
+import { VERB_ICONS } from '../cursors';
+import { createPortal } from 'react-dom';
 import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
 import { CharacterSprite } from './CharacterSprite';
@@ -120,7 +122,7 @@ const styles: Record<string, CSSProperties> = {
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   fsMessagePanel: {
-    background: 'rgba(6, 5, 3, 0.86)', border: 'none', borderTop: 'none', borderRadius: '6px',
+    background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
   },
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
@@ -395,6 +397,25 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const nudgeMode = scenario.setting.verb_nudge !== false
     && (scenario.setting.tutorial?.style === 'nudge' || !(scenario.setting.tutorial?.steps?.length));
   const [verbCycles, setVerbCycles] = useState(0);
+  // The verbs the player has acted with (clicked something with), for the nudge: it stays until all four have been used
+  const [usedVerbs, setUsedVerbs] = useState<string[]>([]);
+  const markVerbUsed = useCallback((v: string) => {
+    if (['look', 'move', 'hand', 'talk'].includes(v)) setUsedVerbs((u) => (u.includes(v) ? u : [...u, v]));
+  }, []);
+  // (b) a right-click shows the new verb's icon large beside the pointer for a moment
+  const pointerRef = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const mv = (e: MouseEvent) => { pointerRef.current = { x: e.clientX, y: e.clientY }; };
+    window.addEventListener('mousemove', mv, true);
+    window.addEventListener('mousedown', mv, true);
+    return () => { window.removeEventListener('mousemove', mv, true); window.removeEventListener('mousedown', mv, true); };
+  }, []);
+  const [verbFlash, setVerbFlash] = useState<{ n: number; x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!verbFlash) return;
+    const t = window.setTimeout(() => setVerbFlash((f) => (f && f.n === verbFlash.n ? null : f)), 1000);
+    return () => window.clearTimeout(t);
+  }, [verbFlash]);
   const [nudgeReady, setNudgeReady] = useState(false);
   const [tutIndex, setTutIndex] = useState<number | null>(null);
   const tutRef = useRef<number | null>(null);
@@ -1258,6 +1279,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      if (!itemId) markVerbUsed(activeVerb);
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
@@ -1302,6 +1324,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [engine, scenario]);
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
+    if (!selectedItem) markVerbUsed(activeVerb);
     if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
       startWalk(point, null);
       bump();
@@ -1370,6 +1393,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     });
     setSelectedItem(null);
     setVerbCycles((n) => n + 1);
+    setVerbFlash((f) => ({ n: (f?.n ?? 0) + 1, ...pointerRef.current }));
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
@@ -2048,9 +2072,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} visible={nudgeReady && (simpleVerbs ? verbCycles < 3 : usedVerbs.length < 4) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
+        {verbFlash && !simpleVerbs && VERB_ICONS[activeVerb] && createPortal(
+          <img key={verbFlash.n} data-verb-flash={activeVerb} src={VERB_ICONS[activeVerb]} alt="" aria-hidden width={56} height={56}
+            style={{ position: 'fixed', left: verbFlash.x + 26, top: verbFlash.y - 34, zIndex: 300, pointerEvents: 'none', imageRendering: 'pixelated',
+              filter: 'drop-shadow(0 0 6px rgba(240,200,90,0.7)) drop-shadow(0 2px 3px #000)', animation: 'ae-verb-flash 1s ease-out forwards' }} />, document.body,
+        )}
+        {verbFlash && <style>{'@keyframes ae-verb-flash { 0% { opacity: 0; transform: scale(0.6); } 15% { opacity: 1; transform: scale(1.08); } 30% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }'}</style>}
         {tipVisible && tutIndex !== null && (
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
@@ -2124,7 +2154,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           />
   );
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
-  const fsLine = Math.round(540 * stageScale * 0.022);
+  const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03));
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   const messageBlock = (
     <>
@@ -2135,7 +2165,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
                 <p key={i} data-radio-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#9ad0e0' }}>
-                  <span style={{ fontSize: '10px', letterSpacing: '2px', color: '#5a8a9a', marginRight: '8px', fontStyle: 'normal' }}>RADIO</span>{msg}
+                  <span style={{ fontSize: fullscreen ? `${Math.max(11, Math.round(fsLine * 0.62))}px` : '10px', letterSpacing: '2px', color: '#7ab4c6', marginRight: '8px', fontStyle: 'normal', fontWeight: 'bold', verticalAlign: '0.1em' }}>RADIO</span>{msg}
                 </p>
               ) : ls?.style === 'telepathic' ? (
                 <p key={i} data-telepathic-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
@@ -2214,7 +2244,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
                 labelPx={hudPx}
-                usingPx={Math.round(540 * stageScale * 0.022)}
+                usingPx={fsLine}
               />
             </div>
           )}

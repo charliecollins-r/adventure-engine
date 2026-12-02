@@ -95,7 +95,7 @@ export function InventoryPanel({
           <button
             key={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(66, Math.round(labelPx * 5.8)), padding: '4px 3px 3px', gap: 2,
+              position: 'relative', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6)), padding: '4px 3px 3px', gap: 2,
               backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
