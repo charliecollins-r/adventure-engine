@@ -815,6 +815,8 @@ export interface KeypadKey {
   /** A colour key: a round button filled with this colour (CSS colour), no text; entered keys show as dots of it.
    *  Two keys may share a value (two yellows that both count as yellow). */
   color?: string;
+  /** A sound played when this key is pressed (a setting.sounds key or a file path), e.g. a different note per colour. */
+  sound?: string;
 }
 
 export interface PuzzleWidgetConfig {
@@ -829,6 +831,10 @@ export interface PuzzleWidgetConfig {
   fail_text?: string[];
   /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
   look?: 'console' | 'wood';
+  /** A sound for every key press without its own `sound` (a setting.sounds key or a file path). */
+  press_sound?: string;
+  /** A sound when a wrong code is entered (the buttons blink and start over). */
+  fail_sound?: string;
   [key: string]: unknown;
 }
 

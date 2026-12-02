@@ -8,11 +8,13 @@ interface KeypadWidgetProps {
   onKeyPress: () => void;
   onSubmit: (entry: string[]) => WidgetSubmitResult;
   onClose: () => void;
+  /** Plays a key's sound or the fail sound (a setting.sounds key or a file path). */
+  playSound?: (sound: string) => void;
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = (cfg.keys ?? []).map(normalize);
   const sol = cfg.solution;
@@ -35,6 +37,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   const press = (k: KeypadKey) => {
     if (entry.length >= length) return;
     onKeyPress();
+    const keySound = k.sound ?? cfg.press_sound;
+    if (keySound) playSound?.(keySound);
     const next = [...entry, k.value];
     setEntry(next);
     setPressed((p) => [...p, k]);
@@ -43,6 +47,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       setTimeout(() => {
         const result = onSubmit(next);
         if (!result.solved) {
+          if (cfg.fail_sound) playSound?.(cfg.fail_sound);
           setFeedback(result.feedback ?? 'Nothing happens.');
           setFlash(true);
           setTimeout(() => { setFlash(false); setEntry([]); setPressed([]); }, 450);

@@ -1704,6 +1704,9 @@ export class ScenarioEngine {
             const epoch = this.epoch;
             setTimeout(() => {
               if (epoch !== this.epoch) return;
+              // A new voiced line replaces whatever is still on screen (an opening told in delayed lines would
+              // otherwise stack: the last line lingering under the one being said).
+              if (delayedEffects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
               this.applyEffects(delayedEffects);   // message effects add their own lines to _messages
               this.checkGameEndConditions();
               this.changeListener?.();

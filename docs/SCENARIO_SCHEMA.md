@@ -949,7 +949,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` (all optional) | Override the player sprite placement for the rest of the session. See [Character Sprite](#character-sprite). |
 | `equip_item` / `unequip_item` | `item` | Equip or unequip a held item that has a `wearable` overlay (`{slot, sprite_file, frame_width, frame_height, offset_x, offset_y, scale?, auto_equip?}`), drawn on top of the character. `add_item` auto-equips when `auto_equip` is true; `remove_item` unequips. |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`), or a file path relative to the scenario folder. Keys with no match are tried as paths. |
-| `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. Chain voiced lines by delaying each by the clip lengths before it. |
+| `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects. Chain voiced lines by delaying each by the clip lengths before it. A delayed voiced `message` replaces the lines still on screen (so a spoken opening never stacks two lines); an unvoiced one is added under them. |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a `setting.cutscenes` entry full screen (skippable), then apply `then` (usually a `set_view`). With `wake: true` the wake-up staging (`setting.wake`) follows in the view `then` leads to, and the prologue ends. Anything still waiting in a `delay_then` is cancelled. |
 | `camera_zoom` | `focus` ([x, y], 960x720), `zoom`, `seconds`? (default 1.2) | Push the room's camera in on a point and hold there, so the player looks where you want before something happens (The Harvest: he walks into the Security Hub, looks around, then the camera pushes in on the Stasis Hold monitor and its feed plays). It springs back when the room changes or a cutscene ends; `zoom: 1` eases back out. The room stays playable. |
 | `random_message` | `messages` | Show one message randomly from an array. Good for variety. |
@@ -1092,7 +1092,7 @@ The solution lives in the player's head, not in a flag. Anyone who knows the cod
 
 | Config Field | Type | Required | Description |
 |-------------|------|----------|-------------|
-| `keys` | `(string \| {value, label?, image?, color?})[]` | yes | Keys in display order. A plain string is both value and label. `image` is a path relative to the scenario folder (transparent PNG; rendered about 56px). `color` (any CSS colour) makes a colour key: a round glossy button in that colour with no text (the label is its tooltip), and entered keys show as dots of that colour, so a child who can't read can use it. Two keys may share a `value` when each has its own `color` or `image` (two yellows that both count as yellow), so the widget can match a painted panel exactly. |
+| `keys` | `(string \| {value, label?, image?, color?, sound?})[]` | yes | Keys in display order. A plain string is both value and label. `image` is a path relative to the scenario folder (transparent PNG; rendered about 56px). `color` (any CSS colour) makes a colour key: a round glossy button in that colour with no text (the label is its tooltip), and entered keys show as dots of that colour, so a child who can't read can use it. Two keys may share a `value` when each has its own `color` or `image` (two yellows that both count as yellow), so the widget can match a painted panel exactly. `sound` (a `setting.sounds` key or a file path) plays when that key is pressed, e.g. a different note per colour. |
 | `solution` | `string[]` or `string` | yes | Key **values** in order. A string is split into characters (for digit keypads like `"7319"`). |
 | `code_length` | number | no | Keys per attempt. Default: length of `solution`. |
 | `columns` | number | no | Key grid columns. Default 4. |
@@ -1100,6 +1100,8 @@ The solution lives in the player's head, not in a flag. Anyone who knows the cod
 | `prompt` | string | no | Line of flavour text under the title. |
 | `fail_text` | string[] | no | In-widget feedback for wrong entries, cycled in order. |
 | `look` | string | no | The panel: `"console"` (default, a dark machine panel) or `"wood"` (a warm wooden panel with a cream face, for storybook rooms). Pick the one that fits the room. |
+| `press_sound` | string | no | A sound for every key press that has no `sound` of its own. |
+| `fail_sound` | string | no | A sound when a wrong code is entered (the buttons blink and start over). |
 
 #### Overlay widget fields
 

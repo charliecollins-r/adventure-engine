@@ -1800,6 +1800,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onKeyPress={handleWidgetKey}
           onSubmit={handleWidgetSubmit}
           onClose={handleWidgetClose}
+          playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
         />
       )}
 
