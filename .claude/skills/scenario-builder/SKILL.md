@@ -99,6 +99,56 @@ Keep the human out of these rounds. The only things to ask for are the ones you 
 
 Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
 
+### Work in Parallel: Sub-agents Make It Fast
+
+If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
+
+**What is safe to run in parallel.** The rule is **one owner per file**. Two agents writing the same file is how work gets lost.
+
+| Lane | Owns | Runs in parallel with |
+| --- | --- | --- |
+| Content | The scenario's generator (`scripts/build_scenario.py`) and therefore `scenario.json`. One agent only. | Everything else |
+| Art | Sprite and background build scripts and their outputs. It edits `scenario.json` only through small load-patch-write scripts, or hands the values to the content agent. | Content, audio, engine, docs |
+| Audio | Sound recipes, songs, beds, voice clips, `audio/CREDITS.md` | Content, art, engine, docs |
+| Engine | One feature per agent, in `client/src/`: schema doc, types, engine, component, tests | Content, art, audio |
+| Docs and tools | The guides, `tools/` | Everything, unless it touches the same doc |
+| Read-only | Reviews, audits, playthrough and tour capture, plans | Always safe |
+
+- **Read-only work is always safe**: run the five review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
+- **Shared files** that several lanes need, such as `ScenarioPlayer.tsx` or `CLAUDE.md`: brief each agent to check `git diff` first, re-read right before each edit, keep edits small and local, and stage only its own lines.
+- **Generated JSON**: only the generator writes it. If two agents must patch it, each loads, patches only its own keys, writes it straight back and validates. Neither ever writes from a copy it read earlier.
+- Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
+
+**A pipeline, not batches.**
+1. Start the five panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
+2. As soon as two or three reviews agree on something, start a fix agent on it. Forward each later review to that fix agent as it lands.
+3. When the fixes land, a capture agent re-records the playthrough, the tour, the script dump and the audio facts for the next round. It also writes a list of each earlier finding as fixed, not fixed, or needs the human, checked against the running game.
+4. Meanwhile, start the jobs nobody is waiting on: a soft-lock proof, a tool the reviews asked for, a docs chapter, the human's runbook with its pictures inline.
+
+**Brief every agent like a colleague who has never seen the project.** The brief is all it knows. Give it:
+- the goal;
+- the files to read first;
+- exactly what it owns and what it must not touch;
+- the other agents working nearby, and how to share with them;
+- the proof to run before it commits: type check, tests, validator, soft-lock search, the playthrough, and screenshots it must look at;
+- the commit rules: only its own files, wait and retry if `.git/index.lock` exists, never commit screenshots or scratch files, and the commit message footer;
+- what to report: commits, what it skipped and why, proof numbers, and asks for the human with complete prompts.
+
+Tell agents not to spend money: credits, paid APIs. They list what needs it, with an estimate, and you ask the human.
+
+**Your job while they work.**
+- Commit agents' in-progress files as checkpoints only when the type check passes and the scenario validates, so nothing is lost if a session ends. Leave scratch files out.
+- Keep a progress page current if the human wants one: what each agent is doing, scores per round, and the improvements and their status.
+- Schedule a check-in every 40 minutes or so to look for newly unblocked work.
+- Pass the human only what needs them, as one batched report or runbook with every picture to attach embedded, in order.
+
+**Traps we hit.**
+- **Hot reload:** browser runs break when another agent edits the client mid-run. The dev server reloads and the game restarts. Make the harness detect a page reload and fail loudly, then re-run.
+- **Memory:** heavy jobs together exhaust it. Big soft-lock searches plus several browsers ran out at 13 GB. Run proofs one at a time, or use milestone proofs.
+- **Mixed commits:** one agent's files get swept into another's checkpoint commit. That's harmless; have each agent confirm its final version is in HEAD rather than re-committing.
+- **Inconsistent ids:** dashboard rows written under two names (`tilly` vs the scenario's real id) split the data. Use the scenario's real id everywhere.
+- **Generator drift:** a generator rebuild can silently undo hand edits made elsewhere. Put every edit in the generator, and check with `make.py check --strict`.
+
 ### Fast path: a playable one-room adventure in minutes
 
 A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
