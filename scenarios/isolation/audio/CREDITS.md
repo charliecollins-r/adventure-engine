@@ -7,6 +7,8 @@
 
 Everything else is a synthesised stand-in made by `scripts/make_audio.py`: the room tone, wind, hum, drips, steam and
 boiler in the beds (`tools/sfx.py`), every effect (`slot_clank`, `door_slam`, `pipe_knock`, `flush`, `saw_rasp`,
-`drone_buzz`, `camera_servo`, `padlock_snap`, `pickup`, `score`, `death`), and the music, written as song files in
+`drone_buzz`, `camera_servo`, `padlock_snap`, `pickup`, `score`, `death`, `combine`, `door_clunk`), Gus's rubber-sandal
+footsteps (`steps/sandal_1..4` on concrete, `steps/tile_1..4` on wet tile, `steps/brick_1..4` on gritty tunnel brick,
+from `sfx.footstep()`), and the music, written as song files in
 `songs/` and rendered with AdLib-style FM voices by `tools/chiptune.py`. A real recording replaces any of them at the
 same path; credit it here and in `metadata.credits`.
