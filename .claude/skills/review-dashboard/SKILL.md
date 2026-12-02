@@ -14,7 +14,7 @@ Red: anything else.
 
 ## 1. Which scenarios
 
-The showcase set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`. A scenario whose
+The showcase set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `isolation`. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. A scenario whose
 `reviews/<id>/latest.json` is newer than its last commit under `scenarios/<id>/` doesn't need a new run (nothing
 changed since); say so and reuse it, unless the owner asked for a fresh run.
 
