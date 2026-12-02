@@ -1482,7 +1482,7 @@ A **cycle** is a rhythm on the game clock with named phases: a lung breathing in
               "offset": 0, "views": ["warren_1", "warren_2"] } ]
 ```
 
-`cycle_is` reads it. `offset` puts cycles out of step; `when` switches it off; a phase's `sound` and `message` are given only to a player in one of `views`. A sprite can follow a cycle: `"sprite": { ..., "sync_cycle": "gut_breath" }` spreads its frames over the period (a throat opening and closing), and `"frame_when": [ { "when": [...], "frame": 1 } ]` picks a still frame by state (a membrane shut during a surge).
+`cycle_is` reads it. `offset` puts cycles out of step; `when` switches it off; a phase's `sound` and `message` are given only to a player in one of `views` (the message is added after any line already showing, never in its place). A sprite can follow a cycle: `"sprite": { ..., "sync_cycle": "gut_breath" }` spreads its frames over the period (a throat opening and closing), and `"frame_when": [ { "when": [...], "frame": 1 } ]` picks a still frame by state (a membrane shut during a surge).
 
 Gate an exit on a cycle with ordinary interactions: put the `cycle_is` one first.
 

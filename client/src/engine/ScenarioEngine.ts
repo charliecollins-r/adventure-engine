@@ -719,7 +719,8 @@ export class ScenarioEngine {
       if (first || !ph || !c.views?.includes(this._currentViewId)) continue;
       const def = c.phases.find((x) => x.id === ph);
       if (def?.sound) { this._pendingSounds.push(this.scenario.setting.sounds?.[def.sound] ?? def.sound); changed = true; }
-      if (def?.message) { this._messages = [def.message]; changed = true; }
+      // added after whatever line is showing, never in its place (it used to wipe the hero's line mid-read)
+      if (def?.message) { this._messages = [...this._messages, def.message]; changed = true; }
     }
     return changed;
   }
