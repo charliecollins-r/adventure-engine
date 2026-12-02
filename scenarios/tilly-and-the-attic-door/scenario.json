@@ -443,28 +443,6 @@
             ]
           }
         }
-      ],
-      "on_enter": [
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "toy_chest",
-              "state": "open"
-            },
-            {
-              "type": "flag_not",
-              "flag": "drawing_seen"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Wait! There was a drawing pinned inside the chest lid. I should look at it!"
-            }
-          ]
-        }
       ]
     },
     {
@@ -501,12 +479,20 @@
           ]
         }
       ],
-      "background_file": "backgrounds/chest_closeup.webp"
+      "background_file": "backgrounds/chest_closeup.webp",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "chest_visited",
+          "value": "true"
+        }
+      ]
     }
   ],
   "flags": {
     "drawing_seen": "false",
-    "lock_missed": "false"
+    "lock_missed": "false",
+    "chest_visited": "false"
   },
   "items": [
     {
@@ -2839,6 +2825,40 @@
               ]
             }
           ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "drawing_missed",
+      "description": "She leaves the open chest's close-up without looking at the drawing",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "attic"
+          },
+          {
+            "type": "object_state",
+            "object": "toy_chest",
+            "state": "open"
+          },
+          {
+            "type": "flag_not",
+            "flag": "drawing_seen"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chest_visited"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "message",
+          "text": "Wait! There was a drawing pinned inside the chest lid. I should look at it!"
         }
       ]
     }

@@ -662,6 +662,7 @@ export class ScenarioEngine {
       this._currentViewId = previous;
       this._characterPos = prevPos;
       this._messages = [];
+      this.runEvents();   // stepping back out of a close-up is an action too (an event can notice what was missed)
     }
   }
 

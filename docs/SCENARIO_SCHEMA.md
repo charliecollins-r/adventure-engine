@@ -1347,7 +1347,7 @@ Named events triggered by conditions. For narrative beats and timed occurrences.
 | `one_shot` | boolean | yes | If true, fires only once. If false, fires every time conditions are met. |
 | `effects` | effect[] | yes | What happens when the event fires. |
 
-Events are evaluated after every player action (interaction, item use, combination, dialogue choice, widget entry). An event fires when its `trigger` **becomes** true: a `one_shot: false` event fires again only after its trigger has been false in between, so "noise above 49" warns once per crossing, not on every click. `one_shot: true` events fire at most once per game. Any condition type works as a trigger, including `all_of`/`any_of`.
+Events are evaluated after every player action (interaction, item use, combination, dialogue choice, widget entry, and the back button out of a close-up, so an event can notice the player leaving a close-up without the clue: Tilly's `drawing_missed`). An event fires when its `trigger` **becomes** true: a `one_shot: false` event fires again only after its trigger has been false in between, so "noise above 49" warns once per crossing, not on every click. `one_shot: true` events fire at most once per game. Any condition type works as a trigger, including `all_of`/`any_of`.
 
 *Not implemented yet:* triggers whose type starts with `time_` (`time_after`, `time_before`) need the game clock and are skipped, and `trigger_event` is still a no-op.
 

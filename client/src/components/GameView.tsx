@@ -194,7 +194,7 @@ export function GameView({
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
-    : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
+    : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
 
   const toWorld = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

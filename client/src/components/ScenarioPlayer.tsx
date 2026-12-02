@@ -1829,7 +1829,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       {/* Game over overlay */}
       {gameOverResult && endCardUp && (
         <div data-game-over={gameOverResult.won ? 'win' : 'death'}
-          style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both' } : {}) }}>
+          style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both',
+            // a win is warm and lit, not a dark curtain: the room stays visible through an amber glow
+            backgroundColor: 'transparent', background: 'radial-gradient(ellipse at 50% 45%, rgba(96,54,16,0.66) 0%, rgba(62,34,10,0.62) 55%, rgba(25,12,4,0.7) 100%)' } : {}) }}>
           <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
           <div
             style={{
