@@ -12539,6 +12539,24 @@
               "type": "set_flag",
               "flag": "cam_warned",
               "value": "true"
+            },
+            {
+              "type": "camera_zoom",
+              "focus": [606, 175],
+              "zoom": 1.6,
+              "seconds": 0.8
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.5,
+              "effects": [
+                {
+                  "type": "camera_zoom",
+                  "focus": [480, 360],
+                  "zoom": 1,
+                  "seconds": 1.2
+                }
+              ]
             }
           ]
         },
