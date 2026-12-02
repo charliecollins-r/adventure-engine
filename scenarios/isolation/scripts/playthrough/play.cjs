@@ -10,6 +10,7 @@
 //   {"do": "combine", "a": "item", "b": "item"}
 //   {"do": "examine", "item": "kite"}
 //   {"do": "note", "text": "Day 2: the showers"}                               a heading in the log
+//   {"do": "waitcycle", "cycle": "camera_sweep", "phase": "away"}               wait (up to 20 s) for a cycle's phase, as a player watching would
 // Optional on any step: "wait" (ms after it, default 900; poses and delays need more), "shot": false.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -37,7 +38,7 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
     return {
       view: e.getCurrentView().id, messages: e.getMessages(), items: e.getInventoryIds(), score: e.getScore(),
       dialogue: d ? { prompt: d.prompt, choices: d.choices.map((c) => c.label) } : null,
-      over: e.isGameOver() ? e.getGameOverResult() : null,
+      over: e.isGameOver() ? (({ won, title, text }) => ({ result: won ? 'win' : 'lose', title, reason: text }))(e.getGameOverResult()) : null,
     };
   });
   const opening = await state();
@@ -49,6 +50,12 @@ fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
     n += 1;
     const id = String(n).padStart(3, '0');
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (step.do === 'waitcycle') {
+      await page.waitForFunction(([c, ph]) => window.__engine.getCyclePhase(c) === ph, [step.cycle, step.phase], { timeout: 20000, polling: 100 });
+      await page.waitForTimeout(400);
+      log.push(`*(waits until the ${step.cycle} is ${step.phase})*`, '');
+      continue;
+    }
     const result = await page.evaluate((s) => {
       const e = window.__engine;
       e.dismissMessages();

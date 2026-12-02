@@ -4,7 +4,8 @@
 //   node scenarios/isolation/scripts/playthrough/tour.cjs <out-dir> [tour.json]
 //
 // tour.json: a list of stops { "name": "cell-night-dummy", "effects": [ ...engine effects to set the state... ],
-//   "steps": [ ...optional play.cjs-style steps to run after (an action that kills, a pose) ... ], "wait": ms }
+//   "steps": [ ...optional play.cjs-style steps to run after (an action that kills, a pose) ... ], "wait": ms,
+//   "until": ["camera_sweep", "watching"]: advance the game clock until that cycle is in that phase first }
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -24,11 +25,12 @@ fs.mkdirSync(out, { recursive: true });
     await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
     await page.waitForTimeout(2500);
     await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });
-    const lines = await page.evaluate(async ({ effects, steps }) => {
+    const lines = await page.evaluate(async ({ effects, steps, until }) => {
       const e = window.__engine;
       const said = [];
       e.dismissMessages();
       if (effects) e.runEffects(effects);
+      for (let n = 0; until && n < 60 && e.getCyclePhase(until[0]) !== until[1]; n++) e.advanceClock(0.5);
       for (const s of steps || []) {
         if (s.do === 'interact') e.interact(s.obj, s.verb, s.item);
         else if (s.do === 'combine') e.combineItems(s.a, s.b);
@@ -41,7 +43,7 @@ fs.mkdirSync(out, { recursive: true });
       window.__bump && window.__bump();
       said.push(...e.getMessages());
       const over = e.isGameOver() ? e.getGameOverResult() : null;
-      if (over) said.push(`GAME OVER (${over.result}): ${over.title || ''} ${over.reason || ''}`);
+      if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return said;
     }, stop);
     await page.waitForTimeout(stop.wait ?? 1500);
