@@ -1257,6 +1257,8 @@
       "background_key": "chow_hall",
       "background_file": "backgrounds/chow_hall.webp",
       "objects": [
+        "chow_shoes",
+        "chow_guard",
         "serving_line",
         "kitchen_door",
         "dish_cart",
@@ -10312,6 +10314,66 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "chow_shoes",
+      "name": "Shoes",
+      "description": "Shoes, behind the counter.",
+      "position": {
+        "x": 600,
+        "y": 393.3
+      },
+      "size": {
+        "width": 108,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Shoes"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chow_shoes.png",
+        "frame_width": 43,
+        "frame_height": 48,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "chow_guard",
+      "name": "Guard",
+      "description": "The CO at the detector.",
+      "position": {
+        "x": 765,
+        "y": 513.3
+      },
+      "size": {
+        "width": 138,
+        "height": 280
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Guard"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chow_guard.png",
+        "frame_width": 55,
+        "frame_height": 84,
+        "columns": 15,
+        "rows": 1,
+        "frame_rate": 1.5,
         "scale": 2.5,
         "pass_through": true
       }

@@ -19,6 +19,7 @@ Run from the scenario folder (after build_backgrounds.py and build_state_sprites
   sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
   items/<item>.png            inventory icons (Steps 33 to 36 and 38), 28 icon pixels drawn 8x
   sprites/chow_ruiz.png, chow_tank.png  Ruiz and Tank sitting behind the chow hall tables (Step 37, rows 1 and 2)
+  sprites/chow_shoes.png, chow_guard.png  Shoes behind the serving counter and the guard by the detector (Step 37b)
 and prints each sprite's fields.
 """
 import numpy as np
@@ -352,6 +353,42 @@ def people():
         save(sheet, f'chow_{name}')
         print(f'chow_{name}: frame {x1 - x0}x{frames[0].shape[0]}, {len(loop)} columns, scale 2.5')
 
+# ── Step 37b: Shoes behind the serving counter, the guard beside the metal detector ──
+STAFF = {   # name: (row, full height in game px, feet bottom-centre in game px, keep rows above this game y, loop)
+    'shoes': (0, 80, (240, 150), 118, [0, 0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 3]),        # the counter top hides his legs
+    'guard': (1, 84, (306, 154), None, [0, 0, 0, 0, 1, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]),
+}
+def staff():
+    a, mask = keyed('sprites/raw/chow_staff_raw.webp')
+    comps = components(mask, 20000)
+    comps.sort(key=lambda t: ((t[0][0].start + t[0][0].stop) // 768, t[0][1].start))
+    for name, (row, size, (fx, fy), cut, loop) in STAFF.items():
+        fs = [rgba(a, sl, m) for sl, m in comps[row * 4:(row + 1) * 4]]
+        k = size / np.median([f.shape[0] for f in fs])
+        fs = [shrink(f, k) for f in fs]
+        apply = palette(fs, 24)
+        fs = [apply(f) for f in fs]
+        heads = []
+        for f in fs:
+            top = f[: f.shape[0] // 5, :, 3] > 0
+            heads.append(np.nonzero(top.any(0))[0].mean())
+        left = max(heads); right = max(f.shape[1] - h for f, h in zip(fs, heads))
+        W = int(np.ceil(left + right)) + 2
+        H = max(f.shape[0] for f in fs)
+        cells = []
+        for f, h in zip(fs, heads):
+            cell = np.zeros((H, W, 4), np.uint8)
+            paste(cell, f, int(round(W / 2 - h)), H - f.shape[0])
+            cells.append(cell)
+        if cut is not None:                                    # drop what the painted counter hides
+            keep = H - (fy - cut)
+            cells = [c[:keep] for c in cells]
+            H, by = keep, cut
+        else:
+            by = fy
+        save(np.concatenate([cells[i] for i in loop], axis=1), f'chow_{name}')
+        print(f'chow_{name}: frame {W}x{H}, {len(loop)} columns, position ({fx * 2.5}, {by * 720 / 216:.1f}), scale 2.5')
+
 if __name__ == '__main__':
     camera()
     dunleavy()
@@ -363,3 +400,4 @@ if __name__ == '__main__':
     shelf()
     icons()
     people()
+    staff()
