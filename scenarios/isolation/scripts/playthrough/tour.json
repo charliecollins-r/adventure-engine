@@ -80,6 +80,40 @@
   ]
  },
  {
+  "name": "cell-night-kroll-passes",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   }
+  ],
+  "patrols": true,
+  "advance": 32,
+  "wait": 900
+ },
+ {
   "name": "cell-night-grille-open",
   "effects": [
    {
@@ -244,9 +278,10 @@
    },
    {
     "type": "show_object",
-    "object": "drone"
+    "object": "drone_flyin"
    }
-  ]
+  ],
+  "wait": 2000
  },
  {
   "name": "yard-sock-on-roof",
@@ -800,7 +835,7 @@
   ]
  },
  {
-  "name": "death-ring-of-steel",
+  "name": "warning-ring-of-steel",
   "effects": [
    {
     "type": "set_flag",
@@ -834,7 +869,46 @@
   ]
  },
  {
-  "name": "death-lights-out",
+  "name": "death-ring-of-steel",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   },
+   {
+    "type": "set_flag",
+    "flag": "saw_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "vent_grille",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ]
+ },
+ {
+  "name": "warning-lights-out",
   "effects": [
    {
     "type": "add_item",
@@ -851,7 +925,29 @@
   ]
  },
  {
-  "name": "death-lights-camera-lockdown",
+  "name": "death-lights-out",
+  "effects": [
+   {
+    "type": "add_item",
+    "item": "bent_spork"
+   },
+   {
+    "type": "set_flag",
+    "flag": "light_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ceiling_light",
+    "verb": "use_item",
+    "item": "bent_spork"
+   }
+  ]
+ },
+ {
+  "name": "warning-lights-camera-lockdown",
   "effects": [
    {
     "type": "hide_object",
@@ -894,6 +990,82 @@
   ]
  },
  {
+  "name": "death-lights-camera-lockdown",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "order_sent",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bribed",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_mirror"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cam_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "treeline",
+    "verb": "use_item",
+    "item": "steel_mirror"
+   }
+  ],
+  "until": [
+   "camera_sweep",
+   "watching"
+  ]
+ },
+ {
+  "name": "warning-beep-beep",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_spoon"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "metal_detector",
+    "verb": "move"
+   }
+  ]
+ },
+ {
   "name": "death-beep-beep",
   "effects": [
    {
@@ -911,6 +1083,11 @@
    {
     "type": "add_item",
     "item": "steel_spoon"
+   },
+   {
+    "type": "set_flag",
+    "flag": "detector_warned",
+    "value": "true"
    }
   ],
   "steps": [

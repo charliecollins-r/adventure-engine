@@ -4,8 +4,8 @@
     "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
     "id": "isolation",
     "title": "Isolation",
-    "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A three-room prison break in the style of a 1990 VGA adventure.",
-    "tagline": "Three rooms. Sixty days. One way out.",
+    "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
+    "tagline": "Four rooms. Sixty days. One way out.",
     "author": "Adventure Engine",
     "difficulty": "medium",
     "estimated_minutes": 60,
@@ -444,6 +444,78 @@
         ]
       }
     },
+    "status_line": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Morning · Yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Morning · Shower day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "chow_left",
+            "value": "0"
+          }
+        ],
+        "text": "Evening · Chow: {flag:chow_left} left"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          }
+        ],
+        "text": "Evening"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          }
+        ],
+        "text": "Night"
+      }
+    ],
     "music": "audio/music_cell.mp3",
     "music_volume": 0.35,
     "sounds": {
@@ -458,7 +530,8 @@
       "saw_rasp": "audio/saw_rasp.mp3",
       "drone_buzz": "audio/drone_buzz.mp3",
       "camera_servo": "audio/camera_servo.mp3",
-      "padlock_snap": "audio/padlock_snap.mp3"
+      "padlock_snap": "audio/padlock_snap.mp3",
+      "kroll_round": "audio/kroll_round.mp3"
     }
   },
   "character": {
@@ -587,6 +660,26 @@
           "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."
         },
         {
+          "text": "Mornings, use the door: yard or showers, depending on the day.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "text": "Nothing more today. Lie on the bunk to pass the night.",
           "when": [
             {
@@ -607,6 +700,11 @@
             {
               "type": "not_has_item",
               "item": "styrofoam_cup"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tray_kept",
+              "value": "true"
             }
           ]
         },
@@ -628,10 +726,11 @@
               "flag": "met_preacher",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "Somebody's on the other side of that left wall. People who cough can hear knocks."
         },
         {
-          "text": "Your neighbour knocked back. The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.",
+          "text": "The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.",
           "when": [
             {
               "type": "flag_is",
@@ -647,12 +746,9 @@
               "type": "flag_not",
               "flag": "met_preacher",
               "value": "true"
-            },
-            {
-              "type": "has_item",
-              "item": "styrofoam_cup"
             }
-          ]
+          ],
+          "nudge": "He told you how to reach him. What's between your bowl and his?"
         },
         {
           "text": "The bowl's dry. Talk into it.",
@@ -685,7 +781,8 @@
               "type": "not_has_item",
               "item": "hook_line"
             }
-          ]
+          ],
+          "nudge": "Preacher asked for something long and something heavy. You're sitting on one of them."
         },
         {
           "text": "Use the fishing line on the gap under the door.",
@@ -713,7 +810,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "nudge": "A line that travels. A door with a gap. Preacher's on the other side of it."
         },
         {
           "text": "The kite's a book code: chapter, verse, word. Use it on the Bible.",
@@ -727,7 +825,8 @@
               "flag": "kite_read",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "Numbers in threes. There's exactly one book in this cell."
         },
         {
           "text": "You need a pencil. Shoes comes by with breakfast; talk to him through the window.",
@@ -741,7 +840,8 @@
               "type": "not_has_item",
               "item": "pencil_stub"
             }
-          ]
+          ],
+          "nudge": "To write back, you need something to write with. Who comes to your door every morning?"
         },
         {
           "text": "Write your order: use the pencil on the request form on the shelf, then send it down the line under the door.",
@@ -760,7 +860,44 @@
               "flag": "order_sent",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "Paper's on the shelf. Your answer goes the way his kite came."
+        },
+        {
+          "text": "A mirror and a hook. The spork bends on any hard edge in here; the shower mirror has one screw left.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "mirror_taken",
+              "value": "true"
+            }
+          ],
+          "nudge": "The kite asked for a mirror. Shower days, look at the walls. And a spork's no good straight."
+        },
+        {
+          "text": "The request form can ask for more than paper dreams: the step-down program gets you evening chow with other people. Use the pencil on it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pencil_stub"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "false"
+            },
+            {
+              "type": "flag_is",
+              "flag": "order_sent",
+              "value": "true"
+            }
+          ],
+          "nudge": "That request form has a front as well as a back."
         },
         {
           "text": "Shoes's radio: look at it in your items. Corroded contacts want something gritty, a missing tab wants something thin and metal.",
@@ -783,7 +920,44 @@
               "flag": "order_sent",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "You were a mechanic. Look at the radio closely: two things are wrong with it."
+        },
+        {
+          "text": "Dunleavy needs paying, and you're broke. Shoes's radio died: ask him about it at breakfast, then fix it.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "not_has_item",
+              "item": "ruiz_marker"
+            },
+            {
+              "type": "not_has_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "not_has_item",
+              "item": "broken_radio"
+            },
+            {
+              "type": "not_has_item",
+              "item": "cleaned_radio"
+            }
+          ],
+          "nudge": "Dunleavy needs money and you have none. Who on this tier would pay for a favour?"
         },
         {
           "text": "Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.",
@@ -797,26 +971,8 @@
               "flag": "order_sent",
               "value": "true"
             }
-          ]
-        },
-        {
-          "text": "The request form on the shelf can ask for more than paper dreams: the step-down program gets you evening chow with other people. Use the pencil on it.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "pencil_stub"
-            },
-            {
-              "type": "flag_is",
-              "flag": "chow_privilege",
-              "value": "false"
-            },
-            {
-              "type": "flag_is",
-              "flag": "order_sent",
-              "value": "true"
-            }
-          ]
+          ],
+          "nudge": "A working radio is worth something to its owner. Maybe to someone else, too."
         },
         {
           "text": "Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.",
@@ -869,7 +1025,8 @@
               "flag": "bribed",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "You've got something a tired guard might want. Mornings, the guards come to your door."
         },
         {
           "text": "Next yard day: the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
@@ -884,65 +1041,28 @@
               "flag": "sock_got",
               "value": "true"
             }
-          ]
-        },
-        {
-          "text": "A mirror and a hook. The spork bends on the bunk frame; the shower mirror has one screw left.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "order_sent",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "steel_mirror"
-            }
-          ]
-        },
-        {
-          "text": "Dunleavy needs paying, and you're broke. Shoes's radio died: ask him about it at breakfast, then fix it.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "knows_debt",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "bribed",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "stamp_book"
-            },
-            {
-              "type": "not_has_item",
-              "item": "ruiz_marker"
-            },
-            {
-              "type": "not_has_item",
-              "item": "fixed_radio"
-            },
-            {
-              "type": "not_has_item",
-              "item": "broken_radio"
-            },
-            {
-              "type": "not_has_item",
-              "item": "cleaned_radio"
-            }
-          ]
+          ],
+          "nudge": "Dunleavy's paid. Next yard day, Birdie's waiting for a signal. Mind the camera."
         },
         {
           "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk.",
           "when": [
             {
-              "type": "has_item",
-              "item": "hair_clump"
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "dummy_head"
+            },
+            {
+              "type": "flag_not",
+              "flag": "dummy_made",
+              "value": "true"
             }
-          ]
+          ],
+          "nudge": "Kroll's light only has to see a head on your pillow. What in here is pale and shapeable, and what's hair-coloured?"
         },
         {
           "text": "Wrap a blade in a strip of sheet. Tonight: the dummy in the bunk, Preacher flushing, then cut.",
@@ -960,7 +1080,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "nudge": "Bare blades bite. Tonight you'll need a grip, a stand-in for the count, and a lot of noise."
         }
       ],
       "ambient_audio": "audio/ambient_cell.mp3",
@@ -1021,7 +1142,7 @@
       ],
       "hints": [
         {
-          "text": "Night. Preacher's awake: the toilet's your phone. The bunk sleeps you to morning."
+          "text": "Night. Preacher's awake: the toilet's your phone. The bunk sleeps you to morning. Kroll walks the tier: be in your bunk, or leave someone there, when he comes."
         },
         {
           "text": "Tuck the dummy head into the bunk.",
@@ -1030,7 +1151,8 @@
               "type": "has_item",
               "item": "dummy_head"
             }
-          ]
+          ],
+          "nudge": "Your stand-in belongs where Kroll's light will look."
         },
         {
           "text": "Before cutting, ask Preacher through the toilet to cover the noise.",
@@ -1049,7 +1171,8 @@
               "object": "vent_grille",
               "state": "bolted"
             }
-          ]
+          ],
+          "nudge": "A saw on steel at night rings like a bell. Who could make a louder noise?"
         },
         {
           "text": "Wrap a blade in a strip of sheet first: bare, it bites.",
@@ -1093,9 +1216,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "nudge": "The grille's free. The count still checks your bunk."
         }
       ],
+      "sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
       "ambient_audio": "audio/ambient_cell_night.mp3",
       "music": "audio/music_night.mp3"
     },
@@ -1136,9 +1261,9 @@
         "dandelion",
         "basketball",
         "sock_on_roof",
-        "drone",
         "gus_mirror",
-        "gus_hook"
+        "gus_hook",
+        "drone_flyin"
       ],
       "on_enter": [
         {
@@ -1206,7 +1331,8 @@
               "flag": "knows_debt",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "Guards talk where they think nobody's listening."
         },
         {
           "text": "Dunleavy owes three hundred. Pay him on a yard-day morning, through the door: Shoes's stamps, or Ruiz's marker.",
@@ -1264,7 +1390,8 @@
               "flag": "drone_dropped",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "A man with a mirror only flashes while somebody's looking the other way. Including machines."
         },
         {
           "text": "The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.",
@@ -1279,7 +1406,8 @@
               "flag": "sock_got",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"
         }
       ],
       "ambient_audio": "audio/ambient_yard.mp3",
@@ -1315,7 +1443,8 @@
         "shower_mirror",
         "mirror_gone",
         "mop_cart",
-        "shower_fan"
+        "shower_fan",
+        "shower_guards"
       ],
       "on_enter": [
         {
@@ -1347,7 +1476,8 @@
               "flag": "mirror_taken",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "One screw, no screwdriver. What have you got that could be made flat and stiff?"
         },
         {
           "text": "Soap and hair: everything a head needs.",
@@ -1413,9 +1543,10 @@
       ],
       "hints": [
         {
-          "text": "It's pitch black. Use the penlight."
+          "text": "It's pitch black. Use the penlight: on anything."
         }
       ],
+      "sprite_filter": "brightness(0.25)",
       "ambient_audio": "audio/ambient_chase.mp3",
       "music": "audio/music_escape.mp3"
     },
@@ -1473,7 +1604,8 @@
               "flag": "knows_debt",
               "value": "true"
             }
-          ]
+          ],
+          "nudge": "Debts have owners. Somebody in this room keeps a book."
         },
         {
           "text": "Ruiz wants music. Shoes's radio plays, once it's fixed.",
@@ -1562,6 +1694,7 @@
           ]
         }
       ],
+      "sprite_filter": "brightness(0.9)",
       "ambient_audio": "audio/ambient_chase.mp3",
       "music": "audio/music_escape.mp3"
     }
@@ -1602,7 +1735,13 @@
     "ate_chow": "false",
     "spoon_gone": "false",
     "tank_fed": "false",
-    "marker_given": "false"
+    "marker_given": "false",
+    "detector_warned": "false",
+    "saw_warned": "false",
+    "light_warned": "false",
+    "cam_warned": "false",
+    "goodbye_said": "false",
+    "dummy_made": "false"
   },
   "items": [
     {
@@ -2107,6 +2246,39 @@
       "examine": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "chase_dark"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Of course. The penlight."
+            },
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -2273,7 +2445,14 @@
       ],
       "result": "dummy_head",
       "consumes": true,
-      "message": "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark."
+      "message": "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.",
+      "then": [
+        {
+          "type": "set_flag",
+          "flag": "dummy_made",
+          "value": "true"
+        }
+      ]
     },
     {
       "items": [
@@ -2283,6 +2462,42 @@
       "result": "wrapped_blade",
       "consumes": true,
       "message": "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."
+    },
+    {
+      "items": [
+        "toilet_paper",
+        "soap_bar"
+      ],
+      "result": "toilet_paper",
+      "consumes": false,
+      "message": "Dry paper and soap just crumble. Wet, though, this would hold a shape."
+    },
+    {
+      "items": [
+        "soap_bar",
+        "hair_clump"
+      ],
+      "result": "soap_bar",
+      "consumes": false,
+      "message": "Hair needs something to stick to. Something head-shaped, first."
+    },
+    {
+      "items": [
+        "kite",
+        "pencil_stub"
+      ],
+      "result": "kite",
+      "consumes": false,
+      "message": "Write on his kite? My answer gets its own paper, once I know what I'm asking for."
+    },
+    {
+      "items": [
+        "wet_paper",
+        "hair_clump"
+      ],
+      "result": "wet_paper",
+      "consumes": false,
+      "message": "Hair on sludge just sinks in. It needs the soap kneaded through first."
     }
   ],
   "objects": [
@@ -2305,6 +2520,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wedge the handle in the door frame and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -3378,6 +3612,10 @@
               "text": "\"Heard my radio's playing in Ruiz's cell.\" Shoes shrugs. \"Hope it bought you something good, D-14.\""
             },
             {
+              "type": "message",
+              "text": "\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning."
+            },
+            {
               "type": "set_flag",
               "flag": "shoes_heard",
               "value": "true"
@@ -4390,6 +4628,69 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "kroll_round"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "object_state",
+                  "object": "vent_grille",
+                  "state": "open"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I set the grille back in its hole."
+                },
+                {
+                  "type": "set_state",
+                  "object": "vent_grille",
+                  "state": "cut"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "grille_hole"
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little."
+            },
+            {
+              "type": "start_hiding"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_not",
+              "flag": "thread_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The bunk: a two-inch mattress on a steel shelf. The grey blanket's folded at its foot, hem coming loose."
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -4487,47 +4788,67 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I lie down and count the ceiling cracks. There are 212. I've counted twice. Eventually the lights go out."
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "show_object",
-              "object": "gus_lie_back"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 4,
-              "effects": [
+              "type": "show_dialogue",
+              "prompt": "The bunk. Lie down now and that's today done.",
+              "choices": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_back"
+                  "label": "Sleep till lights out.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I lie down and count the ceiling cracks. There are 212. I've counted twice. Eventually the lights go out."
+                    },
+                    {
+                      "type": "start_hiding"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "gus_lie_back"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_lie_back"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "night"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell_night"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "time",
-                  "value": "night"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "tray"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "shoes_face"
-                },
-                {
-                  "type": "set_view",
-                  "view": "cell_night"
-                },
-                {
-                  "type": "message",
-                  "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Not yet. There's still day left in this day, such as it is."
+                    }
+                  ]
                 }
               ]
             }
@@ -5754,6 +6075,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I lever the handle against the shelf lip and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -5940,6 +6280,17 @@
       "initial_state": "bolted",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Plastic on rusted bolts? It just bends. ...Bends. Folded double, it'd be stiff enough for a screw, maybe."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -6476,6 +6827,41 @@
               "type": "object_state",
               "object": "vent_grille",
               "state": "bolted"
+            },
+            {
+              "type": "flag_not",
+              "flag": "saw_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I set the teeth on the first bolt and draw once. It rings like a dinner bell. I freeze. Down the tier, a chair scrapes... then nothing."
+            },
+            {
+              "type": "play_sound",
+              "sound": "saw_rasp"
+            },
+            {
+              "type": "message",
+              "text": "I need something louder than this saw. Preacher's pipes."
+            },
+            {
+              "type": "set_flag",
+              "flag": "saw_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "bolted"
             }
           ],
           "then": [
@@ -6506,6 +6892,17 @@
             {
               "type": "message",
               "text": "The spork bends against the bolts like it's apologising."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."
             }
           ]
         }
@@ -6773,6 +7170,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I lever the handle against the steel rim and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -6965,6 +7381,50 @@
               "prompt": "Preacher's voice comes up the pipe. \"Go on, son.\"",
               "choices": [
                 {
+                  "label": "Grille's off, Preacher.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "A long pause. A cough. \"Then what are you still doing talking to a toilet, son?\""
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"...Go on. Tell the river I said hello.\" One last flush, a beat longer than the others."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "goodbye_said",
+                      "value": "true"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "any_of",
+                      "conditions": [
+                        {
+                          "type": "object_state",
+                          "object": "vent_grille",
+                          "state": "cut"
+                        },
+                        {
+                          "type": "object_state",
+                          "object": "vent_grille",
+                          "state": "open"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "goodbye_said",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
                   "label": "Cover me tonight. I'm cutting the grille.",
                   "then": [
                     {
@@ -7100,7 +7560,7 @@
                               "then": [
                                 {
                                   "type": "message",
-                                  "text": "\"Write what you need. Shoes'll lend a man a pencil. Send it down the line.\""
+                                  "text": "\"Write what you need, son. A man can borrow a pencil, if he's friendly with the cart.\""
                                 }
                               ],
                               "else": [
@@ -7116,7 +7576,7 @@
                                   "then": [
                                     {
                                       "type": "message",
-                                      "text": "\"Dunleavy's got to look at his shoes while Birdie flies. Find out what he owes, and pay it. They argue in the showers; they think we're deaf.\""
+                                      "text": "\"Every guard in this place wants something. Dunleavy wants it worse. Listen when they think you're furniture.\""
                                     }
                                   ],
                                   "else": [
@@ -7132,13 +7592,13 @@
                                       "then": [
                                         {
                                           "type": "message",
-                                          "text": "\"Next yard day. Watch the camera: it looks, then it looks away. While it looks away, flash a mirror at the pines. Birdie'll come.\""
+                                          "text": "\"Birdie's patient. That camera's lazy. And you're the clever one, son.\""
                                         }
                                       ],
                                       "else": [
                                         {
                                           "type": "message",
-                                          "text": "\"You got the sock? Then: a body in your bunk for the count, a grip on that blade, and me flushing like a fool. Then left at the junction, son. LEFT.\""
+                                          "text": "\"You got the sock? Then it's a matter of nerve, son. And me, flushing like a fool. And when you're down there: left. Always left.\""
                                         },
                                         {
                                           "type": "message",
@@ -7366,6 +7826,36 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "use_item",
+          "item": "styrofoam_cup",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The sink runs three seconds at a time. It's the bowl where the water's in the way."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I lever the handle against the edge of the sink and lean. It folds double: a flat, stiff little blade. A screwdriver, if you squint."
+            },
+            {
+              "type": "remove_item",
+              "item": "spork"
+            },
+            {
+              "type": "add_item",
+              "item": "bent_spork"
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -7557,6 +8047,28 @@
         {
           "verb": "use_item",
           "item": "bent_spork",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "light_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."
+            },
+            {
+              "type": "set_flag",
+              "flag": "light_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bent_spork",
           "when": [],
           "then": [
             {
@@ -7564,6 +8076,28 @@
               "result": "lose",
               "title": "Lights Out, Permanently",
               "reason": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "light_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."
+            },
+            {
+              "type": "set_flag",
+              "flag": "light_warned",
+              "value": "true"
             }
           ]
         },
@@ -7588,11 +8122,11 @@
       "description": "The wall I share with D-13.",
       "position": {
         "x": 0,
-        "y": 100
+        "y": 60
       },
       "size": {
-        "width": 40,
-        "height": 330
+        "width": 235,
+        "height": 180
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -8079,6 +8613,33 @@
               "type": "cycle_is",
               "cycle": "camera_sweep",
               "phase": "watching"
+            },
+            {
+              "type": "flag_not",
+              "flag": "cam_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear like a man with nothing to hide. Wait for it to look at the wall."
+            },
+            {
+              "type": "set_flag",
+              "flag": "cam_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [
+            {
+              "type": "cycle_is",
+              "cycle": "camera_sweep",
+              "phase": "watching"
             }
           ],
           "then": [
@@ -8131,19 +8692,19 @@
             },
             {
               "type": "delay_then",
-              "seconds": 3,
+              "seconds": 2,
               "effects": [
                 {
                   "type": "message",
-                  "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted grey sock lands on the mesh roof. The drone's already gone."
-                },
-                {
-                  "type": "show_object",
-                  "object": "drone"
+                  "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted grey sock lands on the mesh roof."
                 },
                 {
                   "type": "play_sound",
                   "sound": "drone_buzz"
+                },
+                {
+                  "type": "show_object",
+                  "object": "drone_flyin"
                 },
                 {
                   "type": "set_flag",
@@ -8154,11 +8715,11 @@
             },
             {
               "type": "delay_then",
-              "seconds": 5,
+              "seconds": 6.2,
               "effects": [
                 {
                   "type": "hide_object",
-                  "object": "drone"
+                  "object": "drone_flyin"
                 },
                 {
                   "type": "show_object",
@@ -8539,8 +9100,8 @@
       },
       "sprite": {
         "file": "sprites/sock_on_roof.png",
-        "frame_width": 22,
-        "frame_height": 21,
+        "frame_width": 24,
+        "frame_height": 23,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8674,7 +9235,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl tonight, son. We'll talk proper.\""
+              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\""
             }
           ]
         },
@@ -8702,7 +9263,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Watch it, son. Looks at you, looks at the wall. A man with a mirror, standing where we're standing, only flashes while it looks at the wall.\""
+                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\""
                     }
                   ]
                 },
@@ -8727,7 +9288,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Money. He owes the wrong people. Listen in the showers. Guards talk in the showers like we're furniture.\""
+                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\""
                     }
                   ],
                   "when": [
@@ -8769,7 +9330,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Watch it, son. Looks at you, looks at the wall. A man with a mirror, standing where we're standing, only flashes while it looks at the wall.\""
+                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\""
                     }
                   ]
                 },
@@ -8794,7 +9355,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Money. He owes the wrong people. Listen in the showers. Guards talk in the showers like we're furniture.\""
+                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\""
                     }
                   ],
                   "when": [
@@ -8820,6 +9381,17 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not at me, son. At the trees. And not while that thing's looking.\""
             }
           ]
         }
@@ -9818,6 +10390,39 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "penlight"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I fumble the penlight out of my sock pocket."
+            },
+            {
+              "type": "message",
+              "text": "Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very faint, grey light. To the right, steam, and an orange glow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_lit",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "lit",
+              "points": 1
+            },
+            {
+              "type": "set_view",
+              "view": "chase"
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -10003,6 +10608,26 @@
       "initial_state": "locked",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "has_item",
+              "item": "tunnel_map"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -10261,6 +10886,21 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "tunnel_map"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Heat, hiss and an orange glow. On Birdie's map: a little fire, and NO, underlined twice."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -10411,6 +11051,40 @@
             {
               "type": "message",
               "text": "A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "detector_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+            },
+            {
+              "type": "set_flag",
+              "flag": "detector_warned",
+              "value": "true"
             }
           ]
         },
@@ -10804,7 +11478,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I palm the spoon. Real steel. Heavy. Good for digging, prying, everything a spork dreams of."
+              "text": "I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story."
             },
             {
               "type": "add_item",
@@ -12103,6 +12777,40 @@
                   "item": "pie_tin"
                 }
               ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "detector_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+            },
+            {
+              "type": "set_flag",
+              "flag": "detector_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "steel_spoon"
+                },
+                {
+                  "type": "has_item",
+                  "item": "pie_tin"
+                }
+              ]
             }
           ],
           "then": [
@@ -12186,6 +12894,277 @@
         "frame_rate": 1.5,
         "scale": 2.5
       }
+    },
+    {
+      "id": "drone_flyin",
+      "name": "Drone",
+      "description": "A small black drone.",
+      "position": {
+        "x": 425,
+        "y": 266.7
+      },
+      "size": {
+        "width": 650,
+        "height": 267
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Drone"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A black quadcopter, buzzing like a wasp. Birdie's bird."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Gone before I can even reach up."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you!\" I whisper. It's already gone."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/drone_flyin.png",
+        "frame_width": 260,
+        "frame_height": 80,
+        "columns": 32,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.5,
+        "loop": false
+      }
+    },
+    {
+      "id": "shower_guards",
+      "name": "Guards",
+      "description": "Dunleavy and Kroll, outside the bars.",
+      "position": {
+        "x": 870,
+        "y": 706.7
+      },
+      "size": {
+        "width": 180,
+        "height": 373
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Guards"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Through the bars, Dunleavy and Kroll, with their backs to me. I keep my head down and my ears open."
+            },
+            {
+              "type": "message",
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
+            },
+            {
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
+            },
+            {
+              "type": "message",
+              "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way."
+            },
+            {
+              "type": "set_flag",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "debt",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll have their backs to me."
+            },
+            {
+              "type": "message",
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
+            },
+            {
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
+            },
+            {
+              "type": "message",
+              "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way."
+            },
+            {
+              "type": "set_flag",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "debt",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll, to Dunleavy: \"You look rested. Pay somebody off?\" Dunleavy says nothing, very loudly."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Ten minutes, Mulvaney. Wash, don't talk.\""
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+            },
+            {
+              "type": "play_sound",
+              "sound": "door_slam"
+            },
+            {
+              "type": "set_flag",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "set_flag",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "tray"
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "set_view",
+              "view": "cell"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wrap my hands round the bars. Kroll taps my knuckles with his keys. I let go."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/shower_guards.png",
+        "frame_width": 72,
+        "frame_height": 112,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
+      }
     }
   ],
   "phases": [
@@ -12207,6 +13186,69 @@
         {
           "type": "message",
           "text": "Somebody on the other side of my left wall is coughing, slow and patient."
+        }
+      ]
+    }
+  ],
+  "patrols": [
+    {
+      "id": "kroll_round",
+      "when": [
+        {
+          "type": "flag_is",
+          "flag": "time",
+          "value": "night"
+        }
+      ],
+      "first_after": 30,
+      "period": 75,
+      "warn_seconds": 5,
+      "notice_seconds": 1.5,
+      "warn_sound": "kroll_round",
+      "warn_cue": {
+        "shake": 1,
+        "color": [
+          255,
+          228,
+          150
+        ]
+      },
+      "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
+      "sprite": {
+        "file": "sprites/face_kroll.png",
+        "frame_width": 34,
+        "frame_height": 119,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 1.0
+      },
+      "stops": [
+        {
+          "views": [
+            "cell_night"
+          ],
+          "enter": 0,
+          "leave": 6,
+          "path": [
+            [833, 300],
+            [833, 300]
+          ],
+          "safe_when": [
+            {
+              "type": "object_state",
+              "object": "bunk",
+              "state": "dummy"
+            }
+          ]
+        }
+      ],
+      "on_caught": [
+        {
+          "type": "game_over",
+          "result": "lose",
+          "title": "Count Off",
+          "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."
         }
       ]
     }

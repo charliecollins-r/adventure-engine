@@ -5,7 +5,8 @@
 //
 // tour.json: a list of stops { "name": "cell-night-dummy", "effects": [ ...engine effects to set the state... ],
 //   "steps": [ ...optional play.cjs-style steps to run after (an action that kills, a pose) ... ], "wait": ms,
-//   "until": ["camera_sweep", "watching"]: advance the game clock until that cycle is in that phase first }
+//   "until": ["camera_sweep", "watching"]: advance the game clock until that cycle is in that phase first,
+//   "patrols": true (load with patrols on, e.g. Kroll's night round), "advance": seconds to run the game clock first }
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -21,16 +22,17 @@ fs.mkdirSync(out, { recursive: true });
   page.on('pageerror', (e) => errors.push(String(e)));
   const index = ['# Isolation tour', ''];
   for (const stop of tour) {
-    await page.goto('http://localhost:5173/?play=isolation&noPatrols');
+    await page.goto(`http://localhost:5173/?play=isolation${stop.patrols ? '' : '&noPatrols'}`);
     await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
     await page.waitForTimeout(2500);
     await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });
-    const lines = await page.evaluate(async ({ effects, steps, until }) => {
+    const lines = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
       e.dismissMessages();
       if (effects) e.runEffects(effects);
       for (let n = 0; until && n < 60 && e.getCyclePhase(until[0]) !== until[1]; n++) e.advanceClock(0.5);
+      for (let n = 0; advance && n < advance * 2; n++) e.advanceClock(0.5);
       for (const s of steps || []) {
         if (s.do === 'interact') e.interact(s.obj, s.verb, s.item);
         else if (s.do === 'combine') e.combineItems(s.a, s.b);

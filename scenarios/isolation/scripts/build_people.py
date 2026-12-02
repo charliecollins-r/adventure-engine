@@ -69,8 +69,16 @@ for who, (y0, y1) in ROWS.items():
         slice_w = round(th * win_w / win_h)                 # a vertical slice of the face, the window's shape
         cx = (x1 - x0) // 2
         s = tile[:, cx - slice_w // 2: cx - slice_w // 2 + slice_w]
-        s = np.asarray(Image.fromarray(s).resize((win_w, win_h), Image.BOX)).astype(float)
-        frames.append((0.78 * s + 0.22 * glass).astype(np.uint8))   # seen through wired glass
+        s = s.astype(int).copy()
+        blue = (s[..., 2] > 140) & (s[..., 2] - s[..., 0] > 90) & (s[..., 2] - s[..., 1] > 90)
+        s[blue] = (34, 44, 42)                                # Gemini's blue backdrop left a band: the dark tier behind
+        s = np.asarray(Image.fromarray(s.astype(np.uint8)).resize((win_w, win_h), Image.BOX)).astype(float)
+        s = s * np.array([0.70, 0.76, 0.84])                  # behind wired glass: darker and a little blue-grey
+        f = 0.66 * s + 0.34 * glass
+        yy, xx = np.mgrid[0:win_h, 0:win_w]
+        wire = (yy % 10 == 4) | (xx % 10 == 4)               # the wire grid inside the glass, in front of the face
+        f[wire] = f[wire] * 0.55 + np.array([70, 78, 80]) * 0.45
+        frames.append(f.astype(np.uint8))
     sheet = np.concatenate([frames[i] for i in LOOPS[who]], axis=1)
     save_quantized(np.dstack([sheet, np.full(sheet.shape[:2], 255, np.uint8)]), f'sprites/face_{who}.png', 24)
     print(f'face_{who}: frame {win_w}x{win_h}, {len(LOOPS[who])} columns')

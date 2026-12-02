@@ -285,6 +285,11 @@
   "do": "interact",
   "obj": "bunk",
   "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
   "wait": 4800
  },
  {
@@ -470,6 +475,11 @@
   "do": "interact",
   "obj": "bunk",
   "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
   "wait": 4800
  },
  {
@@ -570,7 +580,7 @@
   "obj": "treeline",
   "verb": "use_item",
   "item": "steel_mirror",
-  "wait": 6200
+  "wait": 7200
  },
  {
   "do": "interact",
@@ -605,6 +615,11 @@
   "do": "interact",
   "obj": "bunk",
   "verb": "hand",
+  "wait": 600
+ },
+ {
+  "do": "choose",
+  "label": "Sleep till lights out",
   "wait": 4800
  },
  {
@@ -647,6 +662,17 @@
   "do": "interact",
   "obj": "vent_grille",
   "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "talk",
+  "wait": 900
+ },
+ {
+  "do": "choose",
+  "label": "Grille's off",
+  "wait": 1200
  },
  {
   "do": "interact",
