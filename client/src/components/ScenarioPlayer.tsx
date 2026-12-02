@@ -1799,6 +1799,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
           scale={fullscreen ? stageScale : 1}
+          portrait={dialogue.portrait}
+          scenarioId={scenario.metadata.id}
+          pixelArt={!!scenario.setting.pixel_art}
         />
       )}
 

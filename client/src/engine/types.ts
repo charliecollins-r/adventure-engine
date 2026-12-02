@@ -78,8 +78,22 @@ export interface AmbientLighting {
   flicker?: boolean;
 }
 
+/** setting.pixel_art: the game is low-resolution pixel art (a VGA-style picture drawn big). See SCENARIO_SCHEMA → Pixel Art. */
+export interface PixelArtSetting {
+  /** The picture's size in game pixels (e.g. 384 x 216; 320 x 180). One game pixel is 960 / width CSS px at stage scale 1. */
+  width: number;
+  height: number;
+  /** "auto" (default): the full-screen picture snaps to a whole number of screen pixels per game pixel when that keeps
+   *  it at least 85% as big as the window allows, else it fills the window (nearest-neighbour either way).
+   *  "always": always a whole number (smaller, black bars). "never": always fill the window. */
+  integer_scale?: 'auto' | 'always' | 'never';
+}
+
 export interface Setting {
   initial_view: string;
+  /** Pixel-art rendering: backgrounds, close-ups, sprites and portraits are drawn with hard, square pixels at any window
+   *  size (nearest-neighbour, never smoothed), and sprites snap to the game-pixel grid. */
+  pixel_art?: PixelArtSetting;
   ambient_text: string;
   room_style: RoomStyle;
   ambient_audio?: string | string[];
@@ -611,6 +625,16 @@ export interface Condition {
   seconds?: number;
 }
 
+/** A talking head (Sierra style) beside a line or a conversation: a picture of who is speaking. */
+export interface Portrait {
+  /** The picture (relative to the scenario folder). */
+  image: string;
+  /** Which side of the subtitle or dialogue box it sits on. Default "left". */
+  side?: 'left' | 'right';
+  /** Who it is, shown under the picture (optional). */
+  name?: string;
+}
+
 export interface DialogueChoice {
   label: string;
   when?: Condition[];
@@ -708,6 +732,9 @@ export interface Effect {
    *  locked lines stays locked between them), clicks in the picture are ignored and the cursor waits. Skip intro and
    *  the menu still work. */
   lock_input?: boolean;
+  /** message and show_dialogue: a talking-head portrait of who speaks, framed beside the subtitle or the dialogue
+   *  box (Sierra KQ5/KQ6 style). A string is the picture's path. See SCENARIO_SCHEMA → Portraits. */
+  portrait?: string | Portrait;
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
