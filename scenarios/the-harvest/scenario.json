@@ -3,7 +3,7 @@
   "metadata": {
     "id": "the-harvest",
     "title": "The Harvest",
-    "tagline": "A complete adventure, and a showcase of nearly everything builders can do. Go in knowing nothing.",
+    "tagline": "A complete adventure, and a showcase of what builders can do. Go in knowing nothing.",
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
     "author": "ai-generated",
     "difficulty": "Hard",
@@ -61,7 +61,7 @@
     "play_time": "2–4 hours",
     "size": "Act 1 of 5 · 200 screens",
     "made_stats_title": "By the numbers",
-    "made_note": "Built by the creator of Adventure Engine as its proving ground: nearly every feature in the schema, in one hard, Sierra-style act. Act 1 of five is playable today.",
+    "made_note": "Built by the creator of Adventure Engine to prove the schema out: every feature it uses was written into the schema first, then built, then used here as plain JSON. One hard, Sierra-style act; Act 1 of five is playable today.",
     "made_stats": [
       {
         "n": "200",

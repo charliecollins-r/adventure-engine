@@ -189,6 +189,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 | [The Pharaoh's Architect](scenarios/the-pharaohs-architect/) | Historical | 24 | Hard |
 | **[The Harvest](scenarios/the-harvest/)** | **Sci-Fi Epic** | **70** | **Nightmare** |
 | [Tilly and the Attic Door](scenarios/tilly-and-the-attic-door/) | Kids' escape room (made by an AI agent from one prompt) | 2 | Easy |
+| [Isolation](scenarios/isolation/) | Three-room prison break in 1990 VGA style (made by an AI agent from one prompt; art to come) | 5 | Medium |
 | [Blackwood Manor](scenarios/blackwood-manor/) | Gothic Mystery | -- | *Design only* |
 | [The Clockmaker's Secret](scenarios/the-clockmakers-secret/) | Steampunk | -- | *Design only* |
 
@@ -381,7 +382,7 @@ adventure-engine/
 |   |   +-- scripts/                  Build scripts (vent maze, map, glyphs, idle sheet, close-up, walkthrough images) + playthrough/ harness
 |   |   +-- walkthrough.md            Act 1 walkthrough
 |   |   +-- walkthrough/              Walkthrough screenshots + diagrams (generated)
-|   +-- ... (15 scenarios total)
+|   +-- ... (17 scenarios total)
 |
 +-- docs/                             Engine-level documentation
 |   +-- ARCHITECTURE.md               Engine internals deep dive

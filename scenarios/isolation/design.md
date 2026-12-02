@@ -1,0 +1,31 @@
+# Isolation: Design Documentation
+
+The full design and the art runbook live in the doc **"Isolation: a Prison Escape (design and art runbook)"**: https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN. It has the story, the three rooms, the puzzle chain with a diagram and a day-by-day walkthrough, the items and combinations, the deaths and score, the art direction, every Gemini prompt (rooms, state edits, sprites, poses, icons) and the sound and voice plan. This file is the short version that ships with the package.
+
+## Story Synopsis
+
+Gus Mulvaney, an elevator mechanic doing twelve years for a robbery his little brother pulled, starts sixty days in segregation ("the Hole") at Saltmarsh Correctional, a 1911 asylum turned prison. His cell, D-14, used to belong to his neighbour Abel "Preacher" Tate, who spent 1994 loosening the mortar round its floor grille and never got to finish. Under D-Block, the asylum's steam tunnels still run to a river outfall beyond the wall.
+
+Over about four in-game days Gus talks to Preacher through the bailed toilet bowl, fishes coded kites under the door, reads them against the Bible, fixes the trusty Shoes's radio for a book of stamps, learns in the showers that CO Dunleavy owes a bookie $300, bribes him, and signals Preacher's nephew's drone from the yard's camera blind spot with a mirror stolen from the showers. On the last night: a dummy of soap, wet toilet paper and drain hair in the bunk, Preacher flushing to cover the hacksaw, the grille cut, the tunnel crawled (left, not right), the padlock sawn, and the marsh at dawn.
+
+## Structure
+
+| View | Role | Notes |
+| --- | --- | --- |
+| `cell` | Cell D-14 by day (about 75% of play with `cell_night`) | Morning: tray and Shoes at the slot, the hour out. Evening after it |
+| `cell_night` | The same cell after lights out | Preacher's cover, the dummy, the cut, the way in |
+| `yard` | Rooftop dog-run cage, on yard days (optional) | Camera on a `cycles` sweep (`camera_sweep`: away 8 s, watching 6 s) |
+| `showers` | Shower stall, on shower days (forced) | Overhear the debt, soap, drain hair, the loose mirror |
+| `chase` | The pipe chase behind the cell (finale) | Dark until the penlight; left to the river, right to a live boiler |
+
+Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers today, alternating from yard on day 1). The bunk moves time on (lights out, then sleep to the next morning). Every room repeats, so nothing can be missed for good.
+
+## Proof
+
+- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
+- `node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --goal win --max 7000000`: 2,159,429 states, exhaustive, 0 soft-locked, shortest win 52 actions. (The default 2,000,000-state cap is too small: about two dozen independent pickups multiply the orderings.)
+- From the testing shortcut (the morning of the drop, `setting.dev_skip`): `--from-dev-skip --goal win` is exhaustive in 683 states, 0 soft-locked.
+
+## Status
+
+Playable without art (every object is a labelled box). Next: the art runbook in the doc (Steps 1 to 36: rooms, state edits, Gus and his poses, the other people, things that move, icons), then sound stand-ins, then walking floors and hotspots fitted to the paintings. Remove `setting.dev_skip` before release.
