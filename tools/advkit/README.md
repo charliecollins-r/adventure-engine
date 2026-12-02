@@ -144,6 +144,11 @@ S.save(sheet, "sprites/hero_walk.png")
 ```
 `S.paste(cell, f, x, y)` alpha-pastes in place.
 
+**9. Talking.** Cut a full talking sheet (the sheet again per mouth shape) down to the mouth patches for a sprite's
+`talk_overlay`: `sheet, spec = S.talk_overlay(base_png, talk_png, fw, fh, columns, shapes, out="sprites/x_mouth.png")`;
+`spec` is the JSON (`file`, `frame_width`, `frame_height`, `shapes`, `columns`, `anchor`). One column when every patch
+is the same picture; `threshold=` and `pad=` tune what counts as the mouth.
+
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
 

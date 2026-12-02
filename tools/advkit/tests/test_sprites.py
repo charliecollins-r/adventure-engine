@@ -260,3 +260,55 @@ class Compositing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TalkOverlay(unittest.TestCase):
+    """A synthetic base sheet (3 frames, the face moving one column) and its full talk sheet (4 mouth shapes)."""
+
+    def sheets(self, move=True):
+        fw, fh, cols, shapes = 40, 60, 3, 4
+        base = np.zeros((fh, cols * fw, 4), np.uint8)
+        talk = np.zeros((shapes * fh, cols * fw, 4), np.uint8)
+        for c in range(cols):
+            base[5:55, c * fw + 5:c * fw + 35] = (200, 150, 120, 255)               # the face, shaded left to right
+            base[5:55, c * fw + 5:c * fw + 35, 0] = np.arange(30, dtype=np.uint8)[None, :] * 3 + 100
+            for r in range(shapes):
+                talk[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw] = base[:, c * fw:(c + 1) * fw]
+                mx = c * fw + 15 + (c if move else 0)                                # the mouth moves right per column
+                talk[r * fh + 30:r * fh + 31 + r * 2, mx:mx + 8] = (40, 10, 10, 255) # row r: opened r*2 px
+        return base, talk, fw, fh, cols, shapes
+
+    def test_patches_and_anchors(self):
+        base, talk, fw, fh, cols, shapes = self.sheets()
+        sheet, spec = S.talk_overlay(base, talk, fw, fh, cols, shapes, pad=1)
+        self.assertEqual(spec["shapes"], 4)
+        self.assertEqual(spec["columns"], 3)                     # the mouth moves, so one patch per column
+        self.assertEqual(len(spec["anchor"]), 3)
+        pw, ph = spec["frame_width"], spec["frame_height"]
+        self.assertEqual(sheet.shape, (4 * ph, 3 * pw, 4))
+        self.assertLess(pw * ph, fw * fh / 4)                    # far smaller than a frame
+        # putting each patch back over the base reproduces the talk sheet exactly
+        for c in range(cols):
+            x, y = spec["anchor"][c]
+            for r in range(shapes):
+                f = base[:, c * fw:(c + 1) * fw].copy()
+                f[y:y + ph, x:x + pw] = sheet[r * ph:(r + 1) * ph, c * pw:(c + 1) * pw]
+                np.testing.assert_array_equal(f, talk[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw])
+
+    def test_same_patch_everywhere_is_one_column(self):
+        base, talk, fw, fh, cols, shapes = self.sheets(move=False)
+        sheet, spec = S.talk_overlay(base, talk, fw, fh, cols, shapes)
+        self.assertEqual(spec["columns"], 1)
+        self.assertEqual(len(spec["anchor"]), 3)                 # still one anchor per base column
+        self.assertEqual(sheet.shape[1], spec["frame_width"])
+
+    def test_saves_and_refuses_identical_sheets(self):
+        base, talk, fw, fh, cols, shapes = self.sheets()
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "mouth.png")
+            _, spec = S.talk_overlay(base, talk, fw, fh, cols, shapes, out=out)
+            self.assertEqual(spec["file"], out)
+            self.assertTrue(os.path.exists(out))
+        same = np.concatenate([base] * shapes, 0)
+        with self.assertRaises(ValueError):
+            S.talk_overlay(base, same, fw, fh, cols, shapes)

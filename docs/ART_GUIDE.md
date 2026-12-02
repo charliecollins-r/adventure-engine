@@ -174,6 +174,29 @@ Two more things decide how the walk reads:
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
 
+### Talking: draw only the mouth
+
+A talking pose used to be the whole sheet again once per mouth shape: Tilly's sitting sheet with four mouths was
+3.3 MB on top of the 0.85 MB sheet itself, and the rocking-horse ride 1.6 MB. Only the mouth changes, so ship only the
+mouth: a `talk_overlay` (SCENARIO_SCHEMA → "Talking overlays") is a small sheet of mouth patches, one row per shape
+(closed to wide open) and one column per frame where the face moves, plus where each patch goes in the frame. The
+sprite keeps animating underneath and the patch is drawn over it while the voice plays.
+
+Make the full talking sheet the way you always did (mouths blended onto every frame), then cut it down mechanically:
+
+```python
+from advkit import sprites as S
+_, spec = S.talk_overlay("sprites/tilly_sit.png", "sprites/tilly_sit_talk.png", 366, 592, columns=11, shapes=4,
+                         out="sprites/tilly_sit_mouth.png")
+print(spec)   # {file, frame_width, frame_height, shapes, columns, anchor}: paste it as the sprite's "talk_overlay"
+```
+
+It finds every pixel that differs from the base frame in any shape, takes the box around them (one size for all
+columns), and writes one column if every patch is the same picture. Tilly's sit: 3.3 MB → 0.11 MB (89×51 patches);
+the ride: 1.6 MB → 0.03 MB. Then drop the full talk sheet from the package. It only fits a sprite whose frames are the
+same face as the talk sheet's: a talk set made from one idle frame (shown frozen while he speaks) is not a per-frame
+patch; keep it as a `talk` set unless the idle's face is still in every frame.
+
 ### When a result is too painterly
 
 Re-prompt first. If the shape is right but the rendering is too smooth, quantize it:
