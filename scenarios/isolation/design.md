@@ -101,6 +101,17 @@ Real 1990 VGA pixel art: every room is 384x216 game pixels with a 48-colour pale
 every sprite are built on the same grid at `scale: 2.5`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
+Pictures still needed, from the review panel (steps with prompts and every reference picture inline in the doc at
+https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"; the true-size references are in
+`art_refs/`, made by `scripts/make_art_refs.py`):
+
+- **P1. The ending:** the outfall at dawn, a new last room (`outfall`) so the win shows Gus out, not the dark chase.
+- **P2. Gus at the end:** crawling out, standing up, holding the bread king up for the drone (5 frames).
+- **P3. Caught:** one death-screen picture, Kroll's flashlight on Gus in the night cell, for every capture death.
+- **P4. The showers:** Dunleavy and Kroll seen from behind, talking money behind the bars (replaces `shower_guards`).
+- **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
+- **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
+
 Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
 FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesised by `scripts/make_audio.py` with
 `tools/sfx.py`. The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
