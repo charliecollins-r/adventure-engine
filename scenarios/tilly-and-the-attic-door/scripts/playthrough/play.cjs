@@ -1,0 +1,137 @@
+// Plays Tilly and the Attic Door through the real game in a browser, the way a player would, and records everything:
+// every action, the lines it printed, a dialogue's choices, and a screenshot after each step.
+// The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
+//
+//   node scenarios/tilly-and-the-attic-door/scripts/playthrough/play.cjs <out-dir> [route.json]
+//
+// Needs the dev server (cd client && npm run dev). The route is a JSON list of steps:
+//   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional)
+//   {"do": "choose", "label": "words from the choice"}                         a dialogue choice
+//   {"do": "combine", "a": "item", "b": "item"}
+//   {"do": "examine", "item": "kite"}
+//   {"do": "note", "text": "Day 2: the showers"}                               a heading in the log
+//   {"do": "wait", "ms": 6000, "text": "the intro plays"}                       stand still (the opening's lines, a pose finishing); logs what was said
+//   {"do": "keypad", "keys": ["Red", "Yellow", "Blue", "Green"]}               press the open keypad's real buttons with the mouse (data-key)
+//   {"do": "back"}                                                             the close-up's back button (leave a close-up)
+// Optional on any step: "wait" (ms after it, default 900; poses and delays need more), "shot": false.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const out = process.argv[2] || 'playthrough-out';
+const routeFile = process.argv[3] || path.join(__dirname, 'route.json');
+const route = JSON.parse(fs.readFileSync(routeFile, 'utf8'));
+fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('http://localhost:5173/?play=tilly-and-the-attic-door&noPatrols');
+  await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
+  await page.waitForTimeout(3000);
+  await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });   // the right-click badge covers the top of the picture
+
+  const log = ['# Tilly and the Attic Door playthrough', '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
+  const state = () => page.evaluate(() => {
+    const e = window.__engine;
+    const d = e.getDialogue();
+    return {
+      view: e.getCurrentView().id, messages: e.getMessages(), items: e.getInventoryIds(), score: e.getScore(),
+      dialogue: d ? { prompt: d.prompt, choices: d.choices.map((c) => c.label) } : null,
+      over: e.isGameOver() ? (({ won, title, text }) => ({ result: won ? 'win' : 'lose', title, reason: text }))(e.getGameOverResult()) : null,
+    };
+  });
+  const opening = await state();
+  log.push(`**Start** in \`${opening.view}\`: ${opening.messages.join(' ') || '(no line)'}`, '');
+  await page.screenshot({ path: path.join(out, 'shots', '000-start.png') });
+
+  let n = 0, failures = 0;
+  for (const step of route) {
+    n += 1;
+    const id = String(n).padStart(3, '0');
+    if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (step.do === 'wait') {
+      await page.waitForTimeout(step.ms ?? 3000);
+      const st = await state();
+      log.push(`**${id}. waits ${((step.ms ?? 3000) / 1000).toFixed(1)} s${step.text ? `: ${step.text}` : ''}** (in \`${st.view}\`)`);
+      for (const m of st.messages) log.push(`> ${m}`);
+      if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
+      log.push('');
+      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${id}.png`) });
+      if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+      continue;
+    }
+    if (step.do === 'keypad') {
+      const pressed = [];
+      let err = null;
+      for (const k of step.keys) {
+        const btn = page.locator(`[data-key="${k}"]`).first();
+        if (!(await btn.count())) { err = `no keypad button "${k}" on screen`; break; }
+        await btn.click();
+        pressed.push(k);
+        await page.waitForTimeout(350);
+      }
+      if (step.shotBefore !== false && !err) await page.screenshot({ path: path.join(out, 'shots', `${id}a-keypad.png`) });
+      await page.waitForTimeout(step.wait ?? 1500);
+      const st = await state();
+      const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
+      log.push(`**${id}. presses the keypad: ${pressed.join(', ')}** (in \`${st.view}\`)`);
+      if (err) { failures += 1; log.push(`> ROUTE ERROR: ${err}`); }
+      log.push(fb ? `> *Keypad still open, it reads:* ${fb}` : '> *Keypad closed.*');
+      for (const m of st.messages) log.push(`> ${m}`);
+      if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
+      log.push('');
+      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${id}.png`) });
+      continue;
+    }
+    if (step.do === 'waitcycle') {
+      await page.waitForFunction(([c, ph]) => window.__engine.getCyclePhase(c) === ph, [step.cycle, step.phase], { timeout: 20000, polling: 100 });
+      await page.waitForTimeout(400);
+      log.push(`*(waits until the ${step.cycle} is ${step.phase})*`, '');
+      continue;
+    }
+    const result = await page.evaluate((s) => {
+      const e = window.__engine;
+      e.dismissMessages();
+      let r;
+      try {
+        if (s.do === 'interact') r = e.interact(s.obj, s.verb, s.item);
+        else if (s.do === 'combine') r = e.combineItems(s.a, s.b);
+        else if (s.do === 'examine') r = e.examineItem(s.item, s.verb || 'look');
+        else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; e.navigateBack(); r = {}; }
+        else if (s.do === 'choose') {
+          const d = e.getDialogue();
+          if (!d) return { error: 'no dialogue open' };
+          const i = d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase()));
+          if (i < 0) return { error: `no choice containing "${s.label}" in: ${d.choices.map((c) => c.label).join(' | ')}` };
+          e.selectDialogueChoice(i);
+          r = {};
+        }
+      } catch (err) { return { error: String(err) }; }
+      window.__bump && window.__bump();
+      if (s.do === 'interact' && r && r.handled === false) return { ok: true, handled: false };
+      return { ok: true, handled: r && r.handled };
+    }, step);
+    await page.waitForTimeout(step.wait ?? 900);
+    const st = await state();
+    const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
+      : step.do === 'combine' ? `combine ${step.a} + ${step.b}` : step.do === 'examine' ? `look at ${step.item}`
+      : step.do === 'back' ? 'back to the room' : `choose "${step.label}"`;
+    log.push(`**${id}. ${what}** (in \`${st.view}\`)`);
+    if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
+    for (const m of st.messages) log.push(`> ${m}`);
+    if (st.dialogue) log.push(`> *Dialogue:* ${st.dialogue.prompt}`, ...st.dialogue.choices.map((c) => `>   - ${c}`));
+    if (st.over) log.push(`> **GAME OVER (${st.over.result}): ${st.over.title || ''}** ${st.over.reason || ''}`);
+    log.push('');
+    if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${id}.png`) });
+    if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+  }
+  const end = await state();
+  log.push('', `**End:** view \`${end.view}\`, score ${end.score}, ${end.over ? `game over (${end.over.result})` : 'still playing'}.`);
+  log.push(`Route errors: ${failures}. Page errors: ${errors.length ? errors.join(' | ') : 'none'}.`);
+  fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
+  console.log(`steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`);
+  await browser.close();
+})();
