@@ -1138,7 +1138,12 @@ export class ScenarioEngine {
     });
 
     if (!combo) {
-      return { success: false, messages: ["Those items can't be combined."], noiseGenerated: 0 };
+      const pool = this.scenario.setting.fallbacks?.combine;
+      const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
+      const line = pool?.length
+        ? ScenarioEngine.pick(pool).replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
+        : "Those items can't be combined.";
+      return { success: false, messages: [line], noiseGenerated: 0 };
     }
 
     if (combo.conditions && !this.evaluateConditions(combo.conditions)) {

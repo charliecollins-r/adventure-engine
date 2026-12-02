@@ -788,6 +788,8 @@ export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | '
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
   self?: FallbackPools;
+  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names in lower case. */
+  combine?: string[];
 }
 
 export interface KeypadKey {

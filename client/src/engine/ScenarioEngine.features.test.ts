@@ -136,3 +136,22 @@ describe('traverse, floor variants and tool mode (regressions)', () => {
     expect(e.getVisibleObjects().some((o) => o.id === 'line')).toBe(false);
   });
 });
+
+describe('setting.fallbacks.combine', () => {
+  const make3 = (fallbacks?: object) => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'combine', title: 'Combine' }, setting: { initial_view: 'a', fallbacks },
+    flags: {}, objects: [],
+    items: [{ id: 'cup', name: 'Cup', description: '', examine: [] }, { id: 'sock', name: 'Sock', description: '', examine: [] }],
+    views: [{ id: 'a', background_key: 'a', objects: [] }],
+  } as unknown as Scenario);
+  it('answers a failed combination in the scenario\'s own voice, naming both items', () => {
+    const e = make3({ combine: ['A {a} and a {b}? Not even in here.'] });
+    e.runEffects([{ type: 'add_item', item: 'cup' }, { type: 'add_item', item: 'sock' }] as never);
+    expect(e.combineItems('cup', 'sock').messages).toEqual(['A cup and a sock? Not even in here.']);
+  });
+  it('keeps the engine line without one', () => {
+    const e = make3();
+    e.runEffects([{ type: 'add_item', item: 'cup' }, { type: 'add_item', item: 'sock' }] as never);
+    expect(e.combineItems('cup', 'sock').messages).toEqual(["Those items can't be combined."]);
+  });
+});
