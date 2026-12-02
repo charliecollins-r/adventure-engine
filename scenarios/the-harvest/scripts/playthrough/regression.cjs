@@ -79,12 +79,18 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     if (bad) fail(bad); else ok('opening: no doubled voice lines, no room ambience from elsewhere');
     await p.close();
   }
-  // 5. Main menu: Play starts the intro; the Menu button comes back to the menu
+  // 5. Main menu: the play door opens Community, where the showcase's Play starts the intro; the Menu button comes back to the menu
   {
     const p = await page(b);
     await p.goto(URL); await p.waitForTimeout(2000);
     const title = await p.evaluate(() => document.querySelector('[data-title-screen]')?.innerText || '');
-    if (!/The Harvest/i.test(title) || !(await p.$('[data-play]'))) fail('the title screen has no Harvest and no Play'); else { await p.click('[data-play]'); await p.waitForTimeout(1500); }
+    if (!/The Harvest/i.test(title) || !(await p.$('[data-door="community"]'))) fail('the title screen has no Harvest and no way in to play');
+    else {
+      await p.click('[data-door="community"]'); await p.waitForTimeout(800);
+      const card = await p.evaluate(() => document.querySelector('[data-showcase-card]')?.innerText || '');
+      if (!/The Harvest/.test(card) || !/creator of Adventure Engine/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
+      else { ok('Community leads with The Harvest as the showcase'); await p.click('[data-play]'); await p.waitForTimeout(1500); }
+    }
     if ((await p.evaluate(() => window.__engine?.currentViewId)) !== 'intro_spacewalk') fail('Play did not start the opening'); else ok('main menu: Play starts the opening on the spacewalk');
     if ((await p.evaluate(() => window.__audioSources())).some((x) => /^menu_(ambience|stargazer)/.test(x))) fail('the menu ambience plays on into the game'); else ok('Play stops the menu ambience');
     await p.click('[data-skip-intro]'); await p.waitForTimeout(1500);

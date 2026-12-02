@@ -315,7 +315,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ### What just happened
 
-- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen.
+- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Your adventure's card on the Community page also reads `tagline`, `difficulty_rating` (1–10, shown as stars), `play_time` and `size` (its **At a glance** row), and `made_by`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note` and `made_prompt` (its **How it was made** block). See SCENARIO_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
 - **`flags`** — Global state variables. Simple key-value strings. Track progress like "has the drawer been opened?"

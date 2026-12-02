@@ -147,8 +147,12 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `estimated_minutes` | number | yes | Approximate play time. |
 | `difficulty_rating` | number | no | How hard it is from 1 (a child can do it alone) to 10 (Sierra at its cruellest), shown as stars out of 10 on its Community card. Rate a first play, hints used. |
 | `play_time` | string | no | How long a first play takes, shown on its Community card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
-| `made_note` | string | no | A line on how this adventure was made, shown on its Community card. |
-| `made_stats` | array | no | Big numbers shown with `made_note` on its Community card: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to about six, and keep them honest). |
+| `size` | string | no | How big it is, shown under **At a glance** on its Community card beside the difficulty and play time ("One room", "Act 1 of 5 · 200 screens"). |
+| `made_by` | string | no | Who made it, shown at the top of its Community card: "Made by an AI agent" (on the showcase: "Showcase · by the creator of Adventure Engine"). |
+| `made_note` | string | no | A line on how this adventure was made, shown in its Community card's **How it was made** block. |
+| `made_stats` | array | no | Honest numbers shown as a tidy grid in that block: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
+| `made_stats_title` | string | no | The block's heading. Default "How it was made" (The Harvest: "By the numbers"). |
+| `showcase` | boolean | no | The engine creator's own showcase adventure: it leads the Community page as a large, highlighted card. One scenario has it (The Harvest). |
 | `made_prompt` | string | no | The prompt it was made from, shown on its Community card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
 | `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
 | `tagline` | string | no | A one-line, spoiler-free teaser shown on the title-screen menu (the description can give away too much there). Default: `description`. |

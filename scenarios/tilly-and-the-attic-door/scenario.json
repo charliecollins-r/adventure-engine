@@ -15,6 +15,8 @@
       "cozy"
     ],
     "version": "1.0",
+    "made_by": "an AI agent",
+    "size": "One room",
     "made_note": "An AI agent built the whole game from that one sentence in under 2 minutes. Everything after was under 30 minutes of a person's time: free Gemini pictures, free ElevenLabs voices, free music and sounds. No code.",
     "cover": "backgrounds/attic.webp",
     "made_stats": [
@@ -24,7 +26,7 @@
       },
       {
         "n": "< 30 min",
-        "label": "of human time, all told"
+        "label": "of human time"
       },
       {
         "n": "21",

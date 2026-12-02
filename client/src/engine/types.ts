@@ -14,10 +14,18 @@ export interface Metadata {
   cover?: string;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
-  /** Shown on the main menu with this adventure when it is the second one in the manifest: how it was made (e.g. "Built from a single prompt and a few images"). */
+  /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
   made_note?: string;
-  /** Big numbers shown with made_note on the menu door, e.g. [{"n": "118 s", "label": "to build"}]. */
+  /** Who made it, shown at the top of its Community card ("Made by an AI agent"; on the showcase "Showcase · by …"). */
+  made_by?: string;
+  /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
+  /** The heading of that block. Default "How it was made". */
+  made_stats_title?: string;
+  /** Marks the engine creator's own showcase: it leads the Community page as a large, highlighted card. */
+  showcase?: boolean;
+  /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
+  size?: string;
   /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
    *  the agent brief with this idea filled in. */
   made_prompt?: string;

@@ -54,7 +54,40 @@
     ],
     "cover": "intro/backgrounds/intro_orbit.webp",
     "menu_audio": "audio/menu/menu_stargazer.mp3",
-    "menu_audio_volume": 0.35
+    "menu_audio_volume": 0.35,
+    "showcase": true,
+    "made_by": "the creator of Adventure Engine",
+    "difficulty_rating": 8,
+    "play_time": "2–4 hours",
+    "size": "Act 1 of 5 · 200 screens",
+    "made_stats_title": "By the numbers",
+    "made_note": "Built by the creator of Adventure Engine as its proving ground: nearly every feature in the schema, in one hard, Sierra-style act. Act 1 of five is playable today.",
+    "made_stats": [
+      {
+        "n": "200",
+        "label": "screens (180 in the vents)"
+      },
+      {
+        "n": "63",
+        "label": "paintings"
+      },
+      {
+        "n": "119",
+        "label": "voiced lines"
+      },
+      {
+        "n": "26",
+        "label": "items to find"
+      },
+      {
+        "n": "15",
+        "label": "ways to die"
+      },
+      {
+        "n": "123",
+        "label": "points to earn"
+      }
+    ]
   },
   "setting": {
     "dev_skip": [
