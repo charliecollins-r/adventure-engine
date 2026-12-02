@@ -123,6 +123,10 @@ def at_window(face, prompt, choices):
         ch["then"] = [HIDE(face)] + ch["then"]
     return [HIDE("shoes_face"), SHOW(face), DLG(prompt, choices)]
 
+def kroll_at_window():
+    """Kroll's day face fills the window for a few seconds (shower days, when he works the door)."""
+    return [HIDE("shoes_face"), SHOW("kroll_day_face"), DELAY(4, [HIDE("kroll_day_face")])]
+
 def bribe(lines, paid_with):
     """Gus at the slot, Dunleavy at the window for five seconds, then the deal."""
     return (pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
@@ -223,14 +227,14 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     I("talk", M("\"Hello?\" Nobody. The tier only talks back in the mornings.")),
     I("move", M("I'd need the door to open for that. The door has opinions.")),
     # buying Dunleavy (Kroll won't be bought)
-    I("use_item", [M("I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names.")], [MORNING, SHOWER_DAY], item="stamp_book"),
+    I("use_item", [*kroll_at_window(), M("I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names.")], [MORNING, SHOWER_DAY], item="stamp_book"),
     I("use_item", bribe([M("I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\"", sfx="slot_clank"),
                          M("They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"")], "stamp_book"),
       [MORNING, YARD_DAY, F("knows_debt")], item="stamp_book"),
     I("use_item", bribe([M("I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say.", sfx="slot_clank"),
                          M("He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"")], "ruiz_marker"),
       [MORNING, YARD_DAY], item="ruiz_marker"),
-    I("use_item", M("It's Kroll on the door today. The marker's for Dunleavy's eyes only."), [MORNING, SHOWER_DAY], item="ruiz_marker"),
+    I("use_item", [*kroll_at_window(), M("It's Kroll on the door today. The marker's for Dunleavy's eyes only.")], [MORNING, SHOWER_DAY], item="ruiz_marker"),
     I("use_item", M("Dunleavy does the mornings on yard days. I'll show him then."), item="ruiz_marker"),
     I("use_item", M("Offering a guard stamps out of nowhere is a write-up waiting to happen. I need to know he's hungry first."), [MORNING, NF("knows_debt")], item="stamp_book"),
     I("use_item", M("There's nobody at the window to take them. Mornings, the guards come by."), item="stamp_book"),
@@ -618,7 +622,7 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
 ], color=NAV))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
-CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw",
+CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw",
              "gus_lie_back", "gus_lie_side", "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
@@ -1188,7 +1192,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
 
 # ── the guards' faces at the door window ──
-for who, name, face, x in (("dunleavy", "Dunleavy", "face_dunleavy", 833), ("kroll", "Kroll", "face_kroll_night", 841)):
+for who, name, face, x in (("dunleavy", "Dunleavy", "face_dunleavy", 833), ("kroll", "Kroll", "face_kroll_night", 841), ("kroll_day", "Kroll", "face_kroll", 833)):
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, 300, 34, 159, [], visible=False, color=PERSON,
             sprite=sp(face, 34, 119, 8, 2, 1.0, pass_through=True)))
 

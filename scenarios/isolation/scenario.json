@@ -1352,6 +1352,7 @@
         "gus_crawl",
         "dunleavy_face",
         "kroll_face",
+        "kroll_day_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -1361,9 +1362,9 @@
         "cell_door",
         "door_window",
         "food_slot",
-        "door_gap",
         "tray",
         "shoes_face",
+        "door_gap",
         "bunk",
         "blanket",
         "bunk_sheet",
@@ -2211,6 +2212,7 @@
         "gus_crawl",
         "dunleavy_face",
         "kroll_face",
+        "kroll_day_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -4824,6 +4826,24 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_day_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "kroll_day_face"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names."
             }
@@ -5014,6 +5034,24 @@
             }
           ],
           "then": [
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_day_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "kroll_day_face"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "It's Kroll on the door today. The marker's for Dunleavy's eyes only."
@@ -16426,6 +16464,36 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/face_kroll_night.png",
+        "frame_width": 34,
+        "frame_height": 119,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 1.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "kroll_day_face",
+      "name": "Kroll",
+      "description": "Kroll, at the door window.",
+      "position": {
+        "x": 833,
+        "y": 300
+      },
+      "size": {
+        "width": 34,
+        "height": 159
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/face_kroll.png",
         "frame_width": 34,
         "frame_height": 119,
         "columns": 8,

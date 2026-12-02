@@ -193,7 +193,7 @@ def drone():
         cell = np.zeros((H, W, 4), np.uint8)
         paste(cell, f, (W - f.shape[1]) // 2, H - f.shape[0])
         cells.append(cell)
-    save(np.concatenate(cells, axis=1), 'drone')
+    save(np.concatenate(cells, axis=1), 'source/drone')   # only an input to the fly-in below
     print(f'drone: frame {W}x{H}, 2 columns, scale 2.5')
 
 # ── Step 29: the sock on the roof (the painting already has the roof's mesh) ──
@@ -227,7 +227,7 @@ def tray():
     f = shrink(rgba(a, sl, m), TRAY_W / m.shape[1])
     f = palette([f], 16)(f)
     f = np.repeat(np.repeat(f, 5, 0), 5, 1)                    # the slot sprite is in screen pixels, 5 per game px
-    slot = np.asarray(Image.open('sprites/food_slot_open_empty.png').convert('RGBA')).copy()
+    slot = np.asarray(Image.open('sprites/source/food_slot_open_empty.png').convert('RGBA')).copy()
     # build_state_sprites.py snaps the slot's crop to whole game pixels, so its grid starts at 0
     x0 = TRAY_AT[0] - f.shape[1] // 2; x0 -= x0 % 5
     y0 = TRAY_AT[1] - f.shape[0];      y0 -= y0 % 5
@@ -404,7 +404,7 @@ def staff():
 FLY_BOX = (40, 0, 300, 80)                    # the sprite's canvas in game px (x0, y0, x1, y1)
 SOCK_AT = (186, 23)                           # bottom-centre of sock_on_roof, game px (465, 78 in the 960x720 space)
 def drone_flyin():
-    sheet = np.asarray(Image.open('sprites/drone.png').convert('RGBA'))
+    sheet = np.asarray(Image.open('sprites/source/drone.png').convert('RGBA'))
     fw = sheet.shape[1] // 2
     drones = [sheet[:, i * fw:(i + 1) * fw] for i in range(2)]
     bare = [d[:14].copy() for d in drones]                   # body and rotors only: rows 14+ are the hanging sock

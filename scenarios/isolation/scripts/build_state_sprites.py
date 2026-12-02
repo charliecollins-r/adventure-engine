@@ -6,6 +6,8 @@ that the game shows when it happens (show_object), so the room keeps its origina
 Prints each sprite's object fields (position = bottom centre in the 960x720 space, scale 0.5).
 Run from the scenario folder after scripts/build_backgrounds.py.
 """
+import os
+
 import numpy as np
 from PIL import Image
 
@@ -44,5 +46,8 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
     sx, sy = OUT[0] / RAW[0], OUT[1] / RAW[1]
     X0, Y0 = int(x0 * sx) // 5 * 5, int(y0 * sy) // 5 * 5
     X1, Y1 = -(-int(x1 * sx) // 5) * 5, -(-int(y1 * sy) // 5) * 5
-    e.crop((X0, Y0, X1, Y1)).save(f'sprites/{name}.png')
+    # food_slot_open_empty is only an input to build_props.py, so it lives with the other build inputs
+    out = f'sprites/source/{name}.png' if name == 'food_slot_open_empty' else f'sprites/{name}.png'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    e.crop((X0, Y0, X1, Y1)).save(out)
     print(f'{name}: frame {X1 - X0}x{Y1 - Y0}, scale 0.5, position ({(X0 + X1) / 4:.1f}, {Y1 / 1.5:.1f})')
