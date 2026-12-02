@@ -377,7 +377,24 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 
 ### Build Scripts: Let Code Line Up the Art
 
-Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example; copy its scripts and change the numbers.
+Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example of the scripts; build yours on the shared kit below instead of copying its helpers.
+
+**Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
+- `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
+- `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`).
+- `advkit.sfx`, `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`.
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # in scenarios/<id>/scripts/
+from advkit.scenario import *
+from advkit import sprites as S
+rgb, fg = S.keyed("sprites/raw/hero_walk_raw.webp")
+walk = S.scale_to(S.frames(rgb, S.drop_ground_line(fg), row_height=200, fill_holes=True), 96)
+cells, W, H = S.cells(walk, anchor="head")
+apply = S.palette(cells, 32)                      # one palette for the whole hero
+S.save(S.loop([apply(c) for c in cells], range(len(cells))), "sprites/hero_walk.png")
+```
+If the kit lacks something you need, add it there with a test (`python3 -m pytest tools/advkit`) rather than in your scenario.
 
 **The ground rules for these scripts**
 - **Raw in, game art out.** Save each picture exactly as it arrived under `raw/` (`backgrounds/raw/`, `sprites/raw/`, `backgrounds/edits/`, `audio/source/`) and never write to it. The script writes the finished files. Re-running it is always safe, so you can change a number and rebuild everything.
@@ -387,13 +404,13 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
   - `build_<hero>.py` builds the hero's sheets and poses.
   - `build_people.py` and `build_props.py` handle the other characters and the things that move.
   - `make_audio.py` builds the room beds and effects.
-- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with the `advkit.scenario` helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`, `write_json`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder.
   - **Declare at the object; don't patch by search.** Give `obj()` and `I()` parameters (`pose=`, `walk_to=`, `sprite=`, `same_as=`), so each object's whole definition lives in one place. The trap: Isolation's later art rounds changed interactions written earlier by searching for them (`it["when"][0] == ST("toilet", "dry")`, "the first message effect"). Reword a line or reorder a condition and the patch silently stops applying, and nothing fails. If you must patch, assert that every patch matched at least once.
   - **Layout edits flow back into the generator.** The visual editor refuses to save into a scenario that has `scripts/build_scenario.py` (or `metadata.generated_by`), because the next build would wipe the edit. Draw the floor or move a hotspot in the editor, press **Copy JSON**, and paste the points into the generator.
 - **One command rebuilds and proves it all.** Add `scripts/make.py` (steps `art`, `audio`, `scenario`, `check`, `prove`, `play`), `scripts/README.md` (what each script reads and writes, in order) and `requirements.txt`. Isolation's are the model: `python3 scenarios/isolation/scripts/make.py all`.
 - **Ship the design in the package.** `design.md` is the whole design (story, characters, rooms, the chain, items, deaths, proof, status), never only a link to a doc. Add `puzzle-graph.md` (`node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md`: the main chain as a Mermaid chart) and `walkthrough.md` (generated from the playthrough route).
 
-**What every sheet goes through** (`frames()`, `shrink()`, `palette()` in `build_gus.py` and `build_props.py`)
+**What every sheet goes through** (`advkit.sprites`: `keyed()`, `frames()`, `shrink()`, `cells()`, `palette()`)
 1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
 2. **Split the frames** by connected pieces, sorted into rows, then left to right.
    - Figures that touch: cut at the emptiest column near each even split.

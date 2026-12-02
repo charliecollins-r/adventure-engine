@@ -115,6 +115,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── puzzle-graph.mjs              ← The main puzzle chain (needs → action → gives, back from the win) as a Mermaid chart: `node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md` (`--all` for every step)
 │   ├── preview-hotspots.mjs          ← Render a view (or a raw new image) at 960×540 with hotspots/sprites/character/floor drawn on (--grid, --floor, --ghosts, --clean)
 │   ├── arrival-spots.mjs             ← Fill set_view "at" for every door into a walking view (he arrives by the exit that leads back)
+│   ├── advkit/                       ← Shared, tested Python build kit for builders' scripts: scenario.py (effect/condition/object helpers, same_as, the Cues sound pass, write_json), sprites.py (key, split, scale, align, palette, pixel grid, behind-scenery, mask-edit merge); re-exports sfx/chiptune; README.md; tests (python3 -m pytest tools/advkit)
 │   ├── chiptune.py                   ← Music from a song written as JSON (AdLib-style FM voices) → looping, loudness-matched MP3
 │   ├── sfx.py                        ← Stand-in effect and room-bed recipes (clank, slam, drip, wind, stings...), placement and mastering
 │   ├── generate-voiceover.mjs        ← ElevenLabs TTS batch generator for scenario narration
