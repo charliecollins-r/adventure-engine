@@ -1127,6 +1127,8 @@
       "background_key": "showers",
       "background_file": "backgrounds/showers.webp",
       "objects": [
+        "shower_fan_blades",
+        "shower_drips",
         "shower_bars",
         "shower_head",
         "shower_drain",
@@ -1431,7 +1433,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/styrofoam_cup.png"
     },
     {
       "id": "butter_foil",
@@ -1449,7 +1452,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/butter_foil.png"
     },
     {
       "id": "spork",
@@ -1467,7 +1471,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/spork.png"
     },
     {
       "id": "bent_spork",
@@ -1485,7 +1490,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/bent_spork.png"
     },
     {
       "id": "blanket_thread",
@@ -1503,7 +1509,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/blanket_thread.png"
     },
     {
       "id": "bread_pawn",
@@ -1521,7 +1528,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/bread_pawn.png"
     },
     {
       "id": "fishing_line",
@@ -1539,7 +1547,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/fishing_line.png"
     },
     {
       "id": "hook_line",
@@ -1557,7 +1566,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/hook_line.png"
     },
     {
       "id": "kite",
@@ -1575,7 +1585,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/kite.png"
     },
     {
       "id": "pencil_stub",
@@ -1593,7 +1604,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/pencil_stub.png"
     },
     {
       "id": "order_kite",
@@ -1611,7 +1623,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/order_kite.png"
     },
     {
       "id": "broken_radio",
@@ -1629,7 +1642,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/broken_radio.png"
     },
     {
       "id": "toothpaste",
@@ -1647,7 +1661,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/toothpaste.png"
     },
     {
       "id": "cleaned_radio",
@@ -1665,7 +1680,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/cleaned_radio.png"
     },
     {
       "id": "fixed_radio",
@@ -1683,7 +1699,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/fixed_radio.png"
     },
     {
       "id": "stamp_book",
@@ -4924,11 +4941,11 @@
       "name": "Request Form",
       "description": "A pad of inmate request forms.",
       "position": {
-        "x": 538,
-        "y": 268
+        "x": 545,
+        "y": 296.7
       },
       "size": {
-        "width": 16,
+        "width": 18,
         "height": 30
       },
       "visual": {
@@ -5069,7 +5086,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/shelf_form.png",
+        "frame_width": 7,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
+      }
     },
     {
       "id": "wall_shelf",
@@ -5127,12 +5153,12 @@
       "name": "Toilet Paper",
       "description": "A roll of grey toilet paper.",
       "position": {
-        "x": 556,
-        "y": 272
+        "x": 562.5,
+        "y": 296.7
       },
       "size": {
-        "width": 14,
-        "height": 26
+        "width": 15,
+        "height": 23
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -5179,19 +5205,28 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/shelf_toilet_paper.png",
+        "frame_width": 6,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
+      }
     },
     {
       "id": "toothpaste_tube",
       "name": "Toothpaste",
       "description": "A squeezed tube of toothpaste.",
       "position": {
-        "x": 571,
-        "y": 284
+        "x": 577.5,
+        "y": 296.7
       },
       "size": {
-        "width": 14,
-        "height": 14
+        "width": 20,
+        "height": 17
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -5238,7 +5273,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/shelf_toothpaste.png",
+        "frame_width": 8,
+        "frame_height": 5,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
+      }
     },
     {
       "id": "vent_grille",
@@ -8104,12 +8148,12 @@
       "name": "Soap",
       "description": "A fresh bar of white soap in the dish.",
       "position": {
-        "x": 567,
-        "y": 315
+        "x": 595,
+        "y": 340
       },
       "size": {
-        "width": 56,
-        "height": 40
+        "width": 30,
+        "height": 30
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -8161,7 +8205,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/dish_soap.png",
+        "frame_width": 10,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
+      }
     },
     {
       "id": "soap_dish",
@@ -10167,6 +10220,66 @@
         "scale": 2.5,
         "pass_through": true,
         "sync_cycle": "camera_sweep"
+      }
+    },
+    {
+      "id": "shower_fan_blades",
+      "name": "Fan",
+      "description": "An extractor fan behind bars.",
+      "position": {
+        "x": 103.75,
+        "y": 153.3
+      },
+      "size": {
+        "width": 38,
+        "height": 87
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Fan"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/shower_fan.png",
+        "frame_width": 15,
+        "frame_height": 26,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "shower_drips",
+      "name": "Drips",
+      "description": "Water dripping.",
+      "position": {
+        "x": 478.75,
+        "y": 346.7
+      },
+      "size": {
+        "width": 78,
+        "height": 213
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Drips"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/shower_drips.png",
+        "frame_width": 31,
+        "frame_height": 64,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.5,
+        "pass_through": true
       }
     }
   ],

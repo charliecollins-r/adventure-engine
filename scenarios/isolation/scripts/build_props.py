@@ -14,6 +14,10 @@ Run from the scenario folder (after build_backgrounds.py and build_state_sprites
   sprites/drone.png           the drone hovering with the sock, 2 frames that flicker (Step 28)
   sprites/sock_on_roof.png    the sock lying on the cage roof, without Gemini's square of mesh (Step 29)
   sprites/food_slot_open.png  the open food slot WITH the tray on its shelf (Step 26), from food_slot_open_empty.png
+  sprites/shower_fan.png      the fan's blades turning inside the painted housing (Step 30)
+  sprites/shower_drips.png    drips and steam under the shower head (Step 31)
+  sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
+  items/<item>.png            inventory icons (Steps 33 and 34), 28 icon pixels drawn 8x
 and prints each sprite's fields.
 """
 import numpy as np
@@ -37,12 +41,17 @@ def rgba(a, sl, m):
     return out
 
 def shrink(img, k):
+    """Box-filter down by k, averaging colour over the figure's own pixels only (never the blue screen)."""
     h, w = img.shape[:2]
     size = (max(1, round(w * k)), max(1, round(h * k)))
-    rgb = np.asarray(Image.fromarray(img[..., :3]).resize(size, Image.BOX))
-    al = np.asarray(Image.fromarray(img[..., 3]).resize(size, Image.BOX)) >= 128
+    a = (img[..., 3] > 0).astype(np.float32)
+    def box(ch):
+        return np.asarray(Image.fromarray(ch.astype(np.float32), 'F').resize(size, Image.BOX))
+    cov = box(a)
+    rgb = np.dstack([box(img[..., c] * a) for c in range(3)]) / np.maximum(cov, 1e-6)[..., None]
+    al = cov >= 0.5
     out = np.zeros((size[1], size[0], 4), np.uint8)
-    out[..., :3] = rgb
+    out[..., :3] = np.clip(rgb, 0, 255)
     out[..., 3] = al * 255
     tint = al & (out[..., 2].astype(int) - np.maximum(out[..., 0], out[..., 1]) > 30)   # blue-screen fringe
     out[tint, :3] = (60, 60, 66)
@@ -215,9 +224,102 @@ def tray():
     save(slot, 'food_slot_open')
     print(f'food_slot_open: tray pasted at ({x0}, {y0}), {f.shape[1]}x{f.shape[0]}')
 
+# ── Step 30: the shower fan, its blades turning inside the painted housing (on the side wall, so squashed) ──
+FAN_BOX = (34, 20, 49, 46)                    # the painted fan's round opening, game px (x0, y0, x1, y1)
+def fan():
+    a, mask = keyed('sprites/raw/shower_fan_raw.webp')
+    x0, y0, x1, y1 = FAN_BOX
+    W, H = x1 - x0, y1 - y0
+    yy, xx = np.mgrid[0:H, 0:W]
+    ell = ((xx + 0.5 - W / 2) / (W / 2)) ** 2 + ((yy + 0.5 - H / 2) / (H / 2)) ** 2 <= 1
+    cells = []
+    for sl, m in components(mask, 20000):
+        f = rgba(a, sl, m)
+        h, w = m.shape
+        r = int(min(h, w) * 0.36)                             # the round opening inside the square frame
+        cy, cx = h // 2, w // 2
+        f = f[cy - r:cy + r, cx - r:cx + r].copy()
+        f[f[..., 3] == 0] = (28, 40, 42, 255)                 # the dark duct behind the blades
+        small = np.asarray(Image.fromarray(f[..., :3]).resize((W, H), Image.BOX))
+        cell = np.zeros((H, W, 4), np.uint8)
+        cell[..., :3] = small
+        cell[..., 3] = ell * 255
+        cells.append(cell)
+    apply = palette(cells, 10)
+    save(np.concatenate([apply(c) for c in cells], axis=1), 'shower_fan')
+    print(f'shower_fan: frame {W}x{H}, {len(cells)} columns, position ({(x0 + x1) / 2 * 2.5}, {y1 * 720 / 216:.1f}), scale 2.5')
+
+# ── Step 31: drips falling from the shower head and steam rising ──
+DRIP_K = 0.09
+DRIP_TOP = (191.5, 40)                        # the shower head's face, game px: the frames hang from here
+def drips():
+    a, mask = keyed('sprites/raw/shower_drips_raw.webp')
+    lab, _ = ndimage.label(mask)
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl[0].start < 5:                                   # Gemini drew the shower head anyway: drop it
+            mask[lab == i] = False
+    q = a.shape[1] // 4
+    cells = []
+    for i in range(4):
+        sl = (slice(60, a.shape[0]), slice(i * q, (i + 1) * q))
+        c = shrink(rgba(a, sl, mask[sl]), DRIP_K)
+        dark = (c[..., 3] > 0) & (c[..., :3].astype(int).sum(2) < 330)   # at this size the drops' outlines read as dirt
+        c[dark, :3] = (150, 196, 196)
+        cells.append(c)
+    apply = palette(cells, 10)
+    H, W = cells[0].shape[:2]
+    save(np.concatenate([apply(c) for c in cells], axis=1), 'shower_drips')
+    print(f'shower_drips: frame {W}x{H}, 4 columns, position ({DRIP_TOP[0] * 2.5}, {(DRIP_TOP[1] + H) * 720 / 216:.1f}), scale 2.5')
+
+# ── Step 32: the cell shelf's toilet paper, toothpaste and request form, and the soap in the shower dish ──
+SHELF = {   # name: (frame in the sheet, size in game px along its longest side)
+    'shelf_toilet_paper': (0, 7), 'shelf_toothpaste': (1, 8), 'dish_soap': (2, 10), 'shelf_form': (3, 9)}
+def shelf():
+    a, mask = keyed('sprites/raw/shelf_items_raw.webp')
+    comps = components(mask, 5000)
+    for name, (i, size) in SHELF.items():
+        sl, m = comps[i]
+        f = rgba(a, sl, m)
+        f = shrink(f, size / max(f.shape[:2]))
+        f = palette([f], 8)(f)
+        save(f, name)
+        print(f'{name}: frame {f.shape[1]}x{f.shape[0]}, scale 2.5')
+
+# ── Steps 33 and 34: inventory icons, big square pixels ──
+ICON_PX = 28                                  # the longest side in icon pixels; drawn 8x (224 px files)
+ICONS = {
+    'icons_1': ['styrofoam_cup', 'butter_foil', 'spork', 'bent_spork', 'blanket_thread', 'bread_pawn', 'fishing_line'],
+    'icons_2': ['hook_line', 'kite', 'pencil_stub', 'order_kite', 'broken_radio', 'cleaned_radio', 'toothpaste', 'fixed_radio'],
+}
+def icons():
+    import os
+    os.makedirs('items', exist_ok=True)
+    for sheet, names in ICONS.items():
+        a, mask = keyed(f'sprites/raw/{sheet}_raw.webp')
+        groups, _ = ndimage.label(ndimage.binary_dilation(mask, iterations=18))   # an object's loose bits stay with it
+        boxes = [sl for sl in ndimage.find_objects(groups) if (mask[sl] & (groups[sl] > 0)).sum() > 3000]
+        boxes.sort(key=lambda sl: (sl[0].start // 150, sl[1].start))             # rows, then left to right
+        assert len(boxes) == len(names), (sheet, len(boxes))
+        for sl, name in zip(boxes, names):
+            m = mask[sl]
+            f = rgba(a, sl, m)
+            ys, xs = np.nonzero(m)
+            f = f[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            f = shrink(f, ICON_PX / max(f.shape[:2]))
+            f = palette([f], 12)(f)
+            side = ICON_PX + 2
+            cell = np.zeros((side, side, 4), np.uint8)
+            paste(cell, f, (side - f.shape[1]) // 2, (side - f.shape[0]) // 2)
+            Image.fromarray(np.repeat(np.repeat(cell, 8, 0), 8, 1), 'RGBA').save(f'items/{name}.png')
+        print(f'{sheet}: {len(names)} icons')
+
 if __name__ == '__main__':
     camera()
     dunleavy()
     drone()
     sock()
     tray()
+    fan()
+    drips()
+    shelf()
+    icons()
