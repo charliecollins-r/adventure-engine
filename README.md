@@ -463,7 +463,7 @@ The Harvest's narration (voice "Silas – Weathered Villain"; the pilot's lines 
 ### Audio
 
 - **Item pickup chime** (`item_pickup.wav`): [Synth glockenspiel bell item money gold coin pick up.wav](https://freesound.org/s/531175/) by ryusa — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Door open/close** (`door_open_close.wav`): [door_open_close](https://freesound.org/s/156507/) by primeval_polypod — License: [Attribution NonCommercial 3.0](https://creativecommons.org/licenses/by-nc/3.0/)
+- **Door open/close** (`door_open_close.mp3`, trimmed and mastered from the original `.wav`): [door_open_close](https://freesound.org/s/156507/) by primeval_polypod — License: [Attribution NonCommercial 3.0](https://creativecommons.org/licenses/by-nc/3.0/)
 - **Lab ambience** (`ambient_lab.mp3`): [Sci-fi Laboratory Ambience](https://freesound.org/s/212025/) by qubodup — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The pilot's helmet radio** (`intro/audio/radio_rock.mp3`, `radio_rock_out.mp3`): [rock music loop](https://freesound.org/s/470766/) by Prime45 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **The helmet radio tuning in and scrambling** (in `radio_rock.mp3` and `radio_rock_out.mp3`): [FM radio tuning](https://freesound.org/s/269702/) by MrAuralization — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -473,7 +473,7 @@ The Harvest's narration (voice "Silas – Weathered Villain"; the pilot's lines 
   - [Cinematic Deep Rumble](https://freesound.org/s/184313/) by swiftoid — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **Cold fridge hum** (`ambient_cold.wav`): [Fridge 2](https://freesound.org/people/freekit/) by freekit — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Industrial ventilation** (`ambient_industrial.wav`): Large ventilation system by kevp888 — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Eerie ambient** (`haunted.wav`): Haunted by RCH (2015)
+- **Ship drone and Feeding Station beds** (`ambient_ship_drone.mp3`, `ambient_feeding.mp3`): synthesised for this project (`scenarios/the-harvest/scripts/make_room_beds.py`) — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/). They replace `haunted.wav` ("Haunted" by RCH, 2015, no licence found), retired to `audio/source/retired/`.
 - **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/); also the intro's ambient bed (`intro/audio/bed_stargazer.mp3`, looped and level-matched)
 - **Tilly and the Attic Door's music** (`scenarios/tilly-and-the-attic-door/audio/music_nursery_rhyme.mp3`): [Nursery Rhyme](https://freesound.org/s/221674/) by PMBROWNE — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/); also credited on its Community card (`metadata.credits`) and in its `audio/CREDITS.md`
 - **Tilly's footsteps, and The Harvest's in the Gut** (`scenarios/tilly-and-the-attic-door/audio/steps/rug_step_1..6.mp3`, `scenarios/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)

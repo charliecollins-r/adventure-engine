@@ -97,7 +97,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     let under = []; let titleSeen = false;
     for (let i = 0; i < 30 && (await view(p)) === null; i++) {
       if (!titleSeen) titleSeen = await p.evaluate(() => /HARVEST/i.test(document.querySelector('[data-title-card]')?.innerText || ''));
-      const u = await p.evaluate(() => (document.querySelector('[data-intro-cinematic]') ? window.__plays.filter((x) => !x.el.paused && /ambient_lab|haunted/.test(x.src)).map((x) => x.src) : []));
+      const u = await p.evaluate(() => (document.querySelector('[data-intro-cinematic]') ? window.__plays.filter((x) => !x.el.paused && /ambient_lab|haunted|ambient_ship_drone/.test(x.src)).map((x) => x.src) : []));
       if (u.length) under = u;
       await p.mouse.click(640, 300); await p.waitForTimeout(1500);
     }

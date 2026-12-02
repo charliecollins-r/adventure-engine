@@ -1103,7 +1103,7 @@
       "wall_color": "#0a1a15",
       "floor_color": "#0c0e12"
     },
-    "ambient_audio": "audio/haunted.wav",
+    "ambient_audio": "audio/ambient_ship_drone.mp3",
     "intro_text": [
       "You remember the Outrider's cockpit.\nEarth turning blue and slow beneath you.\nA routine salvage run, and a beacon in the dark\nwhere no beacon should be.",
       "Then the dark moved.\nSomething vast unfolded out of nothing — a living ship,\nall tendrils and bioluminescent veins.\nIt swallowed the Outrider whole.",
@@ -1113,7 +1113,7 @@
       "You are cold. You are weak.\nAnd somewhere below this ship,\nEarth is still turning.\n\nFind a way out."
     ],
     "sounds": {
-      "room_transition": "audio/door_open_close.wav",
+      "room_transition": "audio/door_open_close.mp3",
       "item_pickup": "audio/item_pickup.wav",
       "discovery": "audio/discovery.wav",
       "alarm": "audio/alarm.mp3",
@@ -4571,7 +4571,8 @@
             "flicker": true
           }
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_feeding.mp3"
     },
     {
       "id": "act1_ventilation_shaft",
@@ -19646,7 +19647,7 @@
           }
         ]
       },
-      "ambient_audio": "audio/haunted.wav",
+      "ambient_audio": "audio/ambient_ship_drone.mp3",
       "walk_area": {
         "floor": [
           [155, 717],

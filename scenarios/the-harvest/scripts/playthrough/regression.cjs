@@ -71,7 +71,7 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
       bad = await p.evaluate(() => {
         const live = window.__plays.filter((x) => !x.el.paused && /\/v2\/[cp]\d/.test(x.src)).map((x) => x.src);
         if (live.length !== new Set(live).size) return 'a voice line plays twice at once: ' + live;
-        const room = window.__plays.filter((x) => /haunted|ambient_lab|ambient_industrial|music_stasis/.test(x.src)).map((x) => x.src);
+        const room = window.__plays.filter((x) => /haunted|ambient_ship_drone|ambient_lab|ambient_industrial|music_stasis/.test(x.src)).map((x) => x.src);
         return room.length ? 'Stasis Hold sound under the spacewalk: ' + room : null;
       });
       await p.waitForTimeout(1000);
