@@ -1,0 +1,13 @@
+{
+  "_about": "The pipe chase: the theme sped up over a ticking hi-hat.",
+  "tempo": 132, "loop": true, "loudness": -21,
+  "tracks": [
+    { "voice": "bass", "volume": 0.9, "repeat": 2,
+      "notes": "A1:0.5 A1:0.5 E2:0.5 A1:0.5 G2:0.5 A1:0.5 E2:0.5 A1:0.5 | F1:0.5 F1:0.5 C2:0.5 F1:0.5 E2:0.5 F1:0.5 C2:0.5 F1:0.5 | D2:0.5 D2:0.5 A2:0.5 D2:0.5 F2:0.5 D2:0.5 A2:0.5 D2:0.5 | E1:0.5 E1:0.5 B1:0.5 E1:0.5 G#1:0.5 E1:0.5 B1:0.5 E1:0.5" },
+    { "voice": "hihat", "volume": 0.35, "repeat": 16, "notes": "x:0.5 x:0.5 x:0.5 x:0.5" },
+    { "voice": "kick", "volume": 0.7, "repeat": 16, "notes": "x:1 r:1 x:1 r:1" },
+    { "voice": "snare", "volume": 0.4, "repeat": 16, "notes": "r:1 x:1 r:1 x:1" },
+    { "voice": "harmonica", "volume": 0.45,
+      "notes": "E4:1 A4:1 C5:1 B4:1 | A4:2 E4:2 | C5:1 D5:1 C5:1 A4:1 | B4:2 G#4:2 | E4:1 A4:1 C5:1 E5:1 | D5:2 A4:2 | B4:1 C5:1 B4:1 G#4:1 | A4:4" }
+  ]
+}

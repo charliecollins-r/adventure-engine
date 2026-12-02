@@ -978,15 +978,10 @@ for v in views:
     if v["id"] == "chow_hall":
         v["objects"] = ["chow_shoes", "chow_guard"] + v["objects"]
 
-# ── sound (scripts/make_audio.py) ──
-for v in views:
-    if v["id"] == "cell_night":
-        v["ambient_audio"] = "audio/ambient_cell_night.mp3"
-
 scenario = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217), CC0.",
+        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
         "id": "isolation", "title": "Isolation",
         "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A three-room prison break in the style of a 1990 VGA adventure.",
         "tagline": "Three rooms. Sixty days. One way out.",
@@ -1045,6 +1040,62 @@ scenario = {
     "objects": objects,
     "phases": [{"id": "hole", "on_enter": [M("Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot. Somebody on the other side of my left wall is coughing, slow and patient.")]}],
 }
+
+# ── sound (scripts/make_audio.py makes every file; tools/chiptune.py renders the music from audio/songs/) ──
+ROOM_SOUND = {   # view: (room bed, music; None keeps the music that's playing)
+    "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
+    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_cell"),
+    "chow_hall": ("ambient_chow", "music_cell"), "chase_dark": ("ambient_chase", "music_escape"),
+    "chase": ("ambient_chase", "music_escape"),
+}
+for v in scenario["views"]:
+    bed, music = ROOM_SOUND[v["id"]]
+    v["ambient_audio"] = f"audio/{bed}.mp3"
+    v["music"] = f"audio/{music}.mp3"
+scenario["setting"]["music"] = "audio/music_cell.mp3"
+scenario["setting"]["music_volume"] = 0.35
+scenario["setting"]["sounds"] = {
+    "item_pickup": "audio/pickup.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/jingle_win.mp3",
+    **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "saw_rasp", "drone_buzz",
+                                      "camera_servo", "padlock_snap")}}
+for ph in scenario["cycles"][0]["phases"]:
+    ph["sound"] = "camera_servo"
+
+# effects on the moments that make them: (test on a message's text or an effect, sound to play with it)
+def says(*words):
+    return lambda e: e.get("type") == "message" and any(w in e.get("text", "") for w in words)
+def shows(obj):
+    return lambda e: e.get("type") == "show_object" and e.get("object") == obj
+CUES = [
+    (says("I flush.", "The first flush roars", "Preacher flushes. Flushes again."), "flush"),
+    (says("Preacher flushes. Flushes again."), "saw_rasp"),
+    (says("I knock three times", "I give them two knocks"), "pipe_knock"),
+    (says("door bangs shut", "walks me back to the Hole", "pats me down like"), "door_slam"),
+    (says("through the slot", "under the door"), "slot_clank"),
+    (shows("tray"), "slot_clank"),
+    (shows("drone"), "drone_buzz"),
+    (shows("gate_open"), "padlock_snap"),
+]
+def cue(effects):
+    out = []
+    for e in effects:
+        out.append(e)
+        for key in ("then", "else", "effects"):
+            if isinstance(e.get(key), list):
+                e[key] = cue(e[key])
+        for ch in e.get("choices", []):
+            ch["then"] = cue(ch.get("then", []))
+        for test, sound in CUES:
+            if test(e):
+                out.append({"type": "play_sound", "sound": sound})
+    return out
+for o in scenario["objects"]:
+    for it in o.get("interactions", []):
+        it["then"] = cue(it.get("then", []))
+for ph in scenario["phases"]:
+    ph["on_enter"] = cue(ph.get("on_enter", []))
+for d in scenario["setting"].get("dev_skip", []):
+    d["effects"] = cue(d.get("effects", []))
 
 txt = json.dumps(scenario, indent=2, ensure_ascii=False)
 txt = re.sub(r"\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]", r"[\1, \2]", txt)

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217), CC0.",
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
     "id": "isolation",
     "title": "Isolation",
     "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A three-room prison break in the style of a 1990 VGA adventure.",
@@ -439,6 +439,22 @@
           "I'd rather not."
         ]
       }
+    },
+    "music": "audio/music_cell.mp3",
+    "music_volume": 0.35,
+    "sounds": {
+      "item_pickup": "audio/pickup.mp3",
+      "score": "audio/score.mp3",
+      "death": "audio/death.mp3",
+      "win": "audio/jingle_win.mp3",
+      "slot_clank": "audio/slot_clank.mp3",
+      "door_slam": "audio/door_slam.mp3",
+      "pipe_knock": "audio/pipe_knock.mp3",
+      "flush": "audio/flush.mp3",
+      "saw_rasp": "audio/saw_rasp.mp3",
+      "drone_buzz": "audio/drone_buzz.mp3",
+      "camera_servo": "audio/camera_servo.mp3",
+      "padlock_snap": "audio/padlock_snap.mp3"
     }
   },
   "character": {
@@ -495,12 +511,14 @@
         {
           "id": "away",
           "seconds": 8,
-          "message": "The camera whirs and swings away, toward the wall."
+          "message": "The camera whirs and swings away, toward the wall.",
+          "sound": "camera_servo"
         },
         {
           "id": "watching",
           "seconds": 6,
-          "message": "The camera whirs back round to stare at me."
+          "message": "The camera whirs back round to stare at me.",
+          "sound": "camera_servo"
         }
       ],
       "views": [
@@ -822,7 +840,9 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_cell.mp3",
+      "music": "audio/music_cell.mp3"
     },
     {
       "id": "cell_night",
@@ -954,7 +974,8 @@
           ]
         }
       ],
-      "ambient_audio": "audio/ambient_cell_night.mp3"
+      "ambient_audio": "audio/ambient_cell_night.mp3",
+      "music": "audio/music_night.mp3"
     },
     {
       "id": "yard",
@@ -1107,7 +1128,9 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_yard.mp3",
+      "music": "audio/music_yard.mp3"
     },
     {
       "id": "showers",
@@ -1208,7 +1231,9 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_showers.mp3",
+      "music": "audio/music_cell.mp3"
     },
     {
       "id": "chase_dark",
@@ -1237,7 +1262,9 @@
         {
           "text": "It's pitch black. Use the penlight."
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_chase.mp3",
+      "music": "audio/music_escape.mp3"
     },
     {
       "id": "chow_hall",
@@ -1317,7 +1344,9 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_chow.mp3",
+      "music": "audio/music_cell.mp3"
     },
     {
       "id": "chase",
@@ -1384,7 +1413,9 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_chase.mp3",
+      "music": "audio/music_escape.mp3"
     }
   ],
   "flags": {
@@ -2153,6 +2184,10 @@
               "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
             },
             {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
@@ -2194,6 +2229,10 @@
             {
               "type": "message",
               "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "set_flag",
@@ -2256,6 +2295,10 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -2353,6 +2396,10 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -2455,6 +2502,10 @@
                     {
                       "type": "message",
                       "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "conditional_effect",
@@ -2574,6 +2625,10 @@
                     {
                       "type": "message",
                       "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "conditional_effect",
@@ -2848,6 +2903,10 @@
               "text": "I fold the stamps small and push them through the slot with my breakfast tray. Dunleavy's eyes go to them, then up and down the tier. \"Three hundred, I heard you owe,\" I say. \"This is a start.\" They vanish. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
             },
             {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
               "type": "remove_item",
               "item": "stamp_book"
             },
@@ -2920,6 +2979,10 @@
             {
               "type": "message",
               "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14.\" He folds it into his shirt pocket like it's a love letter. \"Next yard day,\" he mutters, \"I take a smoke. Twenty minutes. I smoke slow.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "remove_item",
@@ -3148,6 +3211,10 @@
                       "text": "\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\""
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "add_item",
                       "item": "pencil_stub"
                     },
@@ -3173,6 +3240,10 @@
                       "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\""
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "add_item",
                       "item": "broken_radio"
                     },
@@ -3196,6 +3267,10 @@
                     {
                       "type": "message",
                       "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\" A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "remove_item",
@@ -3282,6 +3357,10 @@
             {
               "type": "message",
               "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\" A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "remove_item",
@@ -3509,6 +3588,10 @@
               "text": "Oatmeal again. I eat it. The tray goes back through the slot."
             },
             {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
               "type": "set_state",
               "object": "tray",
               "state": "eaten"
@@ -3566,6 +3649,10 @@
             {
               "type": "message",
               "text": "Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             }
           ]
         },
@@ -3586,6 +3673,10 @@
             {
               "type": "message",
               "text": "I whisper under the door. A cockroach leaves, offended."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             }
           ]
         },
@@ -3622,6 +3713,10 @@
             {
               "type": "message",
               "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "remove_item",
@@ -3667,6 +3762,10 @@
             {
               "type": "message",
               "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it. Five minutes later the line comes back with an answer scratched on a scrap: \"NEXT YARD DAY. BIRDIE IN THE TREES. BUY DUNLEAVY. BRING A MIRROR.\""
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "remove_item",
@@ -3718,6 +3817,10 @@
             {
               "type": "message",
               "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "add_item",
@@ -3769,6 +3872,10 @@
             {
               "type": "message",
               "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "add_item",
@@ -3823,6 +3930,10 @@
             {
               "type": "message",
               "text": "I flick the line out under the door. It comes back empty. Nobody out there knows to tie anything on. Yet."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             }
           ]
         },
@@ -3834,6 +3945,10 @@
             {
               "type": "message",
               "text": "I flick the line out under the door. It comes back empty. Nobody out there knows to tie anything on. Yet."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             }
           ]
         },
@@ -3949,6 +4064,10 @@
             {
               "type": "message",
               "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Kroll cuffs me through the slot and walks me down the tier himself."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
             },
             {
               "type": "set_flag",
@@ -4166,6 +4285,10 @@
                   "object": "tray"
                 },
                 {
+                  "type": "play_sound",
+                  "sound": "slot_clank"
+                },
+                {
                   "type": "show_object",
                   "object": "shoes_face"
                 },
@@ -4323,6 +4446,10 @@
                 {
                   "type": "show_object",
                   "object": "tray"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "slot_clank"
                 },
                 {
                   "type": "show_object",
@@ -5080,6 +5207,10 @@
                       "text": "I fill it out in my best capitals and slide it under the door for the morning pickup. Two weeks of good behaviour, the rule book says. Let's see if anybody reads the rule book."
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "set_flag",
                       "flag": "chow_privilege",
                       "value": "pending"
@@ -5718,6 +5849,14 @@
               "text": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Four bolts, four flushes each, an hour and a half. The last bolt goes with a tiny ping, and the grille is free in its frame."
             },
             {
+              "type": "play_sound",
+              "sound": "flush"
+            },
+            {
+              "type": "play_sound",
+              "sound": "saw_rasp"
+            },
+            {
               "type": "set_state",
               "object": "vent_grille",
               "state": "cut"
@@ -6038,6 +6177,10 @@
               "text": "I flush. It roars like a jet engine and refills itself. Fine."
             },
             {
+              "type": "play_sound",
+              "sound": "flush"
+            },
+            {
               "type": "set_state",
               "object": "toilet",
               "state": "full"
@@ -6051,6 +6194,10 @@
             {
               "type": "message",
               "text": "I flush. The whole tier hears it. Somewhere, someone flushes back. Nobody understands what anyone is saying."
+            },
+            {
+              "type": "play_sound",
+              "sound": "flush"
             }
           ]
         },
@@ -6159,6 +6306,10 @@
                     {
                       "type": "message",
                       "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday. Go on.\" The first flush roars. The pipes bang."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
                     },
                     {
                       "type": "set_flag",
@@ -6693,6 +6844,10 @@
               "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\""
             },
             {
+              "type": "play_sound",
+              "sound": "pipe_knock"
+            },
+            {
               "type": "set_flag",
               "flag": "knocked",
               "value": "true"
@@ -6773,12 +6928,28 @@
                 {
                   "type": "message",
                   "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
                 }
               ],
               "else": [
                 {
                   "type": "message",
                   "text": "Dunleavy pats me down and walks me back to the Hole."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
                 }
               ]
             },
@@ -6823,12 +6994,28 @@
                 {
                   "type": "message",
                   "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
                 }
               ],
               "else": [
                 {
                   "type": "message",
                   "text": "Dunleavy pats me down and walks me back to the Hole."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "door_slam"
                 }
               ]
             },
@@ -7142,6 +7329,10 @@
                 {
                   "type": "show_object",
                   "object": "drone"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "drone_buzz"
                 },
                 {
                   "type": "set_flag",
@@ -7963,6 +8154,10 @@
               "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
             },
             {
+              "type": "play_sound",
+              "sound": "door_slam"
+            },
+            {
               "type": "set_flag",
               "flag": "time",
               "value": "evening"
@@ -7993,6 +8188,10 @@
             {
               "type": "message",
               "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+            },
+            {
+              "type": "play_sound",
+              "sound": "door_slam"
             },
             {
               "type": "set_flag",
@@ -8896,6 +9095,10 @@
               "object": "gate_open"
             },
             {
+              "type": "play_sound",
+              "sound": "padlock_snap"
+            },
+            {
               "type": "add_score",
               "id": "padlock",
               "points": 1
@@ -9044,6 +9247,10 @@
             {
               "type": "message",
               "text": "Warm. I give them two knocks. Two knocks come back."
+            },
+            {
+              "type": "play_sound",
+              "sound": "pipe_knock"
             }
           ]
         },
@@ -9149,6 +9356,10 @@
               "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
             },
             {
+              "type": "play_sound",
+              "sound": "door_slam"
+            },
+            {
               "type": "set_view",
               "view": "cell"
             }
@@ -9161,6 +9372,10 @@
             {
               "type": "message",
               "text": "The bell. Trays up, one line, through the detector. It stays quiet for me. The long walk back, and D-14's door bangs shut. Evening again."
+            },
+            {
+              "type": "play_sound",
+              "sound": "door_slam"
             },
             {
               "type": "set_view",
@@ -10388,6 +10603,10 @@
         {
           "type": "message",
           "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot. Somebody on the other side of my left wall is coughing, slow and patient."
+        },
+        {
+          "type": "play_sound",
+          "sound": "slot_clank"
         }
       ]
     }
