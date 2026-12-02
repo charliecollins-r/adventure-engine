@@ -148,11 +148,12 @@ const HAND_TOOLS = [
 ];
 
 /** The Build page's headline numbers: everything in them is plain JSON. */
-// Only what works today: 39 effects and 23 conditions are specified, but trigger_event, visual_cue, time_after,
-// time_before and killer_is are not implemented yet (BuildMatrix draws those five dashed).
+// Only what works today: 40 effects and 23 conditions are specified, but trigger_event (a no-op) and
+// killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
+// Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '37', label: 'working effects', short: 'effects' },
-  { n: '20', label: 'working conditions', short: 'conditions' },
+  { n: '39', label: 'working effects', short: 'effects' },
+  { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
 ];
@@ -365,6 +366,91 @@ function AdventureCard({ m, showcase, busy, loading, copied, onPlay, onTry }: {
     </article>
   );
 }
+
+/** The one or two "how it was built" numbers a list row shows: a prompt count or a person's time first, then pictures or
+ *  voiced lines, each with a short label. Falls back to the first stats; none when the adventure has no made_stats. */
+const LIST_METRICS: { test: RegExp; short: (n: string) => string }[] = [
+  { test: /prompt/i, short: (n) => (n === '1' ? 'prompt' : 'prompts') },
+  { test: /person'?s time|human time|of a person/i, short: () => 'human time' },
+  { test: /painting/i, short: () => 'paintings' },
+  { test: /picture|image/i, short: () => 'pictures' },
+  { test: /voiced/i, short: () => 'voiced lines' },
+];
+function listMetrics(m: ScenarioMeta): { n: string; label: string }[] {
+  const stats = m.madeStats ?? [];
+  const out: { n: string; label: string }[] = [];
+  for (const rule of LIST_METRICS) {
+    const hit = stats.find((x) => rule.test.test(x.label));
+    if (hit && !out.some((o) => o.n === hit.n && o.label === rule.short(hit.n))) out.push({ n: hit.n, label: rule.short(hit.n) });
+    if (out.length === 2) return out;
+  }
+  for (const x of stats) {
+    if (out.length === 2) break;
+    if (!out.some((o) => o.n === x.n)) out.push({ n: x.n, label: x.label.replace(/\s*[(,].*$/, '') });
+  }
+  return out;
+}
+
+/** Every adventure in the manifest as one compact row: title and maker, difficulty, play time, how it was built, Play.
+ *  Missing metadata shows a dash, never an invented value. */
+function AdventureList({ metas, busy, loadingId, onPlay }: { metas: ScenarioMeta[]; busy: boolean; loadingId: string | null; onPlay: (id: string) => void }) {
+  return (
+    <section data-adventure-list style={{ display: 'grid', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: '#b8a472', marginTop: '4px' }}>
+        <span>All adventures · {metas.length} {metas.length === 1 ? 'adventure' : 'adventures'}</span>
+        <span style={{ flex: 1, height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0.45), rgba(217,181,74,0))' }} />
+      </div>
+      <div style={listStyles.table}>
+        {metas.map((m) => {
+          const rating = m.rating != null ? Math.max(0, Math.min(10, Math.round(m.rating))) : null;
+          const metrics = listMetrics(m);
+          const disabled = m.loading || !!m.error || busy;
+          return (
+            <div key={m.id} data-adventure-row={m.id} style={listStyles.row}>
+              <div data-list-cell="title" style={{ minWidth: 0 }}>
+                <div style={listStyles.title}>{m.title}</div>
+                <div style={cardStyles.factLabel}>{m.madeBy ? `by ${m.madeBy}` : 'maker —'}</div>
+              </div>
+              <div data-list-cell="difficulty" title={rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated'} style={cardStyles.fact}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', whiteSpace: 'nowrap' }}>
+                  <span style={listStyles.big}>{rating != null ? <>{rating}<span style={{ fontSize: '13px', color: '#b8a472' }}>/10</span></> : '—'}</span>
+                  {rating != null && (
+                    <span data-stars aria-hidden style={{ fontSize: '11px', letterSpacing: '1px' }}>
+                      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < rating ? '#f0d27a' : 'rgba(240,210,122,0.22)' }}>★</span>)}
+                    </span>
+                  )}
+                </div>
+                <div style={cardStyles.factLabel}>Difficulty</div>
+              </div>
+              <div data-list-cell="time" style={cardStyles.fact}>
+                <div style={{ ...cardStyles.factValue, whiteSpace: 'nowrap' }}>{m.playTime ?? '—'}</div>
+                <div style={cardStyles.factLabel}>Play time</div>
+              </div>
+              {[0, 1].map((k) => (
+                <div key={k} data-list-cell={`built-${k}`} style={cardStyles.fact}>
+                  <div style={{ ...listStyles.big, fontSize: '18px', whiteSpace: 'nowrap' }}>{metrics[k]?.n ?? '—'}</div>
+                  <div style={cardStyles.factLabel}>{metrics[k]?.label ?? (k === 0 ? 'how it was built' : '')}</div>
+                </div>
+              ))}
+              <button data-list-play={m.id} disabled={disabled} onClick={() => onPlay(m.id)}
+                style={{ ...cardStyles.play, fontSize: '12px', padding: '8px 18px', justifySelf: 'end', ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
+                {loadingId === m.id ? 'Loading…' : m.error ? 'Unavailable' : '▶ Play'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const listStyles: Record<string, CSSProperties> = {
+  table: { display: 'grid', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)', background: 'rgba(10,9,7,0.86)', boxShadow: '0 10px 30px rgba(0,0,0,0.45)', fontFamily: SERIF, color: '#e8dcc0' },
+  // one grid per row with the same columns, so the cells line up down the list; phones wrap it (see the media rule)
+  row: { display: 'grid', gridTemplateColumns: 'minmax(170px, 1.5fr) minmax(190px, 1.3fr) minmax(100px, 0.8fr) minmax(110px, 0.9fr) minmax(110px, 0.9fr) auto', alignItems: 'center', gap: '8px 16px', padding: '9px 16px', borderTop: '1px solid rgba(217,181,74,0.16)' },
+  title: { fontSize: '18px', color: '#f0d27a', lineHeight: 1.15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  big: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)' },
+};
 
 /** A small card on the Community page for something that isn't an adventure yet (Steam Workshop, loading a file). */
 function SideCard({ icon, title, text, tag, onClick }: { icon: string; title: string; text: string; tag: string; onClick?: () => void }) {
@@ -593,7 +679,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const demoArt = featured?.cover ? `url(/scenarios/${featured.id}/${featured.cover})` : ART.community.fallback;
   return (
     <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover, [data-adv-card]:hover { border-color: #f0d27a !important; } [data-adv-card] [data-play-community]:hover:not(:disabled), [data-adv-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; } [data-adv-thumb] { transition: filter 0.4s ease; } [data-adv-card]:hover [data-adv-thumb] { filter: brightness(1.08) saturate(1.05); } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-adv-card], [data-community-row] { grid-template-columns: minmax(0, 1fr) !important; } [data-adv-thumb] { min-height: 0 !important; aspect-ratio: 16 / 9; } [data-fact-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } [data-fact-grid] > * { grid-column: auto !important; } [data-stars] { font-size: 9px !important; letter-spacing: 0 !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover, [data-adv-card]:hover { border-color: #f0d27a !important; } [data-adv-card] [data-play-community]:hover:not(:disabled), [data-adv-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; } [data-adv-thumb] { transition: filter 0.4s ease; } [data-adv-card]:hover [data-adv-thumb] { filter: brightness(1.08) saturate(1.05); } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-adv-card], [data-community-row] { grid-template-columns: minmax(0, 1fr) !important; } [data-adv-thumb] { min-height: 0 !important; aspect-ratio: 16 / 9; } [data-adventure-row] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } [data-adventure-row] [data-list-cell="title"] { grid-column: 1 / -1; } [data-adventure-row] [data-list-play] { grid-column: 1 / -1; justify-self: stretch !important; } [data-fact-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } [data-fact-grid] > * { grid-column: auto !important; } [data-stars] { font-size: 9px !important; letter-spacing: 0 !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
         <div data-package-error role="alert" style={styles.pkgError}>
@@ -693,6 +779,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'Play an adventure package (.zip) or a scenario.json someone shared with you, or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
                   </div>
                 </div>
+                <AdventureList metas={metas} busy={!!loadingId} loadingId={loadingId} onPlay={(id) => start(id)} />
               </div>
             </FitBox>
           </div>

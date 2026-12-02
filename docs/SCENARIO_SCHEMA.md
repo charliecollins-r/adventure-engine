@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints) · [Journal](#journal)
+18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -946,7 +946,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). `portrait` frames the speaker's talking head beside the subtitle (see [Portraits](#portraits)). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -964,7 +964,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `trigger_event` | `event` | Manually fire a named event. *(Not implemented yet: no-op.)* |
 | `visual_cue` | `cue`, `shake`?, `color`?, `seconds`? | A screen cue, drawn like a patrol's `warn_cue`: `"shake"` jiggles the picture (2.5 px, with a faint red pulse), `"red_pulse"` pulses red at the edges (2.4 s); `"flash"`, `"flicker"` and `"dim"` give a short pulse (pale, pale, black). `shake` (px), `color` ([r, g, b]) and `seconds` tune it. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image overlay. `layers: [{image, when?}]` are drawn over it while their conditions hold (map layers: the routes the colony scratched onto your map). Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks to dismiss. For a close-up the player can interact with, use a sub-view with `back_label` instead. |
-| `show_dialogue` | `prompt`, `choices` | Show a dialogue choice overlay. `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
+| `show_dialogue` | `prompt`, `choices`, `portrait`? | Show a dialogue choice overlay. `portrait` frames the speaker's talking head beside the box (see [Portraits](#portraits)). `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
 | `open_widget` | `widget` | Open an overlay puzzle widget (e.g. a `keypad`) by id. See Puzzle Widgets → Overlay Widgets. |
 | `set_view` | `view`, `at`?, `sound`? | Switch to a different view (closeup or back to main). `sound` names the transition sound for this move (`null` = silent), overriding the view's `enter_sound`. |
 | `add_score` | `points`, `id`? | Add points to the score. With `id`, awarded only once per id (safe to put on repeatable interactions). |
@@ -1802,6 +1802,44 @@ This is terrifying game design. The killer is an active opponent who responds to
 An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
 `time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
+
+---
+
+## Portraits
+
+Sierra's KQ5 and KQ6 showed who was talking as a framed **talking head** beside the words. A `message` or a `show_dialogue` takes `portrait`: the picture's path, or an object.
+
+```json
+{ "type": "message", "text": "\"Still dead, man. Them contacts are green as a frog.\"", "portrait": { "image": "portraits/shoes.png", "name": "Shoes" } }
+{ "type": "show_dialogue", "prompt": "Keys at the door. \"Chow, Mulvaney?\"", "portrait": "portraits/dunleavy.png", "choices": [ ... ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `image` | The picture, relative to the scenario folder. A head and shoulders, about as wide as tall, with its own backdrop. |
+| `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. |
+| `name` | Optional, shown under the picture. |
+
+The subtitle's portrait is about 30% of the picture's height; the dialogue's about 36%. In a [pixel-art](#pixel-art) scenario it is drawn at a whole number of screen pixels per picture pixel, so make it at game resolution (Isolation's are 64 x 60 game pixels). Use it when the speaker is hard to see in the room: a face at a narrow door window, a voice on the far side of a wall. The validator checks the file exists.
+
+---
+
+## Pixel Art
+
+`setting.pixel_art` says the game is low-resolution pixel art drawn big (a VGA-style 320 x 200 or 384 x 216 picture), so it is drawn with hard, square pixels at every window size instead of being smoothed.
+
+```json
+"setting": { "pixel_art": { "width": 384, "height": 216 } }
+```
+
+| Field | Meaning |
+|---|---|
+| `width`, `height` | The picture in game pixels. One game pixel is `960 / width` CSS px in the 960x540 picture (Isolation: 2.5). |
+| `integer_scale` | Full-screen sizing. `"auto"` (default): a whole number of screen pixels per game pixel when that keeps the picture at least 85% as big as the window allows, else it fills the window. `"always"`: always whole (smaller, with black bars). `"never"`: always fill. |
+
+What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 384x216 game gets exactly 5 screen pixels per game pixel; at 1440x900 it fills the window at 3.75 (columns of 3 and 4 pixels, still hard-edged).
+
+Make the art for it: backgrounds a whole multiple of the game size (Isolation's are 384 x 216 drawn 5x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2.5 for 384), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide 5x picture). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
 
 ---
 

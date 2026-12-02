@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 from advkit import scenario as kit
 from advkit.scenario import *  # noqa: F401,F403  (M, SF, I, DLG, CH, F, NF, ST, H, sprite, pose, Cues, ...)
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'scenarios/isolation/scenario.json'
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scenario.json')   # works from any folder
 
 
 # ── thin local variants ──────────────────────────────────────────────────

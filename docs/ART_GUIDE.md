@@ -23,8 +23,9 @@ The single most common rejection in review was *"too painterly"* or *"too high f
 6. [Inventory Icons](#inventory-icons)
 7. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
 8. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
-9. [Verifying In-Game](#verifying-in-game)
-10. [Checklist](#checklist)
+9. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
+10. [Verifying In-Game](#verifying-in-game)
+11. [Checklist](#checklist)
 
 ---
 
@@ -489,6 +490,16 @@ Screenshot every frame class next to the character, and check the map hint in se
 - **Hint order.** `getHint()` returns the *last* matching hint, and several rooms had their always-true hint last, which masked the specific ones. Put unconditional hints first. The validator now warns about this.
 - **Stale text.** After re-routing, old text still said "the right tunnel is a dead end". Grep the special rooms' look/hand text whenever routing changes.
 - **WebP in node-canvas.** node-canvas can't decode WebP. `preview-hotspots.mjs` falls back to ImageMagick; other tools may need `convert in.webp in.png` first.
+
+## Pixel-Art Games
+
+A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
+
+- Turn on `setting.pixel_art` (`{ "width": 384, "height": 216 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 5x backgrounds when it scales them and everything goes soft.
+- Backgrounds: the raw painting is scaled down to the game size (BOX), cut to a fixed palette (48 colours, no dither) and saved 5x with nearest-neighbour (`build_backgrounds.py`).
+- Sprites: scale each to its size in game pixels in the script and draw it at `scale` 2.5 (one sprite pixel = one game pixel). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 2.3: that makes its pixels a different size from the room's (Isolation's mirror and hook poses and Preacher were fixed this way).
+- Anything more detailed than the grid looks pasted on. A face seen through a 4-pixel slit is a 4-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it. Isolation's `build_people.py` finds the slit in the painting, scales the face so the head is 15 game pixels, takes the four columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
+- Check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
 
 ## Verifying In-Game
 
