@@ -1893,7 +1893,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         </div>
   );
   const titleRight = (
-        <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', gap: '8px', alignItems: 'center' }}>
+        // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
+        // and clicking a button past the edge scrolled the whole page (picture and all) sideways
+        <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '6px 8px', alignItems: 'center', flex: '1 1 0', minWidth: 0, marginLeft: '12px' }}>
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
               style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}

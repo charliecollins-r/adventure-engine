@@ -1988,6 +1988,61 @@
           "nudge": "That slip in the morning was good news. Evenings, the door."
         },
         {
+          "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "dummy_head"
+            },
+            {
+              "type": "flag_not",
+              "flag": "dummy_made",
+              "value": "true"
+            }
+          ],
+          "nudge": "The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow."
+        },
+        {
+          "text": "Everything's ready. Skip the chow hall tonight: lie on the bunk and let the lights go out.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "dummy_head"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "dummy_made",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "nudge": "Tonight's the night. Let the day end."
+        },
+        {
           "text": "Mornings, use the door: yard or showers, depending on the day.",
           "when": [
             {
@@ -2384,30 +2439,58 @@
           {
             "x": 0.39,
             "y": 0.25,
-            "radius": 0.09,
+            "radius": 0.1,
             "color": [
               170,
               200,
               255
             ],
-            "alpha": 0.2,
-            "pulse_speed": 0.08,
-            "pulse_amount": 0.25,
+            "alpha": 0.26,
+            "pulse_speed": 0.11,
+            "pulse_amount": 0.35,
             "phase": 0
           },
           {
             "x": 0.48,
             "y": 0.8,
-            "radius": 0.28,
+            "radius": 0.3,
             "color": [
               150,
               180,
               255
             ],
-            "alpha": 0.1,
-            "pulse_speed": 0.06,
-            "pulse_amount": 0.3,
+            "alpha": 0.16,
+            "pulse_speed": 0.09,
+            "pulse_amount": 0.45,
             "phase": 2.0
+          },
+          {
+            "x": 0.885,
+            "y": 0.865,
+            "radius": 0.09,
+            "color": [
+              255,
+              214,
+              130
+            ],
+            "alpha": 0.3,
+            "pulse_speed": 0.33,
+            "pulse_amount": 0.65,
+            "phase": 0.5
+          },
+          {
+            "x": 0.876,
+            "y": 0.31,
+            "radius": 0.05,
+            "color": [
+              205,
+              222,
+              255
+            ],
+            "alpha": 0.26,
+            "pulse_speed": 0.8,
+            "pulse_amount": 0.55,
+            "phase": 1.2
           }
         ]
       },
@@ -2424,30 +2507,58 @@
               {
                 "x": 0.39,
                 "y": 0.25,
-                "radius": 0.09,
+                "radius": 0.1,
                 "color": [
                   170,
                   200,
                   255
                 ],
-                "alpha": 0.2,
-                "pulse_speed": 0.08,
-                "pulse_amount": 0.25,
+                "alpha": 0.26,
+                "pulse_speed": 0.11,
+                "pulse_amount": 0.35,
                 "phase": 0
               },
               {
                 "x": 0.48,
                 "y": 0.8,
-                "radius": 0.28,
+                "radius": 0.3,
                 "color": [
                   150,
                   180,
                   255
                 ],
-                "alpha": 0.1,
-                "pulse_speed": 0.06,
-                "pulse_amount": 0.3,
+                "alpha": 0.16,
+                "pulse_speed": 0.09,
+                "pulse_amount": 0.45,
                 "phase": 2.0
+              },
+              {
+                "x": 0.885,
+                "y": 0.865,
+                "radius": 0.09,
+                "color": [
+                  255,
+                  214,
+                  130
+                ],
+                "alpha": 0.3,
+                "pulse_speed": 0.33,
+                "pulse_amount": 0.65,
+                "phase": 0.5
+              },
+              {
+                "x": 0.876,
+                "y": 0.31,
+                "radius": 0.05,
+                "color": [
+                  205,
+                  222,
+                  255
+                ],
+                "alpha": 0.26,
+                "pulse_speed": 0.8,
+                "pulse_amount": 0.55,
+                "phase": 1.2
               },
               {
                 "x": 0.875,
@@ -2950,7 +3061,8 @@
       ],
       "hints": [
         {
-          "text": "It's pitch black. Use the penlight: on anything."
+          "text": "It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
+          "nudge": "It's dark. You brought something for that."
         }
       ],
       "sprite_filter": "brightness(0.16) saturate(0.3)",
@@ -2959,29 +3071,43 @@
           {
             "x": 0.67,
             "y": 0.5,
-            "radius": 0.14,
+            "radius": 0.2,
             "color": [
               255,
               120,
               40
             ],
-            "alpha": 0.07,
-            "pulse_speed": 0.2,
-            "pulse_amount": 0.5,
+            "alpha": 0.14,
+            "pulse_speed": 0.24,
+            "pulse_amount": 0.6,
             "phase": 0
+          },
+          {
+            "x": 0.7,
+            "y": 0.62,
+            "radius": 0.1,
+            "color": [
+              255,
+              150,
+              60
+            ],
+            "alpha": 0.12,
+            "pulse_speed": 0.5,
+            "pulse_amount": 0.5,
+            "phase": 1.7
           },
           {
             "x": 0.1,
             "y": 0.72,
-            "radius": 0.09,
+            "radius": 0.12,
             "color": [
               150,
               180,
               255
             ],
-            "alpha": 0.08,
-            "pulse_speed": 0.06,
-            "pulse_amount": 0.3,
+            "alpha": 0.14,
+            "pulse_speed": 0.1,
+            "pulse_amount": 0.45,
             "phase": 0
           }
         ]
@@ -7277,53 +7403,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7335,26 +7414,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
@@ -7504,53 +7644,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7562,26 +7655,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
@@ -7725,53 +7879,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7783,26 +7890,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
@@ -8460,53 +8628,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8518,26 +8639,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
@@ -8687,53 +8869,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8745,26 +8880,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
@@ -8908,53 +9104,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8966,26 +9115,87 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."

@@ -84,22 +84,28 @@ UNDER_ROOF = (465, 600, "up")
 # ═════════════════════════════════════════════════════════════════════════
 # ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
 SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
-WAKE = [
-    SF("time", "morning"), SF("went_out", "false"), SF("cover", "false"),
-    IF([F("sched", "yard")], [SF("sched", "showers")], [SF("sched", "yard")]),
-    IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
-    SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
-    VIEW("cell"),
+_MORNING_LINES = [
     M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."),
     IF([F("sched", "showers")],
        [M("Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\"")],
        [M("Down the tier, Dunleavy's keys: yard day. If I want it.")]),
     IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
     # the morning after the mirror goes missing from the showers, Kroll tosses the cell (warned at lights out)
-    IF([F("mirror_taken"), NF("shakedown_done")], [IF([HAS("steel_mirror")], [SHAKEDOWN_DEATH], [
+    IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
         M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."),
-        SF("shakedown_done"), SCORE("shakedown", 1)])]),
+        SF("shakedown_done"), SCORE("shakedown", 1)]),
+]
+WAKE = [
+    SF("time", "morning"), SF("went_out", "false"), SF("cover", "false"),
+    IF([F("sched", "yard")], [SF("sched", "showers")], [SF("sched", "yard")]),
+    IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
+    SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
+    VIEW("cell"),
+    # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
+    IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
+       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
+       _MORNING_LINES),
 ]
 LIGHTS_OUT = [
     SF("time", "night"), HIDE("tray"), HIDE("shoes_face"),
@@ -682,6 +688,13 @@ V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385,
     # mornings matter most: these go last so they win
     H("Nothing more today. Lie on the bunk to pass the night.", [EVENING, F("order_sent")]),
     H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("order_sent"), F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]),
+    # the escape night: the chow hall can wait (these come after the step-down hint so they win the evening)
+    H("Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
+      [EVENING, F("sock_got"), NHAS("dummy_head"), NF("dummy_made")],
+      "The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow."),
+    H("Everything's ready. Skip the chow hall tonight: lie on the bunk and let the lights go out.",
+      [EVENING, F("sock_got"), ANY(HAS("dummy_head"), F("dummy_made"))],
+      "Tonight's the night. Let the day end."),
     H("Mornings, use the door: yard or showers, depending on the day.", [MORNING, NOT_OUT, F("order_sent")]),
     H("Yard-day morning: before you go out, pay Dunleavy through the door. Use the stamps or Ruiz's marker on it.",
       [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))],
@@ -990,7 +1003,8 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 
 CHASE_FLOOR = [[175, 590], [800, 590], [815, 705], [165, 705]]
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", CHASE_FLOOR, (230, 650), ["chase_hole", "chase_dark"], facing="right",
-    hints=[H("It's pitch black. Use the penlight: on anything.")])
+    hints=[H("It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
+             nudge="It's dark. You brought something for that.")])
 V["chase"] = view("chase", "The Pipe Chase", CHASE_FLOOR, (230, 650), ["chase_hole", "chase_pipes", "left_gate", "gate_open", "right_passage"], facing="right",
     hints=[
     H("Read the map in your items: left or right?"),
@@ -1242,8 +1256,10 @@ def L(x, y, radius, color, alpha, speed, amount, phase=0):
 LIGHT = {
     "cell": {"flicker": True, "lights": [L(0.5, 0.07, 0.32, (255, 232, 160), 0.16, 0.35, 0.2),            # the caged bulb, buzzing
                                          L(0.39, 0.25, 0.1, (210, 225, 255), 0.1, 0.12, 0.3, 1.0)]},       # daylight in the slit
-    "cell_night": {"lights": [L(0.39, 0.25, 0.09, (170, 200, 255), 0.2, 0.08, 0.25),                        # floodlight in the slit
-                              L(0.48, 0.8, 0.28, (150, 180, 255), 0.1, 0.06, 0.3, 2.0)]},                   # its stripe on the floor
+    "cell_night": {"lights": [L(0.39, 0.25, 0.1, (170, 200, 255), 0.26, 0.11, 0.35),                         # floodlight in the slit, clouds across it
+                              L(0.48, 0.8, 0.3, (150, 180, 255), 0.16, 0.09, 0.45, 2.0),                    # its stripe on the floor
+                              L(0.885, 0.865, 0.09, (255, 214, 130), 0.3, 0.33, 0.65, 0.5),                 # the yellow line under the door: the tier lamp, people passing
+                              L(0.876, 0.31, 0.05, (205, 222, 255), 0.26, 0.8, 0.55, 1.2)]},                # the tier's night lamp buzzing in the door slit
     "yard": {"lights": [L(0.5, 0.08, 0.5, (255, 246, 215), 0.1, 0.05, 0.3),                                 # overcast sun, clouds passing
                         L(0.5, 0.32, 0.25, (230, 240, 210), 0.06, 0.09, 0.4, 1.5)]},
     "showers": {"lights": [L(0.5, 0.3, 0.35, (230, 240, 255), 0.14, 0.18, 0.45),                            # steam rolling
@@ -1253,8 +1269,9 @@ LIGHT = {
                                               L(0.55, 0.45, 0.25, (255, 220, 160), 0.08, 0.2, 0.3, 1.1)]},   # the steam table
     "chase": {"lights": [L(0.67, 0.5, 0.3, (255, 130, 40), 0.28, 0.22, 0.35),                               # the boiler, breathing
                          L(0.35, 0.45, 0.15, (170, 200, 230), 0.1, 0.07, 0.3, 1.3)]},                       # cold grey light past the gate
-    "chase_dark": {"lights": [L(0.67, 0.5, 0.14, (255, 120, 40), 0.07, 0.2, 0.5),                           # a dim glow at the tunnel mouth
-                              L(0.1, 0.72, 0.09, (150, 180, 255), 0.08, 0.06, 0.3)]},                       # the cell, behind
+    "chase_dark": {"lights": [L(0.67, 0.5, 0.2, (255, 120, 40), 0.14, 0.24, 0.6),                           # the boiler's glow at the tunnel mouth, breathing
+                              L(0.7, 0.62, 0.1, (255, 150, 60), 0.12, 0.5, 0.5, 1.7),                        # its embers flaring on the pipes
+                              L(0.1, 0.72, 0.12, (150, 180, 255), 0.14, 0.1, 0.45)]},                       # the cell, behind
 }
 for vid, lighting in LIGHT.items():
     V[vid]["ambient_lighting"] = lighting
