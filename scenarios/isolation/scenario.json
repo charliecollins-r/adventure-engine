@@ -789,6 +789,7 @@
         "soap_dish",
         "soap_on_dish",
         "shower_mirror",
+        "mirror_gone",
         "mop_cart",
         "shower_fan"
       ],
@@ -880,6 +881,7 @@
       "id": "chow_hall",
       "name": "Chow Hall",
       "background_key": "chow_hall",
+      "background_file": "backgrounds/chow_hall.webp",
       "objects": [
         "serving_line",
         "kitchen_door",
@@ -3699,12 +3701,12 @@
       "name": "Dummy",
       "description": "A lumpy someone asleep under the blanket.",
       "position": {
-        "x": 120,
-        "y": 420
+        "x": 208.8,
+        "y": 586.7
       },
       "size": {
-        "width": 200,
-        "height": 45
+        "width": 317,
+        "height": 160
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -3756,7 +3758,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/dummy_in_bunk.png",
+        "frame_width": 635,
+        "frame_height": 320,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5
+      }
     },
     {
       "id": "blanket",
@@ -4895,12 +4906,12 @@
       "name": "Hole in the Wall",
       "description": "A black square into the crawlspace.",
       "position": {
-        "x": 431,
-        "y": 427
+        "x": 521.2,
+        "y": 600
       },
       "size": {
-        "width": 103,
-        "height": 79
+        "width": 222,
+        "height": 107
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -5029,7 +5040,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/grille_open.png",
+        "frame_width": 445,
+        "frame_height": 285,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5
+      }
     },
     {
       "id": "toilet",
@@ -7226,6 +7246,10 @@
               "object": "shower_mirror"
             },
             {
+              "type": "show_object",
+              "object": "mirror_gone"
+            },
+            {
               "type": "set_flag",
               "flag": "mirror_taken",
               "value": "true"
@@ -7255,6 +7279,10 @@
               "object": "shower_mirror"
             },
             {
+              "type": "show_object",
+              "object": "mirror_gone"
+            },
+            {
               "type": "set_flag",
               "flag": "mirror_taken",
               "value": "true"
@@ -7267,6 +7295,66 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mirror_gone",
+      "name": "Screw Holes",
+      "description": "Where the mirror used to hang.",
+      "position": {
+        "x": 732.5,
+        "y": 376.7
+      },
+      "size": {
+        "width": 85,
+        "height": 177
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Screw Holes"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A pale square of tile and four screw holes where the mirror used to hang. Nobody looks at a wall in a shower. I'm counting on it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing left to unscrew."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"You won't be missed.\" The tiles agree."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/mirror_gone.png",
+        "frame_width": 170,
+        "frame_height": 355,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5
+      }
     },
     {
       "id": "mop_cart",
@@ -7823,12 +7911,12 @@
       "name": "Metal Detector",
       "description": "A walk-through metal detector at the door.",
       "position": {
-        "x": 845,
-        "y": 144
+        "x": 767,
+        "y": 145
       },
       "size": {
-        "width": 105,
-        "height": 432
+        "width": 183,
+        "height": 250
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7944,12 +8032,12 @@
       "name": "Serving Line",
       "description": "The steam table, and Shoes behind it.",
       "position": {
-        "x": 288,
-        "y": 252
+        "x": 331,
+        "y": 298
       },
       "size": {
-        "width": 432,
-        "height": 180
+        "width": 412,
+        "height": 204
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -7999,12 +8087,12 @@
       "name": "Kitchen Door",
       "description": "A swinging door with a porthole.",
       "position": {
-        "x": 96,
-        "y": 158
+        "x": 75,
+        "y": 169
       },
       "size": {
-        "width": 115,
-        "height": 310
+        "width": 126,
+        "height": 300
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8060,12 +8148,12 @@
       "name": "Dish Cart",
       "description": "A cart of stacked aluminium pie tins.",
       "position": {
-        "x": 211,
-        "y": 360
+        "x": 209,
+        "y": 300
       },
       "size": {
-        "width": 77,
-        "height": 130
+        "width": 122,
+        "height": 197
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8145,12 +8233,12 @@
       "name": "Steel Table",
       "description": "A steel table bolted to the floor.",
       "position": {
-        "x": 48,
-        "y": 504
+        "x": 0,
+        "y": 511
       },
       "size": {
-        "width": 317,
-        "height": 130
+        "width": 328,
+        "height": 201
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8261,12 +8349,12 @@
       "name": "Tank",
       "description": "A very large man at the left table.",
       "position": {
-        "x": 100,
-        "y": 380
+        "x": 105,
+        "y": 394
       },
       "size": {
-        "width": 140,
-        "height": 130
+        "width": 125,
+        "height": 131
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -8348,12 +8436,12 @@
       "name": "Ruiz",
       "description": "A neat man at the corner table.",
       "position": {
-        "x": 691,
-        "y": 324
+        "x": 790,
+        "y": 390
       },
       "size": {
-        "width": 135,
-        "height": 180
+        "width": 140,
+        "height": 130
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -8494,12 +8582,12 @@
       "name": "Clock",
       "description": "A big wall clock behind a cage.",
       "position": {
-        "x": 461,
-        "y": 58
+        "x": 441,
+        "y": 111
       },
       "size": {
-        "width": 58,
-        "height": 72
+        "width": 77,
+        "height": 97
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
