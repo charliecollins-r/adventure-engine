@@ -138,7 +138,14 @@ describe('isExit', () => {
       { verb: 'move', when: [], then: [{ type: 'conditional_effect', when: [], then: [{ type: 'set_view', view: 'yard' }] }] },
     ] }));
     sc.objects.push(obj({ id: 'pit', interactions: [{ verb: 'move', when: [], then: [{ type: 'game_over', text: 'You fall.' }] }] }));
+    sc.objects.push(obj({ id: 'stairs', interactions: [{ verb: 'move', when: [], then: [
+      { type: 'traverse', path: [[400, 532], [434, 490]], seconds: 1.3 },
+      { type: 'delay_then', seconds: 1.3, effects: [{ type: 'delay_then', seconds: 0.5, effects: [{ type: 'game_over', result: 'win', reason: 'Home.' }] }] },
+    ] }] }));
+    sc.objects.push(obj({ id: 'later', interactions: [{ verb: 'move', when: [], then: [{ type: 'delay_then', seconds: 1, effects: [{ type: 'message', text: 'Nope.' }] }] }] }));
     const e = new ScenarioEngine(sc);
+    expect(e.isExit('stairs')).toBe(true);
+    expect(e.isExit('later')).toBe(false);
     expect(e.isExit('door')).toBe(true);
     expect(e.isExit('locked_door')).toBe(true);
     expect(e.isExit('pit')).toBe(true);

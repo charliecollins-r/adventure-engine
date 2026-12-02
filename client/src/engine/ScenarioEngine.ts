@@ -302,8 +302,10 @@ export class ScenarioEngine {
   isExit(objectId: string): boolean {
     const obj = this.scenario.objects.find((o) => o.id === objectId);
     if (!obj) return false;
+    // Look inside conditional_effect (then/else) and delay_then (effects): a door that walks her
+    // through and then ends the game after a beat is still an exit.
     const leads = (effects: Effect[] | undefined): boolean =>
-      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else));
+      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects));
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
   }
 

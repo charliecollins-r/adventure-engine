@@ -670,7 +670,7 @@ The view's `character.x`/`y` is where he appears on entering and must be on the 
 | Action | Result |
 |---|---|
 | **Move** on the floor, or on any object that isn't an exit | Walk to the clicked spot (or the nearest reachable floor point if it's off the floor or blocked). Flavour-only Move text on such objects is not shown in walking views. |
-| **Move** on an exit (an object with a Move interaction that can `set_view` or `game_over`, even behind a condition, e.g. a locked vent) | Walk to it, then the interaction runs. |
+| **Move** on an exit (an object with a Move interaction that can `set_view` or `game_over`, even behind a condition, e.g. a locked vent, or inside a `conditional_effect` or a `delay_then`, e.g. a door she walks through before the win screen) | Walk to it, then the interaction runs. |
 | **Hand**, or use an inventory item, on an object | Walk to it and face it, then the interaction runs. |
 | **Look** or **Talk** | He stops, turns toward it, and the interaction runs at once. |
 | Click while walking | The new click replaces the destination and any pending action. |
