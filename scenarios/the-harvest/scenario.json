@@ -58,29 +58,29 @@
     "showcase": true,
     "made_by": "the creator of Adventure Engine",
     "difficulty_rating": 8,
-    "play_time": "2–4 hours",
-    "size": "Act 1 of 5 · 200 screens",
+    "play_time": "Not timed yet",
+    "size": "Act 1 (more acts planned) · 200 screens",
     "made_stats_title": "By the numbers",
-    "made_note": "Built by the creator of Adventure Engine to prove the schema out: every feature it uses was written into the schema first, then built, then used here as plain JSON. One hard, Sierra-style act; Act 1 of five is playable today.",
+    "made_note": "Built by the creator of Adventure Engine to prove the schema out: every feature it uses was written into the schema first, then built, then used here as plain JSON. Act 1 is playable today: a hand-built deck and a generated vent maze. More acts are planned.",
     "made_stats": [
       {
-        "n": "200",
-        "label": "screens (180 in the vents)"
+        "n": "20",
+        "label": "hand-built screens"
+      },
+      {
+        "n": "180",
+        "label": "screens in a generated maze"
       },
       {
         "n": "63",
         "label": "paintings"
       },
       {
-        "n": "119",
-        "label": "voiced lines"
+        "n": "111",
+        "label": "voiced lines (about 1 in 6)"
       },
       {
-        "n": "26",
-        "label": "items to find"
-      },
-      {
-        "n": "15",
+        "n": "14",
         "label": "ways to die"
       },
       {
