@@ -1001,6 +1001,83 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 
 **A voiced hero moves her mouth.** Give the character's `idle` and `walk` sets a `mouth` (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them. Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.
 
+
+### Music and Effects From Code
+
+A builder rarely has a composer or a sound library on day one. Don't ship a silent game: **write the stand-ins as code**. Real recordings can replace them later, file by file, at the same paths. Two repo tools do the work. Both need Python 3 with NumPy, and ffmpeg.
+
+**Music: `tools/chiptune.py` renders a song written as JSON.** Its voices are AdLib-style two-operator FM: `bass`, `pluck`, `harmonica`, `lead`, `brass`, `organ`, `pad` and `bell`, plus the drums `kick`, `snare`, `brush` and `hihat`. Keep one file per cue in `audio/songs/`:
+
+```json
+{
+  "_about": "Cell by day: a slow, lonely bass line under a tired harmonica. A minor: Am Am F E | Am Dm E Am.",
+  "tempo": 80, "loop": true, "loudness": -22,
+  "tracks": [
+    { "voice": "bass", "volume": 0.9, "repeat": 2,
+      "notes": "A1:1 E2:1 A2:1 E2:1 | A1:1 E2:1 A2:1 G2:1 | F1:1 C2:1 F2:1 C2:1 | E1:1 B1:1 E2:1 G#1:1 | A1:1 E2:1 A2:1 E2:1 | D2:1 A2:1 D2:1 F2:1 | E1:1 B1:1 E2:1 B1:1 | A1:2 E1:2" },
+    { "voice": "pad", "volume": 0.22, "repeat": 2,
+      "notes": "A3+C4+E4:4 A3+C4+E4:4 F3+A3+C4:4 E3+G#3+B3:4 A3+C4+E4:4 D3+F3+A3:4 E3+G#3+B3:4 A3+C4+E4:4" },
+    { "voice": "harmonica", "volume": 0.5, "pan": 0.2,
+      "notes": "r:32 | r:2 E4:1 A4:1 | C5:2 B4:1 A4:1 | A4:3 r:1 | G#4:2 E4:2 | r:1 E4:1 A4:1 B4:1 | C5:1 D5:1 C5:1 A4:1 | B4:2 G#4:2 | A4:3 r:1" }
+  ]
+}
+```
+
+```bash
+python3 tools/chiptune.py scenarios/<id>/audio/songs/music_cell.json scenarios/<id>/audio/music_cell.mp3
+```
+
+Notes are written `pitch:beats`. `r` is a rest, `x` is a drum hit, `A3+C4+E4` is a chord, and `|` only marks bars for reading. The tool wraps ringing notes round the loop's seam, and sets the loudness exactly (measured, then a gain and a limiter).
+
+How to write a cue that works:
+- **Start from a chord progression of eight bars**, one chord per bar: `Am Am F E | Am Dm E Am` (lonely), `C Am F G` (hopeful), `Am F Dm E` sped up (danger). Every track adds up to the same number of beats.
+- **Bass:** the chord's root on the beat, with the fifth and the octave between.
+- **Pad:** the chord itself as a held note, quietly (volume 0.15 to 0.25).
+- **Melody:** use chord tones on the strong beats and leave rests, so a melody has room to breathe. Bring it in on the second pass (`r:32` first), so the loop doesn't wear out.
+- **Moods:**
+
+  | Mood | Tempo | Instruments |
+  | --- | --- | --- |
+  | Lonely | 70 to 85 | bass, pad, harmonica or lead |
+  | At night | half tempo | bass and one high held note |
+  | Hope | 90 to 100, major key | a `brush` snare on beats 2 and 4 |
+  | Chase | 130 to 150 | bass in eighth notes, `hihat` eighths, `kick` and `snare` |
+  | Win jingle | | 4 to 8 beats with `"loop": false`: a brass arpeggio up to a held tonic, a `bell` on top |
+
+- **One theme for the whole game.** Write it once, then vary it per room (speed, key, instruments), so the score holds together.
+- **Loudness:** music under room sound sits at -22 to -26 LUFS, the win jingle at -16. Set `setting.music` (the default) and view `music` (per room; the same file carries on between rooms without restarting), with `music_volume` about 0.35.
+- **You can't hear it, so check it.** Look at a spectrogram (`ffmpeg -i x.mp3 -lavfi showspectrumpic=s=1200x400:fscale=log:stop=2000 spec.png`) to see the notes. Measure the loudness with `chiptune.loudness(path)`. Then ask the human to listen, and change notes rather than adding layers.
+
+**Effects and room beds: `tools/sfx.py` is a library of recipes.**
+- **Effects:**
+  - `clank()`: slot, latch, tray.
+  - `slam()`: heavy door.
+  - `knock()`: pipes, a wall.
+  - `flush()`, `rasp()` (a saw), `buzz()` (a drone or motor going over), `servo()` (a camera or machine turning), `snap()` (a lock giving) and `drip()`.
+  - `chime()`: pickup.
+  - `brass(notes)`: a score sting going up, a death sting going down, with `vib=`.
+- **Beds:** `hum()`, `wind()`, `hiss()`, `throb()`, `fan()` and `running_water()`.
+- **Putting a bed together:**
+  - `at(sound, start, loop_secs, gain, far=True)` places a one-shot in a loop and wraps it round the seam. `far=True` puts it down a corridor.
+  - `bed()` sums the layers.
+  - `load(path, start, end, pitch)` brings in part of a real recording.
+  - `save(x, path, lufs, loop)` masters it: effects at about -18 LUFS, beds at -30.
+
+A scenario's `scripts/make_audio.py` is a short list of these calls. Isolation's (`scenarios/isolation/scripts/make_audio.py`) builds six room beds, eleven effects and five music cues in 25 seconds:
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+import sfx
+L = 45
+rattle = sfx.load('audio/source/fence_rattle_fartmuffin_571421.mp3', 0.1, 3.2)    # a real CC0 recording, first 3 s
+sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9)]), 'audio/ambient_yard.mp3', lufs=-30, loop=True)
+sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
+```
+
+**Wire effects to their moments from the generator, not by hand.** Isolation's `build_scenario.py` has a cue table: a test on a message's words or an effect (`says("I flush.")`, `shows("drone")`), and the sound to play with it. A pass over every interaction, dialogue choice, delay and phase then inserts the `play_sound` effects. One table, every moment covered, and a new line with the same words gets its sound for free. A cycle's phases take a `sound` too (a camera's motor on every turn).
+
+**What a game needs**, room by room: a bed for every view, so no room is silent. Then the moments the player causes (doors, the thing that changes), pickup, score, death and win (`setting.sounds`: `item_pickup`, `score`, `death`, `win`), and one music cue per mood. Write the list into the runbook doc with what is real and what is still a stand-in.
+
 ---
 
 ## 5. Coordinate System
@@ -1507,7 +1584,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 
 - **Full JSON Schema**: `docs/SCENARIO_SCHEMA.md` (1700+ lines — every field documented)
 - **Architecture**: `docs/ARCHITECTURE.md` (engine internals, data flow diagrams)
-- **Builder Guide**: `ADVENTURE_BUILDER.md` (third-party developer reference)
+- **Builder Guide**: `ADVENTURE_BUILDER.md` (the builder's reference)
 - **Example Scenario**: `scenarios/the-harvest/` (the flagship: a playable prologue, voiced lines, patrols, meters, a keypad and a rhythm widget, a 180-screen vent maze)
 - **Reference one-room escape**: `.claude/skills/scenario-builder/examples/snowbound-observatory/` (scenario.json + design.md; built cold from this guide in 105 s, validated and proven winnable)
 - **Simple Example**: `scenarios/the-lighthouse-keeper/` (3 views, straightforward)
