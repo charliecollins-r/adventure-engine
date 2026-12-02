@@ -715,6 +715,14 @@ $N --then '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_vi
 $N --dev-skip 1 --goal flag:in_core               # the Gut, from Skip: Gut
 $N --dev-skip 2 --goal view:act1_airlock_bay      # the Purge Core, from Skip: Core
 ```
+The first floor, leg by leg (`setting.dev_skip` 3-5, built from the real interactions' effects; patrols are off in the search, so the alarm deaths and the drone don't count):
+```bash
+F="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6"
+$F --goal flag:gap_crossed=true --max 8000000                                    # start -> across the gap (2M cap: 0 soft-locked, not exhaustive)
+$F --from-dev-skip --dev-skip 4 --goal flag:security_locks_overridden=true       # across the gap -> override: 766,246 states, exhaustive, 0 soft-locked
+$F --from-dev-skip --dev-skip 5 --goal view:act1_ventilation_shaft               # after the override -> the shaft: 2,646 states, exhaustive, 0 soft-locked
+```
+The start leg is the big one (before the gap the search can already reach the keypad, since it knows every code).
 
 ---
 

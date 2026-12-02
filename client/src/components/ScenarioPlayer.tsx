@@ -23,6 +23,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { EndScreen } from './EndScreen';
 import { isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
 
 interface ScenarioPlayerProps {
@@ -218,52 +219,7 @@ const styles: Record<string, CSSProperties> = {
     color: '#e8d8a8', fontFamily: '"Georgia", serif', fontSize: '13px', lineHeight: 1.4, pointerEvents: 'none',
     textShadow: '0 1px 2px #000',
   },
-  gameOver: {
-    position: 'fixed' as const,
-    top: 0,
-    left: 0,
-    width: '100vw',
-    height: '100vh',
-    backgroundColor: 'rgba(0, 0, 0, 0.88)',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-  },
-  gameOverResult: {
-    fontSize: '3.5rem',
-    fontFamily: '"Georgia", serif',
-    letterSpacing: '6px',
-    textTransform: 'uppercase' as const,
-    marginBottom: '16px',
-  },
-  gameOverText: {
-    fontSize: '1.1rem',
-    fontFamily: '"Georgia", serif',
-    color: '#c8b890',
-    marginBottom: '32px',
-    textAlign: 'center' as const,
-    maxWidth: '500px',
-    lineHeight: '1.6',
-  },
   score: { fontSize: '11px', fontFamily: 'monospace', color: '#8a7a5a', letterSpacing: '1px', marginLeft: '12px' },
-  gameOverScoreWin: { fontSize: '1.45rem', color: '#ffe08a', textShadow: '0 0 14px rgba(255, 200, 90, 0.55), 0 1px 2px #000', marginTop: '-8px' },
-  gameOverScore: { fontSize: '0.9rem', fontFamily: '"Georgia", serif', color: '#c0a030', marginTop: '-16px', marginBottom: '24px', letterSpacing: '1px' },
-  gameOverButtons: {
-    display: 'flex',
-    gap: '16px',
-  },
-  gameOverButton: {
-    padding: '10px 28px',
-    fontSize: '18px',
-    fontFamily: '"Georgia", serif',
-    color: '#c0a030',
-    backgroundColor: '#2a1a10',
-    border: '2px solid #3a2a18',
-    borderRadius: '4px',
-    cursor: 'pointer',
-  },
 };
 
 /** Seconds of play as m:ss (or h:mm:ss). */
@@ -1869,59 +1825,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         />
       )}
 
-      {/* Game over overlay */}
+      {/* Game over: the end screen (components/EndScreen.tsx) */}
       {gameOverResult && endCardUp && (
-        <div data-game-over={gameOverResult.won ? 'win' : 'death'}
-          style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both',
-            // a win is warm and lit, not a dark curtain: the room stays visible through an amber glow
-            backgroundColor: 'transparent', background: 'radial-gradient(ellipse at 50% 45%, rgba(96,54,16,0.66) 0%, rgba(62,34,10,0.62) 55%, rgba(25,12,4,0.7) 100%)' } : {}),
-            // an ending's own picture (game_over `image`) replaces the dimmed room: drawn behind everything below
-            ...(gameOverResult.image ? { background: '#000' } : {}) }}>
-          {gameOverResult.image && (<>
-            <img data-end-image src={resolveAsset(scenario.metadata.id, gameOverResult.image)} alt=""
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: gameOverResult.imageFit ?? 'cover', zIndex: -1, pointerEvents: 'none' }} />
-            {/* a readable pool of shade behind the text in the middle; the picture stays clear toward the edges */}
-            <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
-              background: gameOverResult.won
-                ? 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(30,15,4,0.82) 0%, rgba(30,15,4,0.66) 55%, rgba(30,15,4,0.18) 100%)'
-                : 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.68) 55%, rgba(0,0,0,0.25) 100%)' }} />
-          </>)}
-          <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
-          <div
-            style={{
-              ...styles.gameOverResult,
-              color: gameOverResult.won ? '#f4c75a' : '#cc4444',
-              textShadow: gameOverResult.won
-                ? '0 0 30px rgba(242, 190, 80, 0.5)'
-                : '0 0 30px rgba(204, 68, 68, 0.4)',
-              ...(gameOverResult.won ? { animation: 'ae-win-glow 3s ease-in-out infinite' } : {}),
-            }}
-          >
-            {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
-          </div>
-          <div style={{ ...styles.gameOverText, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{gameOverResult.text}</div>
-          {(scenario.setting.max_score || engine.getScore() > 0) && (
-            <div data-end-score style={{ ...styles.gameOverScore, ...(gameOverResult.won ? styles.gameOverScoreWin : {}) }}>{scoreText()}</div>
-          )}
-          <div style={styles.gameOverButtons}>
-            {!gameOverResult.won && engine.getCheckpoint() && (
-              <button style={{ ...styles.gameOverButton, borderColor: '#c0a030' }} onClick={handleCheckpoint} data-checkpoint autoFocus>
-                Restart from {engine.getCheckpoint()!.label}
-              </button>
-            )}
-            {!gameOverResult.won && scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo && (
-              <button style={{ ...styles.gameOverButton, borderColor: '#c0a030' }} onClick={handleUndo} data-undo autoFocus>
-                Undo last move
-              </button>
-            )}
-            <button style={styles.gameOverButton} onClick={handleRestart}>
-              {gameOverResult.won ? 'Play again' : 'Restart'}
-            </button>
-            <button style={styles.gameOverButton} onClick={onExit}>
-              Main menu
-            </button>
-          </div>
-        </div>
+        <EndScreen
+          result={gameOverResult}
+          scenarioId={scenario.metadata.id}
+          scoreLine={(scenario.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
+          fullscreen={fullscreen}
+          stageScale={stageScale}
+          checkpointLabel={engine.getCheckpoint()?.label ?? null}
+          onCheckpoint={handleCheckpoint}
+          onUndo={scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? handleUndo : null}
+          onRestart={handleRestart}
+          onExit={onExit}
+        />
       )}
 
     </>

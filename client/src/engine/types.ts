@@ -623,10 +623,12 @@ export interface Effect {
   cue?: string;
   shake?: number;
   color?: [number, number, number];
-  /** show_closeup: the picture. game_over: the end screen's backdrop picture (instead of the dimmed room). */
+  /** show_closeup: the picture. game_over: the ending's picture (framed on a win's card; a death's backdrop instead of the dimmed room). */
   image?: string;
   /** game_over: how `image` fills the end screen: "cover" (default, crops to fill) or "contain" (whole picture, dark bars). */
   image_fit?: 'cover' | 'contain';
+  /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
+  celebrate?: boolean;
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
@@ -1198,10 +1200,12 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
-  /** The end screen's backdrop picture (game_over effect `image`), scenario-relative; replaces the dimmed room. */
+  /** The ending's picture (game_over effect `image`), scenario-relative: framed on a win's card, the backdrop of a death. */
   image?: string;
   /** How `image` fills the screen: "cover" (default) or "contain". */
   imageFit?: 'cover' | 'contain';
+  /** game_over `celebrate`: confetti on the end screen (unset: wins yes, losses no). */
+  celebrate?: boolean;
 }
 
 export interface InteractionResult {

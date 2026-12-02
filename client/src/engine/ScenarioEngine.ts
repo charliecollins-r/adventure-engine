@@ -1738,6 +1738,8 @@ export class ScenarioEngine {
             ...(e.voice ? { voice: e.voice } : {}),
             // the end screen's own picture, drawn behind the title and text instead of the dimmed room
             ...(e.image ? { image: e.image, ...(e.image_fit ? { imageFit: e.image_fit } : {}) } : {}),
+            // confetti on the end screen: unset means wins yes, losses no
+            ...(typeof e.celebrate === 'boolean' ? { celebrate: e.celebrate } : {}),
           };
           break;
 
