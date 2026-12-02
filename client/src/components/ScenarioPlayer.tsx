@@ -654,6 +654,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
   // back-and-forth stays locked between lines), clicks in the picture are ignored.
   const [inputLocked, setInputLocked] = useState(false);
+  const inputLockedRef = useRef(false);
+  inputLockedRef.current = inputLocked;
   const lockTimer = useRef(0);
   const lockVoices = useRef<Set<string> | null>(null);
   const isLockVoice = useCallback((file: string) => {
@@ -851,6 +853,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
       const paused = document.hidden || journalOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
+      if (scenario.setting.clock?.hold_for_voice) {
+        const a = voiceRef.current;
+        engine.holdClock('voice', (!!a && !a.paused && !a.ended) || inputLockedRef.current);
+      }
+      // Undo on a death the clock causes (a patrol): when no move has been made since the last Undo or restart,
+      // the moment before the clock moves on is the one to go back to.
+      if (!paused && !undoRef.current && !engine.isGameOver()) undoRef.current = engine.snapshot();
       if (!paused) {
         if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
@@ -860,7 +870,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [clockOn, engine, bump, playPendingSounds]);
+  }, [clockOn, engine, bump, playPendingSounds, scenario]);
 
   // view.enter_camera: zoomed in on a point, easing out to the whole room (the first visit, unless every_time).
   const [enterCam, setEnterCam] = useState<{ z: number; tx: number; ty: number; seconds: number; going: boolean } | null>(null);

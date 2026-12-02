@@ -143,7 +143,12 @@ export interface Setting {
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
-  clock?: { show?: boolean };
+  clock?: {
+    show?: boolean;
+    /** true: the clock (and so every patrol, cycle and time_after trigger) waits while a voiced line is playing or a
+     *  line the player must hear (`lock_input`) holds the picture, so a player who listens is never caught for it. */
+    hold_for_voice?: boolean;
+  };
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
    *  section). Remove from the scenario before release. */
   dev_skip?: DevSkip | DevSkip[];
@@ -571,6 +576,8 @@ export interface Condition {
   cycle?: string;
   /** pursuer_near: the pursuer's id; true while it is `threshold` moves or fewer from reaching you. */
   pursuer?: string;
+  /** time_after / time_before: seconds of play on the game clock (setting.clock). */
+  seconds?: number;
 }
 
 export interface DialogueChoice {
@@ -604,7 +611,11 @@ export interface Effect {
   title?: string;
   seconds?: number;
   effects?: Effect[];
+  /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
+   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it. */
   cue?: string;
+  shake?: number;
+  color?: [number, number, number];
   image?: string;
   messages?: string[];
   visible?: boolean;

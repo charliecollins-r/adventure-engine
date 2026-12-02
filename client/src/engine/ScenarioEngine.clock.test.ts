@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import type { Scenario } from './types';
+
+const obj = (id: string, interactions: unknown[]) => ({
+  id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
+  initial_state: 'default', initially_visible: true, interactions,
+});
+
+/** One room with a talkative crate, a drone that comes in at 10 s, and clock-timed events. */
+function scenario(extra: Record<string, unknown> = {}): Scenario {
+  return {
+    schema_version: '1.0', metadata: { id: 'clock-test', title: 'Clock' }, setting: { initial_view: 'a' },
+    flags: {}, items: [],
+    views: [{ id: 'a', background_key: 'a', objects: ['crate'] }, { id: 'b', background_key: 'b', objects: [] }],
+    objects: [obj('crate', [{ verb: 'talk', when: [], then: [{ type: 'show_dialogue', prompt: 'Say?', choices: [{ label: 'Bye', then: [] }] }] }])],
+    events: [
+      { id: 'drip', one_shot: true, trigger: { type: 'time_after', seconds: 5 }, effects: [{ type: 'message', text: 'Drip.' }] },
+      { id: 'early', one_shot: true, trigger: { type: 'all_of', conditions: [{ type: 'time_before', seconds: 3 }, { type: 'view_is', view: 'b' }] },
+        effects: [{ type: 'message', text: 'Early in b.' }] },
+      { id: 'quake', one_shot: true, trigger: { type: 'time_after', seconds: 8 }, effects: [{ type: 'visual_cue', cue: 'shake' }] },
+    ],
+    patrols: [{
+      id: 'bot', period: 100, warn_seconds: 2, notice_seconds: 0.5, first_after: 10,
+      stops: [{ views: ['a'], enter: 0, leave: 6 }],
+      on_caught: [{ type: 'conditional_effect', when: [{ type: 'flag_not', flag: 'grace' }],
+        then: [{ type: 'set_flag', flag: 'grace', value: 'true' }, { type: 'message', text: 'It lets you go.' }],
+        else: [{ type: 'game_over', reason: 'Caught.' }] }],
+    }],
+    ...extra,
+  } as unknown as Scenario;
+}
+
+function run(e: ScenarioEngine, seconds: number) {
+  for (let t = 0; t < seconds - 1e-9; t += 0.1) e.advanceClock(Math.min(0.1, seconds - t));
+}
+
+describe('game clock: time triggers, holds, visual cues, spared catches', () => {
+  it('time_after fires an event once the clock passes it, as the clock runs', () => {
+    const e = new ScenarioEngine(scenario());
+    run(e, 4.8);
+    expect(e.getMessages()).not.toContain('Drip.');
+    run(e, 0.4);
+    expect(e.getMessages()).toContain('Drip.');
+  });
+
+  it('time_before holds only early on', () => {
+    const e = new ScenarioEngine(scenario());
+    run(e, 4);
+    e.runEffects([{ type: 'set_view', view: 'b' }]);
+    expect(e.getMessages()).not.toContain('Early in b.');
+    const f = new ScenarioEngine(scenario());
+    f.runEffects([{ type: 'set_view', view: 'b' }]);
+    expect(f.getMessages()).toContain('Early in b.');
+  });
+
+  it('a held clock (a voice playing) or an open dialogue stops time', () => {
+    const e = new ScenarioEngine(scenario());
+    e.holdClock('voice', true);
+    expect(e.isClockHeld()).toBe(true);
+    run(e, 3);
+    expect(e.getClock()).toBe(0);
+    e.holdClock('voice', false);
+    run(e, 1);
+    expect(e.getClock()).toBeCloseTo(1, 5);
+    e.interact('crate', 'talk');
+    expect(e.getDialogue()).not.toBeNull();
+    run(e, 3);
+    expect(e.getClock()).toBeCloseTo(1, 5);
+  });
+
+  it('visual_cue gives the player a screen cue', () => {
+    const e = new ScenarioEngine(scenario());
+    run(e, 8.2);
+    const cue = e.takeScreenCue();
+    expect(cue?.shake).toBeGreaterThan(0);
+  });
+
+  it('a catch that does not end the game spares him for the rest of that visit; the next visit catches', () => {
+    const e = new ScenarioEngine(scenario());
+    run(e, 11);
+    expect(e.getMessages()).toContain('It lets you go.');
+    run(e, 4);
+    expect(e.isGameOver()).toBe(false);
+    run(e, 100);   // the next sweep: no second grace
+    expect(e.isGameOver()).toBe(true);
+  });
+});
