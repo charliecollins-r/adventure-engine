@@ -1290,7 +1290,8 @@
     "max_score": 123,
     "clock": {
       "show": true,
-      "hold_for_voice": true
+      "hold_for_voice": true,
+      "hold_in_closeups": true
     },
     "actions": [
       {
@@ -2797,6 +2798,15 @@
             }
           ],
           "text": "Your line is rigged across the pit. HAND it to climb over to the cataloguer."
+        },
+        {
+          "text": "The drone is coming! Climb back into your pod (Hand on it) or get out through the archway, now.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "hunter_patrol"
+            }
+          ]
         }
       ],
       "ambient_lighting": {
@@ -3576,6 +3586,21 @@
           ]
         },
         {
+          "text": "The corridor's doors: left is the lab, right is Security, the far end leads to the cages. Look at a door to be reminded.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lab_visited",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hub_visited",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "text": "The left passage might have tools and information. The right one could give you control over the ship's systems.",
           "when": [
             {
@@ -3707,6 +3732,15 @@
             }
           ],
           "text": "The grate is open and the hunters are out, in the rooms you came from. Go down the vent."
+        },
+        {
+          "text": "The drone is coming through here! Duck into a side room, the lab or Security, until it has passed.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "hunter_patrol"
+            }
+          ]
         }
       ],
       "character": {
@@ -4313,6 +4347,15 @@
                   "value": "true"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "text": "The drone is coming! Step out to the morgue or the archive until it has passed.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "hunter_patrol"
             }
           ]
         }
@@ -19975,6 +20018,15 @@
               "flag": "alarm_hunters_out"
             }
           ]
+        },
+        {
+          "text": "The drone is coming! Drop behind the stone benches (Hand on them), now.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "hunter_patrol"
+            }
+          ]
         }
       ],
       "character": {
@@ -22159,7 +22211,7 @@
       ],
       "hints": [
         {
-          "text": "LUMEN-7's service panel is on the gold body. Drift over with Move (the feet), then use Hand on the gold body."
+          "text": "Right-click until you see the hand, then click the gold satellite."
         }
       ]
     },
@@ -24835,11 +24887,13 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 0.05
+        "scale": 0.05,
+        "hit_min": 44
       },
       "visual": {
         "color": "#8a6a2a",
-        "label": "Tag"
+        "label": "Tag",
+        "animation": "glimmer"
       },
       "initial_state": "attached",
       "initially_visible": true,
@@ -25000,7 +25054,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.03
+        "scale": 0.03,
+        "hit_min": 44
       },
       "shadow": {
         "offset_x": 0,
@@ -39777,6 +39832,16 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The archway back to the Stasis Hold, where I woke up."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "response": "Behind me, the corridor opens back into the stasis hold. Amber pod-light spills out.",
           "then": []
         },
@@ -39841,6 +39906,22 @@
       "initially_visible": true,
       "hiding_spot": false,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lab_visited",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The left door: the Processing Lab, with its straps and its terminal."
+            }
+          ]
+        },
         {
           "verb": "look",
           "response": "A heavy armored door on the left wall. Through its viewport: examination tables and specimen jars.",
@@ -39990,6 +40071,22 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "feeding_station_visited",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The far end: the Feeding Station and its cages, with the morgue and the archive beyond."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "response": "The corridor runs on into darkness. A purple glow pulses at the far end.",
           "then": []
         },
@@ -40086,6 +40183,22 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hub_visited",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The right door: the Security Hub, with the console and the big red button."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "response": "A door with translucent panels on the right wall. Screens glow faintly beyond it.",
           "then": []
         },
@@ -40105,6 +40218,11 @@
             {
               "type": "message",
               "text": "The panels part with a wet hiss. Monitors light a small control room."
+            },
+            {
+              "type": "set_flag",
+              "flag": "hub_visited",
+              "value": "true"
             }
           ]
         },
@@ -88129,6 +88247,68 @@
       ]
     },
     {
+      "id": "stasis_curator",
+      "name": "The Curator",
+      "description": "Tall, thin and patient, across the gap. It hasn't seen me. I hope.",
+      "position": {
+        "x": 742,
+        "y": 494
+      },
+      "size": {
+        "width": 60,
+        "height": 150
+      },
+      "visual": {
+        "color": "#2a2a3a",
+        "label": "Curator"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/curator.png",
+        "frame_width": 214,
+        "frame_height": 568,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.27,
+        "flip": true
+      },
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Don't look at it. Don't look at it. ...I looked at it."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Absolutely not."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's across the gap, and I'd like to keep it that way."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "sw_lumen_body",
       "name": "LUMEN-7",
       "description": "LUMEN-7, a relay satellite.",
@@ -88895,68 +89075,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "stasis_curator",
-      "name": "The Curator",
-      "description": "Tall, thin and patient, across the gap. It hasn't seen me. I hope.",
-      "position": {
-        "x": 742,
-        "y": 494
-      },
-      "size": {
-        "width": 60,
-        "height": 150
-      },
-      "visual": {
-        "color": "#2a2a3a",
-        "label": "Curator"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "walk_to": false,
-      "sprite": {
-        "file": "sprites/curator.png",
-        "frame_width": 214,
-        "frame_height": 568,
-        "columns": 13,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.27,
-        "flip": true
-      },
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Don't look at it. Don't look at it. ...I looked at it."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Absolutely not."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "It's across the gap, and I'd like to keep it that way."
-            }
-          ]
-        }
-      ]
     }
   ],
   "puzzle_widgets": [
@@ -89014,7 +89132,17 @@
           "Red again. The terminal hums, unimpressed.",
           "Wrong. These characters are the same flowing script you've seen on the ship's labels and displays. Somewhere, four of them are written down in order.",
           "Nothing. Guessing could take you all day. There must be a record of the right four characters somewhere on this deck."
-        ]
+        ],
+        "reference": {
+          "image": "ui/code_reference.webp",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lab_code_known",
+              "value": "true"
+            }
+          ]
+        }
       },
       "on_solve": [
         {
@@ -92102,7 +92230,7 @@
         }
       ],
       "period": 45,
-      "warn_seconds": 7,
+      "warn_seconds": 9,
       "warn_sound": "patrol",
       "enter_sound": "patrol",
       "notice_seconds": 0.5,

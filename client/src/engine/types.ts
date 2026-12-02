@@ -726,6 +726,8 @@ export interface ObjectSprite {
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
   frame_when?: { when: Condition[]; frame: number }[];
   /** true: clicks go through the picture to whatever is behind it (a figure in the foreground of a close-up). */
+  /** A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite. */
+  hit_min?: number;
   pass_through?: boolean;
   /** A safety tether from a fixed point to this figure (drawn behind it). */
   tether?: Tether;

@@ -15,6 +15,8 @@ interface SpriteObjectProps {
   scaleY: number;
   cursor: string;
   onClick: () => void;
+  /** Draw the room's glimmer glint over the sprite (visual.animation "glimmer": a pickup worth noticing). */
+  glint?: boolean;
   /** Object ID, exposed as data-object-id for automated playtests. */
   objectId?: string;
   /** Walking views: z-index in the shared depth layer (sorted by the sprite's base). */
@@ -46,6 +48,7 @@ export function SpriteObject({
   scaleY,
   cursor,
   onClick,
+  glint,
   objectId,
   layerZ,
   passThrough,
@@ -143,6 +146,20 @@ export function SpriteObject({
       {passThrough
         ? <div data-patrol={patrolId} style={style}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>
         : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>}
+      {/* sprite.hit_min: a small pickup gets an invisible click pad at least this big (960x720 units), centred on it */}
+      {!passThrough && sprite.hit_min && (() => {
+        const w = Math.max(renderW, sprite.hit_min * scaleX), h = Math.max(renderH, sprite.hit_min * scaleY);
+        return <div data-object-hit-pad={objectId} onClick={handleClick} style={{ position: 'absolute', left: `${screenX - w / 2}px`,
+          top: `${screenY - renderH / 2 - h / 2}px`, width: `${w}px`, height: `${h}px`, zIndex: (layerZ ?? 4), cursor, background: 'transparent' }} />;
+      })()}
+      {glint && !passThrough && (
+        <div aria-hidden style={{ position: 'absolute', left: `${screenX}px`, top: `${screenY - renderH * 0.6}px`, width: 0, height: 0,
+          pointerEvents: 'none', zIndex: (layerZ ?? 4) + 1, animation: 'glint-flash 8s ease-in-out infinite' }}>
+          <div style={{ position: 'absolute', top: '-6px', left: '-1px', width: '2px', height: '12px', background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.95), transparent)' }} />
+          <div style={{ position: 'absolute', top: '-1px', left: '-6px', width: '12px', height: '2px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)' }} />
+          <div style={{ position: 'absolute', top: '-8px', left: '-8px', width: '16px', height: '16px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(200,220,255,0.35) 0%, transparent 70%)' }} />
+        </div>
+      )}
     </>
   );
 }

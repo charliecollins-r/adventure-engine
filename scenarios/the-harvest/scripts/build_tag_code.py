@@ -55,3 +55,9 @@ img.paste(tag, (0, 0), tag)
 img = img.filter(ImageFilter.UnsharpMask(1.2, 60, 2))
 img.save('closeups/tag_code.webp', quality=92)
 print('closeups/tag_code.webp:', ' '.join(code))
+
+# The keypad's reference strip (puzzle_widgets lab_terminal_lock config.reference, shown once he knows the code):
+# the same scratches, cropped to a band, so the four characters sit above the keys he has to press.
+strip = img.crop((290, 290, 1050, 610)).resize((664, 280), Image.LANCZOS)
+strip.save('ui/code_reference.webp', quality=92)
+print('ui/code_reference.webp')
