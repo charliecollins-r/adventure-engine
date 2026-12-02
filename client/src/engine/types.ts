@@ -133,6 +133,9 @@ export interface Setting {
    *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
    *  tip-box tutorial; `false` turns it off. */
   verb_nudge?: boolean;
+  /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
+   *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
+  journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it. */
   item_tip?: boolean;
   /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
@@ -654,6 +657,9 @@ export interface Effect {
    *  locked lines stays locked between them), clicks in the picture are ignored and the cursor waits. Skip intro and
    *  the menu still work. */
   lock_input?: boolean;
+  /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
+   *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
+  journal?: boolean;
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };

@@ -12,6 +12,7 @@ import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
+import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget } from './KeypadWidget';
@@ -316,6 +317,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // The journal (setting.journal, default on): every line shown this game, so a faded subtitle can be read again.
+  const journalOn = scenario.setting.journal !== false;
+  const [journalOpen, setJournalOpen] = useState(false);
+  const journalOpenRef = useRef(false);
+  journalOpenRef.current = journalOpen;
+  const closeJournal = useCallback(() => setJournalOpen(false), []);
+  useEffect(() => {
+    if (!journalOn) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === 'j' || e.key === 'J') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) {
+        setJournalOpen(true);
+        setHudMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [journalOn]);
   // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [hudIdle, setHudIdle] = useState(false);
@@ -816,7 +835,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const step = (now: number) => {
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
-      const paused = document.hidden || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = document.hidden || journalOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       if (!paused) {
         if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
@@ -1681,6 +1700,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const overlays = (
     <>
+      {/* The journal: lines shown this game, key lines pinned first */}
+      {journalOpen && journalOn && (() => { const j = engine.getJournal(); return <Journal pinned={j.pinned} recent={j.recent} onClose={closeJournal} />; })()}
+
       {/* Closeup overlay */}
       {closeupImage && (
         <CloseupOverlay
@@ -2074,6 +2096,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               }}>
                 {tipsOff ? 'Tips: off' : 'Tips: on'}
               </button>
+              {journalOn && (
+                <button data-journal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
+                  Journal (J)
+                </button>
+              )}
               {titleRight}
             </div>
           )}
@@ -2155,6 +2182,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {inventoryPanel}
         </div>
         {messageBlock}
+        {journalOn && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '2px 4px 4px' }}>
+            <button data-journal-open style={{ ...styles.chromeButton, padding: '2px 10px', fontSize: '11px' }} onClick={() => setJournalOpen(true)}>
+              Journal (J)
+            </button>
+          </div>
+        )}
       </div>
 
       {overlays}

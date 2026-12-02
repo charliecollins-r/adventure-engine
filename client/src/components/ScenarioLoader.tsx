@@ -3,6 +3,8 @@ import { FitBox } from './FitBox';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
+import { openAdventureFile } from '../packageLoader';
+import { unloadPackage } from '../engine/assetResolver';
 
 interface ScenarioLoaderProps {
   onLoad: (scenario: Scenario) => void;
@@ -236,6 +238,10 @@ const styles: Record<string, CSSProperties> = {
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
   pageBody: { position: 'relative', maxWidth: '980px', padding: 'clamp(20px, 5vh, 56px) max(16px, 5vw)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '22px' },
+  dropOverlay: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', background: 'rgba(5,5,4,0.72)', border: '3px dashed #f0d27a', pointerEvents: 'none' },
+  dropBox: { fontFamily: SERIF, fontSize: '28px', color: '#f0d27a', textAlign: 'center', textShadow: '0 0 24px rgba(240,210,122,0.45)' },
+  dropSub: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', marginTop: '8px' },
+  pkgError: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 50, maxWidth: 'min(640px, calc(100vw - 32px))', boxSizing: 'border-box', display: 'flex', gap: '16px', alignItems: 'center', padding: '14px 18px', borderRadius: '8px', border: '1px solid rgba(255,140,110,0.7)', background: 'rgba(24,10,8,0.94)', color: '#f0e2bc', fontFamily: SERIF, fontSize: '14px', lineHeight: 1.45, boxShadow: '0 10px 40px rgba(0,0,0,0.6)' },
   back: { justifySelf: 'start', background: 'rgba(10,9,7,0.6)', border: '1px solid rgba(217,181,74,0.5)', color: '#f0d27a', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', padding: '7px 14px', borderRadius: '3px', cursor: 'pointer', textTransform: 'uppercase' },
   pageTitle: { fontSize: 'clamp(30px, 4vw, 56px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
   pageLead: { fontSize: 'clamp(16px, 1.4vw, 19px)', color: '#e2d6b8', lineHeight: 1.55, maxWidth: '56ch' },
@@ -420,6 +426,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // opening an adventure package (.zip) or a bare scenario.json: from the file picker or dropped on the Community page
+  const [pkgBusy, setPkgBusy] = useState<string | null>(null);
+  const [pkgError, setPkgError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
 
   useEffect(() => {
     fetch('/scenarios/manifest.json')
@@ -493,6 +504,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const handleCardClick = async (id: string) => {
     if (loadingId) return;
     setLoadingId(id);
+    unloadPackage();
     try {
       const r = await fetch(`/scenarios/${id}/scenario.json`);
       const scenario = (await r.json()) as Scenario;
@@ -502,19 +514,29 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     }
   };
 
+  const openFile = async (file: File | undefined) => {
+    if (!file || pkgBusy) return;
+    setPkgError(null);
+    setPkgBusy(file.name);
+    try {
+      const { scenario } = await openAdventureFile(file);
+      enterFullscreen();
+      onLoad(scenario);
+    } catch (e) {
+      setPkgError((e as Error).message || `${file.name} could not be opened.`);
+      setPkgBusy(null);
+    }
+  };
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const scenario = JSON.parse(reader.result as string) as Scenario;
-        onLoad(scenario);
-      } catch {
-        alert('Invalid JSON file');
-      }
-    };
-    reader.readAsText(file);
+    e.target.value = ''; // picking the same file again still opens it
+    void openFile(file);
+  };
+  const dropHandlers = {
+    onDragEnter: (e: React.DragEvent) => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); dragDepth.current++; setDragging(true); },
+    onDragOver: (e: React.DragEvent) => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; },
+    onDragLeave: () => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
   // the creator's showcase (metadata.showcase) leads the Community page; without one, the first adventure in the manifest
@@ -569,7 +591,16 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   return (
     <div style={styles.screen} data-title-screen>
       <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover, [data-adv-card]:hover { border-color: #f0d27a !important; } [data-adv-card] [data-play-community]:hover:not(:disabled), [data-adv-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; } [data-adv-thumb] { transition: filter 0.4s ease; } [data-adv-card]:hover [data-adv-thumb] { filter: brightness(1.08) saturate(1.05); } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-adv-card], [data-community-row] { grid-template-columns: minmax(0, 1fr) !important; } [data-adv-thumb] { min-height: 0 !important; aspect-ratio: 16 / 9; } [data-fact-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } [data-fact-grid] > * { grid-column: auto !important; } [data-stars] { font-size: 9px !important; letter-spacing: 0 !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
-      <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleFileUpload} />
+      <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
+      {pkgError && (
+        <div data-package-error role="alert" style={styles.pkgError}>
+          <div style={{ display: 'grid', gap: '4px' }}>
+            <strong style={{ color: '#ffb4a0', fontWeight: 'normal', letterSpacing: '1px' }}>That adventure couldn't be opened</strong>
+            <span>{pkgError}</span>
+          </div>
+          <button data-package-error-close style={styles.back} onClick={() => setPkgError(null)}>OK</button>
+        </div>
+      )}
 
       <div style={styles.head}>
         <div style={styles.titleRow}>
@@ -631,7 +662,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
 
       {section === 'community' && (
-        <div data-menu-page="community" style={styles.page}>
+        <div data-menu-page="community" style={styles.page} {...dropHandlers}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.community) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
             <div style={styles.frameHead}>
@@ -656,12 +687,17 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                   </div>
                   <div style={{ display: 'grid', gap: '14px', alignContent: 'start' }}>
                     <SideCard icon="…" title="Steam Workshop" text="Browse, subscribe and play adventures from everyone." tag="Coming soon" />
-                    <SideCard icon="+" title="Load an adventure file" text="Play a scenario.json someone shared with you." tag="Open file →" onClick={() => fileRef.current?.click()} />
+                    <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'Play an adventure package (.zip) or a scenario.json someone shared with you, or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
                   </div>
                 </div>
               </div>
             </FitBox>
           </div>
+          {dragging && (
+            <div data-drop-overlay style={styles.dropOverlay}>
+              <div style={styles.dropBox}>Drop the adventure here<div style={styles.dropSub}>a package (.zip) or a scenario.json</div></div>
+            </div>
+          )}
         </div>
       )}
 
@@ -753,7 +789,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ display: 'grid', gap: '10px' }}>
                       <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
                       <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
-                      <button data-doc-link style={{ ...styles.docLink, textAlign: 'left' }} onClick={() => fileRef.current?.click()}>Test your scenario.json…</button>
+                      <button data-doc-link style={{ ...styles.docLink, textAlign: 'left' }} onClick={() => fileRef.current?.click()}>Test your scenario.json or package (.zip)…</button>
                     </div>
                   </div>
                 </div>

@@ -32,3 +32,6 @@ Thumbs.db
 shots/
 full_log.json
 __pycache__/
+
+# Adventure packages built by tools/pack-scenario.mjs
+/packages/

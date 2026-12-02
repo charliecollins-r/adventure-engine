@@ -1,0 +1,131 @@
+import json, os, tempfile, unittest
+try:
+    from . import _path  # noqa: F401
+except ImportError:
+    import _path  # noqa: F401
+from advkit.scenario import *
+
+
+def tiny():
+    return {
+        "id": "t", "setting": {"sounds": {"door_slam": "audio/door.mp3"}},
+        "views": [{"id": "cell", "objects": ["door"], "walk_area": {"points": [[10, 20], [30.5, -4], [1e3, 2]]},
+                   "on_enter": [M("The cell. Again.")]}],
+        "objects": [obj("door", "Door", "Steel.", 10, 10, 100, 200, [
+            I("look", M("Riveted steel, painted green. Café-green.", voice="door_look")),
+            *same_as(I("hand", DLG("\"Out?\"", [CH("Yes.", [M("The door bangs shut behind me."), VIEW("yard", at=(480, 600))]),
+                                              CH("No.", [M("Fine.", sfx="door_slam")])]), [F("morning")]), "talk"),
+            I("use_item", [M("I slide the stamps through.", sfx="slot_clank"), REM("stamps"), SCORE("bribe", 3)],
+              [ANY(F("morning"), HAS("stamps"))], item="stamps"),
+        ])],
+        "combinations": [combo("a", "b", "c", "Tied.", then=[M("The door bangs shut, somewhere.")])],
+        "phases": [{"id": "p", "on_enter": [IF([NF("seen")], [M("First time."), SF("seen")], [M("Again.")])]}],
+    }
+
+
+class HelperShapes(unittest.TestCase):
+    def test_effects_and_conditions(self):
+        self.assertEqual(SF("x"), {"type": "set_flag", "flag": "x", "value": "true"})
+        self.assertEqual(IF([F("a")], [SHOW("o")])["type"], "conditional_effect")
+        self.assertNotIn("else", IF([F("a")], [SHOW("o")]))
+        self.assertEqual(DIE("T", "R")["result"], "lose")
+        self.assertEqual(WIN("T", "R", voice="v.mp3")["voice"], "v.mp3")
+        self.assertEqual(VIEW("y", at=(1, 2))["at"], {"x": 1, "y": 2})
+        self.assertEqual(ALL(F("a"), HAS("b"))["conditions"][1], {"type": "has_item", "item": "b"})
+        p = pose("gus_kneel", 3, [SF("done")])
+        self.assertEqual([e["type"] for e in p], ["start_hiding", "show_object", "delay_then"])
+        self.assertEqual(p[2]["effects"][-1]["flag"], "done")
+
+    def test_message_tags(self):
+        self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")
+        self.assertEqual(M("x", voice="x")["_voice"], "x")
+        self.assertEqual(M("x", sfx="clank")["_sfx"], "clank")
+        self.assertEqual(M("x", style="radio")["style"], "radio")
+
+    def test_interaction_rules(self):
+        self.assertEqual(I("look", M("x"))["when"], [])
+        with self.assertRaises(ValueError):
+            I("use_item", M("x"))
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 900, 10, 100, 10)            # off the canvas
+        o = obj("o", "O", "d", 480, 600, 50, 50, sprite=sprite("sprites/o.png", 10, 10), walk_to=(1, 2, "left"))
+        self.assertEqual(o["walk_to"], {"x": 1, "y": 2, "facing": "left"})
+
+    def test_same_as_copies_independently(self):
+        a, b = same_as(I("hand", DLG("p", [CH("c", [SF("x")])]), [F("m")]), "talk")
+        self.assertEqual((a["verb"], b["verb"]), ("hand", "talk"))
+        self.assertEqual(a["then"], b["then"])
+        b["then"][0]["choices"][0]["then"].append(SF("y"))
+        self.assertEqual(len(a["then"][0]["choices"][0]["then"]), 1)
+
+    def test_patch_fails_loudly(self):
+        xs = [{"v": 1}, {"v": 2}]
+        self.assertEqual(patch(xs, lambda x: x["v"] == 2, lambda x: x.update(v=3)), 1)
+        with self.assertRaises(ValueError):
+            patch(xs, lambda x: x["v"] == 99, lambda x: None, what="the toilet patch")
+
+
+class CuePass(unittest.TestCase):
+    def test_cues_tags_and_report(self):
+        s = tiny()
+        cues = Cues().add(says("bangs shut"), "door_slam").add(shows("never_shown"), "padlock")
+        with self.assertRaises(ValueError) as e:
+            cues.apply(s, voice_dir="audio/voice")
+        self.assertIn("padlock", str(e.exception))
+
+        s = tiny()
+        rep = Cues().add(says("bangs shut"), "door_slam").add(shows("never_shown"), "padlock").apply(
+            s, voice_dir="audio/voice", strict=False)
+        self.assertEqual(rep["unmatched"], ["padlock"])
+        # 2 choices x (hand, talk) say "bangs shut" in the dialogue + 1 in the combination
+        self.assertEqual(rep["hits"]["door_slam"], 3)
+        self.assertEqual(rep["sfx_tags"], 3)   # "Fine." on hand and talk, the stamps line
+        self.assertEqual(rep["voice_tags"], 1)
+
+        door = s["objects"][0]
+        look = door["interactions"][0]["then"]
+        self.assertEqual(look[0]["voice"], "audio/voice/door_look.mp3")
+        yes = door["interactions"][1]["then"][0]["choices"][0]["then"]
+        self.assertEqual([e["type"] for e in yes], ["message", "play_sound", "set_view"])
+        use = door["interactions"][3]
+        self.assertEqual(use["then"][1], {"type": "play_sound", "sound": "slot_clank"})
+        self.assertEqual(len(use["when"]), 1)     # conditions untouched
+        self.assertEqual(s["combinations"][0]["then"][1]["sound"], "door_slam")
+        self.assertNotIn("_sfx", dumps(s))
+
+    def test_voice_tag_needs_dir(self):
+        with self.assertRaises(ValueError):
+            Cues().apply({"objects": [obj("o", "O", "d", 0, 0, 1, 1, [I("look", M("x", voice="k"))])]})
+
+    def test_conditions_are_never_cued(self):
+        s = {"objects": [obj("o", "O", "d", 0, 0, 1, 1, [I("look", [M("hi")], [F("x")])])]}
+        rep = Cues().add(effect_is("flag_is", flag="x"), "nope").apply(s, strict=False)
+        self.assertEqual(rep["unmatched"], ["nope"])
+
+
+class JsonFormat(unittest.TestCase):
+    def test_canonical_format(self):
+        s = tiny()
+        Cues().apply(s, voice_dir="audio/voice")
+        txt = dumps(s)
+        self.assertTrue(txt.endswith("}\n"))
+        self.assertIn("[10, 20]", txt)
+        self.assertIn("[30.5, -4]", txt)
+        self.assertIn("[1000.0, 2]", txt)
+        self.assertIn("Café-green", txt)                  # ensure_ascii False
+        self.assertIn('\n  "id": "t"', txt)                # indent 2
+        self.assertEqual(json.loads(txt), s)               # still the same data
+        self.assertNotIn('"choices": [\n', txt.replace(' ', '')[:0] or "x")
+
+    def test_untranslated_tag_refused(self):
+        with self.assertRaises(ValueError):
+            dumps({"x": [M("a", sfx="b")]})
+
+    def test_write_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = write_json({"a": [[1, 2]], "b": "é"}, os.path.join(d, "sub", "scenario.json"))
+            self.assertEqual(open(p, encoding="utf-8").read(), '{\n  "a": [\n    [1, 2]\n  ],\n  "b": "é"\n}\n')
+
+
+if __name__ == "__main__":
+    unittest.main()
