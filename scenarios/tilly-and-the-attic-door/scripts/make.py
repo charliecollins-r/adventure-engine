@@ -34,7 +34,8 @@ def run(cmd, cwd=ROOT):
 
 # The order matters: each script reads what the ones before it write (README.md has the table).
 ART = ['build_paint_edits.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
-       'build_drawing_item.py', 'build_sprites.py', 'draw_window_rain.py', 'build_win_standin.py']
+       'build_drawing_item.py', 'build_sprites.py', 'build_poses_r2.py', 'draw_window_rain.py', 'build_win_standin.py',
+       'build_win_cocoa.py']
 AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py']
 
 def art(where=SCN):

@@ -681,6 +681,29 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     lockTimer.current = window.setTimeout(() => setInputLocked(false), afterMs);
   }, []);
   useEffect(() => () => clearTimeout(lockTimer.current), []);
+  // An unvoiced line with lock_input (its voice not recorded yet) holds the picture for its subtitle's reading time.
+  const lockTexts = useRef<Set<string> | null>(null);
+  const lockedLineKey = engine.getMessages().join('\n');
+  useEffect(() => {
+    if (!lockedLineKey) return;
+    if (!lockTexts.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.text === 'string' && typeof o.voice !== 'string') set.add(o.text);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      lockTexts.current = set;
+    }
+    const locked = engine.getMessages().filter((t) => lockTexts.current!.has(t));
+    if (locked.length === 0) return;
+    setInputLocked(true);
+    releaseLock(Math.max(4500, locked.join(' ').length * 70));   // the subtitle's own reading time (see lineKey)
+  }, [lockedLineKey, engine, scenario, releaseLock]);
 
   const stopVoice = useCallback(() => {
     if (voiceRef.current) {
@@ -1710,6 +1733,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     window.addEventListener('keydown', onInput, true);
     return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
   }, [endSig, engine, fullscreen]);
+  /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
   // its voice (game_over `voice`) is said as the card appears
   const endVoiceSaid = useRef('');
@@ -2061,8 +2085,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
         <style>{'@keyframes ae-lock-ping { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }'}</style>
 
-        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress */}
-        <div style={styles.bottomHud}>
+        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress (hidden under
+            the end card: the room name and ? don't belong over a win or death screen) */}
+        <div style={{ ...styles.bottomHud, ...(endCardUp ? { display: 'none' } : {}) }} data-bottom-hud>
           <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
@@ -2226,7 +2251,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && (
+          {inventory.length > 0 && !endCardUp && (
             <div data-items-tray data-hud-dim style={styles.fsItems}>
               <InventoryPanel
                 items={inventory}

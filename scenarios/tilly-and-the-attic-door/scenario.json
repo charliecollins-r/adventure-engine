@@ -165,6 +165,10 @@
         "tilly_fish",
         "tilly_climb",
         "tilly_climb_down",
+        "tilly_raisin",
+        "biscuit_trot_a",
+        "biscuit_trot_b",
+        "biscuit_trot_c",
         "door_rim_front"
       ],
       "hints": [
@@ -738,7 +742,7 @@
                 [392, 446]
               ],
               "seconds": 1.8,
-              "sprite_set": "walk"
+              "sprite_set": "walk_away"
             },
             {
               "type": "set_flag",
@@ -748,6 +752,42 @@
             {
               "type": "play_sound",
               "sound": "audio/sfx/mrrp.mp3"
+            },
+            {
+              "type": "hide_object",
+              "object": "biscuit_loaf"
+            },
+            {
+              "type": "show_object",
+              "object": "biscuit_trot_a"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.375,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "biscuit_trot_a"
+                },
+                {
+                  "type": "show_object",
+                  "object": "biscuit_trot_b"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.75,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "biscuit_trot_b"
+                },
+                {
+                  "type": "show_object",
+                  "object": "biscuit_trot_c"
+                }
+              ]
             },
             {
               "type": "delay_then",
@@ -767,27 +807,23 @@
                   "type": "start_hiding"
                 },
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_loaf"
-                },
-                {
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                },
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3.925,
+              "effects": [
                 {
-                  "type": "delay_then",
-                  "seconds": 0.6,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                      "voice": "audio/voice/win_1.mp3",
-                      "image": "closeups/win_standin.webp"
-                    }
-                  ]
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -812,7 +848,7 @@
                 [392, 446]
               ],
               "seconds": 1.8,
-              "sprite_set": "walk"
+              "sprite_set": "walk_away"
             },
             {
               "type": "set_flag",
@@ -822,6 +858,42 @@
             {
               "type": "play_sound",
               "sound": "audio/sfx/mrrp.mp3"
+            },
+            {
+              "type": "hide_object",
+              "object": "biscuit_loaf"
+            },
+            {
+              "type": "show_object",
+              "object": "biscuit_trot_a"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.375,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "biscuit_trot_a"
+                },
+                {
+                  "type": "show_object",
+                  "object": "biscuit_trot_b"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.75,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "biscuit_trot_b"
+                },
+                {
+                  "type": "show_object",
+                  "object": "biscuit_trot_c"
+                }
+              ]
             },
             {
               "type": "delay_then",
@@ -841,27 +913,23 @@
                   "type": "start_hiding"
                 },
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_loaf"
-                },
-                {
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                },
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3.925,
+              "effects": [
                 {
-                  "type": "delay_then",
-                  "seconds": 0.6,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                      "voice": "audio/voice/win_1.mp3",
-                      "image": "closeups/win_standin.webp"
-                    }
-                  ]
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -1384,7 +1452,28 @@
             {
               "type": "message",
               "text": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
-              "voice": "audio/voice/raisin_1.mp3"
+              "voice": "audio/voice/raisin_1.mp3",
+              "lock_input": true
+            },
+            {
+              "type": "show_object",
+              "object": "tilly_raisin"
+            },
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 7.0,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "tilly_raisin"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
             },
             {
               "type": "delay_then",
@@ -2258,6 +2347,16 @@
             {
               "type": "message",
               "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later."
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.3,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/squeak.mp3"
+                }
+              ]
             }
           ]
         },
@@ -2635,23 +2734,23 @@
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/tilly_ride_mouth.png",
-          "frame_width": 33,
-          "frame_height": 29,
+          "frame_width": 31,
+          "frame_height": 24,
           "shapes": 4,
           "columns": 12,
           "anchor": [
-            [244, 71],
-            [222, 69],
-            [222, 69],
-            [244, 71],
-            [271, 75],
-            [271, 75],
-            [244, 71],
-            [222, 69],
-            [222, 69],
-            [244, 71],
-            [271, 75],
-            [271, 75]
+            [213, 63],
+            [190, 64],
+            [190, 64],
+            [213, 63],
+            [241, 65],
+            [241, 65],
+            [213, 63],
+            [190, 64],
+            [190, 64],
+            [213, 63],
+            [241, 65],
+            [241, 65]
           ]
         }
       },
@@ -2802,6 +2901,126 @@
       "initially_visible": false
     },
     {
+      "id": "tilly_raisin",
+      "name": "Tilly fishing the raisin out of the crack",
+      "description": "Tilly fishing the raisin out of the crack.",
+      "position": {
+        "x": 413.9,
+        "y": 576.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_raisin.png",
+        "frame_width": 386,
+        "frame_height": 332,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.29,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_a",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 799.5,
+        "y": 687.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_a.png",
+        "frame_width": 371,
+        "frame_height": 204,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_b",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 603.8,
+        "y": 676.4
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_b.png",
+        "frame_width": 574,
+        "frame_height": 293,
+        "columns": 11,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "biscuit_trot_c",
+      "name": "Biscuit trotting after Tilly",
+      "description": "Biscuit trotting after Tilly.",
+      "position": {
+        "x": 430.8,
+        "y": 546.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_trot_c.png",
+        "frame_width": 230,
+        "frame_height": 233,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "tilly_climb",
       "name": "Tilly climbing into the armchair",
       "description": "Tilly climbing into the armchair.",
@@ -2933,13 +3152,13 @@
           {
             "value": "Blue",
             "label": "Blue",
-            "color": "#3c9de0",
+            "color": "#4a90dc",
             "sound": "audio/sfx/boop_blue.mp3"
           },
           {
             "value": "Blue",
             "label": "Blue",
-            "color": "#4a7fd0",
+            "color": "#4384d4",
             "sound": "audio/sfx/boop_blue.mp3"
           },
           {
@@ -3117,6 +3336,18 @@
         "frame_height": 411,
         "scale": 0.39
       },
+      "walk_away": {
+        "file": "sprites/tilly_walk_away.png",
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 7,
+        "directions": [
+          "up"
+        ],
+        "frame_width": 215,
+        "frame_height": 403,
+        "scale": 0.39
+      },
       "talk": {
         "file": "sprites/tilly_talk.png",
         "columns": 4,
@@ -3175,7 +3406,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine."
+                  "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                  "lock_input": true
                 },
                 {
                   "type": "delay_then",
@@ -3183,7 +3415,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "He hid clues all over the attic. Okay, Tilly. Think!"
+                      "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                      "lock_input": true
                     }
                   ]
                 }

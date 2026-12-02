@@ -42,6 +42,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), 
 # The ride's and the chair's talking mouths (sprite.talk_overlay): the patch size and anchors build_sprites.py measured
 with open(os.path.join(HERE, "talk_overlays.json")) as _f:
     MOUTHS = json.load(_f)
+# Biscuit's walk-out: three sheets drawn where each step happens, shown one after another (build_poses_r2.py)
+with open(os.path.join(HERE, "biscuit_trot.json")) as _f:
+    TROT = json.load(_f)
 
 
 # ── 1. helpers ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -129,20 +132,25 @@ def OPEN_LOCK_AFTER(seconds):
 
 
 # ── 2. the attic ─────────────────────────────────────────────────────────────────────────────────────────────────
-# Walking out through the open door: into the doorway (she shrinks with depth), out of sight, then the win screen.
-# She walks up to the rim (1.2 s), then steps over it onto the stairs, shrinking with depth (0.6 s): the rim's lower
-# arc (door_rim_front, build_door_rim.py) is drawn in front of her from the moment her feet cross it. Biscuit wakes
-# with a "mrrp" and follows (she slips out of sight as Tilly goes).
+# Walking out through the open door: she turns her back to us and walks into the doorway (her walk_away set, from
+# behind), shrinking with depth, then she is out of sight. The rim's lower arc (door_rim_front, build_door_rim.py) is
+# drawn in front of her from the moment her feet cross it. Biscuit wakes with a "mrrp", stands, hops off her pouf and
+# trots after her (biscuit_trot_a/b/c, build_poses_r2.py), fading past the rim; then the cocoa ending.
+TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 WALK_OUT = [
-    {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8, "sprite_set": "walk"},
+    {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8,
+     "sprite_set": "walk_away"},
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
+    HIDE("biscuit_loaf"), SHOW(TROT_SEGS[0]),          # the trot's first frame is her loaf, in the same place
+    *[DELAY(seg["start"], [HIDE(TROT_SEGS[i - 1]), SHOW(TROT_SEGS[i])])
+      for i, seg in enumerate(TROT["segments"]) if i > 0],
     DELAY(1.5, [SHOW("door_rim_front")]),   # once her feet are above the rim's bottom (y 462): 70 of the route's 86 px
-    DELAY(1.8, [START_HIDING, HIDE("biscuit_loaf"), PTS("home", 2), DELAY(0.6, [
+    DELAY(1.8, [START_HIDING, PTS("home", 2)]),
+    DELAY(TROT["seconds"] + 0.3, [
         WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
             "I'm the best puzzle-solver in the whole family!", voice=V("win_1"),
-            # a STAND-IN picture (build_win_standin.py) until the owner's cocoa painting arrives
-            image="closeups/win_standin.webp"),
-    ])]),
+            image="closeups/win_cocoa.webp"),   # the owner's painting (build_win_cocoa.py)
+    ]),
 ]
 
 round_door = thing(
@@ -217,7 +225,10 @@ floor_crack = thing(
            [ST("floor_crack", "key_inside")]),
         # the raisin gag (the kids' game has no deaths): a plop, then the sad trombone
         # (the recorded words, raisin_1: the sad trombone lands after "a very old raisin")
-        on("hand", [SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.", "raisin_1"),
+        # she kneels at the crack, fishes it out and holds it up in disgust (tilly_raisin, 7 steps at 2 fps)
+        on("hand", [SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.", "raisin_1",
+                        lock=True),
+                    *hold_pose("tilly_raisin", 7.0),
                     DELAY(6.4, [SOUND("audio/wah_wah.mp3")])]),
         on("talk", SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
         # fishing: she kneels (tilly_fish, 21 steps at 3 fps); the key comes up at "CLINK!" (4.7 s), when the glint
@@ -337,6 +348,11 @@ attic_art = [
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231)),
     prop("tilly_fish", "Tilly fishing in the crack", 432, 627, visible=False,
          spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29)),
+    prop("tilly_raisin", "Tilly fishing the raisin out of the crack", 413.9, 576.7, visible=False,
+         spr=art("tilly_raisin", 386, 332, 7, 2, scale=0.29, loop=False)),
+    *[prop(TROT_SEGS[i], "Biscuit trotting after Tilly", *seg["position"], visible=False,
+           spr=art(TROT_SEGS[i], seg["frame_width"], seg["frame_height"], seg["columns"], TROT["fps"],
+                   scale=TROT["scale"], loop=False)) for i, seg in enumerate(TROT["segments"])],
     prop("tilly_climb", "Tilly climbing into the armchair", 783.0, 598.6, visible=False,
          spr=art("tilly_climb", 519, 703, 4, 5, scale=0.274, loop=False)),
     prop("tilly_climb_down", "Tilly climbing down from the armchair", 783.0, 598.6, visible=False,
@@ -370,7 +386,8 @@ teddy_bear = thing(
     "teddy_bear", "Teddy Bear", "A patched-up teddy bear with one button eye.",
     78, 258, 250, 370, "rgba(180, 120, 70, 0.3)", "Teddy", interactions=[
         on("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.")),
-        on("hand", SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.")),
+        on("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later."),
+                    DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
         on("talk", SAY("He whispered something! ...No, that was Biscuit snoring."), [FLAG("teddy_said_night")]),
         on("talk", [SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1"), SF("teddy_said_night")]),
     ])
@@ -434,10 +451,11 @@ color_lock = {
     "config": {
         "title": "Puzzle lock",
         "prompt": "Eight round buttons. Press four colors in the right order.",
-        # the painted panel's 8 buttons in its 6 colours
+        # the painted panel's 8 buttons in its 6 colours (the twin blues are a shade apart, like the yellows:
+        # a sky blue and a royal blue read as two different colours)
         "keys": [key("Red", "#d8474a"), key("Orange", "#ec7f45"), key("Yellow", "#f5c842"),
-                 key("Yellow", "#f2d05a"), key("Green", "#6cbd5c"), key("Blue", "#3c9de0"),
-                 key("Blue", "#4a7fd0"), key("Purple", "#a46ab2")],
+                 key("Yellow", "#f2d05a"), key("Green", "#6cbd5c"), key("Blue", "#4a90dc"),
+                 key("Blue", "#4384d4"), key("Purple", "#a46ab2")],
         "solution": ["Red", "Yellow", "Blue", "Green"],
         "fail_text": ["Boop! Not that one. Let me try again!", "Boop! Not quite. The buttons blink and start over."],
         "columns": 2,
@@ -487,7 +505,8 @@ attic = {
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
-                "tilly_climb", "tilly_climb_down", "door_rim_front"],
+                "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
+                "door_rim_front"],
     "hints": [
         H("I should look at everything in the attic. Grandpa hid clues all over!"),
         H("Something shiny is down in the crack in the floor. It's too deep for my fingers.",
@@ -629,6 +648,9 @@ character = {
                  **TILLY, "talk": "talk"},
         "walk": {"file": "sprites/tilly_walk.png", "columns": 5, "rows": 1, "frame_rate": 7, "directions": ["right"],
                  "frame_width": 223, "frame_height": 411, "scale": 0.39},
+        # from behind, walking away (the walk-out through the round door)
+        "walk_away": {"file": "sprites/tilly_walk_away.png", "columns": 6, "rows": 1, "frame_rate": 7,
+                      "directions": ["up"], "frame_width": 215, "frame_height": 403, "scale": 0.39},
         "talk": {"file": "sprites/tilly_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"],
                  **TILLY},   # four mouths (closed, oo, oh, ah) that follow her voice
     },
@@ -646,9 +668,11 @@ phases = [{
     "on_enter": [DELAY(1.2, [
         SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
         DELAY(6.4, [
-            SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine."),
+            # unvoiced until the owner approves the voice batch: lock_input holds for the subtitle's reading time
+            SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                lock=True),
             DELAY(5.6, [
-                SAY("He hid clues all over the attic. Okay, Tilly. Think!"),
+                SAY("He hid clues all over the attic. Okay, Tilly. Think!", lock=True),
             ]),
         ]),
     ])],

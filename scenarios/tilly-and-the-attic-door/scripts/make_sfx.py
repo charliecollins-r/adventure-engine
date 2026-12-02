@@ -11,6 +11,7 @@
   audio/sfx/top_spin.mp3       the spinning top whirring on the shelf
   audio/sfx/mrrp.mp3           Biscuit waking up to follow Tilly out
   audio/sfx/door_chime.mp3     a warm music-box chime under the round door opening
+  audio/sfx/squeak.mp3         Mr. Buttons' squeaky tummy when Tilly hugs him (a toy squeaker: a reedy pitch bend)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
 import numpy as np
@@ -98,3 +99,12 @@ out(band(voice * env, 300, 3200), 'mrrp', lufs=-20, short=True)
 # the round door opening: a warm, slow music-box chime under the creak (C major, low and soft)
 out(place(2.4, [(i * 0.22, bell(f, 1.6) * a) for i, (f, a) in
                 enumerate(((523.25, 0.8), (659.25, 0.75), (783.99, 0.75), (1046.5, 0.9)))]), 'door_chime', lufs=-20)
+
+# Mr. Buttons' squeaker: air through a little reed, pitch up as the tummy is squeezed, down as it lets go
+def squeak(secs, f0, f1):
+    tt = t(secs); f = f0 + (f1 - f0) * np.sin(np.pi / 2 * tt / secs)
+    ph = np.cumsum(f) / SR
+    reed = sum(np.sin(2 * np.pi * k * ph) / k for k in range(1, 6)) + 0.15 * rng.standard_normal(len(tt))
+    env = np.clip(tt / 0.02, 0, 1) * np.clip((secs - tt) / 0.06, 0, 1)
+    return band(reed * env, 600, 5000)
+out(place(0.7, [(0, squeak(0.22, 900, 1500)), (0.3, squeak(0.3, 1350, 950) * 0.8)]), 'squeak', lufs=-20, short=True)
