@@ -1835,7 +1835,7 @@ The subtitle's portrait is about 30% of the picture's height; the dialogue's abo
 | Field | Meaning |
 |---|---|
 | `width`, `height` | The picture in game pixels. One game pixel is `960 / width` CSS px in the 960x540 picture (Isolation: 2.5). |
-| `integer_scale` | Full-screen sizing. `"auto"` (default): a whole number of screen pixels per game pixel when that keeps the picture at least 85% as big as the window allows, else it fills the window. `"always"`: always whole (smaller, with black bars). `"never"`: always fill. |
+| `integer_scale` | Full-screen sizing. `"never"` (default): always fill the window, nearest-neighbour. `"auto"`: a whole number of screen pixels per game pixel when that keeps the picture at least 85% as big as the window allows, else it fills the window. `"always"`: always whole (smaller, with black bars). |
 
 What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 384x216 game gets exactly 5 screen pixels per game pixel; at 1440x900 it fills the window at 3.75 (columns of 3 and 4 pixels, still hard-edged).
 

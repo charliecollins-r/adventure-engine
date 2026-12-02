@@ -683,9 +683,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => () => clearTimeout(lockTimer.current), []);
   // An unvoiced line with lock_input (its voice not recorded yet) holds the picture for its subtitle's reading time.
   const lockTexts = useRef<Set<string> | null>(null);
+  const lockSeen = useRef<string[]>([]);
   const lockedLineKey = engine.getMessages().join('\n');
   useEffect(() => {
-    if (!lockedLineKey) return;
+    if (!lockedLineKey) { lockSeen.current = []; return; }
     if (!lockTexts.current) {
       const set = new Set<string>();
       const walk = (x: unknown) => {
@@ -699,7 +700,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       walk(scenario);
       lockTexts.current = set;
     }
-    const locked = engine.getMessages().filter((t) => lockTexts.current!.has(t));
+    const now = engine.getMessages();
+    const before = lockSeen.current;
+    lockSeen.current = now;
+    const locked = now.filter((t) => !before.includes(t) && lockTexts.current!.has(t));   // only lines that just appeared
     if (locked.length === 0) return;
     setInputLocked(true);
     releaseLock(Math.max(4500, locked.join(' ').length * 70));   // the subtitle's own reading time (see lineKey)
@@ -2204,8 +2208,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
-        {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black */}
-        {!cinematicUp && engine.getCurrentView().background_file && (
+        {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
+        {!cinematicUp && !scenario.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(scenario.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
         <div style={scenario.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>

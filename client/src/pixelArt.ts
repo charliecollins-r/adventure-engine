@@ -17,11 +17,12 @@ export function useGridSnap(): (v: number) => number {
 
 /**
  * The full-screen stage scale for a pixel-art game: a whole number of device pixels per game pixel when that keeps the
- * picture at least 85% of the size the window allows ("auto"), always ("always") or never ("never").
+ * picture at least 85% of the size the window allows ("auto"), always ("always") or never ("never", the default: the
+ * picture fills the window like every other game).
  */
 export function pixelStageScale(pa: PixelArtSetting, fitWidthCss: number, dpr: number): number {
   const fill = fitWidthCss / 960;
-  const mode = pa.integer_scale ?? 'auto';
+  const mode = pa.integer_scale ?? 'never';   // default: fill the window (nearest-neighbour keeps pixels hard); 'auto'/'always' snap to whole device pixels and leave bars
   if (mode === 'never') return fill;
   const n = Math.floor((fitWidthCss * dpr) / pa.width);
   if (n < 1) return fill;
