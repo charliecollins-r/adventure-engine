@@ -183,11 +183,16 @@ export function BuildMatrix() {
   return (
     <div ref={rootRef} data-build-matrix style={st.outer}>
       <style>{CSS}</style>
+      <div data-genres-head style={st.genresHead}>
+        <span style={st.genresStep}>Start here</span>
+        <span style={st.genresTitle}>Pick a kind of game</span>
+        <span style={st.genresSub}>Each one lights up the building blocks it's made of. Try one, then make it yours.</span>
+      </div>
       <div data-genres style={st.genres} role="tablist">
         {GENRES.map((x) => (
           <button key={x.id} role="tab" aria-selected={x.id === genre} data-genre={x.id} onClick={() => setGenre(x.id)} onMouseEnter={() => setGenre(x.id)}
             style={{ ...st.genre, ...(x.id === genre ? st.genreOn : null) }}>
-            <span>{x.name}</span><RecipeBar id={x.id} width={x.id === genre ? 72 : 56} />
+            <span>{x.name}</span><RecipeBar id={x.id} width={x.id === genre ? 96 : 80} />
           </button>
         ))}
       </div>
@@ -319,9 +324,13 @@ const CSS = `
 const PANEL = 'linear-gradient(160deg, rgba(28,22,12,0.9), rgba(8,7,5,0.88))';
 const st: Record<string, CSSProperties> = {
   outer: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 },
-  genres: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
-  genre: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', fontFamily: MONO, fontSize: '12px', letterSpacing: '0.3px', color: '#d8ccae', background: 'rgba(10,9,7,0.7)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '10px', padding: '6px 10px 7px', cursor: 'pointer' },
-  genreOn: { color: '#fff0c0', background: 'linear-gradient(160deg, rgba(240,210,122,0.28), rgba(240,210,122,0.08))', borderColor: '#f0d27a', boxShadow: '0 0 18px rgba(240,210,122,0.3)' },
+  genresHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px' },
+  genresStep: { fontFamily: MONO, fontSize: '14px', letterSpacing: '2px', textTransform: 'uppercase', color: '#1a1408', background: '#f0d27a', borderRadius: '999px', padding: '3px 10px', alignSelf: 'center' },
+  genresTitle: { fontSize: '30px', color: '#f0d27a', letterSpacing: '0.5px', textShadow: '0 0 18px rgba(240,210,122,0.35)' },
+  genresSub: { fontSize: '16px', color: '#e2d6b8' },
+  genres: { display: 'flex', flexWrap: 'wrap', gap: '7px', padding: '10px', borderRadius: '14px', border: '1px solid rgba(240,210,122,0.4)', background: 'linear-gradient(160deg, rgba(240,210,122,0.10), rgba(240,210,122,0.02))', boxShadow: '0 0 24px rgba(240,210,122,0.12) inset' },
+  genre: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px', fontFamily: MONO, fontSize: '16px', letterSpacing: '0.2px', color: '#eadfc2', background: 'rgba(10,9,7,0.75)', border: '1px solid rgba(160,130,70,0.6)', borderRadius: '12px', padding: '8px 11px 9px', cursor: 'pointer' },
+  genreOn: { color: '#fff0c0', background: 'linear-gradient(160deg, rgba(240,210,122,0.34), rgba(240,210,122,0.1))', borderColor: '#f0d27a', boxShadow: '0 0 22px rgba(240,210,122,0.45)', transform: 'scale(1.04)' },
   root: { display: 'flex', flexWrap: 'wrap', gap: '18px', minWidth: 0, alignItems: 'stretch' },
   left: { flex: '0 0 auto', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '10px' },
   right: { flex: '1 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' },
