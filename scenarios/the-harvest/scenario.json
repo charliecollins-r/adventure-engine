@@ -92380,10 +92380,10 @@
           "value": "true"
         }
       ],
-      "first_after": 10,
+      "first_after": 8,
       "period": 30,
       "warn_seconds": 6,
-      "notice_seconds": 2.5,
+      "notice_seconds": 4,
       "warn_sound": "patrol",
       "enter_sound": "patrol",
       "nearby_sound": "patrol_far",
