@@ -1103,6 +1103,7 @@ The solution lives in the player's head, not in a flag. Anyone who knows the cod
 | `look` | string | no | The panel: `"console"` (default, a dark machine panel) or `"wood"` (a warm wooden panel with a cream face, for storybook rooms). Pick the one that fits the room. |
 | `press_sound` | string | no | A sound for every key press that has no `sound` of its own. |
 | `fail_sound` | string | no | A sound when a wrong code is entered (the buttons blink and start over). |
+| `reference` | object | no | `{ image, when? }`: a picture shown above the keys while the conditions hold, e.g. the clue once the player carries it (`has_item`), so the code is read off the picture instead of remembered from another screen. Tilly shows Grandpa's balloon drawing once she has taken it. |
 
 #### Overlay widget fields
 
