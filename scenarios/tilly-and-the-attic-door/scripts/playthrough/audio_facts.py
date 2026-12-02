@@ -2,7 +2,7 @@
 """Every sound in the game, where it plays, its length and measured loudness: what the review panel judges audio from
 (a persona can't listen). Voice clips are listed with the line they speak, and lines with no clip are counted.
 Run from the repo root: python3 scenarios/tilly-and-the-attic-door/scripts/playthrough/audio_facts.py <out.md>"""
-import json, os, sys
+import json, math, os, sys
 sys.path.insert(0, 'tools')
 import sfx
 
@@ -58,14 +58,18 @@ for ph in scn.get('phases', []): walk(ph.get('on_enter'), f"opening (phase {ph['
 
 def row(path, what):
     f = f'{S}/{path}'
-    if not os.path.exists(f): return f'| {path} | MISSING | | {what} |'
-    secs = len(sfx.load(f)) / sfx.SR
-    return f'| {path} | {secs:.1f} | {sfx.loudness(f):.1f} | {what} |'
+    if not os.path.exists(f): return f'| {path} | MISSING | | | {what} |'
+    x = sfx.load(f)
+    secs = len(x) / sfx.SR
+    lufs = sfx.loudness(f)
+    peak = 20 * math.log10(max(float(abs(x).max()), 1e-9))
+    l = f'{lufs:.1f}' if math.isfinite(lufs) else 'too short'
+    return f'| {path} | {secs:.1f} | {l} | {peak:.1f} | {what} |'
 
 rows = ['# Tilly and the Attic Door: audio', '', '## Music, room sound and effects', '',
-        '| File | Seconds | LUFS | Plays as |', '| --- | --- | --- | --- |']
+        '| File | Seconds | LUFS | Peak dBFS | Plays as |', '| --- | --- | --- | --- | --- |']
 for path in sorted(where): rows.append(row(path, ', '.join(sorted(set(where[path])))))
-rows += ['', f'## Voiced lines ({len(voices)} clips)', '', '| File | Seconds | LUFS | Line (where) |', '| --- | --- | --- | --- |']
+rows += ['', f'## Voiced lines ({len(voices)} clips)', '', '| File | Seconds | LUFS | Peak dBFS | Line (where) |', '| --- | --- | --- | --- | --- |']
 for path in sorted(voices):
     w, text = voices[path]
     rows.append(row(path, f'"{text}" ({w})'.replace('|', '/')))
@@ -80,6 +84,7 @@ unused = [f for f in on_disk if f'audio/voice/{f}' not in voices]
 rows += ['', f'Voice clips on disk not used by any line: {", ".join(unused) if unused else "none"}.', '',
          'Credits (audio/CREDITS.md): voice ElevenLabs "Aspyn" (Eleven v4); music "Nursery Rhyme" by PMBROWNE (CC BY 4.0);',
          'footsteps "Rug Doll Footsteps" by IENBA (CC0); rain, chimes, creak, chest and sad trombone synthesised by scripts/make_ambience.py.',
+         'LUFS needs 0.4 s of sound, so the 0.3 s footsteps show only their peak. Footsteps play at volume 0.35 and music at 0.35 on top of these levels.',
          'Targets used elsewhere in the project: voices -16 LUFS, room beds about -30, effects -18, music -20 to -26.']
 open(sys.argv[1], 'w').write('\n'.join(rows) + '\n')
 print(f'{len(where)} sounds, {len(voices)} voice clips, {len(uniq_unvoiced)} unvoiced lines')

@@ -6,6 +6,7 @@
 // tour.json: a list of stops { "name": "cell-night-dummy", "effects": [ ...engine effects to set the state... ],
 //   "steps": [ ...optional play.cjs-style steps to run after (an action that kills, a pose) ... ], "wait": ms,
 //   "until": ["camera_sweep", "watching"]: advance the game clock until that cycle is in that phase first,
+//   "settle": ms to wait after load before setting the state (default 20000: the spoken opening; 0 to catch the opening itself),
 //   "patrols": true (load with patrols on, unused in Tilly), "advance": seconds to run the game clock first }
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -24,7 +25,8 @@ fs.mkdirSync(out, { recursive: true });
   for (const stop of tour) {
     await page.goto(`http://localhost:5173/?play=tilly-and-the-attic-door${stop.patrols ? '' : '&noPatrols'}`);
     await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
-    await page.waitForTimeout(2500);
+    // Tilly's opening is three voiced lines on timers (about 19 s): let them finish so they don't land on the stop's picture.
+    await page.waitForTimeout(stop.settle ?? 20000);
     await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });
     const lines = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;

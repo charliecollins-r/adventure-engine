@@ -2,12 +2,13 @@
  {
   "name": "01-attic-start",
   "effects": [],
-  "wait": 2000
+  "wait": 2500,
+  "settle": 0
  },
  {
   "name": "02-attic-after-intro",
   "effects": [],
-  "wait": 20000
+  "wait": 1500
  },
  {
   "name": "03-attic-yoyo-taken",

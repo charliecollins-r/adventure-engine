@@ -4,17 +4,19 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-// positional arguments plus --base <url>
-function parseArgs(argv, usage) {
+// positional arguments plus --base <url> and any numeric --<name> <value> options named in `numeric`
+function parseArgs(argv, usage, numeric = {}) {
   const pos = [];
+  const opts = { ...numeric };
   let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') base = argv[++i];
+    else if (argv[i].startsWith('--') && argv[i].slice(2) in numeric) opts[argv[i].slice(2)] = Number(argv[++i]);
     else if (argv[i] === '-h' || argv[i] === '--help') { console.log(usage); process.exit(0); }
     else pos.push(argv[i]);
   }
   if (!pos[0]) { console.error(usage); process.exit(1); }
-  return { pos, base: base.replace(/\/$/, '') };
+  return { pos, opts, base: base.replace(/\/$/, '') };
 }
 
 function scenarioInfo(id) {

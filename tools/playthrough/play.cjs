@@ -3,10 +3,11 @@
 // every action, the lines it printed, a dialogue's choices, and a screenshot after each step.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--base http://localhost:5173]
+//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]
 //
 // route.json defaults to scenarios/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
-// and Playwright with Chromium. Exits 1 if the route had errors or ended anywhere but a win.
+// and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
+// Exits 1 if the route had errors or ended anywhere but a win.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice
@@ -22,10 +23,10 @@ const fs = require('fs');
 const path = require('path');
 const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]';
 
 async function main(argv) {
-  const { pos, base } = parseArgs(argv, USAGE);
+  const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -38,7 +39,7 @@ async function main(argv) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await load(page, base, id, false, 3000);
+  await load(page, base, id, false, opts.settle);
 
   const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps.`, ''];
   const state = () => page.evaluate(() => {
