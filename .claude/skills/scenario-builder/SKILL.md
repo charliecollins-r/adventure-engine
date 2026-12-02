@@ -37,6 +37,8 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
 15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
+**Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
+
 ### Fast path: a playable one-room adventure in minutes
 
 A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
@@ -312,6 +314,74 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 - Sprite `position` is the **bottom-center** in 960×720 space (plain hotspots use top-left). Rest it on a surface that matches the object's description.
 - Inventory icon: 326×273 transparent PNG, object fitted into 240×230 and centered. Crafted items get their own combined icon.
 - Screenshot it in the running game (`?dev`) next to the character before you call it done.
+
+### Build Scripts: Let Code Line Up the Art
+
+Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example; copy its scripts and change the numbers.
+
+**The ground rules for these scripts**
+- **Raw in, game art out.** Save each picture exactly as it arrived under `raw/` (`backgrounds/raw/`, `sprites/raw/`, `backgrounds/edits/`, `audio/source/`) and never write to it. The script writes the finished files. Re-running it is always safe, so you can change a number and rebuild everything.
+- **One script per kind**, each printing the fields the JSON needs (frame size, columns, position, scale):
+  - `build_backgrounds.py` turns the rooms into the game's look. It applies `MERGES` (take only a box from a mask edit) and `ERASE` (paint out something an animated sprite will replace).
+  - `build_state_sprites.py` cuts the after-state of each mask edit into a sprite. With `CHANGED_ONLY` it keeps only the pixels that changed.
+  - `build_<hero>.py` builds the hero's sheets and poses.
+  - `build_people.py` and `build_props.py` handle the other characters and the things that move.
+  - `make_audio.py` builds the room beds and effects.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder. Add one block at the end per art round, wiring in what the build scripts made.
+
+**What every sheet goes through** (`frames()`, `shrink()`, `palette()` in `build_gus.py` and `build_props.py`)
+1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
+2. **Split the frames** by connected pieces, sorted into rows, then left to right.
+   - Figures that touch: cut at the emptiest column near each even split.
+   - Loose bits that belong to a frame (a smoke puff, a thread, a second hacksaw blade): group them with a dilated mask, or add the small pieces that sit inside a frame's width.
+3. **Drop what Gemini added.**
+   - A ground line: only full-width rows near the bottom. Checking the whole height also catches the fence bar behind the man and cuts him in half.
+   - A prop he leans on: the first run of columns at leg height.
+   - The thin boxes it draws round icons: big, mostly empty pieces.
+   - Something you said not to draw that touches the top edge (a shower head).
+   - A mesh square under an object: a morphological opening removes thin wires and keeps the solid object.
+4. **Scale to one size measured in the game.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 96 game pixels, a man sitting behind a table 32 to 34 from crown to table edge, a pole 5 pixels wide). Shrink with a box filter that averages colour over the figure's own pixels only. Averaging in the blue screen turns thin or dithered art (steam, drops) dark.
+5. **Line the frames up** on what must stay still:
+   - a standing figure on its head (top fifth), with its feet on the bottom row;
+   - a camera on its pole;
+   - a sheet where Gemini kept everything in place: fixed equal cells.
+6. **One palette** per character or prop (12 to 32 colours, median cut, no dither), and repaint any blue-tinted fringe dark.
+7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
+
+**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 384×216 game pixels drawn 5× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.5`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, and paste props onto them on the same grid.
+
+**Making a sprite belong in the painting**
+- **Behind painted scenery:** a man outside a chain-link gate. Paste him in, then copy the painting's own frame and rail pixels back over him and draw the chain-link lattice across him (`gate_structure()` in `build_props.py`). No mask edit needed.
+- **Behind a table or counter:** cut the sprite where the painted edge is. A diner keeps only what is above the table Gemini drew. A cook at the serving line is drawn full height, then cut at the painted counter top so the room hides his legs.
+- **An animated version of something painted** (a camera that turns): paint the original out on the game grid (`ERASE`: refill each row from the flat sky beside it), then put the sprite on the painted pole.
+  - Make it follow a cycle with `sync_cycle`: one column per second of the cycle, so it faces you exactly while the cycle says "watching".
+- **A face-on sprite in a painted opening seen at an angle** (a fan on a side wall): squash it into the opening's box and mask it with an ellipse.
+- **A prop on an existing state sprite** (a tray on the open food slot): composite it into that sprite instead of adding an object.
+- **Poses** (kneeling, crawling, hooking the sock): use a hidden `pass_through` sprite object. Show it with `start_hiding` and put it away in a `delay_then`, with `walk_to` first so he walks there. If another sprite anchors lower and covers the pose, give the pose `layer: "front"`.
+
+**Re-prompt, don't repair.** When the picture itself is wrong, ask Gemini again with a fixed prompt and keep the code for alignment and keying. Examples of a wrong picture: a painted background instead of blue, the figure cut off at the thighs, its own doorway or counter, numbers painted on the wall, the wrong object. What happened on Isolation, and the answer each time:
+
+| What came back | What to do |
+| --- | --- |
+| Gemini wrote the prompt's "1) 2) 3)" on the wall | Re-prompt with features as plain sentences, plus: do NOT draw any numbers, digits, labels or captions |
+| A figure on a blue-grey kitchen background | Re-prompt: "Background: one solid, flat, pure blue (#0000FF) from edge to edge behind both rows and every frame" |
+| A guard cut off at the thighs, leaning on a doorway it drew | Re-prompt: "each drawn as a full figure from the top of the head to the feet… Draw ONLY the people: no counter, no doorway, no table, no wall, no floor" |
+| Facing the wrong way | Mirror it in the script |
+| An extra frame (a third radio) | Use it if it fits (the cleaned radio) or skip it (`None` in the names list) |
+| The wrong object (a spoon for a bent spork) | Use it as a stand-in, and list a redo as optional in the runbook |
+
+**Check every piece in the running game**, in the state where it appears. Set the flags and the view with `window.__engine.runEffects([...])` in Playwright. Then screenshot the room:
+- hide the verb badge (`[data-nudge-calls]{display:none}`) when it covers the top of the picture;
+- zoom into crops;
+- look at the frames enlarged on a red backdrop, where fringes and stray pixels show.
+
+Pictures can come back fine and still fail in the room. Seen on Isolation: a pose hidden behind another sprite, a camera that never turned, drops that read as dirt on the wall.
+
+**Running the runbook.** Keep one doc with the whole art list as numbered steps:
+- **Each step is complete and inline**: the pictures to attach are uploaded and embedded in order, one copy-ready prompt, and what to do with the result.
+- **The human sends results in batches.** For each batch: read every picture, check it against its step's prompt, build, place, screenshot, commit.
+- **Then edit the doc:** delete the finished steps, embed any new result into the later steps that attach it, and update the intro line and the checklist. If a picture failed, rewrite that step's prompt in place (Step 37 became 37b) and keep its attachments.
+- **Report per batch** what went in, what was fixed in code, and what needs re-prompting.
 
 ### Sprite Sheet Layout
 
@@ -926,6 +996,7 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **Effects**: `setting.sounds` keys (`item_pickup`, `combine`, `death`, `win`, `room_transition`, plus your own) played by `play_sound`; a `game_over` takes its own `sound`.
 - **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
 - **Making voices** (ElevenLabs or similar): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. Trim the silence at both ends and master every voice clip to the same loudness (the flagship uses about -16 LUFS for voices, quieter for radio voices and background beds) so no line is louder than the room. Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
+- **Room beds from free recordings**: keep the original in `audio/source/` under its creator's name and number (`cough_owlstorm_151217.wav`) and build the bed in `scripts/make_audio.py` with ffmpeg. A one-shot such as a cough becomes "down the tier" with `highpass` and `lowpass` (duller, thinner), `aecho` (a concrete corridor) and `adelay` to place it in a 30 to 60 s loop. Pitch-shift a second copy so it doesn't repeat exactly, lay it over quiet room tone, fade the loop's ends and master the bed to about -30 LUFS with `loudnorm`. Credit the recording in `metadata.credits` and `audio/CREDITS.md`, even CC0.
 - **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
 
 **A voiced hero moves her mouth.** Give the character's `idle` and `walk` sets a `mouth` (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them. Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.

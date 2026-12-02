@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217), CC0.",
     "id": "isolation",
     "title": "Isolation",
     "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A three-room prison break in the style of a 1990 VGA adventure.",
@@ -952,7 +953,8 @@
             }
           ]
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_cell_night.mp3"
     },
     {
       "id": "yard",
