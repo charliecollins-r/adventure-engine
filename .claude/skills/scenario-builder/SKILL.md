@@ -17,7 +17,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 6. **A `design.md`** — story/puzzle design doc with ready-to-paste image generation prompts
 7. **Registration** — add to `scenarios/manifest.json`
 
-**Before you write anything, read "Ground Rules" (right below) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
+**Before you write anything, read "Ground Rules" (right below), "The Showcase Recipe" (after the Fast path) and "Writing the Words" (section 4).** They are the lessons that cost the flagship scenario the most rework.
 
 ### Ground Rules (read these first)
 
@@ -33,6 +33,9 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 10. **Floors are open floor only.** A `walk_area` never reaches behind furniture, or the character looks like he is standing on it (Walkable Floors, section 3).
 11. **Voice needs effects, not `response`.** The `response` shorthand is a plain message. Any line you may voice later should be a `message` effect so it can carry `voice`.
 12. **Validate before you call it done**: 0 validator errors, and the search says the start can win with 0 soft-locked states.
+13. **Never ship a silent, still room**, even a one-room escape. Every room needs (a) room sound: `setting.ambient_audio` (or a view's own), plus `sounds.item_pickup`, `combine` and `win`; (b) a little light that breathes: `ambient_lighting` on the lamp, the window, the clue; and (c) at least two things that move: animated `sprite` objects (a pet that peeks, a flame, rain on glass, a ticking clock hand). Procedural ones need no art (a short script drawing frames, like Tilly's `scripts/draw_window_rain.py`); purely decorative ones take `pass_through: true` and no interactions. Ask the human for character sprites (a pet, the player) with Gemini prompts in the design doc. Synthesised sound is fine until real audio exists (Tilly's `scripts/make_ambience.py`).
+14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
+15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
 ### Fast path: a playable one-room adventure in minutes
 
@@ -45,6 +48,53 @@ A one-room escape needs only sections 4, 7 and 10. Art and audio can come later;
 5. **Register and play** (section 10). Then add the paintings, re-run the validator, and fit the hotspots to the art (section 5).
 
 Cold-start agents following this path have built validated, provably winnable one-room escapes in about 90 seconds to two minutes.
+
+### The Showcase Recipe: from one prompt to a finished, charming room
+
+Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase in **under 30 minutes of a person's time and $0** (free Gemini, about 4,500 of a free ElevenLabs month's 10,000 credits, free music and sounds). The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
+
+**The shape of the work (plan it with the human in this order):**
+1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.
+2. **Write the whole art list at once** (The Art List, section 2, plus the poses in step 3 here) as numbered steps, each with the picture to attach and the exact prompt. Put it in one doc or the design file, never scattered through chat. Make every mask and every reference picture yourself and hand them to the human as files to attach.
+3. **Give the hero a pose for every physical interaction** that would otherwise do nothing visible: Tilly rides the rocking horse, sits in the armchair, tugs at the locked chest, and walks out through the door at the end. These little moments are what players remember. Each pose is a 4-frame blue-screen sheet of the hero alone (or the hero with the object, when the object moves with them, like a rocking horse).
+4. **Voices** for every line the player hears often, in one chosen voice, one take each (Sound and Voices, section 4).
+5. **Room sound, music, footsteps** (free, credited), then **polish passes**: play it, fix what looks pasted on, re-record lines the pictures contradict.
+
+**Reference pictures at true size (the most important trick).** Gemini draws a figure at whatever size the reference shows. Before asking for any pose, composite the hero's real game sprite beside the object at the size the hero is *in the game at that spot* (frame height × `character.scale` × the floor's `depth_scale` there), standing on the same floor line, and attach that picture. Tilly's first ride came back with her as tall as the horse because the reference showed her that size; the true-size reference fixed it (`sprites/raw/ref_pepper_and_tilly_v2.png`, `ref_chest_and_tilly.png`). Also say the ratio in words ("the lid's front edge is at about her shoulder height").
+
+**What Gemini gets wrong with pose sheets, and the fix in code** (all in Tilly's `scripts/build_sprites.py`):
+- **Facing**: it often draws the other way even when told. Mirror in code (`Image.FLIP_LEFT_RIGHT`) so the hero faces what they're using.
+- **Missing frames**: some frames come back without the hero (two of four horses were empty) or drawn from another angle (the first cat frame). Use the good frames and make extra ones in code (Tilly's "rocked forward" frame is the level frame rotated 9° about the rocker).
+- **Frames as separate figures**: cut them with connected components, not fixed columns (`components()`), and match their sizes by area when one comes back bigger.
+- **Line the frames up on the part that must not move**: the feet for standing and walking, the **head** for sitting with swinging legs (`top_anchor`), the **hands** for gripping something (so they stay on the lid), the rocker's contact point for a rocking horse. Then bake a loop with an order list (`loop_sheet(frames, [0, 0, 1, 2, 2, 1, ...])`) about as long as the line spoken over it.
+
+**Placing a pose in the room** (pose sprites are `pass_through` sprite objects, hidden until used):
+- The interaction walks the hero to a spot first (`walk_to`, on the floor), then plays the voiced line with `lock_input: true`, does `show_object` on the pose and `start_hiding` (which hides the hero), and after a `delay_then` of the line's length plus a little, does `hide_object` and `stop_hiding`. Put the pose's feet where the hero stands, at the same depth scale, so nothing jumps.
+- Check contact in a screenshot, not in numbers: hands **on** what they grab (Tilly's hands first floated beside the chest's lid), bottom **on** the seat (she first sat square-on and looked pasted onto the chair; sitting sideways on the blanket fixed it), feet **on** the floor.
+- A pose that replaces something painted (a horse that rocks) needs the painting edited to remove it, shown together with the pose (`pepper_gone`).
+- A pose that travels (climbing up into a chair) goes in **one shared box**: draw each frame where it happens (feet on the floor, then knees on the seat, then sitting) in one canvas the size of the whole move. The sprite object then never moves. Play it once with `sprite.loop: false`, and play the reversed sheet to come back down (Tilly's `place()` and `CLIMB_AT`).
+- A pose where the hero talks: ask Gemini for the same pose four times with four mouths (closed, ah, oh, oo). Keep one frame as the base and blend only the other mouths onto it after lining up the faces by template matching. The result is a `sprite.talk` sheet (Tilly on Pepper: `tilly_ride_talk.png`). When Gemini repeats a figure and the copies overlap, piece one clean copy together from the parts that don't overlap.
+- A creature: let it **lie on** its cushion in a loaf (4 frames: calm, eyes closed, an ear flick, the tail lifting) rather than peek from behind something. A peeking head needs an occluder cut from the painting and still looks pasted on.
+
+**Talking.** A voiced hero's mouth must move: `character.lip_sync: "always"` and a `talk` sprite set. Never use the drawn oval mouth on a painted face (it reads as a smudge). Ask for a 4-frame talking sheet of the hero's idle pose (mouth closed, slightly open, wide "ah", round "oo"), then blend just the mouths onto the idle frame after lining the faces up by template matching (the talking-frames section of Tilly's `build_sprites.py`), so only the mouth moves. For a pose that replaces the hero (sitting), give its sprite a `talk` sheet the same way (`sprite.talk`, one row per mouth shape): `tilly_sit_talk.png`.
+
+**The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true`, chained with `delay_then` from the first phase's `on_enter`. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
+
+**Sound** (credit everything): room ambience (synthesised rain is fine), real music under it (`setting.music`, quiet: `music_volume` about 0.35), footsteps (`character.footsteps`: cut 5 or 6 single steps out of a CC0 recording by finding each onset), chimes for pickup, combine, score and win, and a silly sting for a joke death. CC BY sounds need a credit: put it in `metadata.credits` (shown on the Community card), in the scenario's `audio/CREDITS.md` and in the README's Attribution section. Never let `.gitignore` swallow audio (the validator now errors on ignored files: 82 clips were once "done" but never committed).
+
+**Voices.** One voice for the hero (ElevenLabs Eleven v4 with short acting cues in brackets, one take per line, a small test batch before a big one), with silence trimmed and loudness matched to -16 LUFS. Re-record a line whenever the pictures change what it describes (Biscuit "peeking" became Biscuit "curled up like a loaf"). Budget about 100 credits per short line.
+
+**Words.** Write `setting.fallbacks` in the hero's voice (empty clicks, clicks on the hero). A clue is something to notice, not the answer printed (the drawing's balloons, not "the code is red, yellow…"). A keypad shows the same buttons, colours and count as the painted panel. Every line describes exactly what is on screen. Add one harmless joke death, points out of about 20, the voiced payoffs and the walk-out ending (Ground Rule 15).
+
+**The card.** Fill `metadata`: `tagline`, `difficulty_rating` (1–10), `play_time`, `size` ("One room"), `credits`, and for an agent-made showcase `made_by` ("an AI agent"), `made_prompt` (the prompt it came from; the card gets a **Try this prompt** button) and up to six honest `made_stats` with short labels (they sit in a "How it was made" grid). Leave `showcase` alone: it marks the engine creator's own flagship.
+
+**Verify like a player.** After every picture, install it and take a screenshot in the game at the moment that matters (mid-ride, seated, mid-tug, the opening line). Drive the real UI with clicks (right-click to change verb, click the hotspot) as well as engine shortcuts, because Undo, input locks and walking only happen through the UI. Read the screenshot before trusting a log: a too-narrow filter once hid voices that were playing fine.
+
+**Traps that cost the most time on Tilly:**
+- Pictures pasted into a chat sometimes arrive only as a preview, not a file you can read. Ask the human to resend the file; don't guess at it.
+- Placeholder art left in place reads as broken. Track what is still a stand-in and replace it.
+- A Gemini edit repaints outside its mask (it once painted over a screen it was never asked to touch). Merge only the masked area, plus what clearly belongs to the change, into the original; never install the edit itself.
+- A painted thing the player can take (a magnet, a yo-yo) must be painted out of the background and become a sprite, or it stays on the shelf after pickup.
 
 ---
 
@@ -75,6 +125,41 @@ The folder name IS the scenario ID. Use kebab-case: `the-haunted-manor`, `escape
 ---
 
 ## 2. Background Image Generation
+
+### The Art List: ask for everything up front
+
+Before you send the human a single image prompt, write the scenario's **whole art list** from the puzzle chain, show it to them as numbered steps, and then walk them through it in this order. A room that only gets its paintings and nothing else feels flat. The things that change, and the things that move, are what make it feel alive. Asking for them late means re-doing work.
+
+1. **Room paintings**, one per view (the prompt formula below).
+2. **Close-ups** (a drawer, a note, a keypad, a map).
+3. **State art: everything that visibly changes.** Go through every interaction and list each object the player will see change. For each one, pick a method:
+   - **Something taken from a painted spot** (a yo-yo on a horse's ear, a key on a hook). Ask for the room painting *with* it, then for a mask edit that paints it *out*. The edited painting becomes the background, and the item, cut from the original, becomes a sprite that `hide_object` removes on pickup. This is the best choice when the item touches or overlaps other painted things.
+   - **A loose item** (a cup on a table). Ask for the room *without* it, plus a blue-screen sprite of the item.
+   - **Something that opens, breaks or moves** (a door, a lid, a curtain, a smashed vase). Ask for a mask edit showing the *after* state. Cut the changed area out as a sprite, hidden at first and shown with `show_object` when it happens.
+   - You make the masks yourself: a copy of the painting with the area to repaint filled solid magenta (#FF00FF). Send each mask to the human as a file with its prompt: "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. [what to paint]. Match the painting's brushwork, outline and light. No magenta left anywhere."
+4. **Characters and anything alive**: the player character, a pet, an NPC (Ground Rule 13: at least two things that move). Per character, ask for:
+   - an **idle** sheet: 4 frames facing the camera, small changes only (toes, a lean, a head tilt, a blink);
+   - a **walk** sheet: 6 frames, side view facing right (the engine mirrors it for left);
+   - for a creature: 4 frames of it lying or sitting on something in the room (a cat in a loaf on its cushion: calm, eyes closed, an ear flick, the tail lifting), not peeking from behind it;
+   - **a pose for every physical interaction** of the hero (riding, sitting, tugging, climbing): see The Showcase Recipe, and always attach a true-size reference.
+5. **Item icons**, one per inventory item, including crafted ones.
+
+**How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
+
+**Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
+
+> Use the attached painting ONLY as a style reference: match its brushwork, outline and light. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. Exactly N frames in ONE row, evenly spaced with clear blue gaps between them; the subject is the same size and in the same place in every frame (only the described part changes). 16:9.
+
+**What went wrong before, so you can head it off:**
+- Without the word "blue screen" and the hex code, Gemini often returns cream or white. That can't be keyed cleanly: white socks and pale fur vanish along with it.
+- Without the room attached, sprites come back as clean vector "sticker" art, which looks pasted on.
+- Sheets come back as two rows that repeat each other, figures drift in size between frames, a ground line or cast shadow is painted under the feet, or a frame has a glitch (an extra bun of hair). Drop or fix the bad frame, line the rest up on the feet, and erase the ground line.
+- A creature that "peeks from behind something" comes with its own something (a cushion that doesn't match the room's), and even cut out it looks pasted on. Ask for it lying on the room's object instead.
+- An edit re-renders the **whole** picture, slightly softer and shifted. Never install it as is: align it to the original and blend in only the edited area.
+- An edit can reach past its mask (an opened door's leaf swinging over the keypad beside it). Decide whether that's fine (here it was: the door only opens once the code is solved), or ask again.
+
+Worked example, all of it in the repo: `scenarios/tilly-and-the-attic-door/`. Its `design.md` has the prompts; `scripts/build_sprites.py` keys and lines up the character sheets and cuts the peeking cat along its cushion; `scripts/build_paint_edits.py` aligns the two edits, merges only their areas, and cuts out the yo-yo and the open-door sprites.
+
 
 ### Art Style
 
@@ -185,9 +270,9 @@ Gold boxes are objects, blue boxes are exits, green marks sprite anchors, red th
 - **Animated objects** in the world (NPCs, machines, creatures)
 - Characters need: idle pose (1-2 frames), walk cycle (4 frames), and any special animations
 
-### Style: Pixel Art, Not Painted
+### Style: Match the Room
 
-Backgrounds are painted gouache. **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
+Sprites must look like they belong in the room. The Harvest uses **VGA pixel art** for sprites and icons against its painted rooms; a storybook scenario like Tilly uses **painted sprites in the room's own gouache** (attach the room painting as the style reference, see "The Art List" in section 2). Pick one per scenario and keep to it. For the pixel-art route: **Sprites and inventory icons are VGA pixel art** at the same fidelity as the player character: visible pixels, limited palette, crisp dark outlines. The most common reason art gets rejected is "too painterly". The full prompt template, the exact prompts that shipped, and the fix-up recipe for painterly results are in **`docs/ART_GUIDE.md`**. Read it before generating any sprite.
 
 ### Blue Chroma-Key Workflow
 
@@ -383,12 +468,14 @@ Only `schema_version`, `metadata`, `setting`, `views`, `flags`, `items`, and `ob
   "author": "your-name",
   "difficulty": "easy|medium|hard|nightmare",
   "estimated_minutes": 30,
+  "difficulty_rating": 4,
+  "play_time": "20–40 min",
   "tags": ["horror", "escape", "puzzle"],
   "version": "1.0"
 }
 ```
 
-The `id` MUST match the folder name.
+The `id` MUST match the folder name. Always set `difficulty_rating` (1 to 10, shown as stars on the menu card: 1-2 a child alone, 3-4 a casual player, 5-6 a seasoned adventurer, 7-8 Sierra-hard, 9-10 cruel) and `play_time` (a first play, as a range). Rate honestly from the puzzle chain: steps on the shortest win, how hidden the clues are, deaths.
 
 ### Setting
 
@@ -625,6 +712,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `conditional_effect` | `when[]`, `then[]`, `else[]` | If conditions met → then effects, else → else effects |
 | `delay_then` | `seconds`, `effects[]` | Wait N seconds then apply effects |
 | `play_sound` | `sound` | Play a sound effect: a `setting.sounds` key, or a path relative to the scenario folder |
+| `camera_zoom` | `focus` [x, y], `zoom`, `seconds` | Push the room's camera in on a point (and hold) to lead the eye before a cutscene or reveal; it springs back when the room changes or the cutscene ends |
 
 ### Items
 
@@ -734,7 +822,7 @@ A **code puzzle** is a `puzzle_widgets` entry opened by an `open_widget` effect.
 ],
 ```
 
-…and on the door: `{ "verb": "hand", "when": [ { "type": "object_state", "object": "iron_door", "state": "locked" } ], "then": [ { "type": "open_widget", "widget": "door_lock" } ] }`. The code submits itself once `code_length` keys (default: the solution's length) are pressed. `on_fail` runs after every wrong entry (the in-widget `fail_text` lines cycle as well), `on_max_fail` after every `max_attempts` wrong tries; the keypad never locks the player out. Keep both harmless or recoverable: the soft-lock search does try a wrong entry, so a penalty there that can't be undone is a soft-lock. Keys can be plain strings or `{value, label, image}`. Swap the door's interaction once it is unlocked (`object_state` or `widget_solved`) so the keypad doesn't reopen. Full reference: SCENARIO_SCHEMA → Puzzle Widgets.
+…and on the door: `{ "verb": "hand", "when": [ { "type": "object_state", "object": "iron_door", "state": "locked" } ], "then": [ { "type": "open_widget", "widget": "door_lock" } ] }`. The code submits itself once `code_length` keys (default: the solution's length) are pressed. `on_fail` runs after every wrong entry (the in-widget `fail_text` lines cycle as well), `on_max_fail` after every `max_attempts` wrong tries; the keypad never locks the player out. Keep both harmless or recoverable: the soft-lock search does try a wrong entry, so a penalty there that can't be undone is a soft-lock. Keys can be plain strings or `{value, label, image, color}`. Match the keypad to the room: a painted panel of coloured buttons gets colour keys (`"color": "#d8474a"`, one per painted button, same count and order; two keys may share a value, like two yellows) and `"look": "wood"` for a storybook room, so a child can use it without reading. Never let the widget show a different number of buttons than the painting. Swap the door's interaction once it is unlocked (`object_state` or `widget_solved`) so the keypad doesn't reopen. Full reference: SCENARIO_SCHEMA → Puzzle Widgets.
 
 A **close-up** is just another view with `back_label` (the "◀ Desk" button returns to where you came from). Enter it from an object in the room:
 
@@ -817,6 +905,8 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **Never name the verbs in a spoken line.** Not "HAND it to climb across": "I could climb across."
 - **Every clue survives the joke.** Lines can be funny, but the fact the player needs (the order of the dials, which pipe is hot) must still be plainly in the text.
 - **Every click answers.** LOOK, HAND and TALK on anything a player will try get their own line, even if it is "It's bolted down. Everything here is bolted down."
+- **The catch-alls speak in the hero's voice too.** Always write `setting.fallbacks`: a few lines each for hand, talk, move and use_item on things, for clicks on empty space (`empty`), and for clicking the hero (`self`: "That's me! Tilly."). Without them the engine's generic narrator answers ("You grasp at nothing."), which breaks the voice in every scenario.
+- **A clue is something to notice, not an answer to read.** The look line on a code clue says where to look ("four balloons in a row, like the buttons on his lock"), not the code itself; the explicit answer belongs in the last hint.
 - **Deaths have bite and a hint.** Sierra-style: a punchline title, then a `reason` that tells the player, kindly, what they should have done ("Maybe find out where that hum is coming from before grabbing it.").
 - **Keep the story consistent.** One backstory, one name per thing, and nothing that contradicts what an earlier room said. Re-read the whole script once at the end.
 
@@ -827,6 +917,8 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
 - **Making voices** (ElevenLabs or similar): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. Trim the silence at both ends and master every voice clip to the same loudness (the flagship uses about -16 LUFS for voices, quieter for radio voices and background beds) so no line is louder than the room. Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
 - **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
+
+**A voiced hero moves her mouth.** Give the character's `idle` and `walk` sets a `mouth` (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them. Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.
 
 ---
 
@@ -1285,6 +1377,7 @@ A 3-room scenario with 1 puzzle, ready to extend. It validates and plays as writ
 
 Before registering, verify:
 
+- [ ] The art list covers every object that visibly changes (taken, opened, broken) and at least two things that move (a character, a pet, a flame), not just the room paintings
 - [ ] Folder name matches `metadata.id`
 - [ ] Every `background_file` you name exists (leaving it out is fine while there's no art yet)
 - [ ] Every object referenced in a view's `objects[]` exists in the `objects` array

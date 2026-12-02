@@ -315,7 +315,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ### What just happened
 
-- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen.
+- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Your adventure's card on the Community page also reads `tagline`, `difficulty_rating` (1–10, shown as stars), `play_time` and `size` (its **At a glance** row), and `made_by`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note` and `made_prompt` (its **How it was made** block). See SCENARIO_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
 - **`flags`** — Global state variables. Simple key-value strings. Track progress like "has the drawer been opened?"
@@ -348,6 +348,8 @@ There is no "Use" verb button. Instead:
 4. If no matching interaction exists, the player sees: "That doesn't seem to work."
 
 In your JSON, define inventory-use interactions with `"verb": "use_item"` and `"item": "the_item_id"`.
+
+While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up.
 
 ### Verb Fallback
 
@@ -945,6 +947,8 @@ Define how inventory items can be crafted together:
 }
 ```
 
+A combination can also have a `voice` (a clip for its message) and `then` (effects run after it, such as `{ "type": "add_score", "points": 3, "id": "note" }`).
+
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `items` | string[2] | Yes | Exactly two item IDs. Order doesn't matter. |
@@ -1297,7 +1301,7 @@ Teach new players the controls with a few tips that advance as they do things:
 
 Tips can also wait for a room (`when`, e.g. `[{"type": "view_is", "view": "intro_spacewalk"}]`), and with a playable prologue (`setting.prologue`) mark its tips `"prologue": "only"` and the ones that repeat them for skippers `"prologue": "if_skipped"`.
 
-`done_when` is one of `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (a button). Veterans click **Skip tutorial**; the choice is remembered. Write each tip so it can be done in your starting room. Test it with `?skipIntro&tutorial` in the URL. For a quieter start, `"tutorial": { "style": "nudge", ... }` drops the boxes for a small right-click badge with the verb icons turning, gone after the player has changed verbs three times (it swells to catch the eye if they ignore it for 8 s).
+`done_when` is one of `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (a button). Veterans click **Skip tutorial**; the choice is remembered. Write each tip so it can be done in your starting room. Test it with `?skipIntro&tutorial` in the URL. For a quieter start, `"tutorial": { "style": "nudge", ... }` drops the boxes for a small right-click badge with the verb icons turning, gone after the player has changed verbs three times (it swells to catch the eye if they ignore it for 8 s). You get that badge without writing any tutorial: it is on by default in every adventure that has no tip-box tutorial (`"verb_nudge": false` in `setting` turns it off).
 
 ### Dialogue Choices
 
@@ -1855,3 +1859,17 @@ For the complete specification — all condition types, effect types, puzzle wid
 - A view's `character.tether` (`{from: [x, y], attach, sag, color, width}`) draws a safety line from a fixed point to the player that follows him wherever he goes: The Harvest's spacewalk clips him to the satellite. A sprite object can carry the same `tether`; in a cinematic, use the `rope` effect with `to_sprite`.
 - A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound. Keep `notice_seconds` short (0.5–0.6): the warning is the player's chance, not the time in the room.
 - Main menu and Restart cut every sound the game started (room ambience, music, voices, one-shots, cinematic tracks); you don't need to do anything for that.
+
+## Your Hero's Catch-all Lines
+
+When a player clicks something you didn't write a response for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own: `setting.fallbacks` holds lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`, with `{object}` for the thing's name), plus `empty` (a click on nothing) and `self` (a click on the hero). One is picked at random.
+
+```json
+"fallbacks": {
+  "hand": ["I poke the {object}. Boop. Nothing."],
+  "empty": { "look": ["Just the attic wall. And some dust bunnies."] },
+  "self": { "look": ["That's me! Tilly. I have very good pigtails."] }
+}
+```
+
+Colour keypads: a keypad key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button, no text) and the panel can be `"look": "wood"`, so a keypad can match a painted panel of coloured buttons and a child can use it.

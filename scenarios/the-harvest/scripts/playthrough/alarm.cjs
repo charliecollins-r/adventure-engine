@@ -16,15 +16,16 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await g.p.waitForTimeout(700); await L.dismiss(g);
 
   // 1. Not ready: the button refuses
-  await L.go(g, 'act1_security_closeup');
-  const early = await L.A(g, 'hand', 'sec_closeup_override_button'); await L.dismiss(g);
+  await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); });
+  await L.go(g, 'act1_security_hub');
+  await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const early = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/not ready/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without probe, helmet and key card the override waits');
   const flag = await g.p.evaluate(() => window.__engine.getFlags().security_locks_overridden);
   if (flag === 'true') fail('override fired anyway'); else ok('no alarm yet');
 
   // 2. Ready: press it
   await give(['surgical_probe', 'emergency_suit_helmet', 'containment_key_card']);
-  const press = await L.A(g, 'hand', 'sec_closeup_override_button'); await L.dismiss(g);
+  const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/every door, grate and seal/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
 
   // 3. Back through the real doors: the grate opens in the corridor

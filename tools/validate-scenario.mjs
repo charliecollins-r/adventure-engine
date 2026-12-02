@@ -11,7 +11,7 @@
  *   - references to unknown item / object / view ids (incl. object ids used as item ids)
  *   - views listing unknown objects; initial_view missing
  *   - ambient lights missing required numeric fields (NaN crashes the lighting canvas)
- *   - referenced asset files (backgrounds, sprites, icons, audio) missing on disk
+ *   - referenced asset files (backgrounds, sprites, icons, audio) missing on disk, or git-ignored (they would never reach the repository)
  * Warnings:
  *   - plain hotspots outside the 960x720 space; sprite anchors outside it
  *   - items that are used/required but never granted by anything
@@ -23,6 +23,7 @@
  */
 import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
+import { spawnSync } from 'child_process';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -262,7 +263,9 @@ for (const w of s.puzzle_widgets || []) {
     if (!sol.length) errors.push(`${ctx}: keypad has no solution`);
     for (const v of sol) if (!values.has(v)) errors.push(`${ctx}: solution value "${v}" is not one of the keys`);
     if (w.config?.code_length && w.config.code_length !== sol.length) errors.push(`${ctx}: code_length ${w.config.code_length} != solution length ${sol.length}`);
-    if (values.size !== keys.length) errors.push(`${ctx}: duplicate key values`);
+    // two keys may share a value (two yellows that both count as yellow) when they look different: a colour or an image each
+    const looks = keys.map(k => k.color || k.image || k.label || k.value);
+    if (values.size !== keys.length && (keys.some(k => !k.color && !k.image) || new Set(looks).size !== keys.length)) errors.push(`${ctx}: duplicate key values (allowed only when each key has its own color or image)`);
     for (const k of keys) asset(k.image, `${ctx} key ${k.value}`);
   }
 }
@@ -363,6 +366,24 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
     walkEffects(e.then, ctx); walkEffects(e.else, ctx);
   } };
   for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) walkEffects(it.then, where(o.id, it));
+}
+
+// Every file the scenario uses must reach the repository: a file that exists here but is git-ignored plays for you
+// and is silently missing for everyone who pulls (82 voice clips were lost this way once).
+{
+  const used = new Set();
+  const walkFiles = (x) => {
+    if (Array.isArray(x)) { x.forEach(walkFiles); return; }
+    if (x && typeof x === 'object') { Object.values(x).forEach(walkFiles); return; }
+    if (typeof x === 'string' && /^[\w./-]+\.(mp3|wav|ogg|m4a|png|webp|jpe?g|gif)$/i.test(x) && existsSync(join(dir, x))) used.add(join(dir, x));
+  };
+  walkFiles(s);
+  if (used.size) {
+    try {
+      const r = spawnSync('git', ['check-ignore', '--stdin'], { cwd: dir, input: [...used].join('\n'), encoding: 'utf8' });
+      for (const f of (r.stdout || '').split('\n').filter(Boolean)) errors.push(`file is git-ignored, so it never reaches the repository: ${f} (fix .gitignore or git add -f it)`);
+    } catch { /* not a git checkout: nothing to check */ }
+  }
 }
 
 for (const e of errors) console.log('ERROR   ', e);

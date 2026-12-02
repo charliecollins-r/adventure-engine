@@ -14,8 +14,25 @@ export interface Metadata {
   cover?: string;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
-  /** Shown on the main menu with this adventure when it is the second one in the manifest: how it was made (e.g. "Built from a single prompt and a few images"). */
+  /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
   made_note?: string;
+  /** Who made it, shown at the top of its Community card ("Made by an AI agent"; on the showcase "Showcase · by …"). */
+  made_by?: string;
+  /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
+  made_stats?: { n: string; label: string }[];
+  /** The heading of that block. Default "How it was made". */
+  made_stats_title?: string;
+  /** Marks the engine creator's own showcase: it leads the Community page as a large, highlighted card. */
+  showcase?: boolean;
+  /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
+  size?: string;
+  /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
+   *  the agent brief with this idea filled in. */
+  made_prompt?: string;
+  /** How hard it is, 1 (a child can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
+  difficulty_rating?: number;
+  /** How long a first play takes, as shown on its menu card, e.g. "5–15 min" or "about 2 hours" (else "about <estimated_minutes> min"). */
+  play_time?: string;
   /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
   menu_audio?: string;
@@ -67,6 +84,14 @@ export interface Setting {
   room_style: RoomStyle;
   ambient_audio?: string | string[];
   intro_text?: string[];
+  /** A voice clip per intro_text page (same order; null for a silent page), played as each page appears. */
+  intro_voices?: (string | null)[];
+  /** What the paged intro_text shows behind its words: a painting (path), or false for black.
+   *  Default: the starting view's painting, dimmed. */
+  intro_backdrop?: string | false;
+  /** With a painting behind intro_text, the player character stands sharp at the start view's spot, talking through
+   *  the pages; at the end the room comes into focus and play starts on that frame. Default on; false hides them. */
+  intro_figure?: boolean;
   /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
   intro_scenes?: IntroScene[];
   /** Show the scenario's title card before intro_scenes. Default true; false when a scene places it later (title_card). */
@@ -104,6 +129,10 @@ export interface Setting {
   };
   /** Optional first-play tutorial: short tips that advance when the player does the thing. Skippable. */
   tutorial?: Tutorial;
+  /** The right-click badge at the top of the picture (a mouse with its right button lit, the verb icon turning
+   *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
+   *  tip-box tutorial; `false` turns it off. */
+  verb_nudge?: boolean;
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
   clock?: { show?: boolean };
@@ -119,6 +148,11 @@ export interface Setting {
   /** Who tells the story in the engine's own lines (generic refusals, empty clicks): "second_person" (default: "You can't go
    *  that way.") or "first_person" (the hero's thoughts: "I can't go that way."). Match it to how the scenario's text is written. */
   narration?: 'first_person' | 'second_person';
+  /** The scenario's own catch-all lines, in its hero's voice, used instead of the engine's generic ones (one is
+   *  picked at random). Per verb for an object with no matching interaction (`{object}` = its name, lower case);
+   *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
+   *  use_item. A verb left out keeps the engine's line. See SCENARIO_SCHEMA → Fallback lines. */
+  fallbacks?: Fallbacks;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -590,6 +624,11 @@ export interface Effect {
   no_undo?: boolean;
   /** play_cutscene: the setting.cutscenes entry to play. */
   cutscene?: string;
+  /** camera_zoom: push the room's camera in on `focus` ([x, y], 960x720) to `zoom` times over `seconds` (default 1.2).
+   *  It holds there until the room changes or a cutscene ends; `zoom: 1` eases back out. Use it to lead the eye
+   *  into a cutscene (looking closer at a monitor before its feed fills the screen). */
+  focus?: [number, number];
+  zoom?: number;
   /** play_cutscene: after it, play the wake-up staging (setting.wake) in the view its `then` effects lead to,
    *  and end the prologue. */
   wake?: boolean;
@@ -660,6 +699,12 @@ export interface ObjectSprite {
   tether?: Tether;
   /** The player's mouth on this sprite (e.g. a close-up of him): it opens with his spoken lines. */
   mouth?: MouthSpec;
+  /** Talking frames for a sprite that shows the player (sitting, riding): a sheet with the same columns and frame
+   *  size, one row per mouth shape from closed to wide open. While a spoken line plays, the sprite keeps its current
+   *  column and shows the row that matches how loud the voice is. */
+  talk?: { file: string; rows: number };
+  /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
+  fade_in?: number;
 }
 
 export interface ScenarioObject {
@@ -731,14 +776,27 @@ export interface Combination {
   result: string;
   consumes: boolean;
   message: string;
+  /** Optional voice clip for `message`. */
+  voice?: string;
+  /** Optional effects run after the combination (score, flags, more lines). */
+  then?: Effect[];
   noise?: number;
   conditions?: Condition[];
+}
+
+export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', string[]>>;
+export interface Fallbacks extends FallbackPools {
+  empty?: FallbackPools;
+  self?: FallbackPools;
 }
 
 export interface KeypadKey {
   value: string;
   label?: string;
   image?: string;
+  /** A colour key: a round button filled with this colour (CSS colour), no text; entered keys show as dots of it.
+   *  Two keys may share a value (two yellows that both count as yellow). */
+  color?: string;
 }
 
 export interface PuzzleWidgetConfig {
@@ -751,6 +809,8 @@ export interface PuzzleWidgetConfig {
   title?: string;
   prompt?: string;
   fail_text?: string[];
+  /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
+  look?: 'console' | 'wood';
   [key: string]: unknown;
 }
 
@@ -916,6 +976,10 @@ export interface CharacterConfig {
   walk_in?: boolean | number;
   /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
   walk_pulse?: number;
+  /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
+   *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
+   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. */
+  lip_sync?: 'spoken' | 'always';
 }
 
 export interface Footsteps {

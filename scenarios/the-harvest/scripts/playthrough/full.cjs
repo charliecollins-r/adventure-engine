@@ -30,7 +30,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     for (const nav of path) { await L.A(g, 'move', nav); await L.dismiss(g); await g.p.waitForTimeout(250); if (await L.clearCutaways(g)) rec('cutaway', 'curator glimpse', 'stepped back out'); }
     view = target; await g.p.waitForTimeout(300);
   };
-  const PARENT = { act1_lab_terminal_closeup: 'act1_processing_lab', act1_security_closeup: 'act1_security_hub', act1_cataloguer_closeup: 'act1_stasis_hold' };
+  const PARENT = { act1_lab_terminal_closeup: 'act1_processing_lab', act1_cataloguer_closeup: 'act1_stasis_hold' };
 
   const lookAll = async (v) => { for (const oid of V[v].objects) { if (oid.startsWith('nav_') || O[oid].initially_visible === false || SKIP.has(oid)) continue; await A('look', oid); } };
   const keypad = async (seq) => { await A('hand', 'lab_terminal_keypad'); await g.p.waitForTimeout(300); for (const k of seq) { await g.p.click(`button[data-key="${k}"]`); await g.p.waitForTimeout(90); } await g.p.waitForTimeout(700); };
@@ -55,8 +55,8 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     // 4. Security Hub
     await go('act1_security_hub'); await shot('06_security_hub'); await lookAll(view);
     await A('hand', 'key_card_drawer'); await A('hand', 'emergency_cabinet'); await shot('07_security_hub_helmet');
-    await A('look', 'security_console'); view = 'act1_security_closeup'; await shot('08_security_closeup_dark'); await lookAll(view);
-    await A('hand', 'sec_closeup_override_button_dark'); await L.hint(g, 'sec closeup dark');
+    await A('look', 'security_console'); await shot('08_security_override_dark'); await A('look', 'hub_override_button');
+    await A('hand', 'hub_override_button'); await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');   // the cover, then the dead button
     await go('act1_containment_corridor'); await shot('09a_corridor_cat'); await A('look', 'black_cat'); await A('hand', 'black_cat');
     // 5. Feeding Station
     await go('act1_feeding_station'); await shot('09_feeding_station'); await lookAll(view);
@@ -67,7 +67,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await L.dismiss(g); await L.hint(g, 'feeding');
     // 6. Morgue
     await go('act1_morgue'); await shot('11_morgue'); await lookAll(view);
-    await A('hand', 'morgue_carcass_hook'); await A('hand', 'neural_tendril_sample');
+    await A('hand', 'morgue_carcass_hook');
     // 7. Archive
     await go('act1_specimen_archive'); await shot('12_archive'); await lookAll(view);
     await A('hand', 'personal_log_crystal'); await U('data_crystal_personal_log', 'reading_device'); await U('specimen_tag', 'reading_device');
@@ -82,7 +82,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await A('look', 'corridor_drag_marks'); await A('look', 'corridor_organic_growth'); await U('pod_glass_shard', 'corridor_organic_growth');
     await A('look', 'lab_startup_display'); view = 'act1_lab_terminal_closeup'; await keypad(['fern', 'curl', 'sprout', 'sprout']); rec('keypad', 'correct', await L.msg(g)); await L.dismiss(g);
     await A('look', 'lab_terminal_screen');
-    await go('act1_security_hub'); await A('look', 'security_console'); view = 'act1_security_closeup'; await shot('16_security_closeup_armed'); await A('look', 'sec_closeup_override_button'); await A('hand', 'sec_closeup_override_button');
+    await go('act1_security_hub'); await shot('16_security_override_armed'); await A('look', 'hub_override_button'); await A('hand', 'hub_override_button');
     // 10. Vents
     await go('act1_containment_corridor'); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');

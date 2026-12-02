@@ -115,8 +115,8 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
 
   // 6. The Security Hub's feeds show the sweep: the drone crosses camera 1 (corridor) at 1:05-1:10, camera 2 (cages) at 1:10-1:15
   g = await fresh();
-  await L.go(g, 'act1_security_closeup'); await L.dismiss(g);
-  await L.A(g, 'hand', 'sec_closeup_monitor'); await g.p.waitForTimeout(500);
+  await L.go(g, 'act1_security_hub'); await L.dismiss(g);
+  await L.A(g, 'hand', 'security_console'); await g.p.waitForTimeout(500);
   const feed = () => g.p.evaluate(() => [document.querySelector('[data-cctv]')?.dataset.cctv, !!document.querySelector('[data-cctv] [data-patrol="hunter_patrol"]')]);
   let f = await feed();
   if (f[0] !== 'act1_containment_corridor') fail(`the monitor doesn't open the corridor feed (${f[0]})`); else ok('the security monitor opens the live corridor feed');

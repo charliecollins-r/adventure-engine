@@ -6,8 +6,9 @@ import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
-import { SpriteObject } from './SpriteObject';
-import { VERB_CURSORS, USE_ITEM_CURSOR } from '../cursors';
+import { SpriteObject, markViewEntered } from './SpriteObject';
+import { VERB_CURSORS } from '../cursors';
+import { useItemCursor } from '../itemCursor';
 
 export { VERB_CURSORS };
 
@@ -154,6 +155,7 @@ export function GameView({
   characterPose,
   fadeRooms = true,
 }: GameViewProps) {
+  const itemCursor = useItemCursor(engine, selectedItem);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -161,6 +163,8 @@ export function GameView({
   useEffect(() => { injectAnimationStyles(); }, []);
 
   const currentViewId = engine.getCurrentView().id;
+  const enteredRef = useRef<string | null>(null);
+  if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
   useEffect(() => {
     const fadeMs = (engine.getCurrentView().enter_fade ?? 1.8) * 1000;
     if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
@@ -179,7 +183,7 @@ export function GameView({
   const bgFile = engine.getBackgroundFile();
   const scenarioId = engine.getScenario().metadata.id;
   const cursor = selectedItem
-    ? USE_ITEM_CURSOR
+    ? itemCursor
     : VERB_CURSORS[activeVerb] ?? 'default';
 
   const cursorLabel = selectedItem
@@ -392,6 +396,16 @@ export function GameView({
           isNav,
           debugMode,
         );
+        // no painting yet (no background_file): draw each object as its own coloured, labelled box, so the room
+        // is playable from the JSON alone while the art is being made
+        if (!bgFile) {
+          hotspotStyle.backgroundColor = obj.visual.color || 'rgba(217,181,74,0.18)';
+          hotspotStyle.border = `2px solid ${isHovered ? '#f0d27a' : 'rgba(240,210,122,0.45)'}`;
+          hotspotStyle.borderRadius = '8px';
+          hotspotStyle.display = 'flex';
+          hotspotStyle.alignItems = 'center';
+          hotspotStyle.justifyContent = 'center';
+        }
         const showGlint = animation === 'glimmer' && !isHovered;
         const showGlow = animation === 'pulse' && !isHovered;
         return (
@@ -447,6 +461,9 @@ export function GameView({
                   pointerEvents: 'none',
                 }}
               />
+            )}
+            {!bgFile && !debugMode && (
+              <span data-placeholder-label style={{ pointerEvents: 'none', textAlign: 'center', padding: '2px 6px', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f4ead0', textShadow: '0 1px 3px #000', lineHeight: 1.2 }}>{obj.visual.label || obj.name}</span>
             )}
             {isHovered && debugMode && <div style={styles.objectLabel}>{obj.visual.label}</div>}
           </div>

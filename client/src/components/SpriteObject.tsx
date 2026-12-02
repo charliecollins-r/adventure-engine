@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { talkSignal } from '../talkSignal';
 import type { ObjectSprite, CharacterShadow } from '../engine/types';
 import { Mouth } from './Mouth';
 import { resolveAsset } from '../engine/assetResolver';
@@ -28,6 +29,11 @@ interface SpriteObjectProps {
   fixedFrame?: number;
 }
 
+// When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
+// room (the chest lid lifting), not when the room is entered with it already showing (back from a close-up).
+let viewEnteredAt = 0;
+export function markViewEntered() { viewEnteredAt = performance.now(); }
+
 export function SpriteObject({
   sprite,
   shadow,
@@ -46,9 +52,17 @@ export function SpriteObject({
   fixedFrame,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
+  const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
   const animRef = useRef<number>(0);
 
-  const { file, frame_width: fw, frame_height: fh, columns, rows, frame_rate, scale } = sprite;
+  const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
+  // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
+  const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+  const talking = !!sprite.talk && mouthOpen !== null;
+  const file = talking ? sprite.talk!.file : sprite.file;
+  const rows = talking ? sprite.talk!.rows : sprite.rows;
+  useEffect(() => { if (sprite.talk) { const img = new Image(); img.src = resolveAsset(scenarioId, sprite.talk.file); } }, [scenarioId, sprite.talk?.file]);
+  const talkRow = talking ? Math.round(Math.max(0, Math.min(1, mouthOpen ?? 0)) * (sprite.talk!.rows - 1)) : 0;
 
   useEffect(() => {
     if (frame_rate <= 0 || fixedFrame !== undefined) return;
@@ -81,13 +95,14 @@ export function SpriteObject({
     width: `${renderW}px`,
     height: `${renderH}px`,
     backgroundImage: `url(${resolveAsset(scenarioId, file)})`,
-    backgroundPosition: `${bgX * scale}px 0px`,
+    backgroundPosition: `${bgX * scale}px ${-talkRow * fh * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
     transform: sprite.flip ? 'scaleX(-1)' : undefined,
     imageRendering: 'auto',
     pointerEvents: passThrough ? 'none' : 'auto',
     opacity: opacity ?? 1,
+    animation: fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
     zIndex: layerZ ?? 4,
     cursor,
     outline: 'none',
@@ -115,6 +130,7 @@ export function SpriteObject({
 
   return (
     <>
+      {sprite.fade_in ? <style>{'@keyframes ae-sprite-in { from { opacity: 0; } to { opacity: 1; } }'}</style> : null}
       {shadowStyle && <div style={shadowStyle} />}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}

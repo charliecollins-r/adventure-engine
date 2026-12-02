@@ -9,6 +9,7 @@
  *
  * Options:
  *   --views <prefix>   Only explore views whose id starts with this (default: all)
+ *   --exclude <prefix> Leave out views whose id starts with this (e.g. act1_v6: the vent maze)
  *   --goal <expr>      win | state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
  *                      (win = any winning game_over effect or matching win_conditions entry: the usual goal)
  *   --max <n>          State cap (default 2,000,000)
@@ -46,6 +47,7 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const scenarioPath = args[0];
 if (!scenarioPath || scenarioPath.startsWith('--')) { console.log('Usage: node tools/softlock-search.mjs <scenario.json> [--views prefix] --goal expr'); process.exit(1); }
 const viewPrefix = arg('--views', '');
+const excludePrefix = arg('--exclude', '');   // skip views with this prefix (e.g. act1_v6 to leave out the maze)
 const goalExpr = arg('--goal');
 const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
@@ -62,7 +64,7 @@ const { ScenarioEngine } = createRequire(out)(out);
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
 const base0Phase = scenario.phases?.[0]?.id;
-const inScope = v => v.startsWith(viewPrefix);
+const inScope = v => v.startsWith(viewPrefix) && !(excludePrefix && v.startsWith(excludePrefix));
 const scopeViews = scenario.views.filter(v => inScope(v.id));
 const scopeObjs = new Set(scopeViews.flatMap(v => v.objects));
 

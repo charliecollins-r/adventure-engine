@@ -44,11 +44,13 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
   {
     const p = await page(b);
     await p.goto(PLAY); await p.waitForSelector('[data-skip-intro]'); await p.click('[data-skip-intro]');
-    await p.waitForTimeout(1200);
-    if (await eyeState(p) < 0.95) fail('no black hold before the eyes open'); else ok('wake-up starts black');
+    // the black hold is 0.4 s since the crash moved next to the wake-up: catch the overlay as soon as it mounts
+    let firstEye = -1;
+    for (let i = 0; i < 60 && firstEye < 0; i++) { firstEye = await eyeState(p); if (firstEye < 0) await p.waitForTimeout(25); }
+    if (firstEye < 0.95) fail('no black hold before the eyes open'); else ok('wake-up starts black');
     // the whole screen is black during the hold: no subtitle of the line about to be spoken
     if (/Why am I wet/.test(await p.evaluate(() => document.body.innerText))) fail('the wake-up line shows over the black hold'); else ok('no subtitle over the black hold');
-    await p.waitForTimeout(6000);
+    await p.waitForTimeout(2300);   // the line starts 0.6 s in; he is still lying there
     const tipEarly = await p.evaluate(() => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown');
     if (tipEarly) fail('the verb nudge shows while he is still lying down'); else ok('no verb nudge while he lies there');
     const msg = await p.evaluate(() => document.body.innerText);
@@ -77,12 +79,18 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     if (bad) fail(bad); else ok('opening: no doubled voice lines, no room ambience from elsewhere');
     await p.close();
   }
-  // 5. Main menu: Play starts the intro; the Menu button comes back to the menu
+  // 5. Main menu: the play door opens Community, where the showcase's Play starts the intro; the Menu button comes back to the menu
   {
     const p = await page(b);
     await p.goto(URL); await p.waitForTimeout(2000);
     const title = await p.evaluate(() => document.querySelector('[data-title-screen]')?.innerText || '');
-    if (!/The Harvest/i.test(title) || !(await p.$('[data-play]'))) fail('the title screen has no Harvest and no Play'); else { await p.click('[data-play]'); await p.waitForTimeout(1500); }
+    if (!/The Harvest/i.test(title) || !(await p.$('[data-door="community"]'))) fail('the title screen has no Harvest and no way in to play');
+    else {
+      await p.click('[data-door="community"]'); await p.waitForTimeout(800);
+      const card = await p.evaluate(() => document.querySelector('[data-showcase-card]')?.innerText || '');
+      if (!/The Harvest/.test(card) || !/creator of Adventure Engine/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
+      else { ok('Community leads with The Harvest as the showcase'); await p.click('[data-play]'); await p.waitForTimeout(1500); }
+    }
     if ((await p.evaluate(() => window.__engine?.currentViewId)) !== 'intro_spacewalk') fail('Play did not start the opening'); else ok('main menu: Play starts the opening on the spacewalk');
     if ((await p.evaluate(() => window.__audioSources())).some((x) => /^menu_(ambience|stargazer)/.test(x))) fail('the menu ambience plays on into the game'); else ok('Play stops the menu ambience');
     await p.click('[data-skip-intro]'); await p.waitForTimeout(1500);

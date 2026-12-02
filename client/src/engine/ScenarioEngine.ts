@@ -94,6 +94,7 @@ export class ScenarioEngine {
   private scoredIds = new Set<string>();
   /** The transition sound chosen by the last set_view (undefined = use the view's default). */
   private _transitionSound: string | null | undefined = undefined;
+  private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
   private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
@@ -1099,6 +1100,11 @@ export class ScenarioEngine {
     const t = this._traverse; this._traverse = null; return t;
   }
 
+  /** A camera_zoom effect waiting for the player to animate (once). */
+  takeCameraZoom(): { focus: [number, number]; zoom: number; seconds: number } | null {
+    const c = this._cameraZoom; this._cameraZoom = null; return c;
+  }
+
   takeTransitionSound(): string | null | undefined {
     const s = this._transitionSound; this._transitionSound = undefined; return s;
   }
@@ -1153,7 +1159,9 @@ export class ScenarioEngine {
     }
 
     const messages = combo.message ? [combo.message] : [];
-    this._messages = messages;
+    this._messages = [...messages];
+    if (combo.voice) this._pendingSounds.push(combo.voice);
+    if (combo.then?.length) messages.push(...this.applyEffects(combo.then));
 
     this.checkGameEndConditions();
 
@@ -1580,6 +1588,7 @@ export class ScenarioEngine {
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
           };
+          if (e.voice) this._pendingSounds.push(e.voice);   // the end screen's line, said out loud
           break;
 
         case 'advance_phase':
@@ -1636,6 +1645,10 @@ export class ScenarioEngine {
               this.inventory[idx] = e.into;
             }
           }
+          break;
+
+        case 'camera_zoom':
+          this._cameraZoom = { focus: e.focus ?? [480, 360], zoom: e.zoom ?? 1, seconds: e.seconds ?? 1.2 };
           break;
 
         case 'set_character': {
@@ -1838,7 +1851,19 @@ export class ScenarioEngine {
   }
 
   private getDefaultFailMessage(verb: string, objectName: string): string {
-    return this.narrate(this.defaultFailLine(verb, objectName));
+    const own = this.fallbackLine(verb === 'use' ? 'use_item' : verb, undefined, objectName);
+    return own ?? this.narrate(this.defaultFailLine(verb, objectName));
+  }
+
+  /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
+   *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
+  fallbackLine(verb: string, where?: 'empty' | 'self', objectName = ''): string | null {
+    const fb = this.scenario.setting.fallbacks;
+    if (!fb) return null;
+    const pools = where ? fb[where] : fb;
+    const pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
+    if (!pool?.length) return null;
+    return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase());
   }
 
   private defaultFailLine(verb: string, objectName: string): string {

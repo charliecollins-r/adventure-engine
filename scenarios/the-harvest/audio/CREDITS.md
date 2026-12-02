@@ -12,3 +12,7 @@
 | `deaths/caught_drone.mp3`, `deaths/caught_curator.mp3`, `deaths/fall_gap.mp3`, `deaths/gas.mp3`, `deaths/fan.mp3` | ElevenLabs sound effects ([elevenlabs.io](https://elevenlabs.io)); originals in `deaths/source/`, mastered by `scripts/master_intro_audio.py` | ElevenLabs terms (see README → Attribution) |
 
 Intro cinematic audio: see `../intro/audio/CREDITS.md`.
+
+## Soft footsteps (the Gut)
+
+`steps/soft_step_1..6.mp3`: six single steps cut from "Rug Doll Footsteps" by IENBA, https://freesound.org/s/757485/, Creative Commons 0 (the same steps Tilly and the Attic Door uses; wired onto the Gut's views by `scripts/wire_footsteps.py`).

@@ -5,7 +5,9 @@ import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolv
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
+import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
+import { CharacterSprite } from './CharacterSprite';
 import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
@@ -79,7 +81,7 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column' as const,
     pointerEvents: 'none' as const,
   },
-  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, cursor: 'wait', background: 'transparent' },
+  inputLock: { position: 'absolute', inset: 0, zIndex: 2500, background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
     position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
@@ -325,6 +327,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [fullscreen]);
   const [eyeOpen, setEyeOpen] = useState(false);
   const [skipEyeTransition] = useState(() => dev.skipIntro);
+  // A paged intro staged over the start room with the player standing in it ends on the room itself: no fade from black.
+  const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
+    && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
+    && scenario.views.find((v) => v.id === scenario.setting.initial_view)?.character && scenario.character));
   const [activeVerb, setActiveVerb] = useState('look');
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -341,7 +347,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const tipsOffKey = `kq-tips-off:${scenario.metadata.id}`;
   const [tipsOff, setTipsOff] = useState(() => { try { return localStorage.getItem(tipsOffKey) === '1'; } catch { return false; } });
   // "nudge": no tip boxes, just a small right-click badge until the player has changed verbs a few times
-  const nudgeMode = scenario.setting.tutorial?.style === 'nudge';
+  // On by default: every adventure teaches right-click this way unless it has tip boxes or turns it off.
+  const nudgeMode = scenario.setting.verb_nudge !== false
+    && (scenario.setting.tutorial?.style === 'nudge' || !(scenario.setting.tutorial?.steps?.length));
   const [verbCycles, setVerbCycles] = useState(0);
   const [nudgeReady, setNudgeReady] = useState(false);
   const [tutIndex, setTutIndex] = useState<number | null>(null);
@@ -399,6 +407,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const audioRefs = useRef<HTMLAudioElement[]>([]);
 
   const engine = engineRef.current;
+  const itemCursor = useItemCursor(engine, selectedItem);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -518,6 +527,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet;
   // Room sound comes and goes with fades, never a hard cut: a long fade in when it returns after a cinematic or the
   // quiet before the game (the wake-up after the intro), a short one between rooms.
+  // A browser that blocks sound until the player interacts (a game opened from a link) refuses the room's first
+  // play(): try again on the first click or key, if that track is still the one that should be playing.
+  const playOrWait = useCallback((a: HTMLAudioElement, stillWanted: () => boolean) => {
+    a.play().catch(() => {
+      const retry = () => {
+        window.removeEventListener('pointerdown', retry, true);
+        window.removeEventListener('keydown', retry, true);
+        if (stillWanted() && a.paused) a.play().catch(() => {});
+      };
+      window.addEventListener('pointerdown', retry, true);
+      window.addEventListener('keydown', retry, true);
+    });
+  }, []);
   const wasHeld = useRef(roomAudioHeld);
   const fadeInMs = useRef(1200);
   if (wasHeld.current !== roomAudioHeld) { if (wasHeld.current && !roomAudioHeld) fadeInMs.current = 4000; wasHeld.current = roomAudioHeld; }
@@ -544,7 +566,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       audio.loop = true;
       audio.volume = 0;
       audio.muted = muted;
-      audio.play().catch(() => {});
+      playOrWait(audio, () => audioRefs.current.includes(audio));
       fadeAudio(audio, 0.35, inMs);
       elements.push(audio);
     }
@@ -562,10 +584,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     if (!musicFile || roomAudioHeld) return;
     const a = new Audio(resolveAsset(scenario.metadata.id, musicFile));
     a.dataset.file = musicFile; a.loop = true; a.volume = 0; a.muted = muted;
-    a.play().catch(() => {});
+    playOrWait(a, () => musicRef.current === a);
     fadeAudio(a, scenario.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
-  }, [musicFile, roomAudioHeld, muted, scenario, audioRun]);
+  }, [musicFile, roomAudioHeld, muted, scenario, audioRun, playOrWait]);
   useEffect(() => () => { musicRef.current?.pause(); }, []);
 
   useEffect(() => {
@@ -633,12 +655,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           lfo.connect(lg).connect(d.delayTime); lfo.start();
           const g = ctx.createGain(); g.gain.value = lvl; src.connect(d).connect(g).connect(out);
         }
-        // a long, dark echo: the inside of a skull is a big room
-        const len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-        for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+        // a short, dark echo (owner: no trailing on): the inside of a skull is a small, strange room
+        const len = Math.floor(ctx.sampleRate * 1.3), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
         const conv = ctx.createConvolver(); conv.buffer = ir;
         const wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass'; wetLp.frequency.value = 3200;
-        const wet = ctx.createGain(); wet.gain.value = 0.32; src.connect(conv).connect(wetLp).connect(wet).connect(out);
+        const wet = ctx.createGain(); wet.gain.value = 0.24; src.connect(conv).connect(wetLp).connect(wet).connect(out);
         return;
       }
       if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
@@ -689,6 +711,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       walk(scenario);
       spokenVoices.current = map;
     }
+    // lip_sync "always": every voiced line moves the mouth (radio and telepathic lines are excluded by the caller)
+    if (scenario.character?.lip_sync === 'always') return true;
     return spokenVoices.current.get(file) ?? false;
   }, [scenario]);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
@@ -721,7 +745,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           releaseLock(30000);   // never stuck: a clip that never ends still lets go
         }
       }
-      audio.play().catch(() => {});
+      // A voice the browser refuses to play (autoplay blocked: no click yet) never ends, so it must not hold input.
+      audio.play().catch(() => { if (isVoice && isLockVoice(file) && voiceRef.current === audio) releaseLock(0); });
     },
     [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock],
   );
@@ -811,6 +836,25 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     // interrupted before it ran (React's development double-mount): let the next run start it again
     return () => { cancelAnimationFrame(r); clearTimeout(held); clearTimeout(done); clearTimeout(quiet); if (!finished) { camSeen.current.delete(camView); setEnterCam(null); } };
   }, [camView, cinematicUp, engine]);
+  // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
+  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  useEffect(() => {
+    const c = engine.takeCameraZoom();
+    if (!c) return;
+    const z = Math.max(1, c.zoom);
+    if (z === 1) { setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds } : f)); return; }
+    const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
+    const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
+    setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })));
+    return () => cancelAnimationFrame(r);
+  });
+  const fxCamUp = useRef(false);
+  useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
+    if (cinematicUp) { fxCamUp.current = true; return; }
+    if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); }
+  }, [cinematicUp]);
+  useEffect(() => { setFxCam(null); }, [camView]);
   const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
 
   const prevViewRef = useRef(engine.currentViewId);
@@ -1184,6 +1228,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario],
   );
 
+  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  const onCharacter = useCallback((pt: { x: number; y: number }) => {
+    const pl = engine.getCharacterPlacement();
+    const ch = scenario.character;
+    if (!pl || !ch) return false;
+    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
+    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
+    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
+    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+  }, [engine, scenario]);
+
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (point && activeVerb === 'move' && !selectedItem && walkableNow()) {
       startWalk(point, null);
@@ -1194,6 +1251,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     // The opening has no unvoiced filler: an empty click there just clears the line.
     if (prologueActive) { setSelectedItem(null); bump(); return; }
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
+    // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
+    if (point && onCharacter(point)) {
+      const own = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'self');
+      if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
+    }
+    const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : activeVerb, 'empty');
+    if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
         pick([
@@ -1235,7 +1299,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive]);
+  }, [engine, activeVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
 
   const VERB_ORDER = ['look', 'move', 'hand', 'talk'];
 
@@ -1557,12 +1621,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     />
   ) : null;
 
+  const introStartView = scenario.views.find((v) => v.id === scenario.setting.initial_view);
+  const introFigurePl = scenario.setting.intro_figure !== false && scenario.character ? introStartView?.character : undefined;
+  const introBackdrop = scenario.setting.intro_backdrop === false ? null
+    : scenario.setting.intro_backdrop ?? scenario.views.find((v) => v.id === scenario.setting.initial_view)?.background_file ?? null;
   if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
     return (
       <IntroSequence
         pages={scenario.setting.intro_text}
         title={scenario.metadata.title}
         onComplete={handleIntroComplete}
+        backdrop={introBackdrop ? resolveAsset(scenario.metadata.id, introBackdrop) : undefined}
+        voices={scenario.setting.intro_voices}
+        onVoice={playSound}
+        onStopVoice={stopVoice}
+        figure={introBackdrop && introFigurePl && scenario.character ? (
+          <CharacterSprite config={scenario.character} placement={introFigurePl} scenarioId={scenario.metadata.id}
+            scaleX={1} scaleY={0.75} depthScale={depthScaleAt(introStartView?.walk_area, introFigurePl.y, introFigurePl.x)} />
+        ) : undefined}
       />
     );
   }
@@ -1610,14 +1686,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
       {/* Game over overlay */}
       {gameOverResult && (
-        <div style={styles.gameOver}>
+        <div data-game-over={gameOverResult.won ? 'win' : 'death'}
+          style={{ ...styles.gameOver, ...(gameOverResult.won ? { animation: 'ae-win-fade 1.6s ease-out both' } : {}) }}>
+          <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
           <div
             style={{
               ...styles.gameOverResult,
-              color: gameOverResult.won ? '#44cc44' : '#cc4444',
+              color: gameOverResult.won ? '#f4c75a' : '#cc4444',
               textShadow: gameOverResult.won
-                ? '0 0 30px rgba(68, 204, 68, 0.4)'
+                ? '0 0 30px rgba(242, 190, 80, 0.5)'
                 : '0 0 30px rgba(204, 68, 68, 0.4)',
+              ...(gameOverResult.won ? { animation: 'ae-win-glow 3s ease-in-out infinite' } : {}),
             }}
           >
             {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
@@ -1765,11 +1844,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       <div style={styles.gameArea}>
         <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !engine.isGameOver() ? {
           ['--kq-shake' as string]: `${screenCue.shake}px`, animation: 'kq-cue-jiggle 0.18s linear infinite' } : undefined}>
-        <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} onPointerDownCapture={finishEnterCam}
+        <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} data-camera-zoom={fxCam && fxCam.z > 1 ? 'in' : 'off'} onPointerDownCapture={finishEnterCam}
           style={enterCam ? {
             transformOrigin: '0 0',
             transform: enterCam.going ? 'none' : `translate(${enterCam.tx}px, ${enterCam.ty}px) scale(${enterCam.z})`,
             transition: enterCam.going ? `transform ${enterCam.seconds}s cubic-bezier(0.45, 0, 0.2, 1)` : 'none',
+          } : fxCam ? {
+            transformOrigin: '0 0',
+            transform: `translate(${fxCam.tx}px, ${fxCam.ty}px) scale(${fxCam.z})`,
+            transition: `transform ${fxCam.seconds}s cubic-bezier(0.45, 0, 0.2, 1)`,
           } : undefined}>
         {(() => {
           // view.camera_drift: the whole picture breathes (a slow zoom in and out with a little pan), once any
@@ -1812,7 +1895,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && !standingUp)
+          <VerbNudge cycles={verbCycles} visible={nudgeReady && verbCycles < 3 && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {tipVisible && tutIndex !== null && (
@@ -1838,9 +1921,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
 
-        {/* A line the player must hear (lock_input) is playing: the picture ignores clicks until it is done */}
+        {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
-          <div data-input-locked aria-hidden style={styles.inputLock}
+          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
@@ -1855,7 +1938,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
       </div>
 
     </>

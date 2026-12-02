@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-const ICON_MAP: Record<string, string> = {
+export const ICON_PATHS: Record<string, string> = {
   vial: 'M12 2v6.5l-4 4V19c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-6.5l-4-4V2h-2zm-1 0h4',
   shard: 'M12 2L6 14l6 8 6-8L12 2z',
   probe: 'M20 4l-4 4-2-2 4-4 2 2zM6 16l4-4 2 2-4 4H6v-2z',
@@ -106,7 +106,7 @@ interface ItemIconProps {
 }
 
 export function ItemIcon({ icon, size = 24, style }: ItemIconProps) {
-  const pathData = ICON_MAP[icon];
+  const pathData = ICON_PATHS[icon];
   const color = ICON_COLORS[icon] ?? '#c0a030';
 
   if (pathData) {
