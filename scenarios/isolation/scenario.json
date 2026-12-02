@@ -175,6 +175,129 @@
             "view": "cell"
           }
         ]
+      },
+      {
+        "label": "Skip: plan sent",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "bent_spork"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "pencil_stub"
+          },
+          {
+            "type": "add_item",
+            "item": "toilet_paper"
+          },
+          {
+            "type": "add_item",
+            "item": "broken_radio"
+          },
+          {
+            "type": "add_item",
+            "item": "toothpaste"
+          },
+          {
+            "type": "add_item",
+            "item": "butter_foil"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pencil_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "time",
+            "value": "morning"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "went_out",
+            "value": "false"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
+          }
+        ]
       }
     ],
     "fallbacks": {

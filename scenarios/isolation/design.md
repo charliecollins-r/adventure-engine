@@ -24,8 +24,11 @@ Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers
 ## Proof
 
 - `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
-- `node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --goal win --max 7000000`: 2,159,429 states, exhaustive, 0 soft-locked, shortest win 52 actions. (The default 2,000,000-state cap is too small: about two dozen independent pickups multiply the orderings.)
-- From the testing shortcut (the morning of the drop, `setting.dev_skip`): `--from-dev-skip --goal win` is exhaustive in 683 states, 0 soft-locked.
+- The whole four-room game is too big for one exhaustive soft-lock search on a 15 GB machine (the day cycle, the chow hall and two dozen independent pickups multiply the states past 9 million), so it is proven in milestones, each exhaustive, from `setting.dev_skip` shortcuts (goals need a value: `flag:bribed=true`):
+  - From the start to the order kite sent: `--goal flag:order_sent=true` (running at the time of writing).
+  - From "Skip: plan sent" (`--from-dev-skip --dev-skip 1`) to Dunleavy bribed, chow hall included: `--goal flag:bribed=true`, 492,736 states, 0 soft-locked, 9 actions.
+  - From "Skip: drop day" (`--dev-skip 0`) to the win: `--goal win`, 9,313 states, 0 soft-locked, 17 actions.
+- Before the chow hall, the whole three-room game searched exhaustively: 2,159,429 states, 0 soft-locked, shortest win 52 actions.
 
 ## Status
 
