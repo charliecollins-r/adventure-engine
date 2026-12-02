@@ -821,7 +821,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
-| `visual_cue` | `cue` | Visual effect: `"shake"`, `"flash"`, `"flicker"` (planned) |
+| `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`) |
 
 ### Examples
 
@@ -1402,7 +1402,7 @@ An AI antagonist that patrols, responds to noise, searches for the player, and h
 
 ### Events
 
-Named events triggered by conditions. Each has an `id`, a `trigger` (any condition, including `all_of`/`any_of`), `one_shot`, and `effects`. The engine checks them after every player action and fires an event when its trigger *becomes* true; a repeating (`one_shot: false`) event fires again only after the trigger was false in between. Timer triggers (`time_after`, `time_before`) are not implemented yet and are skipped.
+Named events triggered by conditions. Each has an `id`, a `trigger` (any condition, including `all_of`/`any_of`), `one_shot`, and `effects`. The engine checks them after every player action and fires an event when its trigger *becomes* true; a repeating (`one_shot: false`) event fires again only after the trigger was false in between. Timer triggers (`time_after`, `time_before`, seconds on the game clock) are checked as the clock runs too, so they fire on time; gate them with a view or phase so they fire where they make sense.
 
 ```json
 { "id": "noise_listening", "trigger": { "type": "noise_above", "threshold": 49 }, "one_shot": false,
