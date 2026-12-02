@@ -18,6 +18,9 @@
 //   {"do": "wait", "ms": 6000, "text": "the intro plays"}                       stand still; logs what was said
 //   {"do": "waitcycle", "cycle": "camera_sweep", "phase": "away"}               wait (up to 20 s) for a cycle's phase
 //   {"do": "keypad", "keys": ["Red", "Yellow", "Blue", "Green"]}               press the open keypad's buttons (data-key)
+//   {"do": "closewidget", "within": 5000}                                      close an open puzzle widget the way a player
+//                                                                              does (its Step away button, else Escape);
+//                                                                              waits up to `within` ms for one to open first
 // Optional on any step: "wait" (ms after it, default 900; poses and delays need more), "shot": false.
 const fs = require('fs');
 const path = require('path');
@@ -85,6 +88,26 @@ async function main(argv) {
       log.push('');
       if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
       if (st.over && st.over.result !== 'win') { log.push('Stopped: the route died.'); break; }
+      continue;
+    }
+    if (step.do === 'closewidget') {
+      // a widget that opens after a line (Look on a locked door) may still be on its way: wait for it
+      const open = await page.waitForFunction(() => !!window.__engine.getActiveWidget(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      let how = 'nothing was open';
+      if (open) {
+        if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}a-widget.png`) });
+        const btn = page.locator('[data-keypad-close]').first();
+        if (await btn.count()) { await btn.click(); how = 'Step away'; } else { await page.keyboard.press('Escape'); how = 'Escape'; }
+        await page.waitForTimeout(300);
+        if (await page.evaluate(() => !!window.__engine.getActiveWidget())) { failures += 1; how += ' (ROUTE ERROR: it stayed open)'; }
+      }
+      await page.waitForTimeout(step.wait ?? 600);
+      const st = await state();
+      log.push(`**${sid}. closes the puzzle widget: ${how}** (in \`${st.view}\`)`);
+      for (const m of fresh(st.messages)) log.push(`> ${m}`);
+      log.push('');
+      if (step.shot !== false) await page.screenshot({ path: path.join(out, 'shots', `${sid}.png`) });
       continue;
     }
     if (step.do === 'keypad') {

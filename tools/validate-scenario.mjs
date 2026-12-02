@@ -236,7 +236,11 @@ for (const v of scopeViews) {
   (v.ambient_lighting?.lights || []).forEach((l, i) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`view ${v.id}: ambient light #${i} missing numeric "${k}"`);
   });
-  for (const h of v.hints || []) conds(h.when, `view ${v.id} hint`);
+  for (const h of v.hints || []) {
+    conds(h.when, `view ${v.id} hint`);
+    if (h.voice) asset(h.voice, `view ${v.id} hint voice`);              // ViewHint.voice / nudge_voice: a spoken hint
+    if (h.nudge_voice) asset(h.nudge_voice, `view ${v.id} hint nudge_voice`);
+  }
   (v.hints || []).forEach((h, i, hs) => {
     const unconditional = !h.when || h.when.length === 0;
     if (unconditional && hs.slice(0, i).some(x => x.when && x.when.length)) warnings.push(`view ${v.id}: unconditional hint #${i} comes after conditional ones; the engine shows the LAST matching hint, so it masks them. Move it first.`);

@@ -126,11 +126,18 @@ def OPEN_LOCK_AFTER(seconds):
 
 # ── 2. the attic ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Walking out through the open door: into the doorway (she shrinks with depth), out of sight, then the win screen.
+# She walks up to the rim (1.2 s), then steps over it onto the stairs, shrinking with depth (0.6 s): the rim's lower
+# arc (door_rim_front, build_door_rim.py) is drawn in front of her from the moment her feet cross it. Biscuit wakes
+# with a "mrrp" and follows (she slips out of sight as Tilly goes).
 WALK_OUT = [
-    {"type": "traverse", "path": [[400, 532], [414, 516], [420, 498], [424, 482]], "seconds": 1.8, "sprite_set": "walk"},
-    DELAY(1.8, [START_HIDING, PTS("home", 2), DELAY(0.6, [
+    {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8, "sprite_set": "walk"},
+    SOUND("audio/sfx/mrrp.mp3"),
+    DELAY(1.15, [SHOW("door_rim_front")]),
+    DELAY(1.8, [START_HIDING, HIDE("biscuit_loaf"), PTS("home", 2), DELAY(0.6, [
         WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
-            "I'm the best puzzle-solver in the whole family!", voice=V("win_1")),
+            "I'm the best puzzle-solver in the whole family!", voice=V("win_1"),
+            # a STAND-IN picture (build_win_standin.py) until the owner's cocoa painting arrives
+            image="closeups/win_standin.webp"),
     ])]),
 ]
 
@@ -147,7 +154,7 @@ round_door = thing(
         {**on("move", [SAY("I push and push. The door just giggles... no, that was me.", "round_door_3"),
                        OPEN_LOCK_AFTER(2.6)]),
          "when": [DOOR_LOCKED]},                                  # (its `when` is written after `then`)
-        on("talk", [SAY("\"Grandpa! The door's stuck!\" \"It's a puzzle door, Tilly! You can do it!\" he calls back."),
+        on("talk", [SAY("\"Grandpa! Is there a clue?\" \"Every good puzzle has a treasure chest, Tilly!\" he calls back."),
                     OPEN_LOCK_AFTER(4.5)], [DOOR_LOCKED]),
         on("talk", SAY("\"Thank you, door!\" It creaks. I think that means you're welcome.")),
         use("little_key", SAY("The door has buttons, not a keyhole. This key has a star, like the toy chest.")),
@@ -190,6 +197,9 @@ rocking_horse = thing(
         on("talk", SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3")),
         use("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"),
             [ST("rocking_horse", "has_yoyo")]),
+        use("yoyo", SAY("I could hang my yo-yo back on Pepper's ear... but I think I need it.")),
+        use("little_key", SAY("Pepper doesn't have a keyhole. She has a saddle and a very nice tail.")),
+        use("magnet_on_string", SAY("I dangle my fishing rod in front of Pepper. She's a horse, not a fish!")),
     ])
 
 floor_crack = thing(
@@ -202,9 +212,9 @@ floor_crack = thing(
         on("hand", SAY("My fingers are too big! I need something long to reach that key with.", "floor_crack_2"),
            [ST("floor_crack", "key_inside")]),
         # the raisin gag (the kids' game has no deaths): a plop, then the sad trombone
-        on("hand", [SAY("Ooh, a raisin! Finders keepers... ew, it's fuzzy! Back in the crack you go."),
-                    DELAY(1.0, [SOUND("audio/sfx/raisin_plop.mp3")]),
-                    DELAY(1.6, [SOUND("audio/wah_wah.mp3")])]),
+        # (the recorded words, raisin_1: the sad trombone lands after "a very old raisin")
+        on("hand", [SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.", "raisin_1"),
+                    DELAY(6.4, [SOUND("audio/wah_wah.mp3")])]),
         on("talk", SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
         # fishing: she kneels (tilly_fish, 21 steps at 3 fps); the key comes up at "CLINK!" (4.7 s), when the glint
         # goes out, and reaches her items when the line ends
@@ -213,9 +223,10 @@ floor_crack = thing(
                 "floor_crack_4", lock=True),
             START_HIDING, SHOW("tilly_fish"),
             SS("floor_crack", "empty"), ANIM_OFF("floor_crack"), REM("magnet_on_string"), PTS("key", 3),
-            DELAY(4.7, [HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"),
+            # the key reaches her items at the CLINK, so the items and the hint never wait on the end of the line
+            DELAY(4.7, [HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"),
                         DELAY(0.25, [SOUND("audio/sfx/sparkle.mp3")])]),
-            DELAY(7.2, [HIDE("tilly_fish"), STOP_HIDING, ADD("little_key")]),
+            DELAY(7.2, [HIDE("tilly_fish"), STOP_HIDING]),
         ], [ST("floor_crack", "key_inside")]),
         use("magnet_on_string", SAY("I fish again. I catch the raisin. I put the raisin back.", "floor_crack_5")),
         use("magnet", SAY("The magnet can't reach. If only it was on a long string...", "floor_crack_6")),
@@ -240,11 +251,14 @@ toy_chest = thing(
             SAY("Star key, star lock. Click! The lid pops open.", "toy_chest_3"),
             SS("toy_chest", "open"), REM("little_key"),
             SOUND("audio/chest_open.mp3"), DELAY(0.3, [SOUND("audio/sfx/sparkle.mp3")]),
-            SHOW("chest_lift"), DELAY(0.55, [SHOW("chest_open"), HIDE("chest_lift")]),
+            SHOW("chest_lift"), DELAY(1.25, [SHOW("chest_open"), HIDE("chest_lift")]),
             GLIMMER("toy_chest"), PTS("chest", 2),
-            DELAY(1.7, [VIEW("chest_closeup")]),
+            DELAY(2.4, [VIEW("chest_closeup")]),
         ], [ST("toy_chest", "locked")]),
         use("magnet_on_string", SAY("The magnet sticks to the lock. Sticking isn't the same as opening.")),
+        use("magnet", SAY("Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."),
+            [ST("toy_chest", "locked")]),
+        use("yoyo", SAY("My yo-yo can't open a lock. It can only go up and down.")),
     ])
 
 biscuit_cat = thing(
@@ -258,6 +272,8 @@ biscuit_cat = thing(
         use("yoyo", SAY("I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. "
                         "Busy cat.")),
         use("magnet_on_string", SAY("Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed.")),
+        use("magnet", SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!")),
+        use("little_key", SAY("\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers.")),
     ])
 
 round_window = thing(
@@ -266,15 +282,19 @@ round_window = thing(
         on("look", SAY("Raindrops are racing down the glass. The left one is winning!", "round_window_1")),
         on("hand", SAY("It's stuck shut. Good. It's very wet out there.")),
         on("talk", SAY("\"Rain, rain, go away.\" It doesn't listen either.")),
+        use("little_key", SAY("The window has no keyhole. And I don't want to go out in the rain!")),
     ])
 
 armchair = thing(
     "armchair", "Grandpa's Armchair", "A squashy green armchair with a knitted blanket.",
     740, 245, 218, 300, "rgba(90, 160, 90, 0.3)", "Armchair", walk_to=(732, 598), interactions=[
         on("look", SAY("Grandpa's reading chair. It smells like peppermints and old books.")),
+        on("move", SAY("I could sit in it... but the door is the way out!")),
         # climb up (tilly_climb, 0.75 s), sit and talk (tilly_sit, her mouth follows the line), climb down
         on("hand", [
-            SAY("I climb into Grandpa's big chair. My feet don't even reach the floor! Okay, chair. Next time, a story."),
+            # (the recorded words, armchair_1)
+            SAY("I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.", "armchair_1",
+                lock=True),
             DELAY(0.6, [SOUND("audio/sfx/cushion.mp3")]),
             START_HIDING, SHOW("tilly_climb"),
             DELAY(0.75, [HIDE("tilly_climb"), SHOW("tilly_sit"),
@@ -282,6 +302,7 @@ armchair = thing(
                                       DELAY(0.8, [HIDE("tilly_climb_down"), STOP_HIDING])])]),
         ]),
         on("talk", SAY("\"Hi, chair.\" It's too comfy to answer.")),
+        use("little_key", SAY("No keyhole in Grandpa's chair. Just cookie crumbs.")),
     ])
 
 # The art over the attic painting. The painting has no magnet, yo-yo, key glint or open door: each is a sprite here,
@@ -292,11 +313,13 @@ attic_art = [
     prop("yoyo_on_horse", "The yo-yo on Pepper's ear", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
     prop("door_open", "The round door, open", 422.1, 478.1, visible=False,
          spr=art("door_open", 308, 225, fade_in=1.2)),
+    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 422.1, 478.1,
+         visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 196)),
     prop("chest_lift", "The toy chest lid lifting", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 196, 4, 8, loop=False)),
+         spr=art("chest_lift", 310, 196, 4, 3.4, loop=False)),   # 4 frames over about 1.2 s
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
          spr=art("pepper_gone", 347, 295), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
@@ -319,17 +342,22 @@ attic_art = [
 
 # ── 3. the toy chest close-up ────────────────────────────────────────────────────────────────────────────────────
 # Seeing the drawing (Look, Hand or Talk) sets drawing_seen and stops both glimmers.
-SEEN_DRAWING = [SF("drawing_seen"), ANIM_OFF("balloon_drawing"), ANIM_OFF("toy_chest")]
+# code_seen: the colours were on screen, so make.py prove shows a player can find the code (not only guess it).
+SEEN_DRAWING = [SF("drawing_seen"), SF("code_seen"), ANIM_OFF("balloon_drawing"), ANIM_OFF("toy_chest")]
 
 balloon_drawing = thing(
     "balloon_drawing", "Grandpa's Drawing", "A crayon drawing of four balloons tied to a little round door.",
     326, 122, 326, 292, "rgba(255, 255, 220, 0.35)", "Drawing", glimmer=True, interactions=[
         # a clue to notice, not the answer: the line points at the balloons, the picture shows the colours
+        on("look", SAY("Just stars on the lid now. Grandpa's drawing is in my Items!"), [HAS("grandpas_drawing")]),
+        on("talk", SAY("\"Thank you, Grandpa!\" The lid has only stars on it now."), [HAS("grandpas_drawing")]),
         on("look", [SAY("Grandpa drew our round door with four balloons floating over it, all in a row. Like the "
                         "buttons on his lock!", "drawing_code"), *SEEN_DRAWING, PTS("drawing", 2)]),
         on("hand", SAY("I've already got Grandpa's drawing with me. It's in my Items!"), [HAS("grandpas_drawing")]),
-        on("hand", [SAY("I unpin Grandpa's drawing and take it with me, so I won't forget the colors!"),
-                    ADD("grandpas_drawing"), *SEEN_DRAWING, PTS("drawing", 2)]),
+        # one smart click lands here, so the pickup carries the clue too; the empty lid (build_lid_lining.py) shows
+        on("hand", [SAY("I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll "
+                        "take it with me."),
+                    ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, PTS("drawing", 2)]),
         on("talk", [SAY("I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
                         "balloon_drawing_2"), *SEEN_DRAWING]),
     ])
@@ -338,8 +366,9 @@ teddy_bear = thing(
     "teddy_bear", "Teddy Bear", "A patched-up teddy bear with one button eye.",
     78, 258, 250, 370, "rgba(180, 120, 70, 0.3)", "Teddy", interactions=[
         on("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.")),
-        on("hand", SAY("I give Mr. Buttons a big hug. I'll bring him a cookie later.")),
-        on("talk", SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1")),
+        on("hand", SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.")),
+        on("talk", SAY("He whispered something! ...No, that was Biscuit snoring."), [FLAG("teddy_said_night")]),
+        on("talk", [SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1"), SF("teddy_said_night")]),
     ])
 
 toy_boat = thing(
@@ -351,8 +380,12 @@ toy_boat = thing(
     ])
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
+# the chest lid with the drawing gone (build_lid_lining.py): its numbers are the ones that script prints
+lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 487.7, 431.2, visible=False,
+                  spr=sprite("sprites/lid_lining.png", 494, 346, 1, 1, 0, 0.7031, pass_through=True))
+
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
-           balloon_drawing, teddy_bear, toy_boat, *attic_art]
+           balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
 
 
 # ── 4. items, the combination, the colour lock ───────────────────────────────────────────────────────────────────
@@ -402,7 +435,7 @@ color_lock = {
                  key("Yellow", "#f2d05a"), key("Green", "#6cbd5c"), key("Blue", "#3c9de0"),
                  key("Blue", "#4a7fd0"), key("Purple", "#a46ab2")],
         "solution": ["Red", "Yellow", "Blue", "Green"],
-        "fail_text": ["Boop! The buttons blink and start over.", "Not quite! The buttons blink again."],
+        "fail_text": ["Boop! Not that one. Let me try again!", "Boop! Not quite. The buttons blink and start over."],
         "columns": 2,
         "look": "wood",
         "fail_sound": "audio/sfx/boop_wrong.mp3",
@@ -412,6 +445,8 @@ color_lock = {
     "on_solve": [
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
+        DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")]),
+        DELAY(9.6, [SAY("Left to right, just like reading! Grandpa's going to be so proud.")]),
         PTS("door", 4),
     ],
     # a miss after seeing the drawing turns on the hint that names the colours
@@ -448,24 +483,27 @@ attic = {
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
-                "tilly_climb", "tilly_climb_down"],
+                "tilly_climb", "tilly_climb_down", "door_rim_front"],
     "hints": [
-        H("Look at everything in the attic. Tilly loves to explain things!"),
-        H("Something shiny is stuck down in the crack in the floor. It's too deep for fingers.",
+        H("I should look at everything in the attic. Grandpa hid clues all over!"),
+        H("Something shiny is down in the crack in the floor. It's too deep for my fingers.",
           [KEY_INSIDE, NHAS("magnet_on_string")]),
-        H("The toy shelf has a magnet. The rocking horse has a yo-yo. Pick them both up!",
+        H("The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!",
           [KEY_INSIDE, ANY(ST("toy_shelf", "has_magnet"), ST("rocking_horse", "has_yoyo"))]),
-        H("Click the magnet in your Items, then click the yo-yo. Tie them together!", [HAS("magnet"), HAS("yoyo")]),
-        H("Now click the magnet-on-a-string, then click the crack in the floor to go fishing.",
+        H("I'll click my magnet in my Items, then click my yo-yo. I can tie them together!",
+          [HAS("magnet"), HAS("yoyo")]),
+        H("Now I click my magnet on a string, then the crack in the floor. Time to go fishing!",
           [HAS("magnet_on_string"), KEY_INSIDE]),
-        H("A little key! Click it in your Items, then click the toy chest.", [HAS("little_key")]),
-        H("The chest is open. Look inside it! Grandpa left something in the lid.",
+        H("A little key with a star! I'll click it, then click the toy chest. It has a star too.", [HAS("little_key")]),
+        H("Wiggle, wiggle... wait for it!", [ST("floor_crack", "empty"), NHAS("little_key"), ST("toy_chest", "locked")]),
+        H("The chest is open! I should look inside. Grandpa left something in the lid.",
           [ST("toy_chest", "open"), NOFLAG("drawing_seen")]),
-        H("Grandpa's drawing has four balloons. Look at them from left to right, and press the same colors on the "
-          "door!", [FLAG("drawing_seen"), DOOR_LOCKED]),
-        H("The balloons go red, yellow, blue, green. Press the door's buttons in that order!",
+        H("The balloons go red, yellow, blue, green. I press the door's buttons in that order!",
+          [FLAG("drawing_seen"), DOOR_LOCKED],
+          nudge="Grandpa's drawing has four balloons. I look at them from left to right, like reading!"),
+        H("Red, yellow, blue, green. That's the order! I press the door's buttons just like that.",
           [FLAG("lock_missed"), DOOR_LOCKED]),
-        H("The door is open! Click it to go down for cocoa.", [ST("round_door", "unlocked")]),
+        H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")]),
     ],
     "background_file": "backgrounds/attic.webp",
     # lantern, lamp, the rainy window, and the key's glint in the crack (which goes out once she has the key)
@@ -475,7 +513,7 @@ attic = {
     "walk_area": {
         "floor": [[22, 610], [255, 578], [264, 524], [518, 520], [525, 550], [739, 550], [746, 584], [739, 712],
                   [462, 712], [462, 552], [318, 552], [318, 712], [22, 712]],
-        "depth_scale": {"far_y": 470, "far": 0.7, "near_y": 712, "near": 1},
+        "depth_scale": {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1},
     },
     "lighting_variants": [
         {"when": [ST("floor_crack", "empty")], "lighting": {"flicker": True, "lights": [LANTERN, LAMP, WINDOW]}},
@@ -487,11 +525,12 @@ chest_closeup = {
     "name": "Inside the Toy Chest",
     "background_key": "chest_closeup",
     "back_label": "Attic",
-    "objects": ["balloon_drawing", "teddy_bear", "toy_boat"],
+    "objects": ["balloon_drawing", "teddy_bear", "toy_boat", "lid_lining"],
     "hints": [
-        H("Look at Grandpa's drawing. You can take it with you, too!"),
-        H("Look at the balloons from left to right. Those are the colors for the door!", [F("drawing_seen")]),
-        H("The balloons go red, yellow, blue, green. Press the door's buttons in that order!", [FLAG("lock_missed")]),
+        H("I should look at Grandpa's drawing. I can take it with me, too!"),
+        H("The balloons go red, yellow, blue, green. Those are the colors for the door!", [F("drawing_seen")],
+          nudge="I look at the balloons from left to right. Those are the colors for the door!"),
+        H("Red, yellow, blue, green. I press the door's buttons in that order!", [FLAG("lock_missed")]),
     ],
     "background_file": "backgrounds/chest_closeup.webp",
     "on_enter": [SF("chest_visited")],   # for the drawing_missed event below
@@ -502,9 +541,9 @@ chest_closeup = {
 metadata = {
     "id": "tilly-and-the-attic-door",
     "title": "Tilly and the Attic Door",
-    "description": "Tilly is playing in Grandpa's attic when the little round door clicks shut. Grandpa's cocoa is "
-                   "waiting downstairs. Can you help her find the way out?",
-    "tagline": "Grandpa's cocoa is ready, but the attic door wants a puzzle first.",
+    "description": "Grandpa has turned the little round attic door into a puzzle, and the first cup of cocoa goes to "
+                   "whoever opens it. Can you help Tilly find his clues?",
+    "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
     "author": "builder",
     "difficulty": "easy",
     "estimated_minutes": 10,
@@ -551,7 +590,8 @@ setting = {
         "talk": ["\"Hello, {object}!\" It doesn't say anything back.", "I tell the {object} a secret. It keeps it.",
                  "The {object} is a very good listener. A very quiet one."],
         "move": ["I can't go in there, silly!", "That's not a door. The door is the round one!"],
-        "use_item": ["Hmm. That doesn't work.", "Nope. Not that.", "I don't think that's what that's for."],
+        "use_item": ["Hmm. The {item} doesn't do anything to the {object}.", "I try the {item}. Nope! Not for the "
+                     "{object}.", "Silly me. The {item} isn't for the {object}."],
         "empty": {   # clicks on nothing
             "look": ["Just the attic wall. And some dust bunnies.", "Nothing there. Just the rain going pitter-patter.",
                      "I look and look. Nope, nothing."],
@@ -567,6 +607,8 @@ setting = {
         },
     },
     "max_score": 20,
+    "score_format": "{score} of {max} stars!",
+    "item_tip": "Ooh, my Items! I click one, then click something in the room to try it.",
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {"hold_seconds": 0.2, "fade_seconds": 0.8},   # play fades straight into the drawn attic
@@ -598,17 +640,20 @@ phases = [{
     "on_enter": [DELAY(1.2, [
         SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
         DELAY(6.4, [
-            SAY("I was playing hide-and-seek with Biscuit the cat when the little round door went CLICK.", "intro_2",
-                lock=True),
-            DELAY(5.54, [
-                SAY("Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to "
-                    "work it out!", "intro_cocoa", lock=True),
+            SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine."),
+            DELAY(5.6, [
+                SAY("He hid clues all over the attic. Okay, Tilly. Think!"),
             ]),
         ]),
     ])],
 }]
 
 events = [{
+    "id": "combine_idea",
+    "description": "She holds the magnet and the yo-yo for the first time: the idea, said once",
+    "trigger": ALL(HAS("magnet"), HAS("yoyo")),
+    "effects": [DELAY(4.6, [SAY("Ooh! What if I tie my magnet to my yo-yo?")])],   # after her pickup line
+}, {
     "id": "drawing_missed",
     "description": "She leaves the open chest's close-up without looking at the drawing",
     "trigger": ALL(INV("attic"), ST("toy_chest", "open"), NOFLAG("drawing_seen"), FLAG("chest_visited")),
@@ -620,7 +665,8 @@ scenario = {
     "metadata": metadata,
     "setting": setting,
     "views": [attic, chest_closeup],
-    "flags": {"drawing_seen": "false", "lock_missed": "false", "chest_visited": "false"},
+    "flags": {"drawing_seen": "false", "code_seen": "false", "lock_missed": "false", "chest_visited": "false",
+              "teddy_said_night": "false"},
     "items": items,
     "combinations": combinations,
     "objects": objects,

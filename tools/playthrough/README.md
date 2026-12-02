@@ -37,6 +37,7 @@ call it. Each step's lines go in the log; a screenshot is taken after it. Write 
 | `examine` | `item`, optional `verb` | looks at (or uses a verb on) an item in the inventory |
 | `back` | | the close-up's back button |
 | `keypad` | `keys` | clicks the open keypad's real buttons (`data-key`), logs what the keypad shows after |
+| `closewidget` | `within` (ms, default 5000) | waits for a puzzle widget to open (one may open a few seconds after a line), then closes it as a player does: its Step away button, else Escape. Nothing open is fine; one that stays open is a route error |
 | `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
 | `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
 | `note` | `text` | a heading in the log and the walkthrough (not a step) |

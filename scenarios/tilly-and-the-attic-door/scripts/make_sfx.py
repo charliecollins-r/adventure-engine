@@ -9,7 +9,6 @@
   audio/sfx/cushion.mp3        the armchair's cushion squashing as she climbs in
   audio/sfx/chest_rattle.mp3   the locked lid rattling as she tugs it
   audio/sfx/top_spin.mp3       the spinning top whirring on the shelf
-  audio/sfx/raisin_plop.mp3    the raisin dropping back into the crack (before the sad trombone)
   audio/sfx/mrrp.mp3           Biscuit waking up to follow Tilly out
   audio/sfx/door_chime.mp3     a warm music-box chime under the round door opening
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
@@ -87,8 +86,6 @@ whirr = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 
 env = np.clip(tt / 0.08, 0, 1) * np.clip((2.2 - tt) / 0.6, 0, 1)
 out(band(whirr * env + 0.2 * rng.standard_normal(len(tt)) * env, 150, 3000), 'top_spin', lufs=-20)
 
-# the raisin going back in the crack: a tiny tap, then a smaller one further down
-out(place(0.7, [(0.0, knock(0.12) * 0.8), (0.32, knock(0.1) * 0.35)]), 'raisin_plop', lufs=-21, short=True)
 
 # Biscuit waking: a little rising "mrrp" (a voiced chirp: a harmonic tone bending up, through a nasal band)
 tt = t(0.42)

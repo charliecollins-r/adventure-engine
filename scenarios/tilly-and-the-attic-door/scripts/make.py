@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Rebuild Tilly and the Attic Door's scenario.json, check it, prove it can be finished, play it: one command.
 
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py art              # every picture the scripts make, in order
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py audio            # synthesised sounds, then voice/step levels
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py repro            # rebuild art + audio in a temp copy: do the
+                                                                                 # committed files come out the same?
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py scenario         # scenario.json from build_scenario.py
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings)
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, then rebuild scenario.json
                                                                                  # in a temp dir: exit 1 if it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py play [dir]       # playthrough, tour, audio, script
-    python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # scenario, check, prove
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
-The art and sound scripts (build_sprites.py, make_sfx.py...) are run by hand when their raw material changes: see
-scripts/README.md. `play` needs the dev server (cd client && npm run dev) and Playwright with Chromium.
+The art and sound steps run every script in the order their inputs need (see scripts/README.md for what each reads
+and writes); they need Pillow, NumPy, OpenCV and ffmpeg. `play` needs the dev server (cd client && npm run dev) and Playwright with Chromium.
 """
 import difflib, os, subprocess, sys, tempfile, time
 
@@ -27,6 +31,40 @@ def run(cmd, cwd=ROOT):
     print(f'\n$ {" ".join(cmd)}   (in {os.path.relpath(cwd, ROOT)})', flush=True)
     subprocess.run(cmd, cwd=cwd, check=True)
     print(f'  done in {time.time() - t:.0f} s', flush=True)
+
+# The order matters: each script reads what the ones before it write (README.md has the table).
+ART = ['build_paint_edits.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
+       'build_drawing_item.py', 'build_sprites.py', 'draw_window_rain.py', 'build_win_standin.py']
+AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py']
+
+def art(where=SCN):
+    for f in ART:
+        run([sys.executable, os.path.join(SCRIPTS, f)], cwd=where)
+
+def audio(where=SCN):
+    for f in AUDIO:
+        run([sys.executable, os.path.join(SCRIPTS, f)], cwd=where)
+
+def repro():
+    """Rebuild every picture and sound in a temp copy of the scenario and compare them with the committed files by
+    hash: what differs was hand-edited or comes from a script that changed. Writes nothing in the repo."""
+    import hashlib, shutil
+    digest = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = os.path.join(tmp, 'scenarios', ID)
+        shutil.copytree(SCN, copy)
+        os.symlink(os.path.join(ROOT, 'tools'), os.path.join(tmp, 'tools'))     # the scripts import tools/ by path
+        before = {os.path.relpath(os.path.join(d, f), copy): digest(os.path.join(d, f))
+                  for d, _, fs in os.walk(copy) for f in fs}
+        art(copy); audio(copy)
+        changed = sorted(r for r, h in before.items() if os.path.exists(os.path.join(copy, r))
+                         and digest(os.path.join(copy, r)) != h)
+    if changed:
+        print(f'\n  repro: {len(changed)} file(s) came out different from the committed ones:')
+        for r in changed:
+            print('    ' + r)
+        sys.exit(1)
+    print('\n  repro: every picture and sound rebuilds to the committed bytes')
 
 def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON])
@@ -56,7 +94,8 @@ def check_strict():
 
 # The whole game, exhaustively (a few hundred states). The keypad lets the search guess the code, so the clue is
 # proven reachable on its own too.
-GOALS = [('the win', ['--goal', 'win']), ('the clue (the drawing seen)', ['--goal', 'flag:drawing_seen=true'])]
+GOALS = [('the win', ['--goal', 'win']), ('the clue (the drawing seen)', ['--goal', 'flag:drawing_seen=true']),
+         ('the code on screen', ['--goal', 'flag:code_seen=true'])]
 
 def prove():
     for name, args in GOALS:
@@ -74,8 +113,8 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     print(f'\n  playthrough written to {out}')
 
-STEPS = {'scenario': scenario, 'check': check, 'prove': prove, 'play': play}
-ALL = ['scenario', 'check', 'prove']
+STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'play': play}
+ALL = ['art', 'audio', 'scenario', 'check', 'prove']
 
 if __name__ == '__main__':
     args = sys.argv[1:]
