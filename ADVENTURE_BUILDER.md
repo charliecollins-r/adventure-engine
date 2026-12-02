@@ -32,7 +32,7 @@ This guide covers everything you need to build a scenario package for the Advent
 15. [Phases](#phases)
 16. [Win & Lose Conditions](#win--lose-conditions)
 17. [Advanced Features](#advanced-features)
-18. [Developer Tools](#developer-tools)
+18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
 20. [Design Patterns](#design-patterns)
 21. [Art Direction](#art-direction)
@@ -1491,7 +1491,7 @@ Noise is a global value (0-100) that tracks how much sound the player makes. Use
 
 ---
 
-## Developer Tools
+## Builder Tools
 
 Two tools help you visually verify and fine-tune your scenario during development, and two command-line checks prove it's playable:
 
@@ -1585,6 +1585,19 @@ Hotspots render with colored borders: red for navigation objects (`nav_*`), gold
 
 ---
 
+
+### Music and sound from code
+
+No composer or sound library yet? Write the stand-ins as code, and replace them file by file later:
+
+```bash
+# A song is a small JSON file: tempo, chords and notes, played by AdLib-style FM voices (bass, harmonica, pad, brass, drums...)
+python3 tools/chiptune.py scenarios/my-scenario/audio/songs/theme.json scenarios/my-scenario/audio/theme.mp3
+python3 tools/chiptune.py --voices
+```
+
+`tools/sfx.py` is a Python library of effect and room-bed recipes (`clank`, `slam`, `knock`, `flush`, `buzz`, `drip`, `chime`, brass stings, `wind`, `hum`, `hiss`, ...) with `at()` to place a sound in a loop (`far=True` for "down the corridor"), `load()` for real recordings and `save()` to master at an exact loudness. Isolation's `scenarios/isolation/scripts/make_audio.py` builds its whole soundtrack this way; the agent guide (`.claude/skills/scenario-builder/SKILL.md`, "Music and Effects From Code") explains how to write a cue that works.
+
 ## Registration & Testing
 
 ### Register Your Scenario
@@ -1616,7 +1629,7 @@ cd client
 npx tsc -b
 ```
 
-This checks the engine code, not your JSON. For the JSON, use `tools/validate-scenario.mjs` and `tools/softlock-search.mjs` (see [Developer Tools](#developer-tools)).
+This checks the engine code, not your JSON. For the JSON, use `tools/validate-scenario.mjs` and `tools/softlock-search.mjs` (see [Builder Tools](#builder-tools)).
 
 ### Common Issues
 

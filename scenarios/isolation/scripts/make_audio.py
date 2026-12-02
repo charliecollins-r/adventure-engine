@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Isolation's sound: room beds, effects and music, built from code plus a few CC0 recordings in audio/source/.
+
+Run from the scenario folder: python3 scripts/make_audio.py   (Python 3 with NumPy, and ffmpeg)
+
+Recipes come from the repo's tools/sfx.py (effects and beds) and tools/chiptune.py (music written as song files in
+audio/songs/). Real recordings replace any stand-in file by file, at the same path. The originals in audio/source/
+are never written to; credits are in audio/CREDITS.md and metadata.credits.
+
+Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
+song file (-22 to -26, the ending -16).
+"""
+import glob, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+import sfx, chiptune, json
+
+COUGH = 'audio/source/cough_owlstorm_151217.wav'                                   # OwlStorm, CC0
+FENCE = 'audio/source/fence_rattle_fartmuffin_571421.mp3'                           # FartMuffin, CC0
+L = 45                                                                              # bed loop length, seconds
+
+def beds():
+    # lights out: faint room tone, and a man coughing a few cells down the tier, twice per loop
+    cough = sfx.load(COUGH)
+    sfx.save(sfx.bed(L, [sfx.hum(L, 60, 0) * 0.15, sfx.noise(L, None, 300, 'brown') * 0.05,
+                         sfx.at(cough, 9.0, L, far=True),
+                         sfx.at(sfx.load(COUGH, pitch=0.89), 31.5, L, gain=0.7, far=True)]),
+             'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
+    # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
+    sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(1 + 0.05 * (i % 3)), 3.5 + 7.3 * i, L, gain=0.25) for i in range(6)],
+                         sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
+             'audio/ambient_cell.mp3', lufs=-30, loop=True)
+    # the yard: wind, and the chain-link rattling in a gust (the first part of FartMuffin's recording), twice per loop
+    rattle = sfx.load(FENCE, 0.1, 3.2)
+    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.1, 3.2, pitch=0.92), 27, L, gain=0.6)]),
+             'audio/ambient_yard.mp3', lufs=-30, loop=True)
+    # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
+    sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(1.2 + 0.1 * (i % 2)), 1.7 + 2.9 * i, L, gain=0.35) for i in range(15)]]),
+             'audio/ambient_showers.mp3', lufs=-30, loop=True)
+    # the pipe chase: steam hissing, a boiler throbbing deep in the walls, the brick dripping
+    sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L), *[sfx.at(sfx.drip(0.8), 4.1 + 6.6 * i, L, gain=0.4, far=True) for i in range(6)]]),
+             'audio/ambient_chase.mp3', lufs=-30, loop=True)
+    # the chow hall: the tubes' hum and trays and cutlery clattering
+    sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(1.6 + 0.3 * ((i * 7) % 4)), 1.3 + 2.6 * i + (i % 3) * 0.4, L, gain=0.18 + 0.1 * (i % 2), far=True) for i in range(17)]]),
+             'audio/ambient_chow.mp3', lufs=-30, loop=True)
+
+EFFECTS = {   # file: (recipe, loudness)
+    'slot_clank':   (lambda: sfx.clank(), -18),
+    'door_slam':    (lambda: sfx.slam(), -17),
+    'pipe_knock':   (lambda: sfx.knock(3), -18),
+    'flush':        (lambda: sfx.flush(), -20),
+    'saw_rasp':     (lambda: sfx.rasp(8), -19),
+    'drone_buzz':   (lambda: sfx.buzz(4.5), -18),
+    'camera_servo': (lambda: sfx.servo(), -22),
+    'padlock_snap': (lambda: sfx.snap(), -17),
+    'pickup':       (lambda: sfx.chime(), -18),
+    'score':        (lambda: sfx.brass([523.3, 659.3, 784.0, 1046.5], 0.09, 0.5), -18),
+    'death':        (lambda: sfx.brass([329.6, 311.1, 293.7, 277.2], 0.32, 1.1, vib=0.012), -16),
+}
+
+def effects():
+    for name, (make, lufs) in EFFECTS.items():
+        sfx.save(make(), f'audio/{name}.mp3', lufs=lufs)
+
+def music():
+    for path in sorted(glob.glob('audio/songs/*.json')):
+        name = os.path.basename(path)[:-5]
+        chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
+
+if __name__ == '__main__':
+    what = sys.argv[1:] or ['beds', 'effects', 'music']
+    for step in what:
+        globals()[step]()
+        print('made', step)

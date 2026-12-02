@@ -68,9 +68,9 @@ The engine is completely generic. It reads your JSON, builds the game state, ren
 
 ---
 
-## The Developer Ecosystem
+## The Builder Ecosystem
 
-Adventure Engine is designed as a **platform for scenario authors**. Third-party developers create self-contained **scenario packages** — a folder containing a JSON definition, background images, audio files, and item icons — and the engine plays them without modification.
+Adventure Engine is designed as a **platform for scenario authors**. Builders (anyone making an adventure) create self-contained **scenario packages** — a folder containing a JSON definition, background images, audio files, and item icons — and the engine plays them without modification.
 
 The vision: a community of creators building adventures across every genre — horror, mystery, sci-fi, fantasy, kids, comedy — all sharing the same engine, the same schema, and the same tooling. One format, infinite stories.
 
@@ -189,6 +189,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 | [The Pharaoh's Architect](scenarios/the-pharaohs-architect/) | Historical | 24 | Hard |
 | **[The Harvest](scenarios/the-harvest/)** | **Sci-Fi Epic** | **70** | **Nightmare** |
 | [Tilly and the Attic Door](scenarios/tilly-and-the-attic-door/) | Kids' escape room (made by an AI agent from one prompt) | 2 | Easy |
+| [Isolation](scenarios/isolation/) | Three-room prison break in 1990 VGA style (made by an AI agent from one prompt; art to come) | 5 | Medium |
 | [Blackwood Manor](scenarios/blackwood-manor/) | Gothic Mystery | -- | *Design only* |
 | [The Clockmaker's Secret](scenarios/the-clockmakers-secret/) | Steampunk | -- | *Design only* |
 
@@ -256,13 +257,15 @@ All sprites (character and object) support JSON-configurable shadows with offset
 ### Progressive Hints
 Per-view hint arrays in the scenario JSON. The engine evaluates conditions and returns the most specific matching hint. A floating "?" button shows hints as a message overlay. Players can never softlock — hints always point toward the next step.
 
-### Developer Tools
+### Builder Tools
 Built-in tools for scenario authors:
 
 - **In-game Dev Panel** (`?dev` URL param) — collapsible side panel with 5 tabs: Views (jump to any view with metadata badges), Objects (position/size/visibility/state inspector), Character (live sprite animation preview), Sprites (browse all sprite sheets), Export (copy-to-clipboard position data). Auto-enables debug hitbox overlays and skips intro.
 - **Visual Editor** (`/editor.html`) — standalone visual editor with actual animated sprite rendering. Drag/resize hotspot boxes, position character and object sprites, adjust shadow properties with real-time sliders, toggle overlays, and export changes in 3 formats.
 - **Scenario validator** (`node tools/validate-scenario.mjs <scenario.json>`) — catches what parses fine but silently breaks play: duplicate keys, `use_item` with no item, object IDs used as item IDs, dangling references, malformed lights, missing assets, off-screen pickups.
 - **Hotspot preview** (`node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image new.webp]`) — renders a background, or a raw image you're about to install, at game resolution with every hotspot, sprite anchor and the character's footprint drawn on, so art and clicks can be checked against each other.
+- **Music from a text file** (`python3 tools/chiptune.py song.json out.mp3`): a song written as JSON (tempo, chords, notes) rendered with AdLib-style FM voices to a seamlessly looping, loudness-matched MP3. An agent can compose a whole score this way.
+- **Stand-in effects and room beds** (`tools/sfx.py`): recipes for clanks, slams, knocks, drips, drones, stings, wind, hum and steam, plus placing real recordings in a loop and mastering to an exact loudness.
 - **Soft-lock search** (`node tools/softlock-search.mjs <scenario.json> --goal <expr>`) — explores every reachable game state with the real engine and reports any state from which the goal can no longer be reached, plus deaths and the shortest win.
 
 <p align="center">
@@ -326,7 +329,7 @@ The player character is a bearded human in a green tunic, rendered as a pixel-ar
 
 | Document | What It Covers |
 |----------|---------------|
-| [**ADVENTURE_BUILDER.md**](ADVENTURE_BUILDER.md) | How to create scenario packages — the third-party developer guide |
+| [**ADVENTURE_BUILDER.md**](ADVENTURE_BUILDER.md) | How to create scenario packages — the builder's guide |
 | [**TECHNICAL_DEEP_DIVE.md**](TECHNICAL_DEEP_DIVE.md) | Engine internals and architecture — how the engine works under the hood |
 | [**docs/SCENARIO_SCHEMA.md**](docs/SCENARIO_SCHEMA.md) | Complete JSON schema reference (1700+ lines, 30 design patterns) |
 | [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) | ScenarioEngine class walkthrough, condition/effect system, rendering pipeline |
@@ -381,7 +384,7 @@ adventure-engine/
 |   |   +-- scripts/                  Build scripts (vent maze, map, glyphs, idle sheet, close-up, walkthrough images) + playthrough/ harness
 |   |   +-- walkthrough.md            Act 1 walkthrough
 |   |   +-- walkthrough/              Walkthrough screenshots + diagrams (generated)
-|   +-- ... (15 scenarios total)
+|   +-- ... (17 scenarios total)
 |
 +-- docs/                             Engine-level documentation
 |   +-- ARCHITECTURE.md               Engine internals deep dive
@@ -394,7 +397,7 @@ adventure-engine/
 +-- tools/                            Node scripts: validator, soft-lock search, hotspot preview,
 |                                     chroma-key sprite processing, sprite splicing, voiceover
 |
-+-- ADVENTURE_BUILDER.md              Third-party developer guide
++-- ADVENTURE_BUILDER.md              The builder's guide
 +-- TECHNICAL_DEEP_DIVE.md            Engine architecture reference
 +-- CLAUDE.md                         AI agent project context
 +-- README.md                         You are here

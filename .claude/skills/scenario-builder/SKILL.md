@@ -37,6 +37,68 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
 15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the five-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
+
+**Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
+
+### The Human's Part Is Taste, Not Testing
+
+Building with Adventure Engine should feel like magic: the human brings an idea, the pictures and sounds the runbook asks for, and their taste. **Everything else is the agent's job, and that includes finding every problem before the human does.** Never hand over a scenario for a "first look" that a human has to debug. Isolation was built this way: the owner only followed the runbook and dropped in pictures, and every check below was the agent's.
+
+**Before saying "ready for your first look", the agent has done all of this:**
+1. **Proven it can be finished.** The validator shows 0 errors, and the soft-lock search finishes with 0 soft-locked states, whole or in milestones (Validate and Prove Solvable, section 10).
+2. **Audited the script with fresh eyes**, three ways at once (three sub-agents if you can start them, each handed the script dump and nothing of your conclusions):
+   - **The story:** does it hold together, is it rich? Each character needs a want and a moment, and the hero needs a past that pays off at the end. Do names, numbers and times agree everywhere?
+   - **Every line as it will be read aloud:** voice, repetition, typos, numbers and abbreviations a voice will misread, lines that mix speakers.
+   - **Text against the logic:** lines no player can reach, lines that lie about the game state, a character who knows things they haven't been told, hints that don't match the real solution, deaths that come without a warning.
+
+   Fix what they find, then search for soft-locks again.
+3. **Played it through in the browser** from the title screen to the win, the way a player would, through real clicks (a Playwright script that follows the winning route). Take a screenshot of every room in every state it can be in: day and night, before and after each change, each pose, each person. Look at them all. Also check that every death plays and that Undo comes back from it.
+4. **Checked the sound:** every room has a bed and music, every effect fires at its moment, and the loudness is measured, not guessed.
+5. **Written down what's still a stand-in** (placeholder art, synthesised sound, unvoiced lines), so the human knows what a first look will and won't show.
+
+**Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
+
+### The Review Panel: Five Personas, Three Rounds
+
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of five personas, fix what they find, and do it three times.** Only then report to the human.
+
+**The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
+
+| Persona | Who they are | What they judge |
+| --- | --- | --- |
+| **The Critic** | Reviews adventure games for a living and expects a lot, because Adventure Engine promises a lot. Has played every Sierra and LucasArts classic and the best modern ones. | Is it actually good? Story, characters, writing, humour, pacing, the ending. Would they recommend it? A score out of 10, with no grade inflation. |
+| **The Adventure Veteran** | A die-hard who loves hard puzzles and hates unfair ones. | Puzzle logic and fairness, clues before the need, deaths warned first, no pixel hunts, no moon logic, every obvious action answered. |
+| **The Casual Player** | Plays in twenty-minute sessions, won't read a manual, quits when stuck or bored. | The first five minutes, knowing what to do next, the hints, frustration points, whether they'd come back tomorrow. |
+| **The Builder** | A developer deciding whether to make their own adventures with this engine. | Does this showcase what the engine can do? Is the package clean (scripts, docs, runbooks)? Could they build something like it? What's missing from the tools? |
+| **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), sprites that sit in their rooms, animation, sound in every room, loudness, anything that looks or sounds placeholder. |
+
+Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic.
+
+**What each persona gets.** They review what a player sees, so give them the playthrough, not just the code:
+- **The playthrough log:** a Playwright run of the winning route through the real game. Every action, the line it printed, and a screenshot after each step.
+- **A tour:** a screenshot of every room in every state (day and night, before and after each change), every pose and person, every death screen and the win.
+- **The script dump:** every line with its location and conditions. The scenario's design doc goes in too.
+- **The game itself**, running locally: they may drive it in Playwright to try things off the main route. The Veteran and the Casual Player should.
+- **The audio:** the file list, and the loudness and length of each file. A persona can't hear, so the Art and Sound Director judges from that list.
+
+Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
+
+**The three rounds.**
+1. **Round 1:** the panel reviews. Merge the five reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
+2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
+3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
+
+Keep the human out of these rounds. The only things to ask for are the ones you cannot make yourself: a picture that must be re-generated (give the complete runbook step), or a recording. Batch those asks into the final report rather than stopping to ask.
+
+**The report.** One doc for the human, with the verdict as its first line:
+- 🟢 **Ready for your first look**, or 🔴 **Not ready yet** (🟡 if it is playable but held back by something only the human can supply).
+- Under it: why, in two or three sentences, and each persona's score in round 1, 2 and 3.
+- Then what the human must provide, if anything: each item as a complete runbook step.
+- Then what changed across the rounds, and what is still a stand-in.
+
+Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
+
 ### Fast path: a playable one-room adventure in minutes
 
 A one-room escape needs only sections 4, 7 and 10. Art and audio can come later; the room plays without them.
@@ -144,6 +206,15 @@ Before you send the human a single image prompt, write the scenario's **whole ar
    - **a pose for every physical interaction** of the hero (riding, sitting, tugging, climbing): see The Showcase Recipe, and always attach a true-size reference.
 5. **Item icons**, one per inventory item, including crafted ones.
 
+**Runbooks are complete and inline.** Put the art list in one doc as numbered steps, and make every step stand on its own:
+- **The pictures to attach are embedded right in the step**, in the order to attach them: masks, true-size references, the approved room painting, model sheets. Upload them into the doc.
+- **One complete, copy-ready prompt per step**: never an opening, middle and closing for the human to stitch together.
+- **What to do with the result**, at the end of the step.
+
+Never write "the file I sent you", "the picture from Step N" or "attach what it says". When a step needs a picture that doesn't exist yet (an earlier step's result), embed it into that step as soon as it arrives. Remove steps once they are done, so the runbook only shows what's left.
+
+**Never number the features in a picture prompt.** Gemini paints the numbers onto the picture. Write each feature as its own sentence instead.
+
 **How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
 
 **Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
@@ -198,6 +269,7 @@ palette colors]. No text, no UI elements, no characters.
 
 ### Prompt Tips That Actually Work
 
+- **Never number the features in a room prompt** ("1) a bunk 2) a shelf"): Gemini paints the numbers onto the wall as labels. Write each feature as its own sentence, and say: "Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture." Sprite sheets that list their frames need the same sentence.
 - If results are too bright/friendly, add: "dark atmosphere, muted colors, unsettling"
 - If results have wrong aspect ratio, re-emphasize "16:9 aspect ratio, 1920x1080"
 - If you get 3D renders, add: "hand-painted, painterly style, lush detailed backgrounds"
@@ -302,6 +374,74 @@ Look for fringe, holes keyed through the object, stray specks, and enclosed gaps
 - Sprite `position` is the **bottom-center** in 960×720 space (plain hotspots use top-left). Rest it on a surface that matches the object's description.
 - Inventory icon: 326×273 transparent PNG, object fitted into 240×230 and centered. Crafted items get their own combined icon.
 - Screenshot it in the running game (`?dev`) next to the character before you call it done.
+
+### Build Scripts: Let Code Line Up the Art
+
+Gemini never hands back a sprite that drops straight into a room: every sheet is a different size, frames drift, and things you didn't ask for come along. Don't fix pictures by hand. **Write a small Python script per kind of art that turns the raw picture into the game's sprite, every time, the same way.** Isolation (`scenarios/isolation/scripts/`) is the full worked example; copy its scripts and change the numbers.
+
+**The ground rules for these scripts**
+- **Raw in, game art out.** Save each picture exactly as it arrived under `raw/` (`backgrounds/raw/`, `sprites/raw/`, `backgrounds/edits/`, `audio/source/`) and never write to it. The script writes the finished files. Re-running it is always safe, so you can change a number and rebuild everything.
+- **One script per kind**, each printing the fields the JSON needs (frame size, columns, position, scale):
+  - `build_backgrounds.py` turns the rooms into the game's look. It applies `MERGES` (take only a box from a mask edit) and `ERASE` (paint out something an animated sprite will replace).
+  - `build_state_sprites.py` cuts the after-state of each mask edit into a sprite. With `CHANGED_ONLY` it keeps only the pixels that changed.
+  - `build_<hero>.py` builds the hero's sheets and poses.
+  - `build_people.py` and `build_props.py` handle the other characters and the things that move.
+  - `make_audio.py` builds the room beds and effects.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder. Add one block at the end per art round, wiring in what the build scripts made.
+
+**What every sheet goes through** (`frames()`, `shrink()`, `palette()` in `build_gus.py` and `build_props.py`)
+1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
+2. **Split the frames** by connected pieces, sorted into rows, then left to right.
+   - Figures that touch: cut at the emptiest column near each even split.
+   - Loose bits that belong to a frame (a smoke puff, a thread, a second hacksaw blade): group them with a dilated mask, or add the small pieces that sit inside a frame's width.
+3. **Drop what Gemini added.**
+   - A ground line: only full-width rows near the bottom. Checking the whole height also catches the fence bar behind the man and cuts him in half.
+   - A prop he leans on: the first run of columns at leg height.
+   - The thin boxes it draws round icons: big, mostly empty pieces.
+   - Something you said not to draw that touches the top edge (a shower head).
+   - A mesh square under an object: a morphological opening removes thin wires and keeps the solid object.
+4. **Scale to one size measured in the game.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 96 game pixels, a man sitting behind a table 32 to 34 from crown to table edge, a pole 5 pixels wide). Shrink with a box filter that averages colour over the figure's own pixels only. Averaging in the blue screen turns thin or dithered art (steam, drops) dark.
+5. **Line the frames up** on what must stay still:
+   - a standing figure on its head (top fifth), with its feet on the bottom row;
+   - a camera on its pole;
+   - a sheet where Gemini kept everything in place: fixed equal cells.
+6. **One palette** per character or prop (12 to 32 colours, median cut, no dither), and repaint any blue-tinted fringe dark.
+7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
+
+**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 384×216 game pixels drawn 5× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.5`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, and paste props onto them on the same grid.
+
+**Making a sprite belong in the painting**
+- **Behind painted scenery:** a man outside a chain-link gate. Paste him in, then copy the painting's own frame and rail pixels back over him and draw the chain-link lattice across him (`gate_structure()` in `build_props.py`). No mask edit needed.
+- **Behind a table or counter:** cut the sprite where the painted edge is. A diner keeps only what is above the table Gemini drew. A cook at the serving line is drawn full height, then cut at the painted counter top so the room hides his legs.
+- **An animated version of something painted** (a camera that turns): paint the original out on the game grid (`ERASE`: refill each row from the flat sky beside it), then put the sprite on the painted pole.
+  - Make it follow a cycle with `sync_cycle`: one column per second of the cycle, so it faces you exactly while the cycle says "watching".
+- **A face-on sprite in a painted opening seen at an angle** (a fan on a side wall): squash it into the opening's box and mask it with an ellipse.
+- **A prop on an existing state sprite** (a tray on the open food slot): composite it into that sprite instead of adding an object.
+- **Poses** (kneeling, crawling, hooking the sock): use a hidden `pass_through` sprite object. Show it with `start_hiding` and put it away in a `delay_then`, with `walk_to` first so he walks there. If another sprite anchors lower and covers the pose, give the pose `layer: "front"`.
+
+**Re-prompt, don't repair.** When the picture itself is wrong, ask Gemini again with a fixed prompt and keep the code for alignment and keying. Examples of a wrong picture: a painted background instead of blue, the figure cut off at the thighs, its own doorway or counter, numbers painted on the wall, the wrong object. What happened on Isolation, and the answer each time:
+
+| What came back | What to do |
+| --- | --- |
+| Gemini wrote the prompt's "1) 2) 3)" on the wall | Re-prompt with features as plain sentences, plus: do NOT draw any numbers, digits, labels or captions |
+| A figure on a blue-grey kitchen background | Re-prompt: "Background: one solid, flat, pure blue (#0000FF) from edge to edge behind both rows and every frame" |
+| A guard cut off at the thighs, leaning on a doorway it drew | Re-prompt: "each drawn as a full figure from the top of the head to the feet… Draw ONLY the people: no counter, no doorway, no table, no wall, no floor" |
+| Facing the wrong way | Mirror it in the script |
+| An extra frame (a third radio) | Use it if it fits (the cleaned radio) or skip it (`None` in the names list) |
+| The wrong object (a spoon for a bent spork) | Use it as a stand-in, and list a redo as optional in the runbook |
+
+**Check every piece in the running game**, in the state where it appears. Set the flags and the view with `window.__engine.runEffects([...])` in Playwright. Then screenshot the room:
+- hide the verb badge (`[data-nudge-calls]{display:none}`) when it covers the top of the picture;
+- zoom into crops;
+- look at the frames enlarged on a red backdrop, where fringes and stray pixels show.
+
+Pictures can come back fine and still fail in the room. Seen on Isolation: a pose hidden behind another sprite, a camera that never turned, drops that read as dirt on the wall.
+
+**Running the runbook.** Keep one doc with the whole art list as numbered steps:
+- **Each step is complete and inline**: the pictures to attach are uploaded and embedded in order, one copy-ready prompt, and what to do with the result.
+- **The human sends results in batches.** For each batch: read every picture, check it against its step's prompt, build, place, screenshot, commit.
+- **Then edit the doc:** delete the finished steps, embed any new result into the later steps that attach it, and update the intro line and the checklist. If a picture failed, rewrite that step's prompt in place (Step 37 became 37b) and keep its attachments.
+- **Report per batch** what went in, what was fixed in code, and what needs re-prompting.
 
 ### Sprite Sheet Layout
 
@@ -916,9 +1056,87 @@ Text is most of what the player experiences. The house style (King's Quest V/VI,
 - **Effects**: `setting.sounds` keys (`item_pickup`, `combine`, `death`, `win`, `room_transition`, plus your own) played by `play_sound`; a `game_over` takes its own `sound`.
 - **Voiced lines**: a `message` with `voice` (a clip path). `style: "radio"`, `"comms"` or `"telepathic"` adds a radio, helmet-mic or voice-in-the-head treatment; `spoken` moves the character's mouth (default: lines with a quotation mark); `lock_input: true` makes clicks wait until a line the player must hear has played.
 - **Making voices** (ElevenLabs or similar): give each line an acting cue ("deadpan, under his breath"), make one take per line, and try a small set before a big batch, because credits run out fast. Trim the silence at both ends and master every voice clip to the same loudness (the flagship uses about -16 LUFS for voices, quieter for radio voices and background beds) so no line is louder than the room. Credit the voice service and any CC-licensed sound in `metadata.credits` and a `CREDITS.md`.
+- **Room beds from free recordings**: keep the original in `audio/source/` under its creator's name and number (`cough_owlstorm_151217.wav`) and build the bed in `scripts/make_audio.py` with ffmpeg. A one-shot such as a cough becomes "down the tier" with `highpass` and `lowpass` (duller, thinner), `aecho` (a concrete corridor) and `adelay` to place it in a 30 to 60 s loop. Pitch-shift a second copy so it doesn't repeat exactly, lay it over quiet room tone, fade the loop's ends and master the bed to about -30 LUFS with `loudnorm`. Credit the recording in `metadata.credits` and `audio/CREDITS.md`, even CC0.
 - **No audio yet** is fine: leave the fields out. Name a clip only once it exists (the validator errors on missing files).
 
 **A voiced hero moves her mouth.** Give the character's `idle` and `walk` sets a `mouth` (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them. Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.
+
+
+### Music and Effects From Code
+
+A builder rarely has a composer or a sound library on day one. Don't ship a silent game: **write the stand-ins as code**. Real recordings can replace them later, file by file, at the same paths. Two repo tools do the work. Both need Python 3 with NumPy, and ffmpeg.
+
+**Music: `tools/chiptune.py` renders a song written as JSON.** Its voices are AdLib-style two-operator FM: `bass`, `pluck`, `harmonica`, `lead`, `brass`, `organ`, `pad` and `bell`, plus the drums `kick`, `snare`, `brush` and `hihat`. Keep one file per cue in `audio/songs/`:
+
+```json
+{
+  "_about": "Cell by day: a slow, lonely bass line under a tired harmonica. A minor: Am Am F E | Am Dm E Am.",
+  "tempo": 80, "loop": true, "loudness": -22,
+  "tracks": [
+    { "voice": "bass", "volume": 0.9, "repeat": 2,
+      "notes": "A1:1 E2:1 A2:1 E2:1 | A1:1 E2:1 A2:1 G2:1 | F1:1 C2:1 F2:1 C2:1 | E1:1 B1:1 E2:1 G#1:1 | A1:1 E2:1 A2:1 E2:1 | D2:1 A2:1 D2:1 F2:1 | E1:1 B1:1 E2:1 B1:1 | A1:2 E1:2" },
+    { "voice": "pad", "volume": 0.22, "repeat": 2,
+      "notes": "A3+C4+E4:4 A3+C4+E4:4 F3+A3+C4:4 E3+G#3+B3:4 A3+C4+E4:4 D3+F3+A3:4 E3+G#3+B3:4 A3+C4+E4:4" },
+    { "voice": "harmonica", "volume": 0.5, "pan": 0.2,
+      "notes": "r:32 | r:2 E4:1 A4:1 | C5:2 B4:1 A4:1 | A4:3 r:1 | G#4:2 E4:2 | r:1 E4:1 A4:1 B4:1 | C5:1 D5:1 C5:1 A4:1 | B4:2 G#4:2 | A4:3 r:1" }
+  ]
+}
+```
+
+```bash
+python3 tools/chiptune.py scenarios/<id>/audio/songs/music_cell.json scenarios/<id>/audio/music_cell.mp3
+```
+
+Notes are written `pitch:beats`. `r` is a rest, `x` is a drum hit, `A3+C4+E4` is a chord, and `|` only marks bars for reading. The tool wraps ringing notes round the loop's seam, and sets the loudness exactly (measured, then a gain and a limiter).
+
+How to write a cue that works:
+- **Start from a chord progression of eight bars**, one chord per bar: `Am Am F E | Am Dm E Am` (lonely), `C Am F G` (hopeful), `Am F Dm E` sped up (danger). Every track adds up to the same number of beats.
+- **Bass:** the chord's root on the beat, with the fifth and the octave between.
+- **Pad:** the chord itself as a held note, quietly (volume 0.15 to 0.25).
+- **Melody:** use chord tones on the strong beats and leave rests, so a melody has room to breathe. Bring it in on the second pass (`r:32` first), so the loop doesn't wear out.
+- **Moods:**
+
+  | Mood | Tempo | Instruments |
+  | --- | --- | --- |
+  | Lonely | 70 to 85 | bass, pad, harmonica or lead |
+  | At night | half tempo | bass and one high held note |
+  | Hope | 90 to 100, major key | a `brush` snare on beats 2 and 4 |
+  | Chase | 130 to 150 | bass in eighth notes, `hihat` eighths, `kick` and `snare` |
+  | Win jingle | | 4 to 8 beats with `"loop": false`: a brass arpeggio up to a held tonic, a `bell` on top |
+
+- **One theme for the whole game.** Write it once, then vary it per room (speed, key, instruments), so the score holds together.
+- **Loudness:** music under room sound sits at -22 to -26 LUFS, the win jingle at -16. Set `setting.music` (the default) and view `music` (per room; the same file carries on between rooms without restarting), with `music_volume` about 0.35.
+- **You can't hear it, so check it.** Look at a spectrogram (`ffmpeg -i x.mp3 -lavfi showspectrumpic=s=1200x400:fscale=log:stop=2000 spec.png`) to see the notes. Measure the loudness with `chiptune.loudness(path)`. Then ask the human to listen, and change notes rather than adding layers.
+
+**Effects and room beds: `tools/sfx.py` is a library of recipes.**
+- **Effects:**
+  - `clank()`: slot, latch, tray.
+  - `slam()`: heavy door.
+  - `knock()`: pipes, a wall.
+  - `flush()`, `rasp()` (a saw), `buzz()` (a drone or motor going over), `servo()` (a camera or machine turning), `snap()` (a lock giving) and `drip()`.
+  - `chime()`: pickup.
+  - `brass(notes)`: a score sting going up, a death sting going down, with `vib=`.
+- **Beds:** `hum()`, `wind()`, `hiss()`, `throb()`, `fan()` and `running_water()`.
+- **Putting a bed together:**
+  - `at(sound, start, loop_secs, gain, far=True)` places a one-shot in a loop and wraps it round the seam. `far=True` puts it down a corridor.
+  - `bed()` sums the layers.
+  - `load(path, start, end, pitch)` brings in part of a real recording.
+  - `save(x, path, lufs, loop)` masters it: effects at about -18 LUFS, beds at -30.
+
+A scenario's `scripts/make_audio.py` is a short list of these calls. Isolation's (`scenarios/isolation/scripts/make_audio.py`) builds six room beds, eleven effects and five music cues in 25 seconds:
+
+```python
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+import sfx
+L = 45
+rattle = sfx.load('audio/source/fence_rattle_fartmuffin_571421.mp3', 0.1, 3.2)    # a real CC0 recording, first 3 s
+sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9)]), 'audio/ambient_yard.mp3', lufs=-30, loop=True)
+sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
+```
+
+**Wire effects to their moments from the generator, not by hand.** Isolation's `build_scenario.py` has a cue table: a test on a message's words or an effect (`says("I flush.")`, `shows("drone")`), and the sound to play with it. A pass over every interaction, dialogue choice, delay and phase then inserts the `play_sound` effects. One table, every moment covered, and a new line with the same words gets its sound for free. A cycle's phases take a `sound` too (a camera's motor on every turn).
+
+**What a game needs**, room by room: a bed for every view, so no room is silent. Then the moments the player causes (doors, the thing that changes), pickup, score, death and win (`setting.sounds`: `item_pickup`, `score`, `death`, `win`), and one music cue per mood. Write the list into the runbook doc with what is real and what is still a stand-in.
 
 ---
 
@@ -1151,6 +1369,10 @@ Both take any path, so you can check a package before it is registered or while 
 The validator catches duplicate keys, `use_item` without `item`, object IDs used as item IDs, dangling references, missing assets, malformed lights, off-screen pickups and mis-ordered hints. The soft-lock search explores every reachable state with the real engine and reports any state from which the goal can't be reached.
 
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
+
+**Big games outgrow the default cap.** The search stops at 2,000,000 states and then says `CAPPED` (its results are only a lower bound, and "start state can win: NO" may just mean it ran out of room). About two dozen independent pickups multiply the orders a player can do things in. Raise the cap and node's memory (`node --max-old-space-size=13000 tools/softlock-search.mjs … --max 7000000`: Isolation's three rooms finished exhaustively at 2.16 million states), and prove the second half on its own from a `setting.dev_skip` shortcut with `--from-dev-skip`.
+
+**A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`.
 
 **Keypads shortcut the shortest win.** The search already knows every code, so with a keypad its shortest win can go straight to the lock and skip the clue. To prove the clue is reachable, run it again with the clue's flag as the goal (`--goal flag:code_read=true`). Don't gate the keypad on that flag just for the proof: a player who guesses the code should still get in.
 
@@ -1422,7 +1644,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 
 - **Full JSON Schema**: `docs/SCENARIO_SCHEMA.md` (1700+ lines — every field documented)
 - **Architecture**: `docs/ARCHITECTURE.md` (engine internals, data flow diagrams)
-- **Builder Guide**: `ADVENTURE_BUILDER.md` (third-party developer reference)
+- **Builder Guide**: `ADVENTURE_BUILDER.md` (the builder's reference)
 - **Example Scenario**: `scenarios/the-harvest/` (the flagship: a playable prologue, voiced lines, patrols, meters, a keypad and a rhythm widget, a 180-screen vent maze)
 - **Reference one-room escape**: `.claude/skills/scenario-builder/examples/snowbound-observatory/` (scenario.json + design.md; built cold from this guide in 105 s, validated and proven winnable)
 - **Simple Example**: `scenarios/the-lighthouse-keeper/` (3 views, straightforward)
