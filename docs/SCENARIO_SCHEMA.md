@@ -558,6 +558,7 @@ Objects can optionally render as animated sprite sheets instead of (or in additi
 | `filter` | string | no | A CSS filter for this sprite, overriding its view's `sprite_filter`. `"none"` draws it as painted (something that gives off its own light). |
 | `tether` | object | no | A safety line from a fixed point to this figure, drawn behind it: the same fields as a character placement's `tether`. |
 | `scale` | number | yes | Render scale multiplier. Rendered size = `frame_width × scale` by `frame_height × scale`. |
+| `hit_min` | number | no | A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite (The Harvest's specimen tag and probe rack use 44). An object sprite's click area is otherwise the drawn sprite, whatever its `size`. With `visual.animation: "glimmer"` the sprite also gets the room's glint. |
 
 ### Sprite Shadows
 
@@ -875,8 +876,8 @@ Conditions gate when interactions, events, and phase transitions fire.
 | `noise_above` | `threshold` | Current noise > threshold |
 | `noise_below` | `threshold` | Current noise < threshold |
 | `phase_is` | `phase` | Current game phase matches |
-| `time_after` | `seconds` | Seconds since game start > value *(not implemented: no game clock yet, so the engine treats it as true)* |
-| `time_before` | `seconds` | Seconds since game start < value *(not implemented, treated as true)* |
+| `time_after` | `seconds` | The game clock (seconds of play, see Patrols and the game clock) is at least `seconds`. Events with it in their trigger are checked as the clock runs, so they fire on time without a player action. Gate it with a view or phase so it fires where it makes sense |
+| `time_before` | `seconds` | The game clock is still under `seconds` |
 | `item_count` | `count` | Player has >= count items in inventory |
 | `is_hiding` | — | Player is currently in a hiding spot (`start_hiding`; any HAND, MOVE or item use, or walking, ends it) |
 | `patrol_near` | `patrol` | That patrol is about to come into, or is in, the room the player is in (see [Patrols](#patrols-and-the-game-clock)) |
@@ -939,7 +940,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `stop_hiding` | — | Player leaves hiding. |
 | `transform_item` | `item`, `into` | Replace one inventory item with another, in the same inventory slot. |
 | `trigger_event` | `event` | Manually fire a named event. *(Not implemented yet: no-op.)* |
-| `visual_cue` | `cue` | Client-side visual effect: `"shake"`, `"flash"`, `"flicker"`, `"dim"`, `"red_pulse"`. *(Not implemented yet: no-op.)* |
+| `visual_cue` | `cue`, `shake`?, `color`?, `seconds`? | A screen cue, drawn like a patrol's `warn_cue`: `"shake"` jiggles the picture (2.5 px, with a faint red pulse), `"red_pulse"` pulses red at the edges (2.4 s); `"flash"`, `"flicker"` and `"dim"` give a short pulse (pale, pale, black). `shake` (px), `color` ([r, g, b]) and `seconds` tune it. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image overlay. `layers: [{image, when?}]` are drawn over it while their conditions hold (map layers: the routes the colony scratched onto your map). Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks to dismiss. For a close-up the player can interact with, use a sub-view with `back_label` instead. |
 | `show_dialogue` | `prompt`, `choices` | Show a dialogue choice overlay. `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
 | `open_widget` | `widget` | Open an overlay puzzle widget (e.g. a `keypad`) by id. See Puzzle Widgets → Overlay Widgets. |
@@ -1349,7 +1350,7 @@ Named events triggered by conditions. For narrative beats and timed occurrences.
 
 Events are evaluated after every player action (interaction, item use, combination, dialogue choice, widget entry, and the back button out of a close-up, so an event can notice the player leaving a close-up without the clue: Tilly's `drawing_missed`). An event fires when its `trigger` **becomes** true: a `one_shot: false` event fires again only after its trigger has been false in between, so "noise above 49" warns once per crossing, not on every click. `one_shot: true` events fire at most once per game. Any condition type works as a trigger, including `all_of`/`any_of`.
 
-*Not implemented yet:* triggers whose type starts with `time_` (`time_after`, `time_before`) need the game clock and are skipped, and `trigger_event` is still a no-op.
+Triggers that read the game clock (`time_after`, `time_before`, alone or inside `all_of`) are checked as the clock runs as well as after actions. *Not implemented yet:* `trigger_event` is still a no-op.
 
 ### Pattern: the alarm escape (a one-way door with guards)
 
@@ -1404,7 +1405,7 @@ Under `?dev` only (the framed developer layout), puts a button in the title bar 
 
 A **patrol** is a unit that sweeps a fixed route of rooms on a fixed cycle, on the game clock. The player can learn its rhythm (turn on the clock display), hear it coming, and get out of its way or hide. It is a cheap, readable source of urgency that needs no AI.
 
-**The game clock** counts seconds of play. It runs only while the player is in control: it stops during the intro and the wake-up, for dialogue, puzzle widgets and close-up overlays, on death screens and while the browser tab is hidden. `"setting": { "clock": { "show": true } }` shows it in the title bar as `Time m:ss`. Undo puts the clock back with everything else.
+**The game clock** counts seconds of play. It runs only while the player is in control: it stops during the intro and the wake-up, for dialogue, puzzle widgets and close-up overlays, on death screens and while the browser tab is hidden. `"setting": { "clock": { "show": true } }` shows it in the title bar as `Time m:ss`. Two options make a patrol fair to a player who reads and listens: `"hold_for_voice": true` holds the clock while a voiced line plays (or a `lock_input` line holds the picture), and `"hold_in_closeups": true` holds it in close-up sub-views (views with `back_label`, except `cctv` feeds, which exist to watch things move). Undo puts the clock back with everything else, and **an Undo on the death screen also pushes back any patrol due in the player's room within 15 s**, so a catch is never followed by the same sweep: the whole warning plays again.
 
 ```json
 "patrols": [{
@@ -1439,6 +1440,7 @@ A **patrol** is a unit that sweeps a fixed route of rooms on a fixed cycle, on t
 | `enter_sound` | Plays when it comes into the player's room |
 | `nearby_sound` | Plays when it comes into a room next door to the player's (any room with a Move exit into it, either way): the player hears it pass through the wall, and the leg's `nearby_message` names where it is. A close-up sub-view (one with `back_label`) counts as the room it was opened from. Use a clip a little softer than `enter_sound`, but clearly audible |
 | `notice_seconds` | How long it takes to notice a player who is in its room and not hiding (default 1.5), then `on_caught` runs. Keep it short (The Harvest uses 0.5): the warning is the mercy, not the time in the room |
+| `on_caught` | Effects when it notices him (usually a `game_over`). If they don't end the game (a first-catch grace in a `conditional_effect`, a bribe), it lets him go for the rest of that visit and catches only on a later one. The Harvest's hunter drone lets him go once (flag `drone_grace`) |
 | `sprite`, `shadow` | How it is drawn while it walks through the player's room (scaled by the floor's `depth_scale`; it never takes clicks) |
 
 Rules that keep it fair (and soft-lock free):

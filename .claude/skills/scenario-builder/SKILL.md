@@ -842,7 +842,8 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `pursuer_near` | `pursuer`, `threshold` | A pursuer is within `threshold` steps |
 | `checkpoint_is` | `value` | The last checkpoint set has this id |
 | `any_of` | `conditions[]` | At least ONE sub-condition is true (OR) |
-| (not implemented) | | `time_after`, `time_before` (always true) and `killer_is` (always false): don't use them |
+| `time_after`, `time_before` | `seconds` | the game clock (seconds of play) is past / still under `seconds`; event triggers with them fire as the clock runs. Gate them with a view or phase |
+| (not implemented) | | `killer_is` (always false): don't use it |
 | `all_of` | `conditions[]` | ALL sub-conditions are true (AND) |
 
 ### Effects Reference
@@ -1029,7 +1030,7 @@ Drain it with `{ "type": "meter_add", "meter": "warmth", "amount": -1 }` on a on
 
 Never drain from a keypad's `on_fail`/`on_max_fail`, a `talk`, a `look`, or any action the player can repeat freely, unless a refill covers it.
 
-What does **not** work yet: `time_after`/`time_before` conditions and event triggers, phase `starts_when`, and `lose_conditions[].time_limit`. Don't build on them.
+`time_after`/`time_before` work on the game clock (seconds of play; it stops for dialogue, widgets, death screens and, with `setting.clock.hold_in_closeups`/`hold_for_voice`, close-ups and voiced lines). What does **not** work yet: phase `starts_when` and `lose_conditions[].time_limit`. Don't build on them.
 
 ### Object Sprites (Animated World Objects)
 
