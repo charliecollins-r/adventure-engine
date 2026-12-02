@@ -117,7 +117,9 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── softlock-search.mjs           ← Exhaustive state-space soft-lock search using the real engine
 │   ├── new-scenario.mjs              ← Scaffold scenarios/<id>/: a winnable one-room scenario.json, design.md, manifest entry; --generated adds scripts/ (build_scenario.py on advkit, make.py, make_audio.py, playthrough route/tour); --out-dir for a scratch folder
 │   ├── playthrough/                  ← Shared review harness (README documents route.json/tour.json): play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py; take a scenario id. Isolation's and Tilly's scripts/playthrough/ keep their route/tour plus thin wrappers
-│   ├── pack-scenario.mjs             ← Packs a scenario folder into an adventure package (.zip; validator-gated; --with-sources; --report lists referenced vs unreferenced assets; warns on dev_skip)
+│   ├── pack-scenario.mjs             ← Packs a scenario folder into an adventure package (.zip; validator-gated; --with-sources; --report lists referenced vs unreferenced assets; warns on dev_skip; pixel-identical PNG re-encode of the packed copies, --lossy, size budget --budget 10)
+│   ├── optimize-png.py               ← PNG shrinker pack-scenario runs on packed copies (oxipng/optipng/pngquant if installed, else Pillow; verifies pixels)
+│   ├── scenario-files.mjs            ← Which files a scenario references / leaves unused (shared by pack-scenario and the validator)
 │   ├── check-package-in-browser.cjs  ← Opens a package in the running app (Playwright) and checks it plays from blob: URLs
 │   ├── puzzle-graph.mjs              ← The main puzzle chain (needs → action → gives, back from the win) as a Mermaid chart: `node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md` (`--all` for every step)
 │   ├── preview-hotspots.mjs          ← Render a view (or a raw new image) at 960×540 with hotspots/sprites/character/floor drawn on (--grid, --floor, --ghosts, --clean)
@@ -630,6 +632,7 @@ Then the rest of the room (46 more takes, about 4,600 credits): every Stasis Hol
   - **Card**: "Act 1 (more acts planned)", 20 hand-built screens and a 180-screen generated maze, 63 paintings, 111 voiced lines (about 1 in 6), 14 ways to die, 123 points, play time not timed yet.
   - **Proof**: first-floor milestones in `setting.dev_skip` (indexes 3-5, after the three maze skips): see Key Commands → Soft-lock analysis. Voice asks (74 lines, ~7,100 characters) are listed for the owner; nothing was recorded.
 - **Isolation's first voices (Dec 2026)**: the owner cast Gus = ElevenLabs "Jerry B." (Boston, `UZvBfqEdvCFLqsBOo9Zr`) and Preacher = "Brother Wayne Hudson" (`a4BsmeT8RITKlxlCY9PO`), from two samples each. The first ~4 minutes along the route are voiced (27 lines, Eleven v4, one take each, 3,967 credits): the opening, the cell looks, the pipe exchange with Preacher, the line, the kite and its decoding. Preacher's clips have a baked-in pipe sound (band-pass, a 25 ms metallic slap; dry takes in `audio/voice/source/`). `scripts/install_voice.py` rebuilds the clips and `audio/voice/voices.json` (exact text → clip) from `scripts/voice_cues.json`; `build_scenario.py` attaches `voice` to any message whose text matches (a reworded line simply goes unvoiced), chains the opening lines and multi-line replies by clip length, and locks input during them.
+- **Builder review tooling (Dec 2026)**: `pack-scenario.mjs` re-encodes the packed copies of PNGs (never the repo's files) through `tools/optimize-png.py`, keeping a copy only if it is smaller and decodes to the same pixels (cached in `packages/.png-cache/`), and warns over a size budget (default 10 MB, `--budget`). Lossless barely moves painted sheets (Tilly 18.0 → 17.8 MB, PNGs 11.1 → 11.0) but shrinks pixel art (Isolation 9.30 → 9.07 MB, PNGs 0.42 → 0.16); `--lossy` (256 colours, dithered, PSNR about 33 dB) takes Tilly to 9.6 MB. The Harvest (act1) packs to 75.3 MB, mostly room beds (`ambient_lab.mp3` 9.2 MB, `ambient_industrial.wav` 7.4 MB). The validator warns about files nothing references (Harvest 67 + 4 voice clips, Tilly 1 + 4 voice clips, Isolation 3), via the shared `tools/scenario-files.mjs`. The soft-lock search notes when its shortest win types a keypad code and suggests the clue's flag to prove (`--goal flag:lab_code_known=true` …). `new-scenario.mjs --generated`'s `make.py` now has Isolation's and Tilly's steps (`check` = validator, `prove` = search, `all`) and its `scripts/README.md` a reads/writes table. ADVENTURE_BUILDER → Package Structure has a "Two ways to work" box (hand-edited vs generated).
 - **Sprite stubs**: none left. All 10 former stubs have art: vent_maintenance_hatch (`sprites/maintenance_hatch.png`), instrument_rack, corridor_emergency_panel, corridor_drag_marks, corridor_organic_growth, neural_tendril_sample, vent_old_remains, nutrient_dispenser all have chroma-keyed art; specimen_tag_hook and personal_log_crystal have procedural placeholder sprites (4-frame animated, generated via node-canvas). Both collectibles now hide on pickup via `hide_object` effect.
 
 ---
@@ -674,7 +677,7 @@ node tools/arrival-spots.mjs scenarios/the-harvest/scenario.json --views act1 --
 ```bash
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 ```
-Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object IDs used as item IDs, unknown item/object/view references, ambient lights missing numeric fields, missing asset files. Warnings: off-canvas hotspots/sprite anchors (an off-screen pickup is an invisible soft-lock), items required but never granted, flags read but never set, unconditional hints placed after conditional ones (they mask them).
+Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object IDs used as item IDs, unknown item/object/view references, ambient lights missing numeric fields, missing asset files. Warnings: off-canvas hotspots/sprite anchors (an off-screen pickup is an invisible soft-lock), items required but never granted, flags read but never set, unconditional hints placed after conditional ones (they mask them), files in the folder nothing references (one summarised line; working folders such as raw/, source/, scripts/, edit_masks/ and *backup* are not counted) and unused `audio/voice/` clips.
 
 ### Preview a background against its hotspots
 ```bash
@@ -695,6 +698,12 @@ python3 scripts/build_vent_sprites_v6.py && python3 scripts/make_vent_audio_v6.p
 python3 scripts/wire_death_sounds.py                                                            # the maze build rewrites vent deaths: put their death sounds back
 python3 scripts/apply_voice_pass.py                                                             # and the Act 1 voice pass (the maze build brings back the old wording)
 python3 scripts/wire_footsteps.py                                                               # and the Gut's soft footsteps (the maze build rewrites its views)
+```
+
+### Pack a scenario (adventure package)
+```bash
+node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door            # packages/<id>.zip; PNG copies re-encoded pixel-identically
+node tools/pack-scenario.mjs scenarios/the-harvest --views act1 --budget 100   # --lossy: 256-colour PNGs; --no-optimize; --report --list: unused files
 ```
 
 ### Soft-lock analysis

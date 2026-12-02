@@ -7,7 +7,8 @@
 //   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
 //   --title       the title on the menu (default: the id in title case)
 //   --generated   the JSON is made by a script, not edited by hand: also writes scripts/build_scenario.py (on
-//                 tools/advkit), scripts/make.py (scenario, check, check --strict, audio, play), scripts/make_audio.py
+//                 tools/advkit), scripts/make.py (scenario, audio, check, check --strict, prove, play, all;
+//                 the same steps as Isolation's and Tilly's), scripts/make_audio.py
 //                 (tools/sfx.py and tools/chiptune.py), scripts/README.md, requirements.txt and
 //                 scripts/playthrough/route.json + tour.json for the shared harness in tools/playthrough/.
 //                 scenario.json is then built by running build_scenario.py (Python 3 with NumPy, SciPy and Pillow).
@@ -256,9 +257,11 @@ if __name__ == '__main__':
 
     python3 scenarios/${id}/scripts/make.py scenario         # scenario.json from scripts/build_scenario.py
     python3 scenarios/${id}/scripts/make.py audio            # stand-in sounds and music (scripts/make_audio.py)
-    python3 scenarios/${id}/scripts/make.py check            # the validator and the soft-lock search
+    python3 scenarios/${id}/scripts/make.py check            # the validator (0 errors expected)
     python3 scenarios/${id}/scripts/make.py check --strict   # also: does the committed scenario.json match the script?
+    python3 scenarios/${id}/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
     python3 scenarios/${id}/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
+    python3 scenarios/${id}/scripts/make.py all              # scenario, audio, check, prove
 
 Steps run in this order whatever order you name them in. Run from anywhere.
 """
@@ -294,7 +297,6 @@ def audio():
 
 def check(strict=False):
     run(['node', 'tools/validate-scenario.mjs', JSON])
-    run(['node', 'tools/softlock-search.mjs', JSON, '--goal', 'win'])
     if strict:
         with tempfile.TemporaryDirectory() as tmp:
             t = os.path.join(tmp, 'scenario.json')
@@ -307,6 +309,10 @@ def check(strict=False):
                 sys.exit(1)
             print('\\nNo drift: scenario.json matches build_scenario.py.')
 
+def prove():
+    # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
+    run(['node', 'tools/softlock-search.mjs', JSON, '--goal', 'win'])
+
 def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it
     out = out or os.path.join(ROOT, 'playthrough-out', ID)
@@ -317,7 +323,8 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     run([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])
 
-ORDER = ['scenario', 'audio', 'check', 'play']
+ORDER = ['scenario', 'audio', 'check', 'prove', 'play']
+ALL = ['scenario', 'audio', 'check', 'prove']
 
 if __name__ == '__main__':
     args = sys.argv[1:]
@@ -325,10 +332,12 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     strict = '--strict' in args
     args = [a for a in args if a != '--strict']
+    if 'all' in args:
+        args = [a for a in args if a != 'all'] + ALL
     out = args.pop() if len(args) > 1 and args[-2] == 'play' else None
     bad = [a for a in args if a not in ORDER]
     if bad:
-        sys.exit(f'unknown step: {", ".join(bad)} (steps: {", ".join(ORDER)})')
+        sys.exit(f'unknown step: {", ".join(bad)} (steps: {", ".join(ORDER)}, all)')
     for name in [n for n in ORDER if n in args]:
         print(f'\\n=== {name} ===', flush=True)
         if name == 'check': check(strict)
@@ -393,9 +402,20 @@ print(f'wrote audio/: key_turn, drawer, ambient_room, music_room ({secs:.1f} s)'
 | --- | --- |
 | \`python3 scripts/make.py scenario\` | rebuilds \`scenario.json\` from \`build_scenario.py\` |
 | \`python3 scripts/make.py audio\` | stand-in sounds and music from \`make_audio.py\` (\`tools/sfx.py\`, \`tools/chiptune.py\`) |
-| \`python3 scripts/make.py check\` | the validator (0 errors expected) and the soft-lock search to the win |
+| \`python3 scripts/make.py check\` | the validator (0 errors expected) |
 | \`python3 scripts/make.py check --strict\` | also rebuilds \`scenario.json\` in a temp dir and fails if the committed one differs |
+| \`python3 scripts/make.py prove\` | the soft-lock search to the win (a win that types a keypad code gets a note: prove the clue's flag too) |
 | \`python3 scripts/make.py play [dir]\` | with the dev server running: plays \`playthrough/route.json\`, takes \`playthrough/tour.json\`, lists the audio and every line, writes the walkthrough (the shared harness, \`tools/playthrough/README.md\`) |
+| \`python3 scripts/make.py all\` | scenario, audio, check, prove |
+
+Every script, what it reads and what it writes (add a row for each art or sound script you write):
+
+| Script | Reads | Writes |
+| --- | --- | --- |
+| \`build_scenario.py\` | the numbers the art scripts print | \`scenario.json\` (built on \`tools/advkit\`) |
+| \`make_audio.py\` | nothing (recipes in code) | \`audio/*.mp3\`: stand-in effects, room bed and music |
+| \`make.py\` | | runs the steps above |
+| \`playthrough/\` | \`route.json\`, \`tour.json\` | thin wrappers over the shared \`tools/playthrough/\` harness (see its README) |
 
 Install: \`pip install -r requirements.txt\`, plus ffmpeg, Node 20+ and (for \`play\`) Playwright with Chromium.
 `);
@@ -444,7 +464,7 @@ if (fs.existsSync(manifest)) {
 const shown = rel(process.cwd(), dir) || '.';
 console.log(`\nScaffolded ${title} in ${shown}/:\n  ${written.join('\n  ')}`);
 console.log(`\nNext:\n  node ${rel(process.cwd(), path.join(ROOT, 'tools/validate-scenario.mjs'))} ${shown}/scenario.json`);
-if (generated) console.log(`  python3 ${shown}/scripts/make.py check          # edit scripts/build_scenario.py, then: make.py scenario check`);
+if (generated) console.log(`  python3 ${shown}/scripts/make.py all            # edit scripts/build_scenario.py, then: make.py scenario check prove`);
 console.log('  Then read .claude/skills/scenario-builder/SKILL.md (agents) or ADVENTURE_BUILDER.md (people).');
 
 // a Python dict literal from JSON-able data (for the generator's metadata and setting)

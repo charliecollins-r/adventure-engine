@@ -64,7 +64,14 @@ scenarios/my-scenario/
 
 Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. Backgrounds are painted; sprites and icons are pixel art that matches the player character.
 
-The engine discovers your scenario by its folder name and reads `scenario.json` from it. No build step, no compilation. Edit JSON → refresh browser → see changes.
+The engine discovers your scenario by its folder name and reads `scenario.json` from it. The engine itself needs no build step and no compilation: change `scenario.json`, refresh the browser, see the change.
+
+> **Two ways to work**
+>
+> - **Hand-edited JSON** (small scenarios: one to three rooms, a few dozen objects, little art to process). You edit `scenario.json` directly, as in the Quick Start below. Nothing to run but the validator and the soft-lock search.
+> - **Generated** (showcase scenarios such as Isolation and Tilly). `scripts/build_scenario.py` writes `scenario.json`, scripts make every sprite and sound from raw pictures and recordings, and `scripts/make.py` rebuilds and re-proves everything in one command. Here nobody edits the JSON: edit the script, run it, refresh. Start one with `node tools/new-scenario.mjs <id> --generated`.
+>
+> Switch when you repeat yourself, when art comes from raw pictures that need keying and aligning, when the game has state you can't check by eye, or when several people or agents work on it. Switching costs little: a first `build_scenario.py` can load your hand-written JSON and write it back unchanged. See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts).
 
 ---
 
@@ -1691,7 +1698,9 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting. A scenario that still has `setting.dev_skip` gets a warning (its buttons only show under `?dev`, but remove it before you publish).
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). A scenario that still has `setting.dev_skip` gets a warning (its buttons only show under `?dev`, but remove it before you publish).
+- **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
+- **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 
 **Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
 
