@@ -212,7 +212,7 @@ export function CharacterSprite({
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
-      <div data-object-hotspot style={style} onClick={handleClick}>
+      <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={handleClick}>
         {overlay
           ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
               column={frame} row={row} openness={mouth} scale={scale} />

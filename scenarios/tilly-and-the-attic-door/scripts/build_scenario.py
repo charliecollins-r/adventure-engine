@@ -26,6 +26,7 @@ it exactly, key order included. That is why a few helpers write their keys in an
 `points` before `id`, set_animation uses `value`, some flag conditions have no `value`: the engine reads that as
 "true"). Keep them: changing the order changes nothing in the game but makes every diff noisy.
 """
+import json
 import os
 import sys
 
@@ -38,6 +39,9 @@ from advkit.scenario import (  # noqa: E402
 from advkit import scenario as kit  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "scenario.json")
+# The ride's and the chair's talking mouths (sprite.talk_overlay): the patch size and anchors build_sprites.py measured
+with open(os.path.join(HERE, "talk_overlays.json")) as _f:
+    MOUTHS = json.load(_f)
 
 
 # ── 1. helpers ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -132,7 +136,7 @@ def OPEN_LOCK_AFTER(seconds):
 WALK_OUT = [
     {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8, "sprite_set": "walk"},
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
-    DELAY(1.15, [SHOW("door_rim_front")]),
+    DELAY(1.5, [SHOW("door_rim_front")]),   # once her feet are above the rim's bottom (y 462): 70 of the route's 86 px
     DELAY(1.8, [START_HIDING, HIDE("biscuit_loaf"), PTS("home", 2), DELAY(0.6, [
         WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
             "I'm the best puzzle-solver in the whole family!", voice=V("win_1"),
@@ -312,7 +316,7 @@ attic_art = [
          spr=art("window_rain", 140, 140, 8, 8, scale=1)),
     prop("yoyo_on_horse", "The yo-yo on Pepper's ear", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
     prop("door_open", "The round door, open", 422.1, 478.1, visible=False,
-         spr=art("door_open", 308, 225, fade_in=1.2)),
+         spr=art("door_open", 308, 225, fade_in=1.2), layer="floor"),   # under Tilly as she walks into the doorway
     prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 422.1, 478.1,
          visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
@@ -324,11 +328,11 @@ attic_art = [
          spr=art("pepper_gone", 347, 295), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
     prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
-         spr=art("tilly_ride", 467, 415, 12, 6, talk={"file": "sprites/tilly_ride_talk.png", "rows": 4})),
+         spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
     prop("biscuit_loaf", "Biscuit, lying on her cushion", 858, 660, spr=art("biscuit_loaf", 318, 320, 20, 2, scale=0.22),
          shadow={"width": 70, "height": 10, "opacity": 0.5, "color": "rgba(45,25,30,0.8)", "offset_y": -3}),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
-         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk={"file": "sprites/tilly_sit_talk.png", "rows": 4})),
+         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231)),
     prop("tilly_fish", "Tilly fishing in the crack", 432, 627, visible=False,

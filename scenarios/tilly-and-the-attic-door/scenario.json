@@ -751,7 +751,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.15,
+              "seconds": 1.5,
               "effects": [
                 {
                   "type": "show_object",
@@ -825,7 +825,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.15,
+              "seconds": 1.5,
               "effects": [
                 {
                   "type": "show_object",
@@ -2427,7 +2427,8 @@
         "fade_in": 1.2
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "door_rim_front",
@@ -2632,9 +2633,26 @@
         "frame_rate": 6,
         "scale": 0.6977,
         "pass_through": true,
-        "talk": {
-          "file": "sprites/tilly_ride_talk.png",
-          "rows": 4
+        "talk_overlay": {
+          "file": "sprites/tilly_ride_mouth.png",
+          "frame_width": 33,
+          "frame_height": 29,
+          "shapes": 4,
+          "columns": 12,
+          "anchor": [
+            [244, 71],
+            [222, 69],
+            [222, 69],
+            [244, 71],
+            [271, 75],
+            [271, 75],
+            [244, 71],
+            [222, 69],
+            [222, 69],
+            [244, 71],
+            [271, 75],
+            [271, 75]
+          ]
         }
       },
       "initial_state": "default",
@@ -2701,9 +2719,25 @@
         "frame_rate": 2,
         "scale": 0.215,
         "pass_through": true,
-        "talk": {
-          "file": "sprites/tilly_sit_talk.png",
-          "rows": 4
+        "talk_overlay": {
+          "file": "sprites/tilly_sit_mouth.png",
+          "frame_width": 89,
+          "frame_height": 51,
+          "shapes": 4,
+          "columns": 11,
+          "anchor": [
+            [132, 111],
+            [132, 111],
+            [132, 111],
+            [131, 111],
+            [128, 111],
+            [131, 111],
+            [128, 111],
+            [132, 111],
+            [132, 111],
+            [131, 110],
+            [131, 110]
+          ]
         }
       },
       "initial_state": "default",

@@ -4,7 +4,8 @@
   biscuit_loaf.png Biscuit lying in a loaf on the pouf: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
                    flick, tail up), sizes matched, baked into a slow loop
   tilly_tug.png    Tilly tugging at the locked chest (4 frames, mirrored to face it), a 12-step loop
-  tilly_sit_talk.png the sitting frames with her talking mouths (4 rows)
+  tilly_sit_talk.png the sitting frames with her talking mouths (4 rows; in sprites/source/, cut down to
+                   tilly_sit_mouth.png, the mouth patches, at the end)
   tilly_sit.png    Tilly sitting sideways on the blanket over Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
   tilly_talk.png   her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended onto
                    idle frame 0 after lining the faces up, so only the mouth moves while she speaks
@@ -293,7 +294,7 @@ for name, rr in (('tilly_ride', poses[:1]), ('tilly_ride_talk', poses)):
     sh = Image.new('RGBA', (FW * len(order), FH * len(rr)))
     for i, row in enumerate(rr):
         for j, k_ in enumerate(order): sh.paste(row[k_], (j * FW, i * FH))
-    sh.save(f'sprites/{name}.png')
+    sh.save(f'sprites/{name}.png' if name == 'tilly_ride' else f'sprites/source/{name}.png')   # the full talk sheet is a source
 pos = ((px0 + PW / 2) * 960 / IW, (py0 + PH + P) * 720 / IH)
 print('tilly_ride', len(order), 'steps', FW, 'x', FH, 'scale', round(960 / IW, 4), 'position', round(pos[0], 1), round(pos[1], 1))
 
@@ -333,7 +334,7 @@ for k in (3, 1, 2):                                    # oo, oh, ah
         cell = row[:, c * SW:(c + 1) * SW]
         cell[..., :3] = canvas[..., :3] * mask + cell[..., :3] * (1 - mask)
     rows_out.append(row)
-Image.fromarray(np.concatenate(rows_out, 0).clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/tilly_sit_talk.png')
+Image.fromarray(np.concatenate(rows_out, 0).clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/source/tilly_sit_talk.png')
 print('tilly_sit_talk 11 x 4, face match', round(v, 2), 'scale', round(s3, 3))
 
 # Biscuit lying on the pouf: sizes matched by area (the first frame came out larger)
@@ -451,3 +452,17 @@ tgt = CLIMB_AT + [SIT_HEAD]
 place(climb, anc, tgt, CLIMB_S, 'tilly_climb')
 # ...and back down: the same frames the other way, from sitting to her feet on the floor
 place(climb[::-1], anc[::-1], tgt[::-1], CLIMB_S, 'tilly_climb_down')
+
+# The ride's and the chair's talking frames as mouth-only patches (sprite.talk_overlay): the full talk sheets (written
+# to sprites/source/ above) are cut down to the mouth around each frame, and the spec (patch size, one anchor per
+# column) goes to scripts/talk_overlays.json, which build_scenario.py reads.
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import sprites as S
+specs = {}
+for name, fw, fh, cols in (('tilly_sit', 366, 592, 11), ('tilly_ride', 467, 415, 12)):
+    _, spec = S.talk_overlay(f'sprites/{name}.png', f'sprites/source/{name}_talk.png', fw, fh, cols, 4,
+                             out=f'sprites/{name}_mouth.png')
+    specs[name] = spec
+    print(f'sprites/{name}_mouth.png', spec['frame_width'], 'x', spec['frame_height'], spec['columns'], 'columns')
+json.dump(specs, open('scripts/talk_overlays.json', 'w'), indent=1)
