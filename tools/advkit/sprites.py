@@ -265,10 +265,15 @@ def top_xy(img, rows=None):
     xs = np.nonzero(al[ys[0]: ys[0] + n].any(0))[0]
     return (xs.min() + xs.max() + 1) / 2, ys[0]
 
-def pole_x(img, rows=30):
-    """Centre x of the bottom `rows` rows: for something on a pole or stalk (a camera that turns), line the pole up."""
+def pole_x(img, rows=None):
+    """Centre x of the bottom `rows` rows of the figure (default a third of its height): for something on a pole or
+    stalk (a camera that turns), line the pole up."""
     al = img[..., 3] > 0
-    xs = np.nonzero(al[-rows:].any(0))[0]
+    ys = np.nonzero(al.any(1))[0]
+    if len(ys) == 0:
+        return img.shape[1] / 2
+    n = rows or max(1, (ys[-1] - ys[0] + 1) // 3)
+    xs = np.nonzero(al[max(0, ys[-1] - n + 1): ys[-1] + 1].any(0))[0]
     return (xs.min() + xs.max() + 1) / 2 if len(xs) else img.shape[1] / 2
 
 _ANCHORS = {"head": head_x, "pole": pole_x, "feet": lambda f: feet_xy(f)[0]}

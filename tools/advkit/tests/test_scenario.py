@@ -115,7 +115,6 @@ class JsonFormat(unittest.TestCase):
         self.assertIn("Café-green", txt)                  # ensure_ascii False
         self.assertIn('\n  "id": "t"', txt)                # indent 2
         self.assertEqual(json.loads(txt), s)               # still the same data
-        self.assertNotIn('"choices": [\n', txt.replace(' ', '')[:0] or "x")
 
     def test_untranslated_tag_refused(self):
         with self.assertRaises(ValueError):

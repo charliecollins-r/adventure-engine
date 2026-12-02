@@ -1,0 +1,262 @@
+"""Synthetic sheets (NumPy-drawn figures on #0000FF) through the sprite pipeline."""
+import os, tempfile, unittest
+import numpy as np
+try:
+    from . import _path  # noqa: F401
+except ImportError:
+    import _path  # noqa: F401
+from advkit import sprites as S
+
+BLUE = (0, 0, 255)
+
+
+def canvas(h, w):
+    a = np.zeros((h, w, 3), int)
+    a[...] = BLUE
+    return a
+
+
+def figure(a, x, y, w, h, color=(200, 120, 60), head=None):
+    """A blocky figure: body box from (x, y) of w x h, with an optional head (hx offset, size) on top."""
+    a[y:y + h, x:x + w] = color
+    if head:
+        hx, hs = head
+        a[y - hs:y, x + hx:x + hx + hs] = (230, 190, 160)
+    return a
+
+
+class Keying(unittest.TestCase):
+    def test_key_blue(self):
+        a = canvas(50, 50)
+        figure(a, 10, 10, 20, 30)
+        a[5, 5] = (60, 60, 230)          # a bluish-but-not-screen pixel: blue lead 170 > 90, still screen
+        a[6, 6] = (100, 100, 180)        # blue clothing: lead 80 < 90, kept
+        m = S.key_blue(a)
+        self.assertEqual(m.sum(), 20 * 30 + 1)
+        self.assertTrue(m[6, 6]); self.assertFalse(m[5, 5]); self.assertFalse(m[0, 0])
+
+    def test_soft_key_and_despill(self):
+        a = canvas(10, 10).astype(float)
+        a[:, :5] = (200, 100, 50)
+        a[:, 5] = (90, 90, 180)          # an edge pixel half into the blue
+        rgb, al = S.soft_key(a)
+        self.assertEqual(al[0, 0], 1.0)
+        self.assertEqual(al[0, 9], 0.0)
+        self.assertTrue(0 < al[0, 5] < 1)
+        self.assertLessEqual(rgb[0, 5, 2], 90 + 12)   # blue pulled down on the edge
+
+    def test_keyed_file(self):
+        a = canvas(20, 20); figure(a, 2, 2, 5, 5)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.png")
+            S.save(a.astype(np.uint8), p)
+            rgb, m = S.keyed(p)
+            self.assertEqual(m.sum(), 25)
+
+
+class Splitting(unittest.TestCase):
+    def test_components_reading_order_and_specks(self):
+        a = canvas(200, 300)
+        figure(a, 200, 20, 30, 60)       # top row, right
+        figure(a, 20, 30, 30, 60)        # top row, left
+        figure(a, 100, 130, 30, 60)      # second row
+        a[5, 5] = (255, 255, 255)        # a speck
+        fs = S.frames(a, S.key_blue(a), min_px=100, row_height=100)
+        self.assertEqual(len(fs), 3)
+        self.assertEqual([f.shape[:2] for f in fs], [(60, 30)] * 3)
+        comps = S.components(S.key_blue(a), 100, row_height=100)
+        self.assertEqual([sl[1].start for sl, _ in comps], [20, 200, 100])
+
+    def test_split_touching(self):
+        a = canvas(100, 200)
+        figure(a, 10, 20, 80, 70)
+        figure(a, 110, 20, 80, 70)
+        a[50:52, 90:110] = (200, 120, 60)      # hands nearly meeting: a thin bridge joins them
+        m = S.key_blue(a)
+        self.assertEqual(len(S.components(m, 100)), 1)
+        fs = S.frames(a, m, min_px=100, count=2)
+        self.assertEqual(len(fs), 2)
+        self.assertTrue(all(70 <= f.shape[1] <= 100 for f in fs))
+
+    def test_group_keeps_loose_bits(self):
+        a = canvas(100, 200)
+        figure(a, 20, 30, 30, 60)
+        a[10:20, 55:65] = (240, 240, 240)       # a smoke puff beside his head
+        figure(a, 140, 30, 30, 60)
+        m = S.key_blue(a)
+        self.assertEqual(len(S.components(m, 50)), 3)
+        comps = S.components(m, 50, group=8)
+        self.assertEqual(len(comps), 2)
+        self.assertEqual(comps[0][1].sum(), 30 * 60 + 100)
+
+    def test_fill_holes(self):
+        a = canvas(60, 60)
+        figure(a, 10, 10, 40, 40)
+        a[25:35, 25:35] = BLUE                  # blue between arm and body
+        m = S.key_blue(a)
+        self.assertEqual(S.frames(a, m, 10)[0][..., 3].astype(bool).sum(), 1600 - 100)
+        self.assertEqual(S.frames(a, m, 10, fill_holes=True)[0][..., 3].astype(bool).sum(), 1600)
+
+    def test_drop_ground_line_only_at_bottom(self):
+        a = canvas(100, 100)
+        a[40:42, :] = (90, 90, 90)              # a fence bar behind him, full width, high up
+        figure(a, 40, 20, 20, 70)
+        a[92:95, :] = (60, 50, 40)              # the ground line Gemini drew
+        m = S.drop_ground_line(S.key_blue(a), bottom_rows=12)
+        self.assertFalse(m[92:95].any())
+        self.assertTrue(m[40:42].all())         # the bar (and the figure through it) survives
+
+    def test_strip_thin_removes_wires(self):
+        a = canvas(120, 120)
+        for k in range(0, 120, 10):             # a mesh of 2-px wires
+            a[k:k + 2, :] = (150, 150, 150); a[:, k:k + 2] = (150, 150, 150)
+        figure(a, 40, 40, 30, 25, color=(220, 60, 60))   # the sock on the mesh
+        m = S.strip_thin(S.key_blue(a), iterations=3, regrow=1)
+        ys, xs = np.nonzero(m)
+        self.assertTrue(ys.min() >= 38 and ys.max() <= 66 and xs.min() >= 38 and xs.max() <= 74)   # wires touching his edge come along; the mesh doesn't
+        self.assertTrue(m[45:60, 45:65].all())
+
+
+class Shrinking(unittest.TestCase):
+    def test_dithered_art_keeps_its_colour(self):
+        # steam: a checkerboard of light pixels on the blue screen
+        a = canvas(40, 40)
+        yy, xx = np.mgrid[0:40, 0:40]
+        a[(yy + xx) % 2 == 0] = (220, 230, 230)
+        rgb = a.astype(np.uint8)
+        img = np.dstack([rgb, S.key_blue(a) * 255]).astype(np.uint8)
+        out = S.shrink(img, 0.25)
+        self.assertEqual(out.shape, (10, 10, 4))
+        self.assertTrue((out[..., 3] == 255).all())         # half covered -> opaque
+        self.assertTrue((np.abs(out[..., :3].astype(int) - (220, 230, 230)) <= 1).all())
+        # a plain resize would have averaged the blue in
+        naive = np.asarray(__import__("PIL.Image", fromlist=["Image"]).fromarray(rgb).resize((10, 10), 4))
+        self.assertGreater(int(naive[..., 2].mean()), 235)
+
+    def test_coverage_and_fringe(self):
+        img = np.zeros((10, 10, 4), np.uint8)
+        img[:, :5] = (200, 100, 50, 255)
+        out = S.shrink(img, 0.5)
+        self.assertEqual(out[0, :, 3].tolist(), [255, 255, 255, 0, 0])   # the middle pixel is half covered: opaque
+        self.assertEqual(S.shrink(img, 0.5, coverage=0.6)[0, :, 3].tolist(), [255, 255, 0, 0, 0])
+        blue = np.zeros((4, 4, 4), np.uint8); blue[...] = (40, 40, 200, 255)
+        self.assertEqual(tuple(S.shrink(blue, 0.5)[0, 0, :3]), (60, 60, 66))
+        self.assertEqual(tuple(S.shrink(blue, 0.5, fringe=None)[0, 0, :3]), (40, 40, 200))
+
+    def test_scale_to(self):
+        fs = [np.full((h, 20, 4), 255, np.uint8) for h in (100, 200, 200)]
+        self.assertEqual([f.shape[0] for f in S.scale_to(fs, 50)], [25, 50, 50])
+        self.assertEqual([f.shape[0] for f in S.scale_to(fs, 50, measure="max")], [25, 50, 50])
+        self.assertEqual(S.scale_to(fs, 10, measure="w")[0].shape[1], 10)
+
+
+def rgba_fig(w, h, head_off, hs=6, total_w=None):
+    """An RGBA figure: body w x h, head of size hs at head_off from the left, total width total_w."""
+    W = total_w or w
+    f = np.zeros((h + hs, W, 4), np.uint8)
+    f[hs:, :w] = (200, 120, 60, 255)
+    f[:hs, head_off:head_off + hs] = (230, 190, 160, 255)
+    return f
+
+
+class Aligning(unittest.TestCase):
+    def test_head_alignment_keeps_head_still(self):
+        # an arm swinging out to the right widens the frame; the head must not move
+        a = rgba_fig(10, 30, 2)
+        b = rgba_fig(10, 30, 2, total_w=22); b[15:18, 10:22] = (200, 120, 60, 255)
+        c = rgba_fig(10, 26, 2)                                  # a shorter frame
+        cs, W, H = S.cells([a, b, c], anchor="head")
+        heads = [S.head_x(x) for x in cs]
+        self.assertEqual(len(set(heads)), 1)
+        for x in cs:                                             # feet on the bottom row
+            self.assertTrue(x[H - 1, :, 3].any())
+            self.assertEqual(x.shape[:2], (H, W))
+
+    def test_pole_and_left_anchor(self):
+        f = np.zeros((20, 15, 4), np.uint8)
+        f[:5, 0:15] = 255                                         # camera head, wide
+        f[5:, 3:6] = 255                                          # pole off-centre
+        cell = S.place(f, 30, 25, "pole")
+        self.assertAlmostEqual(S.pole_x(cell, 10), 15, delta=0.5)   # the pole, not the head, is centred
+        k = S.place(rgba_fig(10, 20, 0), 30, 30, "left", pad=2)
+        self.assertEqual(np.nonzero(k[-1, :, 3])[0].min(), 2)
+
+    def test_align_on_points(self):
+        a = np.zeros((10, 10, 4), np.uint8); a[3, 7] = 255
+        b = np.zeros((20, 5, 4), np.uint8); b[15, 1] = 255
+        cs, W, H, (ax, ay) = S.align([a, b], [(7, 3), (1, 15)])
+        for c in cs:
+            self.assertEqual(c[ay, ax, 3], 255)
+
+    def test_place_at_holds_targets(self):
+        fs = [rgba_fig(10, 20, 2), rgba_fig(12, 10, 3)]
+        anchors = [S.feet_xy(f) for f in fs]
+        sheet, W, H, pos = S.place_at(fs, anchors, [(100, 300), (120, 260)], scale=0.5)
+        self.assertEqual(sheet.shape[1], 2 * W)
+        # bottom-centre of the box in 960x720 space, the box's left edge on screen
+        left = pos[0] - W / 2 * 0.5
+        top = pos[1] * 0.75 - H * 0.5
+        for i, (f, (ax, ay), (tx, ty)) in enumerate(zip(fs, anchors, [(100, 300), (120, 260)])):
+            cell = sheet[:, i * W:(i + 1) * W]
+            fx, fy = S.feet_xy(cell)
+            self.assertAlmostEqual(left + fx * 0.5, tx, delta=1)
+            self.assertAlmostEqual(top + fy * 0.5, ty, delta=1)
+
+    def test_loop_grid_steps(self):
+        c = [np.full((4, 3, 4), i, np.uint8) for i in range(3)]
+        self.assertEqual(S.loop(c, [0, 0, 2]).shape, (4, 9, 4))
+        self.assertEqual(S.grid([c, c]).shape, (8, 9, 4))
+        self.assertEqual(len(S.steps(c, 5)), 5)
+        self.assertEqual(S.steps(list("abcde"), 6), list("aabcde")[:1] + list("abcde"))
+
+
+class Colours(unittest.TestCase):
+    def test_palette_limits_colours_and_keeps_alpha(self):
+        rng = np.random.default_rng(1)
+        img = np.zeros((30, 30, 4), np.uint8)
+        img[..., :3] = rng.integers(0, 255, (30, 30, 3)); img[5:, :, 3] = 255
+        out = S.palette([img], 8)(img)
+        self.assertLessEqual(len(np.unique(out[img[..., 3] > 0][:, :3], axis=0)), 8)
+        self.assertTrue((out[..., 3] == img[..., 3]).all())
+
+    def test_pixelate_and_grid(self):
+        rgb = np.random.default_rng(2).integers(0, 255, (108, 192, 3))
+        out = S.pixelate(rgb, low=(48, 27), out=(240, 135), colours=6)
+        self.assertEqual(out.shape, (135, 240, 3))
+        self.assertTrue((out[::5, ::5] == out[4::5, 4::5]).all())   # hard 5x pixels
+        self.assertLessEqual(len(np.unique(out.reshape(-1, 3), axis=0)), 6)
+        self.assertEqual(S.snap_to_grid((12, 3, 21.2, 30)), (10, 0, 25, 30))
+        self.assertEqual(S.upscale(np.ones((2, 3, 4)), 5).shape, (10, 15, 4))
+
+
+class Compositing(unittest.TestCase):
+    def test_behind_structure(self):
+        bg = np.zeros((20, 20, 3), np.uint8); bg[...] = (10, 200, 10)
+        cell = np.zeros((20, 20, 4), np.uint8); cell[5:15, 5:15] = (200, 50, 50, 255)
+        rail = np.zeros((20, 20), bool); rail[9:11, :] = True
+        out = S.behind(cell, bg, rail, mesh=S.lattice((20, 20), 4))
+        self.assertEqual(tuple(out[10, 7, :3]), (10, 200, 10))          # the rail in front of him
+        self.assertEqual(out[0, 0, 3], 0)                                # outside him stays transparent
+        self.assertEqual(tuple(out[8, 8, :3]), (122, 131, 136))          # chain-link across him ((8+8) % 4 == 0)
+        self.assertEqual(tuple(out[6, 7, :3]), (200, 50, 50))
+
+    def test_merge_edit_and_changed_only(self):
+        orig = np.zeros((40, 60, 3), np.uint8); orig[...] = 100
+        edit = np.zeros((20, 30, 3), np.uint8); edit[...] = 200       # half size, as generators often return
+        out = S.merge_edit(orig, edit, (10, 10, 30, 20))
+        self.assertTrue((out[10:20, 10:30] > 150).all())
+        self.assertTrue((out[:10] == 100).all() and (out[:, 30:] == 100).all())
+        e2 = orig.copy(); e2[5:8, 5:8] = 255; e2[30:35, 50:55] = 0
+        spr = S.changed_only(orig, e2, ignore=[(45, 25, 60, 40)])
+        self.assertEqual(int((spr[..., 3] > 0).sum()), 9)
+
+    def test_outline_and_mirror(self):
+        f = np.zeros((3, 4, 4), np.uint8); f[1, 0] = 255
+        self.assertEqual(S.mirror(f)[1, 3, 3], 255)
+        o = S.outline(f)
+        self.assertEqual(o.shape, (5, 6, 4))
+        self.assertEqual(int((o[..., 3] > 0).sum()), 5)    # the pixel and its four neighbours
+
+
+if __name__ == "__main__":
+    unittest.main()
