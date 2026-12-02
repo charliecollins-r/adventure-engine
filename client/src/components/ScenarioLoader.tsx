@@ -397,16 +397,16 @@ function AdventureList({ metas, busy, loadingId, onPlay }: { metas: ScenarioMeta
   return (
     <section data-adventure-list style={{ display: 'grid', gap: '8px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: '#b8a472', marginTop: '4px' }}>
-        <span>All adventures · {metas.length} {metas.length === 1 ? 'adventure' : 'adventures'}</span>
+        <span>{metas.length} {metas.length === 1 ? 'adventure' : 'adventures'}</span>
         <span style={{ flex: 1, height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0.45), rgba(217,181,74,0))' }} />
       </div>
       <div style={listStyles.table}>
-        {metas.map((m) => {
+        {metas.map((m, idx) => {
           const rating = m.rating != null ? Math.max(0, Math.min(10, Math.round(m.rating))) : null;
           const metrics = listMetrics(m);
           const disabled = m.loading || !!m.error || busy;
           return (
-            <div key={m.id} data-adventure-row={m.id} style={listStyles.row}>
+            <div key={m.id} data-adventure-row={m.id} style={{ ...listStyles.row, ...(idx === 0 ? { borderTop: 'none' } : null) }}>
               <div data-list-cell="title" style={{ minWidth: 0 }}>
                 <div style={listStyles.title}>{m.title}</div>
                 <div style={cardStyles.factLabel}>{m.madeBy ? `by ${m.madeBy}` : 'maker —'}</div>
