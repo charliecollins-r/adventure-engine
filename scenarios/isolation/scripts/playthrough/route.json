@@ -78,6 +78,15 @@
  },
  {
   "do": "interact",
+  "obj": "toilet",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "Tell me about this cell"
+ },
+ {
+  "do": "interact",
   "obj": "blanket",
   "verb": "hand"
  },
@@ -111,6 +120,10 @@
   "obj": "bible",
   "verb": "use_item",
   "item": "kite"
+ },
+ {
+  "do": "choose",
+  "label": "\"bird\""
  },
  {
   "do": "interact",
@@ -184,6 +197,20 @@
   "verb": "use_item",
   "item": "order_kite",
   "wait": 3800
+ },
+ {
+  "do": "examine",
+  "item": "reply_kite"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "use_item",
+  "item": "reply_kite"
+ },
+ {
+  "do": "choose",
+  "label": "\"light\""
  },
  {
   "do": "interact",
@@ -518,6 +545,12 @@
  },
  {
   "do": "interact",
+  "obj": "toilet",
+  "verb": "use_item",
+  "item": "steel_mirror"
+ },
+ {
+  "do": "interact",
   "obj": "bunk",
   "verb": "hand",
   "wait": 4300
@@ -525,6 +558,11 @@
  {
   "do": "note",
   "text": "Day 3, morning: the bribe (a yard day)"
+ },
+ {
+  "do": "interact",
+  "obj": "toilet",
+  "verb": "hand"
  },
  {
   "do": "interact",
@@ -656,7 +694,14 @@
   "obj": "vent_grille",
   "verb": "use_item",
   "item": "wrapped_blade",
-  "wait": 12000
+  "wait": 5400
+ },
+ {
+  "do": "interact",
+  "obj": "vent_grille",
+  "verb": "use_item",
+  "item": "wrapped_blade",
+  "wait": 5400
  },
  {
   "do": "interact",
@@ -678,6 +723,22 @@
   "do": "interact",
   "obj": "vent_grille",
   "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "request_form",
+  "verb": "use_item",
+  "item": "pencil_stub"
+ },
+ {
+  "do": "choose",
+  "label": "Tonight, I can finish it"
+ },
+ {
+  "do": "interact",
+  "obj": "door_gap",
+  "verb": "use_item",
+  "item": "danny_letter"
  },
  {
   "do": "interact",

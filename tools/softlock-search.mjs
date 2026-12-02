@@ -21,6 +21,8 @@
  *   --from-dev-skip    Start from the state setting.dev_skip sets up (e.g. the top of the vent maze) instead of the
  *                      scenario's start: search one section on its own
  *   --dev-skip N       With --from-dev-skip, when setting.dev_skip is a list: which shortcut (default 0, the first)
+ *   --no-layers        Don't search layer by layer (see "Memory" below; same result, more memory)
+ *   --progress <n>     Report progress on stderr every n expanded states (default 1,000,000)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -34,6 +36,16 @@
  * wrong code, and closing it. The search knows every solution, so it can't tell whether a
  * code is *discoverable* by the player; it only proves no state is mechanically unwinnable.
  * Attempt counters are not tracked (on_max_fail never locks a widget).
+ *
+ * Memory: a state is stored as a few dozen bytes (each tracked variable as a small number, items and visibilities
+ * as bit sets) in byte arenas with their own hash index; the graph is kept as typed arrays (parent, distance, edges).
+ * On top of that the search goes layer by layer: a "one-way" variable (a flag or object state only ever set to one
+ * value, an object only ever shown or only hidden, an item only ever gained or only ever lost) can only become done,
+ * never undone, so every move keeps or raises the number of done one-way variables. States are expanded in order of
+ * that number, and when a layer is finished nothing can lead back into it, so its visited set is freed. The graph, the
+ * soft-locks and the shortest win are exactly those of a plain search (checked on every move; a variable caught going
+ * back is dropped and the search restarts without it). What stays in memory for every state is about 25 bytes plus
+ * 4 per transition; only the layers being worked on keep their states' bytes.
  */
 import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
 import { createRequire } from 'module';
@@ -211,30 +223,90 @@ if (fromDevSkip) {
   base._closeupImage = null; base._messages = [];
   console.log(`starting from setting.dev_skip: ${base._currentViewId}`);
 }
-const baseSnap = JSON.stringify({ flags: base.flags, objectStates: base.objectStates, objectVisibility: base.objectVisibility });
 const VIEWBACK = new Set(scenario.views.filter((v) => v.back_label).map((v) => v.id));
-const encode = e => JSON.stringify([
+
+// A state is a short byte string: every tracked variable is a small number (its value's index in that variable's own
+// table of the values seen so far), written as a varint, and items, visibilities are bit sets. Most variables take one
+// byte, so a state costs tens of bytes instead of a JSON string, a Map entry and arrays per state.
+class Interner {
+  constructor() { this.map = new Map(); this.vals = []; }
+  id(v) { let i = this.map.get(v); if (i === undefined) { i = this.vals.length; this.vals.push(v); this.map.set(v, i); } return i; }
+}
+const viewI = new Interner(), dlgI = new Interner(), widgetI = new Interner(), solvedI = new Interner();
+const flagI = coneFlags.map(() => new Interner()), stateI = coneStates.map(() => new Interner()), meterI = METERS.map(() => new Interner());
+const coneItemList = [...coneItems].sort();
+const coneItemBit = new Map(coneItemList.map((it, i) => [it, i]));
+const VIS_BYTES = (coneVis.length + 7) >> 3, INV_BYTES = (coneItemList.length + 7) >> 3;
+const dlgObjects = [];
+viewI.id(''); widgetI.id(0); solvedI.id('');
+
+function encodeTo(e, buf) {
+  let p = 0;
+  const put = (v) => { while (v >= 128) { buf[p++] = (v & 127) | 128; v >>>= 7; } buf[p++] = v; };
+  put(viewI.id(e._currentViewId));
   // the previous view only matters where the game shows a Back button (close-ups with a back_label)
-  e._currentViewId, (VIEWBACK.has(e._currentViewId) && e.viewHistory.at(-1)) || '',
-  coneFlags.map(f => e.flags[f] ?? ''), coneStates.map(s => e.objectStates[s] ?? ''), coneVis.map(v => (e.objectVisibility[v] === false ? 0 : 1)),
-  e.inventory.filter(i => coneItems.has(i)).sort(), e._dialoguePrompt ? [e._dialoguePrompt, e._dialogueChoices] : 0,
-  e._activeWidgetId || 0, Object.keys(e.solvedWidgets || {}).filter(k => e.solvedWidgets[k]).sort(),
-  METERS.map((m) => e.meterValues?.[m] ?? 0),
-]);
-function decode(k) {
-  const [view, back, f, s, v, inv, dlg, aw, solved, meters] = JSON.parse(k);
-  const e = Object.create(ScenarioEngine.prototype);
-  Object.assign(e, base);
-  const b = JSON.parse(baseSnap);
-  e.flags = b.flags; e.objectStates = b.objectStates; e.objectVisibility = b.objectVisibility;
-  coneFlags.forEach((n, i) => { e.flags[n] = f[i]; }); coneStates.forEach((n, i) => { e.objectStates[n] = s[i]; }); coneVis.forEach((n, i) => { e.objectVisibility[n] = !!v[i]; });
-  Object.assign(e, { _currentViewId: view, viewHistory: back ? [back] : [], inventory: [...inv], objectAnimations: {}, _gameOver: null, _messages: [], _pendingSounds: [], _noiseLevel: 0, _characterOverride: null, equippedItems: new Map() });
-  e._dialoguePrompt = dlg ? dlg[0] : null; e._dialogueChoices = dlg ? dlg[1] : [];
-  e._activeWidgetId = aw || null; e.widgetAttempts = {}; e.solvedWidgets = Object.fromEntries((solved || []).map(id => [id, true]));
+  put(viewI.id((VIEWBACK.has(e._currentViewId) && e.viewHistory.at(-1)) || ''));
+  for (let i = 0; i < coneFlags.length; i++) put(flagI[i].id(e.flags[coneFlags[i]]));
+  for (let i = 0; i < coneStates.length; i++) put(stateI[i].id(e.objectStates[coneStates[i]]));
+  for (let b = 0; b < VIS_BYTES; b++) buf[p + b] = 0;
+  for (let i = 0; i < coneVis.length; i++) if (e.objectVisibility[coneVis[i]] !== false) buf[p + (i >> 3)] |= 1 << (i & 7);
+  p += VIS_BYTES;
+  for (let b = 0; b < INV_BYTES; b++) buf[p + b] = 0;
+  for (const it of e.inventory) { const i = coneItemBit.get(it); if (i !== undefined) buf[p + (i >> 3)] |= 1 << (i & 7); }
+  p += INV_BYTES;
+  if (e._dialoguePrompt) {
+    const k = JSON.stringify([e._dialoguePrompt, e._dialogueChoices]);
+    const before = dlgI.vals.length, id = dlgI.id(k);
+    if (id === before) dlgObjects[id] = [e._dialoguePrompt, e._dialogueChoices];
+    put(id + 1);
+  } else put(0);
+  put(widgetI.id(e._activeWidgetId || 0));
+  put(solvedI.id(Object.keys(e.solvedWidgets || {}).filter(k => e.solvedWidgets[k]).sort().join('\n')));
+  for (let i = 0; i < METERS.length; i++) put(meterI[i].id(e.meterValues?.[METERS[i]] ?? 0));
+  return p;
+}
+function unpackBytes(bytes, p0) {
+  let p = p0;
+  const get = () => { let v = 0, s = 0, b; do { b = bytes[p++]; v += (b & 127) * 2 ** s; s += 7; } while (b & 128); return v; };
+  const view = viewI.vals[get()], back = viewI.vals[get()];
+  const f = coneFlags.map((_, i) => flagI[i].vals[get()]);
+  const s = coneStates.map((_, i) => stateI[i].vals[get()]);
+  const v = coneVis.map((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += VIS_BYTES;
+  const inv = coneItemList.filter((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += INV_BYTES;
+  const d = get(); const dlg = d ? dlgObjects[d - 1] : 0;
+  const aw = widgetI.vals[get()];
+  const solvedStr = solvedI.vals[get()]; const solved = solvedStr ? solvedStr.split('\n') : [];
+  const meters = METERS.map((_, i) => meterI[i].vals[get()]);
+  return { view, back, f, s, v, inv, dlg, aw, solved, meters };
+}
+// Engines are built from a prototype holding the base engine's fields (scenario, tables, settings), so making one per
+// action costs only the few fields that differ. The journal is display-only, so it is switched off.
+base.journalLog = null;
+const proto = Object.create(ScenarioEngine.prototype); Object.assign(proto, base);
+const baseFlags = { ...base.flags }, baseStates = { ...base.objectStates }, baseVis = { ...base.objectVisibility };
+const cyclePhase = (id) => ((scenario.cycles || []).find((c) => c.id === id)?.phases?.[0]?.id ?? '');
+const pursuerJson = JSON.stringify(base.pursuerState || {});
+/** What a state's engines share: built once per state; each action's engine reads through it (prototype chains), so
+ * making one copies nothing but the few fields an action replaces. */
+const pursuerEmpty = pursuerJson === '{}';
+function template({ view, back, f, s, v, inv, dlg, aw, solved, meters }) {
+  const flags = Object.create(baseFlags), objectStates = Object.create(baseStates), objectVisibility = Object.create(baseVis);
+  coneFlags.forEach((n, i) => { flags[n] = f[i]; });
+  coneStates.forEach((n, i) => { objectStates[n] = s[i]; });
+  coneVis.forEach((n, i) => { objectVisibility[n] = !!v[i]; });
+  return { view, back, flags, objectStates, objectVisibility, inv, dlg, aw, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
+}
+function materialize(t) {
+  const e = Object.create(proto);
+  e.flags = Object.create(t.flags); e.objectStates = Object.create(t.objectStates); e.objectVisibility = Object.create(t.objectVisibility);
+  e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : []; e.inventory = t.inv.slice();
+  e.objectAnimations = {}; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
+  e._dialoguePrompt = t.dlg ? t.dlg[0] : null; e._dialogueChoices = t.dlg ? t.dlg[1] : [];
+  e._activeWidgetId = t.aw || null; e.widgetAttempts = {}; e.solvedWidgets = { ...t.solved };
   // meters from the state; cycles always on their in-breath (the player can wait for it); no patrols, pursuers or checkpoints
-  e.meterValues = Object.fromEntries(METERS.map((m, i) => [m, meters?.[i] ?? 0])); e.meterEmptied = new Set();
-  e.pursuerState = JSON.parse(JSON.stringify(base.pursuerState || {})); e._checkpoint = null; e.patrolsEnabled = false;
-  e.getCyclePhase = (id) => ((scenario.cycles || []).find((c) => c.id === id)?.phases?.[0]?.id ?? '');
+  e.meterValues = { ...t.meters }; e.meterEmptied = new Set();
+  e.pursuerState = pursuerEmpty ? {} : JSON.parse(pursuerJson); e._checkpoint = null; e.patrolsEnabled = false;
+  e.getCyclePhase = cyclePhase;
   e._closeupImage = null; e._closeupLayers = [];
   return e;
 }
@@ -267,72 +339,249 @@ function actions(e) {
   return out;
 }
 
-// ---- breadth-first search -------------------------------------------------
-const keys = [encode(base)], parent = [-1], via = [''], succ = [[]], terminal = [0];
-let expanded = 0; // states [0, expanded) have had all their successors generated
-const index = new Map([[keys[0], 0]]);
-const deaths = new Map(); let capped = false;
-for (let qi = 0; qi < keys.length; qi++) {
-  if (keys.length > MAX) { capped = true; expanded = qi; break; }
-  expanded = qi + 1;
-  if (terminal[qi]) continue;
-  for (const [label, fn] of actions(decode(keys[qi]))) {
-    const c = decode(keys[qi]);
-    try { fn(c); } catch (err) { console.log('ENGINE THREW on', label, '-', err.message); continue; }
-    if (c._gameOver && WIN_GOAL && c._gameOver.won) {
-      // the winning action: one shared goal state
-      let id = index.get('__WIN__');
-      if (id === undefined) { id = keys.length; index.set('__WIN__', id); keys.push('__WIN__'); parent.push(qi); via.push(label); succ.push([]); terminal.push(1); }
-      succ[qi].push(id); continue;
+// ---- storage ----------------------------------------------------------------
+// Growable typed arrays and byte arenas with open-addressing hash tables: no per-state JS objects at all.
+class Vec {
+  constructor(T, n = 1 << 12) { this.T = T; this.a = new T(n); this.n = 0; }
+  push(x) { if (this.n === this.a.length) this.reserve(this.n + 1); this.a[this.n++] = x; }
+  reserve(m) { if (m <= this.a.length) return; const b = new this.T(Math.max(m, Math.ceil(this.a.length * 1.5))); b.set(this.a); this.a = b; }
+}
+const CHUNK = 1 << 24;
+/** One layer's visited set: the states' bytes, their global ids, and a hash index over them. */
+class LayerStore {
+  constructor() {
+    this.chunks = []; this.pos = CHUNK;
+    this.start = new Vec(Float64Array); this.len = new Vec(Uint16Array); this.hash = new Vec(Uint32Array); this.gid = new Vec(Int32Array);
+    this.table = new Int32Array(1 << 10); this.mask = this.table.length - 1;
+  }
+  get size() { return this.gid.n; }
+  static hashOf(buf, n) { let h = 0x811c9dc5; for (let i = 0; i < n; i++) h = Math.imul(h ^ buf[i], 0x01000193); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); return (h ^ (h >>> 12)) >>> 0; }
+  bytes(i) { const st = this.start.a[i]; return [this.chunks[Math.floor(st / CHUNK)], st % CHUNK]; }
+  same(i, buf, n) {
+    if (this.len.a[i] !== n) return false;
+    const [c, o] = this.bytes(i);
+    for (let k = 0; k < n; k++) if (c[o + k] !== buf[k]) return false;
+    return true;
+  }
+  /** The local index of this state, or -1 after adding it as local index `size - 1` with global id `g`. */
+  find(buf, n, g) {
+    const h = LayerStore.hashOf(buf, n);
+    let i = h & this.mask;
+    for (let t; (t = this.table[i]) !== 0; i = (i + 1) & this.mask) if (this.hash.a[t - 1] === h && this.same(t - 1, buf, n)) return t - 1;
+    if (this.pos + n > CHUNK) { this.chunks.push(new Uint8Array(CHUNK)); this.pos = 0; }
+    this.chunks.at(-1).set(buf.subarray(0, n), this.pos);
+    this.start.push((this.chunks.length - 1) * CHUNK + this.pos); this.pos += n;
+    this.len.push(n); this.hash.push(h); this.gid.push(g);
+    this.table[i] = this.gid.n;
+    if (this.gid.n * 2 > this.table.length) {
+      const t = new Int32Array(this.table.length * 2), m = t.length - 1;
+      for (let k = 0; k < this.gid.n; k++) { let j = this.hash.a[k] & m; while (t[j] !== 0) j = (j + 1) & m; t[j] = k + 1; }
+      this.table = t; this.mask = m;
     }
-    if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, label]); continue; }
-    const k = encode(c);
-    let id = index.get(k);
-    if (id === undefined) {
-      id = keys.length; index.set(k, id); keys.push(k); parent.push(qi); via.push(label); succ.push([]);
-      terminal.push(goal(c) || !inScope(c._currentViewId) ? 1 : 0);
+    return -1;
+  }
+  get bytesUsed() { return this.chunks.length * CHUNK + this.start.a.byteLength + this.len.a.byteLength + this.hash.a.byteLength + this.gid.a.byteLength + this.table.byteLength; }
+}
+
+// ---- one-way variables (the layers) ------------------------------------------
+// A variable is one-way if the game can only ever move it one way: a flag or object state only ever set to one value,
+// an object only ever shown (or only hidden), an item only ever gained (or only ever lost). Its "done" bit can then go
+// from 0 to 1 but never back, so the number of done bits never falls along any move. The search expands states in
+// order of that number (layer by layer), and once a layer is finished no move can ever lead back into it, so its
+// visited set (all its states' bytes and their hash index) is freed. The graph and the result are exactly those of a
+// plain search: every state is still found once and expanded once, only sooner forgotten. The static scan below only
+// proposes candidates; every single move is checked, and if one ever clears a done bit the search starts over without
+// that variable (so a wrong guess costs time, never exactness).
+function oneWayCandidates() {
+  const flagVals = new Map(), stateVals = new Map(), visDir = new Map(), itemDir = new Map();
+  const note = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  const walk = (x) => {
+    if (Array.isArray(x)) { for (const y of x) walk(y); return; }
+    if (!x || typeof x !== 'object') return;
+    switch (x.type) {
+      case 'set_flag': if (x.flag) note(flagVals, x.flag, x.value ?? 'true'); break;
+      case 'set_state': if (x.object && x.state) note(stateVals, x.object, x.state); break;
+      case 'show_object': case 'play_animation': if (x.object) note(visDir, x.object, 1); break;
+      case 'hide_object': if (x.object) note(visDir, x.object, 0); break;
+      case 'add_item': if (x.item) note(itemDir, x.item, 1); break;
+      case 'remove_item': if (x.item) note(itemDir, x.item, 0); break;
+      case 'transform_item': if (x.item) note(itemDir, x.item, 0); if (x.into) note(itemDir, x.into, 1); break;
     }
-    if (id !== qi) succ[qi].push(id);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+  };
+  walk(scenario);
+  for (const c of scenario.combinations || []) { note(itemDir, c.result, 1); if (c.consumes) for (const i of c.items) note(itemDir, i, 0); }
+  const out = [];
+  for (const f of coneFlags) { const vs = flagVals.get(f); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); } }
+  for (const o of coneStates) { const vs = stateVals.get(o); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'state:' + o, done: (e) => e.objectStates[o] === v }); } }
+  for (const o of coneVis) { const d = visDir.get(o); if (d?.size === 1) { const show = d.has(1); out.push({ name: 'vis:' + o, done: (e) => (e.objectVisibility[o] !== false) === show }); } }
+  for (const it of coneItems) { const d = itemDir.get(it); if (d?.size === 1) { const gain = d.has(1); out.push({ name: 'item:' + it, done: (e) => e.inventory.includes(it) === gain }); } }
+  // tests only: force a flag in as one-way (to check that a wrong guess is caught and dropped)
+  const force = process.env.SOFTLOCK_TEST_FORCE_ONE_WAY;
+  if (force) { const [f, v] = force.slice(5).split('='); out.unshift({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); }
+  return out;
+}
+
+// ---- the search ----------------------------------------------------------------
+const useLayers = !args.includes('--no-layers');
+const progressEvery = +arg('--progress', 1000000);
+class NotOneWay extends Error { constructor(v) { super(v.name); this.v = v; } }
+
+function search(oneWay) {
+  const t0 = Date.now();
+  const W = oneWay.length;
+  /** The layer of an engine: how many one-way variables are done. With `was` (the parent's done bits), also checks no bit cleared. */
+  const layerOf = (e, into, was) => {
+    let L = 0;
+    for (let i = 0; i < W; i++) {
+      const d = oneWay[i].done(e) ? 1 : 0;
+      if (was && was[i] && !d) throw new NotOneWay(oneWay[i]);
+      if (into) into[i] = d;
+      L += d;
+    }
+    return L;
+  };
+  const pBits = new Uint8Array(W);
+  // per state, global: how it was first reached (shortest), its distance, its edges
+  const parent = new Vec(Int32Array), via = new Vec(Int32Array), dist = new Vec(Int32Array), mark = new Vec(Uint8Array);
+  const estart = new Vec(Float64Array), elen = new Vec(Uint16Array), edges = new Vec(Int32Array, 1 << 16);
+  const TERMINAL = 1, EXPANDED = 2;
+  const labelI = new Interner(); labelI.id('');
+  const layers = [];            // layer number -> LayerStore (null once finished and freed)
+  const layerMask = [];         // a mask of each state's done bits is only kept while its layer is open
+  const seen = { views: new Set(), items: new Set(), flags: coneFlags.map(() => new Set()) };
+  const newState = (par, label, d, term) => { parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0); return parent.n - 1; };
+  const scratch = new Uint8Array(65536);
+  let peakLayerBytes = 0, maxLayer = 0, total = 0, liveStates = 0, peakLive = 0;
+  const intern = (e, n, par, label, d, term, L) => {
+    if (L > maxLayer) maxLayer = L;
+    if (layers[L] === null) throw new Error(`internal: a move led back into finished layer ${L}`);
+    const st = (layers[L] ||= new LayerStore());
+    const g = parent.n;
+    const local = st.find(scratch, n, g);
+    if (local >= 0) {
+      const id = st.gid.a[local];
+      if (d < dist.a[id] && !(mark.a[id] & EXPANDED)) { dist.a[id] = d; parent.a[id] = par; via.a[id] = labelI.id(label); if (!(mark.a[id] & TERMINAL)) pending(L, local, d); }
+      return id;
+    }
+    newState(par, label, d, term); total++; liveStates++; if (liveStates > peakLive) peakLive = liveStates;
+    const v = unpackBytes(scratch, 0); seen.views.add(v.view); v.inv.forEach(i => seen.items.add(i)); v.f.forEach((x, j) => seen.flags[j].add(x));
+    if (!term) pending(L, st.size - 1, d);
+    return g;
+  };
+  // the open layer's work list: buckets by distance, so parents (and the shortest win) are true shortest paths
+  let curLayer = -1, buckets = null, curD = 0;
+  const later = [];             // layer -> [local, dist] pairs found before that layer opened (rebuilt into buckets)
+  function pending(L, local, d) {
+    if (L === curLayer) { (buckets[d] ||= []).push(local); if (d < curD) curD = d; }
+    else (later[L] ||= []).push(local);
+  }
+  intern(base, encodeTo(base, scratch), -1, '', 0, false, layerOf(base));
+  let winId = -1, capped = false, nextProgress = progressEvery, expandedCount = 0;
+  const deaths = new Map();
+  const succ = [];
+  outer:
+  for (let L = 0; L <= maxLayer; L++) {
+    const st = layers[L];
+    if (!st) continue;
+    curLayer = L; buckets = []; curD = Infinity;
+    for (const local of later[L] || []) { const d = dist.a[st.gid.a[local]]; (buckets[d] ||= []).push(local); if (d < curD) curD = d; }
+    later[L] = null;
+    for (; curD < buckets.length; curD++) {
+      const bucket = buckets[curD]; if (!bucket) continue;
+      for (let bi = 0; bi < bucket.length; bi++) {
+        const local = bucket[bi], qi = st.gid.a[local];
+        if (mark.a[qi] & EXPANDED || dist.a[qi] !== curD) continue;
+        if (total > MAX) { capped = true; break outer; }
+        mark.a[qi] |= EXPANDED; expandedCount++;
+        if (expandedCount >= nextProgress) { nextProgress += progressEvery; process.stderr.write(`  … expanded ${expandedCount.toLocaleString()} of ${total.toLocaleString()} states (layer ${L}), ${(process.memoryUsage().rss / 2 ** 30).toFixed(2)} GB, ${((Date.now() - t0) / 1000).toFixed(0)} s\n`); }
+        const [bytes, off] = st.bytes(local);
+        const vals = template(unpackBytes(bytes, off));
+        if (W) layerOf(materialize(vals), pBits);
+        succ.length = 0;
+        for (const [label, fn] of actions(materialize(vals))) {
+          const c = materialize(vals);
+          try { fn(c); } catch (err) { console.log('ENGINE THREW on', label, '-', err.message); continue; }
+          if (c._gameOver && WIN_GOAL && c._gameOver.won) {
+            // the winning action: one shared goal state
+            if (winId < 0) { winId = newState(qi, label, curD + 1, true); total++; }
+            else if (curD + 1 < dist.a[winId]) { dist.a[winId] = curD + 1; parent.a[winId] = qi; via.a[winId] = labelI.id(label); }
+            succ.push(winId); continue;
+          }
+          if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, label]); continue; }
+          const id = intern(c, encodeTo(c, scratch), qi, label, curD + 1, goal(c) || !inScope(c._currentViewId), W ? layerOf(c, null, pBits) : 0);
+          if (id !== qi) succ.push(id);
+        }
+        succ.sort((a, b) => a - b);
+        estart.a[qi] = edges.n;
+        let k = 0;
+        for (let i = 0; i < succ.length; i++) if (i === 0 || succ[i] !== succ[i - 1]) { edges.push(succ[i]); k++; }
+        elen.a[qi] = k;
+      }
+      buckets[curD] = null;
+    }
+    // layer L is finished: no move can lead back into it (done bits never clear), so forget its visited set
+    peakLayerBytes = Math.max(peakLayerBytes, st.bytesUsed);
+    liveStates -= st.size; layers[L] = null; buckets = null;
+  }
+  const searchSeconds = (Date.now() - t0) / 1000;
+  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL };
+}
+
+let oneWay = useLayers ? oneWayCandidates() : [];
+let R;
+for (;;) {
+  try { R = search(oneWay); break; }
+  catch (err) {
+    if (!(err instanceof NotOneWay)) throw err;
+    console.log(`  (${err.v.name} is not one-way after all: searching again without it)`);
+    oneWay = oneWay.filter((v) => v !== err.v);
   }
 }
-const goals = keys.map((_, i) => i).filter(i => terminal[i]);
-const pred = keys.map(() => []); succ.forEach((s, i) => s.forEach(j => pred[j].push(i)));
-const win = new Uint8Array(keys.length); const stack = [...goals]; goals.forEach(g => { win[g] = 1; });
-while (stack.length) { const n = stack.pop(); for (const p of pred[n]) if (!win[p]) { win[p] = 1; stack.push(p); } }
-const path = i => { const p = []; while (i > 0) { p.push(via[i]); i = parent[i]; } return p.reverse(); };
+if (useLayers) console.log(`layers: ${oneWay.length} one-way variables${verbose ? ' (' + oneWay.map((v) => v.name).join(' ') + ')' : ''}; at most ${R.peakLive.toLocaleString()} states held in memory at once`);
+
+// ---- analysis ------------------------------------------------------------------
+const { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen } = R;
+const N = parent.n;
+const terminal = (i) => mark.a[i] & R.TERMINAL, expanded = (i) => mark.a[i] & R.EXPANDED;
+// predecessors (compressed rows)
+const predStart = new Float64Array(N + 1), predEdges = new Int32Array(edges.n);
+for (let i = 0; i < edges.n; i++) predStart[edges.a[i] + 1]++;
+for (let i = 0; i < N; i++) predStart[i + 1] += predStart[i];
+{ const fill = predStart.slice(0, N); for (let s = 0; s < N; s++) for (let k = estart.a[s], e = k + elen.a[s]; k < e; k++) predEdges[fill[edges.a[k]]++] = s; }
+const edgeCount = edges.n; edges.a = null;
+const backward = (seeds, m) => {
+  const stack = new Vec(Int32Array);
+  for (const g of seeds) { m[g] = 1; stack.push(g); }
+  while (stack.n) { const n = stack.a[--stack.n]; for (let k = predStart[n]; k < predStart[n + 1]; k++) { const p = predEdges[k]; if (!m[p]) { m[p] = 1; stack.push(p); } } }
+};
+const goals = []; for (let i = 0; i < N; i++) if (terminal(i)) goals.push(i);
+const win = new Uint8Array(N); backward(goals, win);
+const path = i => { const p = []; while (i > 0) { p.push(labelI.vals[via.a[i]]); i = parent.a[i]; } return p.reverse(); };
 // A state is soft-locked only if it was fully expanded and cannot reach a goal. Unexpanded frontier
 // states (when capped) are unknown, and their ancestors may be judged too pessimistically, so a
 // capped run reports only states whose entire forward closure was expanded.
-let locked = keys.map((_, i) => i).filter(i => i < expanded && !win[i] && !terminal[i]);
-if (capped) {
-  const touchesFrontier = new Uint8Array(keys.length); const st2 = [];
-  for (let i = expanded; i < keys.length; i++) { touchesFrontier[i] = 1; st2.push(i); }
-  while (st2.length) { const n = st2.pop(); for (const p of pred[n]) if (!touchesFrontier[p]) { touchesFrontier[p] = 1; st2.push(p); } }
-  locked = locked.filter(i => !touchesFrontier[i]);
-}
+let touchesFrontier = null;
+if (capped) { touchesFrontier = new Uint8Array(N); const fr = []; for (let i = 0; i < N; i++) if (!expanded(i) && !terminal(i)) fr.push(i); backward(fr, touchesFrontier); }
+const locked = []; for (let i = 0; i < N; i++) if (expanded(i) && !win[i] && !terminal(i) && !(touchesFrontier && touchesFrontier[i])) locked.push(i);
 
-console.log(`\nexplored ${keys.length} states ${capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
-console.log(`start state can win: ${!!win[0] ? 'YES' : 'NO'}`);
+console.log(`\nexplored ${N} states ${capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
+console.log(`start state can win: ${win[0] ? 'YES' : 'NO'}`);
 console.log(`SOFT-LOCKED states: ${locked.length}${capped ? ' (only states whose whole future was explored are counted)' : ''}`);
 const doom = new Map();
-for (const i of locked) if (parent[i] >= 0 && win[parent[i]] && !doom.has(via[i])) doom.set(via[i], i);
+for (const i of locked) { const lab = labelI.vals[via.a[i]]; if (parent.a[i] >= 0 && win[parent.a[i]] && !doom.has(lab)) doom.set(lab, i); }
 for (const [a, i] of doom) console.log(`\n  ✗ dooming action: ${a}\n    reachable via: ${path(i).join(' → ')}`);
 if (goals.length) {
-  const best = goals.reduce((a, b) => (path(a).length <= path(b).length ? a : b));
-  console.log(`\nshortest win (${path(best).length} goal-relevant actions):\n  ` + path(best).join('\n  '));
+  let best = goals[0]; for (const g of goals) if (dist.a[g] < dist.a[best]) best = g;
+  console.log(`\nshortest win (${dist.a[best]} goal-relevant actions):\n  ` + path(best).join('\n  '));
 }
 if (!win[0]) {
   // Diagnose: what never happened anywhere in the explored space?
-  const seenItems = new Set(), seenFlags = new Map(), seenViews = new Set();
-  for (const k of keys) {
-    const [view, , f, , , inv] = JSON.parse(k);
-    seenViews.add(view); inv.forEach(i => seenItems.add(i));
-    coneFlags.forEach((n, i) => { if (!seenFlags.has(n)) seenFlags.set(n, new Set()); seenFlags.get(n).add(f[i]); });
-  }
   console.log('\nGOAL UNREACHABLE — diagnostics:');
-  console.log('  views never entered:', scopeViews.map(v => v.id).filter(v => !seenViews.has(v)).join(', ') || '(none)');
-  console.log('  cone items never obtained:', [...coneItems].filter(i => !seenItems.has(i)).join(', ') || '(none)');
-  console.log('  cone flags never changed:', coneFlags.filter(f => seenFlags.get(f).size < 2).join(', ') || '(none)');
+  console.log('  views never entered:', scopeViews.map(v => v.id).filter(v => !seen.views.has(v)).join(', ') || '(none)');
+  console.log('  cone items never obtained:', [...coneItems].filter(i => !seen.items.has(i)).join(', ') || '(none)');
+  console.log('  cone flags never changed:', coneFlags.filter((_, j) => seen.flags[j].size < 2).join(', ') || '(none)');
 }
 console.log(`\ndeaths reachable (${deaths.size}):`);
 for (const [t, [, l]] of deaths) console.log(`  ☠ ${l} — ${t.slice(0, 110)}`);
+console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(process.resourceUsage().maxRSS / 2 ** 20).toFixed(2)} GB`);

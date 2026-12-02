@@ -1127,6 +1127,44 @@
   ]
  },
  {
+  "name": "warning-steam-bath",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "right_passage",
+    "verb": "move"
+   }
+  ]
+ },
+ {
   "name": "death-steam-bath",
   "effects": [
    {
@@ -1154,6 +1192,11 @@
    {
     "type": "set_view",
     "view": "chase"
+   },
+   {
+    "type": "set_flag",
+    "flag": "steam_warned",
+    "value": "true"
    }
   ],
   "steps": [
@@ -1215,5 +1258,135 @@
    }
   ],
   "wait": 7500
+ },
+ {
+  "name": "death-bed-check",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "patrols": true,
+  "advance": 33,
+  "wait": 2500
+ },
+ {
+  "name": "death-shakedown",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "mirror_taken",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "steel_mirror"
+   },
+   {
+    "type": "set_flag",
+    "flag": "shake_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   }
+  ],
+  "wait": 4500
+ },
+ {
+  "name": "kite-decode",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "kite_received",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "kite"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bible",
+    "verb": "use_item",
+    "item": "kite"
+   }
+  ]
+ },
+ {
+  "name": "night-kroll-flashlight",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   }
+  ],
+  "patrols": true,
+  "advance": 27,
+  "wait": 900
  }
 ]

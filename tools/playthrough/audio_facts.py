@@ -5,7 +5,7 @@ speaks and every line with no clip: what the review panel judges audio from (a p
     python3 tools/playthrough/audio_facts.py <scenario-id> <out.md>
 
 Needs NumPy and ffmpeg (tools/sfx.py measures the files)."""
-import os, sys
+import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
@@ -74,14 +74,18 @@ def main(argv):
 
     def row(path, what):
         f = os.path.join(S, path)
-        if not os.path.exists(f): return f'| {path} | MISSING | | {what} |'
-        secs = len(sfx.load(f)) / sfx.SR
-        return f'| {path} | {secs:.1f} | {sfx.loudness(f):.1f} | {what} |'
+        if not os.path.exists(f): return f'| {path} | MISSING | | | {what} |'
+        x = sfx.load(f)
+        secs = len(x) / sfx.SR
+        lufs = sfx.loudness(f)
+        peak = 20 * math.log10(max(float(abs(x).max()) if len(x) else 0.0, 1e-9))
+        l = f'{lufs:.1f}' if math.isfinite(lufs) else 'too short'
+        return f'| {path} | {secs:.1f} | {l} | {peak:.1f} | {what} |'
 
     rows = [f'# {title}: audio', '', '## Music, room sound and effects', '',
-            '| File | Seconds | LUFS | Plays as |', '| --- | --- | --- | --- |']
+            '| File | Seconds | LUFS | Peak dBFS | Plays as |', '| --- | --- | --- | --- | --- |']
     for path in sorted(where): rows.append(row(path, ', '.join(sorted(set(where[path]))).replace('|', '/')))
-    rows += ['', f'## Voiced lines ({len(voices)} clips)', '', '| File | Seconds | LUFS | Line (where) |', '| --- | --- | --- | --- |']
+    rows += ['', f'## Voiced lines ({len(voices)} clips)', '', '| File | Seconds | LUFS | Peak dBFS | Line (where) |', '| --- | --- | --- | --- | --- |']
     for path in sorted(voices):
         w, text = voices[path]
         rows.append(row(path, f'"{text}" ({w})'.replace('|', '/')))
@@ -97,6 +101,7 @@ def main(argv):
     rows += ['', f'Voice clips on disk not used by any line: {", ".join(unused) if unused else "none"}.', '']
     credits = os.path.join(S, 'audio', 'CREDITS.md')
     rows.append('Credits: see audio/CREDITS.md.' if os.path.exists(credits) else 'No audio/CREDITS.md: every recording that is not made by a script needs one.')
+    rows.append('LUFS needs 0.4 s of sound, so very short clips (a footstep) show only their peak. Volumes set in the JSON play on top of these levels.')
     rows.append('Targets used across the project: voices -16 LUFS, room beds about -30, effects -18, stings -16, music -20 to -26.')
     open(argv[1], 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
     print(f'{len(where)} sounds, {len(voices)} voice clips, {len(uniq_unvoiced)} unvoiced lines -> {argv[1]}')
