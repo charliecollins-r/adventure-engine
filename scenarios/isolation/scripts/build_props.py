@@ -290,11 +290,13 @@ def shelf():
 # ── Steps 33 and 34: inventory icons, big square pixels ──
 ICON_PX = 28                                  # the longest side in icon pixels; drawn 8x (224 px files)
 ICONS = {
-    'icons_1': ['styrofoam_cup', 'butter_foil', 'spork', 'bent_spork', 'blanket_thread', 'bread_pawn', 'fishing_line'],
+    'icons_1': ['styrofoam_cup', 'butter_foil', 'spork', None,       # its 'bent spork' was a plain spoon: Step 39 redid it
+                'blanket_thread', 'bread_pawn', 'fishing_line'],
     'icons_2': ['hook_line', 'kite', 'pencil_stub', 'order_kite', 'broken_radio', 'cleaned_radio', 'toothpaste', 'fixed_radio'],
     'icons_3': ['stamp_book', 'steel_mirror', 'soap_bar', 'hair_clump', 'toilet_paper', 'wet_paper', 'blank_head'],
     'icons_4': ['dummy_head', 'sheet_strip', 'hacksaw_blade', 'wrapped_blade', 'penlight', 'tunnel_map', None],   # the sock is no item
     'icons_5': ['steel_spoon', 'pie_tin', 'ruiz_marker'],
+    'icons_6': ['bent_spork'],                     # Step 39: the spork bent into a hook (sheet 1's was a plain spoon)
 }
 def icons():
     import os
