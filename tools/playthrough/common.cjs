@@ -1,0 +1,37 @@
+// Shared by play.cjs and tour.cjs: arguments, the scenario's title, loading the game in a browser.
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+
+// positional arguments plus --base <url>
+function parseArgs(argv, usage) {
+  const pos = [];
+  let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--base') base = argv[++i];
+    else if (argv[i] === '-h' || argv[i] === '--help') { console.log(usage); process.exit(0); }
+    else pos.push(argv[i]);
+  }
+  if (!pos[0]) { console.error(usage); process.exit(1); }
+  return { pos, base: base.replace(/\/$/, '') };
+}
+
+function scenarioInfo(id) {
+  const file = path.join(ROOT, 'scenarios', id, 'scenario.json');
+  if (!fs.existsSync(file)) { console.error(`no scenario at ${path.relative(ROOT, file)}`); process.exit(1); }
+  const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return { dir: path.dirname(file), title: (s.metadata && s.metadata.title) || id };
+}
+
+// the scenario's own route.json / tour.json, if none was named
+const defaultFile = (id, name) => path.join(ROOT, 'scenarios', id, 'scripts', 'playthrough', name);
+
+async function load(page, base, id, patrols, settle) {
+  await page.goto(`${base}/?play=${encodeURIComponent(id)}${patrols ? '' : '&noPatrols'}`);
+  await page.waitForFunction(() => window.__engine, null, { timeout: 15000 });
+  await page.waitForTimeout(settle);
+  await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });   // the right-click badge covers the top of the picture
+}
+
+module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load };
