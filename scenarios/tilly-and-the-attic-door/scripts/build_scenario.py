@@ -558,16 +558,18 @@ metadata = {
     "size": "One room",
     "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
                  "test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. "
-                 "Everything else, including the build scripts, was written by agents. Tilly's voice was made on a "
-                 "paid ElevenLabs plan.",
+                 "Everything else, including the build scripts, was written by agents. Her voice took under a free "
+                 "month's worth of ElevenLabs credits.",
     "cover": "backgrounds/attic.webp",
+    # human time: an estimate from the git history (24 pictures delivered over about 4 sittings, ~5 min each, plus
+    # about 8 feedback rounds); the voice credits are the ones logged per batch in CLAUDE.md (~4,200)
     "made_stats": [
         {"n": "1", "label": "prompt to a playable game"},
         {"n": "~2 min", "label": "for the agent to build it"},
-        {"n": "21", "label": "Gemini pictures, made by a person"},
-        {"n": "34", "label": "voiced lines (ElevenLabs, paid plan)"},
-        {"n": "~1,600", "label": "build-script lines, by agents"},
-        {"n": "0", "label": "lines written by a person"},
+        {"n": "~2–4 h", "label": "of a person's time, est. (pictures and feedback)"},
+        {"n": "24", "label": "free Gemini pictures, made by a person"},
+        {"n": "<10k", "label": "ElevenLabs credits for her voice (a free month)"},
+        {"n": "0", "label": "of ~1,900 build-script lines written by a person"},
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,

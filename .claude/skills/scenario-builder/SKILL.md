@@ -163,7 +163,7 @@ Cold-start agents following this path have built validated, provably winnable on
 
 ### The Showcase Recipe: from one prompt to a finished, charming room
 
-Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase in **under 30 minutes of a person's time and $0** (free Gemini, about 4,500 of a free ElevenLabs month's 10,000 credits, free music and sounds). The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
+Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase with **about 2 to 4 hours of a person's time** (an estimate from the git history: 24 free Gemini pictures and about 8 rounds of feedback) and **under a free month of ElevenLabs credits** (about 4,200 of the 10,000, logged per batch; the voices were made on a paid plan for the licence), with free music and sounds. The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
 
 **The shape of the work (plan it with the human in this order):**
 1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.

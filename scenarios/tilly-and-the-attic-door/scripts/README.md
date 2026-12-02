@@ -12,7 +12,10 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # th
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # before committing: was the JSON hand-edited?
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search: the win and the clue
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py play [dir]       # the playthrough the review panel reads
-python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # scenario, check, prove
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py art              # every picture the scripts make, in order
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py audio            # synthesised sounds, then voice/step levels
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py repro            # do art + audio rebuild to the committed bytes?
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
 ```
 
 `check --strict` writes nothing. It runs the validator, rebuilds `scenario.json` into a temp dir and compares it with
@@ -25,18 +28,23 @@ edit: draw the floor or move a hotspot in the editor, press **Copy JSON**, and p
 
 ## What each script does
 
-Run the art and sound scripts from the scenario folder (`cd scenarios/tilly-and-the-attic-door`), in this order when
-their raw material changes, then `make.py scenario check` if a frame size or position they print changed.
+`make.py art` and `make.py audio` run these in this order (each reads what the ones before it write); run them by hand
+from the scenario folder (`cd scenarios/tilly-and-the-attic-door`) to rebuild one, then `make.py scenario check` if a
+frame size or position they print changed.
 
 | Script | Reads | Writes |
 | --- | --- | --- |
 | `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` |
 | `build_chest_lift.py` | `backgrounds/attic.webp`, `sprites/chest_open.png` | `sprites/chest_lift.png`: the lid lifting, 4 frames |
+| `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
+| `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
+| `build_win_standin.py` | `backgrounds/attic.webp`, `sprites/door_open.png`, `sprites/chest_open.png` | `closeups/win_standin.webp`: a STAND-IN win picture until the owner's cocoa painting |
 | `build_drawing_item.py` | `backgrounds/chest_closeup.webp` | `items/grandpas_drawing.png` and `closeups/grandpas_drawing.webp` |
-| `build_sprites.py` | `sprites/raw/*` | Tilly's idle, walk and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf, each with its talking rows where she speaks |
+| `build_sprites.py` | `sprites/raw/*` | Tilly's idle, walk and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf; the ride's and chair's full talk sheets go to `sprites/source/` and are cut down to mouth patches (`*_mouth.png`, spec in `talk_overlays.json`) |
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop) |
 | `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops and the rest |
+| `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely) |
 | `build_scenario.py` | the numbers the art scripts print | `scenario.json` (built on `tools/advkit`) |
 | `make.py` | | runs the steps above: `scenario`, `check`, `prove`, `play` |
 | `playthrough/` | `route.json`, `tour.json` | thin wrappers over the shared `tools/playthrough/` harness (see its README) |

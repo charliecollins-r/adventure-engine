@@ -17,7 +17,7 @@
     "version": "1.0",
     "made_by": "an AI agent",
     "size": "One room",
-    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Tilly's voice was made on a paid ElevenLabs plan.",
+    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice took under a free month's worth of ElevenLabs credits.",
     "cover": "backgrounds/attic.webp",
     "made_stats": [
       {
@@ -29,20 +29,20 @@
         "label": "for the agent to build it"
       },
       {
-        "n": "21",
-        "label": "Gemini pictures, made by a person"
+        "n": "~2–4 h",
+        "label": "of a person's time, est. (pictures and feedback)"
       },
       {
-        "n": "34",
-        "label": "voiced lines (ElevenLabs, paid plan)"
+        "n": "24",
+        "label": "free Gemini pictures, made by a person"
       },
       {
-        "n": "~1,600",
-        "label": "build-script lines, by agents"
+        "n": "<10k",
+        "label": "ElevenLabs credits for her voice (a free month)"
       },
       {
         "n": "0",
-        "label": "lines written by a person"
+        "label": "of ~1,900 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
