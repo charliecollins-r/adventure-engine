@@ -35,6 +35,22 @@ interface GameViewProps {
   showRoomName?: boolean;
 }
 
+const preloadedSprites = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
+function preloadViewSprites(engine: ScenarioEngine, viewId: string) {
+  const sc = engine.getScenario();
+  const view = sc.views.find((v) => v.id === viewId);
+  for (const id of view?.objects ?? []) {
+    const sp = sc.objects.find((o) => o.id === id)?.sprite;
+    for (const f of [sp?.file, sp?.talk?.file]) {
+      if (!f) continue;
+      const url = resolveAsset(sc.metadata.id, f);
+      if (preloadedSprites.has(url)) continue;
+      const img = new Image(); img.src = url; img.decode?.().catch(() => {});
+      preloadedSprites.set(url, img);
+    }
+  }
+}
+
 /** z-index in the walking depth layer: things whose base is lower on screen are drawn in front. */
 const depthZ = (baseY720: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, baseY720)) * (540 / 720));
 /** Above every sorted sprite (depthZ tops out near 1090), below objects with layer "front". */
@@ -184,6 +200,9 @@ export function GameView({
 
   const view = engine.getCurrentView();
   const objects = engine.getVisibleObjects();
+  // Load every sprite sheet the room can show, hidden ones too, so one that appears later (a lid lifting, a door
+  // opening) plays from its first frame instead of popping in after the download.
+  useEffect(() => { preloadViewSprites(engine, currentViewId); }, [engine, currentViewId]);
 
   const bgColor = engine.getBackgroundColor();
   const bgFile = engine.getBackgroundFile();

@@ -40,8 +40,12 @@ base = cv2.GaussianBlur(base.reshape(H, 1, 3), (1, 0), sigmaX=0.1, sigmaY=1.5).r
 # 2. texture: the strip minus its row colour, stars replaced by nothing, tiled with every other tile mirrored
 tex = strip - base[:, None, :]
 tex[star] = 0
-tex[cv2.dilate(star.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0] = 0
-tex = np.clip(tex, -40, 40)
+hole = cv2.dilate(star.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+keep = (~hole).astype(np.float32)[..., None]
+tex = np.clip(tex, -40, 40) * keep
+# fill the holes the stars leave with the brushwork around them (normalised blur), so no flat star shapes show
+soft = cv2.GaussianBlur(tex, (0, 0), 5) / np.maximum(cv2.GaussianBlur(keep[..., 0], (0, 0), 5)[..., None], 1e-3)
+tex = tex * keep + soft * (1 - keep)
 tiles, w = [], 0
 while w < X1 - X0:
     t = tex if len(tiles) % 2 == 0 else tex[:, ::-1]

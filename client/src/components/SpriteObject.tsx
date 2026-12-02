@@ -72,10 +72,11 @@ export function SpriteObject({
 
   useEffect(() => {
     if (frame_rate <= 0 || fixedFrame !== undefined) return;
-    let last = 0;
+    let last = -1;
     const interval = 1000 / frame_rate;
     const tick = (time: number) => {
-      if (time - last >= interval) {
+      if (last < 0) last = time;              // the first frame is shown for a whole interval, not skipped
+      else if (time - last >= interval) {
         last = time;
         setCurrentFrame((f) => (sprite.loop === false ? Math.min(f + 1, columns - 1) : (f + 1) % columns));
       }

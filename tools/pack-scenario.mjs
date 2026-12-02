@@ -5,6 +5,7 @@
  *
  * Usage:
  *   node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
+ *                                [--no-optimize] [--lossy] [--budget <MB>]
  *
  * What goes in (inside one top folder named after the scenario id):
  *   - scenario.json
@@ -17,21 +18,31 @@
  * references and those it doesn't (left out of the package unless --with-sources), grouped by folder, with the
  * raw/ and source/ folders counted apart as source art. A scenario that still has setting.dev_skip gets a warning.
  * Default output: packages/<id>.zip at the repository root.
+ *
+ * PNGs are shrunk in the PACKED COPIES only (the scenario's own files are never touched): tools/optimize-png.py
+ * re-encodes each one losslessly (oxipng or optipng if installed, else Pillow at zlib level 9 in the smallest exact
+ * pixel format) and keeps it only if it is smaller AND decodes to exactly the same pixels. Results are cached by
+ * content in packages/.png-cache/, so packing again is quick. --lossy also quantizes to 256 colours (pngquant if
+ * installed, else Pillow): much smaller, but check the sprites in the game. --no-optimize packs the files as they are.
+ * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
+ * biggest files.
  */
-import { readFileSync, writeFileSync, existsSync, statSync, readdirSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'fs';
 import { join, dirname, relative, resolve, basename, sep } from 'path';
 import { spawnSync } from 'child_process';
 import { deflateRawSync } from 'zlib';
 import * as zlib from 'zlib';
 import { fileURLToPath } from 'url';
+import { createHash } from 'crypto';
+import { ASSET, SOURCE_ART, walkFiles, referencedAssets } from './scenario-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(name);
-const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views'].includes(args[i - 1]));
+const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]');
+  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--budget <MB>]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
@@ -53,38 +64,20 @@ console.log(`validator: ${summary}`);
 // ---- 2. which files ----------------------------------------------------------------------------------------
 const scenario = JSON.parse(readFileSync(jsonPath, 'utf8'));
 const id = scenario.metadata?.id || basename(dir);
-const ASSET = /\.(png|webp|jpe?g|gif|svg|avif|mp3|wav|ogg|m4a|aac|flac|mp4|webm|woff2?|ttf|otf)$/i;
 const DOCS = /^(design\.md|readme(\.\w+)?|license(\.\w+)?|credits(\.\w+)?)$/i;
-const SKIP_DIRS = new Set(['node_modules', '.git', '__pycache__', '.vite', 'dist']);
-const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
-const inside = (p) => { const r = relative(dir, p); return r && !r.startsWith('..') && !r.startsWith(sep); };
 
 const files = new Set(['scenario.json']);
-const walkAll = (d, cb) => {
-  for (const e of readdirSync(d, { withFileTypes: true })) {
-    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walkAll(join(d, e.name), cb); }
-    else if (e.isFile() && e.name !== '.DS_Store' && !/\.pyc$/.test(e.name)) cb(join(d, e.name), e.name);
-  }
-};
+const walkAll = (d, cb) => walkFiles(d, cb);
 if (scenario.setting?.dev_skip) {
   console.log(`warning: setting.dev_skip is still in scenario.json (${[].concat(scenario.setting.dev_skip).length} testing shortcut(s)). ` +
     'Players never see the buttons (only ?dev shows them), but remove it before publishing.');
 }
 // every asset file scenario.json names (always worked out: --report needs it even with --with-sources)
-const referenced = new Set(), missing = new Set();
-const walkJson = (x) => {
-  if (Array.isArray(x)) { x.forEach(walkJson); return; }
-  if (x && typeof x === 'object') { Object.values(x).forEach(walkJson); return; }
-  if (typeof x !== 'string' || !ASSET.test(x) || /^[a-z]+:/i.test(x)) return;
-  const p = resolve(dir, x.replace(/^\.?\//, ''));
-  if (!inside(p)) return;
-  if (isFile(p)) referenced.add(relative(dir, p).split(sep).join('/')); else missing.add(x);
-};
-walkJson(scenario);
+const { referenced, missing } = referencedAssets(scenario, dir);
 if (flag('--report')) {
   const all = [];
   walkAll(dir, (p, name) => { if (ASSET.test(name)) all.push(relative(dir, p).split(sep).join('/')); });
-  const SRC = /(^|\/)(raw|source|sources|edit_raw|edit_masks)\//;
+  const SRC = SOURCE_ART;
   const unref = all.filter((r) => !referenced.has(r));
   const size = (list) => list.reduce((n, r) => n + statSync(join(dir, r)).size, 0);
   const mbs = (n) => (n / 1048576).toFixed(1) + ' MB';
@@ -129,11 +122,49 @@ const crc32 = zlib.crc32 ?? ((buf) => { let c = 0xffffffff; for (const b of buf)
 // a fixed timestamp keeps packages reproducible: the same folder packs to the same bytes
 const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
+// ---- 3a. shrink the packed copies of PNGs (lossless unless --lossy; cached by content) ----------------------
+const sortedPre = [...files];
+const packed = new Map();   // rel -> Buffer to pack instead of the file on disk
+if (!flag('--no-optimize')) {
+  const lossy = flag('--lossy');
+  const cacheDir = join(ROOT, 'packages', '.png-cache');
+  mkdirSync(cacheDir, { recursive: true });
+  const todo = [], hits = [];
+  for (const rel of sortedPre) {
+    if (!/\.png$/i.test(rel)) continue;
+    const data = readFileSync(join(dir, rel));
+    const key = createHash('sha1').update(data).digest('hex') + (lossy ? '-lossy' : '');
+    const c = join(cacheDir, key + '.png'), none = join(cacheDir, key + '.none');
+    if (existsSync(c)) hits.push([rel, c]);
+    else if (!existsSync(none)) todo.push({ in: join(dir, rel), out: c, rel, none });
+  }
+  if (todo.length) {
+    process.stdout.write(`optimising ${todo.length} PNG(s)${lossy ? ' (lossy)' : ''}… `);
+    const py = spawnSync('python3', [join(ROOT, 'tools/optimize-png.py'), ...(lossy ? ['--lossy'] : [])],
+      { input: JSON.stringify(todo.map(({ in: i, out }) => ({ in: i, out }))), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (py.status !== 0) {
+      console.log(`skipped: tools/optimize-png.py failed (needs python3 with Pillow and NumPy).\n${(py.stderr || '').trim().split('\n').pop()}`);
+    } else {
+      const done = new Map((py.stdout || '').trim().split('\n').filter(Boolean).map((l) => { const r = JSON.parse(l); return [r.out, r]; }));
+      for (const t of todo) {
+        const r = done.get(t.out);
+        if (r && r.after < r.before && existsSync(t.out)) hits.push([t.rel, t.out]);
+        else writeFileSync(t.none, '');   // remember "can't be shrunk"
+      }
+      console.log('done');
+    }
+  }
+  for (const [rel, c] of hits) packed.set(rel, readFileSync(c));
+  let before = 0, after = 0;
+  for (const rel of sortedPre) if (/\.png$/i.test(rel)) { const b = statSync(join(dir, rel)).size; before += b; after += packed.get(rel)?.length ?? b; }
+  if (before) console.log(`PNGs: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${packed.size} re-encoded, ${lossy ? 'lossy: check them in the game' : 'pixel-identical'})`);
+}
+
 const sorted = [...files].sort((a, b) => (a === 'scenario.json' ? -1 : b === 'scenario.json' ? 1 : a.localeCompare(b)));
 const locals = [], centrals = [];
 let offset = 0, rawTotal = 0;
 for (const rel of sorted) {
-  const data = readFileSync(join(dir, rel));
+  const data = packed.get(rel) ?? readFileSync(join(dir, rel));
   rawTotal += data.length;
   const deflated = deflateRawSync(data, { level: 9 });
   const store = deflated.length >= data.length;
@@ -170,3 +201,12 @@ if (flag('--list')) for (const rel of sorted) console.log(`  ${rel}`);
 console.log(`packed ${sorted.length} files (${mb(rawTotal)} unpacked${flag('--with-sources') ? ', with sources' : ''}): ` +
   Object.entries(byTop).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${mb(n)}`).join(', '));
 console.log(`${relative(process.cwd(), out) || out}: ${mb(zip.length)}`);
+
+// ---- 4. size budget ------------------------------------------------------------------------------------------
+const budget = Number(opt('--budget') ?? 10);
+if (budget > 0 && zip.length > budget * 1048576) {
+  const big = sorted.map((rel) => [rel, packed.get(rel)?.length ?? statSync(join(dir, rel)).size]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  console.log(`warning: the package is ${mb(zip.length)}, over the ${budget} MB budget (--budget <MB> to change it). Biggest files: ` +
+    big.map(([r, n]) => `${r} ${mb(n)}`).join(', ') +
+    (flag('--lossy') ? '' : '. --lossy quantizes PNGs to 256 colours; long talk sheets shrink most if only the mouth is redrawn.'));
+}
