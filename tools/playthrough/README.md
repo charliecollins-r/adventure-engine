@@ -44,7 +44,8 @@ call it. Each step's lines go in the log; a screenshot is taken after it. Write 
 On any step: `"wait"` (ms after it before the state is read, default 900; poses and `delay_then` effects need more),
 `"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
 A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
-counted; a death stops the run.
+counted; a death stops the run. If the page reloads mid-run (the dev server hot-reloads when another file in
+`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again.
 
 ```json
 [
