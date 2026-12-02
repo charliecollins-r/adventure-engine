@@ -180,7 +180,6 @@ ${generated ? 'Stand-in sounds and music come from `scripts/make_audio.py` (`too
 // ── the generated package ──
 if (generated) {
   const scripts = path.join(dir, 'scripts');
-  const toolsRel = rel(scripts, path.join(ROOT, 'tools'));
   const rootRel = rel(scripts, ROOT);
   write('scripts/build_scenario.py', `#!/usr/bin/env python3
 """${title}: scenario.json is made by this script. Edit this, never the JSON, then rebuild:
@@ -192,7 +191,18 @@ interaction, obj()/item() build objects and items, write_json() writes the canon
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.environ.get('ADVENTURE_TOOLS') or os.path.normpath(os.path.join(HERE, ${JSON.stringify(toolsRel)})))
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
+    else where it was when this scenario was scaffolded."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, ${JSON.stringify(rootRel)}))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 from advkit.scenario import *
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'scenario.json')
@@ -256,7 +266,19 @@ import difflib, os, subprocess, sys, tempfile
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(SCRIPTS)
-ROOT = os.path.normpath(os.path.join(SCRIPTS, ${JSON.stringify(rootRel)}))   # the Adventure Engine checkout
+HERE = SCRIPTS
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
+    else where it was when this scenario was scaffolded."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, ${JSON.stringify(rootRel)}))
+ROOT = _engine_root()   # the Adventure Engine checkout
 JSON = os.path.join(SCN, 'scenario.json')
 ID = ${JSON.stringify(id)}
 
@@ -326,7 +348,18 @@ Needs NumPy and ffmpeg.
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
-sys.path.insert(0, os.environ.get('ADVENTURE_TOOLS') or os.path.normpath(os.path.join(HERE, ${JSON.stringify(toolsRel)})))
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
+    else where it was when this scenario was scaffolded."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, ${JSON.stringify(rootRel)}))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import sfx, chiptune
 
 A = os.path.join(SCN, 'audio')

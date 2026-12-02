@@ -268,6 +268,8 @@ Built-in tools for scenario authors:
 - **Hotspot preview** (`node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image new.webp]`) — renders a background, or a raw image you're about to install, at game resolution with every hotspot, sprite anchor and the character's footprint drawn on, so art and clicks can be checked against each other.
 - **Music from a text file** (`python3 tools/chiptune.py song.json out.mp3`): a song written as JSON (tempo, chords, notes) rendered with AdLib-style FM voices to a seamlessly looping, loudness-matched MP3. An agent can compose a whole score this way.
 - **Stand-in effects and room beds** (`tools/sfx.py`): recipes for clanks, slams, knocks, drips, drones, stings, wind, hum and steam, plus placing real recordings in a loop and mastering to an exact loudness.
+- **New scenario** (`node tools/new-scenario.mjs <id> [--title "..."] [--generated]`): scaffolds `scenarios/<id>/` with a one-room adventure that already validates and can be won, `design.md` and the manifest entry; `--generated` adds a script-built package (`scripts/build_scenario.py` on `tools/advkit`, `make.py` with `scenario`/`check`/`check --strict`/`play`, stand-in audio from `tools/sfx.py` and `tools/chiptune.py`, and a route and tour for the playthrough harness).
+- **Playthrough harness** (`tools/playthrough/`): plays a scenario's winning route (`route.json`) in a real browser with a screenshot per step, photographs every room in every state (`tour.json`), and lists every sound with its loudness, every line, and the walkthrough; what the review panel judges from. See `tools/playthrough/README.md` and [ADVENTURE_BUILDER.md → Building a Big Scenario From Scripts](ADVENTURE_BUILDER.md#building-a-big-scenario-from-scripts).
 - **Soft-lock search** (`node tools/softlock-search.mjs <scenario.json> --goal <expr>`) — explores every reachable game state with the real engine and reports any state from which the goal can no longer be reached, plus deaths and the shortest win.
 - **Adventure packages** (`node tools/pack-scenario.mjs scenarios/<id>`): zips a scenario into one shareable file (`scenario.json` plus every picture and sound it references, `design.md` and credits; `--with-sources` for the whole folder), prints its size, and refuses if the validator finds errors. Players open the `.zip` with **Load an adventure file** on the Community page, or drop it there: it is unzipped in the browser and played from memory. `node tools/check-package-in-browser.cjs <package.zip>` proves it loads, like a player would. This is the format Steam Workshop items will use. See [ADVENTURE_BUILDER.md → Packaging and Sharing](ADVENTURE_BUILDER.md#packaging-and-sharing).
 
@@ -398,6 +400,7 @@ adventure-engine/
 |   +-- images/                       Screenshots and diagrams
 |
 +-- tools/                            Node scripts: validator, soft-lock search, hotspot preview,
+|                                     new-scenario scaffolding, playthrough/ (the review harness),
 |                                     adventure packages (pack-scenario, check-package-in-browser),
 |                                     chroma-key sprite processing, sprite splicing, voiceover
 |
