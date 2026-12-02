@@ -153,7 +153,7 @@ export function SpriteObject({
           frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />
       )}
       {passThrough
-        ? <div data-patrol={patrolId} style={style}>{mouthLayer}</div>
+        ? <div data-patrol={patrolId} data-sprite-object={objectId} data-frame={shownFrame} style={style}>{mouthLayer}</div>
         : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{mouthLayer}</div>}
       {/* sprite.hit_min: a small pickup gets an invisible click pad at least this big (960x720 units), centred on it */}
       {!passThrough && sprite.hit_min && (() => {
