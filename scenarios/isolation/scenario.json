@@ -240,20 +240,33 @@
           "down",
           "right",
           "up"
-        ]
+        ],
+        "talk": "talk"
       },
       "walk": {
         "file": "sprites/gus_walk.png",
-        "columns": 5,
-        "rows": 1,
+        "columns": 6,
+        "rows": 3,
         "frame_rate": 8,
         "directions": [
-          "right"
+          "right",
+          "down",
+          "up"
+        ]
+      },
+      "talk": {
+        "file": "sprites/gus_talk.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
         ]
       }
     },
+    "lip_sync": "always",
     "frame_width": 55,
-    "frame_height": 98,
+    "frame_height": 99,
     "scale": 2.5,
     "walk_speed": 130,
     "shadow": {
@@ -304,6 +317,10 @@
       "background_key": "cell_day",
       "background_file": "backgrounds/cell_day.webp",
       "objects": [
+        "gus_kneel_bail",
+        "gus_kneel_talk",
+        "gus_lie_back",
+        "gus_lie_side",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -609,6 +626,10 @@
       "background_key": "cell_night",
       "background_file": "backgrounds/cell_night.webp",
       "objects": [
+        "gus_kneel_bail",
+        "gus_kneel_talk",
+        "gus_lie_back",
+        "gus_lie_side",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -3412,25 +3433,45 @@
               "text": "I lie down and count the ceiling cracks. There are 212. I've counted twice. Eventually the lights go out."
             },
             {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "night"
+              "type": "start_hiding"
             },
             {
-              "type": "hide_object",
-              "object": "tray"
+              "type": "show_object",
+              "object": "gus_lie_back"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_view",
-              "view": "cell_night"
-            },
-            {
-              "type": "message",
-              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_lie_back"
+                },
+                {
+                  "type": "stop_hiding"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "time",
+                  "value": "night"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "tray"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "set_view",
+                  "view": "cell_night"
+                },
+                {
+                  "type": "message",
+                  "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."
+                }
+              ]
             }
           ]
         },
@@ -3488,131 +3529,151 @@
               "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."
             },
             {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "morning"
+              "type": "start_hiding"
             },
             {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "false"
+              "type": "show_object",
+              "object": "gus_lie_side"
             },
             {
-              "type": "set_flag",
-              "flag": "cover",
-              "value": "false"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "sched",
-                  "value": "yard"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sched",
-                  "value": "showers"
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_flag",
-                  "flag": "sched",
-                  "value": "yard"
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "object_state",
-                  "object": "vent_grille",
-                  "state": "open"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_state",
-                  "object": "vent_grille",
-                  "state": "cut"
-                },
+              "type": "delay_then",
+              "seconds": 3.5,
+              "effects": [
                 {
                   "type": "hide_object",
-                  "object": "grille_hole"
-                }
-              ]
-            },
-            {
-              "type": "set_state",
-              "object": "tray",
-              "state": "full"
-            },
-            {
-              "type": "show_object",
-              "object": "tray"
-            },
-            {
-              "type": "show_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "ate_chow",
-              "value": "false"
-            },
-            {
-              "type": "set_view",
-              "view": "cell"
-            },
-            {
-              "type": "message",
-              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
+                  "object": "gus_lie_side"
+                },
                 {
-                  "type": "flag_is",
-                  "flag": "sched",
-                  "value": "showers"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "chow_privilege",
-                  "value": "pending"
-                }
-              ],
-              "then": [
+                  "type": "stop_hiding"
+                },
                 {
                   "type": "set_flag",
-                  "flag": "chow_privilege",
-                  "value": "true"
+                  "flag": "time",
+                  "value": "morning"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "went_out",
+                  "value": "false"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cover",
+                  "value": "false"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "sched",
+                      "value": "yard"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "sched",
+                      "value": "showers"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_flag",
+                      "flag": "sched",
+                      "value": "yard"
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "object_state",
+                      "object": "vent_grille",
+                      "state": "open"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_state",
+                      "object": "vent_grille",
+                      "state": "cut"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "grille_hole"
+                    }
+                  ]
+                },
+                {
+                  "type": "set_state",
+                  "object": "tray",
+                  "state": "full"
+                },
+                {
+                  "type": "show_object",
+                  "object": "tray"
+                },
+                {
+                  "type": "show_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "ate_chow",
+                  "value": "false"
+                },
+                {
+                  "type": "set_view",
+                  "view": "cell"
                 },
                 {
                   "type": "message",
-                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "sched",
+                      "value": "showers"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_privilege",
+                      "value": "pending"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "chow_privilege",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                    }
+                  ]
                 }
               ]
             }
@@ -3627,131 +3688,151 @@
               "text": "I lie down. The count goes past twice. Then it's morning, because it always is."
             },
             {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "morning"
+              "type": "start_hiding"
             },
             {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "false"
+              "type": "show_object",
+              "object": "gus_lie_side"
             },
             {
-              "type": "set_flag",
-              "flag": "cover",
-              "value": "false"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "sched",
-                  "value": "yard"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sched",
-                  "value": "showers"
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_flag",
-                  "flag": "sched",
-                  "value": "yard"
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "object_state",
-                  "object": "vent_grille",
-                  "state": "open"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_state",
-                  "object": "vent_grille",
-                  "state": "cut"
-                },
+              "type": "delay_then",
+              "seconds": 3.5,
+              "effects": [
                 {
                   "type": "hide_object",
-                  "object": "grille_hole"
-                }
-              ]
-            },
-            {
-              "type": "set_state",
-              "object": "tray",
-              "state": "full"
-            },
-            {
-              "type": "show_object",
-              "object": "tray"
-            },
-            {
-              "type": "show_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "ate_chow",
-              "value": "false"
-            },
-            {
-              "type": "set_view",
-              "view": "cell"
-            },
-            {
-              "type": "message",
-              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
+                  "object": "gus_lie_side"
+                },
                 {
-                  "type": "flag_is",
-                  "flag": "sched",
-                  "value": "showers"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "chow_privilege",
-                  "value": "pending"
-                }
-              ],
-              "then": [
+                  "type": "stop_hiding"
+                },
                 {
                   "type": "set_flag",
-                  "flag": "chow_privilege",
-                  "value": "true"
+                  "flag": "time",
+                  "value": "morning"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "went_out",
+                  "value": "false"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "cover",
+                  "value": "false"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "sched",
+                      "value": "yard"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "sched",
+                      "value": "showers"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_flag",
+                      "flag": "sched",
+                      "value": "yard"
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "object_state",
+                      "object": "vent_grille",
+                      "state": "open"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_state",
+                      "object": "vent_grille",
+                      "state": "cut"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "grille_hole"
+                    }
+                  ]
+                },
+                {
+                  "type": "set_state",
+                  "object": "tray",
+                  "state": "full"
+                },
+                {
+                  "type": "show_object",
+                  "object": "tray"
+                },
+                {
+                  "type": "show_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "ate_chow",
+                  "value": "false"
+                },
+                {
+                  "type": "set_view",
+                  "view": "cell"
                 },
                 {
                   "type": "message",
-                  "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "sched",
+                      "value": "showers"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_privilege",
+                      "value": "pending"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "chow_privilege",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Three meals with other human beings. I could cry. I won't. Kroll's watching."
+                    }
+                  ]
                 }
               ]
             }
@@ -3842,7 +3923,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 395,
+        "y": 615,
+        "facing": "left"
+      }
     },
     {
       "id": "dummy_in_bunk",
@@ -5313,6 +5399,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_kneel_talk"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 7,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_kneel_talk"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I put my head down to the dry bowl. \"Preacher?\" A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher. That was my cell you're in, from '91 to '96. Mind the grille. I did some work on it.\""
             },
@@ -5343,12 +5449,26 @@
           ],
           "then": [
             {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_kneel_talk"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Preacher's voice comes up the pipe. \"Go on, son.\"",
               "choices": [
                 {
                   "label": "Cover me tonight. I'm cutting the grille.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
                     {
                       "type": "message",
                       "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday. Go on.\" The first flush roars. The pipes bang."
@@ -5397,6 +5517,13 @@
                 {
                   "label": "What's the plan?",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
                     {
                       "type": "conditional_effect",
                       "when": [
@@ -5497,6 +5624,13 @@
                   "label": "Tell me about this cell.",
                   "then": [
                     {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
                       "type": "message",
                       "text": "\"Built 1911, for the madhouse. They had steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot. In '94 I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\""
                     }
@@ -5506,6 +5640,13 @@
                   "label": "Why help me?",
                   "then": [
                     {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
                       "type": "message",
                       "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something. You get out, I win.\""
                     }
@@ -5514,6 +5655,13 @@
                 {
                   "label": "Goodnight, Preacher.",
                   "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_talk"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
                     {
                       "type": "message",
                       "text": "\"Go with God, and go quiet.\""
@@ -5535,6 +5683,26 @@
             }
           ],
           "then": [
+            {
+              "type": "start_hiding"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_kneel_bail"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 3.2,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "gus_kneel_bail"
+                },
+                {
+                  "type": "stop_hiding"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."
@@ -5573,7 +5741,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 612,
+        "facing": "right"
+      }
     },
     {
       "id": "sink",
@@ -8809,6 +8982,126 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gus_kneel_bail",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 598,
+        "y": 612
+      },
+      "size": {
+        "width": 132,
+        "height": 253
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_kneel_bail.png",
+        "frame_width": 53,
+        "frame_height": 76,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_kneel_talk",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 598,
+        "y": 612
+      },
+      "size": {
+        "width": 132,
+        "height": 253
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_kneel_talk.png",
+        "frame_width": 53,
+        "frame_height": 76,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_lie_back",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 218,
+        "y": 522
+      },
+      "size": {
+        "width": 242,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_lie_back.png",
+        "frame_width": 97,
+        "frame_height": 36,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_lie_side",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 218,
+        "y": 522
+      },
+      "size": {
+        "width": 242,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_lie_side.png",
+        "frame_width": 97,
+        "frame_height": 36,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true
+      }
     }
   ],
   "phases": [
