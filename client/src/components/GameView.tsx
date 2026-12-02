@@ -31,6 +31,8 @@ interface GameViewProps {
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
   labelTop?: number;
+  /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
+  showRoomName?: boolean;
 }
 
 /** z-index in the walking depth layer: things whose base is lower on screen are drawn in front. */
@@ -157,6 +159,7 @@ export function GameView({
   characterPose,
   fadeRooms = true,
   labelTop = 6,
+  showRoomName = true,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
@@ -520,7 +523,7 @@ export function GameView({
       }
 
       {/* Room name label */}
-      {view.name && (
+      {view.name && showRoomName && (
         <div
           style={{
             position: 'absolute',

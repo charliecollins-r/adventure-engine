@@ -179,6 +179,13 @@ const styles: Record<string, CSSProperties> = {
     letterSpacing: '1px',
     transition: 'color 0.2s ease',
   },
+  hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
+  roomName: {
+    marginBottom: '8px', padding: '2px 9px', borderRadius: '10px', maxWidth: '420px', whiteSpace: 'nowrap' as const,
+    overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
+    fontSize: '12px', lineHeight: '17px', fontFamily: '"Georgia", serif', letterSpacing: '1px', color: '#ecd79a',
+    backgroundColor: 'rgba(10, 8, 5, 0.62)', textShadow: '0 1px 2px #000', pointerEvents: 'none' as const,
+  },
   hintTab: {
     pointerEvents: 'auto' as const,
     width: '24px',
@@ -623,7 +630,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     fadeAudio(a, scenario.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
   }, [musicFile, roomAudioHeld, muted, scenario, audioRun, playOrWait]);
-  useEffect(() => () => { musicRef.current?.pause(); }, []);
+  // Unmount: stop the music and forget it. Forgetting matters: React's StrictMode mounts, unmounts and remounts once,
+  // and a paused track left in musicRef looked like "already playing this file" to the remount, so the room's music
+  // stayed silent (play() interrupted by pause()). Now the remount starts it afresh.
+  useEffect(() => () => {
+    const m = musicRef.current;
+    if (m) { m.pause(); musicRef.current = null; }
+  }, []);
 
   useEffect(() => {
     for (const a of audioRefs.current) {
@@ -1610,13 +1623,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const t = window.setTimeout(() => setHintPulse(true), 60000);
     return () => clearTimeout(t);
   }, [progressKey]);
-  // setting.item_tip: the first item of a game brings a one-time tip on how items work.
+  // setting.item_tip: the first item of a game brings a one-time tip on how items work. It shows once, the first
+  // time the player holds an item with nothing else on screen (no cinematic, no death screen), and never again
+  // this session: not on other screens, not after Undo, a checkpoint or a restart (the state lives here, not in the
+  // engine's snapshots).
   const itemTipOn = scenario.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
   const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
+  const itemTipBlocked = cinematicUp || engine.isGameOver();
   useEffect(() => {
-    if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0) return;
+    if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
     setItemTip('shown');
-  }, [itemTip, itemTipOn, inventory.length]);
+  }, [itemTip, itemTipOn, inventory.length, itemTipBlocked]);
+  useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
+  // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
+  const itemTipView = useRef<string | null>(null);
+  useEffect(() => {
+    if (itemTip !== 'shown') { itemTipView.current = null; return; }
+    if (itemTipView.current === null) itemTipView.current = viewNow;
+    else if (itemTipView.current !== viewNow) setItemTip('done');
+  }, [itemTip, viewNow]);
+  useEffect(() => { if (selectedItem && itemTip === 'shown') setItemTip('done'); }, [selectedItem, itemTip]);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     const t = window.setTimeout(() => setItemTip('done'), 9000);
@@ -1718,6 +1744,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           prompt={dialogue.prompt}
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
+          scale={fullscreen ? stageScale : 1}
         />
       )}
 
@@ -1943,6 +1970,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           characterPose={pose}
           fadeRooms={!seamlessCut}
           labelTop={fullscreen ? Math.ceil(44 / stageScale) + 2 : 6}
+          showRoomName={false}
         />
         </div>
         </div>
@@ -1976,6 +2004,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
+            <div style={styles.hintCorner}>
+            {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
+                and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
+            {engine.getCurrentView().name && !cinematicUp && (
+              <span data-room-name style={styles.roomName}>{engine.getCurrentView().name}</span>
+            )}
             <button
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
               aria-label="Hint"
@@ -1991,6 +2025,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             >
               ?
             </button>
+            </div>
           </div>
         </div>
 
@@ -2023,7 +2058,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             scenarioId={scenario.metadata.id}
             onItemSelect={handleItemSelect}
             onItemExamine={handleItemExamine}
-            showCombineTip={!combinedOnce}
+            showCombineTip={!combinedOnce && itemTip !== 'done'}
           />
   );
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
@@ -2114,7 +2149,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 scenarioId={scenario.metadata.id}
                 onItemSelect={handleItemSelect}
                 onItemExamine={handleItemExamine}
-                showCombineTip={!combinedOnce}
+                showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
               />
             </div>
