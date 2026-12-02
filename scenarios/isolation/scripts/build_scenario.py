@@ -1268,7 +1268,7 @@ scenario = {
     "schema_version": "1.0",
     "metadata": {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins.",
-        "id": "isolation", "title": "Isolation",
+        "id": "isolation", "title": "Isolation", "generated_by": "scripts/build_scenario.py",
         "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
         "tagline": "Four rooms. Sixty days. One way out.",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
