@@ -288,7 +288,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`) | Implemented |
+| `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`), `image`/`image_fit` (`GameOverResult.image`/`imageFit`: ScenarioPlayer draws it through `resolveAsset()` as the end overlay's backdrop, `data-end-image`, under a radial shade behind the text; the validator checks the file) | Implemented |
 | `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects | Implemented |
 | `start_hiding` | *(none)* | Player enters hiding | Implemented |
 | `stop_hiding` | *(none)* | Player exits hiding | Implemented |

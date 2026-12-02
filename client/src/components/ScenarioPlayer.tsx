@@ -1861,11 +1861,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {gameOverResult.image && (<>
             <img data-end-image src={resolveAsset(scenario.metadata.id, gameOverResult.image)} alt=""
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: gameOverResult.imageFit ?? 'cover', zIndex: -1, pointerEvents: 'none' }} />
-            {/* a readable band behind the text: dark through the middle and bottom, the picture clear at the top */}
+            {/* a readable pool of shade behind the text in the middle; the picture stays clear toward the edges */}
             <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
               background: gameOverResult.won
-                ? 'linear-gradient(to bottom, rgba(25,12,4,0.05) 0%, rgba(25,12,4,0.35) 35%, rgba(25,12,4,0.72) 62%, rgba(18,9,3,0.86) 100%)'
-                : 'linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,0.78) 62%, rgba(0,0,0,0.9) 100%)' }} />
+                ? 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(30,15,4,0.82) 0%, rgba(30,15,4,0.66) 55%, rgba(30,15,4,0.18) 100%)'
+                : 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.68) 55%, rgba(0,0,0,0.25) 100%)' }} />
           </>)}
           <style>{'@keyframes ae-win-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes ae-win-glow { 0%,100% { text-shadow: 0 0 22px rgba(242,190,80,0.45), 0 2px 0 #6b3d10; } 50% { text-shadow: 0 0 40px rgba(255,210,110,0.8), 0 2px 0 #6b3d10; } }'}</style>
           <div
