@@ -2259,7 +2259,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               />
             </div>
           )}
-          {hasLine && <div data-lines style={styles.fsLines}>{messageBlock}</div>}
+          {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
+          {hasLine && <div data-lines data-lines-beside={activeWidget ? '' : undefined} style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : styles.fsLines}>{messageBlock}</div>}
         </div>
         {overlays}
       </div>

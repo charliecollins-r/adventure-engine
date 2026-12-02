@@ -1292,7 +1292,8 @@ scenario = {
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube")],
             VIEW("cell")]}, {"label": "Skip: kite read", "effects": [
             *[ADD(i) for i in ("styrofoam_cup", "spork", "butter_foil", "fishing_line", "kite")],
-            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "tray_kept", "thread_taken", "pawn_taken")],
+            # grille_known and tunnels_known only ever turn true (they unlock the order's lines): set here to keep the proof in reach
+            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "tray_kept", "thread_taken", "pawn_taken", "grille_known", "tunnels_known")],
             SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
             VIEW("cell")]},
             # the start itself, for the soft-lock proof: --from-dev-skip --dev-skip 3 --then '<the warned flags set>' lets the search
@@ -1384,6 +1385,73 @@ cues = Cues()
 cues.add(shows("tray"), "slot_clank")
 cues.add(shows("gate_open"), "padlock_snap")
 cues.apply(scenario)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
+
+# Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
+# scripts/voice_cues.json) puts `voice` on every message with that text. A reworded line simply goes unvoiced.
+import json as _json
+VOICES = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../audio/voice/voices.json")))
+def _voice(node):
+    if isinstance(node, dict):
+        if node.get("type") == "message" and node.get("text") in VOICES and "voice" not in node:
+            node["voice"] = VOICES[node["text"]]
+        for v in node.values(): _voice(v)
+    elif isinstance(node, list):
+        for v in node: _voice(v)
+_voice(scenario)
+# One clip plays at a time (a new voice stops the last), so where one click says several voiced lines, the second and
+# later lines (each with the sounds and unvoiced lines right after it) wait in a delay_then chain for the clip before
+# them; all but the last lock input so the exchange is heard. The opening waits 1 s (the game starts on that frame).
+def _clip_seconds(path):
+    import subprocess
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", path)],
+                                    capture_output=True, text=True).stdout)
+    except (OSError, ValueError):
+        return 8.0
+def _voiced(e):   # the voiced lines an effect says now: a message, or a conditional line's branches
+    if not isinstance(e, dict): return []
+    if e.get("type") == "message": return [e] if e.get("voice") else []
+    if e.get("type") == "conditional_effect":
+        return [x for x in e.get("then", []) + e.get("else", []) if x.get("type") == "message" and x.get("voice")]
+    return []
+def _chain(effects):
+    voiced = [i for i, e in enumerate(effects) if _voiced(e)]
+    if len(voiced) < 2:
+        return effects
+    said = lambda e: e.get("type") in ("message", "play_sound") or (e.get("type") == "conditional_effect" and all(
+        x.get("type") == "message" for x in e.get("then", []) + e.get("else", [])))   # a line that depends on something
+    steps, keep = [], []
+    for i, e in enumerate(effects):
+        if i in voiced: steps.append([e])
+        elif steps and said(e): steps[-1].append(e)
+        else: keep.append((len(steps), e))
+    out, total = None, 0.0
+    for k in range(len(steps) - 1, 0, -1):
+        for m in _voiced(steps[k - 1][0]): m["lock_input"] = True
+        wait = round(max(_clip_seconds(m["voice"]) for m in _voiced(steps[k - 1][0])) + 0.5, 2)
+        total += wait
+        out = {"type": "delay_then", "seconds": wait, "effects": steps[k] + ([out] if out else [])}
+    for _, e in keep:   # a pose held for the talk (kneeling at the pipe) lasts until the last line has started
+        if e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", [])):
+            e["seconds"] = max(e["seconds"], round(total + 4, 2))
+    before = [e for n, e in keep if n == 0]
+    after = [e for n, e in keep if n > 0]
+    return before + steps[0] + after + [out]
+def _chain_all(node):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v) and any(x.get("type") for x in v):
+                node[k] = _chain(v)
+            _chain_all(node[k])
+    elif isinstance(node, list):
+        for v in node: _chain_all(v)
+_chain_all(scenario)
+_opening = scenario["phases"][0]["on_enter"]
+if any(e.get("voice") for e in _opening if isinstance(e, dict)):
+    scenario["phases"][0]["on_enter"] = [{"type": "delay_then", "seconds": 1.0, "effects": _opening}]
+scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
+                                    " (Eleven v4, ElevenLabs paid plan).")
 
 # Every conditional hint: a vague first press, then the direct answer (H's nudge=, or this table by the hint's opening).
 NUDGES = {

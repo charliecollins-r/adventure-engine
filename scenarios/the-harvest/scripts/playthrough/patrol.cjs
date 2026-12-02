@@ -12,9 +12,12 @@ async function fresh({ search = true, grace = false } = {}) {
   if (search) await g.p.evaluate((grace) => { const e = window.__engine; e.advanceClock(40 - e.getClock());
     e.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }, { type: 'set_flag', flag: 'curator_seen_in_hold', value: 'true' }]
       .concat(grace ? [] : [{ type: 'set_flag', flag: 'drone_grace', value: 'true' }])); e.advanceClock(0.001); window.__bump(); }, grace);
+  await unheld(g);
   await g.p.evaluate(() => { window.__plays = []; const orig = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); return orig.call(this).catch(() => {}); }; });
   return g;
 }
+// setting.clock.hold_for_voice: the clock waits while a voiced line plays (the wake-up line, a voiced warning): wait it out
+const unheld = async (g, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (!(await g.p.evaluate(() => window.__engine.isClockHeld()))) return; await g.p.waitForTimeout(200); } };
 const clockText = (g) => g.p.evaluate(() => document.querySelector('[data-clock]')?.textContent || null);
 const setClock = (g, t) => g.p.evaluate((t) => { const e = window.__engine; e.advanceClock(t - e.getClock()); window.__bump(); }, t);
 const bot = (g) => g.p.evaluate(() => !!document.querySelector('[data-patrol="hunter_patrol"]'));
@@ -34,7 +37,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   if ((await g.p.evaluate(() => document.querySelector('[data-screen-cue]')?.dataset.screenCue)) !== 'on') fail('no screen jiggle and red pulse with the warning'); else ok('the picture jiggles and pulses red with the warning');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_warning`);
   if (await bot(g)) fail('bot drawn before it arrives');
-  await g.p.waitForTimeout(5200); // now ~60.7
+  await unheld(g); await setClock(g, 60.2); await g.p.waitForTimeout(500);
   if (!(await bot(g))) fail('bot not drawn in the Stasis Hold'); else ok('the hunter drone walks through the Stasis Hold');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_stasis`);
   await g.p.waitForTimeout(700);   // it notices you in half a second
@@ -85,7 +88,7 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
     g = await fresh();
     await L.go(g, room); await L.dismiss(g);
     if (closeup) { await g.p.evaluate((v) => window.__engine.navigateToView(v), closeup); }
-    await setClock(g, 64.5); await g.p.evaluate(() => { window.__plays = []; });
+    await unheld(g); await setClock(g, 64.5); await g.p.evaluate(() => { window.__plays = []; });
     await g.p.waitForTimeout(1200); // it comes into the corridor at 65
     const heard = await g.p.evaluate(() => window.__plays);
     const where = closeup || room;
