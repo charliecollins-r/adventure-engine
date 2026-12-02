@@ -184,7 +184,7 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '8px', padding: '2px 9px', borderRadius: '10px', maxWidth: '420px', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
     fontSize: '12px', lineHeight: '17px', fontFamily: '"Georgia", serif', letterSpacing: '1px', color: '#ecd79a',
-    backgroundColor: 'rgba(10, 8, 5, 0.62)', textShadow: '0 1px 2px #000', pointerEvents: 'none' as const,
+    backgroundColor: 'rgba(10, 8, 5, 0.8)', textShadow: '0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
   },
   hintTab: {
     pointerEvents: 'auto' as const,
@@ -1875,6 +1875,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   // ── Layout parts, shared by the framed (?dev) layout and full-screen play ──
   const statusLine = engine.getStatusLine();
+  // Full screen: small HUD text (item names, the clock) scales with the picture, 13px at 1080p, never under 12px
+  const hudPx = Math.max(12, Math.round(6.5 * stageScale));
   const titleLeft = (
         <div style={styles.titleLeft}>
           {!fullscreen && <div style={styles.title}>{scenario.metadata.title}</div>}
@@ -1886,7 +1888,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             <span data-status-line style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }) }}>{statusLine}</span>
           )}
           {scenario.setting.clock?.show && !prologueActive && (
-            <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
+            <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
           {engine.getMeters().map((m) => (
             <span key={m.id} data-meter={m.id} data-value={m.value} title={`${m.label}: ${m.value} of ${m.max}`}
@@ -2211,6 +2213,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 onItemExamine={handleItemExamine}
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
+                labelPx={hudPx}
+                usingPx={Math.round(540 * stageScale * 0.022)}
               />
             </div>
           )}

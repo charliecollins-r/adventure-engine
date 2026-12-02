@@ -13,6 +13,10 @@ interface InventoryPanelProps {
   showCombineTip?: boolean;
   /** One item per row (the full-screen column on the right edge). */
   vertical?: boolean;
+  /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
+  labelPx?: number;
+  /** Full screen: the "Using X" label beside the selected item, subtitle-sized. Default 15. */
+  usingPx?: number;
 }
 
 function itemStyle(selected: boolean, hovered: boolean, combineTarget = false): CSSProperties {
@@ -45,6 +49,8 @@ export function InventoryPanel({
   onItemExamine,
   showCombineTip,
   vertical,
+  labelPx = 12,
+  usingPx = 15,
 }: InventoryPanelProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const selected = items.find((it) => it.id === selectedItem) ?? null;
@@ -89,8 +95,8 @@ export function InventoryPanel({
           <button
             key={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', flexDirection: 'column', justifyContent: 'flex-start', width: 66, padding: '4px 3px 3px', gap: 2,
-              backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.45)',
+              position: 'relative', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(66, Math.round(labelPx * 5.8)), padding: '4px 3px 3px', gap: 2,
+              backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
             onDoubleClick={() => onItemExamine(item.id)}
@@ -122,10 +128,10 @@ export function InventoryPanel({
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
-            {vertical && <span data-item-name style={styles.stripName}>{item.name}</span>}
+            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${labelPx}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover */}
             {vertical && (hovered === item.id || selectedItem === item.id) && (
-              <span data-item-label style={styles.flyout}>
+              <span data-item-label style={{ ...styles.flyout, fontSize: `${selectedItem === item.id ? usingPx : labelPx + 1}px` }}>
                 {selectedItem === item.id ? `Using ${item.name}` : combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
               </span>
             )}
@@ -142,7 +148,7 @@ export function InventoryPanel({
 }
 
 const STRIP_CSS =
-  '[data-item-strip] { opacity: 0.72; transition: opacity 0.3s ease; }' +
+  '[data-item-strip] { opacity: 0.85; transition: opacity 0.3s ease; }' +
   '[data-item-strip]:hover { opacity: 1; }';
 
 const styles: Record<string, CSSProperties> = {
@@ -156,7 +162,9 @@ const styles: Record<string, CSSProperties> = {
   stripName: {
     display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis',
     width: '100%', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, wordBreak: 'break-word',
-    fontSize: '11px', fontFamily: '"Georgia", serif', color: '#e0c878', textShadow: '0 1px 2px #000, 0 0 3px #000',
+    fontSize: '12px', fontFamily: '"Georgia", serif', color: '#f0dc96', textShadow: '0 1px 2px #000, 0 0 3px #000',
+    // a dark chip behind the name: the strip sits over the picture, often over pale walls
+    background: 'rgba(8, 7, 5, 0.8)', borderRadius: '3px', padding: '1px 2px',
   },
   tip: { fontSize: '11px', fontFamily: '"Georgia", serif', color: '#6a5a40', fontStyle: 'italic', flexBasis: '100%' },
 };

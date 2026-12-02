@@ -104,16 +104,18 @@ describe('vent maze v6: the whole route', () => {
 
   it('the testing shortcuts to the Gut and the Purge Core land ready to play', () => {
     const skips = ([] as DevSkip[]).concat(scenario.setting.dev_skip!);
-    expect(skips.map((s) => s.label)).toEqual(['Skip: maze', 'Skip: Gut', 'Skip: Core']);
+    // the maze skips keep indexes 0-2 (make.py's prove step and CLAUDE.md's commands use --dev-skip 1 and 2)
+    expect(skips.slice(0, 3).map((s) => s.label)).toEqual(['Skip: maze', 'Skip: Gut', 'Skip: Core']);
+    const skip = (label: string) => skips.find((s) => s.label === label)!;
     const gut = new ScenarioEngine(scenario); gut.patrolsEnabled = false;
-    gut.runEffects(skips[1].effects);
+    gut.runEffects(skip('Skip: Gut').effects);
     expect(gut.currentViewId).toBe('act1_v6_warren_ledge');
     expect(gut.getCheckpoint()?.label).toBe('the Warren ledge');
     expect(gut.getMeterValue('breath')).toBe(9);
     expect(gut.getInventoryIds()).toContain('surgical_probe');
     expect(gut.isGameOver()).toBe(false);
     const core = new ScenarioEngine(scenario); core.patrolsEnabled = false;
-    core.runEffects(skips[2].effects);
+    core.runEffects(skip('Skip: Core').effects);
     expect(core.currentViewId).toBe(viewOf(core, [9, 11]));
     expect(core.getCheckpoint()?.label).toBe('where you entered the Purge Core');
     for (const item of ['lung_sac', 'call_stone', 'queen_egg', 'claw_ring', 'hollowed_tag', 'surgical_probe']) expect(core.getInventoryIds()).toContain(item);
