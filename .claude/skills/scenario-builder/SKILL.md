@@ -37,7 +37,27 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 14. **Teach right-click with the badge, not a tutorial.** The engine shows a small right-click badge at the top of the picture by default (the verb icon turning through look, move, hand, talk) until the player has changed verbs three times. Leave it on: no `setting.tutorial` is needed, and never set `setting.verb_nudge: false` unless your own scenario teaches the verbs another way. A tip-box `tutorial` replaces the badge, so use one only for something the badge can't teach.
 15. **Land the ending and reward the player.** Don't end on a bare `game_over`: walk the hero out (a short `traverse` into the doorway, then `start_hiding`, then a `delay_then` `game_over` win with a `title` and a first-person `reason` and its `voice`). Give points for each step (`add_score` with an `id`, `setting.max_score` about 20, `sounds.score`). Voice the payoffs first: the opening lines (spoken dialogue, see The Showcase Recipe), the combination (`voice` on the combination), the puzzle solve and the win line. One harmless, funny Sierra death is welcome even in a kids' game (an ancient raisin), as long as Undo brings it straight back and it is never on the way to winning. Tilly and the Attic Door does all of this.
 
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing).
+
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
+
+### The Human's Part Is Taste, Not Testing
+
+Building with Adventure Engine should feel like magic: the human brings an idea, the pictures and sounds the runbook asks for, and their taste. **Everything else is the agent's job, and that includes finding every problem before the human does.** Never hand over a scenario for a "first look" that a human has to debug. Isolation was built this way: the owner only followed the runbook and dropped in pictures, and every check below was the agent's.
+
+**Before saying "ready for your first look", the agent has done all of this:**
+1. **Proven it can be finished.** The validator shows 0 errors, and the soft-lock search finishes with 0 soft-locked states, whole or in milestones (Validate and Prove Solvable, section 10).
+2. **Audited the script with fresh eyes**, three ways at once (three sub-agents if you can start them, each handed the script dump and nothing of your conclusions):
+   - **The story:** does it hold together, is it rich? Each character needs a want and a moment, and the hero needs a past that pays off at the end. Do names, numbers and times agree everywhere?
+   - **Every line as it will be read aloud:** voice, repetition, typos, numbers and abbreviations a voice will misread, lines that mix speakers.
+   - **Text against the logic:** lines no player can reach, lines that lie about the game state, a character who knows things they haven't been told, hints that don't match the real solution, deaths that come without a warning.
+
+   Fix what they find, then search for soft-locks again.
+3. **Played it through in the browser** from the title screen to the win, the way a player would, through real clicks (a Playwright script that follows the winning route). Take a screenshot of every room in every state it can be in: day and night, before and after each change, each pose, each person. Look at them all. Also check that every death plays and that Undo comes back from it.
+4. **Checked the sound:** every room has a bed and music, every effect fires at its moment, and the loudness is measured, not guessed.
+5. **Written down what's still a stand-in** (placeholder art, synthesised sound, unvoiced lines), so the human knows what a first look will and won't show.
+
+**Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
 
 ### Fast path: a playable one-room adventure in minutes
 
