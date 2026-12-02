@@ -344,6 +344,7 @@ Low camera angle looking UP from knee-height — [scene-specific description of 
 - **Java backend person** with Angular/React frontend experience — stick to this stack
 - Pragmatic about security for POC — client-side state inspection is fine
 - Wants Gemini prompts that work **first try** — be extremely specific about style, palette, lighting
+- **Runbooks are complete and inline, every time** (the owner has had to repeat this): every step of an art or voice runbook stands on its own in the doc. The pictures to attach are embedded right in the step, in the order to attach them: masks, true-size references, room paintings and model sheets are uploaded into the doc. There is one complete, copy-ready prompt, never an opening, middle and closing to stitch together. The step ends with what to do with the result. Never write "the file I sent you", "the picture from Step N" or "attach what it says". When a step needs a picture that doesn't exist yet (an earlier step's result), embed it into that step as soon as it arrives. Keep a runbook to what's left: remove finished steps.
 - Repository should be BEAUTIFUL, POLISHED, ACCURATE, CONSISTENT, ROBUST
 - **Adventure Engine and its showcase adventures are free, forever.** When rating or reviewing (critic, player and fan reports), judge them as free games and a free tool: weigh polish, fun and how far a few minutes of effort go, not the content volume expected of a paid release.
 

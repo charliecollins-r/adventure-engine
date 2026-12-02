@@ -144,6 +144,15 @@ Before you send the human a single image prompt, write the scenario's **whole ar
    - **a pose for every physical interaction** of the hero (riding, sitting, tugging, climbing): see The Showcase Recipe, and always attach a true-size reference.
 5. **Item icons**, one per inventory item, including crafted ones.
 
+**Runbooks are complete and inline.** Put the art list in one doc as numbered steps, and make every step stand on its own:
+- **The pictures to attach are embedded right in the step**, in the order to attach them: masks, true-size references, the approved room painting, model sheets. Upload them into the doc.
+- **One complete, copy-ready prompt per step**: never an opening, middle and closing for the human to stitch together.
+- **What to do with the result**, at the end of the step.
+
+Never write "the file I sent you", "the picture from Step N" or "attach what it says". When a step needs a picture that doesn't exist yet (an earlier step's result), embed it into that step as soon as it arrives. Remove steps once they are done, so the runbook only shows what's left.
+
+**Never number the features in a picture prompt.** Gemini paints the numbers onto the picture. Write each feature as its own sentence instead.
+
 **How to ask.** Send one prompt at a time, numbered and copy-ready. Say exactly what to attach ("attach `backgrounds/attic.webp` as the style reference", "attach the mask I just sent") and what to do with the result ("download it and drop it in this chat"). After each picture arrives, install it, fit or refit the hotspots, and show a screenshot from the game before moving on.
 
 **Every sprite prompt** (characters, creatures, items) attaches an approved room painting as a style reference and ends like this:
