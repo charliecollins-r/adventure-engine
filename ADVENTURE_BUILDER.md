@@ -1107,6 +1107,8 @@ Animations pause when the player hovers over the object. They only show on plain
 
 ### Ambient Lighting
 
+**Light the people too.** `sprite_filter` on a view (a CSS filter) is applied to the player character and every object sprite in it, so a hero painted in daylight doesn't glow in a moonlit cell: `"sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"`. A sprite that gives off its own light keeps its colours with `"sprite": { ..., "filter": "none" }`.
+
 Give a static background life with soft, pulsing light glows drawn over it. Add `ambient_lighting` to any view:
 
 ```json
@@ -1449,6 +1451,21 @@ Progressive hint system. Each view has a `hints` array of context-sensitive guid
 - Each hint's conditions should be a superset of the previous, so the last match is the most specific
 - Guide the player toward the **next action** — what to look at, where to go, what to try
 - Keep the tone atmospheric and in-character, not "game guide" voice
+- Give a spoiler a `nudge`: the first ask shows the nudge ("Preacher asked for something long and something heavy. You're sitting on one of them."), the next ask the full answer. Players who only need a push never see the solution.
+- The "?" button is a gold ring at the bottom right of the picture; after a minute without a new line or a new item it glows, so a stuck player finds it.
+
+### Status Line
+
+A scenario that runs on a day loop or a schedule shows where the player is in it with `setting.status_line`: the first entry whose conditions hold appears as a small chip at the top left of the picture.
+
+```json
+"status_line": [
+  { "when": [{ "type": "flag_is", "flag": "time", "value": "night" }], "text": "Night · Lights out" },
+  { "when": [{ "type": "flag_is", "flag": "sched", "value": "yard" }], "text": "{flag:time} · Yard day" }
+]
+```
+
+`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off.
 
 ### Hiding Spots
 

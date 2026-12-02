@@ -155,3 +155,41 @@ describe('setting.fallbacks.combine', () => {
     expect(e.combineItems('cup', 'sock').messages).toEqual(["Those items can't be combined."]);
   });
 });
+
+describe('tiered hints and the status line', () => {
+  const make4 = () => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'hints', title: 'Hints' },
+    setting: { initial_view: 'a', status_line: [
+      { when: [{ type: 'flag_is', flag: 'time', value: 'night' }], text: 'Night' },
+      { when: [], text: 'Day {flag:day} · Morning' }] },
+    flags: { time: 'morning', day: '2', key: 'false' }, items: [],
+    views: [{ id: 'a', background_key: 'a', objects: ['k'], hints: [
+      { text: 'Look around.', when: [] },
+      { text: 'Use the key on the door.', nudge: 'Something in here opens something else.', when: [{ type: 'flag_is', flag: 'key', value: 'true' }] }] }],
+    objects: [obj('k', [{ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'key', value: 'true' }] }])],
+  } as unknown as Scenario);
+  it('gives a hint\'s nudge first and its full text when asked again', () => {
+    const e = make4();
+    expect(e.getHint()).toBe('Look around.');
+    e.interact('k', 'hand');
+    expect(e.getHint()).toBe('Something in here opens something else.');
+    expect(e.getHint()).toBe('Use the key on the door.');
+  });
+  it('remembers seen nudges through undo', () => {
+    const e = make4();
+    e.interact('k', 'hand');
+    const snap = e.snapshot();
+    e.getHint();
+    const after = e.snapshot();
+    e.restore(snap);
+    expect(e.getHint()).toBe('Something in here opens something else.');
+    e.restore(after);
+    expect(e.getHint()).toBe('Use the key on the door.');
+  });
+  it('shows the first matching status line with flags filled in', () => {
+    const e = make4();
+    expect(e.getStatusLine()).toBe('Day 2 · Morning');
+    e.runEffects([{ type: 'set_flag', flag: 'time', value: 'night' }] as never);
+    expect(e.getStatusLine()).toBe('Night');
+  });
+});

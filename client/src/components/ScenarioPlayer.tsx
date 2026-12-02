@@ -97,9 +97,13 @@ const styles: Record<string, CSSProperties> = {
   fsStage: { position: 'relative', width: 'min(100vw, calc(100vh * 16 / 9))', aspectRatio: '16 / 9', overflow: 'hidden' },
   fsTop: {
     position: 'absolute', top: 0, left: 0, right: 0, zIndex: 70, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-    padding: '8px 64px 8px 12px', pointerEvents: 'none',   // right: clear of the current-verb label
+    padding: '8px 64px 8px 12px', pointerEvents: 'none',   // the top-right corner stays picture (right-click there changes the verb); the verb label sits below this row
   },
   fsTopLeft: { pointerEvents: 'auto', opacity: 0.85 },
+  fsStatus: {
+    display: 'inline-block', marginLeft: 0, fontSize: '13px', color: '#e0d0a8', background: 'rgba(8,8,6,0.6)',
+    border: '1px solid rgba(120,100,60,0.5)', borderRadius: '4px', padding: '4px 9px', letterSpacing: '0.5px',
+  },
   fsButton: {
     pointerEvents: 'auto', background: 'rgba(8,8,6,0.55)', border: '1px solid rgba(120,100,60,0.45)', color: '#b8a878',
     fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
@@ -115,8 +119,8 @@ const styles: Record<string, CSSProperties> = {
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   fsMessagePanel: {
-    background: 'linear-gradient(to top, rgba(0,0,0,0.5), rgba(0,0,0,0.25))', border: 'none', borderTop: 'none', borderRadius: '6px',
-    maxHeight: '28vh', cursor: 'inherit', textShadow: '0 1px 3px #000, 0 0 8px #000',
+    background: 'rgba(6, 5, 3, 0.86)', border: 'none', borderTop: 'none', borderRadius: '6px',
+    maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
   },
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
   fsItems: {
@@ -176,14 +180,26 @@ const styles: Record<string, CSSProperties> = {
   },
   hintTab: {
     pointerEvents: 'auto' as const,
-    padding: '3px 10px',
-    fontSize: '14px',
+    width: '24px',
+    height: '24px',
+    margin: '0 8px 8px 0',
+    padding: 0,
+    fontSize: '15px',
+    fontWeight: 'bold',
+    lineHeight: '22px',
     fontFamily: '"Georgia", serif',
-    backgroundColor: 'rgba(13, 13, 10, 0.6)',
-    border: 'none',
-    borderRadius: '0 0 3px 3px',
+    color: '#c0a030',
+    backgroundColor: 'rgba(13, 11, 6, 0.78)',
+    border: '1.5px solid rgba(192, 160, 48, 0.85)',
+    borderRadius: '50%',
     cursor: 'pointer',
     transition: 'color 0.2s ease',
+  },
+  itemTip: {
+    position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 40, maxWidth: 560, textAlign: 'center',
+    padding: '6px 14px', borderRadius: 16, background: 'rgba(10, 8, 5, 0.78)', border: '1px solid rgba(192, 160, 48, 0.55)',
+    color: '#e8d8a8', fontFamily: '"Georgia", serif', fontSize: '13px', lineHeight: 1.4, pointerEvents: 'none',
+    textShadow: '0 1px 2px #000',
   },
   gameOver: {
     position: 'fixed' as const,
@@ -208,7 +224,7 @@ const styles: Record<string, CSSProperties> = {
   gameOverText: {
     fontSize: '1.1rem',
     fontFamily: '"Georgia", serif',
-    color: '#8a7a5a',
+    color: '#c8b890',
     marginBottom: '32px',
     textAlign: 'center' as const,
     maxWidth: '500px',
@@ -222,7 +238,7 @@ const styles: Record<string, CSSProperties> = {
   },
   gameOverButton: {
     padding: '10px 28px',
-    fontSize: '1rem',
+    fontSize: '18px',
     fontFamily: '"Georgia", serif',
     color: '#c0a030',
     backgroundColor: '#2a1a10',
@@ -1567,6 +1583,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const messages = engine.getMessages();
   const inventory = engine.getInventory();
+  // The "?" button glows after a minute with no new line and no new item: a player who is stuck may not know it's there.
+  const [hintPulse, setHintPulse] = useState(false);
+  const progressKey = `${messages.join('|')}#${inventory.length}`;
+  useEffect(() => {
+    setHintPulse(false);
+    const t = window.setTimeout(() => setHintPulse(true), 60000);
+    return () => clearTimeout(t);
+  }, [progressKey]);
+  // setting.item_tip: the first item of a game brings a one-time tip on how items work.
+  const itemTipOn = scenario.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
+  const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
+  useEffect(() => {
+    if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0) return;
+    setItemTip('shown');
+  }, [itemTip, itemTipOn, inventory.length]);
+  useEffect(() => {
+    if (itemTip !== 'shown') return;
+    const t = window.setTimeout(() => setItemTip('done'), 9000);
+    return () => clearTimeout(t);
+  }, [itemTip]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
   // The end of the game has its own sound (setting.sounds.death / win), and the music fades out under it.
@@ -1701,7 +1737,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           >
             {gameOverResult.title ?? (gameOverResult.won ? 'You Escaped' : 'Game Over')}
           </div>
-          <div style={styles.gameOverText}>{gameOverResult.text}</div>
+          <div style={{ ...styles.gameOverText, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{gameOverResult.text}</div>
           {(scenario.setting.max_score || engine.getScore() > 0) && (
             <div style={styles.gameOverScore}>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</div>
           )}
@@ -1730,12 +1766,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   );
 
   // ── Layout parts, shared by the framed (?dev) layout and full-screen play ──
+  const statusLine = engine.getStatusLine();
   const titleLeft = (
         <div style={styles.titleLeft}>
           {!fullscreen && <div style={styles.title}>{scenario.metadata.title}</div>}
           {(!fullscreen || noiseLevel > 0) && <NoiseIndicator level={noiseLevel} />}
           {(scenario.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
+          )}
+          {statusLine && !prologueActive && !cinematicUp && (
+            <span data-status-line style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }) }}>{statusLine}</span>
           )}
           {scenario.setting.clock?.show && !prologueActive && (
             <span style={styles.score} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
@@ -1880,6 +1920,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           fadeRooms={!seamlessCut}
+          labelTop={fullscreen ? Math.ceil(44 / stageScale) + 2 : 6}
         />
         </div>
         </div>
@@ -1902,18 +1943,28 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {/* Bottom HUD overlay — hint button only */}
+        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && (
+          <div data-item-tip aria-hidden style={styles.itemTip}>
+            Click an item to use it on something, or on another item to combine. Right-click it to look.
+          </div>
+        )}
+
+        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress */}
         <div style={styles.bottomHud}>
+          <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
             <button
-              style={{ ...styles.hintTab, color: '#5a4a30' }}
-              onClick={handleHint}
+              data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
+              aria-label="Hint"
+              title="Hint"
+              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}) }}
+              onClick={() => { setHintPulse(false); handleHint(); }}
               onMouseEnter={(e) => {
-                (e.target as HTMLElement).style.color = '#c0a030';
+                (e.target as HTMLElement).style.color = '#f0c040';
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.color = '#5a4a30';
+                (e.target as HTMLElement).style.color = '#c0a030';
               }}
             >
               ?
@@ -1953,21 +2004,24 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             showCombineTip={!combinedOnce}
           />
   );
+  // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
+  const fsLine = Math.round(540 * stageScale * 0.022);
+  const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? styles.fsMessagePanel : {}), width: '100%' }} onClick={handleDismiss}>
+          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%' }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
-                <p key={i} data-radio-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#9ad0e0' }}>
+                <p key={i} data-radio-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#9ad0e0' }}>
                   <span style={{ fontSize: '10px', letterSpacing: '2px', color: '#5a8a9a', marginRight: '8px', fontStyle: 'normal' }}>RADIO</span>{msg}
                 </p>
               ) : ls?.style === 'telepathic' ? (
-                <p key={i} data-telepathic-line style={{ ...styles.messageText, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
+                <p key={i} data-telepathic-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#cdb8ff', textShadow: '0 0 10px rgba(160,120,255,0.55), 0 1px 3px #000' }}>{msg}</p>
               ) : (
-                <p key={i} style={styles.messageText}>{msg}</p>
+                <p key={i} style={{ ...styles.messageText, ...lineSize }}>{msg}</p>
               );
             })}
             {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}

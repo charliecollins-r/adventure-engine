@@ -27,6 +27,8 @@ interface SpriteObjectProps {
   patrolId?: string;
   /** Show this frame instead of animating (sprite.frame_when / sync_cycle, worked out by the engine). */
   fixedFrame?: number;
+  /** The view's sprite_filter (lights the sprite like the room); the sprite's own `filter` wins, "none" opts out. */
+  roomFilter?: string;
 }
 
 // When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
@@ -48,6 +50,7 @@ export function SpriteObject({
   layerZ,
   passThrough,
   opacity,
+  roomFilter,
   patrolId,
   fixedFrame,
 }: SpriteObjectProps) {
@@ -102,6 +105,7 @@ export function SpriteObject({
     imageRendering: 'auto',
     pointerEvents: passThrough ? 'none' : 'auto',
     opacity: opacity ?? 1,
+    filter: (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined,
     animation: fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
     zIndex: layerZ ?? 4,
     cursor,

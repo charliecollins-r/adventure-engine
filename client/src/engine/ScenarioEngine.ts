@@ -41,6 +41,7 @@ export interface EngineSnapshot {
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
+  hintsNudged?: string[];
 }
 
 /** A saved zone start (set_checkpoint): the death screen restarts from here. */
@@ -92,6 +93,8 @@ export class ScenarioEngine {
   private epoch = 0;
   private _score = 0;
   private scoredIds = new Set<string>();
+  /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
+  private hintsNudged = new Set<string>();
   /** The transition sound chosen by the last set_view (undefined = use the view's default). */
   private _transitionSound: string | null | undefined = undefined;
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
@@ -1318,13 +1321,24 @@ export class ScenarioEngine {
     const view = this.getCurrentView();
     if (!view.hints || view.hints.length === 0) return null;
 
-    let best: string | null = null;
-    for (const hint of view.hints) {
-      if (this.evaluateConditions(hint.when)) {
-        best = hint.text;
-      }
+    let best: number = -1;
+    view.hints.forEach((hint, i) => { if (this.evaluateConditions(hint.when)) best = i; });
+    if (best < 0) return null;
+    const hint = view.hints[best];
+    const key = `${view.id}#${best}`;
+    if (hint.nudge && !this.hintsNudged.has(key)) {   // a gentle push first; asking again gives the answer
+      this.hintsNudged.add(key);
+      return hint.nudge;
     }
-    return best;
+    return hint.text;
+  }
+
+  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in. */
+  getStatusLine(): string | null {
+    for (const entry of this.scenario.setting.status_line ?? []) {
+      if (this.evaluateConditions(entry.when)) return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '');
+    }
+    return null;
   }
 
   decayNoise(amount: number): void {
@@ -1793,6 +1807,7 @@ export class ScenarioEngine {
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
+      hintsNudged: [...this.hintsNudged],
     });
   }
 
@@ -1810,6 +1825,7 @@ export class ScenarioEngine {
     this.meterEmptied = new Set(s.meterEmptied ?? []);
     if (s.pursuers) this.pursuerState = s.pursuers;
     this._checkpoint = s.checkpoint ?? null;
+    this.hintsNudged = new Set(s.hintsNudged ?? []);
     this.cyclePhaseSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
     this._activeWidgetId = null; this._closeupImage = null;

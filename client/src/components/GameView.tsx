@@ -29,6 +29,8 @@ interface GameViewProps {
   characterPose?: Partial<CharacterPlacement> | null;
   /** False: the next room change appears at once, without the fade from black (a cinematic cutting straight into play). */
   fadeRooms?: boolean;
+  /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
+  labelTop?: number;
 }
 
 /** z-index in the walking depth layer: things whose base is lower on screen are drawn in front. */
@@ -154,6 +156,7 @@ export function GameView({
   onClickPoint,
   characterPose,
   fadeRooms = true,
+  labelTop = 6,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
@@ -214,6 +217,8 @@ export function GameView({
   const charConfig = engine.getScenario().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getScenario().objects.some((o) => o.id === placement.object_id);
+  // view.sprite_filter: the hero and every sprite lit like the room
+  const roomFilter = engine.getCurrentView().sprite_filter;
   const characterEl = charConfig && placement ? (
     <CharacterSprite
       config={charConfig}
@@ -227,6 +232,7 @@ export function GameView({
       layerZ={layered ? (charConfig?.draw_order === 'front' ? CHAR_FRONT_Z : depthZ(placement.y)) : undefined}
       shadowZ={layered && charConfig?.draw_order === 'front' ? CHAR_FRONT_Z - 1 : undefined}
       depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
+      roomFilter={roomFilter}
     />
   ) : null;
   const spriteEl = (obj: (typeof objects)[number]) => (
@@ -243,6 +249,7 @@ export function GameView({
       cursor={cursor}
       onClick={() => onObjectClick(obj.id)}
       passThrough={!!obj.sprite!.pass_through}
+      roomFilter={roomFilter}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
     />
@@ -257,6 +264,7 @@ export function GameView({
       opacity={p.opacity}
       sprite={{ ...p.sprite!, scale: p.sprite!.scale * (layered ? depthScaleAt(walkArea, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
       shadow={p.shadow}
+      roomFilter={roomFilter}
       scenarioId={scenarioId}
       x={p.x}
       y={p.y}
@@ -333,14 +341,16 @@ export function GameView({
       <div
         style={{
           position: 'absolute',
-          top: '6px',
+          top: `${labelTop}px`,
           right: '8px',
           fontSize: '11px',
           fontFamily: 'monospace',
-          color: '#6a5a3a',
+          color: '#a08a5a',
+          textShadow: '0 1px 2px #000, 0 0 4px #000',
           zIndex: 10,
           pointerEvents: 'none',
         }}
+        data-verb-label
       >
         {cursorLabel}
       </div>
@@ -514,7 +524,7 @@ export function GameView({
         <div
           style={{
             position: 'absolute',
-            bottom: '26px',
+            bottom: '38px',   // clear of the round hint button below it
             right: '10px',
             fontSize: '11px',
             fontFamily: '"Georgia", serif',

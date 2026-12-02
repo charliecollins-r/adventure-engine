@@ -162,7 +162,8 @@ All state is exposed through read-only getter methods. The engine never hands ou
 | `getAmbientText` | `() → string` | Phase-aware ambient text (falls back to setting) |
 | `canGoBack` | `() → boolean` | Whether the view history stack has entries |
 | `getBackLabel` | `() → string \| undefined` | Custom back button text for close-up views |
-| `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array |
+| `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array; an entry with a `nudge` returns the nudge the first time (remembered in `hintsNudged`, kept by snapshots), then its text |
+| `getStatusLine` | `() → string \| null` | The first `setting.status_line` entry whose conditions hold, with `{flag:name}` filled in |
 | `getCharacterPlacement` / `setCharacterOverride` | | Current view's character placement, merged with any `set_character` override |
 | `getCloseupImage` / `dismissCloseup` | | Image set by `show_closeup` |
 | `getDialogue` / `selectDialogueChoice` / `dismissDialogue` | | Branching dialogue opened by `show_dialogue` |
@@ -554,7 +555,7 @@ Owns all game state coordination:
 | `handleEmptyClick` | Dismisses messages and shows a verb-specific "nothing there" line. If an item is selected, says it can't be used there and deselects it. |
 | `handleItemSelect` | If different item selected → `combineItems()`. Same item → deselect. No item → select it and show its `description`. |
 | `handleItemExamine` | `engine.examineItem(itemId, 'look')` |
-| `handleHint` | Shows `engine.getHint()` as a message |
+| `handleHint` | Shows `engine.getHint()` as a message. The "?" button glows (`data-hint-pulse`) after 60 s with no new line or item |
 | `handleDismiss` | `engine.dismissMessages()` |
 | `handleWidgetKey` / `handleWidgetSubmit` / `handleWidgetClose` | Forward keypad input to `pressWidgetKey()` / `submitWidget()` / `closeWidget()` |
 | `handleRestart` | Constructs a new `ScenarioEngine` from the same scenario |
@@ -1087,7 +1088,7 @@ cd server && mvn spring-boot:run
 | `client/src/engine/assetResolver.ts` | `resolveAsset()` / `setAssetBase()` — every scenario asset URL |
 | `client/src/components/GameView.tsx` | Viewport rendering, hotspots, animations, verb cursors |
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
-| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects |
+| `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |
 | `client/src/components/AmbientCanvas.tsx` | Canvas ambient lighting (`ambient_lighting`) |
 | `client/src/components/InventoryPanel.tsx` | Inventory item display |
 | `client/src/components/ItemIcon.tsx` | Built-in SVG item icons (by `icon` keyword) |

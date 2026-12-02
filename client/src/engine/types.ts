@@ -133,6 +133,11 @@ export interface Setting {
    *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
    *  tip-box tutorial; `false` turns it off. */
   verb_nudge?: boolean;
+  /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it. */
+  item_tip?: boolean;
+  /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+  status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
   clock?: { show?: boolean };
@@ -467,6 +472,9 @@ export interface View {
   back_label?: string;
   room_animation?: string;
   hints?: ViewHint[];
+  /** A CSS filter applied to the player character and every object sprite in this view, so they are lit like the
+   *  room (moonlight, a dark tunnel). An object sprite's own `sprite.filter` overrides it ("none" opts out). */
+  sprite_filter?: string;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
   /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
@@ -705,6 +713,8 @@ export interface ObjectSprite {
   talk?: { file: string; rows: number };
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
+  /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
+  filter?: string;
 }
 
 export interface ScenarioObject {
@@ -910,6 +920,9 @@ export interface LoseCondition {
 export interface ViewHint {
   text: string;
   when: Condition[];
+  /** A gentler first answer: the first time this hint is asked for, the nudge is shown; asked again (while the hint
+   *  still matches), the full text. */
+  nudge?: string;
 }
 
 export interface SpriteSet {
