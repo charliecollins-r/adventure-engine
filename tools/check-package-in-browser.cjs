@@ -13,6 +13,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { unzipSync } = require(path.join(__dirname, '../client/node_modules/fflate'));
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -33,7 +34,7 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       const r = play.call(this);
-      const rec = { src: this.currentSrc || this.src, ok: null };
+      const rec = { src: this.currentSrc || this.src, ok: null, el: this };
       window.__played.push(rec);
       Promise.resolve(r).then(() => { rec.ok = true; }, (e) => { rec.ok = String(e && e.name); });
       return r;
@@ -55,6 +56,7 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   await p.waitForSelector('[data-menu-page="community"]');
   await p.waitForTimeout(500);
   opened = true;
+  await p.evaluate(() => { window.__mark = window.__played.length; });
   if (args.includes('--drop')) {
     const data = fs.readFileSync(zip).toString('base64');
     const dt = await p.evaluateHandle(({ data, name }) => {
@@ -78,7 +80,10 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
     const decode = async (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = src; });
     const bgLoaded = [];
     for (const s of [...new Set(bgs)]) bgLoaded.push({ src: s, w: await decode(s) });
-    return { imgs, bgs: bgLoaded, played: window.__played };
+    const played = window.__played.slice(window.__mark);
+    for (const s of played) { s.playing = !s.el.paused; delete s.el; }
+    for (const s of played) if (s.src.startsWith('blob:')) s.size = (await (await fetch(s.src)).arrayBuffer()).byteLength;
+    return { imgs, bgs: bgLoaded, played };
   });
   const blobImgs = seen.imgs.filter((i) => i.src.startsWith('blob:'));
   const bgImg = blobImgs.find((i) => i.w > 0);
@@ -90,7 +95,20 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   if (goodSprites.length) ok(`${goodSprites.length} sprite sheets / backdrops from blob: URLs decode`); else fail('no sprite loaded from the package');
   for (const x of seen.bgs.filter((x) => !x.src.startsWith('blob:') && !x.src.startsWith('data:'))) fail(`a picture not from the package: ${x.src}`);
   for (const x of blobBgs.filter((x) => x.w === 0)) fail(`sprite did not decode: ${x.src}`);
+  // name the package's sounds by matching sizes against the zip's files
+  const entries = unzipSync(new Uint8Array(fs.readFileSync(zip)));
+  const bySize = {};
+  for (const [n, d] of Object.entries(entries)) (bySize[d.length] ||= []).push(n.replace(/^[^/]+\//, ''));
+  const scenario = JSON.parse(Buffer.from(Object.entries(entries).find(([n]) => /(^|\/)scenario\.json$/.test(n))[1]).toString('utf8'));
   const sounds = seen.played.filter((s) => s.src);
+  for (const s of sounds) if (s.size !== undefined) s.name = (bySize[s.size] || ['?']).join(' | ');
+  const startView = scenario.views.find((v) => v.id === (scenario.setting?.initial_view ?? scenario.views[0].id)) || scenario.views[0];
+  const roomSound = [startView.ambient_audio, scenario.setting?.ambient_audio].flat().filter(Boolean);
+  if (roomSound.length) {
+    if (sounds.some((s) => s.ok === true && roomSound.some((r) => (s.name || '').split(' | ').includes(r)))) ok(`room sound ${roomSound.join(', ')} plays from the package`);
+    else fail(`the room sound (${roomSound.join(', ')}) did not play from the package`);
+  }
+  console.log('     sounds played:', sounds.map((s) => `${s.name || s.src} (${s.ok === true ? 'played' : s.ok}${s.playing ? ', playing now' : ''})`).join('; '));
   const blobSounds = sounds.filter((s) => s.src.startsWith('blob:') && s.ok === true);
   if (blobSounds.length) ok(`${blobSounds.length} sounds played from blob: URLs (room sound, music, voices)`); else fail(`no sound played from the package (${JSON.stringify(sounds)})`);
   for (const s of sounds.filter((s) => !s.src.startsWith('blob:'))) fail(`a sound not from the package: ${s.src}`);
