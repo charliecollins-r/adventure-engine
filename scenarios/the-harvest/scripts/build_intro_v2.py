@@ -293,7 +293,7 @@ ABDUCTION = [
         'title_card': 'The Harvest',
         'sound': 'intro/audio/title_hit.mp3',
         'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0}],   # a blast as the title lands (owner)
-        'hold': 7, 'tail': 0.4, 'fade_in': 0.35,                         # up for 7 s (owner: a couple more seconds)
+        'hold': 5, 'tail': 0.4, 'fade_in': 0.35,   # at full gold for about 5 s (was 7, but the old fade had it dark after 5 s)
     },
     {   # then 2.5 s of silent black before anything else (owner)
         'black': True, 'hold': 2.5, 'tail': 0, 'fade_in': 0.01,
