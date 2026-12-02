@@ -45568,19 +45568,20 @@
       "name": "Emergency Equipment Cabinet",
       "description": "A wall cabinet with a cracked glass front and alien safety symbols.",
       "position": {
-        "x": 332,
-        "y": 557
+        "x": 356,
+        "y": 548
       },
       "shadow": {
         "offset_x": 0,
-        "offset_y": -16,
-        "opacity": 1,
-        "width": 115,
-        "height": 19
+        "offset_y": -1,
+        "opacity": 0.5,
+        "width": 30,
+        "height": 6,
+        "color": "rgba(20,6,6,0.9)"
       },
       "size": {
-        "width": 83,
-        "height": 124
+        "width": 40,
+        "height": 48
       },
       "visual": {
         "color": "rgba(200, 100, 50, 0.3)",
@@ -45716,7 +45717,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.12
+        "scale": 0.036
       }
     },
     {
@@ -46216,8 +46217,8 @@
       "name": "Hunter Drone",
       "description": "A hunter drone guarding the lab terminal.",
       "position": {
-        "x": 470,
-        "y": 380
+        "x": 300,
+        "y": 610
       },
       "size": {
         "width": 80,
@@ -46275,10 +46276,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.4,
+        "offset_y": 18,
+        "color": "rgba(4,22,20,0.95)"
       }
     },
     {
@@ -46427,8 +46429,8 @@
       "name": "Black Cat",
       "description": "The black cat, sitting on the security console like it owns the place.",
       "position": {
-        "x": 760,
-        "y": 372
+        "x": 660,
+        "y": 412
       },
       "size": {
         "width": 60,
@@ -46495,14 +46497,15 @@
         "columns": 10,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.19
+        "scale": 0.23
       },
       "shadow": {
         "offset_x": 0,
-        "offset_y": -2,
-        "opacity": 1,
-        "width": 60,
-        "height": 8
+        "offset_y": -1,
+        "opacity": 0.55,
+        "width": 30,
+        "height": 6,
+        "color": "rgba(20,6,6,0.9)"
       },
       "layer": "front"
     },
@@ -46511,8 +46514,8 @@
       "name": "Hunter Drone",
       "description": "A hunter drone, answering the alarm.",
       "position": {
-        "x": 460,
-        "y": 690
+        "x": 300,
+        "y": 665
       },
       "size": {
         "width": 80,
@@ -46548,10 +46551,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.42,
+        "offset_y": 18,
+        "color": "rgba(34,4,4,0.95)"
       }
     },
     {
@@ -46559,8 +46563,8 @@
       "name": "Hunter Drone",
       "description": "A hunter drone, answering the alarm.",
       "position": {
-        "x": 470,
-        "y": 470
+        "x": 440,
+        "y": 625
       },
       "size": {
         "width": 80,
@@ -46596,10 +46600,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.42,
+        "offset_y": 18,
+        "color": "rgba(34,4,4,0.95)"
       }
     },
     {
@@ -46608,7 +46613,7 @@
       "description": "A hunter drone, answering the alarm.",
       "position": {
         "x": 560,
-        "y": 705
+        "y": 645
       },
       "size": {
         "width": 80,
@@ -46644,10 +46649,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.42,
+        "offset_y": 18,
+        "color": "rgba(34,4,4,0.95)"
       }
     },
     {
@@ -46692,10 +46698,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.42,
+        "offset_y": 18,
+        "color": "rgba(34,4,4,0.95)"
       }
     },
     {
@@ -46740,10 +46747,11 @@
         }
       ],
       "shadow": {
-        "width": 40,
-        "height": 8,
-        "opacity": 0.5,
-        "offset_y": 22
+        "width": 46,
+        "height": 10,
+        "opacity": 0.42,
+        "offset_y": 18,
+        "color": "rgba(34,4,4,0.95)"
       }
     },
     {
@@ -90703,9 +90711,10 @@
       },
       "shadow": {
         "width": 56,
-        "height": 10,
-        "opacity": 0.5,
-        "offset_y": 22
+        "height": 12,
+        "opacity": 0.4,
+        "offset_y": 22,
+        "color": "rgba(4,22,20,0.95)"
       },
       "stops": [
         {
@@ -90716,9 +90725,10 @@
           "enter": 0,
           "leave": 5,
           "path": [
-            [985, 712],
-            [560, 650],
-            [285, 448]
+            [470, 745],
+            [400, 672],
+            [300, 600],
+            [255, 482]
           ],
           "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone searching for me, coming this way. Get out of its way, or back into your pod.",
           "safe_when": [
