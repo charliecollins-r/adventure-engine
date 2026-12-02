@@ -168,57 +168,6 @@ def loop_sheet(frames, order, out, pad=4, anchor=None):
     for j, k in enumerate(order): loop.paste(sh.crop((k * W, 0, (k + 1) * W, H)), (j * W, 0))
     loop.save(f'sprites/{out}.png'); print(out, len(order), 'steps', W, 'x', H)
 
-# Tilly for the ride (tilly_ride_talk_raw: four horses, Tilly's mouth closed-smile, ah, oh, oo).
-# The horses overlap at the rockers, so the base is horse 0 with its rear rocker tail taken from horse 3 (the only
-# clean one there), lined up on the horse's body. Each mouth is blended onto that base after lining the faces up,
-# so only the mouth changes. The rocking is the base turned about the rocker's contact point. Drawn facing left,
-# like the painted Pepper; sized to the old ride (horse 318 px wide at scale 0.6).
-a, al = load('tilly_ride_talk_raw')
-A = np.dstack([a, al * 255])
-A = np.pad(A, ((0, 0), (0, 420), (0, 0)))           # room past the right edge for horse 3
-H0, W0 = A.shape[:2]
-def crop(x0, x1): return A[:, x0:x1].copy()
-X0 = 0; HW = 400                                   # horse 0 spans x 4..~395
-g = cv2.cvtColor(a.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
-def offset_of(tpl_box, search_x0, search_x1):
-    x0, y0, x1, y1 = tpl_box
-    m = cv2.matchTemplate(g[:, search_x0:search_x1], g[y0:y1, x0:x1], cv2.TM_CCOEFF_NORMED)
-    _, v, _, loc = cv2.minMaxLoc(m)
-    return loc[0] + search_x0 - x0, loc[1] - y0, v
-# horse body (neck, saddle) of horse 0 → where it is in horse 3
-dx3, dy3, v3 = offset_of((60, 250, 300, 420), 950, W0)
-base = crop(0, HW)
-h3 = np.zeros_like(base)
-sx0 = dx3; sl = A[:, sx0:sx0 + HW]
-h3[:, :sl.shape[1]] = np.roll(sl, -dy3, 0)[:, :HW] if dy3 else sl
-SEAM_X, SEAM_Y = 292, 455
-base[SEAM_Y:, SEAM_X:] = h3[SEAM_Y:, SEAM_X:]
-# keep only the horse itself (the next horse's head pokes into the crop) and drop leftover blue between the rockers
-k_, lab_, st_, _ = cv2.connectedComponentsWithStats((base[..., 3] > 128).astype(np.uint8))
-keep_ = (lab_ == 1 + int(np.argmax(st_[1:, 4])))
-keep_ = cv2.dilate(keep_.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-bluish_ = (base[..., 2] > np.maximum(base[..., 0], base[..., 1]) + 60); bluish_[:500] = False   # only screen blue, only by the rockers
-base[..., 3] *= keep_ & ~bluish_
-print('ride base: horse 3 offset', dx3, dy3, 'match', round(v3, 2))
-# the faces: eyes and nose of horse 0's Tilly (mouth below them) → each other horse
-FACE = (205, 120, 290, 178)                         # eyes + nose box in horse 0
-MOUTH = (247, 190)                                  # mouth centre in horse 0
-variants = [base]
-for k in (3, 2, 1):                                 # oo, oh, ah (closed is the base itself)
-    dxk, dyk, vk = offset_of(FACE, 330 * k - 60, 330 * k + 420)
-    src = A[:, dxk:dxk + HW]
-    src = np.roll(src, -dyk, 0)
-    yy, xx = np.mgrid[0:H0, 0:HW]
-    d = ((xx - MOUTH[0]) / 30) ** 2 + ((yy - MOUTH[1]) / 22) ** 2
-    msk = np.clip((1 - d) / 0.35, 0, 1)[..., None]
-    v = base.copy(); v[..., :3] = src[..., :3] * msk + base[..., :3] * (1 - msk)
-    variants.append(v); print('  mouth', k, 'offset', dxk, dyk, 'match', round(vk, 2))
-# trim to the base's box, mirror, size
-al0 = base[..., 3] > 128; ys, xs = np.where(al0)
-box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-s_ = 318 / (box[2] - box[0])
-ims = [Image.fromarray(v.clip(0, 255).astype(np.uint8), 'RGBA').crop(box) for v in variants]   # already faces left, like the painted Pepper
-ims = [im.resize((round(im.width * s_), round(im.height * s_)), Image.LANCZOS) for im in ims]
 
 ROCKERS = [[(52, 240), (62, 250), (100, 262), (165, 280), (220, 278), (270, 262), (305, 240), (328, 225), (330, 215), (320, 211), (300, 216), (270, 235), (235, 250), (200, 258), (165, 258), (125, 250), (95, 240), (80, 230), (65, 226), (55, 230)],
            [(10, 230), (15, 220), (30, 219), (50, 225), (100, 229), (150, 230), (200, 230), (235, 226), (260, 225), (280, 228), (270, 235), (235, 240), (200, 240), (150, 239), (100, 238), (60, 235), (35, 242), (18, 244)]]
@@ -265,26 +214,51 @@ j = 1 + int(np.argmax(st2[1:, 4])); sx, sy, sw, sh, _ = st2[j]
 SEAT = (sx + sw / 2, sy)                                                             # top centre of the painted saddle
 print('pepper', xs.min(), xs.max(), ys.min(), ys.max(), 'saddle', sx, sy, sw, sh)
 
-# Tilly, cut off the generated horse (rows of tilly_ride_talk built above: closed, oo, oh, ah)
-f0 = np.asarray(ims[0]).astype(float)                                            # the closed-mouth Tilly on her horse
-R, G, B, A = [f0[..., i] for i in range(4)]
-warm = (A > 128) & ((R - B > 45) | ((R > 150) & (G < 120)))
-t = cv2.morphologyEx(warm.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-k3, lab3, st3, _ = cv2.connectedComponentsWithStats(t)
-t = ndimage.binary_fill_holes(lab3 == 1 + int(np.argmax(st3[1:, 4])))              # her eyes and teeth back
-yel = t & (R > 180) & (G > 150) & (B < 130)                                          # her skirt: she sits on its bottom
-yy, yx = np.where(yel); seat_t = (np.median(yx[yy > np.percentile(yy, 80)]), yy.max())
-TS = 0.45 / (960 / IW)                                                               # her size from the last ride: right for her depth by Pepper
-rows = []
-for k_ in range(4):
-    fk = np.asarray(ims[k_]).astype(float).copy(); fk[..., 3] = np.where(t, fk[..., 3], 0)
-    im = Image.fromarray(fk.clip(0, 255).astype(np.uint8), 'RGBA')
-    rows.append(im.resize((round(im.width * TS), round(im.height * TS)), Image.LANCZOS))
+# Tilly for the ride (r2/tilly_ride_raw_v3: four frames seated, hands forward to hold Pepper's handle peg; mouths:
+# closed smile, oo, oh, a laugh). Frame 0 is the base; each other mouth is blended onto its face (the faces are lined
+# up on the mouth itself: the heads turn a little between frames, so only a small patch around the mouth moves).
+# She is sized by her head to the earlier ride (owner-approved size at Pepper's depth) and placed with her fists on
+# the painted peg (PEG), so the peg sits in her hands.
+def mouth_at(A, guess, r=26):
+    """The mouth's centre near `guess` (x, y in the frame): the dark red-brown pixels there."""
+    x0, y0 = guess
+    sub = A[y0 - r:y0 + r, x0 - r:x0 + r]
+    R, G, B, Al = [sub[..., i] for i in range(4)]
+    m = (Al > 128) & (R < 150) & (R > B + 10) & (0.3 * R + 0.59 * G + 0.11 * B < 105)
+    ys, xs = np.nonzero(m)
+    return (x0 - r + xs.mean(), y0 - r + ys.mean()) if len(xs) > 8 else (x0, y0)
+ride = [np.asarray(f).astype(float) for f, _ in components('r2/tilly_ride_raw_v3')]
+GUESS = [(138, 107), (81, 122), (84, 122), (144, 113)]          # mouths by eye, per frame (refined by mouth_at)
+mouths = [mouth_at(f, g) for f, g in zip(ride, GUESS)]
+base = ride[0]
+Hb, Wb = base.shape[:2]
+yy, xx = np.mgrid[0:Hb, 0:Wb]
+variants = [base]
+for k, (rx, ry) in ((1, (22, 18)), (2, (24, 20)), (3, (36, 24))):  # oo, oh, the laugh (wider)
+    src = ride[k]
+    dx, dy = mouths[k][0] - mouths[0][0], mouths[k][1] - mouths[0][1]
+    M = np.float32([[1, 0, dx], [0, 1, dy]])                        # sample src at (x + dx, y + dy)
+    warped = cv2.warpAffine(src, M, (Wb, Hb), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    d = ((xx - mouths[0][0]) / rx) ** 2 + ((yy - mouths[0][1]) / ry) ** 2
+    msk = (np.clip((1 - d) / 0.45, 0, 1) * (warped[..., 3] > 200))[..., None]
+    v = base.copy(); v[..., :3] = warped[..., :3] * msk + base[..., :3] * (1 - msk)
+    variants.append(v)
+print('ride mouths', [tuple(round(c) for c in m) for m in mouths])
+TS = 0.41                                                          # her head is as big as on the earlier ride
+fists = np.nonzero(base[..., 3] > 128)
+band = (fists[0] > 0.45 * Hb) & (fists[0] < 0.6 * Hb)              # the fists: the leftmost part of the arm band
+fx = fists[1][band]; fy = fists[0][band]; near = fx < fx.min() + 45
+HANDS = (fx[near].mean(), fy[near].mean())
+PEG = (865 - px0, 352 - py0)                                       # the painted handle peg's back end (it runs x 845-867,
+                                                                   # y 349), in the pepper_gone box: her seat lands on the saddle
+rows = [Image.fromarray(v.clip(0, 255).astype(np.uint8), 'RGBA') for v in variants]
+rows = [im.resize((round(im.width * TS), round(im.height * TS)), Image.LANCZOS) for im in rows]
+print('ride hands', tuple(round(c) for c in HANDS), 'peg', PEG)
 P = 60
 def compose(tilly):
     c = Image.new('RGBA', (PW + 2 * P, PH + 2 * P))
     c.alpha_composite(Image.fromarray(pepper.clip(0, 255).astype(np.uint8), 'RGBA'), (P, P))
-    c.alpha_composite(tilly, (round(P + SEAT[0] - seat_t[0] * TS), round(P + SEAT[1] + 16 - seat_t[1] * TS)))
+    c.alpha_composite(tilly, (round(P + PEG[0] - HANDS[0] * TS), round(P + PEG[1] - HANDS[1] * TS)))
     return c
 def turned(c, deg): return c.rotate(deg, resample=Image.BICUBIC, center=(P + rock_cx, P + rock_bottom))
 poses = [[turned(compose(rows[k_]), d) for d in (0, 5, -6)] for k_ in range(4)]  # level, back, forward

@@ -1294,6 +1294,18 @@ scenario = {
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min",
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
+        # How it was made, counted from the repo: pictures = backgrounds/raw (less chow_hall_raw, which
+        # build_backgrounds.py merges) + backgrounds/edits + sprites/raw; script lines = scripts/*.py and playthrough/*.py.
+        "made_by": "Made by AI agents",
+        "made_stats_title": "How it was made",
+        "made_stats": [
+            {"n": "1", "label": "prompt from a person"},
+            {"n": "43", "label": "Gemini pictures a person made, from the agents' runbooks"},
+            {"n": "27", "label": "voiced lines (about 4,000 ElevenLabs credits)"},
+            {"n": "2", "label": "review rounds by an AI panel (the 3rd in progress)"},
+            {"n": "0", "label": "of ~3,000 build-script lines written by a person"},
+        ],
+        "made_note": "Agents designed, built, reviewed and fixed Isolation from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
     },
     "setting": {
         "initial_view": "cell",
