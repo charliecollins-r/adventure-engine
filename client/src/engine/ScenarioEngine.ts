@@ -37,7 +37,7 @@ export interface EngineSnapshot {
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
-  score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>;
+  score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
@@ -132,6 +132,8 @@ export class ScenarioEngine {
   private timeEvents: boolean | null = null;
   /** When each `first_after` patrol's `when` first held (game-clock seconds). */
   private patrolStarted: Record<string, number> = {};
+  /** Seconds each patrol's timetable has been pushed back (restore with patrolGrace: an Undo after a catch). */
+  private patrolShift: Record<string, number> = {};
   /** Patrol legs already heard from next door ("patrol:sweep:stop"). */
   private patrolHeard = new Set<string>();
   /** Views next door to each view: rooms with an exit (a Move interaction that can set_view) into it. Built on first use. */
@@ -440,7 +442,9 @@ export class ScenarioEngine {
   }
 
   isClockHeld(): boolean {
-    return this.clockHolds.size > 0 || !!this._dialoguePrompt;
+    if (this.clockHolds.size > 0 || this._dialoguePrompt || this._activeWidgetId) return true;
+    const v = this.scenario.setting.clock?.hold_in_closeups ? this.scenario.views.find((x) => x.id === this._currentViewId) : undefined;
+    return !!v?.back_label && !v.cctv;
   }
 
   /** Does any event trigger read the game clock (time_after / time_before)? */
@@ -978,9 +982,10 @@ export class ScenarioEngine {
 
   /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
   private patrolFirst(p: Patrol): number | null {
-    if (p.first_after == null) return p.first_at ?? p.period;
+    const shift = this.patrolShift[p.id] ?? 0;
+    if (p.first_after == null) return (p.first_at ?? p.period) + shift;
     const start = this.patrolStarted[p.id];
-    return start == null ? null : start + p.first_after;
+    return start == null ? null : start + p.first_after + shift;
   }
 
   /** Where a patrol is in its cycle at time t, relative to a room (default: the one the player is in). */
@@ -1060,7 +1065,7 @@ export class ScenarioEngine {
    * him in plain sight for notice_seconds. Returns true when something changed that needs a redraw.
    */
   advanceClock(seconds: number): boolean {
-    if (this._gameOver || seconds <= 0 || this.clockHolds.size || this._dialoguePrompt) return false;
+    if (this._gameOver || seconds <= 0 || this.isClockHeld()) return false;
     this._clock += seconds;
     let changed = this.advanceCycles();
     if (this.hasTimeEvents()) {
@@ -1925,15 +1930,17 @@ export class ScenarioEngine {
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
-      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted },
+      score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
       hintsNudged: [...this.hintsNudged],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
     });
   }
 
-  /** Put the game back exactly as it was when `snapshot()` was taken. */
-  restore(snap: EngineSnapshot): void {
+  /** Put the game back exactly as it was when `snapshot()` was taken. With `patrolGrace` (seconds; the player's Undo),
+   *  any patrol due to come into the player's room sooner than that has its timetable pushed back, so an Undo after a
+   *  catch never drops him straight back into the same sweep: he gets the whole warning and time to act. */
+  restore(snap: EngineSnapshot, opts: { patrolGrace?: number } = {}): void {
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
@@ -1951,7 +1958,27 @@ export class ScenarioEngine {
     this.cyclePhaseSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = [];
     this._activeWidgetId = null; this._closeupImage = null;
+    this.patrolShift = { ...(s.patrolShift ?? {}) };
+    if (opts.patrolGrace) this.giveRoomFromPatrols(opts.patrolGrace);
     this.epoch++;
+  }
+
+  /** Push back any patrol that would warn or arrive in the player's room within `seconds`, so it is that far off. */
+  private giveRoomFromPatrols(seconds: number): void {
+    for (const p of this.scenario.patrols ?? []) {
+      if (!p.period) continue;
+      for (let dt = 0; dt < seconds; dt += 0.25) {
+        const st = this.patrolStatus(p, this._clock + dt);
+        if (st && (st.approaching || st.here)) {
+          // how far into this warning/visit the room is at clock+dt, plus the time still to wait
+          const s = p.stops[st.stop];
+          const warnStart = s.enter - (p.warn_seconds ?? 5);
+          const into = Math.max(0, st.u - warnStart);
+          this.patrolShift[p.id] = (this.patrolShift[p.id] ?? 0) + (seconds - dt) + into;
+          break;
+        }
+      }
+    }
   }
 
   private checkGameEndConditions(): void {

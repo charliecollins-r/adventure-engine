@@ -148,6 +148,9 @@ export interface Setting {
     /** true: the clock (and so every patrol, cycle and time_after trigger) waits while a voiced line is playing or a
      *  line the player must hear (`lock_input`) holds the picture, so a player who listens is never caught for it. */
     hold_for_voice?: boolean;
+    /** true: the clock waits while the player is in a close-up (a view with `back_label`, unless it is a `cctv`
+     *  feed, which exists to watch things move): reading a clue up close never gets him caught. */
+    hold_in_closeups?: boolean;
   };
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
    *  section). Remove from the scenario before release. */

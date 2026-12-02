@@ -85,4 +85,37 @@ describe('game clock: time triggers, holds, visual cues, spared catches', () => 
     run(e, 100);   // the next sweep: no second grace
     expect(e.isGameOver()).toBe(true);
   });
+
+  it('Undo with patrolGrace pushes the patrol back: the whole warning again, and time to act', () => {
+    const s = scenario();
+    (s.patrols![0] as { on_caught: unknown[] }).on_caught = [{ type: 'game_over', reason: 'Caught.' }];
+    const e = new ScenarioEngine(s);
+    run(e, 9);                       // the warning is on (it comes in at 10)
+    const before = e.snapshot();
+    run(e, 3);
+    expect(e.isGameOver()).toBe(true);
+    e.restore(before, { patrolGrace: 15 });
+    run(e, 14.5);
+    expect(e.isGameOver()).toBe(false);   // no warning or visit for 15 s
+    run(e, 4);
+    expect(e.isGameOver()).toBe(true);    // then it comes, warning first
+    const plain = new ScenarioEngine(s);
+    run(plain, 9); const snap = plain.snapshot(); run(plain, 3);
+    plain.restore(snap); run(plain, 2);
+    expect(plain.isGameOver()).toBe(true); // without grace it is the same sweep again
+  });
+
+  it('hold_in_closeups: the clock waits in a close-up, but not on a security feed', () => {
+    const s = scenario({ setting: { initial_view: 'a', clock: { hold_in_closeups: true } } });
+    s.views.push({ id: 'zoom', background_key: 'z', back_label: 'Back', objects: [] } as never,
+      { id: 'feed', background_key: 'f', back_label: 'Back', cctv: { cameras: [] }, objects: [] } as never);
+    const e = new ScenarioEngine(s);
+    e.runEffects([{ type: 'set_view', view: 'zoom' }]);
+    run(e, 2);
+    expect(e.getClock()).toBe(0);
+    e.runEffects([{ type: 'set_view', view: 'feed' }]);
+    run(e, 2);
+    expect(e.getClock()).toBeCloseTo(2, 5);
+  });
 });
+

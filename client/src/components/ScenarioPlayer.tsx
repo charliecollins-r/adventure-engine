@@ -1423,7 +1423,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
-    engine.restore(undoRef.current);
+    engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
     stopAllAudio({ oneShotsOnly: true });   // the death sting stops; the room's ambience and music carry on
     setSelectedItem(null);
     bump();
