@@ -249,7 +249,7 @@ add(obj("door_window", "Door Window", "A narrow pane of wired glass.", 816, 141,
     I("talk", M("I fog the glass and draw a little sun in it. Morale.")),
 ]))
 
-add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food cart.", 833, 300, 34, 159, [
+add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food cart.", 835, 286.667, 10, 123, [
     # one-time mornings: his radio went to Ruiz; the morning after the sock
     I("talk", [M("\"Heard my radio's playing in Ruiz's cell.\" Shoes shrugs. \"Hope it bought you something good, D-14.\""),
                M("\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning."), SF("shoes_heard")],
@@ -271,7 +271,7 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\" He hands it back."), item="broken_radio"),
     I("use_item", M("\"Getting there? It still don't play.\" He hands it back. That snapped tab, then."), item="cleaned_radio"),
     I("hand", M("I wave. He waves back with a ladle.")),
-], visible=True, color=PERSON, sprite=sp("face_shoes", 34, 119, 10, 2, 1.0), walk_to=AT_DOOR))
+], visible=True, color=PERSON, sprite=sp("face_shoes", 4, 37, 10, 2, hit_min=60), walk_to=AT_DOOR))
 
 # the slot sits in the middle of the door: at the hours the door opens, a Hand on it is a knock on the door
 DOOR_HOURS = [copy.deepcopy(i) for i in the("cell_door")["interactions"] if i["verb"] == "hand" and i.get("when") and i["when"][0] in (MORNING, EVENING)]
@@ -1192,9 +1192,12 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
 
 # ── the guards' faces at the door window ──
-for who, name, face, x in (("dunleavy", "Dunleavy", "face_dunleavy", 833), ("kroll", "Kroll", "face_kroll_night", 841), ("kroll_day", "Kroll", "face_kroll", 833)):
-    add(obj(f"{who}_face", name, f"{name}, at the door window.", x, 300, 34, 159, [], visible=False, color=PERSON,
-            sprite=sp(face, 34, 119, 8, 2, 1.0, pass_through=True)))
+# Sierra style: only the painted slit shows them (4 x 37 game px, build_people.py); in conversation their talking head
+# sits beside the line (PORTRAITS below). Bottom-centre anchors on the slit: by day game x 332, at night x 335, bottom y 86.
+SLIT_DAY, SLIT_NIGHT = (835, 286.667), (842.5, 286.667)
+for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_DAY), ("kroll", "Kroll", "face_kroll_night", SLIT_NIGHT), ("kroll_day", "Kroll", "face_kroll", SLIT_DAY)):
+    add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
+            sprite=sp(face, 4, 37, 8, 2, pass_through=True)))
 
 # ── props and people (build_props.py, build_people.py) ──
 byid = {o["id"]: o for o in objects}
@@ -1350,8 +1353,8 @@ scenario = {
         "id": "kroll_round", "when": [NIGHT], "first_after": 30, "period": 75, "warn_seconds": 5, "notice_seconds": 1.5,
         "warn_sound": "kroll_round", "warn_cue": {"shake": 1, "color": [255, 228, 150]},
         "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
-        "sprite": sp("face_kroll_night", 34, 119, 8, 2, 1.0),
-        "stops": [{"views": ["cell_night"], "enter": 0, "leave": 6, "path": [[841, 300], [841, 300]], "safe_when": [ST("bunk", "dummy")]}],
+        "sprite": sp("face_kroll_night", 4, 37, 8, 2),
+        "stops": [{"views": ["cell_night"], "enter": 0, "leave": 6, "path": [list(SLIT_NIGHT), list(SLIT_NIGHT)], "safe_when": [ST("bunk", "dummy")]}],
         "on_caught": [DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.")],
     }],
 }
@@ -1389,6 +1392,43 @@ cues = Cues()
 cues.add(shows("tray"), "slot_clank")
 cues.add(shows("gate_open"), "padlock_snap")
 cues.apply(scenario)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
+
+# The pixel picture: 384 x 216 game pixels, drawn with hard pixels at any window size (SCENARIO_SCHEMA → Pixel Art)
+scenario["setting"]["pixel_art"] = {"width": 384, "height": 216}
+
+# Talking heads (build_people.py): who's at the door window is framed beside what they say (Sierra style). A line gets
+# the portrait of the face shown in the same effects (or the face object it's said from) when it holds a quote.
+PORTRAITS = {"shoes_face": {"image": "portraits/shoes.png", "name": "Shoes"},
+             "dunleavy_face": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"},
+             "kroll_face": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"},
+             "kroll_day_face": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"}}
+def _talking_head(effects, who):
+    for e in effects if isinstance(effects, list) else []:
+        if not isinstance(e, dict): continue
+        if e.get("type") == "show_object" and e.get("object") in PORTRAITS and e["object"] != "shoes_face":   # (the morning sets his face up)
+            who = e["object"]
+        if who and e.get("type") == "message" and '"' in e.get("text", "") and "portrait" not in e:
+            e["portrait"] = dict(PORTRAITS[who])
+        if who and e.get("type") == "show_dialogue":
+            e.setdefault("portrait", dict(PORTRAITS[who]))
+            for ch in e.get("choices", []): _talking_head(ch.get("then"), who)
+        for k in ("then", "else", "effects"):
+            if isinstance(e.get(k), list) and e.get("type") != "show_dialogue": _talking_head(e[k], who)
+for o in objects:
+    for inter in o.get("interactions", []):
+        if not (o["id"] == "shoes_face" and inter["verb"] == "look"):       # his description isn't him talking
+            _talking_head(inter.get("then"), o["id"] if o["id"] in PORTRAITS else None)
+def _shakedown(n):   # Kroll tossing the cell at breakfast: his line gets his face too
+    if isinstance(n, dict):
+        if n.get("type") == "message" and n.get("text", "").startswith('"Somebody walked off with a mirror'):
+            n["portrait"] = dict(PORTRAITS["kroll_day_face"])
+        for v in n.values(): _shakedown(v)
+    elif isinstance(n, list):
+        for v in n: _shakedown(v)
+_shakedown(scenario)
+for inter in the("door_window")["interactions"]:
+    if inter.get("when") and MORNING in inter["when"]:
+        _talking_head(inter["then"], "shoes_face")
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
 # scripts/voice_cues.json) puts `voice` on every message with that text. A reworded line simply goes unvoiced.

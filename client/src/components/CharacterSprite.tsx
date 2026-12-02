@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap } from '../pixelArt';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
@@ -75,6 +76,7 @@ export function CharacterSprite({
   const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
   const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
   const spriteSet = talkSet ?? baseSet;
+  const snap = useGridSnap();
   if (!spriteSet) return null;
 
   const fw = spriteSet.frame_width ?? config.frame_width;
@@ -124,8 +126,8 @@ export function CharacterSprite({
   const rendering: CSSProperties['imageRendering'] = scale < 1 ? 'auto' : 'pixelated';
   const renderW = fw * scale;
   const renderH = fh * scale;
-  const screenX = placement.x * scaleX;
-  const screenY = placement.y * scaleY;
+  const screenX = snap(placement.x * scaleX);
+  const screenY = snap(placement.y * scaleY);
   const sheetW = cols * fw * scale;
   const sheetH = spriteSet.rows * fh * scale;
 
@@ -136,7 +138,7 @@ export function CharacterSprite({
 
   const style: CSSProperties = {
     position: 'absolute',
-    left: `${screenX - (renderW / 2)}px`,
+    left: `${snap(screenX - (renderW / 2))}px`,
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,

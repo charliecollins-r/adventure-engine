@@ -7,6 +7,7 @@ import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject, markViewEntered } from './SpriteObject';
+import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 
@@ -305,6 +306,7 @@ export function GameView({
   };
 
   return (
+    <PixelGrid.Provider value={pixelGridOf(engine.getScenario().setting.pixel_art)}>
     <div
       data-game-view
       style={{
@@ -579,5 +581,6 @@ export function GameView({
         />
       )}
     </div>
+    </PixelGrid.Provider>
   );
 }

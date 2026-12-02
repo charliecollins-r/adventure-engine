@@ -16,6 +16,8 @@ import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
+import { PortraitFrame } from './PortraitFrame';
+import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
@@ -289,6 +291,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // ?dev (and ?framed) keep the framed layout with the title bar and panels, which the dev panel and the test suites use.
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
+  // setting.pixel_art: hard, square pixels everywhere in the game while it is on screen
+  useEffect(() => {
+    if (!scenario.setting.pixel_art) return;
+    const tag = document.createElement('style');
+    tag.textContent = PIXEL_ART_CSS;
+    document.head.appendChild(tag);
+    document.body.dataset.pixelArt = '';
+    return () => { tag.remove(); delete document.body.dataset.pixelArt; };
+  }, [scenario.setting.pixel_art]);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
   // The journal (setting.journal, default on): every line shown this game, so a faded subtitle can be read again.
   const journalOn = scenario.setting.journal !== false;
@@ -328,7 +339,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [fullscreen]);
   useEffect(() => {
     if (!fullscreen) return;
-    const fit = () => setStageScale(Math.min(window.innerWidth, (window.innerHeight * 16) / 9) / 960);
+    const pa = scenario.setting.pixel_art;
+    const fit = () => {
+      const w = Math.min(window.innerWidth, (window.innerHeight * 16) / 9);
+      setStageScale(pa ? pixelStageScale(pa, w, window.devicePixelRatio || 1) : w / 960);
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -2128,7 +2143,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%' }} onClick={handleDismiss}>
+          (() => { const portrait = messages.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
+          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%', ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
@@ -2142,7 +2158,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               );
             })}
             {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}
-          </div>
+          </div>);
+          // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
+          return portrait ? (
+            <div data-line-portrait style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: portrait.side === 'right' ? 'row-reverse' : 'row' }}>
+              <PortraitFrame portrait={portrait} scenarioId={scenario.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} pixelArt={!!scenario.setting.pixel_art} />
+              {band}
+            </div>
+          ) : band; })()
         ) : ambientText && !fullscreen ? (
           <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
         ) : null}
@@ -2158,7 +2181,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         {!cinematicUp && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(scenario.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
-        <div style={styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
+        <div style={scenario.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
           <div data-viewport style={{ position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
             {viewport}
           </div>

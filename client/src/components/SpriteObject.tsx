@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap } from '../pixelArt';
 import { talkSignal } from '../talkSignal';
 import type { ObjectSprite, CharacterShadow } from '../engine/types';
 import { Mouth } from './Mouth';
@@ -91,8 +92,9 @@ export function SpriteObject({
 
   const renderW = fw * scale;
   const renderH = fh * scale;
-  const screenX = x * scaleX;
-  const screenY = y * scaleY;
+  const snap = useGridSnap();
+  const screenX = snap(x * scaleX);
+  const screenY = snap(y * scaleY);
   const shownFrame = fixedFrame ?? currentFrame;
   const bgX = -(shownFrame * fw);
   const sheetW = columns * fw * scale;
@@ -100,7 +102,7 @@ export function SpriteObject({
 
   const style: CSSProperties = {
     position: 'absolute',
-    left: `${screenX - (renderW / 2)}px`,
+    left: `${snap(screenX - (renderW / 2))}px`,
     top: `${screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
