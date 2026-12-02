@@ -387,7 +387,11 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
   - `build_<hero>.py` builds the hero's sheets and poses.
   - `build_people.py` and `build_props.py` handle the other characters and the things that move.
   - `make_audio.py` builds the room beds and effects.
-- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder. Add one block at the end per art round, wiring in what the build scripts made.
+- **The scenario's JSON is generated too.** For anything bigger than one room, write `scripts/build_scenario.py` with tiny helpers (`M(text)`, `SF(flag)`, `SHOW(obj)`, `DELAY(s, effects)`), and treat that script as the source of truth. Keep it in the repo from day one, never in a scratch folder.
+  - **Declare at the object; don't patch by search.** Give `obj()` and `I()` parameters (`pose=`, `walk_to=`, `sprite=`, `same_as=`), so each object's whole definition lives in one place. The trap: Isolation's later art rounds changed interactions written earlier by searching for them (`it["when"][0] == ST("toilet", "dry")`, "the first message effect"). Reword a line or reorder a condition and the patch silently stops applying, and nothing fails. If you must patch, assert that every patch matched at least once.
+  - **Layout edits flow back into the generator.** The visual editor refuses to save into a scenario that has `scripts/build_scenario.py` (or `metadata.generated_by`), because the next build would wipe the edit. Draw the floor or move a hotspot in the editor, press **Copy JSON**, and paste the points into the generator.
+- **One command rebuilds and proves it all.** Add `scripts/make.py` (steps `art`, `audio`, `scenario`, `check`, `prove`, `play`), `scripts/README.md` (what each script reads and writes, in order) and `requirements.txt`. Isolation's are the model: `python3 scenarios/isolation/scripts/make.py all`.
+- **Ship the design in the package.** `design.md` is the whole design (story, characters, rooms, the chain, items, deaths, proof, status), never only a link to a doc. Add `puzzle-graph.md` (`node tools/puzzle-graph.mjs scenario.json --out puzzle-graph.md`: the main chain as a Mermaid chart) and `walkthrough.md` (generated from the playthrough route).
 
 **What every sheet goes through** (`frames()`, `shrink()`, `palette()` in `build_gus.py` and `build_props.py`)
 1. **Key the blue.** A pixel is background when `b > 140 and b - r > 90 and b - g > 90`.
@@ -1134,7 +1138,7 @@ sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 6, L, gain=0.9)]), 'audio/ambie
 sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
 ```
 
-**Wire effects to their moments from the generator, not by hand.** Isolation's `build_scenario.py` has a cue table: a test on a message's words or an effect (`says("I flush.")`, `shows("drone")`), and the sound to play with it. A pass over every interaction, dialogue choice, delay and phase then inserts the `play_sound` effects. One table, every moment covered, and a new line with the same words gets its sound for free. A cycle's phases take a `sound` too (a camera's motor on every turn).
+**Wire effects to their moments from the generator, not by hand.** Tag the moment where you write it, `M("I flush. It roars…", sfx="flush")` or `SHOW("drone", sfx="drone_buzz")`, and let the helper add the `play_sound` effect. Isolation started with a cue table that matched words in the text (`says("I flush.")`); it works, but rewording a line silently drops its sound. If you use a table, print every cue that matched nothing on each build. A cycle's phases take a `sound` too (a camera's motor on every turn).
 
 **What a game needs**, room by room: a bed for every view, so no room is silent. Then the moments the player causes (doors, the thing that changes), pickup, score, death and win (`setting.sounds`: `item_pickup`, `score`, `death`, `win`), and one music cue per mood. Write the list into the runbook doc with what is real and what is still a stand-in.
 
@@ -1371,6 +1375,21 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
 
 **Big games outgrow the default cap.** The search stops at 2,000,000 states and then says `CAPPED` (its results are only a lower bound, and "start state can win: NO" may just mean it ran out of room). About two dozen independent pickups multiply the orders a player can do things in. Raise the cap and node's memory (`node --max-old-space-size=13000 tools/softlock-search.mjs … --max 7000000`: Isolation's three rooms finished exhaustively at 2.16 million states), and prove the second half on its own from a `setting.dev_skip` shortcut with `--from-dev-skip`.
+
+**Prove a big game in milestones.** Isolation's four rooms pass 13 GB in one search, so it is proven in four exhaustive pieces:
+1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, the guard bribed, drop day.
+2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game; remove it before release.
+3. **Search each piece from its shortcut to the next milestone.** A goal needs a value (`flag:bribed=true`; `flag:bribed` alone is never met and reads as "unreachable, everything soft-locked"). Leave out a room that can't matter yet (`--exclude chow`).
+
+```bash
+N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
+$N --exclude chow --goal flag:kite_read=true                  # 5,251,140 states, 0 soft-locked, 8 actions
+$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # 4,850,040 states, 0 soft-locked, 6 actions
+$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # 601,376 states, 0 soft-locked, 9 actions
+$N --from-dev-skip --dev-skip 0 --goal win                    # 29,383 states, 0 soft-locked, 17 actions
+```
+
+If a change of flags breaks a shortcut, fix the shortcut before trusting the proof. Put the commands in `scripts/make.py prove`, so re-proving after a puzzle change is one command.
 
 **A day loop keeps a multi-room game soft-lock free.** If rooms open only at certain times (a yard hour, shower day), make time a flag the player moves on (a bunk: lights out, then sleep to the next morning) and repeat the schedule, so every room and every pickup comes round again. Isolation does it with two flags, `time` and `sched`.
 

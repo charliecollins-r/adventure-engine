@@ -189,7 +189,7 @@ The schema supports **30+ proven design patterns** drawn from classic adventures
 | [The Pharaoh's Architect](scenarios/the-pharaohs-architect/) | Historical | 24 | Hard |
 | **[The Harvest](scenarios/the-harvest/)** | **Sci-Fi Epic** | **70** | **Nightmare** |
 | [Tilly and the Attic Door](scenarios/tilly-and-the-attic-door/) | Kids' escape room (made by an AI agent from one prompt) | 2 | Easy |
-| [Isolation](scenarios/isolation/) | Three-room prison break in 1990 VGA style (made by an AI agent from one prompt; art to come) | 5 | Medium |
+| [Isolation](scenarios/isolation/) | Four-room prison break in 1990 VGA pixel art, built by an AI agent from one prompt with the owner's Gemini pictures (design, walkthrough and puzzle graph in its folder) | 7 | Medium |
 | [Blackwood Manor](scenarios/blackwood-manor/) | Gothic Mystery | -- | *Design only* |
 | [The Clockmaker's Secret](scenarios/the-clockmakers-secret/) | Steampunk | -- | *Design only* |
 
@@ -260,6 +260,8 @@ Per-view hint arrays in the scenario JSON. The engine evaluates conditions and r
 ### Builder Tools
 Built-in tools for scenario authors:
 
+- **Puzzle graph** (`node tools/puzzle-graph.mjs <scenario.json> --out puzzle-graph.md`): the main puzzle chain, from the start to the win, as a Mermaid chart of what each step needs and gives (`--all` for every step).
+- **A scenario that builds itself**: Isolation's `scripts/make.py` rebuilds its art, audio and JSON from the raw pictures and sounds, validates it and proves it can be finished, in one command (`python3 scenarios/isolation/scripts/make.py all`); its `scripts/README.md` is the model for a scenario's build scripts.
 - **In-game Dev Panel** (`?dev` URL param) — collapsible side panel with 5 tabs: Views (jump to any view with metadata badges), Objects (position/size/visibility/state inspector), Character (live sprite animation preview), Sprites (browse all sprite sheets), Export (copy-to-clipboard position data). Auto-enables debug hitbox overlays and skips intro.
 - **Visual Editor** (`/editor.html`) — standalone visual editor with actual animated sprite rendering. Drag/resize hotspot boxes, position character and object sprites, adjust shadow properties with real-time sliders, toggle overlays, and export changes in 3 formats.
 - **Scenario validator** (`node tools/validate-scenario.mjs <scenario.json>`) — catches what parses fine but silently breaks play: duplicate keys, `use_item` with no item, object IDs used as item IDs, dangling references, malformed lights, missing assets, off-screen pickups.
