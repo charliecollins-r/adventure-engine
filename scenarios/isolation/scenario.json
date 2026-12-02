@@ -980,6 +980,8 @@
       "background_key": "yard",
       "background_file": "backgrounds/yard.webp",
       "objects": [
+        "dunleavy_smoke",
+        "camera_head",
         "cage_roof",
         "yard_gate",
         "yard_camera",
@@ -6686,7 +6688,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The gate, and Dunleavy beyond it, watching me the way you'd watch a dog you've been told bites."
+              "text": "The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites."
             }
           ]
         },
@@ -6839,16 +6841,6 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting."
-            }
-          ]
-        },
-        {
-          "verb": "look",
           "when": [
             {
               "type": "cycle_is",
@@ -6860,6 +6852,16 @@
             {
               "type": "message",
               "text": "Right now it's staring straight at me. I smile. Nobody smiles back."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting."
             }
           ]
         },
@@ -7318,12 +7320,12 @@
       "name": "Sock",
       "description": "A knotted grey sock on the mesh roof.",
       "position": {
-        "x": 420,
-        "y": 20
+        "x": 465,
+        "y": 78
       },
       "size": {
-        "width": 90,
-        "height": 50
+        "width": 55,
+        "height": 70
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -7452,6 +7454,15 @@
         "x": 465,
         "y": 600,
         "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/sock_on_roof.png",
+        "frame_width": 22,
+        "frame_height": 21,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5
       }
     },
     {
@@ -7459,12 +7470,12 @@
       "name": "Drone",
       "description": "A small black drone.",
       "position": {
-        "x": 400,
-        "y": 60
+        "x": 465,
+        "y": 108
       },
       "size": {
-        "width": 120,
-        "height": 60
+        "width": 85,
+        "height": 97
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -7503,7 +7514,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/drone.png",
+        "frame_width": 34,
+        "frame_height": 29,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.5
+      }
     },
     {
       "id": "preacher_yard",
@@ -10086,6 +10106,67 @@
         "frame_rate": 0,
         "scale": 0.5,
         "pass_through": true
+      }
+    },
+    {
+      "id": "dunleavy_smoke",
+      "name": "Dunleavy",
+      "description": "Dunleavy, outside the gate.",
+      "position": {
+        "x": 107.5,
+        "y": 700
+      },
+      "size": {
+        "width": 125,
+        "height": 533
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Dunleavy"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/dunleavy_smoke.png",
+        "frame_width": 50,
+        "frame_height": 160,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.5,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "camera_head",
+      "name": "Camera",
+      "description": "A security camera on a pole.",
+      "position": {
+        "x": 606.25,
+        "y": 220
+      },
+      "size": {
+        "width": 85,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Camera"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/yard_camera.png",
+        "frame_width": 34,
+        "frame_height": 30,
+        "columns": 14,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.5,
+        "pass_through": true,
+        "sync_cycle": "camera_sweep"
       }
     }
   ],

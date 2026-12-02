@@ -12,9 +12,18 @@ LOW = (384, 216)      # one game pixel = 5 screen pixels at 1920x1080
 OUT = (1920, 1080)
 COLOURS = 48
 
-def pixelate(rgb):
+# Painted things that a sprite replaces, painted out on the game-pixel grid: (x0, y0, x1, y1) game px, each row
+# refilled with the colour just left of the box (flat sky). The yard's camera head is the yard_camera sprite.
+ERASE = {'yard': [(218, 30, 253, 52)]}
+
+def pixelate(rgb, room=None):
     img = Image.fromarray(rgb).resize(LOW, Image.BOX)
     img = img.quantize(colors=COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+    if room in ERASE:
+        a = np.asarray(img).copy()
+        for x0, y0, x1, y1 in ERASE[room]:
+            a[y0:y1, x0:x1] = a[y0:y1, x0 - 1:x0]
+        img = Image.fromarray(a)
     return img.resize(OUT, Image.NEAREST)
 
 # Mask edits that change a room for good: (original, edit, box in raw 1376x768 pixels). Only the box is taken
@@ -33,5 +42,5 @@ if __name__ == '__main__':
         merge(orig, edit, box).save(f'backgrounds/raw/{room}_raw.webp', lossless=True)
     for raw in sorted(glob.glob('backgrounds/raw/*_raw.webp')):
         name = os.path.basename(raw)[:-len('_raw.webp')]
-        pixelate(np.asarray(Image.open(raw).convert('RGB'))).save(f'backgrounds/{name}.webp', lossless=True)
+        pixelate(np.asarray(Image.open(raw).convert('RGB')), name).save(f'backgrounds/{name}.webp', lossless=True)
         print('wrote', f'backgrounds/{name}.webp')

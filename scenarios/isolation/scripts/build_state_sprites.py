@@ -12,11 +12,12 @@ from PIL import Image
 LOW, OUT = (384, 216), (1920, 1080)
 RAW = (1376, 768)
 # name: (room's raw picture, edit, box in raw 1376x768 pixels: everything Gemini changed there)
+# food_slot_open_empty is the slot without the tray: build_props.py puts the tray on it as food_slot_open.png
 EDITS = {
     'grille_open': ('cell_night', 'grille_open_edit', (590, 440, 905, 640)),
     'dummy_in_bunk': ('cell_night', 'dummy_edit', (75, 400, 525, 625)),
     'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
-    'food_slot_open': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
+    'food_slot_open_empty': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
     'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
     'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the painting before the spoon came out
 }
