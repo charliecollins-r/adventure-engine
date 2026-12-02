@@ -17,7 +17,8 @@ Run from the scenario folder (after build_backgrounds.py and build_state_sprites
   sprites/shower_fan.png      the fan's blades turning inside the painted housing (Step 30)
   sprites/shower_drips.png    drips and steam under the shower head (Step 31)
   sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
-  items/<item>.png            inventory icons (Steps 33 and 34), 28 icon pixels drawn 8x
+  items/<item>.png            inventory icons (Steps 33 to 36 and 38), 28 icon pixels drawn 8x
+  sprites/chow_ruiz.png, chow_tank.png  Ruiz and Tank sitting behind the chow hall tables (Step 37, rows 1 and 2)
 and prints each sprite's fields.
 """
 import numpy as np
@@ -290,17 +291,27 @@ ICON_PX = 28                                  # the longest side in icon pixels;
 ICONS = {
     'icons_1': ['styrofoam_cup', 'butter_foil', 'spork', 'bent_spork', 'blanket_thread', 'bread_pawn', 'fishing_line'],
     'icons_2': ['hook_line', 'kite', 'pencil_stub', 'order_kite', 'broken_radio', 'cleaned_radio', 'toothpaste', 'fixed_radio'],
+    'icons_3': ['stamp_book', 'steel_mirror', 'soap_bar', 'hair_clump', 'toilet_paper', 'wet_paper', 'blank_head'],
+    'icons_4': ['dummy_head', 'sheet_strip', 'hacksaw_blade', 'wrapped_blade', 'penlight', 'tunnel_map', None],   # the sock is no item
+    'icons_5': ['steel_spoon', 'pie_tin', 'ruiz_marker'],
 }
 def icons():
     import os
     os.makedirs('items', exist_ok=True)
     for sheet, names in ICONS.items():
         a, mask = keyed(f'sprites/raw/{sheet}_raw.webp')
+        lab, _ = ndimage.label(mask)                                              # drop the thin frames Gemini drew round the icons
+        for i, sl in enumerate(ndimage.find_objects(lab), 1):
+            h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            if h > 120 and w > 120 and (lab[sl] == i).sum() < 0.2 * h * w:
+                mask[lab == i] = False
         groups, _ = ndimage.label(ndimage.binary_dilation(mask, iterations=18))   # an object's loose bits stay with it
         boxes = [sl for sl in ndimage.find_objects(groups) if (mask[sl] & (groups[sl] > 0)).sum() > 3000]
-        boxes.sort(key=lambda sl: (sl[0].start // 150, sl[1].start))             # rows, then left to right
+        boxes.sort(key=lambda sl: ((sl[0].start + sl[0].stop) // 600, sl[1].start))   # rows, then left to right
         assert len(boxes) == len(names), (sheet, len(boxes))
         for sl, name in zip(boxes, names):
+            if name is None:
+                continue
             m = mask[sl]
             f = rgba(a, sl, m)
             ys, xs = np.nonzero(m)
@@ -311,7 +322,35 @@ def icons():
             cell = np.zeros((side, side, 4), np.uint8)
             paste(cell, f, (side - f.shape[1]) // 2, (side - f.shape[0]) // 2)
             Image.fromarray(np.repeat(np.repeat(cell, 8, 0), 8, 1), 'RGBA').save(f'items/{name}.png')
-        print(f'{sheet}: {len(names)} icons')
+        print(f'{sheet}: {len([n for n in names if n])} icons')
+
+# ── Step 37: Ruiz and Tank sitting at the chow hall tables (rows 1 and 2 of the sheet) ──
+PEOPLE = {   # name: (row, game px from the crown to the table edge, loop of frames)
+    'ruiz': (0, 32, [0, 0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 3]),
+    'tank': (1, 34, [0, 0, 1, 1, 1, 0, 0, 2, 2, 0, 3, 3, 3]),
+}
+def people():
+    a, mask = keyed('sprites/raw/chow_people_raw.webp')
+    rh, cw = a.shape[0] // 4, a.shape[1] // 4
+    for name, (row, size, loop) in PEOPLE.items():
+        band = mask[row * rh:(row + 1) * rh]
+        # the table edge: the first row from the top where the drawing spans most of every frame
+        wide = np.array([min(band[y, c * cw:(c + 1) * cw].mean() for c in range(4)) for y in range(rh)])
+        edge = int(np.argmax(wide > 0.6))
+        sl = (slice(row * rh, row * rh + edge), slice(0, a.shape[1]))
+        m = mask[sl].copy()
+        ys = np.nonzero(m.any(1))[0]
+        top = ys.min()
+        k = size / (edge - top)
+        frames = [shrink(rgba(a, (slice(row * rh + top, row * rh + edge), slice(c * cw, (c + 1) * cw)),
+                              m[top:, c * cw:(c + 1) * cw]), k) for c in range(4)]
+        xs = [np.nonzero(f[..., 3].any(0))[0] for f in frames]
+        x0, x1 = min(x.min() for x in xs), max(x.max() for x in xs) + 1
+        frames = [f[:, x0:x1] for f in frames]
+        apply = palette(frames, 24)
+        sheet = np.concatenate([apply(frames[i]) for i in loop], axis=1)
+        save(sheet, f'chow_{name}')
+        print(f'chow_{name}: frame {x1 - x0}x{frames[0].shape[0]}, {len(loop)} columns, scale 2.5')
 
 if __name__ == '__main__':
     camera()
@@ -323,3 +362,4 @@ if __name__ == '__main__':
     drips()
     shelf()
     icons()
+    people()

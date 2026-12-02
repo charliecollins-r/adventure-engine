@@ -1718,7 +1718,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/stamp_book.png"
     },
     {
       "id": "steel_mirror",
@@ -1736,7 +1737,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/steel_mirror.png"
     },
     {
       "id": "soap_bar",
@@ -1754,7 +1756,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/soap_bar.png"
     },
     {
       "id": "hair_clump",
@@ -1772,7 +1775,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/hair_clump.png"
     },
     {
       "id": "toilet_paper",
@@ -1790,7 +1794,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/toilet_paper.png"
     },
     {
       "id": "wet_paper",
@@ -1808,7 +1813,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/wet_paper.png"
     },
     {
       "id": "blank_head",
@@ -1826,7 +1832,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/blank_head.png"
     },
     {
       "id": "dummy_head",
@@ -1844,7 +1851,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/dummy_head.png"
     },
     {
       "id": "sheet_strip",
@@ -1862,7 +1870,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/sheet_strip.png"
     },
     {
       "id": "hacksaw_blade",
@@ -1880,7 +1889,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/hacksaw_blade.png"
     },
     {
       "id": "wrapped_blade",
@@ -1898,7 +1908,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/wrapped_blade.png"
     },
     {
       "id": "penlight",
@@ -1916,7 +1927,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/penlight.png"
     },
     {
       "id": "steel_spoon",
@@ -1934,7 +1946,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/steel_spoon.png"
     },
     {
       "id": "pie_tin",
@@ -1952,7 +1965,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/pie_tin.png"
     },
     {
       "id": "ruiz_marker",
@@ -1970,7 +1984,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/ruiz_marker.png"
     },
     {
       "id": "tunnel_map",
@@ -1988,7 +2003,8 @@
             }
           ]
         }
-      ]
+      ],
+      "icon_file": "items/tunnel_map.png"
     }
   ],
   "combinations": [
@@ -9490,12 +9506,12 @@
       "name": "Tank",
       "description": "A very large man at the left table.",
       "position": {
-        "x": 105,
-        "y": 394
+        "x": 130,
+        "y": 510.7
       },
       "size": {
-        "width": 125,
-        "height": 131
+        "width": 162,
+        "height": 113
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -9570,19 +9586,28 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/chow_tank.png",
+        "frame_width": 65,
+        "frame_height": 34,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.5
+      }
     },
     {
       "id": "ruiz",
       "name": "Ruiz",
       "description": "A neat man at the corner table.",
       "position": {
-        "x": 790,
-        "y": 390
+        "x": 870,
+        "y": 510.7
       },
       "size": {
-        "width": 140,
-        "height": 130
+        "width": 95,
+        "height": 107
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -9716,7 +9741,16 @@
             }
           ]
         }
-      ]
+      ],
+      "sprite": {
+        "file": "sprites/chow_ruiz.png",
+        "frame_width": 38,
+        "frame_height": 32,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.5
+      }
     },
     {
       "id": "chow_clock",
