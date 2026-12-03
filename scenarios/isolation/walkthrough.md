@@ -72,7 +72,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -102,7 +102,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Cell Door**.
 - Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a…*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *Shoes, out of the side of his mouth: "Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
+- Talk to the **Serving Line**. *Shoes: "Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Talk to **Tank**.
 - Say: *"It's your cornbread"* *I slide it over. Tank nods once. In here that's a friendship. I'll take it.*
@@ -120,7 +120,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -157,7 +157,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, night: the escape
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
+- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
 - Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
 - Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
 - Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me.*
