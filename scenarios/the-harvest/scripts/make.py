@@ -5,10 +5,11 @@
     python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
     python3 scenarios/the-harvest/scripts/make.py first_floor  # scripts/first_floor/ (the opening's rooms aside, every first-floor room) into scenario.json
-    python3 scenarios/the-harvest/scripts/make.py opening      # master the audio, then build_intro_v2.py into scenario.json (it measures the mastered clips)
+    python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json (its lines wait for each voice: no clip lengths)
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
     python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + opening + maze: every step that writes scenario.json
-    python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, then the validator (Act 1)
+    python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, the validator (Act 1), the showcase bar
+                                                               # (first floor), voice coverage, and the package under its budget
     python3 scenarios/the-harvest/scripts/make.py idempotence  # the scenario steps twice on a COPY: the 2nd run must change nothing
     python3 scenarios/the-harvest/scripts/make.py prove        # the soft-lock milestones (each exhaustive; the maze zones)
     python3 scenarios/the-harvest/scripts/make.py play         # every browser suite (dev server on :5173)
@@ -72,15 +73,18 @@ def art():
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
     for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
+                   'make_hold_beats.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
+    run([PY, 'scripts/master_intro_audio.py'], SCN)    # every mastered clip from its untouched source (any order: the
+                                                       # opening waits for each voice, it never measures a clip)
 
 # ---- the steps that write scenario.json, as functions of the folder they work in (the real one or a copy) -------
 def first_floor_json(scn):
     run([PY, 'scripts/build_first_floor.py'], scn)    # the first floor's rooms, items, events, patrols from scripts/first_floor/
 
 def opening_json(scn):
-    run([PY, 'scripts/build_intro_v2.py'], scn)        # cwd-relative: scenario.json, intro/audio clip lengths
+    run([PY, 'scripts/build_intro_v2.py'], scn)        # cwd-relative: scenario.json (which intro clips exist)
 
 def maze_json(scn):
     js = os.path.join(scn, 'scenario.json')
@@ -93,9 +97,6 @@ def first_floor():
     first_floor_json(SCN)
 
 def opening():
-    # master first: build_intro_v2.py times the opening from the mastered clips' lengths (ffprobe), so a re-recorded
-    # line must be mastered before the build measures it
-    run([PY, 'scripts/master_intro_audio.py'], SCN)    # rebuilds every mastered clip from its untouched source
     opening_json(SCN)
 
 def maze():
@@ -106,9 +107,21 @@ def scenario():
     opening_json(SCN)
     maze_json(SCN)
 
+PACK_BUDGET_MB = 55   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks
+
 def check():
     run([PY, 'scripts/build_first_floor.py', '--check'], SCN)   # no hand edits to the first floor in scenario.json
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
+    # the showcase bar on the first floor (the maze is out of this check's scope): listed, not failed on
+    print('\n--- showcase bar, first floor (warnings are gaps to close, not failures) ---', flush=True)
+    subprocess.run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], cwd=ROOT)
+    print('\n--- voice coverage ---', flush=True)
+    run([PY, 'tools/advkit/voice.py', '--report', JSON], ROOT)
+    pack()
+
+def pack():
+    """packages/the-harvest.zip (Act 1, options in pack.json); fails when it is over PACK_BUDGET_MB."""
+    run(['node', 'tools/pack-scenario.mjs', REL, '--budget', str(PACK_BUDGET_MB), '--fail-over-budget'], ROOT)
 
 # ---- idempotence: everything on a copy ----------------------------------------------------------------------------
 SKIP = shutil.ignore_patterns('__pycache__', 'shots', 'full_log.json', '*.pyc')
@@ -227,7 +240,7 @@ def play():
     run(['node', 'run-all.cjs'], os.path.join(SCRIPTS, 'playthrough'))
 
 STEPS = {'art': art, 'audio': audio, 'first_floor': first_floor, 'opening': opening, 'maze': maze, 'scenario': scenario, 'check': check,
-         'idempotence': idempotence, 'prove': prove, 'play': play}
+         'pack': pack, 'idempotence': idempotence, 'prove': prove, 'play': play}
 ALL = ['art', 'audio', 'first_floor', 'opening', 'maze', 'check', 'prove']
 
 if __name__ == '__main__':

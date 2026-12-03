@@ -151,7 +151,7 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
     "A wall panel showing the containment deck's emergency state.",
     846, 325, 96, 111, visual={"color": "#2a1a1a", "label": "Panel", "animation": "pulse"},
     interactions=[
-        I("look", M("A status panel glows a calm green. As far as this ship knows, everything is under control. Nobody's noticed I'm awake. Let's keep it that way."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("look", M("A status panel glows a calm green: rows of flowing glyphs, ship status, not any four-character code. As far as this ship knows, everything is under control. Nobody's noticed I'm awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("hand", M("It chirps and cycles through calm green screens of alien text. Everything's fine, apparently. I'd love to see it try to explain me."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("talk", M("\"Status report?\" It chirps cheerfully. That makes one of us."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
         I("look", M("The panel strobes orange now, the repeating symbol crossed out: containment breach. Somewhere a very organized alien is having a very bad day."), when=[F("security_locks_overridden")]),
@@ -243,7 +243,7 @@ nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containmen
             SF("feeding_station_visited"),
             M("I walk on down the corridor, into the purple glow."),
             IF([F("prisoner_freed"), NF("prisoner_absence_seen")], [
-                M("The feeding station is quieter. The barriers are dark and the middle cage stands open. The Keth-Vari is gone."),
+                M("The feeding station is quieter. The nearest cage stands open behind its barrier. The Keth-Vari is gone."),
                 SF("prisoner_absence_seen"),
             ]),
         ]),

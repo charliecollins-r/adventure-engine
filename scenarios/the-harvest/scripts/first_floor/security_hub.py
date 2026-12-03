@@ -103,11 +103,12 @@ security_console = obj("security_console", "Security Console",
     "The security console: a status screen with a deck map, and controls for the three big feeds.",
     406, 343, 406, 172, state="locked", color="#2a2a4a", label="Console",
     interactions=[
-        I("look", [
-            M("A deck map. Every door's a red padlock, and so is the grate in the corridor floor. Behind it, a shaft winds out to a hatch on the hull. One big symbol sits dark under a red cross: whatever it does, it isn't ready."),
-            SF("security_hub_accessed"),
-            SF("console_map_read"),
-        ], when=[NF("security_locks_overridden"), NF("console_map_read")]),
+        I("look", SEQ(   # the map, then (its reading time later) the shopping list along the shaft, on the first Look
+            BEAT(M("A deck map. Every door's a red padlock, and so is the grate in the corridor floor. Behind it, a shaft winds out to a hatch on the hull. One big symbol sits dark under a red cross: whatever it does, it isn't ready."),
+                 SF("security_hub_accessed"), SF("console_map_read")),
+            BEAT(M("Along the shaft: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Somebody drew me a shopping list."),
+                 wait=0.3),   # a timed line waits for the one being read (SCENARIO_SCHEMA "Timed lines wait their turn")
+        ), when=[NF("security_locks_overridden"), NF("console_map_read")]),
         I("look", [
             M("Along the shaft behind that grate: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Somebody drew me a shopping list."),
             SF("security_hub_accessed"),
@@ -282,16 +283,19 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
             SEQ(
                 BEAT(M("I press it. A wet click, then heavy thunks across the deck: every lock on this level lets go. Whatever patrols here will notice."),
                      ZOOM([620, 236], 1.9, 1.2)),
-                BEAT(IF([F("feeding_station_visited")], [M("On the feed, the barrier on the Keth-Vari's cage goes dark. Four arms. A blur. Gone.")], [
-                         M("On the middle feed, an energy barrier in a purple-lit room goes dark. Four arms. A blur. Gone."),
+                BEAT(IF([F("feeding_station_visited")], [M("On the feed, the barrier on the Keth-Vari's cage goes dark. Long limbs. A blur. Gone.")], [
+                         M("On the middle feed, an energy barrier in a purple-lit room goes dark. Long limbs. A blur. Gone."),
                      ]),
                      HIDE("caged_prisoner"), SHOW("prisoner_cage_scratches"), wait=1.6),
                 BEAT(ZOOM([480, 360], 1, 1.4), wait=3.2),
                 BEAT(IF([INV("act1_security_hub")], [
-                    IF([ANY(F("promised_freedom"), F("prisoner_fed"))], [M("Kept. Your word, kept. Few ever have. I will not forget the wet one.", style="telepathic", journal=True)], [
-                        M("The door opens. I do not know why you did this, small one. ...Thank you anyway.", style="telepathic", journal=True),
+                    IF([F("promised_freedom")], [M("Kept. Your word, kept. Few ever have. I will not forget the wet one.", style="telepathic", journal=True, voice=VO("keth_kept"))], [
+                        IF([F("prisoner_fed")], [M("You fed me, and now you open the door. I will not forget the wet one.", style="telepathic", journal=True, voice=VO("keth_fed_door"))], [
+                            M("The door opens. I do not know why you did this, small one. ...Thank you anyway.", style="telepathic", journal=True),
+                        ]),
                     ]),
                 ]), wait=1.7),
+                in_view=False,   # the cage empties on the live feed even if he walks out: the deeds ride the beats
             ),
         ], when=[
             F("terminal_unlocked"),
@@ -345,8 +349,8 @@ overturned_chair = obj("overturned_chair", "Overturned Chair",
     "An overturned chair with a snapped leg.",
     219, 388, 189, 164, color="#3a3a2a", label="Chair", hiding_spot=True,
     interactions=[
-        I("look", M("One leg snapped clean off, and deep scratches in the floor beneath. Someone was dragged out of here.")),
-        I("hand", M("Beside the chair, five parallel gouges in the floor. Claws, or fingers holding on.")),
+        I("look", M("One leg snapped clean off. Whoever sat here left in a hurry, and nobody's been back to tidy.")),
+        I("hand", M("I set it upright. It falls straight back over. Fine. You stay down, then.")),
     ])
 
 nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_to_act1_containment_corridor", "Back to Corridor",

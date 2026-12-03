@@ -21,9 +21,9 @@ TARGETS = {
 }
 os.makedirs('intro/audio/source', exist_ok=True)
 
-# The intro's ambient bed: "Stargazer" (audio/ambient_vastness.wav, credits in the README), made seamlessly loopable
+# The intro's ambient bed: "Stargazer" (audio/source/ambient_vastness.wav, credits in the README), made seamlessly loopable
 # (the last 6 s crossfaded into the start) and mastered quiet, well under the voices.
-BED_SRC, BED = 'audio/ambient_vastness.wav', 'intro/audio/bed_stargazer.mp3'
+BED_SRC, BED = 'audio/source/ambient_vastness.wav', 'intro/audio/bed_stargazer.mp3'
 import numpy as np, wave
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', BED_SRC, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
 x = np.frombuffer(raw, np.int16).reshape(-1, 2).astype(np.float32)

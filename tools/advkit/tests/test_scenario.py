@@ -145,6 +145,10 @@ def test_seq_and_beat():
         {"effects": [{"type": "message", "text": "A.", "voice": "audio/voice/a.mp3"}]},
         {"wait": 0.4, "after_voice": True, "effects": [{"type": "set_flag", "flag": "b", "value": "true"}]}]}
     assert "sequence" in EFFECT_TYPES
+    # a sequence stays in its room unless told otherwise; in_view=False lets it follow the player
+    assert SEQ(BEAT(M("A.")))["in_view"] is True
+    assert SEQ(BEAT(M("A.")), in_view=False)["in_view"] is False
+    assert SEQ(BEAT(M("A.")), in_view="v")["in_view"] == "v"
     # walk_effects reaches the beats (a cue pass sees lines inside a sequence)
     seen = []
     walk_effects({"x": [s]}, lambda effs: seen.extend(e["type"] for e in effs) or effs)

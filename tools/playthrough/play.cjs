@@ -65,9 +65,38 @@ async function main(argv) {
   let n = 0, failures = 0;
   let lastLogged = opening.messages.slice();   // a line still on screen from the step before isn't logged twice
   const fresh = (ms) => { const o = ms.filter((m) => !lastLogged.includes(m)); lastLogged = ms.slice(); return o; };
+  // {"do": "answers", "map": {"prompt prefix": "choice words"}}: from then on, a dialogue whose prompt starts with a
+  // prefix is answered with that choice before the next step (a route that answers on purpose without a step each)
+  let answers = {};
+  const ACTS = new Set(['interact', 'combine', 'examine', 'back']);
   for (const step of route) {
     n += 1;
     const sid = String(n).padStart(3, '0');
+    if (step.do === 'answers') { answers = { ...answers, ...(step.map || {}) }; n -= 1; continue; }
+    // A real player can't act while a dialogue is open (it is modal): answer it from the map, else the step is a
+    // route error, so a conversation that opened in the wrong room, or was never answered, can't pass unnoticed.
+    if (ACTS.has(step.do) || step.do === 'keypad') {
+      let open = await state();
+      const key = open.dialogue && Object.keys(answers).find((k) => open.dialogue.prompt.toLowerCase().startsWith(k.toLowerCase()));
+      if (key) {
+        const picked = await page.evaluate((label) => {
+          const e = window.__engine; const d = e.getDialogue();
+          const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(label.toLowerCase())) : -1;
+          if (i < 0) return null;
+          const l = d.choices[i].label; e.selectDialogueChoice(i); window.__bump && window.__bump(); return l;
+        }, answers[key]);
+        log.push(`*(answers "${open.dialogue.prompt}" with ${picked ? `"${picked}"` : 'nothing: no such choice'})*`, '');
+        if (!picked) failures += 1;
+        await page.waitForTimeout(900);
+        open = await state();
+      }
+      if (open.dialogue) {
+        failures += 1;
+        log.push(`**${sid}. ${step.do}${step.obj ? ` ${step.obj}` : ''}** (in \`${open.view}\`)`,
+          `> ROUTE ERROR: step ${sid}: dialogue "${open.dialogue.prompt}" is open in ${open.view}; answer it first (a "choose" step, or an "answers" map)`, '');
+        continue;
+      }
+    }
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
     if (step.do === 'waitcycle') {
       try {

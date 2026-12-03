@@ -160,7 +160,32 @@ EVENTS = [
         "id": "pod_fluid_drains",
         "trigger": ALL(AFTER(10), INV("act1_stasis_hold"), BEFORE(60)),
         "one_shot": True,
-        "effects": [M("The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving.")],
+        "effects": [
+            M("The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving."),
+            SOUND("audio/pod_drain.mp3"),
+        ],
+    },
+    {
+        # The Keth-Vari's first meeting was cut short (he walked out before its choices): the next Talk starts it again.
+        "id": "keth_talk_dropped",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), F("keth_talking")),
+        "one_shot": False,
+        "effects": [SF("keth_talking", "false")],
+    },
+    {
+        # Once he has fed it or promised it, the Keth-Vari notices when he comes back (keth_missed: he has left since).
+        "id": "keth_missed",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), ANY(F("prisoner_fed"), F("promised_freedom")), NF("prisoner_freed")),
+        "one_shot": True,
+        "effects": [SF("keth_missed")],
+    },
+    {
+        "id": "keth_welcome_back",
+        "trigger": ALL(INV("act1_feeding_station"), F("keth_missed"), NF("prisoner_freed")),
+        "one_shot": True,
+        "effects": [
+            DELAY(1.2, [M("You came back. Most do not.", style="telepathic", voice=VO("keth_welcome"))], chain=True),
+        ],
     },
     {
         "id": "distant_curator_patrol",
@@ -179,6 +204,7 @@ EVENTS = [
         "one_shot": True,
         "effects": [
             M("A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead."),
+            SOUND("audio/pod_rattle.mp3"),
             CUE("shake"),
         ],
     },
@@ -244,7 +270,7 @@ EVENTS = [
             DELAY(8.2, [HIDE("stasis_curator"), SF("curator_on_ledge", "false")]),   # it leaves whether he stays or not
             SEQ(
                 BEAT(ZOOM([742, 430], 1.35, 2.5), SOUND("intro/audio/sting_dread.mp3"), wait=0.8),
-                BEAT(M("(whispering) \"Don't move. Don't. Move.\""), wait=2.4),
+                BEAT(M("(whispering) \"Don't move. Don't. Move.\"", voice=VO("curator_hold_whisper")), wait=2.4),
                 BEAT(ZOOM([480, 360], 1, 1.6), wait=2),
                 BEAT(SOUND("audio/curator_steps.mp3"), wait=3.6),
                 in_view=True,
@@ -453,7 +479,7 @@ PUZZLE_WIDGETS = [
             "code_length": 4,
             "solution": ["fern", "curl", "sprout", "sprout"],
             "fail_text": [
-                "The display flashes red. A dry, disapproving buzz.",
+                "The display flashes red. A dry, disapproving buzz. Four characters, in order: if I've seen them anywhere (jars, labels, my own tag), that's the order.",
                 "Red again. The terminal hums, unimpressed.",
                 "Wrong. These are the same flowing characters I've seen on labels all over the ship. Somewhere, four of them are written down in order.",
                 "Nothing. Guessing could take me all day. Somebody on this deck must have written the right four down.",

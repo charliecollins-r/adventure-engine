@@ -114,17 +114,20 @@ def DELAY(seconds, effects, **kw):
     d.update(kw)
     return d
 
-def SEQ(*beats, in_view=None):
-    """sequence: a staged moment, beat by beat (each a BEAT). in_view=True stops the remaining beats if the player
-    leaves the room the moment started in (or name a view id). The first beat runs at once.
+def SEQ(*beats, in_view=True):
+    """sequence: a staged moment, beat by beat (each a BEAT). The first beat runs at once. By default (in_view=True)
+    the remaining beats are dropped if the player leaves the room the moment started in, so a conversation, its
+    choice box or a voiced line never follows him into the next room (name a view id to tie it to another room).
+    in_view=False lets the beats follow him: only for a moment that must finish wherever he is (a death, a deed that
+    rides a later beat). Put state changes in the first beat; later beats hold words, sounds and staging.
 
         SEQ(BEAT(M("Something moves on the feed.", voice="audio/voice/glimpse_1.mp3")),
             BEAT(M("It's at my pod.", voice="audio/voice/glimpse_2.mp3"), after_voice=True, wait=0.4),
-            BEAT(ZOOM((480, 360), 1, 1.6), after_voice=True), in_view=True)
+            BEAT(ZOOM((480, 360), 1, 1.6), after_voice=True))
     """
     d = {"type": "sequence", "beats": list(beats)}
     if in_view is not None:
-        d["in_view"] = in_view
+        d["in_view"] = in_view   # false is written too: it says "this follows him on purpose" (tools/lint/roaming-talk)
     return d
 
 def BEAT(*effects, wait=None, after_voice=False):

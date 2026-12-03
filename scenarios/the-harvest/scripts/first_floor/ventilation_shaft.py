@@ -26,7 +26,7 @@ act1_ventilation_shaft = {
     "hints": [
         H("The ventilation shaft branches ahead. Someone escaped this way before you.",
           nudge="Someone came through here before me. In a hurry."),
-        H("The scratches on the walls look deliberate. Examine them more closely.", when=[NHAS("ventilation_map")],
+        H("HAND on the scratch marks to copy the map they draw: the way through the ducts, and the skulls that mark the ducts that breathe fire.", when=[NHAS("ventilation_map")],
           nudge="Those marks on the wall aren't random."),
         H("LOOK at your map in your inventory. From the junction it's EAST, then the long way round to the north-west. The left tunnel is a dead end.", when=[HAS("ventilation_map")],
           nudge="I've got a map. I should probably look at it."),
@@ -73,8 +73,7 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.7, "width": 60, "height": 10},
     sprite=sprite("sprites/vent_old_remains.png", 690, 423, scale=0.16),
     interactions=[
-        I("look", M("Bones against the shaft wall: two legs, a skull, about my size. Another escapee. The claw marks nearby might be theirs.")),
-        I("look", M("Old, dry bones, with scraps of the same stuff my pod was made of. They broke out too. They just didn't get far.")),
+        I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them.")),
         I("talk", M("\"I'll make it,\" I tell the bones. They're polite enough not to mention how many have said that.")),
     ])
 

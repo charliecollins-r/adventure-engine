@@ -182,6 +182,7 @@ CUTSCENES = {"curator_glimpse": [
                 {
                     "text": "It's at my pod. It's... tasting what I left behind.",
                     "pause": 0.6,
+                    **({"voice": VO("glimpse_pod")} if VO("glimpse_pod") else {}),
                     "spoken": True,
                 },
                 {
@@ -455,6 +456,26 @@ DEV_SKIP = [
     },
 ]
 
+# Two more shortcuts that split the start-to-gap leg for the soft-lock search (make.py prove): the wake-up (shortcut 3)
+# to the scalpel, the scalpel to the grappling line made, the line to across the gap (shortcut 4). Appended, so the
+# indexes above (the maze zones, the play suites) never move.
+_ACROSS = DEV_SKIP[4]["effects"]
+_upto = lambda flag: next(i for i, e in enumerate(_ACROSS) if e.get("flag") == flag or e.get("item") == flag)
+DEV_SKIP += [
+    {
+        "label": "Skip: the scalpel in hand",
+        "effects": [*_ACROSS[:_upto("feeding_station_visited") + 1],
+                    {"type": "set_view", "view": "act1_processing_lab"},
+                    {"type": "message", "text": "Skipped to the scalpel in hand (testing only): shard, tag and scalpel; strap and hook still to get."}],
+    },
+    {
+        "label": "Skip: the line made",
+        "effects": [*_ACROSS[:_upto("grappling_line") + 1],
+                    {"type": "set_view", "view": "act1_stasis_hold"},
+                    {"type": "message", "text": "Skipped to the line made (testing only): the grappling line in hand, the gap still to cross."}],
+    },
+]
+
 # The pilot. build_intro_v2.py adds the eva sprite sets; wire_footsteps.py may adjust footsteps.
 CHARACTER = {
     "walk_speed": 125,
@@ -551,6 +572,8 @@ FLAGS = {
     "cat_petted": "false",
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
+    "keth_talking": "false",
+    "keth_missed": "false",
     "airlock_hinted": "false",
     "choir_nature_known": "false",
     "carcass_hook_taken": "false",

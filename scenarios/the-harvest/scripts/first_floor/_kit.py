@@ -35,3 +35,14 @@ def deck_lighting(lighting, alarm=True, alarm_extra=()):
         out.append({"when": [F("security_locks_overridden")], "lighting": plus(ALARM_STROBE, *alarm_extra)})
     out.append({"when": [F("curator_glimpsed"), NF("security_locks_overridden")], "lighting": plus(HUNT_PULSE)})
     return out
+
+
+# ── voices recorded after the line was written ─────────────────────────────────────────────────────────────────
+_SCN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+
+def VO(clip):
+    """A line's clip, audio/voice/<clip>.mp3, once it is installed (scripts/install_voice_takes.py); None until then,
+    so the line plays as a subtitle and picks up its voice on the next build."""
+    path = f"audio/voice/{clip}.mp3"
+    return path if os.path.exists(os.path.join(_SCN, path)) else None

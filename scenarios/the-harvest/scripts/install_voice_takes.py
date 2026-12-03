@@ -3,7 +3,7 @@
 
 Usage: python3 scripts/install_voice_takes.py <name>=<raw take .mp3> [...] [--backup <folder name>]
 
-For each take: the current clip and its raw source go to audio/voice/<backup>/ (default `previous_takes`),
+For each take: the current clip and its raw source go to audio/voice/source/retired/<backup>/ (default `previous_takes`),
 the raw take becomes audio/voice/source/<name>.mp3, and the clip is rebuilt from it: silence trimmed from
 both ends, loudness set to -16 LUFS, a limiter at -1 dBFS, 44.1 kHz, 160 kbps. Run from scenarios/the-harvest.
 """
@@ -21,6 +21,7 @@ def main():
     backup = 'previous_takes'
     if '--backup' in args:
         i = args.index('--backup'); backup = args[i + 1]; del args[i:i + 2]
+    backup = f'source/retired/{backup}'
     os.makedirs(f'{VOICE}/{backup}', exist_ok=True)
     for pair in args:
         name, raw = pair.split('=', 1)

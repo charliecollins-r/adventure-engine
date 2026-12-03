@@ -28,8 +28,8 @@ W, H = (box[2] - box[0]) * SS, (box[3] - box[1]) * SS
 w1, h1 = W // SS, H // SS    # the 1x (screen pixel) canvas
 
 # The traverse effect's route (960x720 JSON) and length: keep in step with gap_grappling_line in scenario.json.
-CROSS_PATH = [[500, 549], [553, 556], [565, 579], [590, 576], [616, 571], [641, 565], [667, 557], [692, 547],
-              [718, 535], [743, 522], [761, 460]]
+CROSS_PATH = [[500, 525], [553, 532], [565, 555], [590, 552], [616, 547], [641, 541], [667, 533], [692, 523],
+              [718, 511], [743, 498], [761, 436]]
 CROSS_SECONDS = 4.2
 FRAMES, DIP = 16, 22         # DIP in screen pixels
 

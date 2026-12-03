@@ -29,7 +29,9 @@ Checks (`report`): which lines are voiced, which are not, which `voice` now poin
 (a reworded line), and which clips no line uses. A scenario's `make.py check` prints it.
 
 CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
-                               python3 <path to tools>/advkit/voice.py --report scenario.json
+                               python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p]
+                               python3 <path to tools>/advkit/voice.py --write-map scenario.json   (voices.json from
+                               the lines' own voice fields, for a scenario that never kept one)
 Needs ffmpeg (install, master, seconds).
 """
 import json
@@ -285,6 +287,41 @@ def report(scenario, voices):
     return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused}
 
 
+def map_from_scenario(scenario):
+    """The text -> clip map a scenario's own `voice` fields make (for a scenario that never kept a voices.json):
+    every voiced line's exact text and its clip. Used by --report when audio/voice/voices.json is missing, and by
+    --write-map to start one."""
+    out = {}
+    for tk, vk, n in _lines(scenario, []):
+        if n.get(vk) and isinstance(n.get(tk), str):
+            out.setdefault(n[tk], n[vk])
+    return out
+
+
+def _objects_by_view(scenario, prefix="", exclude=None):
+    objs = {o.get("id"): o for o in scenario.get("objects", [])}
+    for v in scenario.get("views", []):
+        vid = v.get("id", "")
+        if not vid.startswith(prefix) or (exclude and vid.startswith(exclude)):
+            continue
+        yield v, [objs[i] for i in v.get("objects", []) if i in objs]
+
+
+def coverage(scenario, prefix="", exclude=None):
+    """Voice coverage by room: for each view (id starting with `prefix`, not with `exclude`), the unique spoken
+    texts in its objects' interactions and its hints, and how many are voiced. Returns [(view id, voiced, total)]."""
+    rows = []
+    for v, objs in _objects_by_view(scenario, prefix, exclude):
+        seen = {}
+        for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", [])], []):
+            t = n.get(tk)
+            if isinstance(t, str) and t.strip():
+                seen[t] = seen.get(t) or bool(n.get(vk))
+        if seen:
+            rows.append((v["id"], sum(seen.values()), len(seen)))
+    return rows
+
+
 def print_report(r, log=print):
     log(f"voices: {r['voiced']} lines voiced, {r['unvoiced']} not; {len(r['reworded'])} reworded since recording, "
         f"{len(r['could_attach'])} could be attached, {len(r['unused'])} clips unused")
@@ -298,14 +335,41 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 2
-    if argv[1] == "--report":
-        path = argv[2] if len(argv) > 2 else "scenario.json"
+    if argv[1] in ("--report", "--write-map"):
+        rest = [a for a in argv[2:] if not a.startswith("--")]
+        opt = lambda name: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None
+        path = next((a for a in rest if a.endswith(".json")), "scenario.json")
         with open(path, encoding="utf-8") as f:
             scn = json.load(f)
         vmap = os.path.join(os.path.dirname(os.path.abspath(path)), "audio", "voice", "voices.json")
-        with open(vmap, encoding="utf-8") as f:
-            r = report(scn, json.load(f))
+        if argv[1] == "--write-map":
+            # start (or refresh) voices.json from the lines' own voice fields; entries already in it are kept
+            old = {}
+            if os.path.exists(vmap):
+                with open(vmap, encoding="utf-8") as f:
+                    old = json.load(f)
+            new = {**map_from_scenario(scn), **old}
+            with open(vmap, "w", encoding="utf-8") as f:
+                json.dump(dict(sorted(new.items())), f, indent=2, ensure_ascii=False)
+                f.write("\n")
+            print(f"{vmap}: {len(new)} lines ({len(new) - len(old)} new)")
+            return 0
+        if os.path.exists(vmap):
+            with open(vmap, encoding="utf-8") as f:
+                voices = json.load(f)
+        else:
+            voices = map_from_scenario(scn)
+            print(f"note: no {os.path.relpath(vmap)}; using the scenario's own voice fields (start one with --write-map)")
+        r = report(scn, voices)
         print_report(r)
+        prefix, exclude = opt("--views") or "", opt("--exclude")
+        rows = coverage(scn, prefix, exclude)
+        if rows:
+            tv, tt = sum(x[1] for x in rows), sum(x[2] for x in rows)
+            print(f"coverage by room{f' ({prefix}*)' if prefix else ''}{f', not {exclude}*' if exclude else ''}: "
+                  f"{tv} of {tt} unique lines voiced ({100 * tv // max(1, tt)}%)")
+            for vid, a, b in sorted(rows, key=lambda x: x[1] / x[2]):
+                print(f"  {vid}: {a}/{b}")
         return 1 if r["reworded"] else 0
     with open(argv[1], encoding="utf-8") as f:
         spec = json.load(f)
