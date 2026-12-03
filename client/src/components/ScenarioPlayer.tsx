@@ -145,11 +145,11 @@ const styles: Record<string, CSSProperties> = {
     background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.34) 45%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0) 82%)', borderRadius: '28px',
     textAlign: 'center', textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
   },
-  // setting.subtitle_style "box": a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule,
+  // setting.subtitle_style "box": a Sierra (King's Quest) talk box: a mostly opaque dark panel (88%) with a thin double rule,
   // sized to the words and centred at the bottom; the speaker's name sits small at its top left
   fsBoxPanel: {
-    background: 'rgba(10, 10, 26, 0.7)', border: '3px double rgba(236, 226, 196, 0.9)', borderRadius: '4px',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.45)', textAlign: 'left', textShadow: '1px 1px 0 #000', width: 'fit-content',
+    background: 'rgba(10, 10, 26, 0.88)', border: '3px double rgba(236, 226, 196, 0.9)', borderRadius: '4px',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.6)', textAlign: 'left', textShadow: '1px 1px 0 #000', width: 'fit-content',
   },
   fsBoxSpeaker: {
     fontFamily: '"Georgia", serif', fontWeight: 'bold', letterSpacing: '1px', color: '#f0c85a', lineHeight: 1.2, textShadow: '1px 1px 0 #000',
@@ -2343,7 +2343,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           const named = boxSubs ? shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null : null;
           const speaker = named && named !== portrait?.name ? named : null; const band = (
           <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
-            ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.3 : 0.45))}px ${Math.round(fsLine * 0.7)}px ${Math.round(fsLine * 0.2)}px`,
+            ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,
               ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null),
             ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
             {speaker && <div data-subtitle-speaker style={{ ...styles.fsBoxSpeaker, fontSize: `${Math.max(11, Math.round(fsLine * 0.68))}px`, marginBottom: Math.round(fsLine * 0.12) }}>{speaker}</div>}

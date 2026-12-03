@@ -65,9 +65,9 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The title screen has two doors:
+The game opens on a splash (the title in a talk box; click to begin), then the title screen has two doors and an Exit:
 
-- **Play an adventure** opens the Community page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**). You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
+- **Play an adventure** opens the Play an adventure page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**). You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
 
 Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint (a nudge first, the answer if you ask again), hold **Tab** to see everything you can click, **J** opens the journal, **F** toggles full screen.
@@ -107,7 +107,7 @@ scenarios/my-adventure/
   design.md          story, puzzle chain, art prompts (optional)
 ```
 
-Add its id to [`scenarios/manifest.json`](scenarios/manifest.json) and it appears on the Community page. A scenario with no art yet is still playable: each object is drawn as a labelled box until the painting arrives.
+Add its id to [`scenarios/manifest.json`](scenarios/manifest.json) and it appears on the Play an adventure page. A scenario with no art yet is still playable: each object is drawn as a labelled box until the painting arrives.
 
 A taste of the JSON: one interaction from Tilly's attic (a verb, the conditions, the effects):
 

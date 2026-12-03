@@ -43,7 +43,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
-│   │   │   ├── ScenarioLoader.tsx   ← Main menu: two doors (Play an adventure → Community grid; Build your own → Build page)
+│   │   │   ├── ScenarioLoader.tsx   ← Splash (title box, click to begin), then the main menu: two doors (Play an adventure → the adventure grid; Build your own → Build page) and Exit
 │   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
@@ -246,7 +246,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases; the menu shows them on the Community page with one `AdventureCard` each.
+`scenarios/manifest.json` lists the three showcases; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
@@ -337,7 +337,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
-- **Menu**: two doors; Community grid of `AdventureCard`s; Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
+- **Menu**: a splash (the title in a King's Quest-style box over the gallery painting; a click or key goes on), then two doors and Exit; the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
 - **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
 - **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
 - **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`), poses (`play_pose`, `traverse`, hiding poses), shadows, tether (→ Character Sprite).
