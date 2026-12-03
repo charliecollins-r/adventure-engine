@@ -138,7 +138,7 @@ const HAND_TOOLS = [
 // killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
 // Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '40', label: 'working effects', short: 'effects' },
+  { n: '41', label: 'working effects', short: 'effects' },
   { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },

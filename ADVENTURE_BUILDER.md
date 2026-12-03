@@ -359,6 +359,8 @@ Players interact with the world through four verbs, inspired by King's Quest V:
 
 There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The fail messages above are one of several random variants per verb.
 
+The verb in use also shows as a gold chip in the top-right corner that pulses when it changes. Holding **Tab** (or Space) marks everything clickable in the room (gold dots; blue arrows on exits), and the ☰ menu has the same; it is on by default (`setting.hotspot_reveal: false` turns it off, an object's `reveal: false` keeps one secret).
+
 ### Using Inventory Items
 
 There is no "Use" verb button. Instead:
@@ -844,6 +846,7 @@ Effects change the game world. They execute in order within a `then` array.
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room |
+| `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, effects}` runs after the one before, once its voiced line has ended (`after_voice`) and then `wait` more seconds. `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |

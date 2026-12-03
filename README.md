@@ -70,7 +70,7 @@ The title screen has two doors:
 - **Play an adventure** opens the Community page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**). You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
 
-Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint, **J** opens the journal, **F** toggles full screen.
+Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint (a nudge first, the answer if you ask again), hold **Tab** to see everything you can click, **J** opens the journal, **F** toggles full screen.
 
 <p align="center">
   <img src="docs/images/readme-menu-community.webp" width="860" alt="The Community page: one card per adventure" />

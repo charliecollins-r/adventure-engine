@@ -316,7 +316,7 @@ ABDUCTION = [
             {'x': 0.52, 'y': 0.55, 'radius': 0.18, 'color': [90, 255, 170], 'alpha': 0.12, 'pulse_speed': 0.25, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [{'type': 'sweep', 'area': [350, 330, 360, 130], 'color': [110, 255, 180], 'period': 3.2, 'alpha': 0.5}],
         'lines': [cline(C4, 'c4', 'radio', 0.55, 1.0)],
-        'music': None, 'hold': 5.5, 'tail': 0.6,
+        'music': None, 'hold': 4.5, 'tail': 0.5,   # one "Outrider, respond" only (review: two repeats dragged)
     },
     {   # filed away in a pod
         'background': 'intro/backgrounds/intro_pods.webp',
@@ -327,17 +327,17 @@ ABDUCTION = [
                      'filter': 'sepia(0.55) saturate(1.5) hue-rotate(-10deg) brightness(0.85)'}],
         'ambient_lighting': {'lights': [{'x': 0.5, 'y': 0.45, 'radius': 0.22, 'color': [255, 176, 60], 'alpha': 0.18, 'pulse_speed': 0.2, 'pulse_amount': 0.35, 'phase': 0}]},
         'effects': [{'type': 'particles', 'motion': 'rise', 'area': [418, 110, 135, 440], 'count': 18, 'size': 3, 'color': [255, 236, 180], 'alpha': 0.7, 'speed': 25}],
-        'hold': 5, 'tail': 0.6,
+        'hold': 3.2, 'tail': 0.5,
     },
     {   # the dark: a heartbeat, the glass gives, and the pod comes down hard (the broken pod he wakes beside)
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 3.0},
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 1.6},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
-                   {'file': A + 'crash.mp3', 'delay': 4.0}],
-        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.3)],
-        # owner: the crash was several seconds before his eyes opened. Now the scene ends 1.2 s after the impact and
-        # the wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it
-        'hold': 5.2, 'tail': 0.3,
+                   {'file': A + 'crash.mp3', 'delay': 2.6}],
+        # owner: the crash was several seconds before his eyes opened. The scene ends 1.2 s after the impact and the
+        # wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it.
+        # Review round 5: the dark is shorter (the heartbeat, then the glass and the crash, no second radio call).
+        'hold': 3.8, 'tail': 0.3,
     },
 ]
 

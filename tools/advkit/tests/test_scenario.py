@@ -155,6 +155,8 @@ def test_small_effect_helpers():
     assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
     assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
+    assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
     assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}
     assert CLOSEUP("c.webp") == {"type": "show_closeup", "image": "c.webp"}
     assert SET_CHAR(facing="down") == {"type": "set_character", "facing": "down"}

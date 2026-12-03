@@ -75,8 +75,8 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
 
   // A wedding ring in the morgue
   await L.go(g, 'act1_morgue'); await L.dismiss(g);
-  await L.A(g, 'hand', 'dead_goblin'); await L.dismiss(g);
-  const r = await L.A(g, 'hand', 'dead_goblin'); await L.dismiss(g);
+  await L.A(g, 'hand', 'human_body'); await L.dismiss(g);
+  const r = await L.A(g, 'hand', 'human_body'); await L.dismiss(g);
   if (!/gold ring/.test(r || '')) fail(`ring: ${r}`); else ok('the dead man\'s ring');
   await L.openInv(g);
   if (!(await g.p.$('button[title^="Wedding Ring"]'))) fail('ring not in inventory'); else ok('ring in the inventory');

@@ -6,7 +6,7 @@ by overwriting the file at the same path (prompts: docs/ART_GUIDE.md and the sce
     cd scenarios/the-harvest && python3 scripts/make_placeholder_assets.py      # needs NumPy, Pillow and ffmpeg
 
 Writes: audio/music_stasis.mp3, music_explore.mp3, music_ducts.mp3, sting_earth.mp3, crawl.mp3, drop_thud.mp3,
-score.mp3, death_sting.mp3, patrol_skitter.mp3 (the hunter patrol coming closer); items/wedding_ring.png, items/crew_datapad.png.
+score.mp3, death_sting.mp3, patrol_skitter.mp3 (the hunter patrol coming closer), combine.mp3 (two items made one); items/wedding_ring.png, items/crew_datapad.png.
 Deterministic (seeded).
 """
 import math, subprocess, sys, tempfile, os, wave
@@ -108,9 +108,19 @@ def patrol_skitter():  # the cataloguer patrol coming closer: many metal feet ti
     x = x * 0.9 + whine * (0.4 + 0.6 * tt / dur)
     return lowpass(x * (0.25 + 0.75 * (tt / dur) ** 1.4) * np.minimum(1, (dur - tt) / 0.15), 9000)
 
+def combine():  # two things made one: a strap cinched tight through an eyelet (a rasp), then a solid metal clack
+    r = np.random.default_rng(23)   # its own seed, so adding it changes none of the sounds above
+    dur = 1.1; tt = t(dur); x = np.zeros(len(tt))
+    n = int(0.45 * SR); k = np.arange(n) / SR
+    x[:n] += bandpass(r.normal(size=n), 700, 4000) * np.sin(np.pi * k / 0.45) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * k))
+    i = int(0.5 * SR); m = int(0.5 * SR); k = np.arange(m) / SR
+    x[i:i + m] += 1.4 * (np.sin(2 * np.pi * 410 * k) + 0.6 * np.sin(2 * np.pi * 1090 * k) + 0.3 * np.sin(2 * np.pi * 2210 * k)) * np.exp(-k * 18)
+    x[i:i + m] += 0.8 * bandpass(r.normal(size=m), 1500, 7000) * np.exp(-k * 90)
+    return lowpass(x, 9000)
+
 os.makedirs('audio', exist_ok=True)
 for name, fn in [('patrol_skitter', patrol_skitter), ('music_stasis', music_stasis), ('music_explore', music_explore), ('music_ducts', music_ducts), ('sting_earth', sting_earth),
-                 ('crawl', crawl), ('drop_thud', drop_thud), ('score', score), ('death_sting', death_sting)]:
+                 ('crawl', crawl), ('drop_thud', drop_thud), ('score', score), ('death_sting', death_sting), ('combine', combine)]:
     write_mp3(f'audio/{name}.mp3', fn(), '96k' if name.startswith('music') else '128k')
 
 # ── Item icons on the standard 326x273 canvas (pixel art, scaled up 5x) ───────────────────────

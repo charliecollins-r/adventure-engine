@@ -318,6 +318,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
 | `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` (cancelled by the epoch; `chain` also by a room change or a newer chain) | Implemented |
+| `sequence` | `beats[]` (`wait`, `after_voice`, `effects`), `in_view` | `runSequence()`: beat 0 at once; each later beat is scheduled on `later()` (epoch-cancelled; at once under `immediateDelays`). With `after_voice`, it first waits on `voiceWaiters` for the previous beat's clip: ScenarioPlayer calls `engine.voiceEnded(file)` when a clip ends, errors or is refused, and a fallback timer (`min(14, 1.2 + 0.07 × characters)` s) carries on if no report comes. `in_view` drops the remaining beats once the view differs. `isExit()`/`exitHint()` and the neighbour index look into beats. Tests: `ScenarioEngine.sequence.test.ts` | Implemented |
 | `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount`/`value`, `to` | Change meters (`changeMeter()`) | Implemented |
 | `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` | Save or forget a zone start | Implemented |
 | `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Move a pursuer | Implemented |
@@ -383,7 +384,7 @@ Static checks for mistakes that parse fine but silently break play. It scans for
 
 Walk-in (`character.walk_in`): `set_view` with `at` calls `planWalkIn()`, which routes from `at` toward the floor's area centroid with `findPath`, cuts the route at 140 px × `depth_scale` (at least 30 px), puts the character at its end and stores the route; ScenarioPlayer takes it (`takeWalkIn()`, after an interaction and in the engine change listener) and runs it as an ordinary, interruptible walk job with footsteps. `set_view.walk_in: false` skips it.
 
-Delayed effects (`delay_then`) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump chains two: the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
+Delayed effects (`delay_then`, a `sequence` beat) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump is a `sequence`: the line, then (after its voice) the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
 
 ### Meters, Cycles, Checkpoints, Pursuers and Sensing
 
@@ -1235,3 +1236,11 @@ The engine's pure state machine with serializable state supports this transition
 *For the JSON authoring specification, see [`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md).*
 *For how to build a scenario package, see [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).*
 *For the project overview, see the [`README`](README.md).*
+
+### Hotspot reveal, the verb chip and conditional music
+
+- **Hotspot reveal** (`setting.hotspot_reveal`, default on): `engine/hotspotReveal.ts` `revealMarkers(engine)` lists one marker per visible, clickable object in the view ({id, x, y, exit, name}); it skips `pass_through` sprites, `reveal: false` objects and boxes over half the canvas, and puts a sprite's marker at its visual centre (`y - frame_height × scale / 0.75 / 2`). ScenarioPlayer shows them while Tab is held (Space too, unless a close-up, dialogue, widget or cinematic is open) and for 2.6 s from the ☰ menu; GameView draws gold dots and blue exit circles. Tests: `hotspotReveal.test.ts`.
+- **Verb chip**: GameView's verb label is a gold-on-dark chip keyed by the verb, so it pulses (`ae-verb-chip`) on every change.
+- **Music**: `engine/music.ts` `currentMusic(engine)` returns the view's `music`, else `setting.music` while `setting.music_when` holds (all conditions, via `engine.conditionsHold`), else nothing; ScenarioPlayer re-evaluates it on every engine change and fades between tracks. Tests: `music.test.ts`.
+- **Wake pose**: the `standup` sprite-set override is dropped on any room change (`dropWakePose()`), and the stand-up only plays in the wake room, so a jump to another view never shows him lying down.
+

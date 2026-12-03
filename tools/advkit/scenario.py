@@ -228,9 +228,10 @@ def SOUND(sound):
     """play_sound: a `setting.sounds` key or a file path."""
     return {"type": "play_sound", "sound": sound}
 
-def ANIM(obj_id, animation):
-    """set_animation on a hotspot (e.g. "none" to stop a glimmer once it has done its job)."""
-    return {"type": "set_animation", "object": obj_id, "animation": animation}
+def ANIM(obj_id, animation=""):
+    """set_animation on a hotspot: its visual.animation becomes `animation` ("glimmer", "pulse", ...); "" or "none"
+    stops it (e.g. a glimmer once it has done its job)."""
+    return {"type": "set_animation", "object": obj_id, "value": "" if animation == "none" else animation}
 
 START_HIDING = {"type": "start_hiding"}
 STOP_HIDING = {"type": "stop_hiding"}

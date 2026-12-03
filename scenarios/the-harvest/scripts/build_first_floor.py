@@ -41,8 +41,36 @@ def place(lst, entries, key='id'):
     return rep, add
 
 
+def game(s):
+    """The whole-game parts (first_floor/game.py): setting keys, sounds and the sighting cutscene merged in place;
+    character (keeping the opening's eva sprite sets), flags and phases replaced; retired keys removed."""
+    G = FF.game
+    st = s['setting']
+    for k in G.RETIRED_SETTING:
+        st.pop(k, None)
+    for k in G.RETIRED_TOP:
+        s.pop(k, None)
+    st.update(G.SETTING)
+    st.setdefault('sounds', {}).update(G.SOUNDS)
+    st.setdefault('cutscenes', {}).update(G.CUTSCENES)
+    st['dev_skip'] = G.DEV_SKIP
+    eva = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items() if k not in G.CHARACTER['sprite_sets']}
+    s['character'] = {**G.CHARACTER, 'sprite_sets': {**G.CHARACTER['sprite_sets'], **eva}}
+    s['flags'] = G.FLAGS
+    s['phases'] = G.PHASES
+    # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
+    for v in s['views']:
+        if (v.get('character') or {}).get('object_id') == 'goblin_self':
+            del v['character']['object_id']
+    return len(G.SETTING) + 3, 0
+
+
 def build(s):
     report = {}
+    # ids the first floor no longer declares (renamed or retired): removed, so no orphan stays behind
+    gone = set(getattr(FF, 'RETIRED', ()))
+    for key in ('views', 'objects', 'items', 'events', 'patrols', 'puzzle_widgets'):
+        s[key] = [e for e in s.get(key, []) if e.get('id') not in gone]
     report['views'] = place(s['views'], FF.VIEWS)
     report['objects'] = place(s['objects'], FF.OBJECTS)
     report['items'] = place(s['items'], FF.ITEMS)
@@ -50,6 +78,7 @@ def build(s):
     report['events'] = place(s['events'], FF.EVENTS)
     report['patrols'] = place(s['patrols'], FF.PATROLS)
     report['puzzle_widgets'] = place(s['puzzle_widgets'], FF.PUZZLE_WIDGETS)
+    report['setting'] = game(s)
     # every object a declared view lists must be declared (or be someone else's on purpose)
     declared = {o['id'] for o in FF.OBJECTS}
     have = {o['id'] for o in s['objects']}
