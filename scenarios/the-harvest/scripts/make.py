@@ -196,7 +196,8 @@ def idempotence():
 INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
 MILESTONES = [
     ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
-    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core']),
+    ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
+    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
     ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
     ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),

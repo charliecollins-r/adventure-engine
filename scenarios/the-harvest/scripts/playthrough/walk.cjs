@@ -70,15 +70,18 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 1. Hand walks first, message only on arrival
   await L.go(g, 'act1_security_hub'); await L.dismiss(g); await L.setVerb(g, 'hand');
-  { const [x, y] = await at('emergency_cabinet'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(150);
-    const early = await g.p.evaluate(() => !!document.body.innerText.match(/cabinet|helmet/i) && !!document.body.innerText.includes('click to dismiss'));
+  { const [x, y] = await at('key_card_drawer'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(150);
+    const early = await g.p.evaluate(() => !!document.body.innerText.match(/key card out of the jammed drawer/i) && !!document.body.innerText.includes('click to dismiss'));
     await track(); const m = await L.msg(g); const f = await engineFeet();
-    const ap = (engine.navigateToView('act1_security_hub'), engine.getApproach('emergency_cabinet'));
+    const ap = (engine.navigateToView('act1_security_hub'), engine.getApproach('key_card_drawer'));
     if (early) fail('Hand: message showed before he arrived');
-    if (!m || !/helmet|cabinet/i.test(m)) fail(`Hand: no cabinet message after arriving (${m})`);
-    if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the cabinet's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
-    if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite after taking the helmet is ${f.set}`);
-    console.log('ok   Hand walks to the cabinet, then the helmet message; helmet sprite on'); await L.dismiss(g); }
+    if (!m || !/key card|drawer/i.test(m)) fail(`Hand: no drawer message after arriving (${m})`);
+    if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the drawer's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
+    console.log('ok   Hand walks to the drawer, then the key card message'); await L.dismiss(g); }
+  // the helmet (the Keth-Vari's gift in the vents) worn here only to test its sprite sets
+  await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'set_character', sprite_set: 'idle_helmet' }]));
+  await g.p.waitForTimeout(200);
+  { const f = await feet(); if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite with the helmet on is ${f.set}`); else console.log('ok   helmet sprite on'); }
 
   // 2. Helmet walk cycle
   await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 800, g.vp.y + 640 * 0.75); await g.p.waitForTimeout(200);

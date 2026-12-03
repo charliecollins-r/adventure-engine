@@ -8,8 +8,8 @@
 |---|---|
 | Screens | 62: 8 rooms, 3 close-ups, 51 vent screens (shaft, junction, 45 ducts, 4 special chambers) |
 | Items | 17 (6 required, 1 strongly recommended, 10 optional) |
-| Puzzles | Grappling line (craft), glyph keypad (code), emergency override, vent maze (map), gas (helmet), fan (probe) |
-| Deaths | 5 kinds (jump the gap; cross the gas without a helmet; walk into the fan; crawl into one of 3 purge ducts) |
+| Puzzles | Grappling line (craft), glyph keypad (code), emergency override, vent maze (map), gas (the Keth-Vari's helmet, or a dash in a lull), fan (probe) |
+| Deaths | 5 kinds (jump the gap; run into the gas's surge without a helmet; walk into the fan; crawl into one of 3 purge ducts) |
 | Shortest win | 40 actions (18 of them in the maze) |
 | Soft-locks | None: every reachable state can still finish the act (exhaustive search with the real engine) |
 
@@ -30,14 +30,14 @@ All screenshots on this page come from a scripted playthrough of the current bui
 
 1. **Stasis Hold.** HAND the **Specimen Tag** on your pod and the **Broken Pod** (glass shard). The cataloguer robot is across a torn gap in the walkway. Don't HAND the gap: you'll try to jump and die.
 2. **Processing Lab** (Corridor → left door). HAND the **Instrument Rack** (surgical probe) and the **Sample Jars** (empty jar). USE the **probe** ON the **Restraint Straps** to cut one free (you keep the probe).
-3. **Security Hub** (Corridor → right door). HAND the **Key Card Drawer** on the right wall (key card) and the **Emergency Cabinet** (helmet).
+3. **Security Hub** (Corridor → right door). HAND the **Key Card Drawer** on the right wall (key card).
 4. **Morgue** (Corridor → far end → Feeding Station → left). HAND the **Carcass Hook** in the open drawer.
 5. **Combine** the **Restraint Strap** and the **Carcass Hook** → **Grappling Line**.
 6. **Stasis Hold.** USE the **Grappling Line** ON the gap to rig it, HAND the rigged line to climb across to the cataloguer's ledge, then LOOK at the cataloguer robot. The specimen displays show the code: **fern, double curl, sprouting snake, sprouting snake**.
 7. **Processing Lab.** LOOK (or HAND) the screens to reach the terminal. HAND the keypad and press the four glyphs in that order. The terminal reports that the **emergency override is armed**.
 8. **Security Hub.** LOOK (or HAND) the console. HAND the glowing red **override button**: every lock on the deck opens.
 9. **Corridor.** MOVE into the floor vent. In the shaft, HAND the **wall scratches** (map).
-10. **Vent maze.** It's big and it loops. LOOK at the map in your inventory and count your turns from the junction (route below). Never crawl into a scorched duct. The helmet gets you through the gas. USE the **probe** ON the **fan mechanism** to jam the fan, then MOVE through it, then MOVE through the hatch.
+10. **Vent maze.** It's big and it loops. LOOK at the map in your inventory and count your turns from the junction (route below). Never crawl into a scorched duct. The gas: if you were kind to the caged prisoner (promised it freedom or fed it), it drops a helmet down to you at the junction; without one, wait in the Gas Chamber until the pipe sucks back and the haze thins, then MOVE west at once, holding your breath. USE the **probe** ON the **fan mechanism** to jam the fan, then MOVE through it, then MOVE through the hatch.
 11. **Airlock Bay.** USE the **key card** ON the **override panel**: the window shutters open on Earth. Click the view of Earth for the **End of Act 1** screen and your score.
 
 ---
@@ -58,7 +58,9 @@ flowchart TD
   vent --> map[Ventilation Map<br/>wall scratches]
   map --> maze[Vent maze]
   vent --> maze
-  helmet[Emergency Suit Helmet<br/>Security Hub cabinet] --> gas[Gas-Filled Passage]
+  kind[Promise the prisoner freedom<br/>or feed it] --> helmet[Emergency Suit Helmet<br/>the Keth-Vari's gift at the junction]
+  helmet -.-> gas[Gas-Filled Passage]
+  lull[Or: a lull in the gas's pulse] -.-> gas
   maze --> gas --> fan[Fan Chamber]
   probe --> fan
   fan --> exit[Exit Passage] --> airlock[Airlock Bay]
@@ -123,7 +125,6 @@ Enter **fern, double curl, sprouting snake, sprouting snake** and the terminal u
 ![Security Hub](walkthrough/06_security_hub.webp)
 
 - **HAND Key Card Drawer** (the tan box on the right wall) → *Containment Key Card*. **Required** for the airlock at the end.
-- **HAND Emergency Cabinet** → *Emergency Suit Helmet*. **Required** for the gas. Taking it switches your character to the helmeted sprites.
 - **LOOK or HAND the console** → the **Security close-up**.
 
 ![Security close-up, override not armed](walkthrough/08_security_closeup_dark.webp)
@@ -142,7 +143,7 @@ Exits: Morgue (left), Specimen Archive (right), Corridor (back).
 
 - **HAND Nutrient Dispenser** → *Nutrient Paste Tube* (optional; feed it to the prisoner, or keep it for crafting later).
 - **TALK to the caged prisoner** → your first answer sets your bond (see Prisoner dialogue below). TALK again for more: ask about the ducts, or **promise to free it**.
-- **Come back after pressing the override**: the override drops the energy barriers too, and the prisoner escapes. If you promised to free it (or fed it), it leaves the **safe duct route scratched into its cage floor**. HAND the scratches to copy them, and the hint button in the ducts will tell you every turn.
+- **Come back after pressing the override**: the override drops the energy barriers too, and the prisoner escapes. If you promised to free it (or fed it), it leaves the **safe duct route scratched into its cage floor**, and drops a **helmet** down to you when you reach the vent junction. HAND the scratches to copy them, and the hint button in the ducts will tell you every turn.
 
 ![Prisoner dialogue](walkthrough/10_dialogue.webp)
 
@@ -198,14 +199,14 @@ LOOK at the viewport (the planet and the energy siphons) and the empty docking c
 | Where | How | How to survive |
 |---|---|---|
 | Stasis Hold | HAND the walkway gap (you try to jump) | Cross with the grappling line |
-| Gas-Filled Passage | MOVE forward without the helmet | Take the helmet from the Security Hub cabinet first |
-| Gas-Filled Passage | MOVE back through the gas without the helmet | Same |
+| Gas-Filled Passage | MOVE west into the surge without a helmet, after being warned once | Wear the Keth-Vari's helmet, or go in a lull (the pipe sucks back, the haze thins) |
+| Gas-Filled Passage | HAND the dissolved remains without a helmet | Look from a distance |
 | Fan Chamber | MOVE into the fan before jamming it | USE the probe on the fan mechanism first |
 | Vent maze | Crawl into a purge duct (3 of them) | LOOK first: scorched, breathing hot air. They're skulls on the map |
 
 Every death has a warning first: LOOK at the gap, the gas or the fan before you act.
 
-| Gas without a helmet | The fan |
+| The gas's surge | The fan |
 |---|---|
 | ![Gas death](walkthrough/death_gas.webp) | ![Fan death](walkthrough/death_fan.webp) |
 
@@ -252,7 +253,7 @@ Full details, every use and the in-game text for each item: the **[item compendi
 | Carcass Hook | Morgue | HAND hook in the open drawer | **Required** (line) |
 | Grappling Line | Inventory | COMBINE strap + hook | **Required** (gap; used up) |
 | Containment Key Card | Security Hub | HAND Key Card Drawer (right wall) | **Required** (airlock) |
-| Emergency Suit Helmet | Security Hub | HAND Emergency Cabinet | **Required** (gas) |
+| Emergency Suit Helmet | Vent junction | The Keth-Vari's gift, if you promised it freedom or fed it | Optional (the gas; torn off by the Warren's membrane) |
 | Ventilation Map | Ventilation Shaft | HAND wall scratches | Strongly recommended |
 | Choir Access Chip | Collapsed Section | HAND skeleton twice | Optional (Act 2 shortcut) |
 | Severed Neural Tendril | Morgue | HAND tendril | Optional (later acts) |

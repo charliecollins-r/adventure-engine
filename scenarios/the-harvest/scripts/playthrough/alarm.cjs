@@ -19,12 +19,12 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); });
   await L.go(g, 'act1_security_hub');
   await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const early = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
-  if (!/My hand hovers/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without probe, helmet and key card the override waits');
+  if (!/My hand hovers/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without the probe and key card the override waits');
   const flag = await g.p.evaluate(() => window.__engine.getFlags().security_locks_overridden);
   if (flag === 'true') fail('override fired anyway'); else ok('no alarm yet');
 
   // 2. Ready: press it
-  await give(['surgical_probe', 'emergency_suit_helmet', 'containment_key_card']);
+  await give(['surgical_probe', 'containment_key_card']);   // no helmet: it comes from the Keth-Vari in the vents
   const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/every lock on this level lets go/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
 

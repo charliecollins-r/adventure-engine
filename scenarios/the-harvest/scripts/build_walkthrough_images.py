@@ -42,12 +42,12 @@ names = {'stasis': ('01_stasis_hold', 'Stasis Hold (start)'), 'corridor': ('02_c
          'feeding': ('09_feeding_station', 'Feeding Station'), 'morgue': ('11_morgue', 'Morgue'),
          'archive': ('12_archive', 'Specimen Archive'), 'shaft': ('17_vent_shaft', 'Ventilation Shaft'),
          'maze': ('18_vent_junction', 'Vent maze (18 screens)'), 'airlock': ('24_airlock_bay', 'Airlock Bay (end)')}
-subs = {'stasis': 'tag · shard · the gap', 'lab': 'probe · jar · strap · terminal', 'security': 'key card · helmet · override',
+subs = {'stasis': 'tag · shard · the gap', 'lab': 'probe · jar · strap · terminal', 'security': 'key card · override',
         'feeding': 'paste · prisoner', 'morgue': 'hook · tendril', 'archive': 'crystal · hologram',
         'shaft': 'map', 'maze': 'deadly gas · deadly fan', 'airlock': 'key card → panel'}
 edges = [('stasis', 'corridor', ''), ('corridor', 'lab', ''), ('corridor', 'security', ''), ('corridor', 'feeding', ''),
          ('feeding', 'morgue', ''), ('feeding', 'archive', ''), ('corridor', 'shaft', 'floor vent: needs override'),
-         ('shaft', 'maze', ''), ('maze', 'airlock', 'helmet + probe')]
+         ('shaft', 'maze', ''), ('maze', 'airlock', 'probe')]
 cw, ch = 4 * W + 3 * GX + 80, 3 * H + 2 * GY + 120
 im = Image.new('RGB', (cw, ch), BG); d = ImageDraw.Draw(im)
 d.text((40, 24), 'The Harvest · Act 1 deck map', fill=GOLD, font=F(30))
@@ -70,7 +70,7 @@ import collections, json as _json
 G = _json.load(open(os.path.join(os.path.dirname(__file__), 'vent_maze_grid.json')))
 CELLS = {k: (tuple(v[0]), v[1]) for k, v in G['cells'].items()}
 PURGE = set(G['purge'])
-LABELS = {'ENTRY': 'Shaft', 'J': 'Junction', 'GAS': 'GAS (helmet)', 'FAN': 'FAN (probe)', 'EXIT': 'EXIT', 'COLL': 'Skeleton'}
+LABELS = {'ENTRY': 'Shaft', 'J': 'Junction', 'GAS': 'GAS', 'FAN': 'FAN (probe)', 'EXIT': 'EXIT', 'COLL': 'Skeleton'}
 D4 = {'N': (0, 1), 'S': (0, -1), 'E': (1, 0), 'W': (-1, 0)}
 OPP = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
 pos = {v[0]: k for k, v in CELLS.items()}

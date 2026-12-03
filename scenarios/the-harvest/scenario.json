@@ -82,10 +82,6 @@
           },
           {
             "type": "add_item",
-            "item": "emergency_suit_helmet"
-          },
-          {
-            "type": "add_item",
             "item": "containment_key_card"
           },
           {
@@ -157,12 +153,8 @@
           },
           {
             "type": "set_flag",
-            "flag": "emergency_helmet_taken",
+            "flag": "promised_freedom",
             "value": "true"
-          },
-          {
-            "type": "set_character",
-            "sprite_set": "idle_helmet"
           },
           {
             "type": "hide_object",
@@ -183,7 +175,7 @@
           },
           {
             "type": "message",
-            "text": "Skipped to the maze (testing only): you carry the Act 1 items and wear the helmet."
+            "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction)."
           }
         ]
       },
@@ -193,10 +185,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "add_item",
-            "item": "emergency_suit_helmet"
           },
           {
             "type": "add_item",
@@ -268,15 +256,6 @@
             "type": "set_flag",
             "flag": "cat_petted",
             "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "emergency_helmet_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_character",
-            "sprite_set": "idle_helmet"
           },
           {
             "type": "hide_object",
@@ -320,6 +299,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "keth_gave_helmet",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "helmet_torn",
             "value": "true"
           },
@@ -351,10 +335,6 @@
           {
             "type": "add_item",
             "item": "surgical_probe"
-          },
-          {
-            "type": "add_item",
-            "item": "emergency_suit_helmet"
           },
           {
             "type": "add_item",
@@ -428,15 +408,6 @@
             "value": "true"
           },
           {
-            "type": "set_flag",
-            "flag": "emergency_helmet_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_character",
-            "sprite_set": "idle_helmet"
-          },
-          {
             "type": "hide_object",
             "object": "vent_cover"
           },
@@ -457,6 +428,11 @@
           {
             "type": "set_flag",
             "flag": "keth_marks",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "keth_gave_helmet",
             "value": "true"
           },
           {
@@ -948,34 +924,6 @@
             "value": ""
           },
           {
-            "type": "set_state",
-            "object": "emergency_cabinet",
-            "state": "open"
-          },
-          {
-            "type": "add_item",
-            "item": "emergency_suit_helmet"
-          },
-          {
-            "type": "set_flag",
-            "flag": "emergency_helmet_taken",
-            "value": "true"
-          },
-          {
-            "type": "add_score",
-            "points": 2,
-            "id": "emergency_helmet_taken"
-          },
-          {
-            "type": "set_animation",
-            "object": "emergency_cabinet",
-            "value": ""
-          },
-          {
-            "type": "hide_object",
-            "object": "emergency_cabinet"
-          },
-          {
             "type": "set_flag",
             "flag": "curator_glimpsed",
             "value": "true"
@@ -1062,10 +1010,6 @@
           {
             "type": "hide_object",
             "object": "hub_override_lit_closed"
-          },
-          {
-            "type": "set_character",
-            "sprite_set": "idle_helmet"
           },
           {
             "type": "set_view",
@@ -3663,7 +3607,7 @@
           ]
         },
         {
-          "text": "The button in Security is armed. Before you press it, carry the helmet, the key card and the probe. There's no coming back.",
+          "text": "The button in Security is armed. Before you press it, carry the key card and the probe. There's no coming back.",
           "when": [
             {
               "type": "flag_is",
@@ -4775,7 +4719,7 @@
               "item": "ventilation_map"
             }
           ],
-          "text": "The map is north-up with no 'you are here': count your turns. Left is west, right is east. Go east to the lever first, then back west. The big skull is bad air (wear the helmet); small skulls are purge ducts."
+          "text": "The map is north-up with no 'you are here': count your turns. Left is west, right is east. Go east to the lever first, then back west. The big skull is bad air (a helmet, or hold your breath when the gas thins); small skulls are purge ducts."
         }
       ],
       "walk_area": {
@@ -19128,7 +19072,7 @@
       "hints": [
         {
           "when": [],
-          "text": "This section is full of toxic gas from a cracked bio-organic pipe."
+          "text": "This section is full of toxic gas from a cracked bio-organic pipe. It comes in pulses."
         },
         {
           "when": [
@@ -19137,7 +19081,7 @@
               "item": "emergency_suit_helmet"
             }
           ],
-          "text": "The gas is lethal without protection. You need something to breathe through."
+          "text": "No helmet? Watch the pipe: when it sucks back and the haze thins, go west at once and hold your breath. Never go in a surge."
         },
         {
           "when": [
@@ -19437,7 +19381,6 @@
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
-        "emergency_cabinet",
         "nav_act1_security_hub_to_act1_containment_corridor",
         "security_black_cat",
         "alarm_hunter_security_hub"
@@ -19511,45 +19454,17 @@
           ]
         },
         {
-          "text": "The drawer and the cracked cabinet both have things worth taking. The red button is dead until something else on this deck arms it, maybe the Processing Lab terminal.",
+          "text": "The drawer on the wall has something worth taking. The red button is dead until something else on this deck arms it, maybe the Processing Lab terminal.",
           "when": [
             {
               "type": "flag_not",
               "flag": "terminal_unlocked"
             },
             {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "not_has_item",
-                  "item": "containment_key_card"
-                },
-                {
-                  "type": "not_has_item",
-                  "item": "emergency_suit_helmet"
-                }
-              ]
+              "type": "not_has_item",
+              "item": "containment_key_card"
             }
           ]
-        },
-        {
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "security_locks_overridden",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
-            },
-            {
-              "type": "flag_is",
-              "flag": "terminal_unlocked",
-              "value": "true"
-            }
-          ],
-          "text": "Once the alarm goes, you can't come back for things. The air in the deep ducts isn't safe. Is there anything on this deck to breathe through?"
         },
         {
           "when": [
@@ -20174,20 +20089,12 @@
               "type": "flag_is",
               "flag": "outrider_gone_known",
               "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
             }
           ]
         },
         {
           "text": "The override panel is locked. You need a containment key card; try the Security Hub.",
           "when": [
-            {
-              "type": "has_item",
-              "item": "emergency_suit_helmet"
-            },
             {
               "type": "not_has_item",
               "item": "containment_key_card"
@@ -20197,10 +20104,6 @@
         {
           "text": "You have the containment key card. Use it on the override panel to unlock the airlock systems.",
           "when": [
-            {
-              "type": "has_item",
-              "item": "emergency_suit_helmet"
-            },
             {
               "type": "has_item",
               "item": "containment_key_card"
@@ -24886,17 +24789,6 @@
               "voice": "audio/voice/drainage_move.mp3"
             }
           ]
-        },
-        {
-          "verb": "use_item",
-          "item": "emergency_suit_helmet",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Carry stasis goo around in my only helmet? I'd rather breathe the ducts."
-            }
-          ]
         }
       ],
       "hiding_spot": false
@@ -26122,17 +26014,6 @@
         },
         {
           "verb": "use_item",
-          "item": "emergency_suit_helmet",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I'm not dunking the one thing that keeps me breathing in a vat of whatever that is."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
           "item": "empty_sample_jar",
           "when": [],
           "then": [
@@ -26654,7 +26535,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Along the shaft behind that grate: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Somebody drew me a shopping list."
+              "text": "Along the shaft behind that grate: a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol as the cards in that drawer. Bad air, something to jam, a card. Somebody drew me a shopping list."
             },
             {
               "type": "set_flag",
@@ -28393,7 +28274,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A suit locker, cracked open. The suits are Choir-sized. I already have the helmet from Security, the only piece that fits."
+              "text": "A suit locker, cracked open. The suits are Choir-sized. I already have a helmet, the only piece that fits."
             }
           ]
         },
@@ -45331,6 +45212,69 @@
               ]
             },
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "any_of",
+                  "conditions": [
+                    {
+                      "type": "flag_is",
+                      "flag": "promised_freedom",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "prisoner_fed",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "keth_gave_helmet",
+                  "value": "true"
+                },
+                {
+                  "type": "not_has_item",
+                  "item": "emergency_suit_helmet"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Something clatters down a side duct and rolls to my feet: a Choir breathing helmet, far too big, tied up in a strip of shed grey skin."
+                },
+                {
+                  "type": "message",
+                  "text": "For the bad air, small one. Your kind breathes so much.",
+                  "style": "telepathic"
+                },
+                {
+                  "type": "add_item",
+                  "item": "emergency_suit_helmet"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "keth_gave_helmet",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "emergency_helmet_taken",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "points": 2,
+                  "id": "emergency_helmet_taken"
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle_helmet"
+                }
+              ]
+            },
+            {
               "type": "set_checkpoint",
               "id": "outer",
               "text": "the vent junction",
@@ -45403,7 +45347,7 @@
           "then": [
             {
               "type": "message",
-              "text": "These match the scratches in the cage. EAST first, to the lever. Then back WEST past here to the skull: bad air, so I'll want the helmet on."
+              "text": "These match the scratches in the cage. EAST first, to the lever. Then back WEST past here to the skull: bad air. I'll want a helmet, or good timing and a deep breath."
             }
           ]
         },
@@ -45886,7 +45830,7 @@
             {
               "type": "game_over",
               "title": "Toxic Curiosity",
-              "reason": "You lean in for a closer look. So does the gas. Next time, wear the hat.",
+              "reason": "You lean in for a closer look. So does the gas. Some things you admire from across the room.",
               "result": "lose",
               "sound": "audio/deaths/gas.mp3"
             }
@@ -45941,21 +45885,6 @@
           "verb": "look",
           "when": [
             {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The tunnel goes on through the thickest gas, toward a distant grinding. I won't survive that without breathing protection."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
               "type": "has_item",
               "item": "emergency_suit_helmet"
             }
@@ -45968,24 +45897,12 @@
           ]
         },
         {
-          "verb": "move",
-          "when": [
-            {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
-            }
-          ],
+          "verb": "look",
+          "when": [],
           "then": [
             {
               "type": "message",
-              "text": "I push into the gas. My eyes stream. My throat closes. I can't breathe..."
-            },
-            {
-              "type": "game_over",
-              "title": "Toxic Death",
-              "reason": "You held your breath, which works for about nine seconds. That helmet in Security would have looked very good on you.",
-              "result": "lose",
-              "sound": "audio/deaths/gas.mp3"
+              "text": "The tunnel goes on through the thickest gas, toward a distant grinding. It comes in pulses: when the pipe sucks back, the haze thins. In a lull I could hold my breath and run for it."
             }
           ]
         },
@@ -46010,6 +45927,73 @@
             {
               "type": "message",
               "text": "The visor seals and I push on through the gas, past the curled bodies, to the door at the far end."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "cycle_is",
+              "cycle": "v6_gas_pulse",
+              "phase": "lull"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "act1_v6_0_2",
+              "at": {
+                "x": 697,
+                "y": 528,
+                "facing": "left"
+              }
+            },
+            {
+              "type": "play_sound",
+              "sound": "cough"
+            },
+            {
+              "type": "message",
+              "text": "I gulp the last clean air, hold it, and run through the thinning haze, past the curled bodies, to the door at the far end. ...And breathe."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "gas_surge_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not now: the pipe is heaving it out thick. I'll wait for it to suck back, then run."
+            },
+            {
+              "type": "set_flag",
+              "flag": "gas_surge_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold my breath and plunge into the thick of it. My eyes stream. My throat closes..."
+            },
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Toxic Death",
+              "reason": "You ran into the surge. A held breath lasts about nine seconds; the surge lasts longer. Wait until the pipe sucks back and the haze thins, then run.",
+              "sound": "audio/deaths/gas.mp3"
             }
           ]
         },
@@ -46098,7 +46082,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Another way, or a helmet. Preferably a helmet.\""
+              "text": "\"In a lull, holding my breath. Or in a helmet. Preferably a helmet.\""
             }
           ]
         }
@@ -47168,163 +47152,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "emergency_cabinet",
-      "name": "Emergency Equipment Cabinet",
-      "description": "A wall cabinet with a cracked glass front and alien safety symbols.",
-      "position": {
-        "x": 356,
-        "y": 548
-      },
-      "shadow": {
-        "offset_x": 0,
-        "offset_y": -1,
-        "opacity": 0.5,
-        "width": 30,
-        "height": 6,
-        "color": "rgba(20,6,6,0.9)"
-      },
-      "size": {
-        "width": 40,
-        "height": 48
-      },
-      "visual": {
-        "color": "rgba(200, 100, 50, 0.3)",
-        "label": "Cabinet"
-      },
-      "initial_state": "closed",
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "emergency_cabinet",
-              "state": "closed"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "An emergency cabinet. The symbols show a helmet and a breathing mask. The latch is stuck, but the glass is already cracked. I could force it."
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "emergency_cabinet",
-              "state": "open"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The cabinet hangs open. Everything left is Choir-sized. The helmet slot is empty."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "emergency_cabinet",
-              "state": "closed"
-            },
-            {
-              "type": "not_has_item",
-              "item": "emergency_suit_helmet"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "The cabinet's glass is cracked clean through. Most of what's inside is Choir-sized, but the helmet has a universal seal. It sits on me like a fishbowl, but it locks and breathes. Good for toxic air."
-            },
-            {
-              "type": "set_state",
-              "object": "emergency_cabinet",
-              "state": "open"
-            },
-            {
-              "type": "add_item",
-              "item": "emergency_suit_helmet"
-            },
-            {
-              "type": "set_flag",
-              "flag": "emergency_helmet_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "points": 2,
-              "id": "emergency_helmet_taken"
-            },
-            {
-              "type": "set_character",
-              "sprite_set": "idle_helmet"
-            },
-            {
-              "type": "set_animation",
-              "object": "emergency_cabinet",
-              "value": ""
-            },
-            {
-              "type": "hide_object",
-              "object": "emergency_cabinet"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "object_state",
-              "object": "emergency_cabinet",
-              "state": "open"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing useful left. It's all Choir-sized."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Helmet, breathing mask, protective gear. Safety symbols are universal, apparently."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "It's bolted to the wall. Someone here takes health and safety very seriously. Just not mine."
-            }
-          ]
-        }
-      ],
-      "sprite": {
-        "file": "sprites/emergency_helmet.png",
-        "frame_width": 689,
-        "frame_height": 778,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.036
-      }
     },
     {
       "id": "morgue_carcass_hook",
@@ -48534,21 +48361,46 @@
               }
             },
             {
-              "type": "message",
-              "text": "The membrane clings, stretches, peels my helmet off like fruit skin and spits me out on a ledge. Above, a sky of breathing ribs. Below, a city."
-            },
-            {
-              "type": "play_sound",
-              "sound": "membrane_tear"
-            },
-            {
-              "type": "set_character",
-              "sprite_set": "idle"
-            },
-            {
-              "type": "set_flag",
-              "flag": "helmet_torn",
-              "value": "true"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "emergency_suit_helmet"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The membrane clings, stretches, peels my helmet off like fruit skin and spits me out on a ledge. Above, a sky of breathing ribs. Below, a city."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "membrane_tear"
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "helmet_torn",
+                  "value": "true"
+                },
+                {
+                  "type": "remove_item",
+                  "item": "emergency_suit_helmet"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The membrane clings, stretches, seals wet over my face, and spits me out on a ledge. Above, a sky of breathing ribs. Below, a city."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "membrane_tear"
+                }
+              ]
             },
             {
               "type": "set_flag",
@@ -88597,10 +88449,6 @@
             },
             {
               "type": "has_item",
-              "item": "emergency_suit_helmet"
-            },
-            {
-              "type": "has_item",
               "item": "containment_key_card"
             }
           ],
@@ -88739,10 +88587,6 @@
                 },
                 {
                   "type": "not_has_item",
-                  "item": "emergency_suit_helmet"
-                },
-                {
-                  "type": "not_has_item",
                   "item": "containment_key_card"
                 }
               ]
@@ -88754,36 +88598,19 @@
               "when": [
                 {
                   "type": "not_has_item",
-                  "item": "emergency_suit_helmet"
+                  "item": "containment_key_card"
                 }
               ],
               "then": [
                 {
                   "type": "message",
-                  "text": "My hand hovers. That skull in a cloud on the shaft map... I'm not going down there without something to breathe through."
+                  "text": "My hand hovers. That hatch at the end of the shaft wants a card, and the drawer behind me is full of them."
                 }
               ],
               "else": [
                 {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "not_has_item",
-                      "item": "containment_key_card"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "My hand hovers. That hatch at the end of the shaft wants a card, and the drawer behind me is full of them."
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "My hand hovers. That fan on the map. I want something thin and strong to jam it with first."
-                    }
-                  ]
+                  "type": "message",
+                  "text": "My hand hovers. That fan on the map. I want something thin and strong to jam it with first."
                 }
               ]
             },
@@ -88816,7 +88643,8 @@
               "type": "message",
               "text": "\"Big red button,\" I tell it, respectfully."
             }
-          ]
+          ],
+          "when": []
         },
         {
           "verb": "use_item",
@@ -94321,6 +94149,32 @@
       ],
       "views": [
         "act1_v6_12_14"
+      ]
+    },
+    {
+      "id": "v6_gas_pulse",
+      "when": [
+        {
+          "type": "not_has_item",
+          "item": "emergency_suit_helmet"
+        }
+      ],
+      "views": [
+        "act1_vent_gas_chamber"
+      ],
+      "phases": [
+        {
+          "id": "lull",
+          "seconds": 7,
+          "sound": "throat_gulp",
+          "message": "The pipe sucks back with a wet gasp. The haze thins."
+        },
+        {
+          "id": "surge",
+          "seconds": 6,
+          "sound": "vent_scald",
+          "message": "The pipe heaves. The gas rolls out thick again."
+        }
       ]
     }
   ],
