@@ -44,6 +44,9 @@ def art(where=SCN):
         run([sys.executable, os.path.join(SCRIPTS, f)], cwd=where)
 
 def audio(where=SCN):
+    # recorded takes first (tools/advkit/voice.py: trim, -16 LUFS, audio/voice/voices.json; installed clips are left
+    # alone, so this is a no-op once they are in), then the synthesised sounds and the levels
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], cwd=where)
     for f in AUDIO:
         run([sys.executable, os.path.join(SCRIPTS, f)], cwd=where)
 
@@ -129,14 +132,11 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     print(f'\n  playthrough written to {out}')
 
-# The package players download (packages/<id>.zip). Her painted character sheets are drawn at a quarter of their size,
-# so 256 colours don't show there (--lossy-match); the state sprites laid over the painting stay pixel-identical so no
-# seam shows. Voices go to mono 64 kbps and the music to 128 kbps (--compact-audio). About 8.7 MB, under the 10 MB
-# budget (16.4 MB as the files are).
-PACK = ['--compact-audio', '--lossy-match', '^sprites/(tilly|biscuit)_', '--budget', '10']
-
+# The package players download (packages/<id>.zip). Its options live in the scenario's pack.json, which
+# tools/pack-scenario.mjs reads on every pack, so `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door`
+# by hand makes the same small package (about 8.7 MB, under the 10 MB budget).
 def pack():
-    run(['node', 'tools/pack-scenario.mjs', REL, *PACK])
+    run(['node', 'tools/pack-scenario.mjs', REL])
 
 STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play}
 ALL = ['art', 'audio', 'scenario', 'check', 'prove']

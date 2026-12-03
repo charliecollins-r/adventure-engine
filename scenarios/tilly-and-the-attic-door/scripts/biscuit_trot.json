@@ -4,37 +4,37 @@
  "segments": [
   {
    "file": "sprites/biscuit_trot_a.png",
-   "frame_width": 371,
-   "frame_height": 204,
+   "frame_width": 390,
+   "frame_height": 241,
    "columns": 11,
    "position": [
-    799.5,
+    795.0,
     687.3
    ],
    "start": 0.0
   },
   {
    "file": "sprites/biscuit_trot_b.png",
-   "frame_width": 574,
-   "frame_height": 293,
+   "frame_width": 599,
+   "frame_height": 321,
    "columns": 11,
    "position": [
-    603.8,
-    676.4
+    607.2,
+    676.9
    ],
    "start": 1.375
   },
   {
    "file": "sprites/biscuit_trot_c.png",
-   "frame_width": 230,
-   "frame_height": 233,
-   "columns": 7,
+   "frame_width": 273,
+   "frame_height": 284,
+   "columns": 8,
    "position": [
-    430.8,
-    546.7
+    433.5,
+    548.7
    ],
    "start": 2.75
   }
  ],
- "seconds": 3.625
+ "seconds": 3.75
 }
