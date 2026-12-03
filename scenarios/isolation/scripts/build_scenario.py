@@ -152,9 +152,34 @@ TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE(
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("yard", **DOOR)]
 
-def forced_shower():
-    return [M("The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.", sfx="slot_clank"),
-            SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("showers", **DOOR)]
+def _secs(clip, default):
+    """A voice clip's length, for staging (the default when it isn't recorded)."""
+    import subprocess
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio", "voice", clip)],
+                                    capture_output=True, text=True).stdout)
+    except (OSError, ValueError):
+        return default
+
+def forced_shower(start):
+    """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
+    to the bunk just "sent me to the shower"). Staged so the player sees and hears why: the slot bangs, Kroll's face
+    fills the window and he calls it, the door clunks open and Gus walks to it, and the picture fades while Kroll marches
+    him off. Input stays locked from the bang to the showers. `start`: where Gus stands when it begins (the clicked
+    thing's walk_to spot), so the walk to the door starts from there."""
+    bang, call = round(_secs("shower_call_1.mp3", 1.0) + 0.3, 2), round(_secs("shower_call_2.mp3", 2.4) + 0.4, 2)
+    march = round(_secs("shower_call_3.mp3", 3.0) + 0.3, 2)     # the showers come up after his line, in the dark
+    walk = 1.4 if abs(start[0] - AT_DOOR[0]) > 60 else 0.5
+    return [SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
+            HIDE("shoes_face"), SHOW("kroll_day_face"),
+            M("The door bangs.", sfx="slot_clank", lock_input=True),
+            DELAY(bang, [M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, portrait={"image": "portraits/kroll.png", "name": "Sgt. Kroll"}),
+                DELAY(call, [HIDE("kroll_day_face"), SOUND("door_clunk"),
+                    {"type": "traverse", "path": [list(start[:2]), list(AT_DOOR[:2])], "seconds": walk, "sprite_set": "walk", "facing": "right"},
+                    DELAY(round(walk + 0.2, 2), [M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True),
+                        {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": round(march - 1.2 + 0.6, 2), "fade_back": 1.2},
+                        DELAY(march, [HIDE("tray"), VIEW("showers", **DOOR)])])])])]
 
 # ── Gus at the door: guards' faces fill the window while they talk ──
 def at_window(face, prompt, choices):
@@ -264,7 +289,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     I("look", M(DOOR_LOOK), [INV("cell")]),
     I("look", M("In the dark the door is just a black slab with a thin yellow line under it. Footsteps go past every hour, on the hour.")),
     # morning: the hour out
-    *same_as(I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]), "talk", "move"),
+    *same_as(I("hand", forced_shower(AT_DOOR), [MORNING, SHOWER_DAY, NOT_OUT]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"", [
         CH("Yard. Yes. Fresh air.", [M("\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.", sfx="slot_clank"), *TO_YARD]),
         CH("Not today.", [M("\"Suit yourself.\" His keys jingle off down the tier."), *TO_EVENING]),
@@ -392,7 +417,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("look", M("The bunk, with a lumpy someone asleep under the blanket. He looks peaceful. He looks like me, if I was made of soap."), [ST("bunk", "dummy")]),
     I("look", M("My bunk, striped by the floodlight. Sleep is the only thing in here that makes time go faster.")),
     # day
-    I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]),
+    I("hand", forced_shower((395, 615)), [MORNING, SHOWER_DAY, NOT_OUT]),   # the bunk's walk_to
     I("hand", DLG("The bunk. Lie down now and that's today done.", [
         CH("Sleep till lights out.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",

@@ -37,7 +37,6 @@
   "Step-down hour. One knock, and somebody walks me to the chow hall.": "audio/voice/c_cell_door_4.mp3",
   "It's opened for me once today. It won't again till morning.": "audio/voice/c_cell_door_5.mp3",
   "In the dark the door is just a black slab with a thin yellow line under it. Footsteps go past every hour, on the hour.": "audio/voice/c_cell_door_6.mp3",
-  "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.": "audio/voice/c_cell_door_7.mp3",
   "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.": "audio/voice/c_cell_door_8.mp3",
   "\"Suit yourself.\" His keys jingle off down the tier.": "audio/voice/c_cell_door_9.mp3",
   "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.": "audio/voice/c_cell_door_10.mp3",
@@ -293,5 +292,8 @@
   "\"Go on.\"": "audio/voice/c_toilet_14b.mp3",
   "I pocket it.": "audio/voice/c_toilet_17b.mp3",
   "I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step.": "audio/voice/bunk_lie_still.mp3",
-  "Not yet. The night's young, and so am I. Relatively.": "audio/voice/bunk_not_yet_night.mp3"
+  "Not yet. The night's young, and so am I. Relatively.": "audio/voice/bunk_not_yet_night.mp3",
+  "The door bangs.": "audio/voice/shower_call_1.mp3",
+  "\"Shower, Mulvaney. Hands through the slot.\"": "audio/voice/shower_call_2.mp3",
+  "Cuffs on, and Kroll walks me down the tier himself.": "audio/voice/shower_call_3.mp3"
 }

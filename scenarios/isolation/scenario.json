@@ -33,7 +33,7 @@
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
-        "n": "295",
+        "n": "297",
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
@@ -5403,26 +5403,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -5433,14 +5416,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [750, 645],
+                        [750, 645]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -5465,26 +5535,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -5495,14 +5548,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [750, 645],
+                        [750, 645]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -5527,26 +5667,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -5557,14 +5680,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [750, 645],
+                        [750, 645]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -7731,26 +7941,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -7761,14 +7954,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [750, 645],
+                        [750, 645]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -9241,26 +9521,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -9271,14 +9534,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [395, 615],
+                        [750, 645]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -10538,26 +10888,9 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-              "voice": "audio/voice/c_cell_door_7.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "set_flag",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "hide_object",
@@ -10568,14 +10901,101 @@
               "object": "shoes_body"
             },
             {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
+              "type": "show_object",
+              "object": "kroll_day_face"
             },
             {
-              "type": "set_view",
-              "view": "showers",
-              "sound": "door_clunk"
+              "type": "message",
+              "text": "The door bangs.",
+              "lock_input": true,
+              "voice": "audio/voice/shower_call_1.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.48,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+                  "lock_input": true,
+                  "portrait": {
+                    "image": "portraits/kroll.png",
+                    "name": "Sgt. Kroll"
+                  },
+                  "voice": "audio/voice/shower_call_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.99,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_day_face"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_clunk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [395, 615],
+                        [750, 645]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Cuffs on, and Kroll walks me down the tier himself.",
+                          "lock_input": true,
+                          "voice": "audio/voice/shower_call_3.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.2,
+                          "hold": 2.7,
+                          "fade_back": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3.3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_body"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "say",
+                              "value": "none"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "showers",
+                              "sound": "door_clunk"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

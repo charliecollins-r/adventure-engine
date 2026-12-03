@@ -379,7 +379,8 @@
  {
   "do": "interact",
   "obj": "cell_door",
-  "verb": "hand"
+  "verb": "hand",
+  "wait": 10500
  },
  {
   "do": "interact",
