@@ -162,6 +162,8 @@ export interface Setting {
   exit_hints?: boolean;
   /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
   subtitle_scale?: number;
+  /** Full-screen subtitles: "soft" (default: outlined words centred at the bottom, no box) or "band" (light text on a dark box). */
+  subtitle_style?: 'band' | 'soft';
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;

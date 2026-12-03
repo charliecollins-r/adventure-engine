@@ -2416,7 +2416,7 @@
       ]
     },
     "subtitle_max_lines": 2,
-    "subtitle_avoid": true
+    "subtitle_avoid": false
   },
   "character": {
     "walk_speed": 125,

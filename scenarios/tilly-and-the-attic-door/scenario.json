@@ -127,7 +127,8 @@
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
     "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
-    "subtitle_scale": 1.3,
+    "subtitle_scale": 1.0,
+    "subtitle_style": "soft",
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {
@@ -1527,8 +1528,7 @@
               "type": "message",
               "text": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
               "voice": "audio/voice/raisin_1.mp3",
-              "lock_input": true,
-              "position": "top"
+              "lock_input": true
             },
             {
               "type": "show_object",
@@ -1587,8 +1587,7 @@
               "type": "message",
               "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
               "voice": "audio/voice/floor_crack_4.mp3",
-              "lock_input": true,
-              "position": "top"
+              "lock_input": true
             },
             {
               "type": "start_hiding"
@@ -2310,7 +2309,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!"
+              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!",
+              "voice": "audio/voice/drawing_lid_look.mp3"
             }
           ]
         },
@@ -2325,7 +2325,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you, Grandpa!\" The lid has only stars on it now."
+              "text": "\"Thank you, Grandpa!\" The lid has only stars on it now.",
+              "voice": "audio/voice/drawing_lid_talk.mp3"
             }
           ]
         },
@@ -2375,7 +2376,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've already got Grandpa's drawing with me. It's in my Items!"
+              "text": "I've already got Grandpa's drawing with me. It's in my Items!",
+              "voice": "audio/voice/drawing_have.mp3"
             }
           ]
         },
@@ -2384,7 +2386,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me."
+              "text": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.",
+              "voice": "audio/voice/drawing_unpin.mp3"
             },
             {
               "type": "add_item",
@@ -2477,7 +2480,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old."
+              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.",
+              "voice": "audio/voice/teddy_look.mp3"
             }
           ]
         },
@@ -2486,7 +2490,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later."
+              "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.",
+              "voice": "audio/voice/teddy_hug.mp3"
             },
             {
               "type": "delay_then",
@@ -2511,7 +2516,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He whispered something! ...No, that was Biscuit snoring."
+              "text": "He whispered something! ...No, that was Biscuit snoring.",
+              "voice": "audio/voice/teddy_whisper.mp3"
             }
           ]
         },
@@ -2556,7 +2562,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane."
+              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane.",
+              "voice": "audio/voice/boat_look.mp3"
             }
           ]
         },
@@ -2565,7 +2572,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I sail it across the chest. Whoosh! It lands safely on a sock."
+              "text": "I sail it across the chest. Whoosh! It lands safely on a sock.",
+              "voice": "audio/voice/boat_hand.mp3"
             }
           ]
         },
@@ -2574,7 +2582,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing."
+              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing.",
+              "voice": "audio/voice/boat_talk.mp3"
             }
           ]
         }
@@ -3598,15 +3607,17 @@
                 {
                   "type": "message",
                   "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                  "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 5.6,
+                  "seconds": 7.2,
                   "effects": [
                     {
                       "type": "message",
                       "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                      "voice": "audio/voice/intro_3.mp3",
                       "lock_input": true
                     }
                   ]

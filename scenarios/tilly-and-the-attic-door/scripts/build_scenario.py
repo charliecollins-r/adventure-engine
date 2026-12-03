@@ -59,8 +59,7 @@ def SAY(text, voice=None, lock=False, top=False):
     d = M(text, voice=V(voice)) if voice else M(text)
     if lock:
         d["lock_input"] = True
-    if top:
-        d["position"] = "top"
+    # top= is kept for the record but no longer used: the owner wants every line centred at the bottom (Dec 2026)
     return d
 
 def PTS(score_id, points):
@@ -381,14 +380,14 @@ balloon_drawing = thing(
     "balloon_drawing", "Grandpa's Drawing", "A crayon drawing of four balloons tied to a little round door.",
     326, 122, 326, 292, "rgba(255, 255, 220, 0.35)", "Drawing", glimmer=True, interactions=[
         # a clue to notice, not the answer: the line points at the balloons, the picture shows the colours
-        on("look", SAY("Just stars on the lid now. Grandpa's drawing is in my Items!"), [HAS("grandpas_drawing")]),
-        on("talk", SAY("\"Thank you, Grandpa!\" The lid has only stars on it now."), [HAS("grandpas_drawing")]),
+        on("look", SAY("Just stars on the lid now. Grandpa's drawing is in my Items!", "drawing_lid_look"), [HAS("grandpas_drawing")]),
+        on("talk", SAY("\"Thank you, Grandpa!\" The lid has only stars on it now.", "drawing_lid_talk"), [HAS("grandpas_drawing")]),
         on("look", [SAY("Grandpa drew our round door with four balloons floating over it, all in a row. Like the "
                         "buttons on his lock!", "drawing_code"), *SEEN_DRAWING, PTS("drawing", 2)]),
-        on("hand", SAY("I've already got Grandpa's drawing with me. It's in my Items!"), [HAS("grandpas_drawing")]),
+        on("hand", SAY("I've already got Grandpa's drawing with me. It's in my Items!", "drawing_have"), [HAS("grandpas_drawing")]),
         # one smart click lands here, so the pickup carries the clue too; the empty lid (build_lid_lining.py) shows
         on("hand", [SAY("I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll "
-                        "take it with me."),
+                        "take it with me.", "drawing_unpin"),
                     ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, PTS("drawing", 2)]),
         on("talk", [SAY("I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
                         "balloon_drawing_2"), *SEEN_DRAWING]),
@@ -397,19 +396,19 @@ balloon_drawing = thing(
 teddy_bear = thing(
     "teddy_bear", "Teddy Bear", "A patched-up teddy bear with one button eye.",
     78, 258, 250, 370, "rgba(180, 120, 70, 0.3)", "Teddy", interactions=[
-        on("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.")),
-        on("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later."),
+        on("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.", "teddy_look")),
+        on("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.", "teddy_hug"),
                     DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
-        on("talk", SAY("He whispered something! ...No, that was Biscuit snoring."), [FLAG("teddy_said_night")]),
+        on("talk", SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), [FLAG("teddy_said_night")]),
         on("talk", [SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1"), SF("teddy_said_night")]),
     ])
 
 toy_boat = thing(
     "toy_boat", "Toy Boat", "A little wooden sailboat with a striped sail.",
     704, 220, 186, 300, "rgba(220, 220, 255, 0.3)", "Boat", interactions=[
-        on("look", SAY("A little sailboat. Its sail has red and white stripes, like a candy cane.")),
-        on("hand", SAY("I sail it across the chest. Whoosh! It lands safely on a sock.")),
-        on("talk", SAY("\"Ahoy, captain!\" The captain is a sock. The sock says nothing.")),
+        on("look", SAY("A little sailboat. Its sail has red and white stripes, like a candy cane.", "boat_look")),
+        on("hand", SAY("I sail it across the chest. Whoosh! It lands safely on a sock.", "boat_hand")),
+        on("talk", SAY("\"Ahoy, captain!\" The captain is a sock. The sock says nothing.", "boat_talk")),
     ])
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
@@ -675,7 +674,8 @@ setting = {
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
     "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
-    "subtitle_scale": 1.3,   # bigger subtitles for beginner readers
+    "subtitle_scale": 1.0,
+    "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {"hold_seconds": 0.2, "fade_seconds": 0.8},   # play fades straight into the drawn attic
@@ -709,12 +709,11 @@ phases = [{
     "name": "In the attic",
     "on_enter": [DELAY(1.2, [
         SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
-        DELAY(6.4, [
-            # unvoiced until the owner approves the voice batch: lock_input holds for the subtitle's reading time
+        DELAY(6.4, [   # intro_1 is 5.8 s
             SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
-                lock=True),
-            DELAY(5.6, [
-                SAY("He hid clues all over the attic. Okay, Tilly. Think!", lock=True),
+                "intro_2", lock=True),
+            DELAY(7.2, [   # intro_2 is 6.6 s
+                SAY("He hid clues all over the attic. Okay, Tilly. Think!", "intro_3", lock=True),
             ]),
         ]),
     ])],

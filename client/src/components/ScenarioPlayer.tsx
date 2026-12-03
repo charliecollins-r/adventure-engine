@@ -124,7 +124,8 @@ const styles: Record<string, CSSProperties> = {
     background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
   },
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
-  fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
+  // centred at the bottom, clear of the room name and hint button in the bottom-right corner
+  fsLines: { position: 'absolute', left: '20%', right: '20%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   // beside an open widget (keypad, rhythm): the panel is ~380 px wide and centred, so the line keeps to the left of it
   fsLinesBeside: { left: '2%', right: 'auto', width: 'max(200px, calc(50% - 240px))', bottom: '6%' },
   fsUsing: {
@@ -134,6 +135,14 @@ const styles: Record<string, CSSProperties> = {
   },
   // message.position "top": the band sits at the top of the picture, clear of action in the bottom third
   fsLinesTop: { bottom: 'auto', top: '9%' },
+  fsItemsCollapse: {
+    display: 'block', marginBottom: '4px', padding: '3px 8px', pointerEvents: 'auto', fontFamily: '"Georgia", serif', color: '#e8d6a0',
+    background: 'rgba(10,8,5,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '5px', cursor: 'pointer', whiteSpace: 'nowrap',
+  },
+  fsSoftPanel: {
+    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0) 78%)', borderRadius: '24px',
+    textAlign: 'center', textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
+  },
   fsMessagePanel: {
     background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
@@ -142,7 +151,7 @@ const styles: Record<string, CSSProperties> = {
   // open, the strip hangs from the same spot as the closed tab (so it never jumps out from under the mouse), wrapping
   // into more columns before the bottom of the picture
   fsItems: {
-    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', alignItems: 'flex-start', zIndex: 70,
+    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
   // closed, the tab sits high on the right edge, under the ☰ menu, clear of things painted mid-wall on the right
@@ -207,11 +216,12 @@ const styles: Record<string, CSSProperties> = {
     transition: 'color 0.2s ease',
   },
   hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
+  // plain outlined words beside the hint button, no backing: quiet, and never in the subtitle's centre lane
   roomName: {
-    marginBottom: '8px', padding: '2px 9px', borderRadius: '10px', maxWidth: '420px', whiteSpace: 'nowrap' as const,
+    marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
-    fontSize: '12px', lineHeight: '17px', fontFamily: '"Georgia", serif', letterSpacing: '1px', color: '#ecd79a',
-    backgroundColor: 'rgba(10, 8, 5, 0.8)', textShadow: '0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
+    fontSize: '13px', lineHeight: '17px', fontFamily: '"Georgia", serif', fontStyle: 'italic', letterSpacing: '1px', color: 'rgba(236, 215, 154, 0.8)',
+    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
   },
   hintTab: {
     pointerEvents: 'auto' as const,
@@ -237,9 +247,8 @@ const styles: Record<string, CSSProperties> = {
   },
   itemTip: {
     position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 40, maxWidth: 560, textAlign: 'center',
-    padding: '6px 14px', borderRadius: 16, background: 'rgba(10, 8, 5, 0.78)', border: '1px solid rgba(192, 160, 48, 0.55)',
-    color: '#e8d8a8', fontFamily: '"Georgia", serif', fontSize: '13px', lineHeight: 1.4, pointerEvents: 'none',
-    textShadow: '0 1px 2px #000',
+    padding: '4px 14px', color: '#e8d8a8', fontFamily: '"Georgia", serif', fontStyle: 'italic', fontSize: '14px', lineHeight: 1.4, pointerEvents: 'none',
+    textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
   },
   score: { fontSize: '11px', fontFamily: 'monospace', color: '#8a7a5a', letterSpacing: '1px', marginLeft: '12px' },
 };
@@ -340,14 +349,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [journalOn]);
   // Full screen: the items fold into a small tab on the right edge (so they never cover the room); hover it or press I to open.
-  const [itemsOpen, setItemsOpen] = useState(false);
+  const [itemsOpenRaw, setItemsOpen] = useState(false);
+  // the item strip starts open (pinned) so it's in your face until you've used it; its ‹ button collapses it to the
+  // tab, and clicking the tab pins it open again (hovering the tab only peeks)
+  const [itemsPinned, setItemsPinned] = useState(true);
   const itemsCloseTimer = useRef(0);
   const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
   const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) setItemsOpen((o) => !o);
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsPinned((p) => !p); setItemsOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
@@ -2238,16 +2250,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
   const subScale = Math.min(2, Math.max(0.7, scenario.setting.subtitle_scale ?? 1));   // setting.subtitle_scale
   const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
+  // setting.subtitle_style "soft" (the default): no dark box, just outlined text centred low on the picture, so the scene shows through
+  const softSubs = scenario.setting.subtitle_style !== 'band';   // soft is the default; "band" opts into the dark box
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
+  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
   const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines)) : messages;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : shownLines.length > 0 ? (
           (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%', ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+          <div data-subtitle-style={softSubs ? 'soft' : 'band'} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null), ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
             {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
@@ -2343,9 +2358,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
           {inventory.length > 0 && !endCardUp && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={itemsPinned ? undefined : closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
@@ -2354,6 +2369,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                   <span style={{ fontSize: hudPx, opacity: 0.75 }}>{inventory.length}</span>
                 </button>
               ) : (
+              <>
+              <button data-items-collapse onClick={() => { setItemsPinned(!itemsPinned); setItemsOpen(false); }} title={itemsPinned ? 'Hide items (I)' : 'Keep items open (I)'}
+                style={{ ...styles.fsItemsCollapse, fontSize: hudPx }}>
+                {itemsPinned ? 'Items ›' : 'Items 📌'}
+              </button>
               <InventoryPanel
                 items={inventory}
                 selectedItem={selectedItem}
@@ -2365,6 +2385,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 labelPx={hudPx}
                 usingPx={fsLine}
               />
+              </>
               )}
             </div>
           )}
