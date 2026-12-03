@@ -2066,7 +2066,7 @@
           "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."
         },
         {
-          "text": "Mornings, the cell door opens: walk to it or knock, and you go out to the yard or the showers, depending on the day.",
+          "text": "Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.",
           "when": [
             {
               "type": "flag_is",
@@ -14265,76 +14265,254 @@
           ]
         },
         {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "sock_got",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Dunleavy pats me down and walks me back to the Hole."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
-            }
-          ]
-        },
-        {
           "verb": "hand",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I rattle the gate. Locked. Walking back to it means my hour's over, and I'm not done."
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -14357,32 +14535,6 @@
             {
               "type": "message",
               "text": "Not out here, with the camera on us. Mornings, through the slot."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "bribed",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Twenty minutes, Mulvaney. I said twenty.\" He doesn't even look at me."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Got something to say, say it to the camera.\""
             }
           ]
         }
@@ -15707,12 +15859,126 @@
           ]
         },
         {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "verb": "talk",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Ten minutes, Mulvaney. Wash, don't talk.\""
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -15721,50 +15987,60 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
-            {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I wrap my hands round the bars. Kroll taps my knuckles with his keys. I let go."
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -17310,120 +17586,97 @@
           ]
         },
         {
-          "verb": "move",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            },
-            {
-              "type": "flag_not",
-              "flag": "detector_warned",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
-            },
-            {
-              "type": "set_flag",
-              "flag": "detector_warned",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Beep Beep",
-              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Not yet. Once I walk through, I'm leaving, and right now this thing would sing."
-            }
-          ]
-        },
-        {
           "verb": "hand",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Through there is the long walk back. I'll go when I'm ready."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -17432,8 +17685,188 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Evening, officer.\" \"Keep walking, Mulvaney.\""
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -18725,76 +19158,254 @@
           ]
         },
         {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "sock_got",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Dunleavy pats me down and walks me back to the Hole."
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "door_slam"
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
-            }
-          ]
-        },
-        {
           "verb": "hand",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I rattle the gate. Locked. Walking back to it means my hour's over, and I'm not done."
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back in.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "sock_got",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Dunleavy pats me down and walks me back to the Hole."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -18817,32 +19428,6 @@
             {
               "type": "message",
               "text": "Not out here, with the camera on us. Mornings, through the slot."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "bribed",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Twenty minutes, Mulvaney. I said twenty.\" He doesn't even look at me."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Got something to say, say it to the camera.\""
             }
           ]
         }
@@ -19080,120 +19665,97 @@
           ]
         },
         {
-          "verb": "move",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            },
-            {
-              "type": "flag_not",
-              "flag": "detector_warned",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
-            },
-            {
-              "type": "set_flag",
-              "flag": "detector_warned",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Beep Beep",
-              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "has_item",
-                  "item": "steel_spoon"
-                },
-                {
-                  "type": "has_item",
-                  "item": "pie_tin"
-                }
-              ]
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Not yet. Once I walk through, I'm leaving, and right now this thing would sing."
-            }
-          ]
-        },
-        {
           "verb": "hand",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Through there is the long walk back. I'll go when I'm ready."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -19202,8 +19764,188 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Evening, officer.\" \"Keep walking, Mulvaney.\""
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
+              "choices": [
+                {
+                  "label": "Done. Walk me back.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "has_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "pie_tin"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "detector_warned",
+                              "value": "true"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Beep Beep",
+                              "reason": "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet."
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "none"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell",
+                          "sound": "door_clunk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Bell's soon. Eat.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -19401,12 +20143,126 @@
           ]
         },
         {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "verb": "talk",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Ten minutes, Mulvaney. Wash, don't talk.\""
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -19415,50 +20271,60 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_slam"
-            },
-            {
-              "type": "set_flag",
-              "flag": "time",
-              "value": "evening"
-            },
-            {
-              "type": "set_flag",
-              "flag": "went_out",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "set_flag",
-              "flag": "say",
-              "value": "none"
-            },
-            {
-              "type": "set_view",
-              "view": "cell",
-              "sound": "door_clunk"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I wrap my hands round the bars. Kroll taps my knuckles with his keys. I let go."
+              "type": "show_dialogue",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\""
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -19555,7 +20421,7 @@
         },
         {
           "type": "message",
-          "text": "Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. Knock if you want your hour of sky.\" Then his keys jingle off down the tier.",
+          "text": "Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
           "portrait": {
             "image": "portraits/dunleavy.png",
             "name": "Officer Dunleavy"

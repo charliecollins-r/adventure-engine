@@ -304,7 +304,11 @@
  {
   "do": "interact",
   "obj": "yard_gate",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back in."
  },
  {
   "do": "note",
@@ -415,7 +419,11 @@
  {
   "do": "interact",
   "obj": "shower_bars",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back."
  },
  {
   "do": "note",
@@ -494,7 +502,11 @@
  {
   "do": "interact",
   "obj": "metal_detector",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Walk me back."
  },
  {
   "do": "note",
@@ -645,7 +657,11 @@
  {
   "do": "interact",
   "obj": "yard_gate",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back in."
  },
  {
   "do": "note",

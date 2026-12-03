@@ -664,7 +664,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
     CELL_OBJS[:15] + ["tray", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
-    H("Mornings, the cell door opens: walk to it or knock, and you go out to the yard or the showers, depending on the day.", [MORNING, NOT_OUT],
+    H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
     H("Nothing more today. Lie on the bunk to pass the night.", [EVENING]),
     H("Breakfast came with more than breakfast. Take the tray.", [MORNING, NHAS("styrofoam_cup"), NF("tray_kept")]),
@@ -751,13 +751,14 @@ V["cell_night"] = view("cell_night", "Cell D-14, Night", [[380, 585], [770, 585]
 add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 35, 155, 132, 515, [
     I("look", M("The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point."), [F("bribed")]),
     I("look", M("The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites.")),
-    I("move", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
-                                   [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
-               *TO_EVENING, VIEW("cell", **DOOR)]),
-    I("hand", M("I rattle the gate. Locked. Walking back to it means my hour's over, and I'm not done.")),
+    # every guarded way out works the same: knock (Hand), ask the guard (Talk) or walk up (Move), and the guard asks
+    *same_as(I("hand", DLG("I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"", [
+        CH("Done. Take me back in.", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
+                                         [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
+                                      *TO_EVENING, VIEW("cell", **DOOR)]),
+        CH("Not yet.", [M("\"Clock's running.\" He goes back to his cigarette.")]),
+    ])), "talk", "move"),
     *[I("use_item", M("Not out here, with the camera on us. Mornings, through the slot."), item=x) for x in ("stamp_book", "ruiz_marker")],
-    I("talk", M("\"Twenty minutes, Mulvaney. I said twenty.\" He doesn't even look at me."), [F("bribed")]),
-    I("talk", M("\"Got something to say, say it to the camera.\"")),
 ], color=NAV, label="Gate (back)"))
 
 add(obj("yard_camera", "Camera", "A security camera on a pole.", 555, 117, 69, 342, [
@@ -890,9 +891,10 @@ add(obj("shower_bars", "Bars", "The stall's barred door, and the guards outside.
     I("talk", overhear("I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way."), [NF("knows_debt")]),
     I("look", M("Kroll, to Dunleavy: \"You look rested. Pay somebody off?\" Dunleavy says nothing, very loudly."), [F("bribed")]),
     I("look", M("Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.")),
-    I("talk", M("\"Ten minutes, Mulvaney. Wash, don't talk.\"")),
-    I("move", [M("\"Time.\" Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *TO_EVENING, VIEW("cell", **DOOR)]),
-    I("hand", M("I wrap my hands round the bars. Kroll taps my knuckles with his keys. I let go.")),
+    *same_as(I("hand", DLG("I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"", [
+        CH("Done. Take me back.", [M("Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *TO_EVENING, VIEW("cell", **DOOR)]),
+        CH("Not yet.", [M("\"Two minutes. Wash, don't talk.\"")]),
+    ])), "talk", "move"),
     *[I("use_item", M("With Kroll standing right beside him? Not a chance."), item=x) for x in ("stamp_book", "ruiz_marker")],
 ], color=NAV, label="Bars (back)"))
 
@@ -1051,13 +1053,13 @@ KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
-    I("move", [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
-      [KITCHEN_STEEL, NF("detector_warned")]),
-    I("move", DIE("Beep Beep", "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall."), [KITCHEN_STEEL]),
-    I("hand", M("Not yet. Once I walk through, I'm leaving, and right now this thing would sing."), [KITCHEN_STEEL]),
-    I("hand", M("Through there is the long walk back. I'll go when I'm ready.")),
-    I("move", [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), VIEW("cell", **DOOR)]),
-    I("talk", M("\"Evening, officer.\" \"Keep walking, Mulvaney.\"")),
+    *same_as(I("hand", DLG("I raise a hand to the CO at the detector. \"Done, Mulvaney?\"", [
+        CH("Done. Walk me back.", [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
+            [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
+            [DIE("Beep Beep", "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall.")])],
+            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), VIEW("cell", **DOOR)])]),
+        CH("Not yet.", [M("\"Bell's soon. Eat.\"")]),
+    ])), "talk", "move"),
 ], color=NAV, label="Detector (back)"))
 
 add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.", 331, 298, 412, 204, [
@@ -1427,7 +1429,7 @@ scenario = {
         {"type": "time_after", "seconds": 45}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
         {"type": "not_hiding"}, F("say", "none")),
         "effects": [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
-                    M("Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. Knock if you want your hour of sky.\" Then his keys jingle off down the tier.",
+                    M("Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
                       portrait={"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}),
                     DELAY(5, [HIDE("dunleavy_face"), IF([INV("cell"), MORNING, NOT_OUT], [SHOW("shoes_face")])])]}],
     "phases": [{"id": "hole", "on_enter": [M("Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.", sfx="slot_clank"),

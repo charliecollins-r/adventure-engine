@@ -1061,7 +1061,11 @@
    {
     "do": "interact",
     "obj": "metal_detector",
-    "verb": "move"
+    "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "Done. Walk me back."
    }
   ]
  },
@@ -1094,7 +1098,11 @@
    {
     "do": "interact",
     "obj": "metal_detector",
-    "verb": "move"
+    "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "Done. Walk me back."
    }
   ]
  },
