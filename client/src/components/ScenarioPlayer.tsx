@@ -151,7 +151,7 @@ const styles: Record<string, CSSProperties> = {
   // open, the strip hangs from the same spot as the closed tab (so it never jumps out from under the mouse), wrapping
   // into more columns before the bottom of the picture
   fsItems: {
-    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,
+    position: 'absolute', right: 6, top: '14%', bottom: '11%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,   // ends above the room name and ? row
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
   // closed, the tab sits high on the right edge, under the ☰ menu, clear of things painted mid-wall on the right
@@ -2368,7 +2368,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && !endCardUp && (
+          {inventory.length > 0 && !endCardUp && !cinematicUp && (
             <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={itemsPinned ? undefined : closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">

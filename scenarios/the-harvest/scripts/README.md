@@ -13,7 +13,8 @@ python3 scenarios/the-harvest/scripts/make.py check         # the validator
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
 python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, two first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
-python3 scenarios/the-harvest/scripts/make.py all           # art, audio, opening, maze, check, prove
+python3 scenarios/the-harvest/scripts/make.py first_floor   # scripts/first_floor/ (every upstairs room) into scenario.json
+python3 scenarios/the-harvest/scripts/make.py all           # art, audio, first_floor, opening, maze, check, prove
 ```
 
 Steps: `art`, `audio`, `opening` (master_intro_audio, then build_intro_v2, which measures the mastered clips), `maze` (build_vent_maze_v6 → arrival-spots →
@@ -29,6 +30,7 @@ Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright f
 | `build_tag_code.py` | `ui/glyph_*.png`, the specimen tag icon | `closeups/tag_code.webp` (the code scratched on the tag) and `ui/code_reference.webp` (the keypad's reference) |
 | `test_merge_bg_edit.py` | a synthetic painting and edit | nothing: tests `merge_bg_edit.py` (`python3 scripts/test_merge_bg_edit.py`) |
 | `build_cover.py` | `intro/backgrounds/intro_orbit.webp`, `backgrounds/act1_stasis_hold.webp`, `backgrounds/act1_specimen_archive.webp`, `sprites/character_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
+| `build_first_floor.py` (+ `first_floor/`, imported) | `first_floor/<room>.py` (each room's views and objects) and `first_floor/shared.py` (the first floor's items, the grappling-line combination, its events, the hunter and alarm patrols, the lab keypad), all on `tools/advkit` | **writes scenario.json**: each declared entry replaces the one with the same id where it sits (new ones are added at the end); `--check` exits 1 if scenario.json differs (a hand edit). Edit the first floor here, never in scenario.json |
 | `build_intro_v2.py` | its own line table, `intro/audio/**` clip lengths (ffprobe), `intro/sprites/eva_rail_v3.json` and sprite sizes | **writes scenario.json**: the opening (views `intro_*`, `setting.prologue`, `setting.cutscenes`, tutorial, wake timing) |
 | `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items; also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png` |
 | `tools/arrival-spots.mjs` (repo tool) | scenario.json | **writes scenario.json**: `set_view.at` for every door into a walking view |

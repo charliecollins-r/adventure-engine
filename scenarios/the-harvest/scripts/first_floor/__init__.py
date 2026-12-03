@@ -1,0 +1,13 @@
+"""The Harvest's first floor (Act 1 upstairs), room by room: the source of truth for these views, their objects, and
+the items, combinations, events, patrols and keypad in shared.py. scripts/build_first_floor.py writes them into
+scenario.json in place (each entry where it already sits, so the file's order and the other entries never move).
+
+The opening (intro_*) is built by build_intro_v2.py, the vent maze by build_vent_maze_v6.py + vent_story_v6.py.
+"""
+from . import stasis_hold, containment_corridor, processing_lab, security_hub, feeding_station, morgue, specimen_archive, ventilation_shaft, shared
+
+ROOMS = [stasis_hold, containment_corridor, processing_lab, security_hub, feeding_station, morgue, specimen_archive, ventilation_shaft]
+VIEWS = [v for r in ROOMS for v in r.VIEWS]
+OBJECTS = [o for r in ROOMS for o in r.OBJECTS]
+ITEMS, COMBINATIONS, EVENTS, PATROLS, PUZZLE_WIDGETS = (shared.ITEMS, shared.COMBINATIONS, shared.EVENTS,
+                                                        shared.PATROLS, shared.PUZZLE_WIDGETS)

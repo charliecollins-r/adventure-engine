@@ -526,7 +526,7 @@ def main():
     st['intro_title'] = False   # the title card plays after the abduction instead (a title_card scene)
     st['cutscenes'] = {**st.get('cutscenes', {}), 'abduction': ABDUCTION}
     st['prologue'] = {'view': SPACE}
-    s['metadata']['cover'] = 'intro/backgrounds/intro_orbit.webp'   # the title screen's painting
+    # metadata.cover is hand-owned (the collage, covers/cover_collage.webp, from scripts/build_cover.py): not set here
     s['metadata']['description'] = ("A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. "
                                     "He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.")
     s['metadata']['difficulty'] = 'Hard'

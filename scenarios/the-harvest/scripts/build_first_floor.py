@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Write The Harvest's first floor (Act 1 upstairs) into scenario.json from its declarations in scripts/first_floor/.
+
+    cd scenarios/the-harvest && python3 scripts/build_first_floor.py            # or: python3 scripts/make.py first_floor
+    python3 scripts/build_first_floor.py --check                                # exit 1 if scenario.json differs from the declarations
+
+scripts/first_floor/<room>.py declares each room's views and objects; shared.py the first floor's items, the
+grappling-line combination, its events (the atmosphere beats, the Curator sighting, the alarm escape), its two patrols
+and the lab keypad. They are plain dicts built with tools/advkit's helpers (M, I, F, SF, ...), so every field is the
+schema's (docs/SCENARIO_SCHEMA.md).
+
+Each declared entry replaces the entry with the same id where it already sits in scenario.json (a new one is added at
+the end of its list), so the rest of the file never moves: the opening is build_intro_v2.py's, the vent maze is
+build_vent_maze_v6.py's, and everything else is hand-owned. Run it first: make.py's `scenario` step runs it before the
+opening and the maze, and `idempotence` proves the whole chain changes nothing on a second run.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import first_floor as FF             # noqa: E402  (its _kit puts tools/ on the path)
+from advkit.scenario import dumps   # noqa: E402
+
+PATH = os.path.join(SCN, 'scenario.json') if len(sys.argv) < 2 or sys.argv[1].startswith('--') else sys.argv[1]
+
+
+def place(lst, entries, key='id'):
+    """Put each entry where the entry with its key sits now; add new ones at the end. Returns (replaced, added)."""
+    where = {e.get(key): i for i, e in enumerate(lst)}
+    seen, rep, add = set(), 0, 0
+    for e in entries:
+        k = e[key]
+        if k in seen:
+            raise ValueError(f'{k} is declared twice in scripts/first_floor/')
+        seen.add(k)
+        if k in where:
+            lst[where[k]] = e; rep += 1
+        else:
+            lst.append(e); add += 1
+    return rep, add
+
+
+def build(s):
+    report = {}
+    report['views'] = place(s['views'], FF.VIEWS)
+    report['objects'] = place(s['objects'], FF.OBJECTS)
+    report['items'] = place(s['items'], FF.ITEMS)
+    report['combinations'] = place(s['combinations'], FF.COMBINATIONS, key='result')
+    report['events'] = place(s['events'], FF.EVENTS)
+    report['patrols'] = place(s['patrols'], FF.PATROLS)
+    report['puzzle_widgets'] = place(s['puzzle_widgets'], FF.PUZZLE_WIDGETS)
+    # every object a declared view lists must be declared (or be someone else's on purpose)
+    declared = {o['id'] for o in FF.OBJECTS}
+    have = {o['id'] for o in s['objects']}
+    for v in FF.VIEWS:
+        for oid in v.get('objects', []):
+            if oid not in declared and oid not in have:
+                raise ValueError(f'{v["id"]} lists {oid}, which nothing declares')
+    return report
+
+
+def main():
+    with open(PATH, encoding='utf-8') as f:
+        before = f.read()
+    s = json.loads(before)
+    report = build(s)
+    after = dumps(s)
+    if '--check' in sys.argv:
+        if after != before:
+            print('scenario.json differs from scripts/first_floor/ (a hand edit, or the build was not run)')
+            sys.exit(1)
+        print('scenario.json matches scripts/first_floor/')
+        return
+    if after != before:
+        with open(PATH, 'w', encoding='utf-8') as f:
+            f.write(after)
+    total = ', '.join(f'{k} {r}' + (f' (+{a} new)' if a else '') for k, (r, a) in report.items())
+    print(f'first floor: {total}; scenario.json {"rewritten" if after != before else "unchanged"}')
+
+
+if __name__ == '__main__':
+    main()
