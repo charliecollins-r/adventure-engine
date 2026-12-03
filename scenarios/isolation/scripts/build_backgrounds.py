@@ -41,7 +41,7 @@ MERGES = {'chow_hall': ('backgrounds/raw/chow_hall_original.webp', 'backgrounds/
 
 def merge(original, edit, box):
     o = Image.open(original).convert('RGB')
-    e = Image.open(edit).convert('RGB').resize(o.size, Image.LANCZOS)
+    e = Image.open(edit).convert('RGB').crop((0, 0) + o.size)   # Gemini returns 1377 wide: crop the extra column, never resample pixel art
     o.paste(e.crop(box), box[:2])
     return o
 
