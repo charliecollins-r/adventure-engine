@@ -487,7 +487,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
 
       {/* Three ways in. Each opens onto as much as it needs. */}
       <div data-doors style={styles.doors}>
-        <button data-door="community" autoFocus style={styles.door} onClick={() => setSection('community')}>
+        <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
           <div style={styles.doorShade} />
           <DoorLife />
