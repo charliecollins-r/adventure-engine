@@ -44,6 +44,9 @@ export interface Metadata {
   /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
    *  "Much of Act 1 is playable; more acts are coming." */
   status_note?: string;
+  /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
+   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}. */
+  lint?: { reveals?: Record<string, string> };
 }
 
 export interface RoomStyle {

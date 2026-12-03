@@ -1,0 +1,190 @@
+// The validator's lint checks (tools/lint/*.mjs), each on a small fixture scenario, plus the key map's freshness.
+//   node --test tools/test/lint.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'fs';
+import { spawnSync } from 'child_process';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { buildSchemaKeys, KEYS_FILE } from '../lint/schema-keys.mjs';
+import * as unknownKeys from '../lint/unknown-keys.mjs';
+import * as exitVerbs from '../lint/exit-verbs.mjs';
+import * as fairHunt from '../lint/fair-hunt.mjs';
+import * as reveals from '../lint/reveals.mjs';
+import * as poseFit from '../lint/pose-fit.mjs';
+import { lint } from '../lint/index.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const has = (ws, re) => ws.some((w) => re.test(w));
+
+// A small two-room scenario every test starts from and bends.
+const go = (view) => [{ type: 'set_view', view }];
+const obj = (id, interactions, extra = {}) => ({ id, name: id, description: '', position: { x: 100, y: 100 }, size: { width: 50, height: 50 },
+  visual: { color: '#fff', label: id }, initial_state: 'default', initially_visible: true, interactions, ...extra });
+const BASE = {
+  schema_version: '1.0',
+  metadata: { id: 'fixture', title: 'Fixture', description: '', author: 'test', difficulty: 'easy', estimated_minutes: 5, tags: [], version: '1' },
+  setting: { initial_view: 'hall', ambient_text: '', room_style: { background_color: '#000', wall_color: '#111', floor_color: '#222' } },
+  flags: {},
+  items: [],
+  views: [
+    { id: 'hall', background_key: 'hall', objects: ['door_a', 'door_b', 'door_c', 'lamp'] },
+    { id: 'yard', background_key: 'yard', objects: ['gate'] },
+    { id: 'cellar', background_key: 'cellar', objects: [] },
+  ],
+  objects: [
+    obj('door_a', [{ verb: 'move', when: [], then: go('yard') }, { verb: 'hand', when: [], then: go('yard') }]),
+    obj('door_b', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }]),
+    obj('door_c', [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }]),
+    obj('lamp', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] }]),
+    obj('gate', [{ verb: 'move', when: [], then: go('hall') }, { verb: 'hand', when: [], then: go('hall') }]),
+  ],
+};
+
+test('schema-keys.json is current with types.ts and ScenarioEngine.ts (run node tools/lint/schema-keys.mjs)', () => {
+  const saved = readFileSync(KEYS_FILE, 'utf8');
+  assert.equal(saved, JSON.stringify(buildSchemaKeys(), null, 2) + '\n');
+});
+
+test('schema-keys: interfaces become key lists; unread keys and engine types are found', () => {
+  const k = buildSchemaKeys().kinds;
+  assert.ok(k.view.keys.includes('walk_area') && k.object.keys.includes('walk_to') && k.patrol.keys.includes('warn_seconds'));
+  assert.ok(k.metadata.keys.includes('lint') && k.metadata.keys.includes('audience'));
+  assert.ok(k.effect.types.includes('set_view') && k.effect.types.includes('play_pose'));
+  assert.ok(k.condition.types.includes('patrol_near') && !k.condition.types.includes('set_view'));
+  for (const v of Object.values(k)) for (const u of v.unread) assert.ok(v.keys.includes(u));
+});
+
+test('unknown keys: typos, keys of another node, unread keys and unknown types, grouped', () => {
+  const s = clone(BASE);
+  s.views[0].walkarea = {};                                         // typo
+  s.views[1].walk_to = { x: 1, y: 1 };                              // belongs on an object
+  s.views[0].room_animation = 'breathe'; s.views[1].room_animation = 'breathe';   // declared, read by nothing
+  s.objects[3].interactions[0].then.push({ type: 'set_flg', flag: 'x' });         // unknown effect type
+  s.objects[3].interactions[0].when.push({ type: 'flag_is', flag: 'x', valu: 'true' });
+  const w = unknownKeys.check(s);
+  assert.ok(has(w, /"walkarea" on view.*did you mean "walk_area"/), w.join('\n'));
+  assert.ok(has(w, /"walk_to" on view.*belongs on object/));
+  assert.ok(has(w, /"room_animation" on view: types\.ts declares it but nothing.*2x: hall, yard/));
+  assert.ok(has(w, /unknown effect type "set_flg".*did you mean "set_flag"/));
+  assert.ok(has(w, /"valu" on condition.*did you mean "value"/));
+  assert.deepEqual(unknownKeys.check(clone(BASE)), []);
+});
+
+test('unknown keys: --views scope leaves other views alone', () => {
+  const s = clone(BASE);
+  s.views[1].walkarea = {};
+  assert.equal(unknownKeys.check(s, { prefix: 'hall' }).length, 0);
+  assert.equal(unknownKeys.check(s, { prefix: '' }).length, 1);
+});
+
+test('exit verbs: a door that answers only Hand, and a Move that answers only sometimes', () => {
+  const s = clone(BASE);
+  s.objects[2].interactions = [{ verb: 'hand', when: [], then: go('cellar') }];   // door_c: Hand only
+  let w = exitVerbs.check(s);
+  assert.ok(has(w, /1 exit\(s\) take you through on hand only, while 3 of 4 answer move\+hand.*door_c \(hall\)/), w.join('\n'));
+  const t = clone(BASE);
+  t.objects[1].interactions = [{ verb: 'move', when: [{ type: 'flag_is', flag: 'unlocked' }], then: go('cellar') }, { verb: 'hand', when: [], then: go('cellar') }];
+  w = exitVerbs.check(t);
+  assert.ok(has(w, /1 exit\(s\) answer Move only under conditions.*door_b/), w.join('\n'));
+  // a flag and its opposite cover every case
+  t.objects[1].interactions.push({ verb: 'move', when: [{ type: 'flag_not', flag: 'unlocked' }], then: [{ type: 'message', text: 'Locked.' }] });
+  assert.deepEqual(exitVerbs.check(t), []);
+  // a Hand that changes the story (sleep) is an action, not a door
+  const u = clone(BASE);
+  u.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'slept' }, ...go('yard')] });
+  assert.deepEqual(exitVerbs.check(u), []);
+});
+
+const huntScenario = () => {
+  const s = clone(BASE);
+  s.patrols = [{ id: 'guard', period: 60, warn_seconds: 4, warn_message: 'Footsteps.', stops: [{ views: ['hall'], enter: 0, leave: 10 }, { views: ['yard', 'cellar'], enter: 10, leave: 20 }],
+    on_caught: [{ type: 'game_over', result: 'lose', reason: 'Caught.' }] }];
+  return s;
+};
+
+test('fair hunt: short warning, no grace, no hint, nowhere to go', () => {
+  let w = fairHunt.check(huntScenario());
+  assert.ok(has(w, /warn less than 6 s.*guard \(4\)/), w.join('\n'));
+  assert.ok(has(w, /end the game on the first catch.*guard/));
+  assert.ok(has(w, /3 room\(s\) a patrol sweeps have no hint.*guard in hall, yard, cellar/), w.join("\n"));
+  // the hall's doors lead to rooms it isn't in when it comes: fine; the yard's gate leads to the hall it just left and
+  // the cellar has no way out at all: both are traps
+  assert.ok(has(w, /guard sweeps 2 room\(s\) with no hiding spot.*yard, cellar/), w.join('\n'));
+  const s = huntScenario();
+  s.patrols[0].warn_seconds = 7;
+  s.patrols[0].on_caught = [{ type: 'conditional_effect', when: [{ type: 'flag_not', flag: 'grace' }], then: [{ type: 'set_flag', flag: 'grace' }], else: [{ type: 'game_over', result: 'lose', reason: 'Caught.' }] }];
+  const near = [{ type: 'patrol_near', patrol: 'guard' }];
+  for (const v of s.views) v.hints = [{ text: 'Look around.', when: [] }, { text: 'Hide!', when: near }];
+  s.views[2].objects.push('crate');
+  s.objects.push(obj('crate', [{ verb: 'hand', when: [{ type: 'any_of', conditions: near }], then: [{ type: 'start_hiding' }] }]));
+  s.patrols[0].stops[1].safe_when = [{ type: 'flag_is', flag: 'on_wall' }];
+  w = fairHunt.check(s);
+  assert.deepEqual(w, []);
+});
+
+test('fair hunt: a hiding spot that answers another patrol does not count', () => {
+  const s = huntScenario();
+  s.views[2].objects.push('crate');
+  s.objects.push(obj('crate', [{ verb: 'hand', when: [{ type: 'patrol_near', patrol: 'someone_else' }], then: [{ type: 'start_hiding' }] }]));
+  assert.ok(has(fairHunt.check(s), /sweeps 2 room\(s\).*yard, cellar/));
+});
+
+test('reveals: a name said before its flag, with the flag on the path, after a set_flag, and in a room only reached after it', () => {
+  const s = clone(BASE);
+  s.metadata.lint = { reveals: { Curator: 'saw_curator' } };
+  const say = (text) => ({ type: 'message', text });
+  s.objects[3].interactions = [
+    { verb: 'look', when: [], then: [say('The Curator watches.')] },                                                  // early
+    { verb: 'talk', when: [{ type: 'flag_is', flag: 'saw_curator' }], then: [say('The Curator again.')] },           // gated
+    { verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'saw_curator' }, say('That was the Curator.')] },     // set first
+    { verb: 'hand', item: 'x', when: [], then: [{ type: 'conditional_effect', when: [{ type: 'all_of', conditions: [{ type: 'flag_is', flag: 'saw_curator' }] }], then: [say('Curator!')], else: [say('Curator?')] }] },
+  ];
+  s.views[0].hints = [{ text: 'Avoid the Curator.', when: [] }];
+  s.objects[0].interactions = [{ verb: 'move', when: [{ type: 'flag_is', flag: 'saw_curator' }], then: go('yard') }];   // the yard needs the flag
+  s.objects[4].interactions = [{ verb: 'look', when: [], then: [say('The Curator\'s garden.')] }];
+  const w = reveals.check(s);
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.ok(/3 line\(s\) name "Curator"/.test(w[0]), w[0]);
+  assert.ok(/lamp \[look\]/.test(w[0]) && /Curator\?/.test(w[0]) && /hall hint/.test(w[0]));
+  assert.ok(!/garden/.test(w[0]) && !/again/.test(w[0]) && !/That was/.test(w[0]));
+  delete s.metadata.lint;
+  assert.deepEqual(reveals.check(s), []);   // opt-in
+});
+
+test('pose fit: a pose drawn at the wrong size, and one anchored away from the walk_to', () => {
+  const s = clone(BASE);
+  s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };
+  s.views[0].walk_area = { floor: [[0, 400], [960, 400], [960, 720], [0, 720]], depth_scale: { far: 0.5, near: 1, far_y: 400, near_y: 720 } };
+  const sprite = (fh, scale) => ({ file: 'p.png', frame_width: 100, frame_height: fh, columns: 1, rows: 1, frame_rate: 1, scale });
+  s.objects.push(obj('sit', [], { position: { x: 300, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));   // 100 tall at near: fits
+  s.objects.push(obj('big', [], { position: { x: 300, y: 720 }, initially_visible: false, sprite: sprite(200, 1) }));    // 200: twice his size
+  s.objects.push(obj('far', [], { position: { x: 400, y: 720 }, initially_visible: false, sprite: sprite(200, 0.5) }));  // 100 units off
+  s.views[0].objects.push('sit', 'big', 'far');
+  s.objects[3].walk_to = { x: 300, y: 720 };
+  s.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'play_pose', object: 'sit', seconds: 2 }] });
+  let w = poseFit.check(s);
+  assert.deepEqual(w, []);
+  s.objects[3].interactions.push({ verb: 'talk', when: [], then: [{ type: 'play_pose', steps: [{ object: 'big', seconds: 1 }, { object: 'far', seconds: 1 }] }] });
+  w = poseFit.check(s);
+  assert.ok(has(w, /1 pose\(s\) drawn more than 20%.*big \(200 tall\).*hero is 100 tall \(\+100%\)/), w.join('\n'));
+  assert.ok(has(w, /1 pose\(s\) whose bottom-centre anchor.*far anchored at \(400, 720\), 100 units/), w.join('\n'));
+  // further up the floor he is smaller: the same pose no longer fits
+  s.objects[3].walk_to = { x: 300, y: 400 }; s.objects.find((o) => o.id === 'sit').position = { x: 300, y: 400 };
+  assert.ok(has(poseFit.check(s), /sit \(100 tall\).*hero is 50 tall/));
+});
+
+test('lint() runs every check and never throws', () => {
+  assert.deepEqual(lint(clone(BASE)), []);
+  const w = lint({ ...clone(BASE), objects: null });
+  assert.ok(Array.isArray(w));
+});
+
+test('the validator runs the lint checks and still passes a clean fixture', () => {
+  const dir = join(ROOT, 'tools', 'test', 'fixtures', 'lint');
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'validate-scenario.mjs'), join(dir, 'scenario.json')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /unknown key "walkarea" on view.*did you mean "walk_area"/);
+  assert.match(r.stdout, /exit\(s\) take you through on hand only/);
+});

@@ -27,13 +27,16 @@
  *     take not attached (warning), a voiced line cut off by another said in the same moment (needs ffprobe; warning)
  *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
  *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
- *   - patrols: a room it sweeps with no hiding spot and no way out
+ *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
+ *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
+ *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
+ *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge
  *
  * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
  * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
  * and two moving things per walking room; a hint ladder; max_score equal to the points on offer; the card fields;
- * a voiced, titled win; payoff lines voiced in a voiced game; patrol warnings of 6 s or more.
+ * a voiced, titled win; payoff lines voiced in a voiced game.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -42,6 +45,7 @@ import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
+import { lint } from './lint/index.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -549,21 +553,10 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
     if (badBg.length) warnings.push(`pixel art: background(s) not a whole multiple of the game's ${pa.width}x${pa.height} pixels (read them on their own grid with advkit.pixgrid, then upscale by a whole number): ${badBg.join(', ')}`);
   }
 }
-// (e) patrols: every room a hunter sweeps needs somewhere to hide or a way out (SKILL → Pressure and Timers)
-{
-  const objOf = Object.fromEntries(s.objects.map((o) => [o.id, o]));
-  const exitObj = (o) => (o.interactions || []).some((it) => deepTypes(it.then).some((e) => e.type === 'set_view'));
-  for (const p of s.patrols || []) {
-    const rooms = new Set((p.stops || []).flatMap((st) => st.views || []));
-    for (const vid of rooms) {
-      const v = s.views.find((x) => x.id === vid); if (!v) continue;
-      const os = (v.objects || []).map((id) => objOf[id]).filter(Boolean);
-      if (!os.some((o) => o.hiding_spot || exitObj(o)) && !(p.stops || []).some((st) => (st.views || []).includes(vid) && st.safe_when?.length))
-        warnings.push(`patrol ${p.id}: sweeps ${vid}, which has no hiding_spot object, no way out and no safe_when: once it's heard there is nothing to do but wait to be caught`);
-    }
-    if (showcase && (p.warn_seconds ?? 5) < 6) warnings.push(`showcase: patrol ${p.id} warns ${p.warn_seconds ?? 5} s ahead; give players 6 to 9 s (warn_seconds) to hear it, think and act`);
-  }
-}
+// (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
+// exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
+// don't fit where they play
+for (const w of lint(s, { prefix })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {

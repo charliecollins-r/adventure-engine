@@ -165,6 +165,7 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `menu_audio_volume` | number | no | Its volume, 0..1. Default 0.7. |
 | `status` | `"under_construction"` | no | Marks an adventure that is still being built. Its card (every place cards appear) gets a striped amber **Under construction** ribbon on the cover and the `status_note`, its About panel repeats them, and **Play** from the menu first shows a short notice ("Under construction" + the note, **Play anyway** / **Back**; Enter plays, Escape goes back). Direct links (`?play=<id>`) and opened package files start at once. Omit it once the adventure is finished. |
 | `status_note` | string | no | One line on what is playable so far, shown with `status` ("Much of Act 1 is playable; more acts are coming."). Default: "Still being built: some of it may be missing or rough." |
+| `lint` | object | no | Settings for the validator's lint checks; the engine ignores them. `reveals`: `{"Curator": "curator_glimpsed"}`, a name the hero can't know yet → the flag that must be true before any line uses it. The validator walks every message, random line, death, dialogue prompt and choice, hint, patrol warning, status line, combination line and cutscene line with the conditions on its path (interaction `when`, `conditional_effect`, dialogue choice `when`, event trigger, hint `when`, a `set_flag` earlier on the same path, and the flags every way into the line's room guarantees) and warns on a line that names it where the flag isn't certain. |
 | `tags` | string[] | no | Searchable tags for the marketplace. |
 | `version` | string | no | Scenario version for updates. |
 
@@ -1517,6 +1518,7 @@ Rules that keep it fair (and soft-lock free):
 
   While hiding, the player is not drawn and the patrol walks past. Any HAND, MOVE or item use, or walking, ends hiding; LOOK and TALK do not.
 - **Teach it in the death text.** "They pass every minute, and you can hear them coming. Watch the clock, leave the room, or hide." With Undo, a death costs a few seconds.
+- **The validator checks these rules** (fair hunt, `tools/lint/fair-hunt.mjs`): every room a patrol sweeps needs a hiding spot whose Hand has `patrol_near` on it (and runs `start_hiding`), a Move out to a room it isn't in by then, a `safe_when` or a sensing stop; `warn_seconds` of 6 or more; a view hint gated on `patrol_near` ("Something's coming. Hide, or get out."), placed last so it wins; and a first catch that lets him go (`on_caught` with its `game_over` inside a `conditional_effect`). `hiding_spot: true` alone does nothing in the engine: the hiding is the `start_hiding` effect.
 - Patrols run on real time, which the soft-lock search does not model; keep them out of goal-critical logic (they only kill, and death has Undo).
 
 Tests: `client/src/engine/ScenarioEngine.patrol.test.ts`, browser `scenarios/the-harvest/scripts/playthrough/patrol.cjs` (other browser suites load with `?noPatrols`).

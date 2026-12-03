@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "lint-fixture",
+    "title": "Lint fixture",
+    "description": "A fixture for tools/test/lint.test.mjs: one unknown key and one Hand-only door.",
+    "author": "test",
+    "difficulty": "easy",
+    "estimated_minutes": 1,
+    "tags": [],
+    "version": "1"
+  },
+  "setting": {
+    "initial_view": "hall",
+    "ambient_text": "",
+    "room_style": {
+      "background_color": "#000",
+      "wall_color": "#111",
+      "floor_color": "#222"
+    }
+  },
+  "flags": {},
+  "items": [],
+  "views": [
+    {
+      "id": "hall",
+      "background_key": "hall",
+      "objects": [
+        "door_a",
+        "door_b",
+        "door_c"
+      ],
+      "walkarea": {}
+    },
+    {
+      "id": "yard",
+      "background_key": "yard",
+      "objects": [
+        "gate"
+      ]
+    },
+    {
+      "id": "cellar",
+      "background_key": "cellar",
+      "objects": [
+        "stairs"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "door_a",
+      "name": "door_a",
+      "description": "",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "visual": {
+        "color": "#fff",
+        "label": "door_a"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "yard"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "yard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door_b",
+      "name": "door_b",
+      "description": "",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "visual": {
+        "color": "#fff",
+        "label": "door_b"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "cellar"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "cellar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door_c",
+      "name": "door_c",
+      "description": "",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "visual": {
+        "color": "#fff",
+        "label": "door_c"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "cellar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "name": "gate",
+      "description": "",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "visual": {
+        "color": "#fff",
+        "label": "gate"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "name": "stairs",
+      "description": "",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "visual": {
+        "color": "#fff",
+        "label": "stairs"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
