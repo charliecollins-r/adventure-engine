@@ -91,11 +91,14 @@ AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the
 # ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
 SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
 _MORNING_LINES = [
+    # the step-down approval happens at once, before the lines: a deed inside a later line of this chain waited for
+    # the clips before it (22 s), and a player out of the door by then went to the chow hall's door unapproved
+    SF("slip_day", "old"), IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), SF("slip_day", "new")]),
     M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."),
     IF([F("sched", "showers")],
        [M("Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.")],
        [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")]),
-    IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
+    IF([F("slip_day", "new")], [M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
     # the morning after the mirror goes missing from the showers, Kroll tosses the cell (warned at lights out)
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
@@ -1293,6 +1296,7 @@ flags["time"] = "morning"; flags["sched"] = "yard"
 flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "tank_told", "shoes_heard", "shoes_bye")})
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "tank_fed": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
+flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 

@@ -29,7 +29,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "63",
+        "n": "64",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -4212,6 +4212,7 @@
     "cam_warned": "false",
     "goodbye_said": "false",
     "dummy_made": "false",
+    "slip_day": "old",
     "reply_read": "false",
     "grille_known": "false",
     "tunnels_known": "false",
@@ -7078,6 +7079,10 @@
           "when": [],
           "then": [
             {
+              "type": "show_closeup",
+              "image": "backgrounds/door_window_night.webp"
+            },
+            {
               "type": "message",
               "text": "The tier is dark except for the night lamp. Every hour the count goes by: a flashlight in the window, a grunt, gone.",
               "voice": "audio/voice/c_door_window_3.mp3"
@@ -9874,6 +9879,33 @@
                               "value": "c16"
                             },
                             {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
                               "voice": "audio/voice/c_bunk_15.mp3",
@@ -9940,8 +9972,8 @@
                                           "when": [
                                             {
                                               "type": "flag_is",
-                                              "flag": "chow_privilege",
-                                              "value": "pending"
+                                              "flag": "slip_day",
+                                              "value": "new"
                                             }
                                           ],
                                           "then": [
@@ -9951,28 +9983,9 @@
                                               "voice": "audio/voice/c_bunk_18.mp3",
                                               "lock_input": true
                                             }
-                                          ],
-                                          "else": []
+                                          ]
                                         }
                                       ]
-                                    },
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "chow_privilege",
-                                          "value": "pending"
-                                        }
-                                      ],
-                                      "then": [
-                                        {
-                                          "type": "set_flag",
-                                          "flag": "chow_privilege",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "else": []
                                     },
                                     {
                                       "type": "delay_then",
@@ -11159,6 +11172,33 @@
                               "value": "c20"
                             },
                             {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
                               "voice": "audio/voice/c_bunk_15.mp3",
@@ -11225,8 +11265,8 @@
                                           "when": [
                                             {
                                               "type": "flag_is",
-                                              "flag": "chow_privilege",
-                                              "value": "pending"
+                                              "flag": "slip_day",
+                                              "value": "new"
                                             }
                                           ],
                                           "then": [
@@ -11236,28 +11276,9 @@
                                               "voice": "audio/voice/c_bunk_18.mp3",
                                               "lock_input": true
                                             }
-                                          ],
-                                          "else": []
+                                          ]
                                         }
                                       ]
-                                    },
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "chow_privilege",
-                                          "value": "pending"
-                                        }
-                                      ],
-                                      "then": [
-                                        {
-                                          "type": "set_flag",
-                                          "flag": "chow_privilege",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "else": []
                                     },
                                     {
                                       "type": "delay_then",
