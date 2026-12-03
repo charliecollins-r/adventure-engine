@@ -13,6 +13,8 @@ interface InventoryPanelProps {
   showCombineTip?: boolean;
   /** One item per row (the full-screen column on the right edge). */
   vertical?: boolean;
+  /** The strip's icon size in px (default about 4x labelPx). */
+  iconPx?: number;
   /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
   labelPx?: number;
   /** Full screen: the hovered item's label size when it is the selected one ("Using X"). Default 15. */
@@ -51,7 +53,10 @@ export function InventoryPanel({
   vertical,
   labelPx = 12,
   usingPx = 15,
+  iconPx,
 }: InventoryPanelProps) {
+  // full-screen strip: icons grow with the picture (about 4x the label size, 48 px at a 12 px label); the strip folds away
+  const stripIcon = iconPx ?? Math.max(44, Math.round(labelPx * 4));
   const [hovered, setHovered] = useState<string | null>(null);
   const selected = items.find((it) => it.id === selectedItem) ?? null;
 
@@ -97,7 +102,7 @@ export function InventoryPanel({
           <button
             key={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6)), padding: '4px 3px 3px', gap: 2,
+              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18), padding: '4px 3px 3px', gap: 2,
               backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
@@ -117,7 +122,7 @@ export function InventoryPanel({
                 src={resolveAsset(scenarioId, item.icon_file)}
                 alt={item.name}
                 style={{
-                  height: vertical ? '30px' : '26px',
+                  height: vertical ? `${stripIcon}px` : '26px',
                   width: 'auto',
                   marginRight: vertical ? 0 : '6px',
                   verticalAlign: 'middle',
@@ -126,7 +131,7 @@ export function InventoryPanel({
                 }}
               />
             ) : (
-              <ItemIcon icon={item.icon} size={vertical ? 30 : 22} style={{ marginRight: vertical ? 0 : '4px' }} />
+              <ItemIcon icon={item.icon} size={vertical ? stripIcon : 22} style={{ marginRight: vertical ? 0 : '4px' }} />
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
