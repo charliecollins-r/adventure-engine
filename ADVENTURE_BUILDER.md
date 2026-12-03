@@ -1846,6 +1846,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing).
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
+- **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
 
 **Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
 
@@ -1955,7 +1956,7 @@ Some things to notice:
 - **Order still matters.** The engine runs the *first* interaction whose conditions hold, so specific ones go first.
   Hints are the other way round: the *last* match wins.
 - **Thin local variants are fine.** Isolation wraps `obj()`, `item()` and a one-row `sp()` sprite helper for its own
-  defaults (scale 2.5, `items/<id>.png` icons). Keep such wrappers short, at the top of the script.
+  defaults (scale 2.0, `items/<id>.png` icons). Keep such wrappers short, at the top of the script.
 
 When a later pass has to change interactions found by search, use `patch()`. It fails if the search matches nothing.
 Don't use plain search-and-replace, which fails silently when a line is reworded. Declaring things at the object is
@@ -2003,7 +2004,7 @@ placing. Isolation's art scripts, in the order `make.py art` runs them:
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | each room at 384x216 game pixels, 48 colours, drawn 5x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
+| `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | each room read on the painting's own pixel grid (one cell per game pixel, never averaged, no palette cut) at 480x270 game pixels, drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
 | `build_state_sprites.py` | the rebuilt rooms and `backgrounds/edits/` | the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | `build_gus.py` | `sprites/raw/gus_*` | the hero's idle, walk and talk sheets and every pose |
 | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
@@ -2014,7 +2015,7 @@ Order matters. The state sprites read the rebuilt backgrounds, and the props are
 **The scripts print the numbers the JSON needs**, and `build_scenario.py` holds them. `build_gus.py` ends with:
 
 ```python
-print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; arm {AW}x{AH}; slot {OW}x{OH}; crawl ... (all drawn at scale 2.5)')
+print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; slot {OW}x{OH}; crawl ... (all drawn at scale 2.0)')
 ```
 
 and the generator's art wiring section uses them:
@@ -2022,9 +2023,9 @@ and the generator's art wiring section uses them:
 ```python
 # ── Gus's poses: shown in his place while they play (see pose()); hotspot = the sprite's screen size ──
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 598, 612, 53, 76, 2, 2, 2.5, {}),
-        ("gus_crouch", 760, 640, 61, 98, 1, 0, 2.5, {}),
-        ("gus_crawl", 486.5, 596, 64, 87, 4, 2, 2.5, {"loop": False}),
+        ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
+        ("gus_crouch", 760, 640, ...),                 # every pose at scale 2.0: one sprite pixel = one game pixel
+        ("gus_crawl", 486.5, 596, ...),
         ...]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
@@ -2040,7 +2041,10 @@ a climb, a sit and a climb down in turn. Tilly's `build_scenario.py` uses it for
 
 For a new scenario, write the art scripts with `advkit.sprites` instead of copying Isolation's local helpers. The
 [advkit README](tools/advkit/README.md) walks through the eight steps: key the blue, clean the mask, split into frames,
-scale, line up, make sheets, set the colours, and make the sprite belong in the room. The agent guide's
+scale, line up, make sheets, set the colours, and make the sprite belong in the room. **In a pixel-art game, every
+picture is read on its own pixel grid with `advkit.pixgrid`** (never averaged, never resampled by a fraction, no
+palette cut), sprites go in at scale 2.0 in a 480-wide game, and `python3 tools/check-pixel-art.py <scenario.json>`
+proves it ([ART_GUIDE → Pixel-Art Games](docs/ART_GUIDE.md#pixel-art-games)). The agent guide's
 "Build Scripts: Let Code Line Up the Art" lists what Gemini gets wrong and the new prompt that fixes each problem.
 
 ### Start one: `tools/new-scenario.mjs`
@@ -2450,6 +2454,27 @@ node tools/splice-sprites.mjs frame1.png frame2.png frame3.png --cols 3 --output
 ---
 
 ## Voiceover Narration
+
+### The route the showcases use: the connector and `advkit.voice`
+
+1. **Freeze the words first.** Record after the script audit and the first review round: a line whose words change afterwards loses its clip. Record the payoffs first (the opening, the combination, the solve, the win).
+2. **Record one take per line** through the ElevenLabs connector (Eleven v4, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
+3. **List the takes in a takes file**, `scripts/voice_takes.json`, each with its file, the clip name and the line's **exact text as the game shows it** (no acting cues):
+
+   ```json
+   {"target_lufs": -16,
+    "takes": [{"take": "audio/voice/source/r1/door_proud.mp3", "clip": "door_proud",
+               "text": "Left to right, just like reading! Grandpa's going to be so proud."}]}
+   ```
+
+4. **Install them:** `python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each take to -16 LUFS under a limiter, writes `audio/voice/<clip>.mp3` and merges `audio/voice/voices.json` (exact text → clip). Running it again changes nothing; `--force` re-installs.
+5. **Attach them by exact text** in your generator: `voice.attach(scenario, json.load(open("audio/voice/voices.json")), keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))`. A reworded line simply goes unvoiced instead of saying the old words; the validator errors if a line's clip was recorded for other words and warns about takes that aren't attached.
+6. **Lines that follow lines** wait for each other: `voice.talk(line1, line2, ...)` builds one `sequence` effect whose beats wait for the clip before them, so a re-recorded take re-times itself. Never delay a line by the clip lengths before it.
+7. **Check:** `python3 tools/advkit/voice.py --report scenario.json` lists how many lines are voiced, which were reworded since recording and which clips nothing uses.
+
+Full reference: [tools/advkit/README.md → Voices](tools/advkit/README.md#voices-advkitvoice).
+
+### The older route: a batch tool with an API key
 
 The engine supports voiced narration via the ElevenLabs TTS API. A batch generation tool extracts all player-facing text from your scenario JSON and produces MP3 files.
 

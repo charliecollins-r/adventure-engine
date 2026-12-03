@@ -3,16 +3,18 @@
 Command-line tools for builders. Run them from the repository root. Node tools need Node 20+ (`npm install` in
 `client/` first: the validator and the soft-lock search bundle the real engine from there); the browser checks also
 need the dev server (`cd client && npm run dev`) and Playwright with Chromium. Python tools need Python 3.10+, NumPy,
-Pillow (and SciPy for advkit), and ffmpeg for anything that makes sound.
+Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything that makes or measures sound.
 
 ## Check and prove a scenario
 
 | Tool | What it does | Usual command |
 | --- | --- | --- |
-| `validate-scenario.mjs` | Lints a scenario for mistakes that parse fine but break play: duplicate keys, unknown ids, `use_item` without an item, missing or git-ignored files, off-screen pickups, masked hints, unused files | `node tools/validate-scenario.mjs scenarios/<id>/scenario.json` |
+| `validate-scenario.mjs` | Lints a scenario for mistakes that parse fine but break play: duplicate keys, unknown ids, `use_item` without an item, missing or git-ignored files, off-screen pickups, masked hints, unused files; voices recorded for other words (`audio/voice/voices.json`), voiced lines cut off by the next one, state changes inside chained delays, pixel-art games off their grid, patrolled rooms with nowhere to go, deaths in a `metadata.audience: "young"` game. `--showcase` adds the showcase bar as warnings (fallbacks, sounds, music, moving things and lights per room, the card, a voiced win, voiced payoffs, patrol warning time) | `node tools/validate-scenario.mjs scenarios/<id>/scenario.json [--showcase]` |
 | `softlock-search.mjs` | Explores every reachable game state with the real engine; reports soft-locks, deaths and the shortest win (`--from-dev-skip` to start a milestone from a `setting.dev_skip` shortcut). Tests: `node --test tools/test/softlock-search.test.mjs` | `node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win` |
 | `puzzle-graph.mjs` | The main puzzle chain, back from the win, as a Mermaid chart (`--all` for every step) | `node tools/puzzle-graph.mjs scenarios/<id>/scenario.json --out puzzle-graph.md` |
-| `preview-hotspots.mjs` | Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, sprite anchor, floor and character footprint on it (`--grid`, `--floor`, `--ghosts`, `--clean`) | `node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view_id> --out /tmp/view.png` |
+| `preview-hotspots.mjs` | Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, sprite anchor, floor and character footprint on it (`--grid`, `--floor`, `--ghosts`, `--clean`). `--check` proves the floor by numbers: with `--mask <floor mask>` it exits 1 when the floor leaves the painted floor (10 units in, `--inset`); it also notes where the floor reaches under a big object's base | `node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view_id> --check --mask <png> --clean --ghosts --out /tmp/view.png` |
+| `check-pixel-art.py` | Pixel-art games: proves every background and sprite sheet is drawn in whole, flat game pixels with an on-grid scale and no soft edges (exit 1 if not); headless screenshots hide GPU blur, this doesn't | `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` |
+| `check-docs.mjs` | Docs drift lint: retired facts (the old pixel-art room size and scale, the old panel size, the old bed loudness, delays timed from clip lengths...) must not come back into the guides; whoever retires a fact adds a row. Test: `node --test tools/test/check-docs.test.mjs` | `node tools/check-docs.mjs` |
 | `arrival-spots.mjs` | Fills `set_view.at` for every door into a walking view, so the hero arrives by the door that leads back | `node tools/arrival-spots.mjs scenarios/<id>/scenario.json --write` |
 
 ## Start, build and package
@@ -20,8 +22,8 @@ Pillow (and SciPy for advkit), and ffmpeg for anything that makes sound.
 | Tool | What it does | Usual command |
 | --- | --- | --- |
 | `new-scenario.mjs` | Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry; `--generated` adds a script-built package on advkit | `node tools/new-scenario.mjs <id> --title "My Adventure" [--generated]` |
-| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers, the sprite pipeline, cover collages; see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
-| `pack-scenario.mjs` | Packs a scenario into an adventure package (`packages/<id>.zip`): scenario.json, every file it uses, design.md and credits; validator-gated, PNG copies shrunk without changing a pixel, size budget | `node tools/pack-scenario.mjs scenarios/<id>` |
+| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers, the sprite pipeline, pixel-art grid reading (`pixgrid`), floors from a mask (`floors`), voices (`voice`), cover collages; see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
+| `pack-scenario.mjs` | Packs a scenario into an adventure package (`packages/<id>.zip`): scenario.json, every file it uses, design.md and credits; validator-gated, PNG copies shrunk without changing a pixel, size budget. A scenario keeps its packing options in `<scenario>/pack.json` (`{"args": ["--compact-audio", ...]}`, added after the command line's, which win; never packed); `--no-pack-json` ignores it | `node tools/pack-scenario.mjs scenarios/<id>` |
 | `optimize-png.py` | The PNG shrinker `pack-scenario.mjs` runs on the packed copies (never on the repo's files) | run by `pack-scenario.mjs` |
 | `scenario-files.mjs` | Library: which files a scenario references or leaves unused (shared by the packer and the validator) | imported, not run |
 | `check-package-in-browser.cjs` | Opens a package in the running app like a player and checks it plays from the package alone | `node tools/check-package-in-browser.cjs packages/<id>.zip [--drop]` |
@@ -43,9 +45,9 @@ See [docs/ART_GUIDE.md](../docs/ART_GUIDE.md) for prompts, sizing and placement.
 | --- | --- | --- |
 | `chiptune.py` | Renders a song written as JSON with AdLib-style FM voices to a seamlessly looping MP3 at an exact loudness | `python3 tools/chiptune.py song.json out.mp3` |
 | `sfx.py` | Stand-in effects and room beds from code (clanks, slams, drips, wind, stings, footsteps), placing real recordings and mastering | `from advkit import sfx` (or import `tools/sfx.py`) |
-| `generate-voiceover.mjs` | Batch text-to-speech for a scenario's lines through the ElevenLabs API (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`) | `node tools/generate-voiceover.mjs scenarios/<id> --dry-run` |
-| `generate-intro-speech.mjs` | Voices unvoiced `setting.intro_scenes` lines with ElevenLabs and writes the paths back | `node tools/generate-intro-speech.mjs scenarios/<id> --voice <voice_id> --dry-run` |
+| `advkit/voice.py` | **The voice route the showcases use.** Record one take per line through the ElevenLabs connector, list the takes in a takes file, and install them: trimmed, mastered to -16 LUFS, `audio/voice/voices.json` (exact text → clip). In the generator: `voice.attach` (by exact text, so a reworded line goes unvoiced), `voice.talk` (lines that wait for each other), `voice.report` (what lost its voice). See `advkit/README.md` → Voices | `python3 tools/advkit/voice.py scripts/voice_takes.json`; `python3 tools/advkit/voice.py --report scenario.json` |
+| `generate-voiceover.mjs` | The older route: batch text-to-speech through the ElevenLabs API with an API key (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`). Prefer the connector and `advkit.voice` | `node tools/generate-voiceover.mjs scenarios/<id> --dry-run` |
+| `generate-intro-speech.mjs` | Voices unvoiced `setting.intro_scenes` lines with ElevenLabs (API key) and writes the paths back | `node tools/generate-intro-speech.mjs scenarios/<id> --voice <voice_id> --dry-run` |
 
-The showcase scenarios record their voices one take per line through the ElevenLabs connector and install them with
-their own scripts (for example `scenarios/isolation/scripts/install_voice.py`); the agent guide,
-`.claude/skills/scenario-builder/SKILL.md` → Sound and Voices, describes the method.
+The agent guide, `.claude/skills/scenario-builder/SKILL.md` → Sound and Voices, describes the method. Isolation's
+`scripts/install_voice.py` and The Harvest's installers predate `advkit.voice`.

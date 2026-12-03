@@ -92,11 +92,13 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
 │   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
-│   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean)
+│   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean; --check [--mask] proves a floor)
+│   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
+│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back (+ tools/test/)
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, cover.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, cover.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
@@ -387,7 +389,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 **Sound and voice**
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
   - Keep the cues in the scenario's `voice_cues*.json`.
-  - Install takes with the scenario's installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
+  - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
 - Loudness: voices -16 LUFS, effects about -18, room beds about -20, radio Control lines -25.5. Use measure → gain → limiter. ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips (`tools/chiptune.py` does it right).
 - Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
 - Never ship a silent game: stand-in music and beds go in with the rooms.
@@ -459,7 +461,7 @@ node tools/validate-scenario.mjs scenarios/isolation/scenario.json
 node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 ```
-Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object ids used as item ids, unknown item/object/view references, ambient lights missing numeric fields, missing asset files. Warnings: off-canvas hotspots/sprite anchors, items required but never granted, flags read but never set, unconditional hints after conditional ones, unreferenced files and unused `audio/voice/` clips.
+Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object ids used as item ids, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, a line whose voice was recorded for other words (`audio/voice/voices.json`), a `depth_scale` in a pixel-art game, deaths in a `metadata.audience: "young"` game. Warnings: off-canvas hotspots/sprite anchors, items required but never granted, flags read but never set, unconditional hints after conditional ones, unreferenced files and unused `audio/voice/` clips, voiced lines cut off by the next line, state changes in chained delays, off-grid pixel-art sprites, patrolled rooms with nowhere to go. `--showcase` adds the showcase bar (agent guide → Validate and Prove Solvable). Also: `python3 tools/check-pixel-art.py <scenario.json>` (pixel-art crispness), `python3 tools/advkit/voice.py --report <scenario.json>`, `node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask>`, `node tools/check-docs.mjs`.
 
 ### Rebuild, check and prove a showcase (one command each)
 ```bash

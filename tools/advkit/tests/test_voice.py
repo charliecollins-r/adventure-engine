@@ -53,5 +53,64 @@ class Install(unittest.TestCase):
             self.assertEqual(os.path.getmtime(clip), mtime)    # already installed: left alone
 
 
+class Talk(unittest.TestCase):
+    def test_lines_wait_for_each_other_and_deeds_run_first(self):
+        a = M("One.", voice="audio/voice/a.mp3")
+        b = M("Two.", voice="audio/voice/b.mp3")
+        c = M("Three.", voice="audio/voice/c.mp3")
+        out = voice.talk(a, M("(unvoiced aside)"), b, {"type": "set_flag", "flag": "met", "value": "true"},
+                         IF([F("x")], [M("Four."), {"type": "add_item", "item": "slip"}]), c)
+        self.assertEqual(len(out), 1)
+        seq = out[0]
+        self.assertEqual(seq["type"], "sequence")
+        self.assertTrue(seq["in_view"])
+        beats = seq["beats"]
+        self.assertEqual(len(beats), 3)
+        # beat 1: the deeds first (the flag, the item branch), then the first line and its aside
+        kinds = [e["type"] for e in beats[0]["effects"]]
+        self.assertEqual(kinds, ["set_flag", "conditional_effect", "message", "message"])
+        self.assertEqual(beats[0]["effects"][1]["then"], [{"type": "add_item", "item": "slip"}])
+        # later beats wait for the voice before them, and carry only words
+        self.assertTrue(beats[1]["after_voice"] and beats[2]["after_voice"])
+        self.assertEqual(beats[1]["effects"][0]["text"], "Two.")
+        self.assertEqual(beats[1]["effects"][1]["then"], [{"type": "message", "text": "Four."}])
+        self.assertTrue(a["lock_input"] and b["lock_input"])
+        self.assertNotIn("lock_input", c)
+
+    def test_one_voiced_line_is_left_alone(self):
+        effs = [M("One.", voice="audio/voice/a.mp3"), M("Two.")]
+        self.assertEqual(voice.talk(*effs), effs)
+
+    def test_queue_lines_pass(self):
+        tree = {"objects": [{"interactions": [{"verb": "talk", "when": [F("x")], "then": [
+            M("A.", voice="audio/voice/a.mp3"), M("B.", voice="audio/voice/b.mp3")]}]}]}
+        self.assertEqual(voice.queue_lines(tree), 1)
+        then = tree["objects"][0]["interactions"][0]["then"]
+        self.assertEqual(then[0]["type"], "sequence")
+        self.assertEqual(voice.queue_lines(tree), 0)            # idempotent: a sequence is left alone
+
+    def test_reading_seconds(self):
+        self.assertAlmostEqual(voice.reading_seconds("x" * 10), 1.9)
+        self.assertEqual(voice.say_seconds("x" * 1000), 14.0)
+
+
+class Report(unittest.TestCase):
+    def test_reworded_unused_and_attachable(self):
+        vmap = {"Hello there!": "audio/voice/hello.mp3", "Old words.": "audio/voice/old.mp3",
+                "Spare.": "audio/voice/spare.mp3", "Bye.": "audio/voice/bye.mp3"}
+        scn = {"objects": [{"interactions": [{"verb": "look", "then": [
+            M("Hello there!", voice="audio/voice/hello.mp3"),
+            M("New words.", voice="audio/voice/old.mp3"),      # reworded after recording: says the old words
+            M("Bye."),                                         # a take exists, not attached
+            M("Never recorded.")]}]}],
+            "views": [{"hints": [H("Bye.", nudge="Nudge.")]}]}
+        r = voice.report(scn, vmap)
+        self.assertEqual(r["voiced"], 2)
+        self.assertEqual(r["unvoiced"], 4)
+        self.assertEqual([x["text"] for x in r["reworded"]], ["New words."])
+        self.assertEqual([x["text"] for x in r["could_attach"]], ["Bye.", "Bye."])
+        self.assertEqual(r["unused"], ["audio/voice/bye.mp3", "audio/voice/spare.mp3"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,20 +4,26 @@ A builder's agent writes a scenario's `scripts/build_scenario.py` and its art sc
 `build_<hero>.py`, `build_props.py`...) with these instead of copying helpers from another scenario. Everything here
 was lifted from Isolation's and Tilly's build scripts, made general, documented and tested.
 
-Needs Python 3.10+, NumPy, SciPy and Pillow (`sfx`/`chiptune` also need ffmpeg).
+Needs Python 3.10+, NumPy, SciPy and Pillow (`floors` also needs OpenCV; `voice`, `sfx` and `chiptune` need ffmpeg).
 
 ```python
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # from scenarios/<id>/scripts/
 from advkit.scenario import *          # the JSON helpers
-from advkit import sprites as S        # the sprite pipeline
+from advkit import sprites as S        # the sprite pipeline (painterly sprites)
+from advkit import pixgrid as P        # pixel-art games: read every picture on its own grid
+from advkit import floors, voice       # floors from a painted mask; voice takes, attach, talk, report
 from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-exported
 ```
 
 | Module | What it is |
 | --- | --- |
 | `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json` |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, pixel grids, compositing behind scenery, mask-edit merges |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talk overlays (painterly sprites) |
+| `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
+| `advkit/floors.py` | `walk_area` floors traced from a painted magenta floor mask, and `check_floor` to prove a floor stays on the painted floor |
+| `advkit/voice.py` | Install voice takes (trim, -16 LUFS), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/cover.py` | Community-card covers: `collage()` of rooms cut on a slant, `hero()` drawn into a painting at his in-game size, `fit_height()` |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
 Tests: `python3 -m pytest tools/advkit` (or `cd tools/advkit/tests && python3 -m unittest`).
@@ -119,8 +125,11 @@ fg = S.split_touching(fg, count=4)                # four figures whose hands tou
 `group=12` keeps a smoke puff or a loose blade with its frame; `count=N` splits touching figures first.
 `S.components(fg, ...)` gives `(slice, mask)` pairs if you need the positions.
 
-**4. Scale to the game,** averaging colour over the figure's own pixels (never the blue screen, which darkens thin
-or dithered art): `fs = S.scale_to(fs, 96)` (median height to 96 px; `measure="w"`/`"max"`), or `S.shrink(f, k)`.
+**4. Scale to the game.** *Painterly sprites:* average colour over the figure's own pixels (never the blue screen,
+which darkens thin or dithered art): `fs = S.scale_to(fs, 96)` (median height to 96 px; `measure="w"`/`"max"`), or
+`S.shrink(f, k)`. *Pixel-art games:* never average. A "VGA pixel art" picture is already drawn on a grid of big
+pixels; read it on that grid, one value per cell (`advkit.pixgrid`, below). Averaging is what made Isolation's first
+version blurry.
 
 **5. Line them up.**
 ```python
@@ -134,10 +143,10 @@ Anchors: `S.head_x(f)`, `S.feet_xy(f)`, `S.top_xy(f)`, `S.pole_x(f)`.
 `S.grid([right_cells, down_cells, up_cells])`. `S.steps(fs, 6)` spreads 5 frames over 6 columns. `S.mirror(f)` turns
 a figure round; `S.outline(f)` adds a dark one-pixel outline.
 
-**7. Colours.** One palette per character: `apply = S.palette(all_frames, 32)`, then `apply(sheet)`.
-Pixel-art games put everything on one grid: `S.pixelate(rgb, low=(384, 216), out=(1920, 1080), colours=48)` for a
-room, `S.snap_to_grid(box, 5)` to cut on whole game pixels, `S.upscale(f, 5)` to paste a game-pixel prop onto a
-screen-pixel sprite.
+**7. Colours.** One palette per painterly character: `apply = S.palette(all_frames, 32)`, then `apply(sheet)`.
+Pixel-art pictures keep the colours they were drawn with (no palette cut). `S.snap_to_grid(box, 4)` cuts on whole
+game pixels and `S.upscale(f, 4)` pastes a game-pixel prop onto a screen-pixel sprite. `S.pixelate()` (average a
+smooth painting down to blocks) refuses to run unless you pass `allow_average=True`: it is not for pixel art.
 
 **8. Make it belong.**
 ```python
@@ -155,6 +164,102 @@ is the same picture; `threshold=` and `pad=` tune what counts as the mouth.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
+
+## Pixel-art games: `advkit.pixgrid`
+
+The method for every picture in a `setting.pixel_art` game (ART_GUIDE → Pixel-Art Games). Gemini draws "VGA pixel
+art" on a grid of big pixels (about 2.87 raw pixels a cell for Isolation's rooms, about 5.3 for its people sheets)
+with soft edges between cells. Find the grid, read each cell at its centre, and draw the result with whole-number
+pixels. Never average, never resample by a fraction, never cut the palette.
+
+```python
+from advkit import pixgrid as P
+low, grid = P.read(P.load("backgrounds/raw/cell.webp"))      # one pixel per cell; grid = (step_x, step_y, ox, oy)
+room = P.fit(low, (480, 270))                                # crop or pad to the game size (never resample)
+P.save(P.upscale(room, 4), "backgrounds/cell.webp")          # 1920x1080, hard 4x4 pixels (lossless WebP)
+
+sheet = P.load_rgba("sprites/raw/gus_walk.png")              # a keyed sheet (S.keyed / S.soft_key first)
+frame = P.cells(sheet[y0:y1, x0:x1], P.grid_of(sheet[..., :3]), off=(y0, x0))  # read on the SHEET's grid
+```
+
+- `grid_of(rgb, step=None)` measures the cell size; pass `step=` when a picture is too plain to measure (a bare wall)
+  and the phase is still fitted. A state edit (the same room with one change) is read on the ROOM's grid, so its
+  cells line up with the room's: `P.sample(edit, *room_grid)`.
+- Sprites go in at `scale` = (960 / game width) / k for a sheet drawn with k sheet pixels per game pixel: 2.0 for a
+  one-pixel-per-game-pixel sheet in a 480-wide game, 0.5 for a 4x sheet. Never 2.3 or 2.5: the validator warns.
+- **Prove it without eyes:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks every background
+  and sheet is drawn in whole, flat game pixels (`P.flat_share`) with no soft edges, and exits 1 if not. Headless
+  screenshots hide GPU blur, so this, not a screenshot, is the proof.
+
+Isolation's `scripts/pixgrid.py` is the original; the functions have the same names and signatures.
+
+## Floors: `advkit.floors`
+
+Don't eyeball a floor. Add one runbook step per walking room: attach the painting and ask "Paint every bit of open
+floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing." Save the
+result as `backgrounds/edit_masks/<room>_floor.png` (a working file, never shipped). Then:
+
+```python
+from advkit import floors
+view["walk_area"] = {**floors.walk_area_from_mask("backgrounds/edit_masks/cell_floor.png", inset=14),
+                     "depth_scale": {...}}                    # floor, plus `blocked` for a table in the middle
+assert not floors.check_floor(view["walk_area"]["floor"], "backgrounds/edit_masks/cell_floor.png", inset=10)
+```
+
+`floor_from_mask(mask, inset=14, simplify=4)` traces the largest painted floor `inset` units in from its edge
+(docs/WALKABLE_AREAS.md), in 960x720 units. Then run `node tools/preview-hotspots.mjs <scenario> <view> --check
+--mask <png> --ghosts` (exit 1 when the floor leaves the painted floor) and look once at the ghosts picture.
+
+## Voices: `advkit.voice`
+
+One route for every scenario: ElevenLabs through the connector (one take per line), then this module.
+
+**1. Install.** A takes file lists each raw take (kept untouched in `audio/voice/source/`), its clip name and the
+line's exact text as the game shows it (no acting cues):
+
+```json
+{"target_lufs": -16,
+ "takes": [{"take": "audio/voice/source/r6/lock_no_clue.mp3", "clip": "lock_no_clue",
+            "text": "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!"}]}
+```
+
+`python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each
+take to -16 LUFS under a limiter (measure, gain, limit: never one-pass loudnorm), writes `audio/voice/<clip>.mp3` and
+merges `audio/voice/voices.json` (exact text → clip). Installed clips are left alone unless `--force`; optional
+`start` cuts a spoken cue off the head, `fx` adds ffmpeg filters (a voice through a door). In Python:
+`voice.install(takes)`, `voice.master(src, dst, target=-16)`, `voice.lufs(path)`.
+
+**2. Attach by exact text** in the generator, after the JSON is built:
+
+```python
+voices = json.load(open("audio/voice/voices.json"))
+voice.attach(scenario, voices, keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))
+```
+
+A reworded line simply goes unvoiced: never mis-voiced. The validator errors on a line whose `voice` was recorded for
+other words, and warns about takes that exist but aren't attached.
+
+**3. Lines that follow lines.** One clip plays at a time and a new voice stops the last. Never hand-time the next line
+from a clip's length:
+
+```python
+then = voice.talk(M("Psst. Pipe's open.", voice="audio/voice/p1.mp3"),
+                  M("Who's there?", voice="audio/voice/g1.mp3"), SF("met_preacher"),
+                  M("A friend.", voice="audio/voice/p2.mp3"))
+voice.queue_lines(scenario)        # or: every effect list in the scenario that says two or more voiced lines
+```
+
+`talk()` returns one `sequence` effect: each voiced line is a beat that waits for the clip before it (`after_voice`,
+plus `gap=0.4` s), unvoiced lines and sounds ride with the line before them, all state changes run in the first beat
+(so walking out mid-talk, `in_view`, drops only words), and every line but the last locks input. It replaces the
+hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Isolation's generator carries. For staging
+that must last as long as a line (a pose held while she speaks), `voice.seconds(clip, root)` reads a clip's length
+and `voice.say_seconds(text, voices)` falls back to the engine's reading time for unrecorded lines.
+
+**4. Check.** `python3 tools/advkit/voice.py --report scenario.json` (or `voice.report(scenario, voices)`) prints how
+many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
+put it in the scenario's `make.py check`. **Freeze the words before recording:** record after the script audit and the
+first panel round, payoffs first (opening, combination, solve, win), the rest in one batch.
 
 ## Sound and music
 
