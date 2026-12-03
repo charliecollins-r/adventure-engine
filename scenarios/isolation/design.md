@@ -9,6 +9,7 @@ whole design; nothing here lives only somewhere else.
 | `scenario.json` | The game. Generated: edit `scripts/build_scenario.py`, never the JSON |
 | `walkthrough.md` | The whole escape, step by step and day by day (spoilers), generated from the playthrough route |
 | `puzzle-graph.md` | The main puzzle chain as a Mermaid chart: what each step needs, does and gives |
+| `FEATURES.md` | A learner's map: each thing you see or hear, its id in `scenario.json`, its schema section and the generator function that writes it |
 | `scripts/README.md` | How every file is built, the one-command rebuild (`scripts/make.py`) and the proof commands |
 | `audio/CREDITS.md` | Who made each recording |
 

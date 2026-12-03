@@ -28,6 +28,8 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
 (async () => {
   const g = await L.start(); await g.p.click('button:text-is("Debug ON")');
+  // the Curator sighting (Security Hub) and its scare in the Stasis Hold take over the camera; features.cjs tests them
+  await g.p.evaluate(() => window.__engine.runEffects(['curator_glimpsed', 'curator_seen_in_hold'].map((flag) => ({ type: 'set_flag', flag, value: 'true' }))));
   const feet = () => g.p.evaluate((vp) => { const d = [...document.querySelectorAll('div')].find((d) => /character_/.test(d.style.backgroundImage)); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.x - vp.x + r.width / 2, y: (r.y - vp.y + r.height) / 0.75, set: (d.style.backgroundImage.match(/character_\w+/) || [''])[0], z: +d.style.zIndex, flip: d.style.transform, h: r.height }; }, g.vp);
   const topIdAt = (x, y) => g.p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const h = el && el.closest('[data-object-id]'); return h ? h.getAttribute('data-object-id') : (el && el.closest('[data-object-hotspot]') ? '__hotspot__' : null); }, [g.vp.x + x, g.vp.y + y * 0.75]);
   // Walk until settled; returns all samples.

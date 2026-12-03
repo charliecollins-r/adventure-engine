@@ -455,7 +455,7 @@ def drone_flyin():
 
 # ── Round-1 panel: Kroll and Dunleavy in the corridor behind the shower bars, the painted bars in front of them ──
 BARS_BOX = (390, 125, 480, 265)                # game px region of the bars and the corridor behind them
-GUARDS = {'kroll': (466, 259, 110), 'dunleavy': (429, 259, 108)}   # feet bottom-centre (game px) and height
+GUARDS = {'kroll': (457, 259, 110), 'dunleavy': (421, 259, 108)}   # feet bottom-centre (game px) and height: both faces inside the frame
 def shower_guards():
     sa, comps = staff_frames()
     ksl, km = comps[4]                                      # the guard's first frame: standing still
@@ -475,7 +475,7 @@ def shower_guards():
         if mirror:
             f = np.ascontiguousarray(f[:, ::-1])
         lit = f.copy()
-        lit[..., :3] = np.clip(f[..., :3].astype(float) * np.array([0.62, 0.72, 0.70]), 0, 255).astype(np.uint8)   # the corridor's dim green light
+        lit[..., :3] = np.clip(f[..., :3].astype(float) * np.array([0.78, 0.86, 0.83]), 0, 255).astype(np.uint8)   # the corridor's green light (dimmer read as ghostly)
         paste(cell, lit, int(round(fx - f.shape[1] / 2 - x0)), fy - f.shape[0] - y0)
     him = cell[..., 3] > 0
     cell[him & front, :3] = region[him & front].astype(np.uint8)   # the painted bars in front of them

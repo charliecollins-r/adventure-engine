@@ -24,7 +24,7 @@
                                                              [AIRLOCK BAY] (END)
 ```
 
-> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (it opens when the override's alarm sounds).
+> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (it opens when the override's alarm sounds). After the alarm, hunter drones wait behind the side doors (Stasis Hold, lab, Security, and the morgue and archive off the Feeding Station): the first Move on each of those doors stops at the threshold with a warning (`door_warned_*`), only a second Move goes in and is caught. The Feeding Station stays safe, and if the Keth-Vari was promised or fed it calls him back to its cage for the scratched route.
 > **Feeding Station** is a secondary hub with 3 exits: back to Corridor, rear passage to Morgue, right door to Specimen Archive.
 > **Processing Lab** and **Security Hub** are dead ends: back to Corridor only. The lab has the terminal close-up; the hub's console opens the camera feeds (`act1_security_cctv`).
 > **Danger on the first floor:** the first visit to the Security Hub plays the Curator sighting and starts the hunter drone's sweep (Stasis Hold, Corridor, Feeding Station, Archive, every 45 s). Hide in your old pod or behind the archive benches, or leave the room. After the override, hunter drones wait in every side room except the Feeding Station.

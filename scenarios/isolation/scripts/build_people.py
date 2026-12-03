@@ -50,8 +50,31 @@ def cell(f):
     c[H - f.shape[0]:, x0:x0 + f.shape[1]] = f
     return c
 LOOP = [0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]
-Image.fromarray(np.concatenate([cell(pf[i]) for i in LOOP], axis=1), 'RGBA').save('sprites/preacher.png')
-print(f'preacher: frame {W}x{H}, {len(LOOP)} columns')
+# He stands in the NEXT cage, behind the yard's right-hand fence: the painted chain-link is copied back over him (like
+# Dunleavy behind the gate, build_props.py), so the mesh's wires cross his whole body, not only his hands. His feet sit
+# a few pixels above the fence's base line (the dark diagonal, about y = 218 + 0.8 (x - 418) in game px), which is what
+# puts him on the far side of it. The scenario places the sprite's bottom-centre at PREACHER_FEET (x 2, y 8/3: units).
+PREACHER_FEET = (430, 220)                     # game px
+def fence_over(frames):
+    yard = np.asarray(Image.open('backgrounds/yard.webp').convert('RGB'))[2::4, 2::4]
+    x0, y0 = PREACHER_FEET[0] - W // 2, PREACHER_FEET[1] - H
+    bg = yard[y0:y0 + H, x0:x0 + W].astype(int)
+    lum = bg.sum(2)
+    smooth = ndimage.median_filter(lum, size=5)
+    wire = (lum - smooth) > 70                         # the wires' bright highlights only (their dark outlines would bury him)
+    xx = np.arange(W)[None, :] + x0
+    wire &= np.broadcast_to(xx > 401, wire.shape)       # right of the corner post: the side fence only
+    out = []
+    for f in frames:
+        c = f.copy()
+        him = c[..., 3] > 0
+        c[him & wire, :3] = bg[him & wire]
+        out.append(c)
+    return out
+cells_ = fence_over([cell(pf[i]) for i in range(len(pf))])
+Image.fromarray(np.concatenate([cells_[i] for i in LOOP], axis=1), 'RGBA').save('sprites/preacher.png')
+print(f'preacher: frame {W}x{H}, {len(LOOP)} columns, feet at game px {PREACHER_FEET} '
+      f'(units {(PREACHER_FEET[0] - W // 2) * 2 + W}, {PREACHER_FEET[1] * 720 / 270:.1f})')
 
 # ── Faces at the door: a sliver in the painted slit, and a talking head for the conversation ──
 COLS = [(129, 397), (408, 683), (693, 968), (978, 1247)]       # neutral, talking, glance, frown

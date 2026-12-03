@@ -64,7 +64,8 @@ def art():
 
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
-    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py'):
+    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
+                   'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
 
 # ---- the steps that write scenario.json, as functions of the folder they work in (the real one or a copy) -------
@@ -188,12 +189,15 @@ def idempotence():
 # ---- prove: the soft-lock milestones ------------------------------------------------------------------------------
 # The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
 # joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
-# (running out only kills, and checkpoints recover). The first floor (the upper deck) is not proven exhaustively yet.
+# (running out only kills, and checkpoints recover). The first floor is proven from the wake-up's second half on
+# (dev_skip 4 and 5, exhaustive, maze left out); the start-to-gap leg is still too big to finish (see CLAUDE.md).
 INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
 MILESTONES = [
     ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
     ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+    ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true']),
+    ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
 ]
 
 def prove():

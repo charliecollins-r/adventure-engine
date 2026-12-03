@@ -2,17 +2,38 @@
 
 ## Story Synopsis
 
-Tilly (about eight) is playing hide-and-seek with Biscuit the cat in Grandpa's cosy attic on a rainy evening. The little round attic door clicks shut behind her, and it has one of Grandpa's puzzle locks: six colored buttons. Grandpa calls up that the cocoa is ready and that she can solve it. No danger, no deaths: just a warm room, a few toys and a friendly first-person voice.
+Tilly (about seven) is in Grandpa's cosy attic on a rainy evening, with Biscuit the cat asleep on her pouf. Grandpa has
+turned the little round attic door into one of his puzzles, on purpose: whoever opens it gets the first cup of cocoa.
+He has hidden clues all over the attic. No danger, no deaths: a warm room, a few toys, a friendly first-person voice,
+and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
-Difficulty: easy. About 10 minutes. Every line is short and in Tilly's voice; hints always say the next step plainly.
+The opening is the room itself: play fades into the drawn attic and Tilly says her three intro lines (only the first
+is voiced so far; the other two hold clicks for their reading time).
+
+Difficulty: easy (2/10). 5 to 15 minutes. One smart click (`setting.simple_verbs`): a click handles a thing when it
+answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next
+names the step.
 
 ## Puzzle Chain
 
-1. **Magnet fishing (combination).** A brass key glints in a crack between the floorboards, too deep for fingers. Take the horseshoe magnet from the toy shelf and the yo-yo from the rocking horse's ear, combine them into a Magnet on a String, use it on the crack: Little Brass Key (star on the bow).
-2. **Star key, star chest.** Use the key on the star-painted toy chest. It opens into a close-up.
-3. **Balloon code (read in the room).** Inside the chest, Grandpa's crayon drawing shows the round door with four balloons: red, yellow, blue, green. Hand the door: the colored-button keypad. Enter Red, Yellow, Blue, Green. Wrong tries just blink and reset; two misses point back to the toy chest. Click the open door: "Cocoa Time!" win.
+1. **Magnet fishing (combination).** A brass key glints in a crack between the floorboards, too deep for fingers.
+   Take the horseshoe magnet from the toy shelf and the yo-yo from Pepper the rocking horse's ear, combine them into a
+   Magnet on a String, use it on the crack: she kneels, fishes, and comes up with the Little Brass Key (a star on its
+   bow). Biscuit opens one eye.
+2. **Star key, star chest.** Use the key on the star-painted toy chest: it opens, and the close-up shows what's inside.
+3. **Balloon code.** Grandpa's crayon drawing is pinned inside the lid: the round door with four balloons over it, red,
+   yellow, blue, green from left to right. The line points at the balloons; it never reads the colours out. Taking the
+   drawing puts it in her items.
+4. **The colour lock.** The door's panel has eight round buttons in six colours (two yellows and two blues, which count
+   the same). Press red, yellow, blue, green. The first try is from memory; after it (or once she holds the drawing up
+   to the door) the lock shows the drawing above the keys. Wrong tries boop and reset; two misses point back up the
+   chain, wherever she is in it. The lock never locks.
+5. **Out.** Click the open door: she walks up through it, Biscuit trots after her, and the cocoa painting ends the game
+   (20 of 20 stars).
 
-Objects: round door, toy shelf, rocking horse (Pepper), floor crack, toy chest, Biscuit the cat, round window, Grandpa's armchair; close-up: drawing, teddy (Mr. Buttons), toy boat.
+Objects: round door, toy shelf, rocking horse (Pepper), floor crack, toy chest, Biscuit, round window, Grandpa's
+armchair; close-up: the drawing, the teddy (Mr. Buttons), the toy boat. Every physical action has a pose: the tug on
+the locked lid, the ride on Pepper, the climb into the armchair, the kneel at the crack (fishing, and the raisin gag).
 
 ## Image Descriptions & Generation Prompts
 
@@ -38,12 +59,17 @@ Paste each prompt into Gemini as written. Backgrounds are painterly gouache; ite
 > **Gemini Prompt**: `VGA pixel art inventory icon in the style of 1990s Sierra On-Line King's Quest V and VI: visible square pixels, limited palette, crisp dark outlines. A tiny shiny brass key with a five-pointed star cut into its round bow. One isolated object centered in a square frame with a generous empty margin. Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text, no other objects. Absolutely no blue tones anywhere on the object itself.`
 
 ## Voice Recording Priorities
-- Intro line 3: "Grandpa says the cocoa is ready. But the door has a funny lock with colored buttons. I need to work it out!"
-- Drawing (LOOK): "Grandpa drew our round door with four balloons on top. Left to right: RED, YELLOW, BLUE, GREEN. That's the door code!"
-- Floor crack (magnet): "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!"
-- Door (TALK, locked): Grandpa's answer, "It's a puzzle door, Tilly! You can do it!"
 
-## Bringing the Attic to Life (added after the first build)
+34 lines are voiced (Aspyn, Eleven v4, one take each). Still to record, most important first (the exact texts are in
+`scripts/build_scenario.py`; a recorded clip is wired by its file name):
+1. The opening's lines 2 and 3 (the premise and "Okay, Tilly. Think!").
+2. The hints (the engine plays `ViewHint.voice` / `nudge_voice`): a child who can't read leans on the ? button.
+3. Grandpa through the door: a second voice, muffled as if from downstairs.
+4. The lock's first-miss and two-miss lines, "Left to right, just like reading!", the idea line ("Ooh! What if I tie
+   my magnet to my yo-yo?"), the drawing on the door, the drawing missed, Biscuit's "Even SHE is impressed!".
+5. The item replies and her catch-all lines.
+
+## Bringing the Attic to Life (history: added after the first build)
 
 Already in, with no new art: rain on the roof (`audio/attic_rain.mp3`), music-box chimes for picking up, combining and winning (`audio/pickup.mp3`, `combine.mp3`, `win.mp3`), all from `scripts/make_ambience.py`; the lantern, lamp and window glow and the key glints in the crack (`ambient_lighting`); rain running down the round window (`sprites/window_rain.png`, 8 frames from `scripts/draw_window_rain.py`). 30 of the 55 lines are voiced (Aspyn, Eleven v4, one take each).
 
@@ -72,7 +98,7 @@ Done (Nov 2026): both edits are in. From these I cut two sprites: the open door,
 
 Send the results as they are; I key the blue, trim, line the frames up on the feet and place them in the room.
 
-## Pass 2 art (Dec 2026)
+## Pass 2 art (history, Dec 2026)
 
 1. **Magnet and key glint painted out**: attach `backgrounds/edit_masks/attic_magnet_glint_masked.png`. "Repaint ONLY the two solid magenta areas of this painting, and keep every other pixel exactly as it is. Paint what is behind them: on the shelf, the bare wooden shelf top and the wall behind it (no magnet); in the floor crack, the dark empty gap between the boards (no key, no sparkle). Match the painting's brushwork, outline and light. No magenta left anywhere."
 2. **The toy chest open**: attach `backgrounds/edit_masks/attic_chest_open_masked.png`. "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. The magenta covers the top of the blue star-painted toy chest and the wall above it. Paint the chest's domed lid swung open and leaning back against the wall, its inside showing, with a teddy bear's ears and the top of a striped toy sailboat peeking out. Same chest, same blue and gold stars, same brushwork, outline and lantern light. No magenta left anywhere."

@@ -722,6 +722,11 @@
   "wait": 1200
  },
  {
+  "do": "choose",
+  "label": "Thank you, Preacher",
+  "wait": 1200
+ },
+ {
   "do": "interact",
   "obj": "vent_grille",
   "verb": "hand"
@@ -784,6 +789,6 @@
   "do": "interact",
   "obj": "left_gate",
   "verb": "move",
-  "wait": 7500
+  "wait": 11000
  }
 ]

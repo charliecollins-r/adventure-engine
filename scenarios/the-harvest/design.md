@@ -1,18 +1,28 @@
 # The Harvest — Scenario Documentation
 
-## Story Synopsis
+## Story Synopsis (as built)
 
-You are a deep-space salvage operator aboard the *Outrider*, a one-person recovery vessel working the fringes of explored space. You responded to an automated distress beacon — standard salvage protocol. What you found was not standard. A massive alien vessel, kilometers long, organic and mechanical in equal measure, drifting in orbit above an uncharted planet. You docked. You boarded. You blacked out.
+You are the pilot of the *Outrider*, out on a routine spacewalk at relay satellite LUMEN-7, high above Earth, with a deadpan android dispatcher in your ear and easy-listening rock on your helmet radio. The satellite's boards have vanished from their sockets: not pulled, not burnt, just gone. Then the stars go out. A living harvester ship, kilometres long, slides over you, and the beam takes you.
 
-You wake in a stasis pod — one of hundreds, stacked in a cavernous hold like specimens in a collection jar. Most pods hold dead things: creatures from dozens of worlds, preserved in amber-like fluid. Some are fresh. The ship belongs to **The Choir** — tall, eyeless bio-mechanical drones that communicate through subsonic resonance. They are harvesters. Worker-bees serving an ancient intelligence called **The Convergence** — an entity so old it predates most stars. The Convergence consumes the energy of planets. It arrives, seeds its infrastructure, drains the world to a husk, and moves on. It has done this across galaxies for eons. The Choir are its hands: they collect specimens before each harvest (cataloging biodiversity the way a logger might photograph a forest before clear-cutting it), maintain the harvesting infrastructure, and eliminate interference.
+You wake wet and cold in a cracked stasis pod among thousands of stolen specimens. The ship belongs to **the Choir**, who are not on the ship so much as they *are* the ship: every wall listens, every vein sings. They catalogue a world before **the Convergence** drains it, and the world on the list is Earth. The tag hanging by your pod is a countdown: seven marks, six already dark.
 
-You are small — roughly knee-height to The Choir, a compact, resourceful creature in a world built for beings three times your size. Your stature is both your greatest advantage and your deepest limitation: you can squeeze through ventilation shafts, hide inside machinery housings, and access floor-level maintenance panels the Choir never bother to lock. But you can't reach high consoles, move heavy equipment, or overpower anything on this ship. Every room is a vertical puzzle — what you can't reach, you must find another way to get.
+Act 1 is the way out. Steal a scalpel-edged probe, cut a strap, unhook a carcass hook and make a grappling line to reach the cataloguer's ledge and read its code. Wake the Security Hub (and watch the thing you come to call the Curator find your empty pod on its monitors), dodge the hunter drone it sends, befriend or ignore a caged, telepathic Keth-Vari, arm and press the Emergency Override, and drop into the vents as the alarm goes off. Below lies the Colony: a 180-screen living maze of breathing ducts, Wardens, a Queen and the Purge Core, ending at the airlock window with Earth beneath you.
 
-Your pod malfunctioned. You're loose on a ship full of things that want you back in the jar. Below you, a planet is being consumed alive — its former civilization already reduced to empty ruins and warped echoes. And somewhere on that dying world, those former inhabitants built something to fight back. They failed. But their weapon is still down there.
+## Act 1 as built, on one screen
+
+| Part | Where | What happens | Read more |
+|---|---|---|---|
+| The opening | `intro_spacewalk`, `intro_panel_closeup`, cutscene `abduction` | A playable spacewalk and radio banter, the empty panel, the stars going out, the beam, the wake-up | [`FEATURES.md`](FEATURES.md) |
+| The first floor | Stasis Hold, corridor, lab, Security Hub (+ CCTV), Feeding Station, morgue, archive | Probe, strap and hook, the gap, the glyph code, the sighting and the hunt, the Keth-Vari, the override, the alarm escape | [`act1-level-design.md`](act1-level-design.md), [`walkthrough.md`](walkthrough.md) |
+| The vent maze | `act1_v6_*` (180 screens) | Breath, Wardens, the Vesk court, the Queen's vow, the Purge Core, the airlock window | [`vent-maze-design.md`](vent-maze-design.md) |
+
+**Difficulty**: Hard | **Play time**: Act 1, a few hours (not timed yet) | **Built**: Act 1 only; Acts 2-5 below are a draft.
+
+## The original pitch (draft for Acts 2-5)
+
+> The rest of this document is the original five-act design, written before Act 1 was built. Its hero (a knee-high salvage operator above an uncharted planet) is not the game's hero any more; read it as a draft for the acts still to come.
 
 Five acts. Fifty views. Thirty patterns. Multiple endings — from selfish escape to galactic sacrifice. Items found in the first hour are the key to survival in the tenth. Every choice matters. Some close doors forever.
-
-**Difficulty**: Extreme | **Estimated Time**: 8–10 hours | **Patterns Used**: 30 (all, many multiple) | **Flagship scenario** — 50 views, ~180 objects, ~68 items (50 base + 18 combinations), 6 endings
 
 ---
 

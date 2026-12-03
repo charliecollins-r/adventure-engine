@@ -1112,6 +1112,11 @@
    {
     "type": "set_view",
     "view": "chow_hall"
+   },
+   {
+    "type": "set_flag",
+    "flag": "tank_warned",
+    "value": "true"
    }
   ],
   "steps": [
@@ -1257,7 +1262,59 @@
     "verb": "move"
    }
   ],
-  "wait": 7500
+  "wait": 5000
+ },
+ {
+  "name": "win-end-card",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 40000
  },
  {
   "name": "death-bed-check",
@@ -1388,5 +1445,188 @@
   "patrols": true,
   "advance": 27,
   "wait": 900
+ },
+ {
+  "name": "r4-door-look-yard-hour",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cell_door",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "r4-dunleavy-calls-yard",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "say",
+    "value": "none"
+   }
+  ],
+  "advance": 50,
+  "wait": 1500
+ },
+ {
+  "name": "r4-preacher-behind-fence",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "preacher_yard",
+    "verb": "look"
+   }
+  ]
+ },
+ {
+  "name": "r4-kroll-torch-between-saws",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cover",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "vent_grille",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "wait": 9500
+ },
+ {
+  "name": "r4-goodbye-preacher",
+  "effects": [
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_state",
+    "object": "bunk",
+    "state": "dummy"
+   },
+   {
+    "type": "show_object",
+    "object": "dummy_in_bunk"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "cut"
+   },
+   {
+    "type": "set_state",
+    "object": "toilet",
+    "state": "dry"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Grille's off"
+   }
+  ],
+  "wait": 3000
+ },
+ {
+  "name": "r4-tank-near-miss",
+  "effects": [
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Get your own"
+   }
+  ]
  }
 ]

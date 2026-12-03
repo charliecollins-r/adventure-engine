@@ -71,7 +71,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -85,7 +85,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, morning: the showers
 
 - Use your hand on the **Cell Door**. *The door bangs. "Shower, Mulvaney. Hands through the slot." Cuffs on, and Kroll walks me down the tier himself.*
-- Look at the **Bars**. *Through the bars, Dunleavy and Kroll, with their backs to me. I keep my head down and my ears open.*
+- Look at the **Bars**. *Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.*
 - Look at the **Shower**. *A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles.*
 - Look at the **Drain**. *A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine.*
 - Use your hand on the **Drain**. *I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh.*
@@ -98,9 +98,9 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, evening: the chow hall
 
 - Use your hand on the **Cell Door**.
-- Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people.*
+- Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a…*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *Shoes, out of the side of his mouth: "Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
+- Talk to the **Serving Line**. *Shoes: "Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Talk to **Tank**.
 - Say: *"It's your cornbread"* *I slide it over. Tank nods once. In here that's a friendship. I'll take it.*
@@ -131,7 +131,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, morning: the bribe (a yard day)
 
 - Use your hand on the **Toilet**. *I fish the mirror out from behind the bowl. Damp, but it still throws the light.*
-- Talk to **Shoes**. *"Heard my radio's playing in Ruiz's cell." Shoes shrugs. "Hope it bought you something good, D-14."*
+- Talk to **Shoes**. *Shoes slides the tray in without a word. Not even "morning". Then, flat: "Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14."*
 - Use the **Dunleavy's Marker** on the **Cell Door**. *I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. "Ruiz... cleared it?" "Courtesy of D-14," I say.*
 - Use your hand on the **Cell Door**.
 - Say: *"Yard. Yes."* *"Hands through the slot." Cuffs, a walk up two flights of stairs, and then: sky.*
@@ -165,6 +165,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Floor Grille**. *The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.*
 - Talk to the **Toilet**.
 - Say: *"Grille's off"* *A long pause. A cough. "Then what are you still doing talking to a toilet, son?"*
+- Say: *"Thank you, Preacher"* *"Abel. Name's Abel. Thirty-one years, and nobody's called me it." A pause. "Go on."*
 - Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
 - Use the **Pencil Stub** on the **Request Form**.
 - Say: *"Tonight, I can finish it"* *"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you." I fold it twice.*

@@ -60,6 +60,11 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   const j = await L.start(); g.b = j.b; g.p = j.p; g.vp = j.vp; g.verb = j.verb;
   await L.setVerb(g, 'hand');
   const gap = await g.p.$('[data-object-id="platform_gap"]'); const gb = await gap.boundingBox();
+  // the first try only sizes up the jump (a warning, no death)
+  await g.p.mouse.click(gb.x + gb.width / 2, gb.y + gb.height / 2);
+  const eye = await L.msg(g);
+  if (!/landing would/.test(eye || '') || await g.p.evaluate(() => window.__engine.isGameOver())) fail(`no warning before the leap: ${eye}`); else ok('the first try sizes up the jump: a warning, no death');
+  await L.dismiss(g); await g.p.waitForTimeout(400);
   await g.p.mouse.click(gb.x + gb.width / 2, gb.y + gb.height / 2);
   let sawFall = false, overEarly = false;
   for (let i = 0; i < 40 && !sawFall; i++) {

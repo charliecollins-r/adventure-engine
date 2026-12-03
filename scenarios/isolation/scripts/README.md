@@ -2,7 +2,7 @@
 
 Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
 `sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
-Re-run them after any change; they always produce the same files. `scenario.json` is generated too: **edit
+Re-run them after any change; they always produce the same files. To find which function writes a given moment, see [`FEATURES.md`](../FEATURES.md). `scenario.json` is generated too: **edit
 `build_scenario.py`, never the JSON.**
 
 ## One command

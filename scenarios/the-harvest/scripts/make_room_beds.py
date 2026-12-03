@@ -13,6 +13,19 @@ Idempotent: originals are kept in audio/source/ (copied there the first time) an
                               drone that breathes slowly, with far-off hull groans and ticks. -20 LUFS, a 60 s loop.
   audio/ambient_feeding.mp3   the Feeding Station's own bed: the energy barrier's hum and crackle, wet drips into the
                               troughs and an occasional gurgle. -20 LUFS, a 40 s loop.
+  audio/ambient_lab.mp3       the lab's bed, cut to a seamless 90 s stereo loop from the first part of the original 10-minute
+                              recording and mastered to -20 LUFS (it was -14.6, about 5 dB over every other bed, and 9.6 MB).
+                              Source: audio/source/ambient_lab.mp3.
+  audio/ambient_stasis_hold.mp3  the Stasis Hold's own bed (and its cataloguer close-up's): a pod hum, slow drips of
+                              stasis fluid and a low pump like a heartbeat. -21 LUFS, a 48 s loop.
+  audio/ambient_morgue.mp3    the morgue (it was silent): a refrigeration compressor's cold hum, now and then a tick of
+                              cooling metal and a far drip. -24 LUFS, a 45 s loop.
+  audio/ambient_archive.mp3   the Specimen Archive: a low drone under a crystalline shimmer (slowly beating high partials).
+                              -21 LUFS, a 40 s loop.
+  audio/curator_steps.mp3     the distant footsteps, mastered to -26 LUFS with the top cut and a long tail, so they are felt
+                              through the hull (they were -40.8 LUFS, 20 dB under the room). Source: audio/source/curator_steps.mp3.
+  audio/score.mp3, audio/death_sting.mp3   mastered to -20 LUFS (they were -16.7 and -25.4: the score sting was louder than
+                              the pickup it follows, the generic death sting quieter than the per-death clips).
 All synthesised here with tools/sfx.py; CC0 (made for this project).
 """
 import os, shutil, subprocess, sys
@@ -123,3 +136,74 @@ for at_s in (12.0, 29.5):                                       # the trough gur
         gl = b if k == 0 else np.concatenate([gl, b * rng.uniform(0.4, 1.0)])
     bed += sfx.at(gl, at_s, L, gain=0.5)
 save_loop(bed, 'audio/ambient_feeding.mp3', -20)
+
+
+# ── levels (round 2) ──
+ff_master(keep('curator_steps.mp3'), 'audio/curator_steps.mp3', -26,
+          'lowpass=f=1400,aecho=0.8:0.6:180|420:0.35|0.2,apad=pad_dur=1.2')
+ff_master(keep('score.mp3'), 'audio/score.mp3', -20)
+ff_master(keep('death_sting.mp3'), 'audio/death_sting.mp3', -20)
+
+
+def load_stereo(path, start, secs):
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(start), '-t', str(secs), '-i', path, '-ac', '2',
+                          '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, '<f4').astype(np.float64).reshape(-1, 2)
+
+
+def save_stereo_loop(x, out, lufs, secs, xf=3.0):
+    """Fold the last xf seconds over the start (equal-power), then master with a plain gain like save_loop."""
+    n, m = int(secs * SR), int(xf * SR)
+    y = x[:n].copy()
+    ramp = np.sqrt(np.linspace(0, 1, m))[:, None]
+    y[:m] = y[:m] * ramp + x[n:n + m] * np.sqrt(1 - ramp ** 2)
+    raw, wav = out + '.f32', out + '.tmp.wav'
+    y.astype('<f4').tofile(raw)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', raw, wav], check=True)
+    gain = lufs - sfx.loudness(wav)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false',
+                    '-ar', str(SR), '-c:a', 'libmp3lame', '-q:a', '3', out], check=True)
+    os.remove(raw); os.remove(wav)
+    print(f'{out}: {sfx.loudness(out):.1f} LUFS, {os.path.getsize(out) / 1e6:.1f} MB')
+
+
+# ── the lab: a 90 s loop, at the other beds' level ──
+save_stereo_loop(load_stereo(keep('ambient_lab.mp3'), 5, 94), 'audio/ambient_lab.mp3', -20, 90)
+
+# ── the Stasis Hold ──
+L = 48
+tt = sfx.t(L + 2)
+pods = sfx.hum(L + 2, f=55, buzz_amt=0.15) * (0.8 + 0.2 * np.sin(2 * np.pi * tt * (4 / L)))
+pods += np.sin(2 * np.pi * 220.5 * tt) * 0.03 * (0.5 + 0.5 * np.sin(2 * np.pi * tt * (3 / L)))   # a faint glassy overtone
+air = sfx.norm(sfx.band(sfx.noise(L + 2, kind='brown'), 40, 500)) * 0.25
+bed = seamless(pods + air, L)
+beat = sfx.band(np.sin(2 * np.pi * 48 * sfx.t(0.35)) * sfx.decay(0.35, 0.08), 30, 200)
+for k in range(int(L / 1.6)):                                   # the pump: lub-dub every 1.6 s, slow and low
+    bed += sfx.at(beat, k * 1.6, L, gain=0.55) + sfx.at(beat, k * 1.6 + 0.28, L, gain=0.35)
+for at_s, p, g in ((3.2, 0.8, 0.5), (11.7, 0.7, 0.4), (19.9, 0.85, 0.45), (28.4, 0.75, 0.5), (37.1, 0.8, 0.35), (44.0, 0.7, 0.4)):
+    d = sfx.drip(p)                                             # stasis fluid, dripping into the channel
+    bed += sfx.at(d, at_s, L, gain=g * 0.7) + sfx.at(d, at_s + 0.14, L, gain=g * 0.2)
+save_loop(bed, 'audio/ambient_stasis_hold.mp3', -21)
+
+# ── the morgue ──
+L = 45
+tt = sfx.t(L + 2)
+comp = (np.sin(2 * np.pi * 60 * tt) * 0.5 + np.sin(2 * np.pi * 120 * tt) * 0.2 + np.sin(2 * np.pi * 180 * tt) * 0.06)
+comp *= 0.85 + 0.15 * np.sin(2 * np.pi * tt * (2 / L))
+cold = sfx.norm(sfx.band(sfx.noise(L + 2, kind='brown'), 80, 900)) * 0.12
+bed = seamless(comp * 0.6 + cold, L)
+for at_s in (8.4, 26.9, 38.2):                                  # cooling metal ticks
+    bed += sfx.at(sfx.band(sfx.clank(2.2, 0.2), 1500, 6000) * 0.12, at_s, L)
+for at_s in (15.5, 33.0):
+    bed += sfx.at(sfx.drip(0.6), at_s, L, gain=0.25, far=True)
+save_loop(bed, 'audio/ambient_morgue.mp3', -24)
+
+# ── the Specimen Archive ──
+L = 40
+tt = sfx.t(L + 2)
+drone = np.sin(2 * np.pi * 73.4 * tt) * 0.4 + np.sin(2 * np.pi * 110.1 * tt) * 0.15
+shimmer = sum(np.sin(2 * np.pi * f * tt) * a * (0.5 + 0.5 * np.sin(2 * np.pi * tt * r + ph))
+              for f, a, r, ph in ((1760, 0.05, 0.11, 0), (1767, 0.05, 0.13, 1.1), (2637, 0.03, 0.07, 2.0),
+                                  (2642, 0.03, 0.09, 0.4), (3520, 0.015, 0.05, 1.7)))
+air = sfx.norm(sfx.band(sfx.noise(L + 2, kind='brown'), 60, 700)) * 0.15
+save_loop(seamless(drone + shimmer + air, L), 'audio/ambient_archive.mp3', -21)
