@@ -57,7 +57,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## Day 1: the yard
 
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
+- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
 - Look at the **Treeline**. *Past the wall and the razor wire: a dark line of pines and the flat marsh. Somewhere in there, if Preacher's right, Birdie is waiting.*
 - Look at **Preacher**. *Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.*
 - Talk to **Preacher**.
@@ -71,7 +71,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -117,7 +117,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -141,7 +141,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Cage Gate**. *The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.*
 - Talk to **Preacher**.
 - Say: *"Where's Birdie?"* *He points at the pines with his eyes. "In there. Patient boy. Gets it from his uncle."*
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
+- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
 - Wait until the camera turns to the wall.
 - Use the **Steel Mirror** on the **Treeline**. *The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny…*
 - Look at the **Sock**. *A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.*
@@ -153,7 +153,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, night: the escape
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
 - Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
 - Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me.*
