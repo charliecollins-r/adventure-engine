@@ -3609,7 +3609,7 @@
           ]
         },
         {
-          "text": "The button in Security is armed. Before you press it, carry the key card and the probe. There's no coming back.",
+          "text": "The button in Security is armed. Before you press it, carry the key card and the scalpel. There's no coming back.",
           "when": [
             {
               "type": "flag_is",
@@ -19188,7 +19188,7 @@
               "item": "surgical_probe"
             }
           ],
-          "text": "The fan mechanism has an exposed gap. Something long and thin, like your surgical probe, might jam the gears."
+          "text": "The fan mechanism has an exposed gap. Something long and thin, like your surgical scalpel, might jam the gears."
         },
         {
           "when": [
@@ -22502,7 +22502,7 @@
     },
     {
       "id": "surgical_probe",
-      "name": "Surgical Probe",
+      "name": "Surgical Scalpel",
       "description": "An alien surgical instrument: bone-like, with a needle tip and a scalpel edge.",
       "icon": "probe",
       "examine": [
@@ -25027,7 +25027,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I tap the table with the probe. It flinches. So do I."
+              "text": "I tap the table with the scalpel. It flinches. So do I."
             }
           ]
         },
@@ -25088,7 +25088,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Grown surgical tools, laid out with obsessive care. Most are made for bigger hands than mine, but a small probe near the bottom looks manageable: a needle tip on one end, a wicked little blade along the other."
+              "text": "Grown surgical tools, laid out with obsessive care. Most are made for bigger hands than mine, but a small scalpel near the bottom looks manageable: a needle tip on one end, a wicked little blade along the other."
             }
           ]
         },
@@ -25103,7 +25103,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I take the smallest probe: needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things. Stiff enough to jam a gear, too."
+              "text": "I take the smallest scalpel: needle point, razor edge, all one piece of polished bone. Made for cutting Choir things. Stiff enough to jam a gear, too."
             },
             {
               "type": "add_item",
@@ -39422,7 +39422,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I work the tip into the bio-lock. It clenches shut around the probe and I yank it back. Whatever's in there can stay in there."
+              "text": "I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."
             }
           ]
         }
@@ -43931,8 +43931,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The surgical probe is a delicate instrument, not a grappling hook.",
-              "voice": "audio/voice/gap_use_probe.mp3"
+              "text": "The surgical scalpel is a delicate instrument, not a grappling hook."
             }
           ]
         },
@@ -44151,7 +44150,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I slip the probe's edge under a strap at the bolt. Choir tool, Choir material: it parts like wet paper. A long strap comes free, buckle and all, strong enough to hold me."
+              "text": "I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material: it parts like wet paper. A long strap comes free, buckle and all, strong enough to hold me."
             },
             {
               "type": "add_item",
@@ -45079,7 +45078,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I poke the probe at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."
+              "text": "I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."
             }
           ]
         }
@@ -46136,7 +46135,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The blades are frozen, my bent probe wedged in the drive. Room to squeeze between them."
+              "text": "The blades are frozen, my bent scalpel wedged in the drive. Room to squeeze between them."
             }
           ]
         },
@@ -46168,7 +46167,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold, still blades. They won't move while the probe holds. I could squeeze between them."
+              "text": "Cold, still blades. They won't move while the scalpel holds. I could squeeze between them."
             }
           ]
         },
@@ -46348,7 +46347,7 @@
           "then": [
             {
               "type": "message",
-              "text": "My probe is wedged in the gears. The muscle strains against it, but it holds. The probe's done for anything else."
+              "text": "My scalpel is wedged in the gears. The muscle strains against it, but it holds. The scalpel's done for anything else."
             }
           ]
         },
@@ -46380,7 +46379,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The probe is locked in place. It isn't coming out."
+              "text": "The scalpel is locked in place. It isn't coming out."
             }
           ]
         },
@@ -46434,7 +46433,7 @@
             },
             {
               "type": "message",
-              "text": "I ram the probe in where muscle meets axle. The Heart chokes and stops, the seams go dark, the gas thins. Far behind me, the ducts fill with breathing: the colony, crossing the border for the first time."
+              "text": "I ram the scalpel in where muscle meets axle. The Heart chokes and stops, the seams go dark, the gas thins. Far behind me, the ducts fill with breathing: the colony, crossing the border for the first time."
             }
           ]
         },
@@ -85762,7 +85761,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Something long and strong in its drive, where muscle meets axle. Your probe, or the Choir multitool the Collector keeps in the Cache, in the Core's east. Be quick: the Curator will guess.\""
+                      "text": "\"Something long and strong in its drive, where muscle meets axle. Your scalpel, or the Choir multitool the Collector keeps in the Cache, in the Core's east. Be quick: the Curator will guess.\""
                     }
                   ]
                 },
@@ -93936,7 +93935,7 @@
           "type": "game_over",
           "result": "lose",
           "title": "Purged",
-          "reason": "The Curator reached the controls first and fired the purge. The race always starts the same: from where it turns, take the shortest way to the Purge Heart (count it on your map) and jam it with the probe or the Choir multitool."
+          "reason": "The Curator reached the controls first and fired the purge. The race always starts the same: from where it turns, take the shortest way to the Purge Heart (count it on your map) and jam it with the scalpel or the Choir multitool."
         }
       ]
     }
