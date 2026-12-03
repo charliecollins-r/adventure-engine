@@ -1333,7 +1333,7 @@ scenario = {
         "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
         "tagline": "Four rooms. Sixty days. One way out.",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
-        "difficulty_rating": 6, "play_time": "45–90 min",
+        "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
         # How it was made, counted from the repo: pictures = backgrounds/raw (less chow_hall_raw, which
         # build_backgrounds.py merges) + backgrounds/edits + sprites/raw; script lines = scripts/*.py and playthrough/*.py.
@@ -1353,6 +1353,9 @@ scenario = {
         "ambient_text": "The Hole hums: a bulb, a pipe, a cough through the left wall.",
         "room_style": {"background_color": "#1c2a22", "wall_color": "#4a6b4f", "floor_color": "#5c5c57"},
         "max_score": 34,
+        # a slow start: a beat of black, then the cell fades up over 4 s (the owner found the quick fade abrupt);
+        # Gus's first line waits until the room is mostly up (the opening's delay_then below)
+        "wake": {"hold_seconds": 1.2, "fade_seconds": 4.0},
         # TEMPORARY testing shortcuts (remove before release); the soft-lock proof starts from them
         "dev_skip": [{"label": "Skip: drop day", "effects": [
             *[ADD(i) for i in ("styrofoam_cup", "hook_line", "pencil_stub", "stamp_book", "steel_mirror", "dummy_head", "sheet_strip")],
@@ -1599,7 +1602,7 @@ _clear_on_view(scenario)
 flags["say"] = "none"
 _opening = scenario["phases"][0]["on_enter"]
 if any(e.get("voice") for e in _opening if isinstance(e, dict)):
-    scenario["phases"][0]["on_enter"] = [{"type": "delay_then", "seconds": 1.0, "effects": _opening}]
+    scenario["phases"][0]["on_enter"] = [{"type": "delay_then", "seconds": 3.5, "effects": _opening}]
 scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
                                     " (Eleven v4, ElevenLabs paid plan).")
 

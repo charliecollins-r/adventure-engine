@@ -288,6 +288,12 @@ const sideStyles: Record<string, CSSProperties> = {
   tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
+/** A card's room count when metadata.rooms is missing: the views a player walks around in (not close-ups). */
+function countRooms(views: { back_label?: string; id?: string }[] | undefined): number | undefined {
+  const n = (views ?? []).filter((v) => !v.back_label).length;
+  return n || undefined;
+}
+
 export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -344,7 +350,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         madeStats: data.metadata?.made_stats,
                         madeStatsTitle: data.metadata?.made_stats_title,
                         showcase: !!data.metadata?.showcase,
-                        size: data.metadata?.size,
+                        rooms: data.metadata?.rooms ?? countRooms(data.views),
                         madePrompt: data.metadata?.made_prompt,
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),

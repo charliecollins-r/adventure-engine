@@ -3,10 +3,11 @@ import { resolveAsset } from '../engine/assetResolver';
 
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
- * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title
- * and who made it, the teaser, an "at a glance" row (difficulty, play time, size), the two most telling "how it was
- * made" numbers and a big Play button. The longer story (every made_stats entry, made_note, made_prompt, credits)
- * opens over the card itself, so cards in a row stay the same height. The showcase only gets a small badge.
+ * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title,
+ * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
+ * row (difficulty, play time, rooms) and a big Play button. The longer story (description, made_stats, made_note,
+ * made_prompt, credits) opens over the card itself under "About", so cards stay the same height. The showcase only
+ * gets a small badge. Community and Steam Workshop adventures use exactly this card.
  * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
  */
 export interface AdventureInfo {
@@ -23,7 +24,8 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
-  size?: string;
+  /** metadata.rooms, else counted from the views (those without back_label) */
+  rooms?: number | string;
   rating?: number;
   playTime?: string;
   loading?: boolean;
@@ -34,33 +36,10 @@ const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const GOLD = '#f0d27a';
 
-/** "Made by AI agents" and "AI agents" both read "by AI agents". */
-export function makerLine(a: AdventureInfo): string {
-  return a.madeBy ? `by ${a.madeBy.replace(/^made by\s+/i, '')}` : 'Community adventure';
-}
-
-/** The two "how it was made" numbers a card shows: a prompt count or a person's time first, then paintings, pictures
- *  or voiced lines, each with a short label. Falls back to the first stats; none without made_stats. */
-const KEY_STATS: { test: RegExp; short: (n: string) => string }[] = [
-  { test: /prompt/i, short: (n) => (n === '1' ? 'prompt' : 'prompts') },
-  { test: /person'?s time|human time|of a person/i, short: () => 'human time' },
-  { test: /painting/i, short: () => 'paintings' },
-  { test: /picture|image/i, short: () => 'pictures' },
-  { test: /voiced/i, short: () => 'voiced lines' },
-];
-export function keyStats(a: AdventureInfo): { n: string; label: string }[] {
-  const stats = a.madeStats ?? [];
-  const out: { n: string; label: string }[] = [];
-  for (const rule of KEY_STATS) {
-    const hit = stats.find((x) => rule.test.test(x.label));
-    if (hit && !out.some((o) => o.n === hit.n && o.label === rule.short(hit.n))) out.push({ n: hit.n, label: rule.short(hit.n) });
-    if (out.length === 2) return out;
-  }
-  for (const x of stats) {
-    if (out.length === 2) break;
-    if (!out.some((o) => o.n === x.n)) out.push({ n: x.n, label: x.label.replace(/\s*[(,].*$/, '') });
-  }
-  return out;
+/** Every adventure says the same thing about who made it. */
+export const MAKER_LINE = 'Made by an AI agent with some human love';
+export function makerLine(_a?: AdventureInfo): string {
+  return MAKER_LINE;
 }
 
 function coverUrl(a: AdventureInfo): string | undefined {
@@ -89,8 +68,6 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
   const disabled = !!a.loading || !!a.error || !!busy;
   const rating = a.rating != null ? Math.max(0, Math.min(10, Math.round(a.rating))) : null;
-  const stats = keyStats(a);
-  const hasMore = !!(a.madeStats?.length || a.madeNote || a.madePrompt || a.credits);
   const img = coverUrl(a);
   const close = () => { setOpen(false); toggleRef.current?.focus(); };
 
@@ -98,7 +75,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
       value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
-    { key: 'size', label: 'Size', value: a.size ?? '—' },
+    { key: 'rooms', label: 'Rooms', value: a.rooms != null && a.rooms !== '' ? String(a.rooms) : '—' },
   ];
 
   return (
@@ -117,7 +94,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
         </div>
         <p style={s.tagline}>{a.tagline || a.description || ' '}</p>
 
-        <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 1.25fr)' }} aria-label="At a glance">
+        <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)' }} aria-label="At a glance">
           {glance.map((g) => (
             <div key={g.key} title={g.title ?? (typeof g.value === 'string' ? g.value : undefined)} style={s.cell}>
               <div style={g.hot ? s.hotBox : s.value}>{g.value}</div>
@@ -126,31 +103,26 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
           ))}
         </section>
 
-        <section data-card-made style={{ ...s.row, gridTemplateColumns: 'repeat(2, minmax(0, 1fr)) auto' }} aria-label="How it was made">
-          {[0, 1].map((k) => (
-            <div key={k} style={s.cell}>
-              <div style={s.statN}>{stats[k]?.n ?? '—'}</div>
-              <div style={s.label}>{stats[k]?.label ?? (k === 0 ? 'how it was made' : ' ')}</div>
-            </div>
-          ))}
-          <button ref={toggleRef} data-made-toggle disabled={!hasMore} aria-expanded={open} onClick={() => setOpen(true)} style={{ ...s.more, ...(hasMore ? null : { visibility: 'hidden' }) }}>
-            How it was made ▴
+        <div style={s.actions}>
+          <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
+            style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
+            {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
           </button>
-        </section>
-
-        <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
-          style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
-          {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
-        </button>
+          <button ref={toggleRef} data-made-toggle aria-expanded={open} onClick={() => setOpen(true)} style={s.more}>
+            About ▴
+          </button>
+        </div>
       </div>
 
       {open && (
-        <div data-made-panel role="dialog" aria-label={`How ${a.title} was made`} style={s.panel}
+        <div data-made-panel role="dialog" aria-label={`About ${a.title}`} style={s.panel}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.madeStatsTitle ?? 'How it was made'}</div>
+            <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.title}</div>
             <button ref={closeRef} data-made-close onClick={close} style={s.closeBtn} aria-label="Close">✕</button>
           </div>
+          {a.description && a.description !== a.tagline && <p data-card-description style={s.desc}>{a.description}</p>}
+          {!!a.madeStats?.length && <div style={{ ...s.label, color: '#c9b582' }}>{a.madeStatsTitle ?? 'How it was made'}</div>}
           {!!a.madeStats?.length && (
             <div data-made-stats style={s.allStats}>
               {a.madeStats.map((x) => (
@@ -246,12 +218,12 @@ const s: Record<string, CSSProperties> = {
   hotOf: { fontSize: '13px', color: '#b8a472', marginLeft: '1px' },
   label: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.4px', textTransform: 'uppercase', color: '#9d8c66', lineHeight: 1.35 },
   statN: { fontSize: '21px', color: GOLD, lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)', whiteSpace: 'nowrap' },
-  more: {
-    alignSelf: 'center', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
-    border: '1px solid rgba(217,181,74,0.4)', borderRadius: '4px', padding: '6px 9px', cursor: 'pointer', whiteSpace: 'nowrap',
+  more: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
+    border: '1px solid rgba(217,181,74,0.4)', borderRadius: '4px', padding: '6px 12px', cursor: 'pointer', whiteSpace: 'nowrap',
   },
-  play: {
-    marginTop: 'auto', fontFamily: MONO, fontSize: '15px', letterSpacing: '4px', textTransform: 'uppercase', color: '#120e06',
+  actions: { marginTop: 'auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '8px', alignItems: 'stretch' },
+  desc: { margin: 0, fontSize: '13.5px', color: '#e2d5b4', lineHeight: 1.5 },
+  play: { fontFamily: MONO, fontSize: '15px', letterSpacing: '4px', textTransform: 'uppercase', color: '#120e06',
     background: 'linear-gradient(180deg, #f6dc8a, #d9b54a)', border: '1px solid #f0d27a', borderRadius: '6px', padding: '12px 20px', cursor: 'pointer',
     boxShadow: '0 4px 18px rgba(217,181,74,0.3)',
   },

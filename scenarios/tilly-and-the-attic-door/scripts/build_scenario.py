@@ -615,7 +615,7 @@ metadata = {
     "version": "1.0",
     # the Community card: keep these honest (the build-script line count is counted above, at build time)
     "made_by": "an AI agent",
-    "size": "One room",
+    "rooms": 1,
     "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first "
                  "test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. "
                  "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
