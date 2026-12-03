@@ -615,7 +615,7 @@ metadata = {
                  "test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. "
                  "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
                  "ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
-    "cover": "backgrounds/attic.webp",
+    "cover": "covers/cover.webp",
     # human time: an estimate from the git history (24 pictures delivered over about 4 sittings, ~5 min each, plus
     # about 8 feedback rounds); the voice credits are the ones logged per batch in CLAUDE.md (~4,200)
     "made_stats": [

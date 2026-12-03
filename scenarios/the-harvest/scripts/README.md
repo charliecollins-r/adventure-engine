@@ -26,6 +26,7 @@ Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright f
 
 | Script | Reads | Writes |
 | --- | --- | --- |
+| `build_cover.py` | `intro/backgrounds/intro_orbit.webp`, `backgrounds/act1_stasis_hold.webp`, `backgrounds/act1_specimen_archive.webp`, `sprites/character_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | `build_intro_v2.py` | its own line table, `intro/audio/**` clip lengths (ffprobe), `intro/sprites/eva_rail_v3.json` and sprite sizes | **writes scenario.json**: the opening (views `intro_*`, `setting.prologue`, `setting.cutscenes`, tutorial, wake timing) |
 | `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items; also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png` |
 | `tools/arrival-spots.mjs` (repo tool) | scenario.json | **writes scenario.json**: `set_view.at` for every door into a walking view |

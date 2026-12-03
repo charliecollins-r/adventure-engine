@@ -1,45 +1,23 @@
 #!/usr/bin/env python3
-"""The Community card's cover: three rooms side by side (the cell, the chow hall, the showers), so the card shows a whole
-prison break rather than one cell. Writes covers/cover_collage.webp (1920x1080), used by metadata.cover.
+"""The Community card's cover: the cell, the chow hall with Gus standing in it, and the showers, cut on a slant
+(tools/advkit/cover.py), so the card shows a whole prison break rather than one cell. Writes covers/cover_collage.webp
+(1920x1080), used by metadata.cover. The rooms are 1920x1080 already (twice the game's 960x540 picture) and are
+never rescaled, so the pixels stay hard; Gus is drawn nearest-neighbour at twice his in-game size."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
+from PIL import Image
+from advkit.cover import collage, hero
 
-Each panel is a straight crop of a room's painting at full size (never rescaled, so the game's hard pixels stay
-crisp), cut on a slant and divided by a thin dark-gold line.
-"""
-import os
-import numpy as np
-from PIL import Image, ImageDraw
-
-W, H = 1920, 1080
-SLANT = 110                              # how far each divider leans, top to bottom
-# (painting, the x in the painting that sits at the panel's centre)
-PANELS = [('backgrounds/cell_day.webp', 760), ('backgrounds/chow_hall.webp', 960), ('backgrounds/showers.webp', 960)]
 OUT = 'covers/cover_collage.webp'
+GUS_AT = (540, 640)          # the chow hall's start spot (960x720 units)
 
 def main():
-    canvas = Image.new('RGB', (W, H), (10, 9, 7))
-    n = len(PANELS)
-    edges = [round(W * i / n) for i in range(n + 1)]            # the dividers' centres along the middle row
-    for i, (path, cx) in enumerate(PANELS):
-        room = Image.open(path).convert('RGB')
-        mid = (edges[i] + edges[i + 1]) / 2
-        dx = int(round(cx - mid))                                # shift the painting so cx lands on the panel's middle
-        shifted = Image.new('RGB', (W, H), (10, 9, 7))
-        shifted.paste(room, (-dx, 0))
-        mask = Image.new('L', (W, H), 0)
-        lx0 = edges[i] + (SLANT / 2 if i else -SLANT)           # the first and last panels reach the frame's edges
-        lx1 = edges[i] - (SLANT / 2 if i else SLANT)
-        rx0 = edges[i + 1] + (SLANT / 2 if i < n - 1 else SLANT)
-        rx1 = edges[i + 1] - (SLANT / 2 if i < n - 1 else -SLANT)
-        ImageDraw.Draw(mask).polygon([(lx0, 0), (rx0, 0), (rx1, H), (lx1, H)], fill=255)
-        canvas.paste(shifted, (0, 0), mask)
-    d = ImageDraw.Draw(canvas)
-    for x in edges[1:-1]:
-        top, bot = (x + SLANT / 2, 0), (x - SLANT / 2, H)
-        d.line([top, bot], fill=(10, 9, 7), width=14)
-        d.line([top, bot], fill=(196, 160, 72), width=4)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    canvas.save(OUT, quality=92)
-    print(f'wrote {OUT} ({W}x{H})')
+    cell, chow, showers = (Image.open(f'backgrounds/{n}.webp').convert('RGB') for n in ('cell_day', 'chow_hall', 'showers'))
+    feet = (GUS_AT[0] * 2, GUS_AT[1] * 0.75 * 2)
+    hero(chow, 'sprites/gus_idle.png', 12, 3, 124 * 2.0 * 2, feet, row=0, nearest=True, shadow=(0.55, 0.18, 0.5))
+    os.makedirs('covers', exist_ok=True)
+    collage([(cell, 760), (chow, feet[0] - 40), (showers, 960)], OUT)
+    print(f'wrote {OUT}')
 
 if __name__ == '__main__':
     main()

@@ -42,6 +42,7 @@ frame size or position they print changed.
 
 | Script | Reads | Writes |
 | --- | --- | --- |
+| `build_cover.py` | `backgrounds/attic.webp`, `sprites/tilly_idle.png` | `covers/cover.webp` (the Community card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py`) |
 | `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` |
 | `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the open chest with a glow, then without (2 frames; the sprite fades in over the closed chest) |
 | `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
