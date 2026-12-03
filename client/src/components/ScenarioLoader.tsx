@@ -134,11 +134,11 @@ const HAND_TOOLS = [
 ];
 
 /** The Build page's headline numbers: everything in them is plain JSON. */
-// Only what works today: 40 effects and 23 conditions are specified, but trigger_event (a no-op) and
+// Only what works today: 41 effects and 23 conditions are specified, but trigger_event (a no-op) and
 // killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
 // Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '39', label: 'working effects', short: 'effects' },
+  { n: '40', label: 'working effects', short: 'effects' },
   { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },

@@ -111,6 +111,11 @@ function effs(es, ctx) {
     if (e.type === 'add_item') granted.add(e.item);
     if (e.type === 'transform_item') { checkItem(e.into, ctx); granted.add(e.into); }
     if ((['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) || (e.type === 'start_hiding' && e.object)) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
+    if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
+      const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
+      if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
+      for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+    }
     if (e.type === 'set_view' && !viewIds.has(e.view)) errors.push(`${ctx}: set_view to unknown view "${e.view}"`);
     if (e.type === 'game_over' && !e.reason) errors.push(`${ctx}: game_over has no "reason" (the text shown${e.message || e.text ? `; it has "${e.message ? 'message' : 'text'}", which the engine ignores` : ''})`);
     if (e.type === 'set_flag') flagsSet.add(e.flag);

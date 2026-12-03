@@ -806,6 +806,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up, `at` where he gets up |
 | `stop_hiding` | — | Player leaves hiding |
+| `play_pose` | `object` + `seconds`, or `steps`; `also`, `hide_player`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot |
 
 ### Visual & Animation Effects
 
@@ -1387,7 +1388,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Talking**: only lines he says out loud move his mouth (quoted text, or `"spoken": true` on the message); thoughts don't. Quickest: add `"mouth": {"points": [[x, y]], "width": 20}` to a sprite set or sprite (where his mouth is on each frame, in frame pixels) and a mouth opens there with his voice. Or give a sprite set `"talk": "<set>"`: the talk set's columns run from mouth closed to wide open (2 to 4 frames is plenty), one row per direction, and the engine picks the column from the voice's loudness. Radio-style lines don't move it.
 - **The journal**: every line shown is kept in the player's journal (☰ → Journal, or the J key), so a subtitle that faded can be read again. Add `"journal": true` to a message to pin a key line (a plan, a code, a one-time clue) at the top. `setting.journal: false` turns it off. Full reference: [SCENARIO_SCHEMA.md → Journal](docs/SCENARIO_SCHEMA.md#journal).
 - **Lines the player must hear**: add `"lock_input": true` to a voiced message and clicks in the picture are ignored while it plays (a back-and-forth of locked lines stays locked between them). Keep it for story beats a player can't miss; skip intro still works.
-- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers. `setting.subtitle_max_lines` (e.g. 2) keeps the band short (the journal keeps every line), and `setting.subtitle_avoid: true` moves the band to the top on its own whenever the hero or a patrol stands under it.
+- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers. `setting.subtitle_max_lines` (default 1: each new line replaces the last; 0 for no cap) keeps the band short (the journal keeps every line), and `setting.subtitle_avoid: true` moves the band to the top on its own whenever the hero or a patrol stands under it.
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
 
@@ -1889,6 +1890,10 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
 An interaction plays a pose with `pose("gus_crouch", 3) + send_order()`. `pose()` hides the player and shows the pose
 sprite in his place. After three seconds it hides the sprite, brings him back and runs its `after=` effects. Effects
 added with `+`, like `send_order()` here, run straight away, while the pose plays.
+
+`pose()` writes that as three effects (start_hiding, show_object, delay_then). New scenarios can use the `play_pose`
+effect instead, through `play_pose("gus_crouch", 3, then=[...])`: one effect, and `steps=[(obj, seconds), ...]` plays
+a climb, a sit and a climb down in turn. Tilly's `build_scenario.py` uses it for every pose.
 
 For a new scenario, write the art scripts with `advkit.sprites` instead of copying Isolation's local helpers. The
 [advkit README](tools/advkit/README.md) walks through the eight steps: key the blue, clean the mask, split into frames,

@@ -1,6 +1,7 @@
 import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import type {
   Facing,
+  PoseStep,
   StandPoint,
   WalkArea,
   Scenario,
@@ -97,7 +98,7 @@ export class ScenarioEngine {
   private eventsActive = new Set<string>();
   private _pendingSounds: string[];
   /** A patrol's warn_cue waiting for the player to show it (taken with takeScreenCue()). */
-  private _screenCue: { shake: number; color: [number, number, number]; seconds: number; seq: number } | null = null;
+  private _screenCue: { shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null = null;
   private _screenCueSeq = 0;
   private _dialoguePrompt: string | null;
   private _dialogueChoices: DialogueChoice[];
@@ -349,7 +350,7 @@ export class ScenarioEngine {
             if (d) return d;
           }
         }
-        const d = dest(e.effects);
+        const d = dest(e.effects) ?? (e.type === 'play_pose' ? dest(e.then) : null);   // delay_then, or after a pose
         if (d) return d;
       }
       return null;
@@ -1042,6 +1043,56 @@ export class ScenarioEngine {
     if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
   }
 
+  /** Run `fn` after `seconds`, like delay_then: at once under immediateDelays (the soft-lock search), otherwise on a
+   *  timer that a restart, undo or cutscene (the epoch) cancels; then redraw. */
+  private later(seconds: number, fn: () => void): void {
+    if (this.immediateDelays) { fn(); return; }
+    const epoch = this.epoch;
+    setTimeout(() => {
+      if (epoch !== this.epoch) return;
+      fn();
+      this.checkGameEndConditions();
+      this.changeListener?.();
+    }, seconds * 1000);
+  }
+
+  /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
+   *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
+   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[] }): string[] {
+    for (const o of run.also) this.objectVisibility[o] = true;
+    const show = (o: string) => {
+      if (run.hero) {
+        if (this._hidePose && this._hidePose !== o) this.objectVisibility[this._hidePose] = false;
+        this._isHiding = true; this._hidePose = o;
+      }
+      this.objectVisibility[o] = true;
+    };
+    const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
+    const out: string[] = [];
+    const finish = (last: string) => {
+      this.objectVisibility[last] = false;
+      for (const o of run.also) this.objectVisibility[o] = false;
+      if (run.hero && this._hidePose === last) this.endHiding();
+      // as with delay_then, a voiced line coming in late replaces the lines still on screen
+      if (!this.immediateDelays && run.then.some((d) => d.type === 'message' && d.voice)) this._lines = [];
+      out.push(...this.applyEffects(run.then));
+    };
+    const step = (i: number) => {
+      const cur = run.steps[i].object;
+      this.later(run.steps[i].seconds, () => {
+        if (i + 1 < run.steps.length && still(cur)) {
+          this.objectVisibility[cur] = false;
+          show(run.steps[i + 1].object);
+          step(i + 1);
+        } else finish(cur);
+      });
+    };
+    show(run.steps[0].object);
+    step(0);
+    return out;
+  }
+
   /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
   private patrolFirst(p: Patrol): number | null {
     const shift = this.patrolShift[p.id] ?? 0;
@@ -1476,7 +1527,7 @@ export class ScenarioEngine {
   }
 
   /** The patrol warning's screen cue, once (null when there is none new). */
-  takeScreenCue(): { shake: number; color: [number, number, number]; seconds: number; seq: number } | null {
+  takeScreenCue(): { shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null {
     const c = this._screenCue; this._screenCue = null; return c;
   }
 
@@ -1854,6 +1905,12 @@ export class ScenarioEngine {
           }
           break;
 
+        case 'play_pose': {
+          const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [] }));
+          break;
+        }
+
         case 'conditional_effect':
           if (e.when && this.evaluateConditions(e.when)) {
             if (e.then) {
@@ -1977,6 +2034,11 @@ export class ScenarioEngine {
           const shake = e.shake ?? (kind === 'shake' ? 2.5 : 0);
           const color = (Array.isArray(e.color) ? e.color : kind === 'red_pulse' || kind === 'shake' ? [255, 30, 20]
             : kind === 'dim' ? [0, 0, 0] : [255, 240, 200]) as [number, number, number];
+          if (kind === 'fade_to_black') {
+            const fade = { down: e.seconds ?? 1.5, hold: e.hold ?? 0.8, up: e.fade_back ?? 1.2 };
+            this._screenCue = { shake: 0, color: [0, 0, 0], seconds: fade.down + fade.hold + fade.up, seq: ++this._screenCueSeq, fade };
+            break;
+          }
           this._screenCue = { shake, color, seconds: e.seconds ?? (kind === 'red_pulse' ? 2.4 : 1.2), seq: ++this._screenCueSeq };
           break;
         }

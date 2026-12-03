@@ -780,34 +780,30 @@
               "object": "biscuit_loaf"
             },
             {
-              "type": "show_object",
-              "object": "biscuit_trot_a"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.375,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_a"
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
                 },
                 {
-                  "type": "show_object",
-                  "object": "biscuit_trot_b"
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.175
                 }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.75,
-              "effects": [
+              ],
+              "hide_player": false,
+              "then": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_b"
-                },
-                {
-                  "type": "show_object",
-                  "object": "biscuit_trot_c"
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             },
@@ -846,20 +842,6 @@
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3.925,
-              "effects": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                  "voice": "audio/voice/win_1.mp3",
-                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -900,34 +882,30 @@
               "object": "biscuit_loaf"
             },
             {
-              "type": "show_object",
-              "object": "biscuit_trot_a"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.375,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_a"
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
                 },
                 {
-                  "type": "show_object",
-                  "object": "biscuit_trot_b"
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.175
                 }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.75,
-              "effects": [
+              ],
+              "hide_player": false,
+              "then": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_b"
-                },
-                {
-                  "type": "show_object",
-                  "object": "biscuit_trot_c"
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             },
@@ -966,20 +944,6 @@
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3.925,
-              "effects": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                  "voice": "audio/voice/win_1.mp3",
-                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -1350,31 +1314,11 @@
               "sound": "audio/sfx/rocker_creak.mp3"
             },
             {
-              "type": "show_object",
-              "object": "pepper_gone"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_ride"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
+              "type": "play_pose",
+              "object": "tilly_ride",
               "seconds": 6.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_ride"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "pepper_gone"
-                },
-                {
-                  "type": "stop_hiding"
-                }
+              "also": [
+                "pepper_gone"
               ]
             }
           ]
@@ -1531,24 +1475,9 @@
               "lock_input": true
             },
             {
-              "type": "show_object",
-              "object": "tilly_raisin"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 7.0,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_raisin"
-                },
-                {
-                  "type": "stop_hiding"
-                }
-              ]
+              "type": "play_pose",
+              "object": "tilly_raisin",
+              "seconds": 7.0
             },
             {
               "type": "delay_then",
@@ -1590,11 +1519,25 @@
               "lock_input": true
             },
             {
-              "type": "start_hiding"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_fish"
+              "type": "play_pose",
+              "object": "tilly_fish",
+              "seconds": 7.2,
+              "then": [
+                {
+                  "type": "delay_then",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/mrrp.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Biscuit opens one eye. Even SHE is impressed!"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "set_state",
@@ -1638,33 +1581,6 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/sparkle.mp3"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 7.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_fish"
-                },
-                {
-                  "type": "stop_hiding"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.6,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/mrrp.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Biscuit opens one eye. Even SHE is impressed!"
                     }
                   ]
                 }
@@ -1786,24 +1702,9 @@
               "sound": "audio/sfx/chest_rattle.mp3"
             },
             {
-              "type": "show_object",
-              "object": "tilly_tug"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 6.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_tug"
-                },
-                {
-                  "type": "stop_hiding"
-                }
-              ]
+              "type": "play_pose",
+              "object": "tilly_tug",
+              "seconds": 6.2
             }
           ]
         },
@@ -2194,50 +2095,19 @@
               ]
             },
             {
-              "type": "start_hiding"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_climb"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.75,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "tilly_climb"
+                  "object": "tilly_climb",
+                  "seconds": 0.75
                 },
                 {
-                  "type": "show_object",
-                  "object": "tilly_sit"
+                  "object": "tilly_sit",
+                  "seconds": 5.4
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 5.4,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "tilly_sit"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "tilly_climb_down"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.8,
-                      "effects": [
-                        {
-                          "type": "hide_object",
-                          "object": "tilly_climb_down"
-                        },
-                        {
-                          "type": "stop_hiding"
-                        }
-                      ]
-                    }
-                  ]
+                  "object": "tilly_climb_down",
+                  "seconds": 0.8
                 }
               ]
             }

@@ -34,6 +34,9 @@ names the step.
 Objects: round door, toy shelf, rocking horse (Pepper), floor crack, toy chest, Biscuit, round window, Grandpa's
 armchair; close-up: the drawing, the teddy (Mr. Buttons), the toy boat. Every physical action has a pose: the tug on
 the locked lid, the ride on Pepper, the climb into the armchair, the kneel at the crack (fishing, and the raisin gag).
+Each is one `play_pose` effect (a sprite shown in her place for a set time, then she is back), and Biscuit's trot
+after her at the end is a `play_pose` of three sheets with `hide_player: false`. The full map of feature → object →
+script is `scripts/README.md`.
 
 ## Image Descriptions & Generation Prompts
 

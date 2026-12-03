@@ -59,3 +59,17 @@ describe('start_hiding with a pose (object) and a spot (at)', () => {
     expect(visible(e, 'lying')).toBe(false);
   });
 });
+
+describe('visual_cue fade_to_black', () => {
+  it('queues a full fade: down, hold, back up', () => {
+    const s = scenario();
+    (s.objects[2] as unknown as { interactions: unknown[] }).interactions = [{ verb: 'hand', when: [],
+      then: [{ type: 'visual_cue', cue: 'fade_to_black', seconds: 2, hold: 1, fade_back: 1.5 }] }];
+    const e = new ScenarioEngine(s);
+    e.interact('chair', 'hand');
+    const cue = e.takeScreenCue();
+    expect(cue?.fade).toEqual({ down: 2, hold: 1, up: 1.5 });
+    expect(cue?.seconds).toBeCloseTo(4.5);
+    expect(cue?.shake).toBe(0);
+  });
+});

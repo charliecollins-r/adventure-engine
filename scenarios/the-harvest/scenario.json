@@ -36,7 +36,7 @@
       "28-camouflage",
       "30-decay-clock"
     ],
-    "cover": "intro/backgrounds/intro_orbit.webp",
+    "cover": "covers/cover_collage.webp",
     "menu_audio": "audio/menu/menu_stargazer.mp3",
     "menu_audio_volume": 0.35,
     "showcase": true,
@@ -2357,7 +2357,7 @@
         "I hold the {a} against the {b}. Nothing comes of it."
       ]
     },
-    "subtitle_max_lines": 2,
+    "subtitle_max_lines": 1,
     "subtitle_avoid": false
   },
   "character": {

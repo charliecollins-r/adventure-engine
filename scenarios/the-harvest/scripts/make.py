@@ -56,6 +56,8 @@ ART = [
     'build_hunter_drone.py', 'build_curator_sheet.py',
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
+    # the Community card's cover: three paintings side by side
+    'build_cover.py',
 ]
 
 def art():

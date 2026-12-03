@@ -899,7 +899,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [standingUp, wakeArmed, engine, bump, scenario]);
 
   // A patrol's warn_cue: the picture jiggles and pulses faintly red while it comes (drained with the sounds).
-  const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number } | null>(null);
+  const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
     const t = setTimeout(() => setScreenCue(null), screenCue.seconds * 1000);
@@ -2090,7 +2090,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
       {/* Game viewport with HUD overlays */}
       <div style={styles.gameArea}>
-        <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !engine.isGameOver() ? {
+        <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !screenCue.fade && !engine.isGameOver() ? {
           ['--kq-shake' as string]: `${screenCue.shake}px`, animation: 'kq-cue-jiggle 0.18s linear infinite' } : undefined}>
         <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} data-camera-zoom={fxCam && fxCam.z > 1 ? 'in' : 'off'} onPointerDownCapture={finishEnterCam}
           style={enterCam ? {
@@ -2136,7 +2136,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         </div>
         </div>
         </div>
-        {screenCue && !engine.isGameOver() && (
+        {screenCue?.fade && !engine.isGameOver() && (() => {
+          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
+          const f = screenCue.fade, total = f.down + f.hold + f.up;
+          const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
+          return (
+            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
+              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}>
+              <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
+            </div>
+          );
+        })()}
+        {screenCue && !screenCue.fade && !engine.isGameOver() && (
           <div key={screenCue.seq} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
             boxShadow: `inset 0 0 120px 30px rgba(${screenCue.color.join(',')},0.55)`,
             background: `rgba(${screenCue.color.join(',')},0.06)`, animation: 'kq-cue-pulse 1.1s ease-in-out infinite' }}>
@@ -2256,7 +2267,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
   const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
-  const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines)) : messages;
+  const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines ?? 1)) : messages;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}

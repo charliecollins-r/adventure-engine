@@ -5,7 +5,8 @@
  *
  * Usage:
  *   node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
- *                                [--no-optimize] [--lossy] [--budget <MB>]
+ *                                [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio]
+ *                                [--budget <MB>]
  *
  * What goes in (inside one top folder named after the scenario id):
  *   - scenario.json
@@ -23,7 +24,12 @@
  * re-encodes each one losslessly (oxipng or optipng if installed, else Pillow at zlib level 9 in the smallest exact
  * pixel format) and keeps it only if it is smaller AND decodes to exactly the same pixels. Results are cached by
  * content in packages/.png-cache/, so packing again is quick. --lossy also quantizes to 256 colours (pngquant if
- * installed, else Pillow): much smaller, but check the sprites in the game. --no-optimize packs the files as they are.
+ * installed, else Pillow): much smaller, but check the sprites in the game. --lossy-match <regex> quantizes only the PNGs
+ * whose path in the scenario matches (e.g. '^sprites/(tilly|biscuit)_': the character sheets, drawn small, while the
+ * state sprites laid over the painting stay pixel-identical so no seam shows); the rest stay lossless. --no-optimize packs the files as they are.
+ * --compact-audio re-encodes the packed copies of sounds (ffmpeg, cached the same way): spoken lines (any file under a
+ * voice/ folder) to mono MP3 at 64 kbps, which speech doesn't miss, and any other MP3 above 128 kbps (music) to
+ * 128 kbps with its channels kept. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
  * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
  * biggest files.
  */
@@ -40,9 +46,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(name);
-const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget'].includes(args[i - 1]));
+const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--budget <MB>]');
+  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
@@ -132,22 +138,24 @@ if (devSkips) {
   packed.set('scenario.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
 }
 if (!flag('--no-optimize')) {
-  const lossy = flag('--lossy');
+  const lossyRe = opt('--lossy-match') ? new RegExp(opt('--lossy-match')) : null;
+  const lossy = flag('--lossy') || !!lossyRe;
+  const lossyFor = (rel) => flag('--lossy') || (lossyRe ? lossyRe.test(rel) : false);
   const cacheDir = join(ROOT, 'packages', '.png-cache');
   mkdirSync(cacheDir, { recursive: true });
   const todo = [], hits = [];
   for (const rel of sortedPre) {
     if (!/\.png$/i.test(rel)) continue;
     const data = readFileSync(join(dir, rel));
-    const key = createHash('sha1').update(data).digest('hex') + (lossy ? '-lossy' : '');
+    const key = createHash('sha1').update(data).digest('hex') + (lossyFor(rel) ? '-lossy' : '');
     const c = join(cacheDir, key + '.png'), none = join(cacheDir, key + '.none');
     if (existsSync(c)) hits.push([rel, c]);
-    else if (!existsSync(none)) todo.push({ in: join(dir, rel), out: c, rel, none });
+    else if (!existsSync(none)) todo.push({ in: join(dir, rel), out: c, rel, none, lossy: lossyFor(rel) });
   }
   if (todo.length) {
     process.stdout.write(`optimising ${todo.length} PNG(s)${lossy ? ' (lossy)' : ''}… `);
-    const py = spawnSync('python3', [join(ROOT, 'tools/optimize-png.py'), ...(lossy ? ['--lossy'] : [])],
-      { input: JSON.stringify(todo.map(({ in: i, out }) => ({ in: i, out }))), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const py = spawnSync('python3', [join(ROOT, 'tools/optimize-png.py')],
+      { input: JSON.stringify(todo.map(({ in: i, out, lossy: l }) => ({ in: i, out, lossy: l }))), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (py.status !== 0) {
       console.log(`skipped: tools/optimize-png.py failed (needs python3 with Pillow and NumPy).\n${(py.stderr || '').trim().split('\n').pop()}`);
     } else {
@@ -163,7 +171,41 @@ if (!flag('--no-optimize')) {
   for (const [rel, c] of hits) packed.set(rel, readFileSync(c));
   let before = 0, after = 0;
   for (const rel of sortedPre) if (/\.png$/i.test(rel)) { const b = statSync(join(dir, rel)).size; before += b; after += packed.get(rel)?.length ?? b; }
-  if (before) console.log(`PNGs: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${packed.size} re-encoded, ${lossy ? 'lossy: check them in the game' : 'pixel-identical'})`);
+  if (before) console.log(`PNGs: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${packed.size} re-encoded, ${lossy ? (lossyRe ? `lossy where the path matches ${lossyRe.source}, the rest pixel-identical: check them in the game` : 'lossy: check them in the game') : 'pixel-identical'})`);
+}
+
+// ---- 3b. --compact-audio: smaller packed copies of voices and music (ffmpeg; cached by content) -------------
+if (flag('--compact-audio')) {
+  const cacheDir = join(ROOT, 'packages', '.audio-cache');
+  mkdirSync(cacheDir, { recursive: true });
+  const probe = (f) => {
+    const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=channels,bit_rate', '-of', 'csv=p=0', f], { encoding: 'utf8' });
+    const [ch, br] = (r.stdout || '').trim().split(',').map(Number);
+    return { ch: ch || 2, br: br || 0 };
+  };
+  let before = 0, after = 0, n = 0, failed = 0;
+  for (const rel of sortedPre) {
+    const voice = /(^|\/)voice\//.test(rel) && /\.(mp3|wav|ogg|m4a)$/i.test(rel);
+    if (!voice && !/\.mp3$/i.test(rel)) continue;
+    const src = join(dir, rel);
+    const data = readFileSync(src);
+    let args;
+    if (voice) args = ['-ac', '1', '-b:a', '64k'];
+    else { const { ch, br } = probe(src); if (br <= 132000) continue; args = ['-ac', String(ch), '-b:a', '128k']; }
+    // a voice clip keeps its path (scenario.json names it), so it stays an .mp3 only if it was one
+    if (voice && !/\.mp3$/i.test(rel)) continue;
+    const key = createHash('sha1').update(data).digest('hex') + '-' + args.join('');
+    const c = join(cacheDir, key + '.mp3');
+    if (!existsSync(c)) {
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-map_metadata', '-1', '-codec:a', 'libmp3lame', ...args, c]);
+      if (r.status !== 0 || !existsSync(c)) { failed++; continue; }
+    }
+    const out = readFileSync(c);
+    before += data.length;
+    if (out.length < data.length) { packed.set(rel, out); after += out.length; n++; } else after += data.length;
+  }
+  if (failed) console.log(`--compact-audio: ${failed} sound(s) left as they are (ffmpeg failed or missing)`);
+  if (before) console.log(`sounds: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${n} re-encoded: voices mono 64 kbps, music 128 kbps; listen to them in the game)`);
 }
 
 const sorted = [...files].sort((a, b) => (a === 'scenario.json' ? -1 : b === 'scenario.json' ? 1 : a.localeCompare(b)));
@@ -202,7 +244,7 @@ writeFileSync(out, zip);
 
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
 const byTop = {};
-for (const rel of sorted) { const k = rel.includes('/') ? rel.split('/')[0] + '/' : rel; byTop[k] = (byTop[k] || 0) + statSync(join(dir, rel)).size; }
+for (const rel of sorted) { const k = rel.includes('/') ? rel.split('/')[0] + '/' : rel; byTop[k] = (byTop[k] || 0) + (packed.get(rel)?.length ?? statSync(join(dir, rel)).size); }
 if (flag('--list')) for (const rel of sorted) console.log(`  ${rel}`);
 console.log(`packed ${sorted.length} files (${mb(rawTotal)} unpacked${flag('--with-sources') ? ', with sources' : ''}): ` +
   Object.entries(byTop).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${mb(n)}`).join(', '));
@@ -214,5 +256,6 @@ if (budget > 0 && zip.length > budget * 1048576) {
   const big = sorted.map((rel) => [rel, packed.get(rel)?.length ?? statSync(join(dir, rel)).size]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log(`warning: the package is ${mb(zip.length)}, over the ${budget} MB budget (--budget <MB> to change it). Biggest files: ` +
     big.map(([r, n]) => `${r} ${mb(n)}`).join(', ') +
-    (flag('--lossy') ? '' : '. --lossy quantizes PNGs to 256 colours; long talk sheets shrink most if only the mouth is redrawn.'));
+    (flag('--lossy') ? '' : '. --lossy quantizes PNGs to 256 colours; long talk sheets shrink most if only the mouth is redrawn.') +
+    (flag('--compact-audio') ? '' : ' --compact-audio re-encodes voices to mono 64 kbps and music to 128 kbps.'));
 }

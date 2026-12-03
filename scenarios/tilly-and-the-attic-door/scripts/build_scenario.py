@@ -33,7 +33,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.scenario import (  # noqa: E402
-    M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, START_HIDING, STOP_HIDING,
+    M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, START_HIDING, play_pose,
     F, ST, HAS, NHAS, INV, ANY, ALL, H, combo, sprite, write_json,
 )
 from advkit import scenario as kit  # noqa: E402
@@ -119,10 +119,9 @@ def art(file, w, h, columns=1, fps=0, scale=0.6977, **kw):
     return sprite(f"sprites/{file}.png", w, h, columns, 1, fps, scale, pass_through=True, **kw)
 
 def hold_pose(pose_id, seconds, *also):
-    """Show a pose sprite in Tilly's place for `seconds`, then bring her back. `also` are extra objects shown with
-    the pose and hidden after it (the empty floor under the rocking horse)."""
-    return [*[SHOW(o) for o in also], SHOW(pose_id), START_HIDING,
-            DELAY(seconds, [HIDE(pose_id), *[HIDE(o) for o in also], STOP_HIDING])]
+    """Show a pose sprite in Tilly's place for `seconds`, then bring her back (the play_pose effect). `also` are
+    extra objects shown with the pose and hidden after it (the empty floor under the rocking horse)."""
+    return [play_pose(pose_id, seconds, also=also)]
 
 # Conditions used everywhere
 DOOR_LOCKED = ST("round_door", "locked")
@@ -139,22 +138,24 @@ def OPEN_LOCK_AFTER(seconds):
 # drawn in front of her from the moment her feet cross it. Biscuit wakes with a "mrrp", stands, hops off her pouf and
 # trots after her (biscuit_trot_a/b/c, build_poses_r2.py), fading past the rim; then the cocoa ending.
 TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
+WIN_CARD = WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
+               "I'm the best puzzle-solver in the whole family!", voice=V("win_1"),
+               image="closeups/win_cocoa.webp")   # the owner's painting (build_win_cocoa.py)
 WALK_OUT = [
     {"type": "traverse", "path": [[400, 532], [398, 500], [394, 474], [392, 446]], "seconds": 1.8,
      "sprite_set": "walk_away"},
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
-    HIDE("biscuit_loaf"), SHOW(TROT_SEGS[0]),          # the trot's first frame is her loaf, in the same place
-    *[DELAY(seg["start"], [HIDE(TROT_SEGS[i - 1]), SHOW(TROT_SEGS[i])])
-      for i, seg in enumerate(TROT["segments"]) if i > 0],
+    HIDE("biscuit_loaf"),                              # the trot's first frame is her loaf, in the same place
+    # her three sheets one after another while Tilly stays drawn (play_pose, hide_player off); the last one is held
+    # until the win card, which comes 0.3 s after the trot ends
+    play_pose(steps=[(TROT_SEGS[i], round((TROT["segments"][i + 1]["start"] if i + 1 < len(TROT["segments"])
+                                          else TROT["seconds"] + 0.3) - seg["start"], 3))
+                     for i, seg in enumerate(TROT["segments"])],
+              hide_player=False, then=[WIN_CARD]),
     DELAY(0.4, [SOUND("audio/sfx/paw_pats.mp3")]),        # Biscuit's paws, under the trot
     DELAY(1.5, [SHOW("door_rim_front"), SOUND("audio/sfx/stair_creak.mp3")]),   # her feet above the rim's bottom
                                                            # (y 462: 70 of the route's 86 px), onto the old stairs
     DELAY(1.8, [START_HIDING, PTS("home", 2)]),
-    DELAY(TROT["seconds"] + 0.3, [
-        WIN("Hooray, Tilly!", "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says "
-            "I'm the best puzzle-solver in the whole family!", voice=V("win_1"),
-            image="closeups/win_cocoa.webp"),   # the owner's painting (build_win_cocoa.py)
-    ]),
 ]
 
 round_door = thing(
@@ -208,8 +209,7 @@ rocking_horse = thing(
         on("hand", [SAY("Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!", "ride_1",
                         lock=True),
                     SOUND("audio/sfx/rocker_creak.mp3"),
-                    SHOW("pepper_gone"), SHOW("tilly_ride"), START_HIDING,
-                    DELAY(6.2, [HIDE("tilly_ride"), HIDE("pepper_gone"), STOP_HIDING])]),
+                    play_pose("tilly_ride", 6.2, also=["pepper_gone"])]),
         on("talk", SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3")),
         use("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!"),
             [ST("rocking_horse", "has_yoyo")]),
@@ -241,13 +241,12 @@ floor_crack = thing(
         use("magnet_on_string", [
             SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
                 "floor_crack_4", lock=True, top=True),
-            START_HIDING, SHOW("tilly_fish"),
+            play_pose("tilly_fish", 7.2, then=[
+                DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3"), SAY("Biscuit opens one eye. Even SHE is impressed!")])]),
             SS("floor_crack", "empty"), ANIM_OFF("floor_crack"), REM("magnet_on_string"), PTS("key", 3),
             # the key reaches her items at the CLINK, so the items and the hint never wait on the end of the line
             DELAY(4.7, [HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"),
                         DELAY(0.25, [SOUND("audio/sfx/sparkle.mp3")])]),
-            DELAY(7.2, [HIDE("tilly_fish"), STOP_HIDING,
-                        DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3"), SAY("Biscuit opens one eye. Even SHE is impressed!")])]),
         ], [ST("floor_crack", "key_inside")]),
         use("magnet_on_string", SAY("I fish again. I catch the raisin. I put the raisin back.", "floor_crack_5")),
         use("magnet", SAY("The magnet can't reach. If only it was on a long string...", "floor_crack_6")),
@@ -321,10 +320,7 @@ armchair = thing(
             # (the recorded words, armchair_1: trimmed after "floor!"; the full take is in audio/voice/source/)
             SAY("I climb into Grandpa's big chair. My feet don't even reach the floor!", "armchair_1", lock=True),
             DELAY(0.6, [SOUND("audio/sfx/cushion.mp3")]),
-            START_HIDING, SHOW("tilly_climb"),
-            DELAY(0.75, [HIDE("tilly_climb"), SHOW("tilly_sit"),
-                         DELAY(5.4, [HIDE("tilly_sit"), SHOW("tilly_climb_down"),
-                                      DELAY(0.8, [HIDE("tilly_climb_down"), STOP_HIDING])])]),
+            play_pose(steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]),
         ]),
         on("talk", SAY("\"Hi, chair.\" It's too comfy to answer.")),
         use("little_key", SAY("No keyhole in Grandpa's chair. Just cookie crumbs.")),
