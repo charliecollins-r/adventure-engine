@@ -3,7 +3,7 @@
 
 Keys out the blue, separates the frames, scales every sheet to Gus's size (Gemini draws each sheet at
 its own size), and lines the frames up. Gemini's sheets are already pixel art (about 5.3 raw pixels a
-cell), so each cell is read at its centre (scripts/pixgrid.py) with the sheet's own colours, never averaged:
+cell), so each cell is read at its centre (advkit.pixgrid) with the sheet's own colours, never averaged:
 averaging onto a grid that doesn't line up is what made him blurry. The rooms are 480x270 game pixels, so
 every sheet is drawn at scale 2.0 and lands pixel-exact on the backgrounds.
 
@@ -22,7 +22,9 @@ and prints the frame sizes and object fields.
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, sample
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, sample
 
 TARGET = 120          # standing body height in game pixels (about 240 screen pixels in the 960x540 picture)
 KNEEL = 87.5          # kneeling height

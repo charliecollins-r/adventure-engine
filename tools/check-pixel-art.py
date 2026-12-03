@@ -9,6 +9,11 @@ For a scenario with `setting.pixel_art` ({width, height}: the picture in game pi
   - every sprite sheet (object sprites and character sprite sets): its scale lands one sheet pixel block on one game
     pixel (p = (960 / width) / scale must be a whole number), its p x p blocks are flat, and it has no soft
     (half-transparent) edge pixels (a sheet that is mostly see-through, a light or a shade, is allowed them).
+  - every sprite frame for a figure cut off at the frame's edge (a warning, not a failure): opaque pixels along a
+    frame's top, left or right edge that are not the figure's own dark outline (a sliced arm or head shows its fill
+    colours there; a tightly trimmed figure shows its outline). A sprite that touches an edge on purpose (it enters
+    from off screen, sits at the screen's edge, or is a bust cut by a counter in front) lists the edges in
+    `sprite.edge_ok`, e.g. ["right"] or ["top", "left", "right"]; the engine ignores the field.
 A picture that was averaged, resampled by a non-whole factor or installed straight from a soft Gemini edit fails.
 Exit 1 when anything fails. Headless browsers hide GPU blur, so this, not a screenshot, is the proof
 (docs/ART_GUIDE.md -> Pixel-Art Games). Needs Pillow and NumPy.
@@ -19,6 +24,27 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from advkit import pixgrid as P  # noqa: E402
+
+
+EDGES = ("top", "left", "right")
+
+
+def cut_edges(img, fw, fh, n, px=1, min_run=6, outline=90):
+    """Per frame, the edges (top, left, right) where the figure looks sliced: at least `min_run` game pixels (`px` sheet
+    pixels each) of opaque pixels on the edge whose brightest channel is above `outline` (fill colours, not the dark
+    outline a whole figure ends in). Small props with no outline touch by a few pixels and are left alone."""
+    cols = max(1, img.shape[1] // fw)
+    found = {}
+    for i in range(n):
+        r, c = divmod(i, cols)
+        f = img[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw]
+        if f.shape[0] < 2 or f.shape[1] < 2:
+            continue
+        for edge, line in (("top", f[0]), ("left", f[:, 0]), ("right", f[:, -1])):
+            lit = (line[:, 3] > 0) & (line[:, :3].max(1) > outline)
+            if int(lit.sum()) >= min_run * px:
+                found.setdefault(edge, []).append(i)
+    return found
 
 
 def main(argv):
@@ -60,14 +86,23 @@ def main(argv):
         report(share >= least, f"{bg}: {share:.1%} of its {int(k)}x{int(k)} blocks are one flat colour")
 
     sheets = {}
+    frames = {}           # file -> (frame w, frame h, frame count, edges allowed to touch, sheet px per game px)
     for o in s.get("objects", []):
         sp = o.get("sprite")
         if sp and sp.get("file"):
             sheets.setdefault(sp["file"], set()).add(sp.get("scale", 1))
+            if sp.get("frame_width") and sp.get("frame_height"):
+                frames[sp["file"]] = (sp["frame_width"], sp["frame_height"],
+                                      sp.get("frames") or sp.get("columns", 1) * sp.get("rows", 1), set(sp.get("edge_ok") or []),
+                                      max(1, round(unit / sp.get("scale", 1))))
     ch = s.get("character") or {}
     for k_, ss in (ch.get("sprite_sets") or {}).items():
         if ss.get("file"):
             sheets.setdefault(ss["file"], set()).add(ss.get("scale", ch.get("scale", 1)))
+            fw, fh = ss.get("frame_width", ch.get("frame_width")), ss.get("frame_height", ch.get("frame_height"))
+            if fw and fh:
+                frames[ss["file"]] = (fw, fh, ss.get("frames") or ss.get("columns", 1) * ss.get("rows", 1), set(ss.get("edge_ok") or []),
+                                      max(1, round(unit / ss.get("scale", ch.get("scale", 1)))))
     for file, scales in sorted(sheets.items()):
         full = os.path.join(root, file)
         if not os.path.exists(full):
@@ -87,6 +122,18 @@ def main(argv):
             report(share >= least and (soft == 0 or glow),
                    f"{file} (scale {sc}): {share:.1%} of its {p}x{p} blocks flat, "
                    + ("see-through on purpose (a light or a shade)" if glow else f"{soft} soft-edged pixel(s)"))
+    cut = []
+    for file, (fw, fh, n, ok, px) in sorted(frames.items()):
+        full = os.path.join(root, file)
+        if not os.path.exists(full):
+            continue
+        found = {e: f for e, f in cut_edges(P.load_rgba(full), fw, fh, n, px).items() if e not in ok}
+        for edge, which in found.items():
+            cut.append(file)
+            print(f"warn  {file}: frame(s) {', '.join(map(str, which))} cut off at the {edge} edge (fill colours on the frame's "
+                  f"edge, not an outline); widen the cell, or list \"{edge}\" in sprite.edge_ok if it touches on purpose")
+    if cut:
+        print(f"\n{len(set(cut))} sprite sheet(s) look cut off at a frame edge (warnings)")
     print(f"\n{len(bad)} picture(s) fail" if bad else "\nevery picture is drawn in whole, hard game pixels")
     return 1 if bad else 0
 

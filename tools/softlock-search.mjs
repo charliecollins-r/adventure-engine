@@ -23,6 +23,23 @@
  *   --dev-skip N       With --from-dev-skip, when setting.dev_skip is a list: which shortcut (default 0, the first)
  *   --no-layers        Don't search layer by layer (see "Memory" below; same result, more memory)
  *   --progress <n>     Report progress on stderr every n expanded states (default 1,000,000)
+ *   --goal skip:N      The state setting.dev_skip N sets up: its flags, object states and items, in its view (the goal
+ *                      of one milestone segment; facts no effect in the game can ever set are left out, with a note)
+ *   --milestones       Prove the game in milestones with one command: the setting.dev_skip shortcuts in order (see
+ *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
+ *                      last one to --goal (default win). Every segment is its own child process with this one's heap
+ *                      (node --max-old-space-size=…) and the other options (--views, --exclude, --max, --ignore-meters,
+ *                      --no-layers). Prints one table; exits 1 if any segment soft-locks or can't reach its goal.
+ *   --order <list>     With --milestones: the shortcuts in play order, e.g. "start,2,1,0" ("start" is the scenario's
+ *                      start; a shortcut with no effects is the start too). Default: ordered by progress (a shortcut
+ *                      whose state already holds more of the others' facts comes later), with the start first.
+ *   --jobs <n>         With --milestones: search n segments at once (default 1; each takes its own memory)
+ *   --hint-trail [file] Replay the shortest win in a fresh engine and print, for each step, the view, the hint the
+ *                      engine shows at that moment (ScenarioEngine.getHint: last match wins) and the action taken; warn
+ *                      where the hint names none of the things the route does next in that view ("off-route"), or
+ *                      keeps pointing at work just done although the step changed the state ("stale"). Markdown, to the
+ *                      file if one is given. With --milestones: one trail per segment.
+ *   --summary-json <f> Also write the result as JSON (used by --milestones)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -65,7 +82,12 @@ const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
 const fromDevSkip = args.includes('--from-dev-skip');
 const ignoreMeters = args.includes('--ignore-meters');
-if (!goalExpr) { console.error('--goal is required'); process.exit(1); }
+const milestonesMode = args.includes('--milestones');
+const hintTrailAt = args.indexOf('--hint-trail');
+const hintTrail = hintTrailAt >= 0;
+const hintTrailFile = hintTrail && args[hintTrailAt + 1] && !args[hintTrailAt + 1].startsWith('--') ? args[hintTrailAt + 1] : '';
+const summaryJson = arg('--summary-json', '');
+if (!goalExpr && !milestonesMode) { console.error('--goal is required'); process.exit(1); }
 
 // ---- bundle the real engine --------------------------------------------
 const require = createRequire(join(root, 'client', 'package.json'));
@@ -75,6 +97,58 @@ esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.t
 const { ScenarioEngine } = createRequire(out)(out);
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
+const DEV_SKIPS = [].concat(scenario.setting?.dev_skip ?? []);
+/** A fresh engine set up the way the search plays: delays at once, no patrols, cutscenes skipped to their effects. */
+function newEngine() {
+  const e = new ScenarioEngine(scenario);
+  e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
+  return e;
+}
+// ---- milestones: the state a setting.dev_skip shortcut sets up ------------------
+/** Everything a game effect can ever write (setting.dev_skip itself left out): what a milestone's facts may ask for. */
+const WRITABLE = (() => {
+  const w = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) { for (const y of x) walk(y); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'set_flag' && x.flag) w.add(`flag:${x.flag}=${x.value ?? 'true'}`);
+    if (x.type === 'set_state' && x.object) w.add(`state:${x.object}=${x.state}`);
+    if (x.type === 'add_item' && x.item) w.add(`item:${x.item}`);
+    if (x.type === 'transform_item' && x.into) w.add(`item:${x.into}`);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+  };
+  walk(scenario);
+  for (const c of scenario.combinations || []) w.add(`item:${c.result}`);
+  return w;
+})();
+/** The facts of setting.dev_skip i: flags and object states it changes, the items it leaves held, and its view.
+ * Returns { facts, dropped } (dropped: facts no effect in the game can ever set, so no player can reach them). */
+function skipFacts(i) {
+  const ref = newEngine(), e = newEngine();
+  e.runEffects(DEV_SKIPS[i]?.effects || []);
+  const facts = [], dropped = [];
+  const add = (f) => ((f.kind === 'view' || WRITABLE.has(factKey(f)) || (f.kind === 'item' && ref.inventory.includes(f.name))) ? facts : dropped).push(f);
+  for (const [k, v] of Object.entries(e.flags)) if (ref.flags[k] !== v) add({ kind: 'flag', name: k, value: v });
+  for (const [k, v] of Object.entries(e.objectStates)) if (ref.objectStates[k] !== v) add({ kind: 'state', name: k, value: v });
+  for (const it of [...new Set(e.inventory)].sort()) add({ kind: 'item', name: it });
+  add({ kind: 'view', name: e._currentViewId });
+  return { facts, dropped, engine: e };
+}
+function factKey(f) { return f.kind === 'item' ? `item:${f.name}` : f.kind === 'view' ? `view:${f.name}` : `${f.kind}:${f.name}=${f.value}`; }
+function factHolds(f, e) {
+  switch (f.kind) {
+    case 'flag': return e.flags[f.name] === f.value;
+    case 'state': return e.objectStates[f.name] === f.value;
+    case 'item': return e.inventory.includes(f.name);
+    default: return e._currentViewId === f.name;
+  }
+}
+const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
+
+if (milestonesMode) {
+  await runMilestones();
+  process.exit(process.exitCode ?? 0);
+}
 const base0Phase = scenario.phases?.[0]?.id;
 const inScope = v => v.startsWith(viewPrefix) && !(excludePrefix && v.startsWith(excludePrefix));
 const scopeViews = scenario.views.filter(v => inScope(v.id));
@@ -82,11 +156,21 @@ const scopeObjs = new Set(scopeViews.flatMap(v => v.objects));
 
 // ---- goal ---------------------------------------------------------------
 const [gKind, gRest] = [goalExpr.slice(0, goalExpr.indexOf(':')), goalExpr.slice(goalExpr.indexOf(':') + 1)];
-let goal, goalVars;
+let goal, goalVars, goalFacts = null;
 const WIN_GOAL = goalExpr === 'win';
 if (WIN_GOAL) {
   // Winning ends the game, so a win is reached by the winning action itself (see the search loop), not by a state.
   goal = () => false; goalVars = ['win'];
+}
+else if (gKind === 'skip' || gKind === 'milestone') {
+  const i = Number(gRest);
+  if (!DEV_SKIPS[i]) { console.error(`--goal ${goalExpr}: the scenario has no setting.dev_skip ${gRest}`); process.exit(1); }
+  const { facts, dropped } = skipFacts(i);
+  goalFacts = facts;
+  goal = e => facts.every(f => factHolds(f, e));
+  goalVars = facts.filter(f => f.kind !== 'view').map(f => (f.kind === 'item' ? 'item:' : f.kind + ':') + f.name);
+  console.log(`goal: the state of setting.dev_skip ${i} "${DEV_SKIPS[i].label || ''}": ${facts.length} facts (${facts.map(factKey).join(', ')})`);
+  if (dropped.length) console.log(`  left out of the goal (no effect in the game ever sets them, so only the shortcut can): ${dropped.map(factKey).join(', ')}`);
 }
 else if (gKind === 'view') { goal = e => e.currentViewId.startsWith(gRest); goalVars = []; }
 else if (gKind === 'item') { goal = e => e.inventory.includes(gRest); goalVars = ['item:' + gRest]; }
@@ -101,6 +185,25 @@ else {
 const WIDGETS = Object.fromEntries((scenario.puzzle_widgets || []).map(w => [w.id, w]));
 const openWidgetSeen = new Set();
 const widgetSolution = w => { const s = w.config?.solution; return typeof s === 'string' ? s.split('') : (s || []).map(String); };
+// --fair-keypads (on with --hint-trail unless --guess-codes): the right code is tried only once its clue flag holds, so the
+// route finds the clue the way a player must. The clue is --clue <widget>=<flag>=<value>[,…] or the best guess
+// (clueCandidates: a flag set where the code's keys are named, or named like a clue).
+const fairKeypads = (args.includes('--fair-keypads') || (hintTrail && !args.includes('--guess-codes'))) && !milestonesMode;
+const CLUE = new Map();   // widget id -> [flag, value]
+if (fairKeypads) {
+  for (const c of (arg('--clue', '') || '').split(',').filter(Boolean)) {
+    const [wid, rest] = [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)];
+    const [f, v = 'true'] = rest.replace(/^flag:/, '').split('=');
+    if (!WIDGETS[wid]) { console.error(`--clue: no puzzle widget ${wid}`); process.exit(1); }
+    CLUE.set(wid, [f, v]);
+  }
+  for (const wid of Object.keys(WIDGETS)) if (!CLUE.has(wid) && widgetSolution(WIDGETS[wid]).length) {
+    const best = clueCandidates(wid)[0];
+    if (best) { const [f, v] = best.split('='); CLUE.set(wid, [f, v]); }
+    else console.log(`fair keypads: no clue flag found for ${wid}, so the search may still guess its code (name one with --clue ${wid}=<flag>=<value>)`);
+  }
+  if (CLUE.size) console.log(`fair keypads: each code is entered only after its clue: ${[...CLUE].map(([w, [f, v]]) => `${w} after ${f}=${v}`).join(', ')}`);
+}
 function condReads(cs, r) {
   for (const c of cs || []) {
     if (c.type === 'flag_is' || c.type === 'flag_not') r.add('flag:' + c.flag);
@@ -183,6 +286,7 @@ for (const [k] of [...groups]) {
   if (k.startsWith('#') && !obtainable.has(k.slice(1))) groups.delete(k);
 }
 const cone = new Set(goalVars);
+for (const [, [f]] of CLUE) cone.add('flag:' + f);   // --fair-keypads: a code needs its clue
 // win_conditions end the game with a win when their conditions hold: what they read leads to the goal
 if (WIN_GOAL) for (const wc of scenario.win_conditions || []) { const r = new Set(); condReads(wc.conditions, r); for (const x of r) cone.add(x); }
 const relevant = new Set();
@@ -209,20 +313,24 @@ if (verbose) console.log('cone:', [...cone].sort().join(' '), '\nobtainable item
 console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} object states, ${coneItems.size} items, ${coneVis.length} visibilities; ${relevant.size}/${groups.size} interaction groups relevant`);
 
 // ---- compact state <-> engine ------------------------------------------
-const base = new ScenarioEngine(scenario);
-base.immediateDelays = true;   // delayed effects (a line coming back, a guard catching you) happen in the same step
-base.patrolsEnabled = false;
-base.autoCutscenes = true;     // a cutscene's `then` effects apply at once
-if (fromDevSkip) {
-  const skips = [].concat(scenario.setting.dev_skip ?? []);
-  const which = Number(arg('--dev-skip', '0'));
-  if (!skips[which]) { console.error(`--from-dev-skip: the scenario has no setting.dev_skip ${which}`); process.exit(1); }
-  base.runEffects(skips[which].effects);
-  const then = arg('--then', '');
-  if (then) base.runEffects(JSON.parse(then));
-  base._closeupImage = null; base._messages = [];
-  console.log(`starting from setting.dev_skip: ${base._currentViewId}`);
+// delayed effects (a line coming back, a guard catching you) happen in the same step; no patrols; a cutscene's `then`
+// effects apply at once (newEngine)
+/** The start of the search: the scenario's start, or the state a setting.dev_skip shortcut (and --then) sets up. */
+function startEngine() {
+  const e = newEngine();
+  if (fromDevSkip) {
+    const which = Number(arg('--dev-skip', '0'));
+    if (!DEV_SKIPS[which]) { console.error(`--from-dev-skip: the scenario has no setting.dev_skip ${which}`); process.exit(1); }
+    e.runEffects(DEV_SKIPS[which].effects);
+    const then = arg('--then', '');
+    if (then) e.runEffects(JSON.parse(then));
+    e._closeupImage = null; e._messages = [];
+  }
+  return e;
 }
+const base = startEngine();
+if (fromDevSkip) console.log(`starting from setting.dev_skip: ${base._currentViewId}`);
+const rss0 = process.memoryUsage().rss;   // before the search: what a million states cost is measured above this
 const VIEWBACK = new Set(scenario.views.filter((v) => v.back_label).map((v) => v.id));
 
 // A state is a short byte string: every tracked variable is a small number (its value's index in that variable's own
@@ -337,7 +445,8 @@ function actions(e) {
   if (e._activeWidgetId) {
     // The player either knows the code or doesn't: try the solution, one wrong entry, and walking away.
     const w = WIDGETS[e._activeWidgetId]; const sol = widgetSolution(w);
-    out.push([`ENTER ${w.id} = ${sol.join(',')}`, x => x.submitWidget(sol)]);
+    const clue = CLUE.get(w.id);
+    if (!clue || e.flags[clue[0]] === clue[1]) out.push([`ENTER ${w.id} = ${sol.join(',')}`, x => x.submitWidget(sol)]);
     out.push([`ENTER ${w.id} = (wrong)`, x => x.submitWidget(sol.map((_, i) => (i === 0 ? '__wrong__' : sol[i])))]);
     out.push([`CLOSE ${w.id}`, x => x.closeWidget()]);
     return out;
@@ -473,7 +582,7 @@ function search(oneWay) {
   const labelI = new Interner(); labelI.id('');
   const layers = [];            // layer number -> LayerStore (null once finished and freed)
   const layerMask = [];         // a mask of each state's done bits is only kept while its layer is open
-  const seen = { views: new Set(), items: new Set(), flags: coneFlags.map(() => new Set()) };
+  const seen = { views: new Set(), items: new Set(), flags: coneFlags.map(() => new Set()), facts: new Uint8Array(goalFacts?.length || 0) };
   const newState = (par, label, d, term) => { parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0); return parent.n - 1; };
   const scratch = new Uint8Array(65536);
   let peakLayerBytes = 0, maxLayer = 0, total = 0, liveStates = 0, peakLive = 0;
@@ -490,6 +599,7 @@ function search(oneWay) {
     }
     newState(par, label, d, term); total++; liveStates++; if (liveStates > peakLive) peakLive = liveStates;
     const v = unpackBytes(scratch, 0); seen.views.add(v.view); v.inv.forEach(i => seen.items.add(i)); v.f.forEach((x, j) => seen.flags[j].add(x));
+    if (goalFacts) goalFacts.forEach((f, j) => { if (!seen.facts[j] && factHolds(f, e)) seen.facts[j] = 1; });
     if (!term) pending(L, st.size - 1, d);
     return g;
   };
@@ -595,42 +705,21 @@ console.log(`SOFT-LOCKED states: ${locked.length}${capped ? ' (only states whose
 const doom = new Map();
 for (const i of locked) { const lab = labelI.vals[via.a[i]]; if (parent.a[i] >= 0 && win[parent.a[i]] && !doom.has(lab)) doom.set(lab, i); }
 for (const [a, i] of doom) console.log(`\n  ✗ dooming action: ${a}\n    reachable via: ${path(i).join(' → ')}`);
+let best = -1, winPath = null;
 if (goals.length) {
-  let best = goals[0]; for (const g of goals) if (dist.a[g] < dist.a[best]) best = g;
-  const winPath = path(best);
+  best = goals[0]; for (const g of goals) if (dist.a[g] < dist.a[best]) best = g;
+  winPath = path(best);
   console.log(`\nshortest win (${dist.a[best]} goal-relevant actions):\n  ` + winPath.join('\n  '));
   // The search knows every keypad code, so a win that types one proves nothing about the clue. Say so, and suggest
   // the flags the clue probably sets (an interaction that sets a flag named like a clue, or whose text names the code).
   const entered = [...new Set(winPath.filter((l) => /^ENTER /.test(l) && !l.endsWith('(wrong)')).map((l) => l.slice(6).split(' = ')[0]))];
   for (const wid of entered) {
-    const w = WIDGETS[wid]; const sol = widgetSolution(w);
-    const keys = (w.config?.keys || []).map((k) => (typeof k === 'string' ? { value: k } : k));
-    const tokens = [...new Set(sol.flatMap((v) => [v, ...keys.filter((k) => k.value === v).map((k) => k.label)]).filter(Boolean)
-      .map((t) => String(t).toLowerCase()).filter((t) => t.length >= 3))];
-    const cand = new Map();   // "flag=value" -> score
-    const scan = (es, texts, sets) => { for (const e of es || []) {
-      if (e.type === 'message' && e.text) texts.push(String(e.text).toLowerCase());
-      if (e.type === 'set_flag' && e.flag) sets.push(`${e.flag}=${e.value ?? 'true'}`);
-      for (const k of ['then', 'else', 'effects']) scan(e[k], texts, sets);
-      for (const b of e.beats || []) scan(b.effects, texts, sets);   // a sequence's beats
-      for (const ch of e.choices || []) scan(ch.then, texts, sets);
-    } };
-    const consider = (es, extra = '') => {
-      const texts = extra ? [extra.toLowerCase()] : [], sets = [];
-      scan(es, texts, sets);
-      const named = new Set(tokens.filter((t) => texts.some((x) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(x))));
-      for (const f of sets) {
-        const score = (named.size >= Math.min(2, tokens.length) ? 2 : 0) + (/code|clue|combination|cipher|sequence|order/i.test(f.split('=')[0]) ? 1 : 0);
-        if (score && !goalExpr.includes(f.split('=')[0])) cand.set(f, Math.max(score, cand.get(f) || 0));
-      }
-    };
-    for (const o of scenario.objects) for (const it of o.interactions || []) consider(it.then, it.response || '');
-    for (const it of scenario.items || []) for (const x of it.examine || []) consider(x.then);
-    for (const ev of scenario.events || []) consider(ev.effects);
-    const best3 = [...cand].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f]) => `--goal flag:${f}`);
+    if (CLUE.has(wid)) continue;   // --fair-keypads: the code was entered only once its clue was found
+    const sol = widgetSolution(WIDGETS[wid]);
+    const best3 = clueCandidates(wid).slice(0, 3).map((f) => `--goal flag:${f}`);
     console.log(`\n  note: this win guesses a code: it enters ${wid} (${sol.join(',')}) and the search knows every solution, so it` +
       ` doesn't show the player can find the clue. Prove the clue with ${best3.length ? best3.join(' or ') : '--goal flag:<flag>=<value> (nothing sets a flag where the code is shown: give the clue\'s look a set_flag first)'}` +
-      `${best3.length ? ' (flags set near the clue)' : ''}.`);
+      `${best3.length ? ' (flags set near the clue), or search with --fair-keypads' : ''}.`);
   }
 }
 if (!win[0]) {
@@ -639,7 +728,240 @@ if (!win[0]) {
   console.log('  views never entered:', scopeViews.map(v => v.id).filter(v => !seen.views.has(v)).join(', ') || '(none)');
   console.log('  cone items never obtained:', [...coneItems].filter(i => !seen.items.has(i)).join(', ') || '(none)');
   console.log('  cone flags never changed:', coneFlags.filter((_, j) => seen.flags[j].size < 2).join(', ') || '(none)');
+  if (goalFacts) console.log('  goal facts never true in any explored state:', goalFacts.filter((_, j) => !seen.facts[j]).map(factKey).join(', ') || '(none: each held somewhere, just never all at once)');
 }
 console.log(`\ndeaths reachable (${deaths.size}):`);
 for (const [t, [, l]] of deaths) console.log(`  ☠ ${l} — ${t.slice(0, 110)}`);
-console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(process.resourceUsage().maxRSS / 2 ** 20).toFixed(2)} GB`);
+const peakBytes = process.resourceUsage().maxRSS * 1024;
+const mbPerMillion = N >= 100000 ? (peakBytes - rss0) / 2 ** 20 / (N / 1e6) : null;
+console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(peakBytes / 2 ** 30).toFixed(2)} GB` +
+  (mbPerMillion !== null ? ` (${mbPerMillion.toFixed(0)} MB per million states above the ${(rss0 / 2 ** 20).toFixed(0)} MB start)` : ''));
+
+// ---- the hint trail along the shortest win ------------------------------------------
+let trail = null;
+if (hintTrail) {
+  trail = winPath ? hintTrailOf(winPath) : { markdown: '_No route reaches the goal, so there is no hint trail._\n', warnings: [], counts: {} };
+  if (hintTrailFile) { writeFileSync(hintTrailFile, trail.markdown); console.log(`\nhint trail: ${winPath ? winPath.length : 0} steps, ${trail.warnings.length} warnings → ${hintTrailFile}`); }
+  else console.log('\n' + trail.markdown);
+}
+if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
+  states: N, exhaustive: !capped, capped, locked: locked.length, canWin: !!win[0], shortest: best >= 0 ? dist.a[best] : null,
+  seconds: R.searchSeconds, transitions: edgeCount, peakBytes, startBytes: rss0, mbPerMillion,
+  dooming: [...doom.keys()], deaths: deaths.size,
+  factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
+  hintWarnings: trail ? trail.counts : null,
+}));
+
+/**
+ * Replay a route in a fresh engine and note, before each step, the view and the hint the engine would show (the real
+ * ScenarioEngine.getHint: the LAST hint whose `when` holds; its nudge on the first ask). Warns:
+ *  - off-route: the hint names none of the things the route uses next (the objects and items of the remaining steps in
+ *    this room and in the room it goes to next, and that room's name);
+ *  - stale: the step changed the state but the same hint still shows, and it names none of what comes next here;
+ *  - no hint: a room on the route with nothing to say at that moment.
+ */
+function hintTrailOf(labels) {
+  const e = startEngine();
+  e.getCyclePhase = cyclePhase;
+  const OBJ = new Map(scenario.objects.map((o) => [o.id, o])), ITEM = new Map((scenario.items || []).map((i) => [i.id, i]));
+  const VIEW = new Map(scenario.views.map((v) => [v.id, v]));
+  const STOP = new Set('the a an of and or with your his her its their old small big little large tiny on in at to for from by some pair piece bit thing stuff this that one two'.split(' '));
+  const wordsOf = (...names) => [...new Set(names.filter(Boolean).flatMap((n) => String(n).toLowerCase().split(/[^a-z0-9]+/)).filter((w) => w.length >= 3 && !STOP.has(w)))];
+  const tokens = (text) => String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const names = (toks, words) => words.some((w) => toks.some((t) => t === w || (t.startsWith(w) && t.length - w.length <= 2) || (t.length >= 4 && w.startsWith(t) && w.length - t.length <= 2)));
+  const snap = (x) => JSON.stringify([x.flags, x.objectStates, [...x.inventory].sort(), x.objectVisibility, x.solvedWidgets]);
+  const activeHint = (x) => {
+    const v = x.getCurrentView(); const hs = v?.hints || [];
+    // the engine's own pick (getHint), asked as a first-time asker so a nudge shows; the index is found the same way
+    const saved = x.hintsNudged; x.hintsNudged = new Set();
+    const shown = x.getHint();
+    x.hintsNudged = saved;
+    let index = -1; hs.forEach((h, i) => { if (x.checkConditions(h.when)) index = i; });
+    if (index < 0) return null;
+    return { index, shown, text: hs[index].text, nudge: hs[index].nudge };
+  };
+  const steps = [];
+  let diverged = null;
+  for (const label of labels) {
+    const view = e._currentViewId, busy = !!(e._dialoguePrompt || e._activeWidgetId);
+    const hint = activeHint(e);
+    const act = actions(e).find(([l]) => l === label);
+    if (!act) { diverged = label; break; }
+    const before = snap(e);
+    e._messages = [];
+    try { act[1](e); } catch (err) { diverged = `${label} (the engine threw: ${err.message})`; break; }
+    const said = (e.getMessages ? e.getMessages() : []).join(' ').replace(/\s+/g, ' ');
+    const after = e._currentViewId;
+    // what the hint should be pointing at: the object and item(s) of the step, and the room a step leaves for
+    const m = label.match(/^(?:LOOK|MOVE|HAND|TALK) (.+)$/), u = label.match(/^USE (\S+) ON (\S+)$/), c = label.match(/^COMBINE (\S+) \+ (\S+)$/), x = label.match(/^EXAMINE (\S+)$/);
+    const objs = m ? [m[1]] : u ? [u[2]] : [], items = u ? [u[1]] : c ? [c[1], c[2]] : x ? [x[1]] : [];
+    const words = wordsOf(...objs.flatMap((o) => [OBJ.get(o)?.name, o]), ...items.flatMap((i) => [ITEM.get(i)?.name, i]),
+      ...(after !== view && !e._gameOver ? [VIEW.get(after)?.name] : []));
+    steps.push({ view, busy, hint, label, words, changed: snap(e) !== before, said, left: after !== view || !!e._gameOver });
+  }
+  // warnings, once per room and hint
+  const warnings = [], once = new Set();
+  const warn = (kind, i, msg) => { const s = steps[i], k = `${kind}|${s.view}|${s.hint ? s.hint.index : '-'}`; if (once.has(k)) return; once.add(k); warnings.push({ kind, step: i + 1, view: s.view, msg }); s.warn = (s.warn ? s.warn + ', ' : '') + kind; };
+  // what the route does next: the rest of this visit to the room, and the next room's steps (a hint may say where to go)
+  const nextHere = (i) => { const w = []; let visits = 0; for (let j = i; j < steps.length; j++) { w.push(...steps[j].words); if (steps[j].left && ++visits === 2) break; } return [...new Set(w)]; };
+  const hintToks = (h) => tokens(`${h.nudge || ''} ${h.text || ''}`);
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i], prev = steps[i - 1], sameVisit = prev && !prev.left && prev.view === s.view;
+    if (s.busy) continue;
+    if (!s.hint) { warn('no hint', i, `no hint shows in ${s.view} here (before: ${s.label})`); continue; }
+    const ahead = nextHere(i);
+    const newHint = !sameVisit || !prev.hint || prev.hint.index !== s.hint.index;
+    if (newHint && ahead.length && !names(hintToks(s.hint), ahead)) warn('off-route', i, `"${short(s.hint.shown, 110)}" names none of what the route does next here: ${ahead.join(', ')}`);
+    else if (!newHint && prev.changed && ahead.length && !names(hintToks(s.hint), ahead)) warn('stale', i, `"${short(s.hint.shown, 110)}" still shows after "${prev.label}" changed the state; next here: ${ahead.join(', ')}`);
+  }
+  const counts = {}; for (const w of warnings) counts[w.kind] = (counts[w.kind] || 0) + 1;
+  const cell = (t) => String(t ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  let md = `| # | View | Hint shown (first ask) | Action | Changed | Warning |\n|---|---|---|---|---|---|\n`;
+  steps.forEach((s, i) => {
+    const h = s.hint ? `${s.hint.nudge ? '_' + short(s.hint.nudge, 70) + '_ → ' : ''}${short(s.hint.text, 110)}` : '—';
+    md += `| ${i + 1} | ${cell(s.view)} | ${cell(s.busy ? '(in a dialogue or keypad)' : h)} | ${cell(s.label)} | ${s.changed ? 'yes' : ''} | ${cell(s.warn || '')} |\n`;
+  });
+  if (diverged) md += `\n**The replay stopped:** the route's next step "${diverged}" is not possible in the replayed game.\n`;
+  md += `\n**Hint warnings: ${warnings.length}**${warnings.length ? ' (' + Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}\n`;
+  for (const w of warnings) md += `- **${w.kind}**, step ${w.step}, \`${w.view}\`: ${cell(w.msg)}\n`;
+  return { markdown: md, warnings, counts, steps: steps.length, diverged };
+}
+function short(t, n) { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+/** Flags (as "flag=value") a keypad's clue probably sets, best first: an interaction that sets a flag named like a clue,
+ * or whose lines name the code's keys. */
+function clueCandidates(wid) {
+  const w = WIDGETS[wid]; const sol = widgetSolution(w);
+  const keys = (w.config?.keys || []).map((k) => (typeof k === 'string' ? { value: k } : k));
+  const tokens = [...new Set(sol.flatMap((v) => [v, ...keys.filter((k) => k.value === v).map((k) => k.label)]).filter(Boolean)
+    .map((t) => String(t).toLowerCase()).filter((t) => t.length >= 3))];
+  const cand = new Map();   // "flag=value" -> score
+  const scan = (es, texts, sets) => { for (const e of es || []) {
+    if (e.type === 'message' && e.text) texts.push(String(e.text).toLowerCase());
+    if (e.type === 'set_flag' && e.flag) sets.push(`${e.flag}=${e.value ?? 'true'}`);
+    for (const k of ['then', 'else', 'effects']) scan(e[k], texts, sets);
+    for (const b of e.beats || []) scan(b.effects, texts, sets);   // a sequence's beats
+    for (const ch of e.choices || []) scan(ch.then, texts, sets);
+  } };
+  const consider = (es, extra = '') => {
+    const texts = extra ? [extra.toLowerCase()] : [], sets = [];
+    scan(es, texts, sets);
+    const named = new Set(tokens.filter((t) => texts.some((x) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(x))));
+    for (const f of sets) {
+      const score = (named.size >= Math.min(2, tokens.length) ? 2 : 0) + (/code|clue|combination|cipher|sequence|order/i.test(f.split('=')[0]) ? 1 : 0);
+      if (score && !(goalExpr || '').includes(f.split('=')[0])) cand.set(f, Math.max(score, cand.get(f) || 0));
+    }
+  };
+  for (const o of scenario.objects) for (const it of o.interactions || []) consider(it.then, it.response || '');
+  for (const it of scenario.items || []) for (const x of it.examine || []) consider(x.then);
+  for (const ev of scenario.events || []) consider(ev.effects);
+  return [...cand].sort((a, b) => b[1] - a[1]).map(([f]) => f);
+}
+
+// ---- --milestones: prove the game segment by segment ---------------------------------
+/** Order the shortcuts, search each segment in a child process (its own heap), print one table, set the exit code. */
+async function runMilestones() {
+  const { spawn } = await import('child_process');
+  if (!DEV_SKIPS.length) { console.error('--milestones: the scenario has no setting.dev_skip shortcuts (see SCENARIO_SCHEMA → Testing)'); process.exitCode = 1; return; }
+  const finalGoal = goalExpr || 'win';
+  const info = DEV_SKIPS.map((_, i) => skipFacts(i));
+  const name = (i) => (i === 'start' ? 'the start' : `${i}: ${String(DEV_SKIPS[i].label || 'dev_skip ' + i).replace(/^Skip:\s*/i, '')}`);
+  // the order: given, or by progress (how much of the other shortcuts' facts a shortcut's state already holds)
+  let order;
+  const given = arg('--order', '');
+  if (given) {
+    order = given.split(',').map((t) => t.trim()).map((t) => (t === 'start' ? 'start' : Number(t)));
+    const bad = order.filter((t) => t !== 'start' && !DEV_SKIPS[t]);
+    if (bad.length) { console.error(`--order: no setting.dev_skip ${bad.join(', ')} (there are ${DEV_SKIPS.length})`); process.exitCode = 1; return; }
+  } else {
+    const flagFacts = info.map((x) => x.facts.filter((f) => f.kind === 'flag'));
+    // a shortcut whose state holds more of the other shortcuts' flags comes later (flags only: they mostly only move
+    // forward, while items come and go and every shortcut has a view). A guess: say the order with --order when the
+    // shortcuts set up different parts of the game (The Harvest's first floor and its maze).
+    const otherFacts = info.map((x) => x.facts.filter((f) => f.kind !== 'flag' && f.kind !== 'view'));
+    const share = (sets, a, i) => sets.reduce((sum, fs, j) => sum + (i === j || !fs.length ? 0 : fs.filter((f) => factHolds(f, a.engine)).length / fs.length), 0);
+    const progress = info.map((a, i) => share(flagFacts, a, i) + share(otherFacts, a, i) / 1000 + a.facts.length / 1e6);   // then items and states, then size
+    const real = DEV_SKIPS.map((_, i) => i).filter((i) => !isStartSkip(i)).sort((a, b) => progress[a] - progress[b] || a - b);
+    order = ['start', ...real];
+    console.log(`milestone order (by progress; set it with --order ${order.join(',')}): ${order.map(name).join(' → ')}`);
+  }
+  order = order.map((t) => (t !== 'start' && isStartSkip(t) ? 'start' : t));
+  const segs = [];
+  for (let k = 0; k < order.length; k++) {
+    const from = order[k], to = k + 1 < order.length ? order[k + 1] : null;
+    segs.push({ from, to, label: `${name(from)} → ${to === null ? finalGoal : name(to)}`, goal: to === null ? finalGoal : `skip:${to}` });
+  }
+  // pass the search options on; each child gets this process's node options (its heap size)
+  const pass = [];
+  for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
+  for (const f of ['--ignore-meters', '--no-layers', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
+  const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
+  const jobs = Math.max(1, Number(arg('--jobs', '1')));
+  const self = fileURLToPath(import.meta.url);
+  console.log(`${segs.length} segments, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
+  const runSeg = (s, k) => new Promise((done) => {
+    const sum = join(tmp, `seg${k}.json`), md = join(tmp, `seg${k}.md`);
+    const a = [...process.execArgv, self, scenarioPath, ...(s.from === 'start' ? [] : ['--from-dev-skip', '--dev-skip', String(s.from)]),
+      '--goal', s.goal, ...pass, '--summary-json', sum, ...(hintTrail ? ['--hint-trail', md] : [])];
+    const t0 = Date.now();
+    const child = spawn(process.execPath, a, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let outText = '', errText = '';
+    child.stdout.on('data', (d) => { outText += d; });
+    child.stderr.on('data', (d) => { errText += d; for (const line of String(d).split('\n')) if (line.trim()) process.stderr.write(`  [${k + 1}] ${line.trim()}\n`); });
+    child.on('close', (code) => {
+      let r = null; try { r = JSON.parse(readFileSync(sum, 'utf8')); } catch { /* crashed */ }
+      s.result = r; s.code = code; s.out = outText; s.err = errText; s.wall = (Date.now() - t0) / 1000;
+      if (hintTrail) { try { s.trail = readFileSync(md, 'utf8'); } catch { s.trail = null; } }
+      const ok = r && r.canWin && r.locked === 0;
+      process.stderr.write(`  [${k + 1}] ${s.label}: ${r ? `${ok ? 'ok' : 'FAILED'}, ${r.states.toLocaleString()} states, ${r.seconds.toFixed(0)} s` : `crashed (exit ${code})`}\n`);
+      done();
+    });
+  });
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, segs.length) }, async () => { while (next < segs.length) { const k = next++; await runSeg(segs[k], k); } }));
+  // the table
+  const rows = segs.map((s, k) => {
+    const r = s.result;
+    if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', `CRASHED (exit ${s.code})`];
+    const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE') : r.capped ? 'ok (capped)' : 'ok';
+    return [k + 1, s.label, r.states.toLocaleString(), r.locked, r.capped ? 'no' : 'yes', r.shortest ?? '-', r.seconds.toFixed(1),
+      r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), verdict];
+  });
+  const head = ['#', 'segment', 'states', 'soft-locked', 'exhaustive', 'shortest', 'seconds', 'MB/1M states', 'result'];
+  const w = head.map((h, c) => Math.max(h.length, ...rows.map((r) => String(r[c]).length)));
+  const line = (r) => '| ' + r.map((x, c) => String(x).padEnd(w[c])).join(' | ') + ' |';
+  console.log(line(head)); console.log('|' + w.map((n) => '-'.repeat(n + 2)).join('|') + '|');
+  for (const r of rows) console.log(line(r));
+  const total = segs.reduce((a, s) => a + (s.result?.states || 0), 0), secs = segs.reduce((a, s) => a + (s.result?.seconds || 0), 0);
+  const peak = Math.max(0, ...segs.map((s) => s.result?.peakBytes || 0));
+  console.log(`\n${total.toLocaleString()} states in all, ${secs.toFixed(0)} s of search, the biggest segment peaked at ${(peak / 2 ** 30).toFixed(2)} GB`);
+  // what went wrong, per failing segment
+  let failed = 0;
+  for (const [k, s] of segs.entries()) {
+    const r = s.result, bad = !r || r.locked > 0 || !r.canWin;
+    if (!bad) continue;
+    failed++;
+    console.log(`\n--- segment ${k + 1}: ${s.label} ---`);
+    if (!r) { console.log((s.out + s.err).trim().split('\n').slice(-30).join('\n')); continue; }
+    if (r.capped && !r.canWin) console.log(`  capped at --max before reaching the goal: raise --max (and the heap), or add a shortcut in between`);
+    if (r.factsNeverMet?.length) console.log(`  goal facts never true in any explored state: ${r.factsNeverMet.join(', ')}`);
+    const keep = s.out.split('\n').filter((l) => /^goal:|left out of the goal|dooming action|reachable via|GOAL UNREACHABLE|never entered|never obtained|never changed|ENGINE THREW/.test(l.trim()));
+    console.log(keep.map((l) => '  ' + l.trim()).join('\n'));
+  }
+  if (args.includes('--verbose')) for (const [k, s] of segs.entries()) console.log(`\n=== segment ${k + 1}: ${s.label} ===\n${s.out}`);
+  // the hint trails
+  if (hintTrail) {
+    let md = `# Hint trail: ${scenario.metadata?.title || scenarioPath}\n\nThe shortest route through each milestone segment, with the hint the engine shows before each step.\n`;
+    const counts = {};
+    for (const [k, s] of segs.entries()) {
+      md += `\n## Segment ${k + 1}: ${s.label}\n\n${s.trail || '_No trail (the segment did not finish)._\n'}`;
+      for (const [kind, n] of Object.entries(s.result?.hintWarnings || {})) counts[kind] = (counts[kind] || 0) + n;
+    }
+    const summary = Object.entries(counts).map(([kind, n]) => `${n} ${kind}`).join(', ') || 'none';
+    if (hintTrailFile) { writeFileSync(hintTrailFile, md); console.log(`\nhint trail → ${hintTrailFile} (warnings: ${summary})`); }
+    else console.log('\n' + md + `\nhint warnings in all: ${summary}`);
+  }
+  console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal` : `\nall ${segs.length} segments proven${segs.some((s) => s.result.capped) ? ' (some capped: see "exhaustive")' : ''}`);
+  process.exitCode = failed ? 1 : 0;
+}

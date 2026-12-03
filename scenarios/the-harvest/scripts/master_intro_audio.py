@@ -21,9 +21,9 @@ TARGETS = {
 }
 os.makedirs('intro/audio/source', exist_ok=True)
 
-# The intro's ambient bed: "Stargazer" (audio/ambient_vastness.wav, credits in the README), made seamlessly loopable
+# The intro's ambient bed: "Stargazer" (audio/source/ambient_vastness.wav, credits in the README), made seamlessly loopable
 # (the last 6 s crossfaded into the start) and mastered quiet, well under the voices.
-BED_SRC, BED = 'audio/ambient_vastness.wav', 'intro/audio/bed_stargazer.mp3'
+BED_SRC, BED = 'audio/source/ambient_vastness.wav', 'intro/audio/bed_stargazer.mp3'
 import numpy as np, wave
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', BED_SRC, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
 x = np.frombuffer(raw, np.int16).reshape(-1, 2).astype(np.float32)
@@ -62,7 +62,7 @@ for f in sorted(glob.glob('audio/voice/*.mp3')):
 # The new intro's voice lines (intro/audio/v2/, script in the "First Impression" doc): originals in intro/audio/v2/source/,
 # named by line id (sound effects by name). Relay Control (c*) sits 9.5 dB under the pilot (owner: two thirds as loud, twice) (p*, n*: the Silas voice, -16 like the room narration).
 # the new intro's sound effects, under the voices (same scale as TARGETS above)
-V2_SFX = {'breath_loop': -42, 'panel': -26, 'stars_out': -22, 'harvest': -20, 'scan': -25, 'pod': -27, 'heartbeat': -24, 'glass': -21, 'crash': -19}
+V2_SFX = {'breath_loop': -34, 'panel': -26, 'stars_out': -22, 'harvest': -20, 'scan': -25, 'pod': -27, 'heartbeat': -24, 'glass': -21, 'crash': -19}
 # clips cut short (seconds kept, with a fade over the last 0.8 s): the crash download holds the same crash twice, the
 # second 3.9 s after the first, which played as a stray, half-faded second crash before the wake-up
 V2_TRIM = {'crash': 4.2}
@@ -78,7 +78,7 @@ for src in sorted(glob.glob('intro/audio/v2/source/*.mp3')):
         w = wave.open(src, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.clip(lp, -32768, 32767).astype(np.int16).tobytes()); w.close()
         # softened (owner: too harsh and a bit metallic against the ambient bed): the ring at 1.73 kHz (and its
         # octave) notched out, everything above ~1.4 kHz rolled off steeply and each breath's swell evened out, so it
-        # sits far back under the scene as a presence, not a pulse
+        # sits far back under the scene as a presence, not a pulse (-34 LUFS: at -42 the review panel couldn't hear it)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af',
                         'highpass=f=150,equalizer=f=1730:t=q:w=4:g=-18,equalizer=f=3460:t=q:w=4:g=-10,lowpass=f=1400,lowpass=f=1400,acompressor=threshold=-32dB:ratio=4:attack=250:release=1200', src + '.soft.wav'], check=True)
         os.replace(src + '.soft.wav', src)
@@ -107,6 +107,8 @@ for src in sorted(glob.glob('audio/deaths/source/*.mp3')):
 os.makedirs('intro/audio/v2/voice/source', exist_ok=True)
 for src in sorted(glob.glob('intro/audio/v2/voice/source/*.mp3')):
     name = os.path.basename(src)
+    if os.path.getsize(src) == 0:   # an empty placeholder (t01: the tip is unvoiced): keep the mastered clip as it is
+        print(f'v2/voice/{name}: empty source, skipped'); continue
     out = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = -16 - measured
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', f'intro/audio/v2/voice/{name}'], check=True)

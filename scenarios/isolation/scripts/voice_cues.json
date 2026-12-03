@@ -454,27 +454,6 @@
         }
       ]
     },
-    "c_cell_door_7": {
-      "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself.",
-      "file": "audio/voice/c_cell_door_7.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_7_1",
-          "prompt": "[low] The door bangs."
-        },
-        {
-          "voice": "kroll",
-          "take": "c_cell_door_7_2",
-          "prompt": "[hard, clipped, sarcastic] Shower, Mulvaney. Hands through the slot."
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_7_3",
-          "prompt": "[low, dry] Cuffs on, and Kroll walks me down the tier himself."
-        }
-      ]
-    },
     "c_cell_door_8": {
       "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
       "file": "audio/voice/c_cell_door_8.mp3",
@@ -3499,6 +3478,39 @@
           "voice": "gus",
           "take": "bunk_not_yet_night",
           "prompt": "[tired, dry] Not yet. The night's young, and so am I. [beat] Relatively."
+        }
+      ]
+    },
+    "shower_call_1": {
+      "text": "The door bangs.",
+      "file": "audio/voice/shower_call_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_7_1",
+          "prompt": "[low] The door bangs."
+        }
+      ]
+    },
+    "shower_call_2": {
+      "text": "\"Shower, Mulvaney. Hands through the slot.\"",
+      "file": "audio/voice/shower_call_2.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "c_cell_door_7_2",
+          "prompt": "[hard, clipped, sarcastic] Shower, Mulvaney. Hands through the slot."
+        }
+      ]
+    },
+    "shower_call_3": {
+      "text": "Cuffs on, and Kroll walks me down the tier himself.",
+      "file": "audio/voice/shower_call_3.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_7_3",
+          "prompt": "[low, dry] Cuffs on, and Kroll walks me down the tier himself."
         }
       ]
     }

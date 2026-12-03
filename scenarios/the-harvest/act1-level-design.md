@@ -163,7 +163,7 @@
 | autopsy_slab | (500, 400) | Look: describe surgical marks. |
 | recycling_vats | (550, 160) | Look: describe processing. Hand: too hot to touch. |
 | morgue_carcass_hook | (373, 237) as built | Hand: work the hook free from its rail over the drawers → carcass_hook. |
-| dead_goblin | (416, 211) as built | A dead human, like you (the id is a leftover from the goblin era). Look/Hand: the surgical marks. |
+| human_body | (150, 495) as built | A dead human, like you. Look/Hand: the surgical marks. |
 
 > The neural tendril that used to lie in the open drawer is gone (its art didn't hold up). Its item and later-act uses stay defined in scenario.json for when it returns.
 

@@ -64,6 +64,18 @@ export interface MeterView { id: string; label: string; value: number; max: numb
 /** What the rhythm widget plays and expects. */
 export interface RhythmSetup { phrases: string[]; beatMs: number; longMs: number; maxErrors: number; hint: boolean; config: RhythmConfig }
 
+/** Timed lines that may wait at once (the oldest drops out), and the breath between one line and the next. */
+const MAX_QUEUED_LINES = 4;
+const LINE_GAP_MS = 350;
+/** A voice that never reports its end stops counting as being said after this long. */
+const MAX_VOICE_MS = 60000;
+
+/** How long a line takes to read, in seconds: 1.2 s plus 70 ms a character, at most 14 s. A line counts as being said
+ *  for this long (or until its voice ends), and a timed line waits for it. */
+export function lineReadingSeconds(text: string): number {
+  return Math.min(14, 1.2 + text.length * 0.07);
+}
+
 export class ScenarioEngine {
   private scenario: Scenario;
   private _currentViewId: string;
@@ -113,6 +125,19 @@ export class ScenarioEngine {
   private chainEpoch = 0;
   /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
   private voiceWaiters: { voice: string; run: () => void }[] = [];
+  /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
+   *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
+  private lineQueue: { effect: Effect; stale: () => boolean }[] = [];
+  private lineTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
+  private talkUntil = 0;
+  private talkVoice: string | null = null;
+  /** The voice clip the UI says is playing now (voiceStarted / voiceEnded), and since when. */
+  private voicePlaying: { file: string; at: number } | null = null;
+  /** >0 while effects run from a timer: their message effects wait for the line being said (see deliverLine). */
+  private timedDepth = 0;
+  /** While timedDepth > 0: whether a line queued now has gone stale by the time it would be said. */
+  private timedStale: () => boolean = () => false;
   private _score = 0;
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
@@ -168,6 +193,8 @@ export class ScenarioEngine {
   private lineStyles = new Map<string, { style: 'radio' | 'comms' | 'telepathic'; static?: number }>();
   /** message.portrait: the talking head shown beside a line (by its text). */
   private linePortraits = new Map<string, Portrait>();
+  /** message.speaker: who says a line (by its text), named on the "box" subtitle. */
+  private lineSpeakers = new Map<string, string>();
   private _dialoguePortrait: Portrait | null = null;
   /** message.position: lines whose subtitle sits at the top of the picture (by text). */
   private topLines = new Set<string>();
@@ -454,6 +481,7 @@ export class ScenarioEngine {
   /** This game is over for good (Main menu, Restart): nothing timed fires any more, and nobody is told of changes. */
   dispose(): void {
     this.epoch++;
+    this.clearLineQueue();
     this.changeListener = null;
   }
 
@@ -523,6 +551,11 @@ export class ScenarioEngine {
     return this.linePortraits.get(text) ?? null;
   }
 
+  /** Who says a line (message.speaker, else its portrait's name), or null. */
+  getSpeaker(text: string): string | null {
+    return this.lineSpeakers.get(text) ?? this.linePortraits.get(text)?.name ?? null;
+  }
+
   /** Where a line's subtitle sits (message.position): "top" or "bottom" (default). */
   getLinePosition(text: string): 'top' | 'bottom' {
     return this.topLines.has(text) ? 'top' : 'bottom';
@@ -540,18 +573,108 @@ export class ScenarioEngine {
   private get _messages(): string[] { return this._lines; }
   private set _messages(lines: string[]) {
     const old = [...(this._lines ?? [])];
+    const fresh: string[] = [];
     for (const line of lines) {
       const i = old.indexOf(line);
       if (i >= 0) old.splice(i, 1);   // already on screen (carried over): logged when it first appeared
-      else this.logLine(line);
+      else { this.logLine(line); fresh.push(line); }
     }
+    const carried = lines.length - fresh.length > 0;
     this._lines = lines;
+    if (fresh.length) this.noteNewLines(fresh, carried);
+    else if (!lines.length) { this.talkUntil = 0; this.talkVoice = null; if (this.lineQueue.length) this.scheduleLineFlush(); }   // put away: nothing left to read
   }
 
   /** Show one more line (and log it; `pin` marks a key line). */
   private say(line: string, pin?: boolean): void {
     this._lines.push(line);
     this.logLine(line, pin);
+    this.noteNewLines([line], this._lines.length > 1);
+  }
+
+  /** New lines are on screen: they are being said for their reading time (or their voice, see voiceEnded). Lines
+   *  added after ones still showing take their turn after them; lines that replace the screen start now. */
+  private noteNewLines(lines: string[], after: boolean): void {
+    const now = Date.now();
+    const read = lineReadingSeconds(lines.join(' ')) * 1000;
+    this.talkUntil = (after ? Math.max(this.talkUntil, now) : now) + read;
+    this.talkVoice = null;   // a message effect sets its voice right after
+  }
+
+  /** Is a line being said right now: its voice playing, or its words still within their reading time? */
+  isTalking(): boolean {
+    const now = Date.now();
+    if (this.voicePlaying && now - this.voicePlaying.at < MAX_VOICE_MS) return true;
+    return this._lines.length > 0 && now < this.talkUntil;
+  }
+
+  /** How many timed lines are waiting for the line being said (for tests and the dev panel). */
+  getQueuedLines(): string[] {
+    return this.lineQueue.map((q) => q.effect.text ?? '');
+  }
+
+  /** Run effects that a timer (not the player's click) fired: their lines wait for the line being said (deliverLine).
+   *  `stale` says when a line queued now no longer makes sense (the room it belongs to was left); nested calls add up. */
+  private asTimed<T>(stale: (() => boolean) | null, fn: () => T): T {
+    const outer = this.timedStale;
+    this.timedDepth++;
+    if (stale) this.timedStale = () => outer() || stale();
+    try { return fn(); } finally { this.timedDepth--; this.timedStale = outer; }
+  }
+
+  /** A line from a timer that isn't a message effect (a patrol warning, a cycle's or pursuer's line). */
+  private timedLine(text: string, voice: string | undefined, room: boolean): void {
+    const here = this._currentViewId;
+    this.asTimed(room ? () => this._currentViewId !== here : null, () =>
+      this.applyEffects([{ type: 'message', text, ...(voice ? { voice } : {}) } as Effect]));
+  }
+
+  /** A timed line waits its turn: behind the line being said and any lines already waiting. The same words already
+   *  waiting are not queued twice (a repeating warning), and the queue keeps only the newest few. */
+  private queueLine(e: Effect): void {
+    if (this.lineQueue.some((q) => q.effect.text === e.text)) return;
+    const epoch = this.epoch;
+    const stale = this.timedStale;
+    this.lineQueue.push({ effect: e, stale: () => epoch !== this.epoch || !!this._gameOver || stale() });
+    while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift();
+    this.scheduleLineFlush();
+  }
+
+  /** Check the queue again when the line being said is due to end (or, while a voice plays, every second: voiceEnded
+   *  calls back as soon as it ends). */
+  private scheduleLineFlush(): void {
+    if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
+    if (!this.lineQueue.length) return;
+    const wait = this.voicePlaying ? 1000 : Math.max(0, this.talkUntil - Date.now());
+    this.lineTimer = setTimeout(() => { this.lineTimer = null; this.flushLines(); }, wait + LINE_GAP_MS);
+  }
+
+  /** Say the next waiting line, if nothing is being said; lines that went stale are dropped. */
+  private flushLines(): void {
+    this.lineQueue = this.lineQueue.filter((q) => !q.stale());
+    if (!this.lineQueue.length) return;
+    if (this.isTalking()) { this.scheduleLineFlush(); return; }
+    const next = this.lineQueue.shift()!;
+    this.deliverLine(next.effect, true);
+    this.changeListener?.();
+    this.scheduleLineFlush();
+  }
+
+  /** Put a message effect's line on screen and queue its voice. A timed voiced line replaces the lines still on screen
+   *  (they have been read: it only comes once nothing is being said), so an opening told in delayed lines never stacks. */
+  private deliverLine(e: Effect, timed: boolean): void {
+    if (!e.text) return;
+    if (timed && e.voice && !this.immediateDelays) this._lines = [];
+    if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
+    else this.linePortraits.delete(e.text);
+    if (e.speaker) this.lineSpeakers.set(e.text, e.speaker); else this.lineSpeakers.delete(e.text);
+    if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
+    if (e.style) {
+      this.lineStyles.set(e.text, { style: e.style, static: e.static });
+      if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
+    }
+    this.say(e.text, e.journal);
+    if (e.voice) { this._pendingSounds.push(e.voice); this.talkVoice = e.voice; }
   }
 
   private logLine(text: string, pin?: boolean): void {
@@ -841,13 +964,14 @@ export class ScenarioEngine {
       if (p.silent_flag && this.flags[p.silent_flag] === 'true') {
         delete this.flags[p.silent_flag];
         st.humming = false; st.hum = 0; st.distance = p.reset_distance ?? p.start_distance;
-        if (p.lost_message) this._messages = [p.lost_message];
+        if (p.lost_message) this.timedLine(p.lost_message, undefined, true);
         changed = true;
         continue;
       }
       if (st.hum >= (p.strike_seconds ?? 4)) {
         st.humming = false; st.hum = 0; st.distance = p.reset_distance ?? p.start_distance;
-        const msgs = this.applyEffects(p.on_strike);
+        const here = this._currentViewId;
+        const msgs = this.asTimed(() => this._currentViewId !== here, () => this.applyEffects(p.on_strike));
         if (msgs.length) this._messages = msgs;
         this.checkGameEndConditions();
         return true;
@@ -893,8 +1017,8 @@ export class ScenarioEngine {
       if (first || !ph || !c.views?.includes(this._currentViewId)) continue;
       const def = c.phases.find((x) => x.id === ph);
       if (def?.sound) { this._pendingSounds.push(this.scenario.setting.sounds?.[def.sound] ?? def.sound); changed = true; }
-      // added after whatever line is showing, never in its place (it used to wipe the hero's line mid-read)
-      if (def?.message) { this._messages = [...this._messages, def.message]; changed = true; }
+      // after whatever line is being said, never in its place (it used to wipe the hero's line mid-read)
+      if (def?.message) { this.timedLine(def.message, undefined, true); changed = true; }
     }
     return changed;
   }
@@ -1071,9 +1195,23 @@ export class ScenarioEngine {
     }, seconds * 1000);
   }
 
+  /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
+  voiceStarted(voice: string): void {
+    this.voicePlaying = { file: voice, at: Date.now() };
+  }
+
+  /** The UI cut a voice clip off (the player's click started another): nothing is being said by it any more, but a
+   *  sequence beat waiting for it (`after_voice`) still waits (for its reading time). The line it belongs to is done. */
+  voiceStopped(voice?: string): void {
+    if (this.voicePlaying && (!voice || voice === this.voicePlaying.file)) this.voicePlaying = null;
+    if (this.talkVoice && (!voice || voice === this.talkVoice)) { this.talkUntil = Math.min(this.talkUntil, Date.now()); this.talkVoice = null; }
+    this.scheduleLineFlush();
+  }
+
   /** The UI tells the engine a voice clip has finished (or failed, or was cut off): a sequence beat waiting for it
    *  (`after_voice`) carries on. Without a file, every waiting beat carries on. */
   voiceEnded(voice?: string): void {
+    this.voiceStopped(voice);
     const due = this.voiceWaiters.filter((w) => !voice || w.voice === voice);
     if (!due.length) return;
     this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
@@ -1095,9 +1233,8 @@ export class ScenarioEngine {
         const go = () => {
           if (epoch !== this.epoch) return;
           if (view && this._currentViewId !== view) return;
-          // as with delay_then, a voiced line coming in late replaces the lines still on screen
-          if (b.effects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
-          this.runSequence(rest, i, view, null, '');
+          // a line in a timed beat waits for the line being said (a voiced one then replaces the lines on screen)
+          this.asTimed(view ? () => this._currentViewId !== view : null, () => this.runSequence(rest, i, view, null, ''));
           this.checkGameEndConditions();
           this.changeListener?.();
         };
@@ -1107,7 +1244,7 @@ export class ScenarioEngine {
           let done = false;
           const once = () => { if (!done) { done = true; afterWait(); } };
           this.voiceWaiters.push({ voice: voice!, run: once });
-          const readSeconds = Math.min(14, 1.2 + said.length * 0.07);
+          const readSeconds = lineReadingSeconds(said);
           setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
         } else afterWait();
         return out;
@@ -1139,9 +1276,8 @@ export class ScenarioEngine {
       this.objectVisibility[last] = false;
       for (const o of run.also) this.objectVisibility[o] = false;
       if (run.hero && this._hidePose === last) this.endHiding();
-      // as with delay_then, a voiced line coming in late replaces the lines still on screen
-      if (!this.immediateDelays && run.then.some((d) => d.type === 'message' && d.voice)) this._lines = [];
-      out.push(...this.applyEffects(run.then));
+      // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
+      out.push(...this.asTimed(null, () => this.applyEffects(run.then)));
     };
     const step = (i: number) => {
       const cur = run.steps[i].object;
@@ -1267,8 +1403,9 @@ export class ScenarioEngine {
           const stop = p.stops[leg.stop];
           if (!stop.views.includes(room) && stop.views.some((v) => this.isNeighbour(v, room))) {
             this._pendingSounds.push(this.scenario.setting.sounds?.[p.nearby_sound] ?? p.nearby_sound);
-            if (stop.nearby_message) this._messages = [stop.nearby_message];
-            if (stop.nearby_voice) this._pendingSounds.push(this.scenario.setting.sounds?.[stop.nearby_voice] ?? stop.nearby_voice);
+            const nv = stop.nearby_voice ? this.scenario.setting.sounds?.[stop.nearby_voice] ?? stop.nearby_voice : undefined;
+            if (stop.nearby_message) this.timedLine(stop.nearby_message, nv, true);   // waits for the line being said
+            else if (nv) this._pendingSounds.push(nv);
             changed = true;
           }
         }
@@ -1279,10 +1416,10 @@ export class ScenarioEngine {
       if (st.approaching && !this.patrolWarned.has(key)) {
         this.patrolWarned.add(key);
         const text = stop.warn_message ?? p.warn_message;
-        if (text) this._messages = [text];
+        // the warning sound and cue come at once; its words wait for the line being said (in this room only)
         if (p.warn_sound) this._pendingSounds.push(this.scenario.setting.sounds?.[p.warn_sound] ?? p.warn_sound);
         const voice = stop.warn_message ? stop.warn_voice : (stop.warn_voice ?? p.warn_voice);
-        if (text && voice) this._pendingSounds.push(this.scenario.setting.sounds?.[voice] ?? voice);
+        if (text) this.timedLine(text, voice ? this.scenario.setting.sounds?.[voice] ?? voice : undefined, true);
         if (p.warn_cue) this._screenCue = { shake: p.warn_cue.shake ?? 2, color: p.warn_cue.color ?? [255, 30, 20],
           seconds: p.warn_cue.seconds ?? p.warn_seconds ?? 5, seq: ++this._screenCueSeq };
         changed = true;
@@ -1307,7 +1444,8 @@ export class ScenarioEngine {
         this.patrolSeen[p.id] = safe ? 0 : (this.patrolSeen[p.id] ?? 0) + Math.min(seconds, 0.25); // a jump in the clock never counts as being seen for long
         if (this.patrolSeen[p.id] >= (p.notice_seconds ?? 1.5) && !this.patrolSpared.has(key)) {
           this.patrolSeen[p.id] = 0;
-          const msgs = this.applyEffects(p.on_caught ?? []);
+          const room = this._currentViewId;
+          const msgs = this.asTimed(() => this._currentViewId !== room, () => this.applyEffects(p.on_caught ?? []));
           if (msgs.length) this._messages = msgs;
           this.checkGameEndConditions();
           // A catch that doesn't end the game (a grace, a bribe) lets him go for the rest of this visit.
@@ -1753,21 +1891,19 @@ export class ScenarioEngine {
 
   private applyEffects(effects: Effect[]): string[] {
     const messages: string[] = [];
+    // a line that comes with the game's end is said now: queued, it would be dropped by the end screen
+    const ending = effects.some((x) => x.type === 'game_over');
 
     for (const e of effects) {
       switch (e.type) {
         case 'message':
           if (e.text) {
+            // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
+            // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
+            if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
+              && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e); break; }
             messages.push(e.text);
-            if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
-            else this.linePortraits.delete(e.text);
-            if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
-            if (e.style) {
-              this.lineStyles.set(e.text, { style: e.style, static: e.static });
-              if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
-            }
-            this.say(e.text, e.journal);
-            if (e.voice) this._pendingSounds.push(e.voice);
+            this.deliverLine(e, this.timedDepth > 0);
           }
           break;
 
@@ -1962,10 +2098,9 @@ export class ScenarioEngine {
             setTimeout(() => {
               if (epoch !== this.epoch) return;
               if (chain !== null && chain !== this.chainEpoch) return;
-              // A new voiced line replaces whatever is still on screen (an opening told in delayed lines would
-              // otherwise stack: the last line lingering under the one being said).
-              if (delayedEffects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
-              this.applyEffects(delayedEffects);   // message effects add their own lines to _messages
+              // Its lines wait for the line being said (a chained one is dropped if a newer chain or room supersedes
+              // it meanwhile); the rest applies now. A voiced line then replaces the lines on screen (deliverLine).
+              this.asTimed(chain !== null ? () => chain !== this.chainEpoch : null, () => this.applyEffects(delayedEffects));
               this.checkGameEndConditions();
               this.changeListener?.();
             }, delayMs);
@@ -2138,7 +2273,7 @@ export class ScenarioEngine {
       if (on && !this.eventsActive.has(ev.id)) {
         this.eventsActive.add(ev.id);
         this.eventsFired.add(ev.id);
-        this.applyEffects(ev.effects ?? []);
+        this.asTimed(null, () => this.applyEffects(ev.effects ?? []));   // its lines wait for the line being said
         if (this._gameOver) return;
       } else if (!on) {
         this.eventsActive.delete(ev.id);
@@ -2188,6 +2323,14 @@ export class ScenarioEngine {
     this.patrolShift = { ...(s.patrolShift ?? {}) };
     if (opts.patrolGrace) this.giveRoomFromPatrols(opts.patrolGrace);
     this.epoch++;
+    this.clearLineQueue();
+  }
+
+  /** Nothing waits to be said and nothing is being said (an undo, a restart: every sound has been cut). */
+  private clearLineQueue(): void {
+    this.lineQueue = [];
+    if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
+    this.voicePlaying = null; this.talkUntil = 0; this.talkVoice = null;
   }
 
   /** Push back any patrol that would warn or arrive in the player's room within `seconds`, so it is that far off. */

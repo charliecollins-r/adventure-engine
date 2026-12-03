@@ -379,7 +379,8 @@
  {
   "do": "interact",
   "obj": "cell_door",
-  "verb": "hand"
+  "verb": "hand",
+  "wait": 10500
  },
  {
   "do": "interact",
@@ -745,7 +746,7 @@
  {
   "do": "choose",
   "label": "Grille's off",
-  "wait": 1200
+  "wait": 2600
  },
  {
   "do": "choose",

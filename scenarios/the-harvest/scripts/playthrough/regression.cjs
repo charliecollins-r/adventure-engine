@@ -83,6 +83,7 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
   {
     const p = await page(b);
     await p.goto(URL); await p.waitForTimeout(2000);
+    if (await p.$('[data-splash]')) { await p.click('[data-splash]'); await p.waitForTimeout(700); }
     const title = await p.evaluate(() => document.querySelector('[data-title-screen]')?.innerText || '');
     if (!/The Harvest/i.test(title) || !(await p.$('[data-door="community"]'))) fail('the title screen has no Harvest and no way in to play');
     else {

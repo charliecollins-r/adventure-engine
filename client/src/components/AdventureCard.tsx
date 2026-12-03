@@ -17,6 +17,8 @@ export interface AdventureInfo {
   tagline?: string;
   /** metadata.cover, or the first view's background_file */
   cover?: string;
+  /** metadata.cover_video: the cover's live loop (paths in the order to try), played over it on hover or focus */
+  coverVideo?: string[];
   madeBy?: string;
   madeStats?: { n: string; label: string }[];
   madeStatsTitle?: string;
@@ -110,6 +112,47 @@ function coverUrl(a: AdventureInfo): string | undefined {
   return a.cover ? resolveAsset(a.id, a.cover) : undefined;
 }
 
+/** metadata.cover_video as a list (it may be one path or several). */
+export function coverVideos(v: unknown): string[] | undefined {
+  const list = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string' && x.trim() !== '');
+  return list.length ? list : undefined;
+}
+
+const VIDEO_TYPE: Record<string, string> = { webm: 'video/webm', mp4: 'video/mp4', m4v: 'video/mp4', ogv: 'video/ogg', mov: 'video/quicktime' };
+
+function prefersReducedMotion(): boolean {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
+/**
+ * The cover come alive (metadata.cover_video): a muted loop laid exactly over the still, inside the same art layer,
+ * so it gets the same framing, filter and push-in. Nothing is fetched until the card is first hovered or focused
+ * (`awake`); it fades in only once frames are actually playing, and pauses and fades back out when `live` ends.
+ * Players who prefer reduced motion never get it.
+ */
+function CoverVideo({ a, live }: { a: AdventureInfo; live: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [awake, setAwake] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [reduced] = useState(prefersReducedMotion);
+  const files = a.coverVideo;
+  useEffect(() => { if (live && !reduced) setAwake(true); }, [live, reduced]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (live) { v.play().catch(() => setPlaying(false)); }
+    else { v.pause(); setPlaying(false); }
+  }, [live, awake]);
+  if (!files || reduced || !awake) return null;
+  return (
+    <video ref={ref} data-card-video muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}
+      onPlaying={() => { if (live) setPlaying(true); }} onPause={() => setPlaying(false)} onError={() => setPlaying(false)}
+      style={{ ...s.video, opacity: playing && live ? 1 : 0 }}>
+      {files.map((f) => <source key={f} src={resolveAsset(a.id, f)} type={VIDEO_TYPE[f.split('.').pop()!.toLowerCase()]} />)}
+    </video>
+  );
+}
+
 function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   return (
     <span data-stars aria-hidden style={{ display: 'flex', maxWidth: `${size * 10}px`, fontSize: `${size}px`, lineHeight: 1, overflow: 'hidden' }}>
@@ -118,8 +161,9 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   );
 }
 
+// Only the showcases carry a badge (owner: the others aren't "community" adventures, so no tag at all)
 function Badge({ showcase }: { showcase?: boolean }) {
-  return <span data-card-badge style={s.badge}>{showcase ? '★ Showcase' : 'Community'}</span>;
+  return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
 }
 
 export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
@@ -127,6 +171,8 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
   onPlay: () => void; onTry?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
@@ -144,9 +190,14 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
   ];
 
   return (
-    <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined} style={s.card}>
+    <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined} style={s.card}
+      data-card-live={hover || focused ? '' : undefined}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={() => setHover(false)}
+      onFocus={() => setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
       <div data-card-cover style={s.cover} onClick={() => { if (!disabled) onPlay(); }}>
-        <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }} />
+        <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }}>
+          <CoverVideo a={a} live={(hover || focused) && !open} />
+        </div>
         <div style={s.coverShade} />
         <div data-card-sheen aria-hidden="true" />
         <div style={s.coverTop}><Badge showcase={a.showcase} /></div>
@@ -253,14 +304,14 @@ export const ADVENTURE_CARD_CSS = `
 [data-adventure-card] { transition: transform 0.4s ease, border-color 0.3s ease, box-shadow 0.45s ease; }
 [data-adventure-card]:hover, [data-adventure-card]:focus-within { transform: translateY(-3px); border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(240,210,122,0.45), 0 14px 44px rgba(0,0,0,0.6), 0 0 40px rgba(217,181,74,0.2) !important; }
 [data-card-art] { transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
-[data-adventure-card]:hover [data-card-art] { filter: brightness(1.06) saturate(1.08) !important; animation: kq-card-push 8s ease-in-out infinite; }
+[data-adventure-card]:hover [data-card-art], [data-adventure-card][data-card-live] [data-card-art] { filter: brightness(1.06) saturate(1.08) !important; animation: kq-card-push 8s ease-in-out infinite; }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.18) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
 [data-adventure-card]:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
 [data-adventure-card] [data-play-community]:hover:not(:disabled), [data-adventure-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-made-toggle]:hover:not(:disabled), [data-made-toggle]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-construction-back]:hover, [data-construction-back]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
-@media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen] { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen] { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } [data-card-video] { display: none !important; } }
 `;
 
 const s: Record<string, CSSProperties> = {
@@ -271,6 +322,8 @@ const s: Record<string, CSSProperties> = {
   },
   cover: { position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', cursor: 'pointer', background: '#14110b', flexShrink: 0 },
   art: { position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.92) saturate(0.98)' },
+  // the live loop sits exactly over the still (same box, same cover framing) and cross-fades with it
+  video: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', pointerEvents: 'none', transition: 'opacity 0.45s ease', display: 'block' },
   coverShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(14,12,8,0.9) 0%, rgba(14,12,8,0) 34%), linear-gradient(180deg, rgba(5,5,4,0.45) 0%, rgba(5,5,4,0) 28%)' },
   coverTop: { position: 'absolute', top: '10px', left: '12px' },
   badge: {

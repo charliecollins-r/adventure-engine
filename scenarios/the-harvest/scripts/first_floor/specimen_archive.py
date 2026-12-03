@@ -2,12 +2,22 @@
 
 Part of The Harvest's first floor, declared here and written into scenario.json by scripts/build_first_floor.py
 (`python3 scripts/make.py first_floor`). Edit this file, never scenario.json's copy: the next build puts this back.
-Helpers are tools/advkit's (M = message, I = interaction, F/NF = flag is/isn't, HAS = has item, SF = set flag...).
-Interactions are first-match: the specific ones come first. Hints are last-match: the general ones come first.
+Helpers are tools/advkit's: obj() an object (hotspot box top-left x, y, w, h; a sprite's x, y is its feet), I() an
+interaction, M() a line, F/NF a flag is/isn't set, HAS an item held, SF set a flag, SCORE points once, H() a hint (its
+nudge comes on the first ask), light() an ambient light. Interactions are first-match: the specific ones come first.
+Hints are last-match: the general ones come first.
 """
 from ._kit import *
 
-# ── the view act1_specimen_archive ───────────────────────────────────────────────────────────────────────────────
+# ── the view act1_specimen_archive ──────────────────────────────────────────────────────────────────────────────────────
+SPECIMEN_ARCHIVE_LIGHTS = {
+    "lights": [
+        light(0.12, 0.4, 0.25, [140, 80, 200], 0.35, 0.25, 0.3, 0),
+        light(0.88, 0.4, 0.25, [120, 60, 180], 0.4, 0.2, 0.25, 1.5),
+        light(0.5, 0.3, 0.25, [60, 200, 180], 0.5, 0.3, 0.22, 0.8),
+    ],
+}
+
 act1_specimen_archive = {
     "id": "act1_specimen_archive",
     "name": "Specimen Archive",
@@ -25,168 +35,44 @@ act1_specimen_archive = {
     "background_file": "backgrounds/act1_specimen_archive.webp",
     "room_animation": "breathe",
     "hints": [
-        {
-            "text": "The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
-            "when": [],
-        },
-        {
-            "text": "One data crystal is out of place, a personal log perhaps. Take it and use it on the reading device.",
-            "when": [NHAS("data_crystal_personal_log")],
-        },
-        {
-            "text": "You have the data crystal. Insert it into the reading device to decrypt it.",
-            "when": [HAS("data_crystal_personal_log"), NF("archive_accessed")],
-        },
-        {
-            "text": "The holographic display shows the Convergence's path of destruction. Examine it to see what you're up against.",
-            "when": [F("archive_accessed"), NF("convergence_history_known")],
-        },
-        {
-            "text": "You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.",
-            "when": [F("archive_accessed"), F("convergence_history_known")],
-        },
-        {
-            "text": "When the drone comes, drop behind the stone benches.",
-            "when": [F("curator_glimpsed"), {"type": "flag_not", "flag": "alarm_hunters_out"}],
-        },
-        {
-            "text": "The drone is coming! Drop behind the stone benches (Hand on them), now.",
-            "when": [{"type": "patrol_near", "patrol": "hunter_patrol"}],
-        },
+        H("The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
+          nudge="A library, if libraries kept people instead of books."),
+        H("When the drone comes, drop behind the stone benches.", when=[F("curator_glimpsed"), NF("alarm_hunters_out")],
+          nudge="If the drone comes through here, those benches look solid."),
+        H("One data crystal is out of place, a personal log perhaps. Take it and use it on the reading device.", when=[NHAS("data_crystal_personal_log")],
+          nudge="One of those crystals isn't filed like the rest."),
+        H("You have the data crystal. Insert it into the reading device to decrypt it.", when=[HAS("data_crystal_personal_log"), NF("archive_accessed")],
+          nudge="A crystal, and a machine with a slot the right size."),
+        H("The holographic display shows the Convergence's path of destruction. Examine it to see what you're up against.", when=[F("archive_accessed"), NF("convergence_history_known")],
+          nudge="The display's showing something now. A map, of sorts."),
+        H("You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
+        H("The drone is coming! Drop behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
     ],
-    "character": {"x": 432, "y": 601, "facing": "left", "sprite_set": "idle", "object_id": "goblin_self"},
-    "ambient_lighting": {
-        "lights": [
-            {
-                "x": 0.12,
-                "y": 0.4,
-                "radius": 0.25,
-                "color": [140, 80, 200],
-                "pulse_speed": 0.35,
-                "pulse_amount": 0.25,
-                "alpha": 0.3,
-                "phase": 0,
-            },
-            {
-                "x": 0.88,
-                "y": 0.4,
-                "radius": 0.25,
-                "color": [120, 60, 180],
-                "pulse_speed": 0.4,
-                "pulse_amount": 0.2,
-                "alpha": 0.25,
-                "phase": 1.5,
-            },
-            {
-                "x": 0.5,
-                "y": 0.3,
-                "radius": 0.25,
-                "color": [60, 200, 180],
-                "pulse_speed": 0.5,
-                "pulse_amount": 0.3,
-                "alpha": 0.22,
-                "phase": 0.8,
-            },
-        ],
-    },
+    "character": {"x": 432, "y": 601, "facing": "left", "sprite_set": "idle"},
+    "ambient_lighting": SPECIMEN_ARCHIVE_LIGHTS,
     "ambient_audio": "audio/ambient_archive.mp3",
     "walk_area": {"floor": [[58, 639], [299, 603], [434, 603], [434, 559], [314, 559], [314, 488], [72, 556]]},
-    "lighting_variants": [
-        {
-            "when": [F("curator_glimpsed"), NF("security_locks_overridden")],
-            "lighting": {
-                "lights": [
-                    {
-                        "x": 0.12,
-                        "y": 0.4,
-                        "radius": 0.25,
-                        "color": [140, 80, 200],
-                        "pulse_speed": 0.35,
-                        "pulse_amount": 0.25,
-                        "alpha": 0.3,
-                        "phase": 0,
-                    },
-                    {
-                        "x": 0.88,
-                        "y": 0.4,
-                        "radius": 0.25,
-                        "color": [120, 60, 180],
-                        "pulse_speed": 0.4,
-                        "pulse_amount": 0.2,
-                        "alpha": 0.25,
-                        "phase": 1.5,
-                    },
-                    {
-                        "x": 0.5,
-                        "y": 0.3,
-                        "radius": 0.25,
-                        "color": [60, 200, 180],
-                        "pulse_speed": 0.5,
-                        "pulse_amount": 0.3,
-                        "alpha": 0.22,
-                        "phase": 0.8,
-                    },
-                    {
-                        "x": 0.5,
-                        "y": 0.35,
-                        "radius": 0.8,
-                        "color": [255, 30, 25],
-                        "pulse_speed": 1.1,
-                        "pulse_amount": 0.65,
-                        "alpha": 0.13,
-                    },
-                ],
-            },
-        },
-    ],
+    "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
 }
 
-# ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────
+# ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
 
-crystal_rack = {
-    "id": "crystal_rack",
-    "name": "Data Crystal Archive",
-    "description": "Floor-to-ceiling racks of glowing data crystals, each one a species' complete record.",
-    "position": {"x": 0, "y": 0},
-    "size": {"width": 318, "height": 503},
-    "visual": {"color": "#3a4a5a", "label": "Crystals"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
-        I("look", [
-            M("Thousands of crystals, some ancient and faded, some bright and new. Each one an entire species, catalogued and filed."),
-        ]),
-        I("hand", [
-            M("I slot a random crystal into the reader. A six-legged, furry, clever-eyed species, a lush green world, and the red symbol: consumed. I put it back."),
-        ]),
-        I("talk", [M("\"A library of the dead,\" I whisper.")]),
-        I("move", [M("It's fused to the wall. Taking a whole library home is frowned on everywhere, apparently.")]),
-    ],
-    "hiding_spot": False,
-}
+crystal_rack = obj("crystal_rack", "Data Crystal Archive",
+    "Floor-to-ceiling racks of glowing data crystals, each one a species' complete record.",
+    0, 0, 318, 503, color="#3a4a5a", label="Crystals",
+    interactions=[
+        I("look", M("Thousands of crystals, some ancient and faded, some bright and new. Each one an entire species, catalogued and filed.")),
+        I("hand", M("I slot a random crystal into the reader. A six-legged, furry, clever-eyed species, a lush green world, and the red symbol: consumed. I put it back.")),
+        I("talk", M("\"A library of the dead,\" I whisper.")),
+        I("move", M("It's fused to the wall. Taking a whole library home is frowned on everywhere, apparently.")),
+    ])
 
-personal_log_crystal = {
-    "id": "personal_log_crystal",
-    "name": "Misplaced Data Crystal",
-    "description": "A crystal unlike the others: personal records, not specimen data.",
-    "position": {"x": 103, "y": 346},
-    "size": {"width": 26, "height": 68},
-    "sprite": {
-        "file": "sprites/personal_log_crystal.png",
-        "frame_width": 32,
-        "frame_height": 64,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.8,
-    },
-    "visual": {"color": "#5a6a7a", "label": "Crystal", "animation": "glimmer"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
-        I("look", [
-            M("Smaller than the rest, a different hue, misfiled among the specimens. Its pulse is more complex. Personal data: a Choir officer's private log, maybe."),
-        ]),
+personal_log_crystal = obj("personal_log_crystal", "Misplaced Data Crystal",
+    "A crystal unlike the others: personal records, not specimen data.",
+    103, 346, 26, 68, visual={"color": "#5a6a7a", "label": "Crystal", "animation": "glimmer"},
+    sprite=sprite("sprites/personal_log_crystal.png", 32, 64, columns=4, frame_rate=2, scale=0.8),
+    interactions=[
+        I("look", M("Smaller than the rest, a different hue, misfiled among the specimens. Its pulse is more complex. Personal data: a Choir officer's private log, maybe.")),
         I("hand", [
             M("I pocket it. Alien script and maths I can't read yet, but it looks like part of a translation key. Find more fragments and I might read Choir writing."),
             ADD("data_crystal_personal_log"),
@@ -195,171 +81,96 @@ personal_log_crystal = {
             SOUND("discovery"),
             SF("cipher_fragment_1_found"),
         ], when=[NHAS("data_crystal_personal_log")]),
-        I("talk", [M("\"Someone was here before me.\" The crystal pulses faintly, as if eager to talk.")]),
-        I("move", [M("It's small enough to carry, if I can get it out of its slot.")]),
-    ],
-    "hiding_spot": False,
-}
+        I("talk", M("\"Someone was here before me.\" The crystal pulses faintly, as if eager to talk.")),
+        I("move", M("It's small enough to carry, if I can get it out of its slot.")),
+    ])
 
-reading_device = {
-    "id": "reading_device",
-    "name": "Crystal Reading Device",
-    "description": "A pedestal reader for data crystals that projects them as holograms.",
-    "position": {"x": 458, "y": 394},
-    "size": {"width": 141, "height": 183},
-    "visual": {"color": "#4a5a6a", "label": "Reader"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
-        I("look", [
-            M("A crystal reader on an ornate pedestal. Slot a crystal in and it projects the contents above. Efficient and deeply impersonal."),
-        ]),
+reading_device = obj("reading_device", "Crystal Reading Device",
+    "A pedestal reader for data crystals that projects them as holograms.",
+    458, 394, 141, 183, color="#4a5a6a", label="Reader",
+    interactions=[
+        I("look", M("A crystal reader on an ornate pedestal. Slot a crystal in and it projects the contents above. Efficient and deeply impersonal.")),
         I("use_item", [
             M("I slot in the personal log. Dense alien text fills the air, threaded with star maps and sketches. Buried in it, partial translation keys. I'd need more fragments to finish the cipher, but it's a start."),
             SF("archive_accessed"),
-            {"type": "add_score", "points": 2, "id": "archive_accessed"},
+            SCORE("archive_accessed", 2),
         ], when=[HAS("data_crystal_personal_log")], item="data_crystal_personal_log"),
-        I("hand", [M("It flickers alien text at my touch and goes dark. It needs a crystal.")]),
-        I("talk", [M("\"Find a crystal that fits and I might learn something.\" The empty slot seems to agree.")]),
-        I("move", [M("It's plumbed in with cables thicker than my arm. It stays.")]),
+        I("hand", M("It flickers alien text at my touch and goes dark. It needs a crystal.")),
+        I("talk", M("\"Find a crystal that fits and I might learn something.\" The empty slot seems to agree.")),
+        I("move", M("It's plumbed in with cables thicker than my arm. It stays.")),
+        I("use_item", M("The reader's reservoir already sloshes with something clearer. I'm keeping the sleep-water: the Keth-Vari said I'd need it deeper in."), when=[F("purge_warned")], item="stasis_fluid_vial"),
+        I("use_item", M("There's a reservoir in the pedestal, already full of something clearer. I'll hang on to the jar. It took me long enough to fill."), item="stasis_fluid_vial"),
         I("use_item", [
-            M("I pour stasis fluid into the reader's reservoir. It whirs up brighter; the fluid powers it. Now it can decode deeper layers of any crystal I insert."),
-            SOUND("discovery"),
-            SF("reader_enhanced"),
-            REM("stasis_fluid_vial"),
-        ], when=[HAS("stasis_fluid_vial"), {"type": "flag_not", "flag": "reader_enhanced"}], item="stasis_fluid_vial"),
-        I("use_item", [
-            M("I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and a queue of seven marks with mine at the very back. Low priority. For once in my life, I'm glad to be at the bottom of a list."),
+            M("I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and a queue of seven marks with mine at the very back. Low priority. For once in my life, I'm glad to be at the bottom of a list. Seven marks, and Dana isn't one of them yet. Let's keep it that way.", journal=True),
             SOUND("discovery"),
             SF("specimen_classification_known"),
-            {"type": "add_score", "points": 2, "id": "specimen_classification_known"},
+            SCORE("specimen_classification_known", 2),
         ], when=[HAS("specimen_tag")], item="specimen_tag"),
-    ],
-    "hiding_spot": False,
-}
+    ])
 
-holographic_display = {
-    "id": "holographic_display",
-    "name": "Holographic Planet Display",
-    "description": "Holograms of catalogued worlds drift above the archive, most marked in red.",
-    "position": {"x": 521, "y": 335},
-    "size": {"width": 383, "height": 511},
-    "visual": {"color": "#2a1a3a", "label": "Holograms", "animation": "pulse"},
-    "sprite": {
-        "file": "sprites/holographic_planets.png",
-        "frame_width": 322,
-        "frame_height": 322,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 0.4,
-    },
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
+holographic_display = obj("holographic_display", "Holographic Planet Display",
+    "Holograms of catalogued worlds drift above the archive, most marked in red.",
+    521, 335, 383, 511, visual={"color": "#2a1a3a", "label": "Holograms", "animation": "pulse"},
+    sprite=sprite("sprites/holographic_planets.png", 322, 322, columns=4, frame_rate=2, scale=0.4),
+    interactions=[
         I("look", [
             M("Planets drift overhead: lush worlds, ice worlds, gas giants with inhabited moons. Nearly all marked with the red consumption symbol. Not dozens. Thousands, going back billions of years."),
             SOUND("discovery"),
             SF("convergence_history_known"),
-            {"type": "add_score", "points": 1, "id": "convergence_history_known"},
-            {"type": "set_animation", "object": "holographic_display", "value": ""},
+            SCORE("convergence_history_known", 1),
+            ANIM("holographic_display"),
         ]),
-        I("talk", [M("\"Some kind of catalogue,\" I say. Glyphs scroll in answer to my voice. I can't read any of them.")]),
-        I("move", [M("I try to grab a planet. My hand goes straight through. Six-year-old me is thrilled anyway.")]),
+        I("talk", M("\"Some kind of catalogue,\" I say. Glyphs scroll in answer to my voice. I can't read any of them.")),
+        I("move", M("I try to grab a planet. My hand goes straight through. Six-year-old me is thrilled anyway.")),
         I("hand", [
             M("I flick the hologram. A thousand red-marked worlds spin past like a slot machine and click to a stop on a small blue one. I don't like that at all."),
             SF("hologram_spun"),
-            {"type": "add_score", "points": 1, "id": "hologram_spun"},
+            SCORE("hologram_spun", 1),
         ]),
-        I("use_item", [
-            M("I hold my tag up to the hologram. It spins, clicks, and stops on the small blue one again. It knows where I'm from."),
-        ], item="specimen_tag"),
-    ],
-    "hiding_spot": False,
-}
+        I("use_item", M("I hold my tag up to the hologram. It spins, clicks, and stops on the small blue one again. It knows where I'm from."), item="specimen_tag"),
+    ])
 
-right_crystal_wall = {
-    "id": "right_crystal_wall",
-    "name": "Dark Crystal Rack",
-    "description": "The right wall holds darker crystals, almost black.",
-    "position": {"x": 763, "y": 0},
-    "size": {"width": 197, "height": 481},
-    "visual": {"color": "#2a1a3a", "label": "Dark Crystals"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
-        I("look", [
-            M("Almost black, with violet cores, and labelled differently. Personal logs, mission reports? Not specimen data, anyway."),
-        ]),
-        I("hand", [M("Unlike the left rack, these are locked in. The Choir wanted these kept safe.")]),
-    ],
-}
+right_crystal_wall = obj("right_crystal_wall", "Dark Crystal Rack",
+    "The right wall holds darker crystals, almost black.",
+    763, 0, 197, 481, color="#2a1a3a", label="Dark Crystals",
+    interactions=[
+        I("look", M("Almost black, with violet cores, and labelled differently. Personal logs, mission reports? Not specimen data, anyway.")),
+        I("hand", M("Unlike the left rack, these are locked in. The Choir wanted these kept safe.")),
+    ])
 
-archive_benches = {
-    "id": "archive_benches",
-    "name": "Stone Benches",
-    "description": "Two worn benches flanking the central pedestal.",
-    "position": {"x": 650, "y": 496},
-    "size": {"width": 68, "height": 97},
-    "visual": {"color": "#3a3a4a", "label": "Benches"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "interactions": [
-        I("hand", [M("I drop flat behind the benches, cheek to the cold floor. Don't breathe."), {"type": "start_hiding"}], when=[{"type": "patrol_near", "patrol": "hunter_patrol"}]),
-        I("look", [
-            M("Two seats worn smooth. The Choir sat here to admire the worlds they'd stripped. A chapel to their own appetite."),
+archive_benches = obj("archive_benches", "Stone Benches",
+    "Two worn benches flanking the central pedestal.",
+    650, 496, 68, 97, color="#3a3a4a", label="Benches", hiding_spot=True,
+    interactions=[
+        I("hand", [M("I drop flat behind the benches, cheek to the cold floor. Don't breathe."), START_HIDING], when=[
+            NEAR("hunter_patrol"),
         ]),
-        I("hand", [
-            M("A bench grown out of the floor, shaped for something with more legs than me. Front-row seat to the end of worlds."),
-        ]),
-    ],
-    "hiding_spot": True,
-}
+        I("look", M("Two seats worn smooth. The Choir sat here to admire the worlds they'd stripped. A chapel to their own appetite.")),
+        I("hand", M("A bench grown out of the floor, shaped for something with more legs than me. Front-row seat to the end of worlds.")),
+    ])
 
-nav_act1_specimen_archive_to_act1_feeding_station = {
-    "id": "nav_act1_specimen_archive_to_act1_feeding_station",
-    "name": "Back to Feeding Station",
-    "description": "A passage leading back to the Feeding Station.",
-    "position": {"x": 280, "y": 640},
-    "size": {"width": 440, "height": 80},
-    "visual": {"color": "rgba(70, 130, 180, 0.25)", "label": "Exit"},
-    "initial_state": "default",
-    "initially_visible": True,
-    "hiding_spot": False,
-    "interactions": [
-        {"verb": "look", "response": "The heavy door back to the feeding station.", "then": []},
+nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archive_to_act1_feeding_station", "Back to Feeding Station",
+    "A passage leading back to the Feeding Station.",
+    280, 640, 440, 80, color="rgba(70, 130, 180, 0.25)", label="Exit",
+    interactions=[
+        I("look", M("The heavy door back to the feeding station.")),
         I("move", [
             VIEW("act1_feeding_station", at={"x": 675, "y": 647, "facing": "left"}),
             SF("feeding_station_visited"),
             M("I push back through into the warm, humid feeding station."),
         ]),
-        I("hand", [M("The passage walls are polished smooth by countless things passing through.")]),
-        I("talk", [M("A low rhythmic pulsing comes from beyond the passage, like a heartbeat.")]),
-    ],
-}
+        I("hand", M("The passage walls are polished smooth by countless things passing through.")),
+        I("talk", M("A low rhythmic pulsing comes from beyond the passage, like a heartbeat.")),
+    ])
 
-alarm_hunter_specimen_archive = {
-    "id": "alarm_hunter_specimen_archive",
-    "name": "Hunter Drone",
-    "description": "A hunter drone, answering the alarm.",
-    "position": {"x": 250, "y": 625},
-    "size": {"width": 80, "height": 120},
-    "visual": {"color": "rgba(200, 60, 60, 0.2)", "label": "Hunter drone"},
-    "initial_state": "default",
-    "initially_visible": False,
-    "sprite": {
-        "file": "sprites/hunter_drone.png",
-        "frame_width": 237,
-        "frame_height": 600,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 0.25,
-    },
-    "walk_to": False,
-    "interactions": [I("look", [M("It's already looking at me.", voice="audio/voice/drone_look.mp3")])],
-    "shadow": {"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
-}
+alarm_hunter_specimen_archive = obj("alarm_hunter_specimen_archive", "Hunter Drone",
+    "A hunter drone, answering the alarm.",
+    250, 625, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
+    shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
+    sprite=sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.25),
+    interactions=[
+        I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
+    ])
 
 VIEWS = [act1_specimen_archive]
 OBJECTS = [

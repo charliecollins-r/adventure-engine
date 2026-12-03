@@ -730,7 +730,7 @@ setting = {
     # owner: the nursery rhyme waits until she has fished the key out of the crack (the game's turn), not from the start
     "music_when": [{"type": "any_of", "conditions": [{"type": "has_item", "item": "little_key"},
                                                       {"type": "flag_is", "flag": "chest_visited"}]}],
-    "wake": {"hold_seconds": 0.2, "fade_seconds": 0.8},   # play fades straight into the drawn attic
+    "wake": {"hold_seconds": 0.2, "fade_seconds": 3.5},   # owner: the attic fades in slowly out of black (3-4 s)
     "simple_verbs": True,
     "verb_nudge": False,
 }
@@ -760,7 +760,7 @@ character = {
 phases = [{
     "id": "attic",
     "name": "In the attic",
-    "on_enter": [DELAY(1.2, [
+    "on_enter": [DELAY(3.0, [   # her first line as the attic finishes fading in (wake fade 3.5 s)
         SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
         DELAY(6.4, [   # intro_1 is 5.8 s
             SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",

@@ -3,7 +3,8 @@
 A learner's map. Each row is something you see or hear in the opening and on the first floor (the upper deck, before
 the vent), with the id to search for in `scenario.json`, the section of [`docs/SCENARIO_SCHEMA.md`](../../docs/SCENARIO_SCHEMA.md)
 that explains the field, and the script that writes it, if any. Where the script column says **by hand**, the entry is
-declared in `scripts/first_floor/<room>.py` (search there or in scenario.json for the id) and written by
+declared in `scripts/first_floor/<room>.py` (the game-wide `setting`, character, flags and phases in
+`scripts/first_floor/game.py`; search there or in scenario.json for the id) and written by
 `scripts/build_first_floor.py`; edit it there, never in scenario.json. Every id here was checked against `scenario.json`.
 
 How to look one up: open the game with `?dev` (the framed layout with the dev panel: jump to any view, see every
@@ -33,7 +34,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | --- | --- | --- | --- |
 | Click to walk; he shrinks up the walkway | view `act1_stasis_hold` → `walk_area` with `depth_scale` (`far_y`/`near_y`) | Walkable Areas | by hand (check with `tools/preview-hotspots.mjs --clean --ghosts`) |
 | He steps into the fluid to take the tag | object `specimen_tag_hook` → `walk_to` | Walkable Areas | by hand |
-| Hand on the gap: he leaps and falls (a Sierra death with Undo) | object `platform_gap` → `traverse` then `delay_then` → `game_over` | Effects → Effect Types (`traverse`), Win & Lose Conditions | by hand |
+| Hand on the gap: he leaps and falls (a Sierra death with Undo) | object `platform_gap` → `sequence`: the line, then (`after_voice`) the leap `traverse`, the fall, the thud, `game_over` | Effects → Effect Types (`sequence`, `traverse`), Win & Lose Conditions | by hand |
 | Strap + hook = grappling line (items combined in the tray) | `combinations[]`: `restraint_strap` + `carcass_hook` → `grappling_line` (`consumes: true`); straps are `restraint_straps` (lab), hook `morgue_carcass_hook` | Combinations, Item Consumption | by hand; hook art `build_hook_on_rail.py` |
 | He climbs across hand over hand, the line sagging under him | object `gap_grappling_line` → `traverse` (sprite set `rope`, `anchor: "top"`) and `play_animation` on `gap_line_bounce`/`gap_line_bounce_back` | Effects (`traverse`, `play_animation`), Character Sprite | by hand; line frames `draw_rigged_line.py`, rope sheet `build_rope_sheet.py` |
 | A second floor on the far ledge | view `act1_stasis_hold` → `walk_area_variants` (`when` flag `on_far_ledge`) | Walkable Areas (`walk_area_variants`) | by hand |
@@ -52,7 +53,8 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
-| On the first visit he turns, the monitors wake, the camera pushes in | event `curator_glimpse` (`delay_then` → `set_character facing`, `set_flag curator_glimpsed`, `camera_zoom`) | Events; Effects → Effect Types (`camera_zoom`) | by hand |
+| On the first visit he turns, the monitors wake, the camera pushes in | event `curator_glimpse` (`set_flag curator_glimpsed`, then a `sequence` with `in_view`: `set_character facing`, `camera_zoom`, `play_cutscene`) | Events; Effects → Effect Types (`sequence`, `camera_zoom`) | by hand |
+| Back from the feeds, Relay Control breaks through, still counting stars, one short | event `relay_payoff` (`sequence`: the squelch, a `radio` line, his reply) | Events; Effects → Effect Types (`message` `style`) | by hand |
 | The CCTV cutscene of the Curator at his empty pod | `setting.cutscenes.curator_glimpse` (played by the same event) | Cutscenes and a playable prologue | by hand; feed art `build_glimpse_feed.py`, Curator `build_curator_sheet.py` |
 | The three wall screens show their rooms live | objects `hub_screen_right`, `hub_screen_center`, `hub_screen_middle` → `screen_feed` (`view`, `focus`, `radius`, `filter`, `when`) | Security feeds (view.cctv) → `object.screen_feed` | by hand; glass boxes `build_hub_screens.py` (`hub_screens.json`) |
 | Hand on the console opens two/three live cameras with the drone crossing | view `act1_security_cctv` → `cctv` (`cameras`, `overlay`, `static`, `camera_flag`) | Security feeds (view.cctv) | by hand |
@@ -84,3 +86,12 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 
 Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` and `vent_story_v6.py`; design in
 `vent-maze-design.md` and CLAUDE.md "Vent maze v6").
+
+## Everywhere upstairs
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| **?** gives a nudge in his voice first, the full answer if you ask again | every first-floor view's `hints[]` (`nudge`, `text`, `when`; the last match wins) | Hints | by hand |
+| Hold Tab to see everything you can click | `setting.hotspot_reveal` (on by default) | Setting & Views → Setting (`hotspot_reveal`); Objects (`reveal`) | engine default |
+| The override frees the Keth-Vari on the hub's middle monitor, then its scratches wait on its cage floor | object `hub_override_button` (Hand, armed) → `sequence` (`camera_zoom` on `hub_screen_middle`, `hide_object caged_prisoner`, `show_object prisoner_cage_scratches`) | Effects → Effect Types (`sequence`); `object.screen_feed` | by hand; scratches `build_cage_scratches.py` |
+

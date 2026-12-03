@@ -6,92 +6,72 @@ combinations take the ITEM id. Consumption is always explicit (remove_item, cons
 """
 from ._kit import *
 
-# ── items ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ITEMS = [
-    {
-        "id": "empty_sample_jar",
-        "name": "Empty Sample Jar",
-        "description": "A small bio-organic jar from the processing lab, now empty. Good for liquid samples.",
-        "icon": "jar",
-        "examine": [
-            I("look", [M("A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid.")]),
-            I("hand", [M("Lighter than glass and slightly warm. It still smells of formaldehyde, or the alien equivalent.")]),
+    item(
+        "empty_sample_jar",
+        "Empty Sample Jar",
+        "A small bio-organic jar from the processing lab, now empty. Good for liquid samples.",
+        "A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid.",
+        icon="jar",
+        examine=[
+            I("look", M("A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid.")),
+            I("hand", M("Lighter than glass and slightly warm. It still smells of formaldehyde, or the alien equivalent.")),
         ],
-    },
-    {
-        "id": "stasis_fluid_vial",
-        "name": "Stasis Fluid Vial",
-        "description": "A vial of amber stasis fluid from my broken pod, still faintly shimmering.",
-        "icon": "vial",
-        "examine": [
-            I("look", [
-                M("Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive."),
-            ]),
-            I("hand", [M("I swirl it. It moves like honey and clings to the glass.")]),
+    ),
+    item(
+        "stasis_fluid_vial",
+        "Stasis Fluid Vial",
+        "A vial of amber stasis fluid from my broken pod, still faintly shimmering.",
+        "Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive.",
+        icon="vial",
+        icon_file="items/stasis_fluid_vial.png",
+        examine=[
+            I("look", M("Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive.")),
+            I("hand", M("I swirl it. It moves like honey and clings to the glass.")),
         ],
-        "icon_file": "items/stasis_fluid_vial.png",
-    },
-    {
-        "id": "pod_glass_shard",
-        "name": "Pod Glass Shard",
-        "description": "A curved shard from my broken stasis pod. Sharp enough to cut.",
-        "icon": "shard",
-        "examine": [
-            I("look", [M("Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass.")]),
-            I("hand", [M("I test the edge on my thumb. Blood, immediately. Careful with this.")]),
+    ),
+    item(
+        "pod_glass_shard",
+        "Pod Glass Shard",
+        "A curved shard from my broken stasis pod. Sharp enough to cut.",
+        "Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass.",
+        icon="shard",
+        icon_file="items/pod_glass_shard.png",
+        examine=[
+            I("look", M("Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass.")),
+            I("hand", M("I test the edge on my thumb. Blood, immediately. Careful with this.")),
         ],
-        "icon_file": "items/pod_glass_shard.png",
-    },
-    {
-        "id": "surgical_probe",
-        "name": "Surgical Scalpel",
-        "description": "An alien surgical instrument: bone-like, with a needle tip and a scalpel edge.",
-        "icon": "probe",
-        "examine": [
-            I("look", [
-                M("Grown, not made: a needle point on one end, an edge on the other sharp enough to shave with. The grip's made for longer fingers, but it'll do."),
-            ]),
-        ],
-        "icon_file": "items/surgical_probe.png",
-    },
-    {
-        "id": "containment_key_card",
-        "name": "Containment Key Card",
-        "description": "A bio-organic access card from the security hub. Pulses faintly.",
-        "icon": "card",
-        "examine": [
-            I("look", [
-                M("Something like compressed cartilage laced with glowing circuits, pulsing like a heartbeat. Keyed to containment deck security."),
-            ]),
-        ],
-        "icon_file": "items/containment_key_card.png",
-    },
-    {
-        "id": "data_crystal_personal_log",
-        "name": "Data Crystal — Personal Log",
-        "description": "A small data crystal from the specimen archive: a Choir officer's personal records.",
-        "icon": "crystal",
-        "examine": [
-            I("look", [
-                M("Thumb-sized and faceted, its light shifting as I tilt it. A Choir personal log, holding a fragment of a translation cipher. Piece one of four."),
-                SF("cipher_fragment_1_found"),
-            ]),
-        ],
-        "icon_file": "items/data_crystal_personal_log.png",
-    },
-    {
-        "id": "nutrient_paste_tube",
-        "name": "Nutrient Paste Tube",
-        "description": "A tube of grey nutrient slurry from the feeding station. Smells like wet cardboard and pennies.",
-        "icon": "tube",
-        "examine": [
-            I("look", [
-                M("Specimen feed, nutritionally complete for a dozen species and appetising to none. It could be bait: the drones are programmed to retrieve spilled feed."),
-            ]),
-        ],
-        "icon_file": "items/nutrient_paste_tube.png",
-    },
+    ),
+    item(
+        "surgical_probe",
+        "Surgical Scalpel",
+        "An alien surgical instrument: bone-like, with a needle tip and a scalpel edge.",
+        "Grown, not made: a needle point on one end, an edge on the other sharp enough to shave with. The grip's made for longer fingers, but it'll do.",
+        icon="probe",
+        icon_file="items/surgical_probe.png",
+    ),
+    item(
+        "containment_key_card",
+        "Pulsing Key Card",
+        "A bio-organic access card from the security hub. Pulses faintly.",
+        "Something like compressed cartilage laced with glowing circuits, pulsing like a heartbeat. Keyed to containment deck security.",
+        icon="card",
+        icon_file="items/containment_key_card.png",
+    ),
+    item("data_crystal_personal_log", "Odd Data Crystal", "A small data crystal from the specimen archive, filed in the wrong slot.", [
+        M("Thumb-sized and faceted, its light shifting as I tilt it. A Choir personal log, holding a fragment of a translation cipher. Piece one of four."),
+        SF("cipher_fragment_1_found"),
+    ], icon="crystal", icon_file="items/data_crystal_personal_log.png"),
+    item(
+        "nutrient_paste_tube",
+        "Nutrient Paste Tube",
+        "A tube of grey nutrient slurry from the feeding station. Smells like wet cardboard and pennies.",
+        "Specimen feed, nutritionally complete for a dozen species and appetising to none. It could be bait: the drones are programmed to retrieve spilled feed.",
+        icon="tube",
+        icon_file="items/nutrient_paste_tube.png",
+    ),
     {
         "id": "specimen_tag",
         "name": "Specimen Tag",
@@ -100,137 +80,116 @@ ITEMS = [
         "examine": [
             I("look", [
                 M("Four characters, scratched in order on the back: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."),
-                {"type": "show_closeup", "image": "closeups/tag_code.webp"},
+                CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("security_locks_overridden")]),
             I("look", [
                 M("Four characters, scratched in order on the back: the cataloguer's code. The last of the seven marks has started to glow. Low priority, I thought. Not any more."),
-                {"type": "show_closeup", "image": "closeups/tag_code.webp"},
+                CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("curator_glimpsed")]),
             I("look", [
                 M("Four characters, scratched in order on the back: the cataloguer's code. On the front, a ring of seven marks, six of them dark."),
-                {"type": "show_closeup", "image": "closeups/tag_code.webp"},
+                CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched")]),
-            I("look", [
-                M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."),
-            ], when=[F("security_locks_overridden")]),
-            I("look", [
-                M("A ring of seven marks on the back. The last of the seven marks has started to glow. Low priority, I thought. Not any more."),
-            ], when=[F("curator_glimpsed")]),
-            I("look", [
-                M("On the back, a ring of seven marks, six of them dark. A countdown, and I'm the last mark. I'd rather not see it go out."),
-            ]),
+            I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. Whatever it's counting down to, the alarm moved it up."), when=[F("security_locks_overridden")]),
+            I("look", M("A ring of seven marks on the back. The last of the seven marks has started to glow. Low priority, I thought. Not any more."), when=[F("curator_glimpsed")]),
+            I("look", M("On the back, a ring of seven marks, six of them dark. A countdown, and I'm the last mark. I'd rather not see it go out.")),
         ],
         "icon_file": "items/specimen_tag.png",
     },
-    {
-        "id": "emergency_suit_helmet",
-        "name": "Emergency Suit Helmet",
-        "description": "An alien emergency helmet. Too big for me, but it works.",
-        "icon": "helmet",
-        "examine": [
-            I("look", [
-                M("Made for a Choir skull, so it sits on me like a fishbowl, but the visor seals and the air system works. Good against vacuum and toxic air."),
-            ]),
-        ],
-        "icon_file": "items/emergency_suit_helmet.png",
-    },
-    {
-        "id": "ventilation_map",
-        "name": "Ventilation Map",
-        "description": "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.",
-        "icon": "map",
-        "examine": [
-            I("look", [
-                {
-                    "type": "show_closeup",
-                    "image": "closeups/vent_map_v6.webp",
-                    "layers": [
-                        {"image": "closeups/vent_map_v6_camp.png", "when": [F("camp_map_piece")]},
-                        {"image": "closeups/vent_map_v6_keth.png", "when": [F("keth_marks")]},
-                        {"image": "closeups/vent_map_v6_false.png", "when": [F("keth_false_marks"), NF("keth_marks")]},
-                        {"image": "closeups/vent_map_v6_tunnels.png", "when": [F("vesk_allied")]},
-                    ],
-                },
-                M("North at the top: the Outer Ducts along the bottom, the Gut in the middle (east half torn off), the Purge Core on top. Circles are cold folds, rings breathing ducts, skulls purge ducts, bars grates. Nothing marks where I am."),
-            ]),
-        ],
-        "icon_file": "items/ventilation_map.png",
-    },
-    {
-        "id": "restraint_strap",
-        "name": "Restraint Strap",
-        "description": "A long restraint strap cut from a processing-lab table. Tougher than any rope.",
-        "icon": "strap",
-        "icon_file": "items/restraint_strap.png",
-        "examine": [
-            I("look", [
-                M("Thick, leathery and warm, strong enough to hold many times my weight. On its own, there's nothing to anchor it with."),
-            ]),
-        ],
-    },
-    {
-        "id": "carcass_hook",
-        "name": "Carcass Hook",
-        "description": "A barbed bio-metal hook from the morgue, for dragging bodies out of drawers.",
-        "icon": "hook",
-        "icon_file": "items/carcass_hook.png",
-        "examine": [
-            I("look", [
-                M("Curved like a talon, with a backward barb and a thick eyelet. It would bite into any edge. Shame there's nothing tied to it."),
-            ]),
-        ],
-    },
-    {
-        "id": "grappling_line",
-        "name": "Grappling Line",
-        "description": "A carcass hook knotted to a length of restraint strap. Crude, but it will hold.",
-        "icon": "hook",
-        "icon_file": "items/grappling_line.png",
-        "examine": [
-            I("look", [
-                M("The strap cinched through the hook's eyelet with the best knot I know. Throw it, let the barb bite, and it'll take my weight."),
-            ]),
-        ],
-    },
-    {
-        "id": "wedding_ring",
-        "name": "Wedding Ring",
-        "description": "A plain gold band from the dead man in the morgue.",
-        "icon": "ring",
-        "icon_file": "items/wedding_ring.png",
-        "examine": [
-            I("look", [
-                M("Engraved inside, worn almost smooth: 'M & J. Always.' No use to me at all, and the most human thing on this ship."),
-            ]),
-        ],
-    },
+    item(
+        "emergency_suit_helmet",
+        "Emergency Suit Helmet",
+        "An alien emergency helmet. Too big for me, but it works.",
+        "Made for a Choir skull, so it sits on me like a fishbowl, but the visor seals and the air system works. Good against vacuum and toxic air.",
+        icon="helmet",
+        icon_file="items/emergency_suit_helmet.png",
+    ),
+    item("ventilation_map", "Ventilation Map", "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.", [
+        CLOSEUP("closeups/vent_map_v6.webp", layers=[
+            {"image": "closeups/vent_map_v6_camp.png", "when": [F("camp_map_piece")]},
+            {"image": "closeups/vent_map_v6_keth.png", "when": [F("keth_marks")]},
+            {"image": "closeups/vent_map_v6_false.png", "when": [F("keth_false_marks"), NF("keth_marks")]},
+            {"image": "closeups/vent_map_v6_tunnels.png", "when": [F("vesk_allied")]},
+        ]),
+        M("North at the top: the Outer Ducts along the bottom, the Gut in the middle (east half torn off), the Purge Core on top. Circles are cold folds, rings breathing ducts, skulls purge ducts, bars grates. Nothing marks where I am."),
+    ], icon="map", icon_file="items/ventilation_map.png"),
+    item(
+        "restraint_strap",
+        "Restraint Strap",
+        "A long restraint strap cut from a processing-lab table. Tougher than any rope.",
+        "Thick, leathery and warm, strong enough to hold many times my weight. On its own, there's nothing to anchor it with.",
+        icon="strap",
+        icon_file="items/restraint_strap.png",
+    ),
+    item(
+        "carcass_hook",
+        "Carcass Hook",
+        "A barbed bio-metal hook from the morgue, for dragging bodies out of drawers.",
+        "Curved like a talon, with a backward barb and a thick eyelet. It would bite into any edge. Shame there's nothing tied to it.",
+        icon="hook",
+        icon_file="items/carcass_hook.png",
+    ),
+    item(
+        "grappling_line",
+        "Grappling Line",
+        "A carcass hook knotted to a length of restraint strap. Crude, but it will hold.",
+        "The strap cinched through the hook's eyelet with the best knot I know. Throw it, let the barb bite, and it'll take my weight.",
+        icon="hook",
+        icon_file="items/grappling_line.png",
+    ),
+    item(
+        "wedding_ring",
+        "Wedding Ring",
+        "A plain gold band from the dead man in the morgue.",
+        "Engraved inside, worn almost smooth: 'M & J. Always.' No use to me at all, and the most human thing on this ship.",
+        icon="ring",
+        icon_file="items/wedding_ring.png",
+    ),
 ]
 
-# ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 COMBINATIONS = [
-    {
-        "items": ["restraint_strap", "carcass_hook"],
-        "result": "grappling_line",
-        "consumes": True,
-        "message": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line.",
-    },
+    {"items": ["restraint_strap", "carcass_hook"], "result": "grappling_line", "consumes": True, "message": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line."},
 ]
 
-# ── events ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── events ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 EVENTS = [
     {
         "id": "pod_fluid_drains",
-        "trigger": ALL({"type": "time_after", "seconds": 10}, INV("act1_stasis_hold"), {"type": "time_before", "seconds": 60}),
+        "trigger": ALL(AFTER(10), INV("act1_stasis_hold"), BEFORE(60)),
         "one_shot": True,
         "effects": [
             M("The last of the fluid drains from my pod, and I shiver. Around me, other pods glow. A few of their occupants are moving."),
+            SOUND("audio/pod_drain.mp3"),
+        ],
+    },
+    {
+        # The Keth-Vari's first meeting was cut short (he walked out before its choices): the next Talk starts it again.
+        "id": "keth_talk_dropped",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), F("keth_talking")),
+        "one_shot": False,
+        "effects": [SF("keth_talking", "false")],
+    },
+    {
+        # Once he has fed it or promised it, the Keth-Vari notices when he comes back (keth_missed: he has left since).
+        "id": "keth_missed",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), ANY(F("prisoner_fed"), F("promised_freedom")), NF("prisoner_freed")),
+        "one_shot": True,
+        "effects": [SF("keth_missed")],
+    },
+    {
+        "id": "keth_welcome_back",
+        "trigger": ALL(INV("act1_feeding_station"), F("keth_missed"), NF("prisoner_freed")),
+        "one_shot": True,
+        "effects": [
+            DELAY(1.2, [M("You came back. Most do not.", style="telepathic", voice=VO("keth_welcome"))], chain=True),
         ],
     },
     {
         "id": "distant_curator_patrol",
-        "trigger": ALL({"type": "time_after", "seconds": 45}, {"type": "flag_not", "flag": "curator_glimpsed"}, {"type": "flag_not", "flag": "in_vents"}, {"type": "phase_is", "phase": "awakening"}),
+        "trigger": ALL(AFTER(45), NF("curator_glimpsed"), NF("in_vents"), PHASE("awakening")),
         "one_shot": True,
         "effects": [
             M("Click. Click. Click. Far below, precise footsteps on grating. Somebody down there walks like they own the place."),
@@ -239,101 +198,83 @@ EVENTS = [
     },
     {
         "id": "specimen_stirs",
-        "trigger": ALL({"type": "time_after", "seconds": 120}, INV("act1_stasis_hold"), {"type": "time_before", "seconds": 360}, {"type": "flag_not", "flag": "curator_glimpsed"}, {"type": "flag_not", "flag": "alarm_hunters_out"}),
+        "trigger": ALL(AFTER(120), INV("act1_stasis_hold"), BEFORE(360), NF("curator_glimpsed"), NF(
+            "alarm_hunters_out",
+        )),
         "one_shot": True,
         "effects": [
             M("A nearby pod rattles. The thing inside opens its eyes, unfocused, and closes them. Not all the specimens are dead."),
-            {"type": "visual_cue", "cue": "shake"},
+            SOUND("audio/pod_rattle.mp3"),
+            CUE("shake"),
         ],
     },
     {
         "id": "ship_pulse",
-        "trigger": ALL({"type": "time_after", "seconds": 240}, {"type": "flag_not", "flag": "in_vents"}, {"type": "phase_is", "phase": "awakening"}, {"type": "flag_not", "flag": "alarm_hunters_out"}, {"type": "flag_not", "flag": "curator_seen_in_hold"}),
+        "trigger": ALL(AFTER(240), NF("in_vents"), PHASE("awakening"), NF("alarm_hunters_out"), NF(
+            "curator_seen_in_hold",
+        )),
         "one_shot": True,
         "effects": [
             M("The veins in the walls brighten, then fade, like a heartbeat. I get the feeling the ship just noticed something."),
-            {"type": "visual_cue", "cue": "flicker"},
+            CUE("flicker"),
         ],
     },
     {
+        # The sighting on the hub's monitors: he turns to the screens, the camera pushes in, the cutscene plays (its
+        # lines and their timing are CUTSCENES["curator_glimpse"] below). The hunt starts as it begins.
         "id": "curator_glimpse",
         "one_shot": True,
-        "trigger": ALL(INV("act1_security_hub"), {"type": "flag_not", "flag": "curator_glimpsed"}, NF("security_locks_overridden")),
+        "trigger": ALL(INV("act1_security_hub"), NF("curator_glimpsed"), NF("security_locks_overridden")),
         "effects": [
-            DELAY(1.3, [
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_security_hub")],
-                    "then": [{"type": "set_character", "facing": "down"}],
-                },
-            ]),
-            DELAY(2.2, [
-                SF("curator_glimpsed"),
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_security_hub")],
-                    "then": [{"type": "set_character", "facing": "left"}],
-                },
-            ]),
-            DELAY(2.9, [
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_security_hub")],
-                    "then": [{"type": "camera_zoom", "focus": [454, 238], "zoom": 1.6, "seconds": 1.6}],
-                },
-            ]),
-            DELAY(4.6, [
-                {
-                    "type": "play_cutscene",
-                    "cutscene": "curator_glimpse",
-                    "then": [
-                        SF("curator_named"),
-                        SOUND("audio/alarm_hunt.mp3"),
-                        M("And now something's skittering around out there. Looking for me. Fantastic.", voice="audio/voice/glimpse_5.mp3"),
-                    ],
-                },
-            ]),
+            SF("curator_glimpsed"),
+            SF("curator_named"),
+            SEQ(
+                BEAT(SET_CHAR(facing="down"), wait=1.3),
+                BEAT(SET_CHAR(facing="left"), wait=0.9),
+                BEAT(ZOOM([454, 238], 1.35, 1.6), wait=0.7),
+                BEAT(CUTSCENE("curator_glimpse", then=[
+                    SOUND("audio/alarm_hunt.mp3"),
+                    M("And now something's skittering around out there. Looking for me. Fantastic.", voice="audio/voice/glimpse_5.mp3"),
+                ]), wait=1.7),
+                in_view=True,
+            ),
         ],
     },
     {
+        # Relay Control pays off: the dispatcher from the opening, faint on the hub's console after the sighting, still
+        # counting stars, one short (the ship that took him is in the way). He has no way to answer. It comes through
+        # once he has used the console (curator_location_known), when he is back from its feeds.
+        "id": "relay_payoff",
+        "one_shot": True,
+        "trigger": ALL(INV("act1_security_hub"), F("curator_named"), F("curator_location_known"), NF("relay_heard")),
+        "effects": [
+            SF("relay_heard"),
+            SEQ(
+                BEAT(SOUND("intro/audio/radio_squelch.mp3"), wait=1.5),
+                BEAT(M("...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.", style="radio", journal=True), wait=0.4),
+                BEAT(M("\"Relay! I'm here! Tell Dana I'm...\" The console has no microphone. Of course it doesn't. Somewhere out there, a very polite android is counting the stars, and one of them is the ship I'm standing in."), wait=7),
+                in_view=True,
+            ),
+        ],
+    },
+    {
+        # The one time he sees the Curator in person: it stands on the far ledge, he freezes. No joke here: the release
+        # comes later ("The railing's still warm..."). The hunter patrol stands down for the beat (curator_on_ledge).
         "id": "curator_in_hold",
         "one_shot": True,
-        "trigger": ALL(INV("act1_stasis_hold"), F("curator_glimpsed"), {"type": "flag_not", "flag": "alarm_hunters_out"}, {"type": "flag_not", "flag": "curator_seen_in_hold"}),
+        "trigger": ALL(INV("act1_stasis_hold"), F("curator_glimpsed"), NF("alarm_hunters_out"), NF("curator_seen_in_hold")),
         "effects": [
             SF("curator_seen_in_hold"),
+            SF("curator_on_ledge"),
             SHOW("stasis_curator"),
-            DELAY(0.8, [
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_stasis_hold")],
-                    "then": [
-                        {"type": "camera_zoom", "focus": [742, 430], "zoom": 1.6, "seconds": 2.5},
-                        SOUND("intro/audio/sting_dread.mp3"),
-                    ],
-                },
-            ]),
-            DELAY(2.6, [
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_stasis_hold")],
-                    "then": [M("\"Nope. Nope. I was never here.\"")],
-                },
-            ]),
-            DELAY(4.6, [
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_stasis_hold")],
-                    "then": [{"type": "camera_zoom", "focus": [480, 360], "zoom": 1, "seconds": 1.6}],
-                },
-            ]),
-            DELAY(8.2, [
-                HIDE("stasis_curator"),
-                {
-                    "type": "conditional_effect",
-                    "when": [INV("act1_stasis_hold")],
-                    "then": [SOUND("audio/curator_steps.mp3")],
-                },
-            ]),
+            DELAY(8.2, [HIDE("stasis_curator"), SF("curator_on_ledge", "false")]),   # it leaves whether he stays or not
+            SEQ(
+                BEAT(ZOOM([742, 430], 1.35, 2.5), SOUND("intro/audio/sting_dread.mp3"), wait=0.8),
+                BEAT(M("(whispering) \"Don't move. Don't. Move.\"", voice=VO("curator_hold_whisper")), wait=2.4),
+                BEAT(ZOOM([480, 360], 1, 1.6), wait=2),
+                BEAT(SOUND("audio/curator_steps.mp3"), wait=3.6),
+                in_view=True,
+            ),
         ],
     },
     {
@@ -347,11 +288,9 @@ EVENTS = [
             SOUND("audio/noise_clang.mp3"),
             M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."),
             DELAY(5, [
-                {
-                    "type": "conditional_effect",
-                    "when": [ANY(F("promised_freedom"), F("prisoner_fed")), {"type": "flag_not", "flag": "vent_route_known"}],
-                    "then": [M("Small one. Before the dark. Come to my cage, and look down.", style="telepathic")],
-                },
+                IF([ANY(F("promised_freedom"), F("prisoner_fed")), NF("vent_route_known")], [
+                    M("Small one. Before the dark. Come to my cage, and look down.", style="telepathic"),
+                ]),
             ]),
         ],
     },
@@ -363,9 +302,7 @@ EVENTS = [
             SHOW("alarm_hunter_stasis_hold"),
             SOUND("alarm"),
             M("A hunter drone drifts between the pods, lens sweeping. It finds me before the door has finished opening.", voice="audio/voice/drone_alarm.mp3"),
-            DELAY(1.6, [
-                DIE("Caught", "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-            ]),
+            DELAY(1.6, [DIE("Caught", "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -376,9 +313,7 @@ EVENTS = [
             SHOW("alarm_hunter_processing_lab"),
             SOUND("alarm"),
             M("Two lenses turn to the doorway at once. The lab is full of hunters, and they were waiting for this."),
-            DELAY(1.6, [
-                DIE("Caught", "The lab was full of hunters, waiting for exactly this. Back on the table you go, strapped in with your own strap.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-            ]),
+            DELAY(1.6, [DIE("Caught", "The lab was full of hunters, waiting for exactly this. Back on the table you go, strapped in with your own strap.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -389,9 +324,7 @@ EVENTS = [
             SHOW("alarm_hunter_security_hub"),
             SOUND("alarm"),
             M("I go back for one last look. So does the hunter drone already hovering over the console."),
-            DELAY(1.6, [
-                DIE("Caught", "You went back for one last look, and so did the hunter drone. The big red button has made its last decision for you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-            ]),
+            DELAY(1.6, [DIE("Caught", "You went back for one last look, and so did the hunter drone. The big red button has made its last decision for you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -402,9 +335,7 @@ EVENTS = [
             SHOW("alarm_hunter_morgue"),
             SOUND("alarm"),
             M("Something is bent over the open drawers, sorting. A hunter drone lifts from the slab and turns its lens on me."),
-            DELAY(1.6, [
-                DIE("Caught", "A hunter drone was sorting the morgue drawers. It sorted you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-            ]),
+            DELAY(1.6, [DIE("Caught", "A hunter drone was sorting the morgue drawers. It sorted you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -415,9 +346,7 @@ EVENTS = [
             SHOW("alarm_hunter_specimen_archive"),
             SOUND("alarm"),
             M("In the spinning hologram's light, a hunter drone drifts between the shelves. It's already seen me."),
-            DELAY(1.6, [
-                DIE("Caught", "In the hologram's light, a hunter drone saw you first. You are archived, cross-referenced and very, very still.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-            ]),
+            DELAY(1.6, [DIE("Caught", "In the hologram's light, a hunter drone saw you first. You are archived, cross-referenced and very, very still.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },
     {
@@ -434,28 +363,20 @@ EVENTS = [
     },
 ]
 
-# ── patrols ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── patrols ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 PATROLS = [
     {
         "id": "hunter_patrol",
         "name": "Hunter drone searching for the missing specimen",
-        "when": [F("curator_glimpsed"), {"type": "flag_not", "flag": "alarm_hunters_out"}],
+        "when": [F("curator_glimpsed"), NF("alarm_hunters_out"), NF("curator_on_ledge")],
         "period": 45,
         "warn_seconds": 9,
         "warn_sound": "patrol",
         "enter_sound": "patrol",
         "notice_seconds": 0.5,
         "warn_message": "A low hum and the tick of jointed legs. Something is coming this way.",
-        "sprite": {
-            "file": "sprites/hunter_drone.png",
-            "frame_width": 237,
-            "frame_height": 600,
-            "columns": 4,
-            "rows": 1,
-            "frame_rate": 4,
-            "scale": 0.3,
-        },
+        "sprite": sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.3),
         "shadow": {"width": 64, "height": 13, "opacity": 0.55, "offset_y": 22, "color": "rgba(4,22,20,0.95)"},
         "stops": [
             {
@@ -463,10 +384,9 @@ PATROLS = [
                 "enter": 0,
                 "leave": 5,
                 "path": [[470, 745], [400, 672], [300, 600], [255, 482]],
-                "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone searching for me, coming this way. Get out of its way, or back into your pod.",
-                "safe_when": [{"type": "flag_is", "flag": "on_far_ledge"}],
+                "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. Out of its way, or back into my pod.",
+                "safe_when": [F("on_far_ledge")],
                 "nearby_message": "From the Stasis Hold, a hunter drone's hum and the tick of its legs along the walkway.",
-                "warn_voice": "audio/voice/patrol_warn_stasis.mp3",
                 "nearby_voice": "audio/voice/patrol_near_stasis.mp3",
             },
             {
@@ -496,19 +416,12 @@ PATROLS = [
             },
         ],
         "on_caught": [
-            {
-                "type": "conditional_effect",
-                "when": [{"type": "flag_not", "flag": "drone_grace"}],
-                "then": [
-                    SF("drone_grace"),
-                    SOUND("patrol"),
-                    {"type": "visual_cue", "cue": "red_pulse"},
-                    M("The lens snaps onto me... and it hums, uncertain, at the goo still on my clothes. It reads me as a leaking specimen and moves on. That won't work twice."),
-                ],
-                "else": [
-                    DIE("Caught", "The drone's eye goes from amber to red. It hums the same three notes it hums for every runaway, and it is very proud of itself.\n\nYou can hear it coming. When the ticking starts, leave the room or hide (your old pod, the archive benches). The Security Hub's feeds show its rounds.", sound="audio/deaths/caught_drone.mp3"),
-                ],
-            },
+            IF([NF("drone_grace")], [
+                SF("drone_grace"),
+                SOUND("patrol"),
+                CUE("red_pulse"),
+                M("The lens snaps onto me... and it hums, uncertain, at the goo still on my clothes. It reads me as a leaking specimen and moves on. That won't work twice."),
+            ], [DIE("Caught", "The drone's eye goes from amber to red. It hums the same three notes it hums for every runaway, and it is very proud of itself.\n\nYou can hear it coming. When the ticking starts, leave the room or hide (your old pod, the archive benches). The Security Hub's feeds show its rounds.", sound="audio/deaths/caught_drone.mp3")]),
         ],
         "nearby_sound": "patrol_far",
         "warn_cue": {"shake": 1.5, "color": [255, 30, 20]},
@@ -527,15 +440,7 @@ PATROLS = [
         "nearby_sound": "patrol_far",
         "warn_message": "It's coming down the corridor. Vent. NOW.",
         "warn_cue": {"shake": 2.5, "color": [255, 30, 20]},
-        "sprite": {
-            "file": "sprites/hunter_drone.png",
-            "frame_width": 237,
-            "frame_height": 600,
-            "columns": 4,
-            "rows": 1,
-            "frame_rate": 4,
-            "scale": 0.3,
-        },
+        "sprite": sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.3),
         "shadow": {"width": 70, "height": 14, "opacity": 0.6, "offset_y": 22, "color": "rgba(28,2,0,0.95)"},
         "stops": [
             {
@@ -546,13 +451,11 @@ PATROLS = [
                 "nearby_message": "Out in the corridor, a hunter drone ticks past the door. The vent's out there too.",
             },
         ],
-        "on_caught": [
-            DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3"),
-        ],
+        "on_caught": [DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")],
     },
 ]
 
-# ── puzzle_widgets ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── puzzle widgets ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 PUZZLE_WIDGETS = [
     {
@@ -576,7 +479,7 @@ PUZZLE_WIDGETS = [
             "code_length": 4,
             "solution": ["fern", "curl", "sprout", "sprout"],
             "fail_text": [
-                "The display flashes red. A dry, disapproving buzz.",
+                "The display flashes red. A dry, disapproving buzz. Four characters, in order: if I've seen them anywhere (jars, labels, my own tag), that's the order.",
                 "Red again. The terminal hums, unimpressed.",
                 "Wrong. These are the same flowing characters I've seen on labels all over the ship. Somewhere, four of them are written down in order.",
                 "Nothing. Guessing could take me all day. Somebody on this deck must have written the right four down.",
@@ -587,14 +490,9 @@ PUZZLE_WIDGETS = [
             M("I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock. Red pictures crawl past, two I know: the big red button in Security, and a hand pressing down. The override is armed. It wants a hand on that button in Security."),
             SOUND("discovery"),
             SF("terminal_unlocked"),
-            {"type": "add_score", "points": 5, "id": "terminal_unlocked"},
-            {"type": "set_animation", "object": "lab_terminal_keypad", "value": ""},
-            {
-                "type": "conditional_effect",
-                "when": [F("hub_cover_open")],
-                "then": [SHOW("hub_override_lit")],
-                "else": [SHOW("hub_override_lit_closed")],
-            },
+            SCORE("terminal_unlocked", 5),
+            ANIM("lab_terminal_keypad"),
+            IF([F("hub_cover_open")], [SHOW("hub_override_lit")], [SHOW("hub_override_lit_closed")]),
         ],
         "on_fail": [],
         "max_attempts": 6,

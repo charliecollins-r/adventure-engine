@@ -65,7 +65,7 @@ const GROUPS: Group[] = [
     { name: 'Rooms, exits and walking', eg: 'Click the floor and he walks there, round the table.', effects: ['set_view', 'traverse', 'set_character'], conditions: ['view_is', 'not_in_view'], json: ['walk_area'], genres: ALL },
     { name: 'A world that changes', eg: 'After the alarm, every light in the ship turns red.', effects: ['advance_phase', 'show_object', 'hide_object', 'set_animation', 'play_animation', 'trigger_event', 'visual_cue'], conditions: ['phase_is'], patterns: [4, 5, 29], json: ['events', 'lighting_variants'], genres: 'GMHFLZCA' },
     { name: 'Rhythms and cycles', eg: 'Leave on the in-breath, or the duct blows you back.', conditions: ['cycle_is'], json: ['cycles'], genres: 'MHLZ' },
-    { name: 'Sound, music and light', eg: 'Footsteps on metal, a hum that fades from room to room.', effects: ['play_sound', 'random_message', 'delay_then'], json: ['ambient_audio', 'ambient_lighting'], genres: ALL },
+    { name: 'Sound, music and light', eg: 'Footsteps on metal, a hum that fades from room to room.', effects: ['play_sound', 'random_message', 'delay_then', 'sequence'], json: ['ambient_audio', 'ambient_lighting'], genres: ALL },
   ] },
   { title: 'Help, built in', color: '#f0c95a', glyph: '✧', blocks: [
     { name: 'Hints that sharpen', eg: 'A nudge first; the answer only if you ask again.', json: ['view.hints'], genres: ALL },
@@ -86,7 +86,7 @@ const EFFECTS: [string, string][] = [
   ['show_dialogue', 'Open a conversation with choices.'], ['open_widget', 'Open a keypad or rhythm lock.'],
   ['game_over', 'End the game: a win, or a death with a hint.'], ['add_score', 'Award points, once.'],
   ['advance_phase', 'Move the story on to its next stage.'], ['conditional_effect', 'Do one thing or another, depending.'],
-  ['delay_then', 'Wait a few seconds, then do something.'], ['play_sound', 'Play a sound effect.'],
+  ['delay_then', 'Wait a few seconds, then do something.'], ['sequence', 'Stage a moment beat by beat, each line waiting for the last.'], ['play_sound', 'Play a sound effect.'],
   ['play_cutscene', 'Play a short cinematic.'], ['camera_zoom', 'Push the camera in on a point.'], ['play_pose', 'Play a pose in the hero\'s place, then bring her back.'], ['set_character', "Change the hero's pose or look."],
   ['traverse', 'Move the hero along a path: climb, leap, fall.'], ['add_noise', 'Make noise something might hear.'],
   ['set_noise', 'Set the noise level outright.'], ['start_hiding', 'Hide: in a locker, under a bed.'],

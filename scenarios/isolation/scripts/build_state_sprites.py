@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """State sprites from the owner's mask edits (art Steps 6 to 10): the 'after' look of one spot.
 
-Each edit is read on its room's own pixel grid (scripts/pixgrid.py: one cell's centre per game pixel, never averaged,
+Each edit is read on its room's own pixel grid (advkit.pixgrid: one cell's centre per game pixel, never averaged,
 never resampled), then only the changed area is cut out as a sprite
 that the game shows when it happens (show_object), so the room keeps its original paint.
 Prints each sprite's object fields (position = bottom centre in the 960x720 space, scale 0.5).
@@ -12,7 +12,9 @@ import os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, phase, sample
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, phase, sample
 
 LOW, OUT = (480, 270), (1920, 1080)          # game pixels; the files are drawn 4x (scale 0.5 in the 960-wide stage)
 RAW = (1376, 768)
@@ -32,6 +34,9 @@ CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': []}
 # ...but whole above this game-pixel row: the grille's hole and its frame are kept as painted (only the floor in front,
 # which Gemini re-toned a shade lighter and showed as a box at night, is cut down to the rubble)
 WHOLE_ABOVE = {'grille_open': 197}
+# ...and without the specks: Gemini re-tones single cells all around an edit, and each one that crosses the threshold
+# would show as a dark dot over the room. Pieces of the change smaller than this many cells are dropped.
+MIN_PIECE = {'gate_open': 12}
 
 _grids = {}
 def on_room_grid(room, rgb):
@@ -71,6 +76,10 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
         if name in WHOLE_ABOVE:
             changed = ndimage.binary_dilation(changed, iterations=1)      # the rubble's dark outlines
             changed[:WHOLE_ABOVE[name]] = True
+        if name in MIN_PIECE:
+            lab, k = ndimage.label(changed, np.ones((3, 3)))
+            size = ndimage.sum(changed, lab, range(1, k + 1))
+            changed = np.isin(lab, 1 + np.flatnonzero(size >= MIN_PIECE[name]))
         alpha = changed * 255
     crop = np.dstack([e, alpha])[gy0:gy1, gx0:gx1].astype(np.uint8)
     img = Image.fromarray(np.repeat(np.repeat(crop, 4, 0), 4, 1), 'RGBA')

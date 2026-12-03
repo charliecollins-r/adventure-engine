@@ -24,16 +24,19 @@
  *
  * Also (the first-try mistakes the AI Agent reviews found; SKILL → Validate and Prove Solvable):
  *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
- *     take not attached (warning), a voiced line cut off by the next one timed too soon (needs ffprobe; warning)
+ *     take not attached (warning), a voiced line cut off by another said in the same moment (needs ffprobe; warning)
  *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
  *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
- *   - patrols: a room it sweeps with no hiding spot and no way out
+ *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
+ *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
+ *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
+ *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge
  *
  * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
  * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
  * and two moving things per walking room; a hint ladder; max_score equal to the points on offer; the card fields;
- * a voiced, titled win; payoff lines voiced in a voiced game; patrol warnings of 6 s or more.
+ * a voiced, titled win; payoff lines voiced in a voiced game.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -42,6 +45,7 @@ import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
+import { lint } from './lint/index.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -431,12 +435,23 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
   }
   return out;
 }
-// (a) a chained delay or an in_view sequence is dropped when the player leaves the room: only words belong in it
+// (a) a chained delay or an in_view sequence is dropped when the player leaves the room: only words belong in it.
+// A dialogue's choices are not counted: they only run when the player picks one, so dropping the dialogue loses
+// nothing (the conversation is offered again), which is exactly what an in_view conversation should do.
 {
+  const deeds = (es, out = []) => {
+    for (const e of es || []) {
+      if (!e || typeof e !== 'object') continue;
+      out.push(e);
+      for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) deeds(e[k], out);
+      for (const b of e.beats || []) deeds(b.effects, out);
+    }
+    return out;
+  };
   const bad = new Map();
   for (const [list, ctx] of effectLists) for (const e of list) {
-    const lost = e.type === 'delay_then' && e.chain ? deepTypes(e.effects)
-      : e.type === 'sequence' && e.in_view ? (e.beats || []).slice(1).flatMap((b) => deepTypes(b.effects)) : [];
+    const lost = e.type === 'delay_then' && e.chain ? deeds(e.effects)
+      : e.type === 'sequence' && e.in_view ? (e.beats || []).slice(1).flatMap((b) => deeds(b.effects)) : [];
     const st = lost.filter((x) => STATE_EFFECTS.has(x.type)).map((x) => `${x.type} ${x.flag || x.item || x.object || x.id || ''}`.trim());
     if (st.length) bad.set(`${ctx || '(root)'} (${e.type === 'sequence' ? 'sequence in_view' : 'delay_then chain'})`, st);
   }
@@ -470,8 +485,10 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     if (attachable.length) warnings.push(`${attachable.length} line(s) have a recorded take in audio/voice/voices.json but no "voice" (run advkit.voice.attach in the generator): "${attachable[0].slice(0, 60)}"${attachable.length > 1 ? ', …' : ''}`);
   }
 }
-// (c) a voiced line cut off by the next voiced line timed too soon (one clip plays at a time; a new voice stops the
-// last). Timed from one effect list: lines said now and in delay_then children (offsets add up). Needs ffprobe.
+// (c) a voiced line cut off by the next voiced line (one clip plays at a time; a new voice stops the last). A line a
+// timer brings (delay_then) waits for the line being said, so only lines said in the same moment cut each other off:
+// two voiced lines straight in one effect list, or a timed line marked `interrupt: true` (meant to cut; not flagged).
+// Timed from one effect list: lines said now and in delay_then children (offsets add up). Needs ffprobe.
 {
   const durCache = new Map();
   let ffprobe = true;
@@ -504,10 +521,12 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       const a = tl[i - 1], b = tl[i];
       if (seen.has(b.e)) continue;
       const d = dur(a.e.voice);
-      if (d && b.t < a.t + d - 0.3) { seen.add(b.e); cut.push(`${ctx || '(root)'}: "${String(a.e.text).slice(0, 40)}" (${d.toFixed(1)} s) is cut off after ${(b.t - a.t).toFixed(1)} s by "${String(b.e.text).slice(0, 40)}"`); }
+      // a delayed line (b.t > 0) waits its turn in the engine; one said straight after the first (b.t === 0) does not
+      if (b.t > 0 || b.e.interrupt) continue;
+      if (d && b.t < a.t + d - 0.3) { seen.add(b.e); cut.push(`${ctx || '(root)'}: "${String(a.e.text).slice(0, 40)}" (${d.toFixed(1)} s) is cut off at once by "${String(b.e.text).slice(0, 40)}"`); }
     }
   }
-  for (const c of cut.slice(0, 12)) warnings.push(`voiced line cut off: ${c}. Let the next line wait for the voice (a sequence beat with after_voice, advkit.voice.talk), not a hand-set delay.`);
+  for (const c of cut.slice(0, 12)) warnings.push(`voiced line cut off: ${c}. Two voiced lines said in the same moment: put the second in a delay_then (any delay: a timed line waits for the line being said) or a sequence beat with after_voice.`);
   if (cut.length > 12) warnings.push(`… ${cut.length - 12} more voiced lines cut off by the next line`);
 }
 // (d) pixel-art games: one pixel size everywhere (ART_GUIDE → Pixel-Art Games)
@@ -545,21 +564,10 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
     if (badBg.length) warnings.push(`pixel art: background(s) not a whole multiple of the game's ${pa.width}x${pa.height} pixels (read them on their own grid with advkit.pixgrid, then upscale by a whole number): ${badBg.join(', ')}`);
   }
 }
-// (e) patrols: every room a hunter sweeps needs somewhere to hide or a way out (SKILL → Pressure and Timers)
-{
-  const objOf = Object.fromEntries(s.objects.map((o) => [o.id, o]));
-  const exitObj = (o) => (o.interactions || []).some((it) => deepTypes(it.then).some((e) => e.type === 'set_view'));
-  for (const p of s.patrols || []) {
-    const rooms = new Set((p.stops || []).flatMap((st) => st.views || []));
-    for (const vid of rooms) {
-      const v = s.views.find((x) => x.id === vid); if (!v) continue;
-      const os = (v.objects || []).map((id) => objOf[id]).filter(Boolean);
-      if (!os.some((o) => o.hiding_spot || exitObj(o)) && !(p.stops || []).some((st) => (st.views || []).includes(vid) && st.safe_when?.length))
-        warnings.push(`patrol ${p.id}: sweeps ${vid}, which has no hiding_spot object, no way out and no safe_when: once it's heard there is nothing to do but wait to be caught`);
-    }
-    if (showcase && (p.warn_seconds ?? 5) < 6) warnings.push(`showcase: patrol ${p.id} warns ${p.warn_seconds ?? 5} s ahead; give players 6 to 9 s (warn_seconds) to hear it, think and act`);
-  }
-}
+// (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
+// exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
+// don't fit where they play
+for (const w of lint(s, { prefix })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {

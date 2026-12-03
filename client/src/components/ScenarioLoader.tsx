@@ -1,6 +1,6 @@
 import { BuildMatrix } from './BuildMatrix';
 import { FitBox } from './FitBox';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -138,7 +138,7 @@ const HAND_TOOLS = [
 // killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
 // Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '40', label: 'working effects', short: 'effects' },
+  { n: '41', label: 'working effects', short: 'effects' },
   { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
@@ -170,6 +170,9 @@ const AI_GUIDES = [
   { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/validate-scenario.mjs' },
 ];
 
+/** Whether the splash has been dismissed in this page load (leaving a game remounts the menu without it). */
+let splashSeen = false;
+
 const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
@@ -186,7 +189,7 @@ const styles: Record<string, CSSProperties> = {
   },
   tagline: { fontSize: 'clamp(14px, 1.25vw, 18px)', color: '#b3a582', fontStyle: 'italic', maxWidth: '95ch', textWrap: 'balance' } as CSSProperties,
   // the three ways in, side by side (stacked on narrow screens: see the media query)
-  doors: { flex: 1, minHeight: 0, display: 'flex', gap: '14px', padding: '8px max(16px, 4vw) 12px' },
+  doors: { flex: 1, minHeight: 0, display: 'flex', gap: '14px', padding: 'max(16px, 2.4vh) max(16px, 4vw) 12px' },
   door: {
     position: 'relative', flex: 1, minWidth: 0, borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)',
     cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
@@ -202,7 +205,19 @@ const styles: Record<string, CSSProperties> = {
   doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
   doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
   doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
-  credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right', padding: '0 max(16px, 4vw) 12px' },
+  credits: { fontFamily: MONO, fontSize: '11px', color: '#7a6a4a', textAlign: 'right' },
+  // under the doors: Exit on the left, the showcase's credits on the right
+  foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '0 max(16px, 4vw) 12px' },
+  exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
+  // the splash: a King's Quest-style box over the community painting, until the first click or key
+  splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', transition: 'opacity 0.5s ease', padding: '16px', boxSizing: 'border-box' },
+  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9) blur(2px)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
+  splashBox: {
+    position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box',
+    padding: 'clamp(22px, 5vh, 56px) clamp(16px, 4vw, 56px)', background: 'rgba(8,7,5,0.72)', border: '3px double rgba(217,181,74,0.75)', borderRadius: '10px',
+    boxShadow: '0 20px 80px rgba(0,0,0,0.7), inset 0 0 60px rgba(217,181,74,0.06)', backdropFilter: 'blur(3px)',
+  },
+  splashGo: { marginTop: 'clamp(4px, 1vh, 12px)', fontFamily: MONO, fontSize: 'clamp(11px, 1vw, 14px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', animation: 'kq-splash-blink 2.4s ease-in-out infinite' },
   // a door opened: its painting fills the screen, with the page over it
   page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
   // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
@@ -369,6 +384,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
+                        coverVideo: coverVideos(data.metadata?.cover_video),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
                         status: data.metadata?.status,
@@ -475,9 +491,26 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       .then(() => { setCopiedId(m.id); setTimeout(() => setCopiedId(null), 1800); }).catch(() => {});
   };
   const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
+  // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
+  const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(splashSeen ? 'gone' : 'on');
+  const leaveSplash = () => {
+    if (splash !== 'on') return;
+    splashSeen = true;
+    setSplash('leaving');
+    setTimeout(() => setSplash('gone'), 500);
+  };
+  // Exit: a desktop build closes its window here; in a browser tab, leave full screen and go back to the splash
+  const exitApp = () => {
+    setSection(null);
+    try { window.close(); } catch { /* a tab the page didn't open stays open */ }
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    splashSeen = false;
+    setSplash('on');
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (notice) return;   // the under-construction notice has the keys
+      if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
       // Enter opens the adventures; on that page, Enter plays the showcase
@@ -490,10 +523,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   });
 
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
-  const demoArt = featured?.cover ? `url(/scenarios/${featured.id}/${featured.cover})` : ART.community.fallback;
   return (
     <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <style>{ADVENTURE_CARD_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -506,19 +538,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         </div>
       )}
 
-      <div style={styles.head}>
-        <div style={styles.titleRow}>
-          <span data-title-rule style={styles.titleRule} /><span data-title-rule style={styles.titleGem}>✦</span>
-          <h1 data-title-name style={{ ...styles.title, margin: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
-          <span data-title-rule style={styles.titleGem}>✦</span><span data-title-rule style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
-        </div>
-        <div data-menu-question style={styles.tagline}>{MENU_SUBTITLE}</div>
-      </div>
-
       {/* Three ways in. Each opens onto as much as it needs. */}
       <div data-doors style={styles.doors}>
         <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
-          <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
+          <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
           <div style={styles.doorShade} />
           <DoorLife />
           <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
@@ -555,7 +578,25 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           </div>
         </button>
       </div>
-      {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
+      <div data-menu-foot style={styles.foot}>
+        <button data-menu-exit style={styles.exit} onClick={exitApp} title="Leave Adventure Engine">⏻ Exit</button>
+        {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
+      </div>
+
+      {splash !== 'gone' && (
+        <div data-splash role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={{ ...styles.splash, opacity: splash === 'leaving' ? 0 : 1 }} onClick={leaveSplash}>
+          <div style={{ ...styles.splashArt, backgroundImage: bg(ART.community) }} />
+          <div data-splash-box style={styles.splashBox}>
+            <div style={styles.titleRow}>
+              <span data-title-rule style={styles.titleRule} /><span data-title-rule style={styles.titleGem}>✦</span>
+              <h1 data-title-name style={{ ...styles.title, margin: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
+              <span data-title-rule style={styles.titleGem}>✦</span><span data-title-rule style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
+            </div>
+            <div data-menu-question style={styles.tagline}>{MENU_SUBTITLE}</div>
+            <div data-splash-go style={styles.splashGo}>Click anywhere to begin</div>
+          </div>
+        </div>
+      )}
 
       {section === 'community' && (
         <div data-menu-page="community" style={styles.page} {...dropHandlers}>
@@ -563,14 +604,14 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div style={styles.frame}>
             <div style={styles.frameHead}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-              <div style={styles.frameTitle}>Community adventures</div>
+              <div style={styles.frameTitle}>Play an adventure</div>
               <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
             {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
                 they fill the height too; the width always fills */}
-            <FitBox min={0.8} max={2}>
-              <div data-community style={{ display: 'grid', gap: '18px' }}>
+            <FitBox min={0.8} max={3}>
+              <div data-community style={{ display: 'grid', gap: '18px', flex: 1, gridTemplateRows: 'minmax(0, 1fr) auto' }}>
                 <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
                   {ordered.map((m) => (
                     <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}

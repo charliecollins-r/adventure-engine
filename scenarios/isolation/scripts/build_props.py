@@ -2,7 +2,7 @@
 """The yard's living things and the breakfast tray, from the owner's Gemini sheets (art Steps 25 to 29).
 
 Keys out the blue and reads each sheet onto the rooms' 480x270 game-pixel grid. Gemini's sheets are already pixel
-art, so every sheet's grid is found (scripts/pixgrid.py) and each game pixel is one cell read at its centre, in the
+art, so every sheet's grid is found (advkit.pixgrid) and each game pixel is one cell read at its centre, in the
 sheet's own colours: never averaged, never cut to a small palette (averaging onto a grid that doesn't line up is what
 made Isolation blurry). Everything is drawn at scale 2.0, one sprite pixel per game pixel.
 Run from the scenario folder (after build_backgrounds.py and build_state_sprites.py):
@@ -29,7 +29,9 @@ and prints each sprite's fields (position = bottom centre in the 960x720 space: 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, cells, phase
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, cells, phase
 
 UX, UY = 2.0, 720 / 270                       # 960x720 units per game pixel
 
@@ -394,13 +396,16 @@ def staff():
         for f in fs:
             top = f[: f.shape[0] // 5, :, 3] > 0
             heads.append(np.nonzero(top.any(0))[0].mean())
-        left = max(heads); right = max(f.shape[1] - h for f, h in zip(fs, heads))
-        W = int(np.ceil(left + right)) + 2
+        # head on the frame's centre line (the anchor), so the cell reaches as far as the widest pose on either side:
+        # a raised baton or ladle sticks out on one side only, and a cell centred on the head but sized left + right
+        # sliced it off
+        half = int(np.ceil(max(max(heads), max(f.shape[1] - h for f, h in zip(fs, heads))))) + 1
+        W = 2 * half
         H = max(f.shape[0] for f in fs)
         out = []
         for f, h in zip(fs, heads):
             cell = np.zeros((H, W, 4), np.uint8)
-            paste(cell, f, int(round(W / 2 - h)), H - f.shape[0])
+            paste(cell, f, int(round(half - h)), H - f.shape[0])
             out.append(cell)
         if cut is not None:                                    # drop what the painted counter hides
             keep = H - (fy - cut)

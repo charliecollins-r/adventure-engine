@@ -6,7 +6,7 @@
  * Usage:
  *   node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
  *                                [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio]
- *                                [--budget <MB>]
+ *                                [--budget <MB>] [--fail-over-budget]
  *
  * What goes in (inside one top folder named after the scenario id):
  *   - scenario.json
@@ -31,7 +31,7 @@
  * voice/ folder) to mono MP3 at 64 kbps, which speech doesn't miss, and any other MP3 above 128 kbps (music) to
  * 128 kbps with its channels kept. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
  * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
- * biggest files.
+ * biggest files, and with --fail-over-budget the command exits 1 (a showcase's make.py check uses it as a gate).
  * A scenario can keep its options in <scenario>/pack.json ({"args": [...]}), added after the command line's (which win);
  * --no-pack-json ignores the file. pack.json itself is never packed.
  */
@@ -50,7 +50,7 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const flag = (name) => args.includes(name);
 const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>] [--no-pack-json]');
+  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>] [--fail-over-budget] [--no-pack-json]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
@@ -269,4 +269,5 @@ if (budget > 0 && zip.length > budget * 1048576) {
     big.map(([r, n]) => `${r} ${mb(n)}`).join(', ') +
     (flag('--lossy') ? '' : '. --lossy quantizes PNGs to 256 colours; long talk sheets shrink most if only the mouth is redrawn.') +
     (flag('--compact-audio') ? '' : ' --compact-audio re-encodes voices to mono 64 kbps and music to 128 kbps.'));
+  if (flag('--fail-over-budget')) { console.log('error: over budget (--fail-over-budget)'); process.exit(1); }
 }

@@ -43,8 +43,8 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
-│   │   │   ├── ScenarioLoader.tsx   ← Main menu: two doors (Play an adventure → Community grid; Build your own → Build page)
-│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice)
+│   │   │   ├── ScenarioLoader.tsx   ← Splash (title box, click to begin), then the main menu: two doors (Play an adventure → the adventure grid; Build your own → Build page) and Exit
+│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
 │   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx, TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx
@@ -73,7 +73,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── manifest.json             ← The scenario ids the menu lists (the three showcases)
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
-│   └── isolation/                ← Pixel-art prison break
+│   └── isolation/                ← Pixel-art prison break (floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
 │       (each: scenario.json, design.md, backgrounds/, sprites/, items/, audio/, covers/, scripts/ with make.py + README.md)
 ├── archive/scenarios/            ← The older design-era scenarios (no art; moved out of scenarios/)
 ├── docs/
@@ -87,7 +87,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── images/
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-scenario.mjs     ← Referential/schema lint (run before every commit that touches a scenario)
-│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine (+ tools/test/)
+│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail (+ tools/test/)
 │   ├── pack-scenario.mjs         ← Scenario folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
 │   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
 │   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
@@ -95,7 +95,9 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean; --check [--mask] proves a floor)
 │   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
 │   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back (+ tools/test/)
+│   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
+│   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
 │   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, refs.py, cover.py; tests/)
@@ -134,7 +136,7 @@ When you contribute to this project, follow these rules:
 13. **No soft-locks** — before adding any `remove_item`, `consumes: true`, irreversible `set_state`, or one-shot dialogue choice, check every place that item/flag/state is required later. Re-run the validator and the state-space soft-lock search (see "Key Commands") after puzzle changes. The search can't see screen positions, so also keep every required pickup on-screen (the validator warns on off-canvas anchors).
 14. **Rooms that belong together follow the vent-maze recipe** — `docs/ART_GUIDE.md` → "Case Study: The Vent Maze". In short: (1) attach one approved background as a reference image to every prompt AND describe it literally in a style paragraph; (2) place every feature by its hotspot as frame fractions ("from about 20% to 70% down"), including clear floor where the character stands; (3) say "no people, no living creatures (the remains are scenery)" instead of "no characters"; (4) review the raw image with `tools/preview-hotspots.mjs --image` and refit boxes, character spot and light positions to the painting; (5) make interchangeable screens as numbered EDITS of one hero frame ("Keep EVERYTHING identical … change ONLY: 1) 2) 3)") plus an anonymity clause; (6) mirror for right-handed variants (and mirror their hotspots); (7) reuse one hotspot geometry across generic screens; (8) design the layout around the frame classes you have; (9) generate cells/maps/hints from data with scripts; (10) verify with the validator, soft-lock search and a browser walk.
 15. **Never hand-edit duplicate keys into JSON** — when applying editor exports, replace an existing `shadow`/`sprite` block instead of adding a second one. Duplicate keys parse without error and the *last* one silently wins.
-16. **Floors are open floor only** — the player is always drawn over the background, so a `walk_area` that reaches behind a table, pipe, pod or hatch lip makes him look like he is standing on it. Trace only open painted floor with room for his whole body, keep edges about 14 screen px inside the painted floor (more along walls), leave exits off the floor, and check every floor with `node tools/preview-hotspots.mjs scenario.json <view> --clean --ghosts` (his sprite at sample spots; every figure must stand on the floor). Full rule: SCENARIO_SCHEMA → Walkable Areas.
+16. **Floors are open floor only** — the player is always drawn over the background, so a `walk_area` that reaches behind a table, pipe, pod or hatch lip makes him look like he is standing on it. Make every floor from a floor mask (`backgrounds/floor_masks/<view>.png`: `advkit.floors.floor_mask_from_painting` flood-fills it from seed points, with `exclude` boxes for furniture top to base; or the owner paints one) and trace it with `walk_area_from_mask` (edges about 14 screen px inside the painted floor, more sideways for a wide stance), leave exits off the floor, and prove every floor with `node tools/preview-hotspots.mjs scenario.json <view> --check --mask <mask> --clean --ghosts` (exit 1 lists every bad spot; every ghost must stand on the floor). Full rule: SCENARIO_SCHEMA → Walkable Areas; method: ART_GUIDE → Floor Masks.
 
 ---
 
@@ -184,13 +186,13 @@ No verb buttons. Right-click cycles **look → move → hand → talk** (default
 ### Conditions (26 types in the engine)
 `flag_is` (no `value` = `"true"`), `flag_not`, `object_state`, `has_item`, `not_has_item`, `item_count`, `view_is`, `not_in_view`, `phase_is`, `is_hiding`, `not_hiding`, `noise_above`, `noise_below`, `time_after`, `time_before` (game clock), `widget_solved`, `meter_below`, `meter_above`, `cycle_is`, `patrol_near`, `patrol_active`, `pursuer_near`, `checkpoint_is`, `killer_is` (**stub: always false**), and the composites `all_of`, `any_of`. SCENARIO_SCHEMA → Conditions has 23 table rows (meter_below/above share one) plus the two composites; 22 of them work.
 
-### Effects (42 types in the engine)
+### Effects (43 types in the engine)
 - **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
-- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `trigger_event` (**no-op**).
+- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices), `trigger_event` (**no-op**).
 - **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
 - **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
 
-SCENARIO_SCHEMA → Effect Types has 41 rows (`equip_item`/`unequip_item` share one); 40 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
+SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share one); 41 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
 
 ### Other systems (each one line; full spec in SCENARIO_SCHEMA)
 - **Puzzle widgets**: `keypad` (glyph, text or colour keys, `reference` picture, never locks) and `rhythm` overlays; other widget types are specified but not rendered.
@@ -199,10 +201,10 @@ SCENARIO_SCHEMA → Effect Types has 41 rows (`equip_item`/`unequip_item` share 
 - **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
 - **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).
 - **Cinematics**: `setting.intro_scenes`, `setting.cutscenes`, `setting.prologue`, `setting.wake`, `enter_camera`, `camera_drift` (→ Intro Cinematic, Cutscenes and a playable prologue).
-- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
+- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
-- **Metadata for cards**: `cover`, `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
+- **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
 
 ---
 
@@ -230,6 +232,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 | `visual_cue`, `show_dialogue`, `camera_zoom` | Yes | H I |
 | `set_character`, `transform_item`, `play_animation`, `play_cutscene`, meters (`meter_add/set/transfer`), checkpoints (`set/clear_checkpoint`), `pursuer_divert`, `pursuer_reset`, `sense` | Yes | H |
 | `play_pose` | Yes | T |
+| `sequence` | Yes | H |
 | `stop_hiding`, `random_message` | Yes | I |
 | `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item` | Yes | none |
 | `trigger_event` | No-op | none |
@@ -244,7 +247,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases; the menu shows them on the Community page with one `AdventureCard` each.
+`scenarios/manifest.json` lists the three showcases; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
@@ -309,8 +312,8 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
 - **Panel round 3:** red. Builder 7.0, Critic 7.6, the rest ready.
 - **Open work:**
-  - a first-floor generator (the Builder's blocker; plan in `ENGINE_PURITY_PLAN.md`);
-  - voices for new and reworded lines;
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; across the gap → shaft is soft-lock-proven, start → gap still too big to finish (round 6 fixes, docs/HISTORY.md);
+  - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.
 
@@ -333,13 +336,16 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Panel round 3:** red. Builder 7.6 and Art and Sound 7.1 hold out.
 - **Open work:** owner asks for the marsh ending, Dunleavy smoking, the guards from behind, re-prompts, and voices for the other guards.
 
+### Waiting on the owner's go (Dec 2026)
+- **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
+
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
-- **Menu**: two doors; Community grid of `AdventureCard`s; Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
+- **Menu**: a splash (the title in a King's Quest-style box over the gallery painting; a click or key goes on), then two doors and Exit; the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
 - **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
 - **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
 - **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`), poses (`play_pose`, `traverse`, hiding poses), shadows, tether (→ Character Sprite).
-- **Dialogue and words**: `show_dialogue` with conditional choices, message styles (radio, comms, telepathic), portraits, voice clips, `lock_input`, journal, fallbacks.
+- **Dialogue and words**: `show_dialogue` with conditional choices, message styles (radio, comms, telepathic), portraits, voice clips, `lock_input`, journal, fallbacks. Timed lines (delays, events, patrol warnings, pose `then`) wait until the line being said has finished; clicks and `message.interrupt` cut in (SCENARIO_SCHEMA → Timed lines wait their turn).
 - **Time and danger**: game clock, timed events, patrols with warnings and grace, hiding, deaths with Undo and Restart from checkpoint, meters, cycles, pursuers, sensing (→ Patrols and the game clock; Meters … Rhythm widget).
 - **Cinematics**: intro scenes, cutscenes, playable prologue, wake staging, camera moves (`enter_camera`, `camera_drift`, `camera_zoom`), `visual_cue` (→ Intro Cinematic; Cutscenes and a playable prologue).
 - **Puzzles**: items, combinations, keypad and rhythm widgets, close-ups, hints (→ Puzzle Widgets; Hints).
@@ -359,13 +365,14 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A Move whose `set_view`/`game_over` sits in `delay_then` or `play_pose.then` still counts as an exit (`isExit()`).
 - Duplicate JSON keys parse silently and the last wins (rule 15); scripts write canonical `json.dumps(indent=2)`.
 - `response` shorthand can't carry a voice: use `message` effects for anything voiced.
+- A timed line waits for the line being said (its voice or reading time), so never time a `delay_then` to a clip's length; engine tests that check a timed line right after another line must read `getQueuedLines()` or advance fake timers.
 - Item use matches the **item** id; a `use_item` with no `item` field never fires (it once made Act 1 unwinnable).
 - Off-canvas sprite anchors (an editor export once put one at y=-23) make pickups invisible: watch the validator's off-canvas warnings.
 - Ambient lights need numeric `pulse_speed`/`pulse_amount`, or the lighting canvas gets NaN.
 
 **Scenario JSON from scripts**
 - **Isolation and Tilly**: `scenario.json` is generated by `scripts/build_scenario.py`. Edit the script, never the JSON. `make.py check --strict` fails on drift, and the editor's floor save refuses generated scenarios (`metadata.generated_by`).
-- **The Harvest**: part hand-written, part patched by ordered scripts. Use `scripts/make.py`. The order matters:
+- **The Harvest**: generated by ordered scripts (`scripts/first_floor/` first; only the seven maze-era views act1_vent_junction … act1_earth_closeup are still hand-owned, patched by `vent_story_v6.py`). Use `scripts/make.py`. The order matters:
   - `build_vent_maze_v6.py` regenerates every vent view and object, which brings back old wording, generic death stings and metal footsteps. So `apply_voice_pass.py`, `wire_death_sounds.py` and `wire_footsteps.py` must run after it.
   - After any exits change, run `node tools/arrival-spots.mjs … --write`.
   - `make.py idempotence` proves a rebuild changes nothing on a temp copy.
@@ -404,7 +411,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`. Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
 - When the Build page's claims or the schema grow, update `BUILD_NUMBERS` and `BuildMatrix.tsx`.
@@ -449,7 +457,7 @@ cd client && npx tsc -b
 # Unit tests (engine, walking, package loader, subtitles, talk overlays)
 cd client && npm test
 python3 -m pytest tools/advkit                 # advkit build kit
-node --test tools/test/softlock-search.test.mjs
+node --test tools/test/*.test.mjs              # soft-lock search (milestones, hint trail), docs and validator lints
 
 # Backend prototype (not needed to play)
 cd server && mvn spring-boot:run
@@ -461,7 +469,7 @@ node tools/validate-scenario.mjs scenarios/isolation/scenario.json
 node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 ```
-Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object ids used as item ids, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, a line whose voice was recorded for other words (`audio/voice/voices.json`), a `depth_scale` in a pixel-art game, deaths in a `metadata.audience: "young"` game. Warnings: off-canvas hotspots/sprite anchors, items required but never granted, flags read but never set, unconditional hints after conditional ones, unreferenced files and unused `audio/voice/` clips, voiced lines cut off by the next line, state changes in chained delays, off-grid pixel-art sprites, patrolled rooms with nowhere to go. `--showcase` adds the showcase bar (agent guide → Validate and Prove Solvable). Also: `python3 tools/check-pixel-art.py <scenario.json>` (pixel-art crispness), `python3 tools/advkit/voice.py --report <scenario.json>`, `node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask>`, `node tools/check-docs.mjs`.
+Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item` without `item`, object ids used as item ids, unknown item/object/view references, ambient lights missing numeric fields, missing asset files, a line whose voice was recorded for other words (`audio/voice/voices.json`), a `depth_scale` in a pixel-art game, deaths in a `metadata.audience: "young"` game. Warnings: off-canvas hotspots/sprite anchors, items required but never granted, flags read but never set, unconditional hints after conditional ones, unreferenced files and unused `audio/voice/` clips, voiced lines cut off by the next line, state changes in chained delays, off-grid pixel-art sprites; and the lint modules in `tools/lint/` (tests `node --test tools/test/lint.test.mjs`): unknown keys and effect/condition types (`tools/schema-keys.json`, built from types.ts: run `node tools/lint/schema-keys.mjs` after changing types.ts), exits that answer different verbs, a fair hunt (a hiding spot that answers the patrol or a way out of every room it sweeps, `warn_seconds` ≥ 6, a `patrol_near` hint, a first-catch grace), names used before the hero can know them (opt-in `metadata.lint.reveals`), `play_pose` sprites off the hero's size (20%) or spot (30 units). `--showcase` adds the showcase bar (agent guide → Validate and Prove Solvable). Also: `python3 tools/check-pixel-art.py <scenario.json>` (pixel-art crispness), `python3 tools/advkit/voice.py --report <scenario.json>`, `node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mask>`, `node tools/check-docs.mjs`.
 
 ### Rebuild, check and prove a showcase (one command each)
 ```bash
@@ -515,6 +523,13 @@ node tools/puzzle-graph.mjs scenarios/<id>/scenario.json --out puzzle-graph.md  
 node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
 #   --goal flag:x=true | view:<id> | state:<obj>!=<state>   --views <prefix>  --exclude <prefix>  --max N
 #   --from-dev-skip --dev-skip N (start from a setting.dev_skip entry)  --then '<effects JSON>'  --ignore-meters  --no-layers
+#   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
+
+# Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
+node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --max 7000000   # --order start,2,1,0  --jobs 2
+
+# Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
+node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
 ```
 The search runs layer by layer over one-way variables (exact, and about 10x less memory than a plain search; `--no-layers` cross-checks it), so time, not memory, is the limit. Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation or dialogue choices.
 

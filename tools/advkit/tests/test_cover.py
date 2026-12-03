@@ -1,0 +1,146 @@
+"""advkit.cover: rooms drawn as the player sees them (sprites in, at their in-game place, size and layer), the
+state a cover is drawn in, and the seamless hover loop."""
+import os
+import tempfile
+import unittest
+import numpy as np
+from PIL import Image
+try:
+    from . import _path  # noqa: F401
+except ImportError:
+    import _path  # noqa: F401
+from advkit import cover
+
+
+def solid_sheet(path, colours, fw=20, fh=40):
+    sheet = Image.new("RGBA", (fw * len(colours), fh), (0, 0, 0, 0))
+    for i, c in enumerate(colours):
+        sheet.paste(c + (255,), (i * fw, 0, (i + 1) * fw, fh))
+    sheet.save(path)
+
+
+def scenario(d, pixel=False, walk=True):
+    Image.new("RGB", (1920, 1080), (40, 40, 40)).save(os.path.join(d, "room.png"))
+    solid_sheet(os.path.join(d, "red.png"), [(255, 0, 0), (0, 255, 0)])     # a 2-frame prop: red, then green
+    solid_sheet(os.path.join(d, "blue.png"), [(0, 0, 255)])
+    solid_sheet(os.path.join(d, "hero.png"), [(255, 255, 0)], fw=50, fh=100)
+    view = {"id": "room", "background_file": "room.png", "objects": ["prop", "hidden", "front", "picked"],
+            "character": {"x": 300, "y": 600, "facing": "down", "sprite_set": "idle"}}
+    if walk:
+        view["walk_area"] = {"floor": [[0, 400], [960, 400], [960, 720], [0, 720]]}
+    return {
+        "setting": {"pixel_art": {"width": 480, "height": 270}} if pixel else {},
+        "flags": {"lid": "shut"},
+        "character": {"scale": 1, "frame_width": 50, "frame_height": 100,
+                      "sprite_sets": {"idle": {"file": "hero.png", "columns": 1, "directions": ["down"]}}},
+        "views": [view],
+        "objects": [
+            {"id": "prop", "position": {"x": 480, "y": 400}, "initially_visible": True,
+             "sprite": {"file": "red.png", "frame_width": 20, "frame_height": 40, "columns": 2, "rows": 1, "frame_rate": 2, "scale": 2,
+                        "frame_when": [{"when": [{"type": "flag_is", "flag": "lid", "value": "open"}], "frame": 1}]}},
+            {"id": "hidden", "position": {"x": 100, "y": 400}, "initially_visible": False,
+             "sprite": {"file": "blue.png", "frame_width": 20, "frame_height": 40, "columns": 1, "rows": 1, "frame_rate": 0, "scale": 1}},
+            # drawn over the prop although its base is higher up the screen
+            {"id": "front", "layer": "front", "position": {"x": 480, "y": 380}, "initially_visible": True,
+             "sprite": {"file": "blue.png", "frame_width": 20, "frame_height": 40, "columns": 1, "rows": 1, "frame_rate": 0, "scale": 1}},
+            {"id": "picked", "position": {"x": 800, "y": 400}, "initially_visible": True,
+             "sprite": {"file": "blue.png", "frame_width": 20, "frame_height": 40, "columns": 1, "rows": 1, "frame_rate": 0, "scale": 1}},
+        ],
+    }
+
+
+def box(img, rgb):
+    a = np.asarray(img).astype(int)
+    m = (np.abs(a - np.array(rgb)).sum(axis=2) < 30)
+    ys, xs = np.nonzero(m)
+    return (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) else None
+
+
+class RoomAsPlayed(unittest.TestCase):
+    def test_sprites_at_their_in_game_place_and_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            img = cover.room_as_played(scenario(d), "room", root=d, zoom=2)
+            self.assertEqual(img.size, (1920, 1080))
+            # prop: 20x40 x scale 2 = 40x80 picture px = 80x160 at zoom 2, feet (bottom centre) at (480, 400*0.75)
+            x0, y0, x1, y1 = box(img, (255, 0, 0))
+            self.assertEqual((x1 - x0, y1), (80, 600))
+            self.assertAlmostEqual((x0 + x1) / 2, 960, delta=1)
+            self.assertIsNone(box(img, (0, 255, 0)))                   # frame 0, not frame 1
+            # the hidden prop stays out, the visible one is in
+            self.assertIsNone(box(img.crop((0, 0, 400, 1080)), (0, 0, 255)))
+            self.assertIsNotNone(box(img.crop((1500, 0, 1920, 1080)), (0, 0, 255)))
+            # layer "front" is drawn over the prop
+            self.assertEqual(tuple(np.asarray(img)[560, 960]), (0, 0, 255))
+
+    def test_state_visibility_frames_and_on_enter(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            img = cover.room_as_played(s, "room", root=d, state={"visible": {"hidden": True, "picked": False}})
+            self.assertIsNotNone(box(img.crop((0, 0, 400, 1080)), (0, 0, 255)))
+            self.assertIsNone(box(img.crop((1500, 0, 1920, 1080)), (0, 0, 255)))
+            # frame_when follows the flags; effects and on_enter change the state the same way
+            self.assertIsNotNone(box(cover.room_as_played(s, "room", root=d, state={"flags": {"lid": "open"}}), (0, 255, 0)))
+            s["setting"]["dev_skip"] = [{"label": "x", "effects": [{"type": "hide_object", "object": "picked"},
+                                                                  {"type": "set_view", "view": "elsewhere"}]}]
+            st = cover.play_state(s, "room", {"dev_skip": 0})
+            self.assertFalse(st["visible"]["picked"])
+            self.assertEqual(st["view"], "room")
+            s["views"][0]["on_enter"] = [{"type": "conditional_effect", "when": [{"type": "flag_is", "flag": "lid", "value": "shut"}],
+                                          "then": [{"type": "set_flag", "flag": "lid", "value": "open"}]}]
+            self.assertEqual(cover.play_state(s, "room")["flags"]["lid"], "open")
+            self.assertEqual(cover.play_state(s, "room", on_enter=False)["flags"]["lid"], "shut")
+            # an animated sprite shows the frame of its time: 2 frames a second, so frame 1 at 0.6 s
+            s["views"][0]["on_enter"] = []
+            self.assertIsNotNone(box(cover.room_as_played(s, "room", root=d, t=0.6), (0, 255, 0)))
+
+    def test_hero_sorted_by_his_feet_and_overrides(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            self.assertIsNone(box(cover.room_as_played(s, "room", root=d), (255, 255, 0)))
+            img = cover.room_as_played(s, "room", root=d, hero=True)
+            x0, y0, x1, y1 = box(img, (255, 255, 0))
+            self.assertEqual((x1 - x0, y1 - y0, y1), (100, 200, 900))        # 50x100 at zoom 2, feet at y 600*0.75*2
+            img = cover.room_as_played(s, "room", root=d, hero={"at": (480, 420), "scale": 0.5})
+            x0, y0, x1, y1 = box(img, (255, 255, 0))
+            self.assertEqual((x1 - x0, y1), (50, 630))
+            # his feet (420) are below the prop's (400): he is drawn over it
+            self.assertEqual(tuple(np.asarray(img)[590, 960]), (255, 255, 0))
+
+    def test_classic_view_and_pixel_grid(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d, pixel=True, walk=False)
+            s["objects"][0]["position"]["x"] = 481                          # off the 2-px grid of a 480-wide game
+            img = cover.room_as_played(s, "room", root=d, zoom=2)
+            x0, _, x1, _ = box(img, (255, 0, 0))
+            self.assertEqual(x0 % 4, 0)                                     # snapped to the grid (2 picture px = 4 cover px)
+            # no walk area: view order, so "front" still comes after the prop
+            self.assertEqual(tuple(np.asarray(img)[560, x0 + 40]), (0, 0, 255))
+
+    def test_css_filter(self):
+        px = np.array([[[200, 100, 50]]], dtype=np.uint8)
+        self.assertEqual(tuple(cover._css_filter(px, "brightness(0.5)")[0, 0]), (100, 50, 25))
+        g = cover._css_filter(px, "grayscale(1)")[0, 0]
+        self.assertTrue(abs(int(g[0]) - int(g[1])) <= 1 and abs(int(g[1]) - int(g[2])) <= 1)
+        self.assertEqual(tuple(cover._css_filter(px, "none")[0, 0]), (200, 100, 50))
+
+
+class Loop(unittest.TestCase):
+    def test_seamless_loop(self):
+        frames = [Image.new("RGB", (4, 4), (i * 10, 0, 0)) for i in range(20)]
+        out = [int(np.asarray(f)[0, 0, 0]) for f in cover.loop_frames(frames, fps=10, fade=0.4)]
+        self.assertEqual(len(out), 16)
+        self.assertEqual(out[0], 40)                                         # starts after the fade
+        steps = np.diff(out + [out[0]])                                     # ...and the last frame leads back to it:
+        self.assertTrue(all(abs(x) <= 35 for x in steps), steps)           # no jump anywhere, the seam included
+
+    def test_collage_one_panel_is_a_centred_crop(self):
+        room = Image.new("RGB", (1920, 1080), (0, 0, 0))
+        room.paste((255, 0, 0), (900, 0, 1020, 1080))
+        img = cover.collage([(room, 960)], None)
+        self.assertEqual(img.size, (1920, 1080))
+        self.assertEqual(tuple(np.asarray(img)[540, 960]), (255, 0, 0))
+        self.assertEqual(tuple(np.asarray(img)[540, 10]), (0, 0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

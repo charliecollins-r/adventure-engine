@@ -62,7 +62,10 @@ Over about four days Gus:
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
 bunk moves time on, so every room comes round again and nothing can be missed for good. The chow hall is a second route
-(the marker) and a source of trouble, never the only way.
+(the marker) and a source of trouble, never the only way. Showers aren't optional: on a shower morning, knocking or heading for the bunk brings Kroll
+to the door (`forced_shower()`), staged so it reads as his doing: the slot bangs, his face fills the window with "Shower,
+Mulvaney. Hands through the slot.", the door clunks and Gus walks to it, and the picture fades while Kroll marches him
+off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today" is an answer).
 
 ## The puzzle chain
 

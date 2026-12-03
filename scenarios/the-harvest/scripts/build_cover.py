@@ -1,28 +1,25 @@
 #!/usr/bin/env python3
-"""The Community card's cover: the spacewalk above Earth, the Stasis Hold with the pilot standing in it, and the
-Specimen Archive, cut on a slant (tools/advkit/cover.py). Writes covers/cover_collage.webp (1920x1080), used by
-metadata.cover. Paintings are scaled to 1080 px tall: twice the game's 540-px picture, so the pilot is drawn at
-twice his in-game size (frame 410 px x scale 0.35), on open floor in the Stasis Hold."""
+"""The Community card's cover: the spacewalk above Earth, the Stasis Hold, and the Specimen Archive with the pilot
+standing at the base of its pedestal (the owner's call: he was hard to see in the Hold), cut on a slant. Each room is
+drawn as the player first sees it, with every sprite that shows (tools/advkit/cover.py room_as_played: the log
+crystal, the holographic planets, the cataloguer...), so the cover never gives away which things are pickups.
+Writes covers/cover_collage.webp (1920x1080, metadata.cover); `--spec` prints the panels for tools/cover-video.mjs,
+which films the same slices live for the hover loop (covers/cover_live.mp4/.webm, metadata.cover_video).
+The pilot stands at 0.9 of his floor size: the pedestal stands a little behind the floor where he walks."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
-from PIL import Image
-from advkit.cover import collage, fit_height, hero
+from advkit.cover import cover_main
 
-H = 1080
-OUT = 'covers/cover_collage.webp'
-PILOT_AT = (420, 690)        # on the Stasis Hold's floor (960x720 units), depth scale 1 there
-
-def main():
-    orbit = fit_height(Image.open('intro/backgrounds/intro_orbit.webp').convert('RGB'), H)
-    hold = fit_height(Image.open('backgrounds/act1_stasis_hold.webp').convert('RGB'), H)
-    archive = fit_height(Image.open('backgrounds/act1_specimen_archive.webp').convert('RGB'), H)
-    k = H / 540                                   # cover pixels per game-screen pixel
-    off = (hold.width / k - 960) / 2              # the game crops the painting's sides a little (object-fit: cover)
-    feet = ((PILOT_AT[0] + off) * k, PILOT_AT[1] * 0.75 * k)
-    hero(hold, 'sprites/character_idle.png', 12, 2, 410 * 0.35 * k, feet, row=1)
-    os.makedirs('covers', exist_ok=True)
-    collage([(orbit, 0.62 * orbit.width), (hold, feet[0]), (archive, 0.5 * archive.width)], OUT, quality=90)
-    print(f'wrote {OUT}')
+SPEC = {
+    "still": "covers/cover_collage.webp",
+    "video": "covers/cover_live",
+    "panels": [
+        {"view": "intro_spacewalk", "centre": 1192, "hero": False},
+        {"view": "act1_stasis_hold", "centre": 960, "hero": False},
+        # on the grating, left of the pedestal's base, facing right to it
+        {"view": "act1_specimen_archive", "centre": 945, "hero": {"at": [434, 576], "facing": "right", "scale": 0.9}},
+    ],
+}
 
 if __name__ == '__main__':
-    main()
+    cover_main(SPEC)

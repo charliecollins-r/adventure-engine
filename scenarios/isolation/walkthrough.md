@@ -1,4 +1,4 @@
-# Isolation: walkthrough
+# Blackmarsh Supermax: walkthrough
 
 Spoilers: the whole escape, in the order a person might play it (about four days). Generated from `scripts/playthrough/route.json` by `scripts/playthrough/walkthrough.py`; `play.cjs` plays the same route through the real game and wins with no errors. Hints in the game (the **?** button) give the same steps one at a time.
 
@@ -18,7 +18,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Floor Grille**. *Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting.*
 - Use the **Styrofoam Cup** on the **Toilet**. *I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door:…*
 - Talk to the **Toilet**. *I put my head down to the dry bowl. "Hello? Anybody down there?"*
-- Talk to the **Toilet**.
+- Talk to the **Toilet**. *Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. "Yard's open, D-14. You get an hour outside today, but only…*
 - Say: *"Tell me about this cell"* *"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot."*
 - Use your hand on the **Wool Blanket**. *I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.*
 - Use your hand on the **Bread Chess Set**. *I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.*
@@ -72,7 +72,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -81,11 +81,12 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"Why help me?"* *"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something."*
 - Talk to the **Toilet**.
 - Say: *"Tell me about this cell"* *"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot."*
-- Use your hand on the **Bunk**. *I lie down. The count goes past twice. Then it's morning, because it always is.*
+- Use your hand on the **Bunk**.
+- Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
 
 ## Day 2, morning: the showers
 
-- Use your hand on the **Cell Door**. *The door bangs. "Shower, Mulvaney. Hands through the slot." Cuffs on, and Kroll walks me down the tier himself.*
+- Use your hand on the **Cell Door**. *The door bangs.*
 - Look at the **Bars**. *Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.*
 - Look at the **Shower**. *A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles.*
 - Look at the **Drain**. *A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine.*
@@ -102,7 +103,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Cell Door**.
 - Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a…*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *Shoes: "Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel."*
+- Talk to the **Serving Line**. *Shoes, out of the side of his mouth: "Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Talk to **Tank**.
 - Say: *"It's your cornbread"* *I slide it over. Tank nods once. In here that's a friendship. I'll take it.*
@@ -120,7 +121,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
+- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -129,7 +130,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Talk to the **Toilet**.
 - Say: *"What's the plan?"* *"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women."*
 - Use the **Steel Mirror** on the **Toilet**. *I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them.*
-- Use your hand on the **Bunk**. *I lie down. The count goes past twice. Then it's morning, because it always is.*
+- Use your hand on the **Bunk**.
+- Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
 
 ## Day 3, morning: the bribe (a yard day)
 
@@ -144,7 +146,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Cage Gate**. *The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.*
 - Talk to **Preacher**.
 - Say: *"Where's Birdie?"* *He points at the pines with his eyes. "In there. Patient boy. Gets it from his uncle."*
-- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
+- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
 - Wait until the camera turns to the wall.
 - Use the **Steel Mirror** on the **Treeline**. *The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny…*
 - Look at the **Sock**. *A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.*
@@ -157,7 +159,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, night: the escape
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
 - Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
 - Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
 - Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me.*
@@ -168,8 +170,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use the **Wrapped Blade** on the **Floor Grille**. *Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.*
 - Look at the **Floor Grille**. *The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.*
 - Talk to the **Toilet**.
-- Say: *"Grille's off"* *A long pause. A cough. "Then what are you still doing talking to a toilet, son?"*
-- Say: *"Thank you, Preacher"* *"Abel. Name's Abel. Thirty-one years, and nobody's called me it." A pause. "Go on."*
+- Say: *"Grille's off"*
+- Say: *"Thank you, Preacher"* *"Abel. Name's Abel. Thirty-one years, and nobody's called me it."*
 - Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
 - Use the **Pencil Stub** on the **Request Form**.
 - Say: *"Tonight, I can finish it"* *"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you." I fold it twice.*
@@ -178,7 +180,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## The pipe chase
 
-- Look at the **Darkness**. *Black. Total. I can hear pipes ticking, water dripping, and far off, something hissing like a kettle the size of a house.*
+- Look at the **Darkness**. *Black. I can't see my own hand. Good thing that sock had a light in it.*
 - Use the **Penlight** on the **Darkness**. *Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very…*
 - Look at the **Right Passage**. *Heat, hiss and an orange glow. On Birdie's map: a little fire, and NO, underlined twice.*
 - Use the **Tunnel Map** on the **Iron Gate**. *Left: the river, and a little sun. Right: a fire, and NO, underlined twice. Left it is.*

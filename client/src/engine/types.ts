@@ -12,6 +12,10 @@ export interface Metadata {
   credits?: string;
   /** A painting (path in the scenario folder) for the title screen behind the menu. Default: the first view's background. */
   cover?: string;
+  /** The cover come alive: a short, muted, seamless loop (path, or paths in the order to try, e.g. a .webm then an
+   *  .mp4) the card plays over `cover` while the pointer is on it or it has focus. Same framing as the cover; made by
+   *  tools/cover-video.mjs. Never downloaded before a hover; never played for players who prefer reduced motion. */
+  cover_video?: string | string[];
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
@@ -44,6 +48,9 @@ export interface Metadata {
   /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
    *  "Much of Act 1 is playable; more acts are coming." */
   status_note?: string;
+  /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
+   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}. */
+  lint?: { reveals?: Record<string, string> };
 }
 
 export interface RoomStyle {
@@ -175,8 +182,10 @@ export interface Setting {
   exit_hints?: boolean;
   /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
   subtitle_scale?: number;
-  /** Full-screen subtitles: "soft" (default: outlined words centred at the bottom, no box) or "band" (light text on a dark box). */
-  subtitle_style?: 'band' | 'soft';
+  /** Full-screen subtitles: "soft" (default: outlined words centred at the bottom, no box), "band" (light text on a dark
+   *  box) or "box" (a Sierra-style talk box: a translucent dark panel with a thin double border, sized to the words,
+   *  the speaker's name at its top left). */
+  subtitle_style?: 'band' | 'soft' | 'box';
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;
@@ -810,6 +819,14 @@ export interface Effect {
   /** message and show_dialogue: a talking-head portrait of who speaks, framed beside the subtitle or the dialogue
    *  box (Sierra KQ5/KQ6 style). A string is the picture's path. See SCENARIO_SCHEMA → Portraits. */
   portrait?: string | Portrait;
+  /** message: a line fired by a timer (delay_then, an event, a sequence beat, a pose's `then`) normally waits until
+   *  the line being said has finished (its voice, or its reading time). `interrupt: true` says it at once instead,
+   *  cutting off the line being said: an urgent warning. Lines the player's click brings always say at once.
+   *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
+  interrupt?: boolean;
+  /** message: who says the line. The "box" subtitle style names them at the top left of the talk box (a portrait's
+   *  `name` is used when this is unset). */
+  speaker?: string;
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;

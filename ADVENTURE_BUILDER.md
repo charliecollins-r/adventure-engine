@@ -326,7 +326,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ### What just happened
 
-- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Every adventure's card on the Community page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See SCENARIO_SCHEMA → Metadata.
+- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See SCENARIO_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
 - **`flags`** — Global state variables. Simple key-value strings. Track progress like "has the drawer been opened?"
@@ -358,6 +358,8 @@ Players interact with the world through four verbs, inspired by King's Quest V:
 | **Talk** | speech bubble | Speak, listen, read aloud. | "Talking to {name} doesn't accomplish anything." |
 
 There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The fail messages above are one of several random variants per verb.
+
+The verb in use also shows as a gold chip in the top-right corner that pulses when it changes. Holding **Tab** (or Space) marks everything clickable in the room (gold dots; blue arrows on exits), and the ☰ menu has the same; it is on by default (`setting.hotspot_reveal: false` turns it off, an object's `reveal: false` keeps one secret).
 
 ### Using Inventory Items
 
@@ -843,7 +845,8 @@ Effects change the game world. They execute in order within a `then` array.
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room |
+| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: SCENARIO_SCHEMA → Timed lines wait their turn |
+| `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, effects}` runs after the one before, once its voiced line has ended (`after_voice`) and then `wait` more seconds. `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
@@ -1448,7 +1451,7 @@ Settings for the subtitles, all in `setting`:
 
 | Field | Default | What it does |
 |---|---|---|
-| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box |
+| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | `false` | Move the subtitles to the top while the hero or a patrol stands under them (The Harvest) |
@@ -1526,13 +1529,14 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 ### Your Adventure's Card
 
-Every adventure is shown on the Community page with the same card. It reads these `metadata` fields:
+Every adventure is shown on the Play an adventure page with the same card. It reads these `metadata` fields:
 
 ```json
 "metadata": {
   "title": "Tilly and the Attic Door",
   "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
   "cover": "covers/cover.webp",
+  "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
   "difficulty_rating": 2,
   "play_time": "5–15 min",
   "made_note": "An AI agent built the playable game from one sentence in about two minutes.",
@@ -1541,7 +1545,8 @@ Every adventure is shown on the Community page with the same card. It reads thes
 }
 ```
 
-- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best; `tools/advkit/cover.py` (`collage()`, `hero()`) builds one, as each showcase's `scripts/build_cover.py` does.
+- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best. Draw each room **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage()` cuts the rooms on a slant. Each showcase's `scripts/build_cover.py` is just a `SPEC` (the panels: view, slice centre, hero, state) and `cover_main(SPEC)`.
+- `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs scenarios/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
@@ -1848,7 +1853,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 - **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
 
-**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
+**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Play an adventure page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
 
 If a package can't be opened, a message says why: no `scenario.json` (or one buried more than one folder deep), JSON that doesn't parse, or a scenario with no views. A file the package lacks shows as a failed load, with a `[package] <path> is not in the adventure package` warning in the browser console, never as a same-named file from the server.
 

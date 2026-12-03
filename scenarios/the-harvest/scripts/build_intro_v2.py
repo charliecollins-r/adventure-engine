@@ -15,7 +15,7 @@ to Control (message style "comms"); Relay Control is the Emily voice through the
 Audio lives in intro/audio/v2/ (mastered by master_intro_audio.py).
 """
 import json
-import os, re, subprocess
+import os, re
 from PIL import Image
 
 PATH = 'scenario.json'
@@ -46,16 +46,6 @@ C4 = "Outrider, respond. Outrider, come back."
 SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmission (scripts/make_radio_rock.py)
 
 
-def clip_len(lid, text):
-    """A clip's length in seconds (measured), or an estimate from the text while it isn't recorded yet."""
-    f = A + lid + '.mp3'
-    if os.path.exists(f):
-        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout
-        return round(float(out), 2)
-    return round(max(2.5, len(text) * 0.065 + 0.6), 2)
-
-
-LEN = {k: clip_len(k, v) for k, v in {'r1': R1, 'p0': P0, 'r2': R2, 'p1': P1, 'r3': R3, 'p3': P3, 'p4': P4, 'c2': C2}.items()}
 
 
 def cline(text, lid, style=None, static=None, pause=0.4):
@@ -134,6 +124,24 @@ def later(seconds, *effects):
     return {'type': 'delay_then', 'seconds': round(seconds, 2), 'effects': list(effects)}
 
 
+def beat(*effects, wait=None, after_voice=False):
+    """One beat of a `sequence` (advkit.scenario.BEAT): after_voice waits for the previous beat's voiced line to end
+    (its reading time while it isn't recorded), then `wait` more seconds. No clip lengths are measured here, so a
+    re-recorded or re-mastered take re-times the opening by itself."""
+    b = {}
+    if wait:
+        b['wait'] = round(wait, 2)
+    if after_voice:
+        b['after_voice'] = True
+    b['effects'] = [x for e in effects for x in (e if isinstance(e, list) else [e])]
+    return b
+
+
+def seq(*beats):
+    """A `sequence` effect that follows the player (no in_view): the opening's beats must finish wherever he is."""
+    return {'type': 'sequence', 'in_view': False, 'beats': list(beats)}
+
+
 def obj(oid, name, desc, pos, size, interactions, **extra):
     o = {'id': oid, 'name': name, 'description': desc, 'position': {'x': pos[0], 'y': pos[1]},
          'size': {'width': size[0], 'height': size[1]}, 'visual': {'color': 'transparent', 'label': name},
@@ -151,6 +159,7 @@ LINES = {
     's01': "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side.",
     's02': "\u201cAnybody home?\u201d \u2026It's a satellite. What did I expect?",
     's03': "The Outrider. My ship. Small, old, and paid for.",
+    's03b': "Dana's photo is still taped over the nav screen. Home by the weekend, I told her.",
     's04': "The airlock's right there. But the job's not done.",
     's05': "\u201cBack soon,\u201d I tell her. Ships like to hear it.",
     's06': "The main dish. Still pointed at Earth. Still saying nothing.",
@@ -160,6 +169,7 @@ LINES = {
     's10': "Not a mark on these cells. Not a smudge. Nobody's been out here but me.",
     's11': "Nothing to say to a solar panel. I've tried.",
     's12': "Home. All of it, every city light still on. Every time. You'd think I'd get used to it.",
+    's12b': "Somewhere down there, Dana's telling the cat I'll be late again.",
     's13': "It's a long way down. I'll admire it from here.",
     's14': "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
     # the panel
@@ -212,6 +222,12 @@ def line(lid):
 
 def say(verb, lid, **extra):
     return {'verb': verb, 'then': [line(lid)], **extra}
+
+
+def say_then(verb, lid, then_lid, **extra):
+    """Two lines on one click: the second waits for the first one's voice (a sequence that stays in the view)."""
+    return {'verb': verb, 'then': [{'type': 'sequence', 'in_view': True,
+                                    'beats': [beat(line(lid)), beat(line(then_lid), after_voice=True, wait=0.3)]}], **extra}
 
 
 def tip(lid, done_when, **extra):
@@ -295,10 +311,15 @@ ABDUCTION = [
         'lines': [cline(P6, 'p6', pause=0.6)],
         'hold': 7.5, 'tail': 0.4, 'transition': 'flash',
     },
-    {   # the title, on black, straight out of the beam's white flash
+    {   # the title, straight out of the beam's white flash, over the beam's painting held dark (so the hinge into the
+        # game keeps the abduction under it), with the rumble dying away beneath
         'title_card': 'The Harvest',
+        'background': 'intro/backgrounds/intro_taken.webp',
+        'camera': {'from': {'zoom': 1.14, 'y': -60}, 'to': {'zoom': 1.18, 'y': -66}, 'seconds': 6},
+        'effects': [{'type': 'shade', 'color': [0, 0, 0], 'from': 0.62, 'to': 0.86, 'seconds': 5, 'direction': 'none'}],
         'sound': 'intro/audio/title_hit.mp3',
-        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0}],   # a blast as the title lands (owner)
+        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0},   # a blast as the title lands (owner)
+                   {'file': 'intro/audio/rumble_hold.mp3', 'volume': 0.3}],   # the beam's rumble, dying away under it
         'hold': 5, 'tail': 0.4, 'fade_in': 0.35,   # at full gold for about 5 s (was 7, but the old fade had it dark after 5 s)
     },
     {   # then 2.5 s of silent black before anything else (owner)
@@ -316,7 +337,7 @@ ABDUCTION = [
             {'x': 0.52, 'y': 0.55, 'radius': 0.18, 'color': [90, 255, 170], 'alpha': 0.12, 'pulse_speed': 0.25, 'pulse_amount': 0.3, 'phase': 1}]},
         'effects': [{'type': 'sweep', 'area': [350, 330, 360, 130], 'color': [110, 255, 180], 'period': 3.2, 'alpha': 0.5}],
         'lines': [cline(C4, 'c4', 'radio', 0.55, 1.0)],
-        'music': None, 'hold': 5.5, 'tail': 0.6,
+        'music': None, 'hold': 4.5, 'tail': 0.5,   # one "Outrider, respond" only (review: two repeats dragged)
     },
     {   # filed away in a pod
         'background': 'intro/backgrounds/intro_pods.webp',
@@ -327,17 +348,17 @@ ABDUCTION = [
                      'filter': 'sepia(0.55) saturate(1.5) hue-rotate(-10deg) brightness(0.85)'}],
         'ambient_lighting': {'lights': [{'x': 0.5, 'y': 0.45, 'radius': 0.22, 'color': [255, 176, 60], 'alpha': 0.18, 'pulse_speed': 0.2, 'pulse_amount': 0.35, 'phase': 0}]},
         'effects': [{'type': 'particles', 'motion': 'rise', 'area': [418, 110, 135, 440], 'count': 18, 'size': 3, 'color': [255, 236, 180], 'alpha': 0.7, 'speed': 25}],
-        'hold': 5, 'tail': 0.6,
+        'hold': 3.2, 'tail': 0.5,
     },
     {   # the dark: a heartbeat, the glass gives, and the pod comes down hard (the broken pod he wakes beside)
         'sound': A + 'heartbeat.mp3',
-        'sounds': [{'file': A + 'glass.mp3', 'delay': 3.0},
+        'sounds': [{'file': A + 'glass.mp3', 'delay': 1.6},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
-                   {'file': A + 'crash.mp3', 'delay': 4.0}],
-        'lines': [cline(C4, 'c4', 'radio', 0.95, 0.3)],
-        # owner: the crash was several seconds before his eyes opened. Now the scene ends 1.2 s after the impact and
-        # the wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it
-        'hold': 5.2, 'tail': 0.3,
+                   {'file': A + 'crash.mp3', 'delay': 2.6}],
+        # owner: the crash was several seconds before his eyes opened. The scene ends 1.2 s after the impact and the
+        # wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it.
+        # Review round 5: the dark is shorter (the heartbeat, then the glass and the crash, no second radio call).
+        'hold': 3.8, 'tail': 0.3,
     },
 ]
 
@@ -345,11 +366,6 @@ ABDUCTION = [
 OPEN_HOLD = 1.5   # seconds of black with only the radio playing, before the fade up and the move begin
 TUNE_END = 5.6   # he tunes his radio (a hand on his helmet) until the song settles (make_radio_rock.py TUNE_SECONDS)
 VOICE_AT = OPEN_HOLD + 7   # Relay's first call (owner: two seconds later than at first), well after the radio has settled on the song
-T_R1 = VOICE_AT
-T_P0 = T_R1 + LEN['r1'] + 0.5
-T_R2 = T_P0 + LEN['p0'] + 0.6
-T_P1 = T_R2 + LEN['r2'] + 0.5
-T_DONE = T_P1 + LEN['p1'] + 0.6
 
 # A click on the pilot himself (view fallbacks.self; clicks otherwise pass through him to the hotspot behind).
 PILOT_SELF = {'self': {
@@ -381,20 +397,24 @@ SPACE_VIEW = {
     'enter_sound': None,
     'on_enter': [{'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_briefed', 'value': 'true'}], 'then': [
         {'type': 'set_flag', 'flag': 'sw_briefed', 'value': 'true'},
-        # he lets go of his helmet as the radio settles on the song
-        later(TUNE_END, {'type': 'set_character', 'sprite_set': 'eva'}),
-        # Relay calls once his radio has settled on the song; a bit of banter, then the job
-        # the briefing is locked (lock_input): it sets up the whole story, so clicks wait until it is over
-        later(T_R1, *radio(R1, 'r1', lock=True)),
-        later(T_P0, msg(P0, 'p0', 'comms', lock=True)),
-        later(T_R2, *radio(R2, 'r2', lock=True)),
-        later(T_P1, msg(P1, 'p1', 'comms', lock=True)),
-        # the tips wait for this exchange to finish, so a spoken tip never talks over it
-        later(T_DONE, {'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}),
-        # a while later, if he's still out here: the android's star count (it pays off when the stars go out)
-        later(T_DONE + 18, {'type': 'conditional_effect', 'when': [{'type': 'view_is', 'view': SPACE},
-                                                                    {'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
-                            'then': radio(R3, 'r3')}),
+        # one sequence: each line waits for the voice before it (after_voice), never for a measured clip length
+        seq(
+            beat(),
+            # he lets go of his helmet as the radio settles on the song
+            beat({'type': 'set_character', 'sprite_set': 'eva'}, wait=TUNE_END),
+            # Relay calls once his radio has settled on the song; a bit of banter, then the job
+            # the briefing is locked (lock_input): it sets up the whole story, so clicks wait until it is over
+            beat(radio(R1, 'r1', lock=True), wait=VOICE_AT - TUNE_END),
+            beat(msg(P0, 'p0', 'comms', lock=True), after_voice=True, wait=0.5),
+            beat(radio(R2, 'r2', lock=True), after_voice=True, wait=0.6),
+            beat(msg(P1, 'p1', 'comms', lock=True), after_voice=True, wait=0.5),
+            # the tips wait for this exchange to finish, so a spoken tip never talks over it
+            beat({'type': 'set_flag', 'flag': 'sw_briefed_done', 'value': 'true'}, after_voice=True, wait=0.6),
+            # a while later, if he's still out here: the android's star count (it pays off when the stars go out)
+            beat({'type': 'conditional_effect', 'when': [{'type': 'view_is', 'view': SPACE},
+                                                         {'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
+                  'then': radio(R3, 'r3')}, wait=18),
+        ),
     ]}],
     'hints': [{'text': "Right-click until you see the hand, then click the gold satellite."}],
 }
@@ -403,7 +423,7 @@ OPEN_PANEL = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_panel_open', 'value': 'true'}],
      # straight to the close-up: the door is seen swinging open there, and only then does he say it's open
      'then': [{'type': 'set_flag', 'flag': 'sw_panel_open', 'value': 'true'}, {'type': 'set_view', 'view': PANEL},
-              later(1.5, msg(P3, 'p3', 'comms'))],
+              seq(beat(), beat(msg(P3, 'p3', 'comms'), wait=1.5))],
      'else': [{'type': 'set_view', 'view': PANEL}]},
 ]
 
@@ -417,13 +437,13 @@ SPACE_OBJECTS = [
         say('talk', 's02'),
     ], walk_to={'x': PANEL_SPOT[0], 'y': PANEL_SPOT[1], 'facing': 'right'}),
     obj('sw_outrider', 'The Outrider', "Your ship, docked at LUMEN-7's service port.", (700, 382), (135, 168),
-        [say('look', 's03'), say('hand', 's04'), say('talk', 's05')], walk_to={'x': 690, 'y': 500, 'facing': 'right'}),
+        [say_then('look', 's03', 's03b'), say('hand', 's04'), say('talk', 's05')], walk_to={'x': 690, 'y': 500, 'facing': 'right'}),
     obj('sw_dish', 'Main Dish', "LUMEN-7's main dish.", (482, 105), (135, 135),
         [say('look', 's06'), say('hand', 's07'), say('talk', 's08')], walk_to={'x': 470, 'y': 250, 'facing': 'right'}),
     obj('sw_solar_wing', 'Solar Wing', "LUMEN-7's solar wings.", (318, 300), (205, 140),
         [say('look', 's09'), say('hand', 's10'), say('talk', 's11')], walk_to={'x': 330, 'y': 450, 'facing': 'right'}),
     obj('sw_earth', 'Earth', "Home.", (0, 500), (700, 220),
-        [say('look', 's12'), say('hand', 's13'), say('talk', 's14')], walk_to=False),
+        [say_then('look', 's12', 's12b'), say('hand', 's13'), say('talk', 's14')], walk_to=False),
 ]
 
 # ── 3. The panel ──────────────────────────────────────────────────────────────
@@ -431,11 +451,10 @@ BOARDS_GONE = [
     {'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_boards_seen', 'value': 'true'}],
      'then': [{'type': 'set_flag', 'flag': 'sw_boards_seen', 'value': 'true'},
               {'type': 'hide_object', 'object': 'pn_pilot_open'}, {'type': 'show_object', 'object': 'pn_pilot_turn'},   # he turns to us
-              msg(P4, 'p4', 'comms', lock=True),
-              # Relay's reply (C2) is the cutscene's first line, over the stars going out
-              later(LEN['p4'] + 0.5,
-                    {'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,
-                     'then': [{'type': 'set_view', 'view': 'act1_stasis_hold', 'sound': None}]})],
+              # Relay's reply (C2) is the cutscene's first line, over the stars going out: it waits for his line
+              seq(beat(msg(P4, 'p4', 'comms', lock=True)),
+                  beat({'type': 'play_cutscene', 'cutscene': 'abduction', 'wake': True,
+                        'then': [{'type': 'set_view', 'view': 'act1_stasis_hold', 'sound': None}]}, after_voice=True, wait=0.5))],
      'else': [line('s16')]},
 ]
 

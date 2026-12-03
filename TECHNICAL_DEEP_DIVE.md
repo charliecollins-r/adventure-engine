@@ -317,7 +317,8 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` (cancelled by the epoch; `chain` also by a room change or a newer chain) | Implemented |
+| `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` (cancelled by the epoch; `chain` also by a room change or a newer chain), inside `asTimed()`, so its lines wait their turn (see Timed lines wait their turn, below) | Implemented |
+| `sequence` | `beats[]` (`wait`, `after_voice`, `effects`), `in_view` | `runSequence()`: beat 0 at once; each later beat is scheduled on `later()` (epoch-cancelled; at once under `immediateDelays`). With `after_voice`, it first waits on `voiceWaiters` for the previous beat's clip: ScenarioPlayer calls `engine.voiceEnded(file)` when a clip ends, errors or is refused, and a fallback timer (`min(14, 1.2 + 0.07 × characters)` s) carries on if no report comes. `in_view` drops the remaining beats once the view differs. `isExit()`/`exitHint()` and the neighbour index look into beats. Tests: `ScenarioEngine.sequence.test.ts` | Implemented |
 | `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount`/`value`, `to` | Change meters (`changeMeter()`) | Implemented |
 | `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` | Save or forget a zone start | Implemented |
 | `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Move a pursuer | Implemented |
@@ -347,7 +348,15 @@ This recursion is safe because all three eventually reach leaf effects (`message
 - Delayed effects run **asynchronously** — the interaction that triggered them has already returned
 - Delayed effects push messages directly to `_messages` — but React won't see them until the next `bump()`
 - The engine re-checks win/lose conditions after each delayed batch
-- There is currently no mechanism to cancel scheduled delays (e.g., on game restart)
+- Scheduled delays are cancelled through the epoch (Undo, restart, cutscene, `cancelDelays()`); `chain` delays also by `chainEpoch`
+
+### Timed lines wait their turn
+
+A `message` that a timer brings must not talk over a line still being said. Effects that run from a timer go through `asTimed(stale, fn)`, which raises `timedDepth` (and stacks a `stale()` test): `delay_then` callbacks, `runSequence` beats that waited, `playPose` `then`, `runEvents`, and the clock's patrol warnings and next-door lines, cycle lines and pursuer lines (`timedLine()`, room-bound), `on_caught` and `on_strike`. In `applyEffects`, a `message` under `timedDepth > 0` goes to `queueLine()` when `isTalking()` or the queue is not empty, unless it has `interrupt: true`, its effect list holds a `game_over`, or `immediateDelays` is on (the soft-lock search). Everything else in the list applies at once.
+
+- **Talking**: every new line (the `_messages` setter or `say()`) sets `talkUntil` to now plus `lineReadingSeconds(text)` (1.2 s + 70 ms a character, at most 14 s; appended lines extend it). A voiced line remembers its clip (`talkVoice`). ScenarioPlayer reports `voiceStarted(file)` when a clip starts, `voiceStopped(file)` when a click's voice cuts it off, and `voiceEnded(file)` when it ends, errors or is refused: the voice keeps `isTalking()` true while it plays (60 s cap), and its end ends the line's reading time at once. Putting the lines away (`dismissMessages`, a click's `_messages = []`) ends it too.
+- **The queue** (`lineQueue`, at most 4, the same text never twice) is checked by `scheduleLineFlush()`: at `talkUntil` (or every second while a voice plays; `voiceEnded` reschedules at once) plus a 0.35 s gap. `flushLines()` drops stale entries (epoch changed, game over, or the `stale()` captured when queued: a newer chain, the room left for room-bound lines or `in_view` sequences), then `deliverLine()` says the next one (a timed voiced line first clears the lines on screen) and calls the change listener, so the player plays its voice.
+- `restore()` and `dispose()` clear the queue and the talking state. Tests: `ScenarioEngine.linequeue.test.ts`.
 
 ### Item Consumption Is Never Implicit
 
@@ -383,7 +392,7 @@ Static checks for mistakes that parse fine but silently break play. It scans for
 
 Walk-in (`character.walk_in`): `set_view` with `at` calls `planWalkIn()`, which routes from `at` toward the floor's area centroid with `findPath`, cuts the route at 140 px × `depth_scale` (at least 30 px), puts the character at its end and stores the route; ScenarioPlayer takes it (`takeWalkIn()`, after an interaction and in the engine change listener) and runs it as an ordinary, interruptible walk job with footsteps. `set_view.walk_in: false` skips it.
 
-Delayed effects (`delay_then`) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump chains two: the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
+Delayed effects (`delay_then`, a `sequence` beat) can carry a `traverse`: the engine's change listener in ScenarioPlayer takes it (`takeTraverse()`) and animates it, plays pending sounds and redraws. The Harvest's gap jump is a `sequence`: the line, then (after its voice) the leap (walk pose) and, 0.8 s later, the fall (the `rope` pose, arms up) out of the bottom of the screen, then the death screen.
 
 ### Meters, Cycles, Checkpoints, Pursuers and Sensing
 
@@ -606,7 +615,7 @@ In full-screen play the items are a strip on the right edge (`vertical`, `data-i
 
 ### Messages
 
-In full-screen play `ScenarioPlayer` draws lines as subtitles over the bottom of the picture: `setting.subtitle_style` `"soft"` (outlined words, no box, the default) or `"band"`; at most `setting.subtitle_max_lines` at once (default 1); they fade after their reading time or their voice, and clicks pass through them. Styled lines (`radio`, `comms`, `telepathic`) get their own look, and a line with a `portrait` gets a `PortraitFrame`. Every line also goes to the journal. In the framed layout the lines sit under the item tray, with the phase's ambient text when idle.
+In full-screen play `ScenarioPlayer` draws lines as subtitles over the bottom of the picture: `setting.subtitle_style` `"soft"` (outlined words, no box, the default), `"band"`, or `"box"` (a Sierra talk box: `styles.fsBoxPanel`, a 70% dark panel with a 3 px double border sized to the text with `fit-content`, the speaker from `engine.getSpeaker()` in gold at its top left unless the portrait frame already names them; under `pixel_art` square corners and a border of 3 × round(stageScale) px); at most `setting.subtitle_max_lines` at once (default 1); they fade after their reading time or their voice, and clicks pass through them. Styled lines (`radio`, `comms`, `telepathic`) get their own look, and a line with a `portrait` gets a `PortraitFrame`. Every line also goes to the journal. In the framed layout the lines sit under the item tray, with the phase's ambient text when idle.
 
 ### Overlays
 
@@ -1235,3 +1244,11 @@ The engine's pure state machine with serializable state supports this transition
 *For the JSON authoring specification, see [`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md).*
 *For how to build a scenario package, see [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).*
 *For the project overview, see the [`README`](README.md).*
+
+### Hotspot reveal, the verb chip and conditional music
+
+- **Hotspot reveal** (`setting.hotspot_reveal`, default on): `engine/hotspotReveal.ts` `revealMarkers(engine)` lists one marker per visible, clickable object in the view ({id, x, y, exit, name}); it skips `pass_through` sprites, `reveal: false` objects and boxes over half the canvas, and puts a sprite's marker at its visual centre (`y - frame_height × scale / 0.75 / 2`). ScenarioPlayer shows them while Tab is held (Space too, unless a close-up, dialogue, widget or cinematic is open) and for 2.6 s from the ☰ menu; GameView draws gold dots and blue exit circles. Tests: `hotspotReveal.test.ts`.
+- **Verb chip**: GameView's verb label is a gold-on-dark chip keyed by the verb, so it pulses (`ae-verb-chip`) on every change.
+- **Music**: `engine/music.ts` `currentMusic(engine)` returns the view's `music`, else `setting.music` while `setting.music_when` holds (all conditions, via `engine.conditionsHold`), else nothing; ScenarioPlayer re-evaluates it on every engine change and fades between tracks. Tests: `music.test.ts`.
+- **Wake pose**: the `standup` sprite-set override is dropped on any room change (`dropWakePose()`), and the stand-up only plays in the wake room, so a jump to another view never shows him lying down.
+

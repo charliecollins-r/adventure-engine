@@ -1,6 +1,24 @@
-"""Community-card covers: a collage of paintings cut on a slant, and the hero drawn into a painting at the size he is in
-the game. Used by each scenario's scripts/build_cover.py."""
+"""Community-card covers: a room drawn as the player first sees it (`room_as_played`: the painting with every sprite
+that is showing, at its in-game place, size and layer), a collage of rooms cut on a slant, and the hero drawn into a
+painting at the size he is in the game. Used by each scenario's scripts/build_cover.py.
+
+    from advkit.cover import room_as_played, collage
+    attic = room_as_played("scenario.json", "attic", hero=True)          # props as the game starts, Tilly on her spot
+    cell = room_as_played("scenario.json", "cell", state={"dev_skip": 0})  # the room after a dev_skip's effects
+    collage([(attic, 960), (cell, 900)], "covers/cover_collage.webp")
+
+A cover that leaves the pickups out gives the puzzle away (the owner: "show them with the sprites on, so we don't
+give away that you can pick them up"), so every cover starts from `room_as_played`, never from the bare painting.
+"""
+import json
+import math
+import os
+import re
+
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+from .refs import depth_at
 
 GOLD = (196, 160, 72)
 
@@ -34,7 +52,8 @@ def hero(img, sheet, cols, rows, height, feet, row=0, col=0, nearest=False, shad
 
 def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92):
     """panels: [(RGB image already `size[1]` tall, the x in it that sits at the panel's centre)]. Cuts each onto
-    `size` on a slant, divides them with a dark-gold line, saves `out`."""
+    `size` on a slant, divides them with a dark-gold line, saves `out` (None: just returns the picture). One panel is
+    a plain crop centred on its x."""
     W, H = size
     canvas = Image.new('RGB', size, bg)
     n = len(panels)
@@ -53,5 +72,421 @@ def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92
         top, bot = (x + slant / 2, 0), (x - slant / 2, H)
         d.line([top, bot], fill=bg, width=14)
         d.line([top, bot], fill=GOLD, width=4)
-    canvas.save(out, quality=quality)
+    if out:
+        canvas.save(out, quality=quality)
     return canvas
+
+
+# ── The room as the game draws it ─────────────────────────────────────────────────────────────────────────────────
+# Mirrors client/src/components/GameView.tsx, SpriteObject.tsx and CharacterSprite.tsx: the painting fills the
+# 960x540 picture with object-fit cover (or view.background_fit "contain"); an object's sprite is drawn with its feet
+# (bottom centre) at (x, y * 0.75), fw x fh x scale picture pixels; walking views sort sprites and the hero by their
+# base (layer "floor" under everything, "front" over everything), other views draw them in the view's object order.
+
+CHAR_FRONT_Z, OBJ_FRONT_Z = 1500, 1600
+
+
+def _depth_z(y):
+    return 10 + 2 * round(max(0, min(720, y)) * (540 / 720))
+
+
+def _truthy_conditions(conds, st):
+    return all(_condition(c, st) for c in (conds or []))
+
+
+def _condition(c, st):
+    t = c.get("type")
+    if t == "flag_is":
+        return st["flags"].get(c.get("flag")) == c.get("value", "true")
+    if t == "flag_not":
+        return st["flags"].get(c.get("flag")) != c.get("value", "true")
+    if t == "object_state":
+        return st["states"].get(c.get("object")) == c.get("state")
+    if t == "has_item":
+        return c.get("item") in st["items"]
+    if t == "not_has_item":
+        return c.get("item") not in st["items"]
+    if t == "view_is":
+        return st["view"] == c.get("view")
+    if t == "not_in_view":
+        return st["view"] != c.get("view")
+    if t == "all_of":
+        return all(_condition(x, st) for x in c.get("conditions", []))
+    if t == "any_of":
+        return any(_condition(x, st) for x in c.get("conditions", []))
+    return False                     # clock, meters, patrols...: not modelled; a cover is a still moment
+
+
+def _apply(effects, st):
+    """The state-changing effects a cover cares about (flags, object states, visibility, items, conditionals)."""
+    for e in effects or []:
+        t = e.get("type")
+        if t == "set_flag":
+            st["flags"][e["flag"]] = e.get("value", "true")
+        elif t == "set_state":
+            st["states"][e["object"]] = e["state"]
+        elif t == "show_object":
+            st["visible"][e["object"]] = True
+        elif t == "hide_object":
+            st["visible"][e["object"]] = False
+        elif t == "add_item":
+            st["items"].add(e["item"])
+        elif t == "remove_item":
+            st["items"].discard(e["item"])
+        elif t == "conditional_effect":
+            _apply(e.get("then") if _truthy_conditions(e.get("when"), st) else e.get("else"), st)
+
+
+def play_state(scenario, view_id, state=None, on_enter=True):
+    """The game state a cover draws: flags, object states, visibility and items as the game starts (scenario.flags,
+    initial_state, initially_visible), then `state`, then the view's on_enter effects (on_enter=True).
+    state: {"dev_skip": n} (that setting.dev_skip entry's effects), {"effects": [...]}, and/or direct overrides
+    {"flags": {...}, "states": {...}, "visible": {obj: bool}, "items": [...]}."""
+    st = {"view": view_id, "flags": dict(scenario.get("flags") or {}), "items": set(),
+          "states": {o["id"]: o.get("initial_state", "default") for o in scenario.get("objects", [])},
+          "visible": {o["id"]: o.get("initially_visible") is not False for o in scenario.get("objects", [])}}
+    state = state or {}
+    if "dev_skip" in state:
+        _apply(((scenario.get("setting") or {}).get("dev_skip") or [])[state["dev_skip"]].get("effects"), st)
+    _apply(state.get("effects"), st)
+    st["flags"].update(state.get("flags") or {})
+    st["states"].update(state.get("states") or {})
+    st["visible"].update(state.get("visible") or {})
+    st["items"].update(state.get("items") or [])
+    st["view"] = view_id                    # a dev_skip's set_view never moves the room being drawn
+    if on_enter:
+        view = next(v for v in scenario["views"] if v["id"] == view_id)
+        _apply(view.get("on_enter"), st)
+    return st
+
+
+# CSS filter functions (Filter Effects spec matrices), for sprite.filter and view.sprite_filter
+def _css_filter(rgb, spec):
+    a = rgb.astype(np.float32) / 255
+    for fn, arg in re.findall(r"([a-z-]+)\(([^)]*)\)", spec or ""):
+        arg = arg.strip()
+        v = float(arg[:-1]) / 100 if arg.endswith("%") else float(arg[:-3]) if arg.endswith("deg") else float(arg)
+        if fn == "brightness":
+            a = a * v
+        elif fn == "contrast":
+            a = (a - 0.5) * v + 0.5
+        elif fn in ("saturate", "grayscale", "sepia", "hue-rotate"):
+            if fn == "saturate":
+                s = v
+                m = [[.213 + .787 * s, .715 - .715 * s, .072 - .072 * s], [.213 - .213 * s, .715 + .285 * s, .072 - .072 * s],
+                     [.213 - .213 * s, .715 - .715 * s, .072 + .928 * s]]
+            elif fn == "grayscale":
+                g = 1 - min(1, v)
+                m = [[.2126 + .7874 * g, .7152 - .7152 * g, .0722 - .0722 * g], [.2126 - .2126 * g, .7152 + .2848 * g, .0722 - .0722 * g],
+                     [.2126 - .2126 * g, .7152 - .7152 * g, .0722 + .9278 * g]]
+            elif fn == "sepia":
+                g = 1 - min(1, v)
+                m = [[.393 + .607 * g, .769 - .769 * g, .189 - .189 * g], [.349 - .349 * g, .686 + .314 * g, .168 - .168 * g],
+                     [.272 - .272 * g, .534 - .534 * g, .131 + .869 * g]]
+            else:
+                c, s = math.cos(math.radians(v)), math.sin(math.radians(v))
+                m = [[.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928],
+                     [.213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283],
+                     [.213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072]]
+            a = a @ np.array(m, dtype=np.float32).T
+        a = np.clip(a, 0, 1)
+    return (a * 255 + 0.5).astype(np.uint8)
+
+
+def _filtered(fig, spec):
+    if not spec or spec == "none":
+        return fig
+    arr = np.asarray(fig).copy()
+    arr[..., :3] = _css_filter(arr[..., :3], spec)
+    return Image.fromarray(arr, "RGBA")
+
+
+def _shadow(img, cx, cy, w, h, color_opacity, k):
+    """The game's soft ellipse shadow (a radial gradient, solid to 40%), centred on (cx, cy) picture pixels x k."""
+    if w <= 0 or h <= 0:
+        return
+    m = Image.new("L", img.size, 0)
+    rx, ry = w * k / 2, h * k / 2
+    ImageDraw.Draw(m).ellipse([cx * k - rx * 0.7, cy * k - ry * 0.7, cx * k + rx * 0.7, cy * k + ry * 0.7], fill=round(255 * color_opacity))
+    m = m.filter(ImageFilter.GaussianBlur(max(0.5, ry * 0.35)))
+    black = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    black.putalpha(m)
+    img.alpha_composite(black)
+
+
+def _rgba_alpha(color, default=0.5):
+    mm = re.match(r"rgba?\(([^)]*)\)", color or "")
+    if mm:
+        parts = [p.strip() for p in mm.group(1).split(",")]
+        return float(parts[3]) if len(parts) > 3 else 1.0
+    return default
+
+
+def _lights(canvas, lighting, t, zoom):
+    """The room's ambient lighting (AmbientCanvas.tsx): soft radial glows laid over the painting, under the sprites,
+    as they are `t` seconds in (pulse) on the first flicker step."""
+    if not lighting or not lighting.get("lights"):
+        return
+    W, H = canvas.size
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    out = np.asarray(canvas).astype(np.float32) / 255
+    rgb, a0 = out[..., :3], out[..., 3:]
+    seed = 0.1
+    mul = 0.92 + 0.08 * math.sin(seed * 7.3) * math.sin(seed * 13.1) if lighting.get("flicker") else 1
+    for L in lighting["lights"]:
+        ph = L.get("phase", 0) or 0
+        sp, amt = float(L.get("pulse_speed", 0) or 0), float(L.get("pulse_amount", 0) or 0)
+        pulse = (math.sin(t * sp * math.pi * 2 + ph) + math.sin(t * sp * 1.7 * math.pi * 2 + ph + 1.3) * 0.3) / 1.3
+        alpha = (L["alpha"] + L["alpha"] * amt * pulse) * mul
+        radius = L["radius"] * 960 * (1 + pulse * 0.08) * zoom
+        if radius <= 0 or alpha <= 0:
+            continue
+        r = np.hypot(xs - L["x"] * W, ys - L["y"] * H) / radius
+        a = np.where(r < 0.4, alpha * (1 - 0.5 * r / 0.4), np.where(r < 1, alpha * 0.5 * (1 - (r - 0.4) / 0.6), 0))[..., None]
+        a = np.clip(a, 0, 1)
+        rgb = rgb * (1 - a) + np.array(L["color"][:3], dtype=np.float32) / 255 * a
+    canvas.paste(Image.fromarray((np.concatenate([rgb, a0], axis=2) * 255 + 0.5).astype(np.uint8), "RGBA"))
+
+
+def _lighting_now(view, st):
+    for v in view.get("lighting_variants") or []:
+        if _truthy_conditions(v.get("when"), st):
+            return v.get("lighting")
+    return view.get("ambient_lighting")
+
+
+def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_enter=True, lighting=True, root=None):
+    """The view as the player sees it: the painting filling the 960x540 picture, every object sprite that is
+    showing in `state` (see play_state; default: as the game starts) at its in-game place, scale, frame and layer,
+    with its shadow and filter. Returns an RGB image (960 x zoom) x (540 x zoom): zoom 2 is 1920x1080.
+
+    lighting: draw view.ambient_lighting (or the lighting_variant the state picks) as the game does.
+    t: seconds into the room, for the frame each animated sprite shows (0: every sprite on its first frame;
+    frame_when picks a sprite's frame by state, as in the game).
+    hero: None/False for no hero; True for the hero on the view's character spot; or a dict overriding it:
+    {"at": (x, y), "facing": "right", "sprite_set": "idle", "frame": 0, "row": r, "flip": bool, "scale": k
+    (times his depth scale, e.g. 0.9 for a spot a little behind the floor), "shadow": False}. He is sorted
+    among the sprites by his feet, like the game. Pixel-art games (setting.pixel_art) scale nearest-neighbour and
+    snap to the game's pixel grid."""
+    if isinstance(scenario, str):
+        root = root or os.path.dirname(os.path.abspath(scenario))
+        with open(scenario, encoding="utf-8") as f:
+            scenario = json.load(f)
+    root = root or "."
+    setting = scenario.get("setting") or {}
+    pa = setting.get("pixel_art")
+    grid = 960 / pa["width"] if pa and pa.get("width") else None
+    snap = (lambda v: round(v / grid) * grid) if grid else (lambda v: v)
+    rs = Image.NEAREST if grid else Image.LANCZOS
+    view = next(v for v in scenario["views"] if v["id"] == view_id)
+    st = play_state(scenario, view_id, state, on_enter)
+    W, H = round(960 * zoom), round(540 * zoom)
+    bgc = ((setting.get("room_style") or {}).get("background_color") or "#0a1520").lstrip("#")
+    canvas = Image.new("RGBA", (W, H), tuple(int(bgc[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+    if view.get("background_file"):
+        bg = Image.open(os.path.join(root, view["background_file"])).convert("RGBA")
+        fit = view.get("background_fit", "cover")
+        k = (max if fit == "cover" else min)(W / bg.width, H / bg.height)
+        bw, bh = round(bg.width * k), round(bg.height * k)
+        bg = bg.resize((bw, bh), rs) if (bw, bh) != bg.size else bg
+        _composite_clipped(canvas, bg, (W - bw) // 2, (H - bh) // 2)
+    if lighting:
+        _lights(canvas, _lighting_now(view, st), t, zoom)
+    room_filter = view.get("sprite_filter")
+    objs = {o["id"]: o for o in scenario.get("objects", [])}
+    layered = bool(view.get("walk_area") and view.get("character") and scenario.get("character"))
+    draws = []                                            # (z, order, fn)
+
+    def sprite_frame(sp):
+        for fw_ in sp.get("frame_when") or []:
+            if _truthy_conditions(fw_.get("when"), st):
+                return fw_["frame"]
+        rate, cols = sp.get("frame_rate", 0) or 0, sp.get("columns", 1)
+        if rate <= 0 or t <= 0:
+            return 0
+        n = int(t * rate)
+        return min(n, cols - 1) if sp.get("loop") is False else n % cols
+
+    def put(fig, x, y, k, flip, filt, hanging=False):
+        """fig drawn fw x fh x k picture pixels, feet (bottom centre) at (x, y) 960x720 units."""
+        rw, rh = fig.width * k, fig.height * k
+        sx, sy = snap(x), snap(y * 0.75)
+        left, top = snap(sx - rw / 2), (sy if hanging else sy - rh)
+        if flip:
+            fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
+        fig = _filtered(fig, filt)
+        f = fig.resize((max(1, round(rw * zoom)), max(1, round(rh * zoom))), rs)
+        _composite_clipped(canvas, f, round(left * zoom), round(top * zoom))
+
+    for i, oid in enumerate(view.get("objects", [])):
+        o = objs.get(oid)
+        if not o or not st["visible"].get(oid, True) or not o.get("sprite"):
+            continue
+        sp = o["sprite"]
+        x, y = o["position"]["x"], o["position"]["y"]
+        z = (2 if o.get("layer") == "floor" else OBJ_FRONT_Z if o.get("layer") == "front" else _depth_z(y)) if layered else 4
+
+        def draw(o=o, sp=sp, x=x, y=y):
+            fr = sprite_frame(sp)
+            fig = Image.open(os.path.join(root, sp["file"])).convert("RGBA")
+            fw, fh = sp["frame_width"], sp["frame_height"]
+            fig = fig.crop((fr * fw, 0, (fr + 1) * fw, fh))
+            k = sp.get("scale", 1)
+            sh = o.get("shadow")
+            if sh:
+                w = sh.get("width", fw * k * 0.6)
+                _shadow(canvas, snap(x) + sh.get("offset_x", 0), snap(y * 0.75) + sh.get("offset_y", 0), w, sh.get("height", 6),
+                        sh.get("opacity", 0.6) * _rgba_alpha(sh.get("color")), zoom)
+            put(fig, x, y, k, bool(sp.get("flip")), sp.get("filter", room_filter))
+        draws.append((z, i, draw))
+
+    if hero:
+        ch = scenario["character"]
+        place = dict(view.get("character") or {})
+        h = hero if isinstance(hero, dict) else {}
+        at = h.get("at") or (place.get("x", 480), place.get("y", 600))
+        sets = ch.get("sprite_sets", {})
+        ss = sets.get(h.get("sprite_set") or place.get("sprite_set") or "idle") or next(iter(sets.values()))
+        fw, fh = ss.get("frame_width", ch.get("frame_width")), ss.get("frame_height", ch.get("frame_height"))
+        depth = depth_at(view.get("walk_area"), at[0], at[1]) if layered else 1
+        k = ss.get("scale", ch.get("scale", 1)) * place.get("scale", 1) * depth * h.get("scale", 1)
+        facing = h.get("facing") or place.get("facing") or "down"
+        dirs = ss.get("directions") or ["down", "left", "right", "up"]
+        row = h.get("row", max(0, dirs.index(facing)) if facing in dirs else 0)
+        flip = h.get("flip", place.get("flip_h", False) or (facing == "left" and "left" not in dirs))
+        col = h.get("frame", place.get("frame", 0))
+        z = (CHAR_FRONT_Z if ch.get("draw_order") == "front" else _depth_z(at[1])) if layered else 5
+
+        def draw_hero():
+            sheet = Image.open(os.path.join(root, ss["file"])).convert("RGBA")
+            fig = sheet.crop((col * fw, row * fh, (col + 1) * fw, (row + 1) * fh))
+            sh = ch.get("shadow") if h.get("shadow", True) else None
+            if sh:
+                w = sh.get("width", fw * k * 0.6 / depth) * depth
+                _shadow(canvas, snap(at[0]) + sh.get("offset_x", 0) * depth, snap(at[1] * 0.75) + sh.get("offset_y", 0) * depth, w,
+                        sh.get("height", 6) * depth, sh.get("opacity", 0.6) * _rgba_alpha(sh.get("color")), zoom)
+            put(fig, at[0], at[1], k, flip, room_filter)
+        draws.append((z, 10 ** 6, draw_hero))
+
+    for _, _, fn in sorted(draws, key=lambda d: (d[0], d[1])):
+        fn()
+    return canvas.convert("RGB")
+
+
+def _composite_clipped(canvas, f, x, y):
+    """alpha_composite that accepts a picture hanging off any edge (Pillow refuses negative offsets)."""
+    x0, y0 = max(0, -x), max(0, -y)
+    x1, y1 = min(f.width, canvas.width - x), min(f.height, canvas.height - y)
+    if x1 <= x0 or y1 <= y0:
+        return
+    canvas.alpha_composite(f.crop((x0, y0, x1, y1)), (x + x0, y + y0))
+
+
+# ── A scenario's cover from one spec: the still and the live hover loop ────────────────────────────────────────────
+# Each scenario's scripts/build_cover.py holds a SPEC and calls build_cover(SPEC); `--spec` prints it as JSON for
+# tools/cover-video.mjs, which films the same panels in the running game, so the loop lines up with the still.
+#
+# SPEC = {"still": "covers/cover_collage.webp",            # metadata.cover
+#         "video": "covers/cover_live",                    # metadata.cover_video is this + ".mp4" (and a .webm)
+#         "panels": [{"view": "cell",                      # one slice per panel (one panel: a plain 16:9 crop)
+#                     "centre": 760,                       # x in the 1920x1080 room that sits at the slice's centre
+#                     "hero": False,                       # or True (his spot in the view) or a room_as_played hero dict
+#                     "state": {...}}]}                    # play_state: dev_skip, effects, flags, states, visible
+
+def _hero_arg(h):
+    if isinstance(h, dict):
+        h = dict(h)
+        if "at" in h:
+            h["at"] = tuple(h["at"])
+    return h
+
+
+def build_cover(spec, root=".", out=None):
+    """The still: each panel drawn with room_as_played (props in, as the player first sees them) and cut on a slant
+    with collage(). Writes spec["still"] (or `out`) under `root` and returns the image."""
+    scen = os.path.join(root, spec.get("scenario", "scenario.json"))
+    with open(scen, encoding="utf-8") as f:
+        scenario = json.load(f)
+    panels = [(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p["centre"])
+              for p in spec["panels"]]
+    out = out or os.path.join(root, spec["still"])
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    return collage(panels, out, slant=spec.get("slant", 110), quality=spec.get("quality", 90))
+
+
+def loop_frames(frames, fps, fade):
+    """A seamless loop from a filmed run of frames: the run minus its first `fade` seconds, whose last `fade` seconds
+    cross-fade into those first ones, so the last frame leads straight back to the first. Yields RGB images."""
+    k = max(1, round(fade * fps))
+    n = len(frames) - k
+    if n <= k:
+        raise ValueError(f"need more than {2 * k} frames for a {fade}s cross-fade, got {len(frames)}")
+    load = lambda f: f if isinstance(f, Image.Image) else Image.open(f).convert("RGB")
+    for i in range(n):
+        a = load(frames[i + k])
+        if i >= n - k:
+            w = (i - (n - k) + 1) / (k + 1)
+            a = Image.blend(a, load(frames[i - (n - k)]), w)
+        yield a
+
+
+def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=False, crf=(23, 33)):
+    """The hover loop: frame_dirs[i] holds panel i's filmed frames (sorted PNG/JPEG, 1920x1080, from
+    tools/cover-video.mjs). Each frame is cut on the same slant as the still, looped seamlessly (loop_frames), scaled
+    to `width` and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
+    import glob
+    import subprocess
+    import tempfile
+    runs = [sorted(glob.glob(os.path.join(d, "*.png")) + glob.glob(os.path.join(d, "*.jpg"))) for d in frame_dirs]
+    count = min(len(r) for r in runs)
+    with tempfile.TemporaryDirectory() as tmp:
+        cut = []
+        for i in range(count):
+            panels = [(Image.open(r[i]).convert("RGB"), p["centre"]) for r, p in zip(runs, spec["panels"])]
+            path = os.path.join(tmp, f"c{i:05d}.png")
+            collage(panels, None, slant=spec.get("slant", 110)).save(path)
+            cut.append(path)
+        h = round(width * 9 / 16 / 2) * 2
+        looped = os.path.join(tmp, "l%05d.png")
+        for i, img in enumerate(loop_frames(cut, fps, fade)):
+            img.resize((width, h), Image.BOX if pixel else Image.LANCZOS).save(looped % i)
+        os.makedirs(os.path.dirname(out_base) or ".", exist_ok=True)
+        common = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", looped, "-an"]
+        subprocess.run(common + ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf[0]), "-pix_fmt", "yuv420p",
+                                 "-movflags", "+faststart", out_base + ".mp4"], check=True)
+        subprocess.run(common + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", str(crf[1]), "-row-mt", "1",
+                                 "-pix_fmt", "yuv420p", out_base + ".webm"], check=True)
+    return [out_base + ".mp4", out_base + ".webm"]
+
+
+def resolved_spec(spec, root="."):
+    """The spec plus, per panel, the state it is drawn in (play_state: the view's objects' visibility and states,
+    and the flags), so the filmed game can be put in exactly that state."""
+    with open(os.path.join(root, spec.get("scenario", "scenario.json")), encoding="utf-8") as f:
+        scenario = json.load(f)
+    out = dict(spec)
+    out["panels"] = []
+    for p in spec["panels"]:
+        st = play_state(scenario, p["view"], p.get("state"))
+        view = next(v for v in scenario["views"] if v["id"] == p["view"])
+        ids = view.get("objects", [])
+        hero = p.get("hero")
+        if hero is True:
+            hero = {}
+        out["panels"].append({**p, "hero": hero if hero not in (None, False) else False, "resolved": {
+            "visible": {i: st["visible"].get(i, True) for i in ids}, "states": {i: st["states"].get(i) for i in ids},
+            "flags": st["flags"], "items": sorted(st["items"])}})
+    return out
+
+
+def cover_main(spec, argv=None):
+    """The body of a scenario's scripts/build_cover.py: `--spec` prints the spec as JSON (for tools/cover-video.mjs),
+    otherwise the still is built in the scenario folder (the script's parent's parent)."""
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    root = os.path.dirname(os.path.dirname(os.path.abspath(sys.modules["__main__"].__file__)))
+    if "--spec" in argv:
+        print(json.dumps(resolved_spec(spec, root)))
+        return
+    build_cover(spec, root)
+    print(f"wrote {spec['still']}")

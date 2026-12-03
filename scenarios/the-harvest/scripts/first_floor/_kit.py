@@ -16,5 +16,33 @@ def _tools():
 
 
 sys.path.insert(0, _tools())
-from advkit.scenario import (M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, SCORE, DELAY, IF, DIE, WIN, DLG, CH, SOUND, ANIM,  # noqa: F401
-                             F, NF, ST, HAS, NHAS, INV, NOT_IN, ANY, ALL, I)
+from advkit.scenario import *  # noqa: F401,F403  (M, I, obj, H, SEQ, light ... : tools/advkit/scenario.py)
+
+
+# ── the deck's lighting: one place for "the whole deck goes red" ───────────────────────────────────────────────
+HUNT_PULSE = light(0.5, 0.35, 0.8, [255, 30, 25], 1.1, 0.65, 0.13)   # after the Curator sighting: a slow red breath
+ALARM_STROBE = light(0.5, 0.3, 0.75, [255, 30, 30], 2.2, 0.6, 0.2)    # after the override: the alarm's fast strobe
+
+
+def deck_lighting(lighting, alarm=True, alarm_extra=()):
+    """A first-floor room's lighting_variants, from its own ambient_lighting: the alarm strobe once the override sounds
+    (alarm=False for a room the alarm never reaches; alarm_extra adds the room's own lights to it, e.g. red light from
+    an opened vent), and the slow red pulse of the hunt between the Curator sighting and the override."""
+    def plus(*extra):
+        return {**lighting, "lights": [*lighting["lights"], *extra]}
+    out = []
+    if alarm:
+        out.append({"when": [F("security_locks_overridden")], "lighting": plus(ALARM_STROBE, *alarm_extra)})
+    out.append({"when": [F("curator_glimpsed"), NF("security_locks_overridden")], "lighting": plus(HUNT_PULSE)})
+    return out
+
+
+# ── voices recorded after the line was written ─────────────────────────────────────────────────────────────────
+_SCN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+
+def VO(clip):
+    """A line's clip, audio/voice/<clip>.mp3, once it is installed (scripts/install_voice_takes.py); None until then,
+    so the line plays as a subtitle and picks up its voice on the next build."""
+    path = f"audio/voice/{clip}.mp3"
+    return path if os.path.exists(os.path.join(_SCN, path)) else None

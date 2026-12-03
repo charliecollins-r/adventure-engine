@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 export function FitBox({ children, max = 1, min = 0.55 }: { children: ReactNode; max?: number; min?: number }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ s: 1, w: 0, scroll: false });
+  const [fit, setFit] = useState({ s: 1, w: 0, h: 0, scroll: false });
 
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current;
@@ -16,19 +16,23 @@ export function FitBox({ children, max = 1, min = 0.55 }: { children: ReactNode;
     const measure = () => {
       const W = o.clientWidth, H = o.clientHeight;
       if (!W || !H) return;
-      // lay out at a width, read the height, and narrow in on the scale that makes it fit (a few rounds converge)
+      // the largest scale whose layout still fits the height: the content is laid out at width W/s, so its height
+      // changes with s (narrower is taller); bisect, since a few fixed-point rounds can stop short and leave a gap
+      // measure the content's own height, not the stretch below (put back after)
+      const keep = i.style.minHeight;
+      i.style.minHeight = '0px';
+      const fits = (k: number) => { i.style.width = `${W / k}px`; return i.scrollHeight * k <= H; };
       let s = max;
-      for (let k = 0; k < 4; k++) {
-        i.style.width = `${W / s}px`;
-        const h = i.scrollHeight;
-        const next = Math.max(min, Math.min(max, H / h));
-        if (Math.abs(next - s) < 0.005) { s = next; break; }
-        s = next;
+      if (!fits(max)) {
+        let lo = min, hi = max;
+        for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+        s = lo;
       }
       i.style.width = `${W / s}px`;
       // still too tall at the smallest readable scale (a phone): let it scroll rather than cut it off
       const scroll = i.scrollHeight * s > H + 2;
-      setFit((f) => (Math.abs(f.s - s) < 0.002 && f.w === W && f.scroll === scroll ? f : { s, w: W, scroll }));
+      i.style.minHeight = keep;
+      setFit((f) => (Math.abs(f.s - s) < 0.002 && f.w === W && f.h === H && f.scroll === scroll ? f : { s, w: W, h: H, scroll }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -38,7 +42,9 @@ export function FitBox({ children, max = 1, min = 0.55 }: { children: ReactNode;
 
   return (
     <div ref={outer} data-fitbox data-fit-scale={fit.s.toFixed(2)} style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0, overflowX: 'hidden', overflowY: fit.scroll ? 'auto' : 'hidden' }}>
-      <div ref={inner} style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${fit.s})`, transformOrigin: '0 0', width: fit.w ? fit.w / fit.s : '100%' }}>
+      <div ref={inner} style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${fit.s})`, transformOrigin: '0 0', width: fit.w ? fit.w / fit.s : '100%',
+        // whatever height the scale leaves over (text wraps in steps) goes to the content: a child with height 100% fills it
+        minHeight: fit.h && !fit.scroll ? fit.h / fit.s : undefined, display: 'flex', flexDirection: 'column' }}>
         {children}
       </div>
     </div>

@@ -148,7 +148,7 @@
     ],
     "wake": {
       "hold_seconds": 0.2,
-      "fade_seconds": 0.8
+      "fade_seconds": 3.5
     },
     "simple_verbs": true,
     "verb_nudge": false
@@ -2931,21 +2931,21 @@
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/tilly_ride_mouth.png",
-          "frame_width": 31,
-          "frame_height": 24,
+          "frame_width": 33,
+          "frame_height": 25,
           "shapes": 4,
           "columns": 12,
           "anchor": [
-            [213, 63],
-            [190, 64],
-            [190, 64],
-            [213, 63],
+            [214, 64],
+            [190, 65],
+            [190, 65],
+            [214, 64],
             [241, 65],
             [241, 65],
-            [213, 63],
-            [190, 64],
-            [190, 64],
-            [213, 63],
+            [214, 64],
+            [190, 65],
+            [190, 65],
+            [214, 64],
             [241, 65],
             [241, 65]
           ]
@@ -3645,7 +3645,7 @@
       "on_enter": [
         {
           "type": "delay_then",
-          "seconds": 1.2,
+          "seconds": 3.0,
           "effects": [
             {
               "type": "message",

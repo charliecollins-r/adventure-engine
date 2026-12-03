@@ -14,9 +14,9 @@ import { join, relative, resolve, sep } from 'path';
 export const ASSET = /\.(png|webp|jpe?g|gif|svg|avif|mp3|wav|ogg|m4a|aac|flac|mp4|webm|woff2?|ttf|otf)$/i;
 export const SKIP_DIRS = new Set(['node_modules', '.git', '__pycache__', '.vite', 'dist']);
 /** source art (pack --report counts these apart) */
-export const SOURCE_ART = /(^|\/)(raw|source|sources|edit_raw|edit_masks)\//;
+export const SOURCE_ART = /(^|\/)(raw|source|sources|edit_raw|edit_masks|floor_masks)\//;
 /** everything a builder keeps in the folder on purpose that the game never loads */
-export const WORKING = /(^|\/)(raw|source|sources|scripts|art_refs|refs|reference|references|edit_raw|edit_masks|edits|design|docs|walkthrough|playthrough|[\w-]*backup[\w-]*)\//i;
+export const WORKING = /(^|\/)(raw|source|sources|scripts|art_refs|refs|reference|references|edit_raw|edit_masks|floor_masks|edits|design|docs|walkthrough|playthrough|[\w-]*backup[\w-]*)\//i;
 export const isWorkingFile = (rel) => WORKING.test(rel);
 
 const toRel = (dir, p) => relative(dir, p).split(sep).join('/');

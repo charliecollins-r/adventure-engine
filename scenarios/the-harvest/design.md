@@ -8,6 +8,8 @@ You wake wet and cold in a cracked stasis pod among thousands of stolen specimen
 
 Act 1 is the way out. Steal a scalpel-edged probe, cut a strap, unhook a carcass hook and make a grappling line to reach the cataloguer's ledge and read its code. Wake the Security Hub (and watch the thing you come to call the Curator find your empty pod on its monitors), dodge the hunter drone it sends, befriend or ignore a caged, telepathic Keth-Vari, arm and press the Emergency Override, and drop into the vents as the alarm goes off. Below lies the Colony: a 180-screen living maze of breathing ducts, Wardens, a Queen and the Purge Core, ending at the airlock window with Earth beneath you.
 
+**Round 6 changes (Dec 2026):** a named human thread runs through the first floor: the dead man in the morgue is M. Okafor of the relay crew, whose scratched note in the lab ("THE TALL ONE WATCHES THE MONITORS") names him; Relay Control breaks through on the hub console once, still counting stars, one short; and the pilot has someone at home, Dana. The key-card drawer is jammed and has to be levered open with the scalpel or a pod shard. The override shows the Keth-Vari's escape on the hub's middle monitor, and its scratched route waits on its own cage floor. The two Curator beats play straight. Every hint is a ladder: a nudge in his voice, then the answer.
+
 ## Act 1 as built, on one screen
 
 | Part | Where | What happens | Read more |

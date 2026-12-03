@@ -65,12 +65,12 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The title screen has two doors:
+The game opens on a splash (the title in a talk box; click to begin), then the title screen has two doors and an Exit:
 
-- **Play an adventure** opens the Community page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**). You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
+- **Play an adventure** opens the Play an adventure page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**); hover a card and its cover comes alive, filmed from live play. You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
 
-Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint, **J** opens the journal, **F** toggles full screen.
+Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint (a nudge first, the answer if you ask again), hold **Tab** to see everything you can click, **J** opens the journal, **F** toggles full screen.
 
 <p align="center">
   <img src="docs/images/readme-menu-community.webp" width="860" alt="The Community page: one card per adventure" />
@@ -107,7 +107,7 @@ scenarios/my-adventure/
   design.md          story, puzzle chain, art prompts (optional)
 ```
 
-Add its id to [`scenarios/manifest.json`](scenarios/manifest.json) and it appears on the Community page. A scenario with no art yet is still playable: each object is drawn as a labelled box until the painting arrives.
+Add its id to [`scenarios/manifest.json`](scenarios/manifest.json) and it appears on the Play an adventure page. A scenario with no art yet is still playable: each object is drawn as a labelled box until the painting arrives.
 
 A taste of the JSON: one interaction from Tilly's attic (a verb, the conditions, the effects):
 
@@ -174,7 +174,7 @@ Builders' tools live in [`tools/`](tools/README.md) (every tool with its usual c
 - **Playthrough harness** (`tools/playthrough/`): plays a scenario's winning route in a real browser with a screenshot per step, photographs every room in every state and writes the walkthrough.
 - **Packager** (`tools/pack-scenario.mjs`) and **package check** (`tools/check-package-in-browser.cjs`).
 - **Sound from code**: `tools/chiptune.py` renders music written as JSON with AdLib-style FM voices; `tools/sfx.py` makes stand-in effects and room beds.
-- **advkit** (`tools/advkit/`): a tested Python kit for scenario build scripts (JSON helpers, sprite keying, aligning and pixel grids, cover collages).
+- **advkit** (`tools/advkit/`): a tested Python kit for scenario build scripts (JSON helpers, sprite keying, aligning and pixel grids, covers drawn as played, with `tools/cover-video.mjs` for their hover loops).
 
 <p align="center">
   <img src="docs/images/screenshot-editor-overview.png" width="760" alt="The visual editor: hotspots and sprites over a Harvest room" />

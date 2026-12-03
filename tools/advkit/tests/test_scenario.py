@@ -145,6 +145,10 @@ def test_seq_and_beat():
         {"effects": [{"type": "message", "text": "A.", "voice": "audio/voice/a.mp3"}]},
         {"wait": 0.4, "after_voice": True, "effects": [{"type": "set_flag", "flag": "b", "value": "true"}]}]}
     assert "sequence" in EFFECT_TYPES
+    # a sequence stays in its room unless told otherwise; in_view=False lets it follow the player
+    assert SEQ(BEAT(M("A.")))["in_view"] is True
+    assert SEQ(BEAT(M("A.")), in_view=False)["in_view"] is False
+    assert SEQ(BEAT(M("A.")), in_view="v")["in_view"] == "v"
     # walk_effects reaches the beats (a cue pass sees lines inside a sequence)
     seen = []
     walk_effects({"x": [s]}, lambda effs: seen.extend(e["type"] for e in effs) or effs)
@@ -155,6 +159,8 @@ def test_small_effect_helpers():
     assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
     assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
+    assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
     assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}
     assert CLOSEUP("c.webp") == {"type": "show_closeup", "image": "c.webp"}
     assert SET_CHAR(facing="down") == {"type": "set_character", "facing": "down"}

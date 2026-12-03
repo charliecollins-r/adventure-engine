@@ -30,6 +30,8 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   p.on('request', (r) => { if (r.url().includes('/__package-missing/')) fail(`missing from the package: ${r.url()}`); });
 
   await p.goto(url);
+  await p.waitForSelector('[data-splash], [data-door="community"]');
+  if (await p.$('[data-splash]')) { await p.click('[data-splash]'); await p.waitForSelector('[data-splash]', { state: 'detached' }); }
   await p.click('[data-door="community"]');
   await p.waitForSelector('[data-menu-page="community"]');
   await p.setInputFiles('[data-adventure-file]', zip);

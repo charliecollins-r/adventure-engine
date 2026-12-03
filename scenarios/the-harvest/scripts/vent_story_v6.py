@@ -198,7 +198,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                  'then': [msg('Something clatters down a side duct and rolls to my feet: a Choir breathing helmet, far too big, tied up in a strip of shed grey skin.'),
                           tele('For the bad air, small one. Your kind breathes so much.'),
                           {'type': 'add_item', 'item': HELMET}, flag('keth_gave_helmet'), flag('emergency_helmet_taken'),
-                          {'type': 'add_score', 'points': 2, 'id': 'emergency_helmet_taken'}, {'type': 'set_character', 'sprite_set': 'idle_helmet'}]},
+                          {'type': 'add_score', 'id': 'emergency_helmet_taken', 'points': 2}, {'type': 'set_character', 'sprite_set': 'idle_helmet'}]},
                 ckpt('outer', 'the vent junction')]
     V['act1_vent_junction']['map_xy'] = [J[0], 14 - J[1]]
     V['act1_vent_junction']['objects'] = [o for o in V['act1_vent_junction']['objects'] if o != 'junction_keth_vari']
