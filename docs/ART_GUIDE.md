@@ -24,8 +24,9 @@ The single most common rejection in review was *"too painterly"* or *"too high f
 7. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
 8. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
 9. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
-10. [Verifying In-Game](#verifying-in-game)
-11. [Checklist](#checklist)
+10. [Cover Pictures](#cover-pictures): the picture on the adventure's card
+11. [Verifying In-Game](#verifying-in-game)
+12. [Checklist](#checklist)
 
 ---
 
@@ -504,6 +505,23 @@ A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has o
 - Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Isolation's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
 - Check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
 
+## Cover Pictures
+
+Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. `tools/advkit/cover.py` makes one from paintings you already have:
+
+```python
+from advkit.cover import collage, fit_height, hero
+hold = fit_height(Image.open('backgrounds/act1_stasis_hold.webp').convert('RGB'), 1080)
+hero(hold, 'sprites/character_idle.png', 12, 2, height=410 * 0.35 * 2, feet=(feet_x, feet_y), row=1)
+collage([(orbit, 0.62 * orbit.width), (hold, feet_x), (archive, 0.5 * archive.width)], 'covers/cover_collage.webp')
+```
+
+- `fit_height()` scales a painting to the cover's height (`nearest=True` for pixel art, so its pixels stay hard).
+- `hero()` draws one frame of a sprite sheet with its feet at a point, at a given height, with a soft contact shadow. Use his in-game height times the cover's scale (1080 / 540 = 2), and put his feet on open floor.
+- `collage()` cuts each panel on a slant around the x you give and divides them with a thin gold line.
+
+Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk, the Stasis Hold with the pilot, the Specimen Archive). Point `metadata.cover` at the result.
+
 ## Verifying In-Game
 
 Do not report art as placed until you've seen it in the running game.
@@ -511,7 +529,7 @@ Do not report art as placed until you've seen it in the running game.
 1. Before installing, preview a raw image against the existing hotspots: `node tools/preview-hotspots.mjs <scenario.json> <view_id> --image new.webp`.
 2. `cd client && npm run dev`, then open `http://localhost:5173/?dev`. Dev mode skips the intro, shows hotspot outlines, and has a **Views** tab to teleport.
 3. `/editor.html` lets you drag sprites and hotspots, tune shadows, and export a position patch.
-4. For agents: drive the game with Playwright (Chromium is preinstalled in cloud sessions). Gotchas:
+4. For agents: drive the game with Playwright (Chromium is preinstalled in cloud sessions), or use the shared harness in `tools/playthrough/` (`play.cjs` plays a `route.json`, `tour.cjs` screenshots every state). Gotchas, for the framed layout that `?dev` and `?framed` give you (players get full screen):
    - The game viewport is the 960×540 element. Screen point = `(viewport.x + json_x, viewport.y + json_y × 0.75)`.
    - Click a sprite object at its visual center: `json_y − (frame_height × scale / 2) / 0.75`, not at `position`, which is its bottom edge.
    - There are no verb buttons. Right-click cycles **look → move → hand → talk**, and the default is look.

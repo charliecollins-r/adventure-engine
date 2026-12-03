@@ -30,6 +30,9 @@
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
 22. [Complete Example](#complete-example)
+23. [Intro Cinematic](#intro-cinematic) · [Cutscenes and a playable prologue](#cutscenes-and-a-playable-prologue)
+
+Also under [Events](#events): [Patrols and the game clock](#patrols-and-the-game-clock), [Meters](#meters), [Cycles](#cycles), [Checkpoints](#checkpoints), [Pursuers](#pursuers-behind-walls), [Security feeds](#security-feeds-viewcctv), [Player actions](#player-actions), [Rhythm widget](#rhythm-widget).
 
 ---
 
@@ -149,14 +152,14 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `play_time` | string | no | How long a first play takes, as a short range, shown on its Community card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
 | `rooms` | number or string | no | How many rooms (`1`, `4`, `"20 + a vent maze"`). Kept for listings; the Community card's **At a glance** row shows the points to earn (`setting.max_score`) instead. |
 | `made_by` | string | no | Kept for the record. Every card shows the same maker line, "Made by an AI agent with some human love", so all adventures (the showcase, community and Steam Workshop ones) read alike. |
-| `made_note` | string | no | A line on how this adventure was made, shown in its Community card's **How it was made** block. |
-| `made_stats` | array | no | Honest numbers shown as a tidy grid in that block: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
+| `made_note` | string | no | A line on how this adventure was made, shown in its card's **About** panel. |
+| `made_stats` | array | no | Honest numbers shown as a tidy grid in the card's **About** panel: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
 | `made_stats_title` | string | no | The block's heading. Default "How it was made" (The Harvest: "By the numbers"). |
-| `showcase` | boolean | no | The engine creator's own showcase adventure: it leads the Community page as a large, highlighted card. One scenario has it (The Harvest). |
+| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Community page and its card wears a small **★ Showcase** badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
 | `made_prompt` | string | no | The prompt it was made from, shown on its Community card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
 | `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
-| `tagline` | string | no | A one-line, spoiler-free teaser shown on the title-screen menu (the description can give away too much there). Default: `description`. |
-| `cover` | string | no | A painting (path in the scenario folder) shown full screen behind the title-screen menu. Default: the first view's background. |
+| `tagline` | string | no | A one-line, spoiler-free teaser: the card's two-line brief description, and the line on the title-screen menu (the description can give away too much there). Default: `description`. |
+| `cover` | string | no | The adventure's picture (path in the scenario folder): the 16:9 cover on its card and the painting behind the title-screen menu. A collage of a few rooms with the hero in them sells it best (`tools/advkit/cover.py`; The Harvest's `covers/cover_collage.webp`). Default: the first view's background. |
 | `menu_audio` | string | no | A looping ambience (path in the scenario folder) under the title screen, faded in. Starts on the first click or key if the browser blocks autoplay; stops when the game starts. Make it a seamless loop. |
 | `menu_audio_volume` | number | no | Its volume, 0..1. Default 0.7. |
 | `status` | `"under_construction"` | no | Marks an adventure that is still being built. Its card (every place cards appear) gets a striped amber **Under construction** ribbon on the cover and the `status_note`, its About panel repeats them, and **Play** from the menu first shows a short notice ("Under construction" + the note, **Play anyway** / **Back**; Enter plays, Escape goes back). Direct links (`?play=<id>`) and opened package files start at once. Omit it once the adventure is finished. |
@@ -538,6 +541,9 @@ World objects are everything the player can see and interact with in the game wo
 | `initially_visible` | boolean | no | Whether visible at game start. Default `true`. |
 | `hiding_spot` | boolean | no | Whether the player can hide here. Default `false`. |
 | `sprite` | object | no | Animated sprite sheet for this object. See **Object Sprites** below. |
+| `walk_to` | `{x, y, facing}` or `false` | no | Walking views: where the character stands to Hand, Use or Move this object (default: the nearest floor point). `false` = he acts from where he stands. See [Walkable Areas](#walkable-areas-click-to-walk). |
+| `layer` | `"floor"` \| `"sorted"` \| `"front"` | no | Walking views, sprite objects: `"floor"` always draws under the character (a rug, a grate), `"front"` always over him (a door rim he steps behind), `"sorted"` (default) by the sprite's base line. |
+| `screen_feed` | object | no | A live picture of another room inside this hotspot box (a painted monitor that works). See [Security feeds](#security-feeds-viewcctv). |
 | `shadow` | object | no | Shadow ellipse rendered beneath the sprite. See **Sprite Shadows** below. |
 | `interactions` | interaction[] | yes | What happens when the player interacts. |
 
@@ -571,6 +577,13 @@ Objects can optionally render as animated sprite sheets instead of (or in additi
 | `tether` | object | no | A safety line from a fixed point to this figure, drawn behind it: the same fields as a character placement's `tether`. |
 | `scale` | number | yes | Render scale multiplier. Rendered size = `frame_width × scale` by `frame_height × scale`. |
 | `hit_min` | number | no | A small pickup's click pad: at least this many 960x720 units wide and tall, centred on the sprite (The Harvest's specimen tag and probe rack use 44). An object sprite's click area is otherwise the drawn sprite, whatever its `size`. With `visual.animation: "glimmer"` the sprite also gets the room's glint. |
+| `pass_through` | boolean | no | `true`: clicks go through the picture to whatever is behind it. Use it for poses that stand in for the hero (`start_hiding` `object`, `play_pose`) and for foreground figures in a close-up. |
+| `sync_cycle` | string | no | A `cycles` id: the first row's frames are spread over that cycle's period instead of `frame_rate` (a throat opening and closing with a breath). See [Cycles](#cycles). |
+| `frame_when` | `[{when, frame}]` | no | A still frame chosen by state: the first entry whose conditions hold wins and stops the animation (Isolation's sun stripe on the cell floor, picked by the `time` flag). |
+| `fade_in` / `fade_out` | number | no | Seconds to fade in on `show_object` / out on `hide_object`, only while the player is in the room. Default 0 (pops). A door easing open; a figure slipping away. |
+| `mouth` | object | no | Where the player's mouth is on this sprite (a pose that shows him): `{points: [[x, y], …], width, open?}` in frame pixels, one point per column. A dark oval opens there with his spoken lines. See [Character Sprite](#character-sprite). |
+| `talk` | `{file, rows}` | no | Talking frames for a pose that shows the player: a sheet with the same columns and frame size, one row per mouth shape (closed to wide open). |
+| `talk_overlay` | object | no | Mouth patches drawn over the current frame while a spoken line plays; wins over `talk` and `mouth`, and is far smaller. See **Talking overlays** below. |
 
 ### Sprite Shadows
 
@@ -1396,7 +1409,7 @@ Make it fair:
 
 ### Pattern: noise, guards and hiding (tension without a clock)
 
-Everything below is plain JSON; The Harvest Act 1 uses all of it (see `scenarios/the-harvest/scripts/playthrough/noise.cjs` for the browser test).
+Everything below is plain JSON; The Harvest Act 1 uses all of it (see `scenarios/the-harvest/scripts/playthrough/guard.cjs` for the browser test).
 
 1. **Noise costs something.** Loud actions use `add_noise` (a heavy door: `add_noise` 2-3 on its Move interaction; a wrong keypad code: `on_fail: [{ "type": "add_noise", "amount": 1 }]`). Set `setting.sounds.noise` and the player hears it every time the level jumps by 3 or more.
 2. **Thresholds escalate through events.** Condition-triggered events with `noise_above` fire on the action that crosses the line (not every action while it stays above), and again after the level has dropped back under it:
@@ -1830,26 +1843,26 @@ Sierra's KQ5 and KQ6 showed who was talking as a framed **talking head** beside 
 | `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. |
 | `name` | Optional, shown under the picture. |
 
-The subtitle's portrait is about 30% of the picture's height; the dialogue's about 36%. In a [pixel-art](#pixel-art) scenario it is drawn at a whole number of screen pixels per picture pixel, so make it at game resolution (Isolation's are 64 x 60 game pixels). Use it when the speaker is hard to see in the room: a face at a narrow door window, a voice on the far side of a wall. The validator checks the file exists.
+The subtitle's portrait is about 30% of the picture's height; the dialogue's about 36%. In a [pixel-art](#pixel-art) scenario it is drawn at a whole number of screen pixels per picture pixel, so make it at game resolution (Isolation's are about 96 x 89, read on their source picture's own pixel grid). Use it when the speaker is hard to see in the room: a face at a narrow door window, a voice on the far side of a wall. The validator checks the file exists.
 
 ---
 
 ## Pixel Art
 
-`setting.pixel_art` says the game is low-resolution pixel art drawn big (a VGA-style 320 x 200 or 384 x 216 picture), so it is drawn with hard, square pixels at every window size instead of being smoothed.
+`setting.pixel_art` says the game is low-resolution pixel art drawn big (a VGA-style 320 x 200, 384 x 216 or 480 x 270 picture), so it is drawn with hard, square pixels at every window size instead of being smoothed.
 
 ```json
-"setting": { "pixel_art": { "width": 384, "height": 216 } }
+"setting": { "pixel_art": { "width": 480, "height": 270 } }
 ```
 
 | Field | Meaning |
 |---|---|
-| `width`, `height` | The picture in game pixels. One game pixel is `960 / width` CSS px in the 960x540 picture (Isolation: 2.5). |
+| `width`, `height` | The picture in game pixels. One game pixel is `960 / width` CSS px in the 960x540 picture (Isolation, 480 x 270: 2). |
 | `integer_scale` | Full-screen sizing. `"never"` (default): always fill the window, nearest-neighbour. `"auto"`: a whole number of screen pixels per game pixel when that keeps the picture at least 85% as big as the window allows, else it fills the window. `"always"`: always whole (smaller, with black bars). |
 
-What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 384x216 game gets exactly 5 screen pixels per game pixel; at 1440x900 it fills the window at 3.75 (columns of 3 and 4 pixels, still hard-edged).
+What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 480x270 game gets exactly 4 screen pixels per game pixel; at 1440x900 it fills the window at 3 (a 384x216 game would get 5 and 3.75: columns of 3 and 4 pixels, still hard-edged).
 
-Make the art for it: backgrounds a whole multiple of the game size (Isolation's are 384 x 216 drawn 5x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2.5 for 384), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide 5x picture). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
+Make the art for it: backgrounds a whole multiple of the game size (Isolation's are 480 x 270 drawn 4x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2 for 480), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide picture). Generated pixel art already sits on its own grid: read each cell at its centre on that grid, never average it onto a new one (Isolation's `scripts/pixgrid.py`). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
 
 ---
 
@@ -2479,7 +2492,13 @@ This creates urgency without an explicit timer. The player who explores early an
 
 ## Complete Example
 
-See `examples/surgeons-attic.json` for a full playable scenario using all features described in this specification.
+Three complete, playable scenarios show these features in use. Each has a `scripts/build_scenario.py` (or build scripts) that writes its `scenario.json`:
+
+- **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`): one room for young players. `simple_verbs`, a colour keypad with a `reference` picture, `play_pose` for every physical action, `talk_overlay` mouths, `fallbacks`, a voiced spoken opening and a win with an `image`.
+- **Isolation** (`scenarios/isolation/`): a pixel-art prison break in four rooms. `pixel_art`, a day loop on flags with `status_line`, `exit_hints`, portraits, a camera `cycles` sweep, `start_hiding` with a pose, `fade_to_black`, deep item combinations, milestone soft-lock proofs. Learner's map: `FEATURES.md`.
+- **The Harvest** (`scenarios/the-harvest/`): the flagship. A playable prologue, cutscenes, patrols and the game clock, security feeds and `screen_feed` monitors, `traverse` and `walk_area_variants`, a keypad, and a 180-screen vent maze with meters, cycles, pursuers, checkpoints and a rhythm widget. Learner's map: `FEATURES.md`.
+
+For a small one to read end to end, see the agent guide's reference one-room escape: `.claude/skills/scenario-builder/examples/snowbound-observatory/scenario.json`.
 
 ---
 
