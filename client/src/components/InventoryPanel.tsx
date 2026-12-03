@@ -66,7 +66,7 @@ export function InventoryPanel({
         gap: '6px',
         padding: '6px 16px',
         // many items grow a second column to the left rather than scrolling (a scroll box would clip the names)
-        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '78vh',
+        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '100%',
           // the strip's box can be wider than its columns of items: only the items themselves take clicks, the room behind stays clickable
           pointerEvents: 'none' as const } : {}),
       }}

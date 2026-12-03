@@ -351,8 +351,16 @@ T_R2 = T_P0 + LEN['p0'] + 0.6
 T_P1 = T_R2 + LEN['r2'] + 0.5
 T_DONE = T_P1 + LEN['p1'] + 0.6
 
+# A click on the pilot himself (view fallbacks.self; clicks otherwise pass through him to the hotspot behind).
+PILOT_SELF = {'self': {
+    'look': ["Suit's green across the board. Tether's clipped. Beard's regrettable."],
+    'hand': ["I check my tether clip. Still there. Always still there."],
+    'talk': ['"Easy job," I tell myself. "In and out."'],
+}}
+
 SPACE_VIEW = {
     'id': SPACE, 'name': 'LUMEN-7, High Orbit',
+    'fallbacks': PILOT_SELF,
     'background_key': SPACE, 'background_file': 'intro/backgrounds/intro_orbit.webp',
     'objects': ['sw_space', 'sw_lumen_body', 'sw_outrider', 'sw_dish', 'sw_solar_wing', 'sw_earth'],
     'character': {'x': START[0], 'y': START[1], 'facing': 'right', 'sprite_set': 'eva_tune', 'shadow': {'opacity': 0},   # tuning his radio
@@ -433,6 +441,7 @@ BOARDS_GONE = [
 
 PANEL_VIEW = {
     'id': PANEL, 'name': 'LUMEN-7 Service Panel',
+    'fallbacks': PILOT_SELF,
     'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (scripts/gut_panel.py)
     # the door and the pilot are sprites over the painting with its door removed: the door swings open as he pulls
     'objects': ['pn_space', 'pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],

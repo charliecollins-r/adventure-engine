@@ -1304,7 +1304,8 @@ export class ScenarioEngine {
     });
 
     if (!combo) {
-      const pool = this.scenario.setting.fallbacks?.combine;
+      const own = this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks?.combine;
+      const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
       const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
       const line = pool?.length
         ? ScenarioEngine.pick(pool).replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
@@ -2106,12 +2107,16 @@ export class ScenarioEngine {
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
   fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = ''): string | null {
-    const fb = this.scenario.setting.fallbacks;
-    if (!fb) return null;
-    const pools = where ? fb[where] : fb;
-    let pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
-    if (!itemName) pool = pool?.filter((l) => !l.includes('{item}'));   // {item} lines need an item in hand
-    if (!pool?.length) return null;
+    // The current view's own `fallbacks` win, pool by pool, over the scenario's `setting.fallbacks`.
+    const fbs = [this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks, this.scenario.setting.fallbacks];
+    let pool: string[] | undefined;
+    for (const fb of fbs) {
+      const pools = fb ? (where ? fb[where] : fb) : undefined;
+      const p = pools?.[verb as keyof typeof pools] as string[] | undefined;
+      const usable = itemName ? p : p?.filter((l) => !l.includes('{item}'));
+      if (usable?.length) { pool = usable; break; }
+    }
+    if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
   }
 

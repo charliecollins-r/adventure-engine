@@ -81,6 +81,9 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await setVerb(g, 'look');
     await click(g, 150, 90);
     check(await waitFor(p, () => /Billions of them/.test(document.body.innerText), 8000), 'Look at the empty stars: he answers (sw_space)');
+    const me = await p.evaluate(() => { const c = window.__engine.getCharacterPosition?.() ?? window.__engine.getCharacterPlacement(); return { x: c.x, y: c.y }; });
+    await click(g, me.x, me.y - 40);
+    check(await waitFor(p, () => /Beard's regrettable/.test(document.body.innerText), 8000), 'Look at the pilot himself: his own line (view fallbacks.self), not the hotspot behind him');
     await setVerb(g, 'hand');
     await click(g, 607, 338);
     check(await waitFor(p, () => window.__engine.currentViewId === 'intro_panel_closeup', 12000), 'Hand on the satellite: into the panel close-up');

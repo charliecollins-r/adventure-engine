@@ -32,6 +32,10 @@ interface GameViewProps {
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
   labelTop?: number;
+  /** Screen px from the picture's right edge for the verb label (default 8). */
+  labelRight?: number;
+  /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
+  hideItemLabel?: boolean;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -176,6 +180,8 @@ export function GameView({
   characterPose,
   fadeRooms = true,
   labelTop = 6,
+  labelRight = 8,
+  hideItemLabel = false,
   showRoomName = true,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
@@ -201,6 +207,28 @@ export function GameView({
 
   const view = engine.getCurrentView();
   const objects = engine.getVisibleObjects();
+  // sprite.fade_out: an object hidden while the player is in the room keeps drawing, fading, for that many seconds.
+  const seenRef = useRef<{ view: string; objs: Map<string, (typeof objects)[number]> }>({ view: '', objs: new Map() });
+  const fadingRef = useRef<Map<string, { obj: (typeof objects)[number]; until: number; seconds: number; run: number }>>(new Map());
+  const [, setFadeTick] = useState(0);
+  {
+    const now = performance.now();
+    const visibleIds = new Set(objects.map((o) => o.id));
+    if (seenRef.current.view !== currentViewId) fadingRef.current.clear();
+    else for (const [id, o] of seenRef.current.objs) {
+      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id))
+        fadingRef.current.set(id, { obj: o, until: now + o.sprite.fade_out * 1000, seconds: o.sprite.fade_out, run: engine.getAnimationRun(id) });
+    }
+    for (const [id, f] of fadingRef.current) if (visibleIds.has(id) || f.until <= now) fadingRef.current.delete(id);
+    seenRef.current = { view: currentViewId, objs: new Map(objects.filter((o) => o.sprite).map((o) => [o.id, o])) };
+  }
+  const fading = [...fadingRef.current.values()];
+  const nextFadeEnd = fading.length ? Math.min(...fading.map((f) => f.until)) : 0;
+  useEffect(() => {
+    if (!nextFadeEnd) return;
+    const t = setTimeout(() => setFadeTick((n) => n + 1), Math.max(0, nextFadeEnd - performance.now()) + 20);
+    return () => clearTimeout(t);
+  }, [nextFadeEnd]);
   // Load every sprite sheet the room can show, hidden ones too, so one that appears later (a lid lifting, a door
   // opening) plays from its first frame instead of popping in after the download.
   useEffect(() => { preloadViewSprites(engine, currentViewId); }, [engine, currentViewId]);
@@ -258,9 +286,10 @@ export function GameView({
       roomFilter={roomFilter}
     />
   ) : null;
-  const spriteEl = (obj: (typeof objects)[number]) => (
+  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number) => (
     <SpriteObject
-      key={`${obj.id}:${engine.getAnimationRun(obj.id)}`}
+      key={`${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
+      fadingOut={fadingOut}
       objectId={obj.id}
       sprite={obj.sprite!}
       shadow={obj.shadow}
@@ -356,7 +385,8 @@ export function GameView({
       {/* Walking views: sprite objects + character, sorted by base. The layer itself takes no clicks. */}
       {layered && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
-          {objects.filter((o) => o.sprite).map(spriteEl)}
+          {objects.filter((o) => o.sprite).map((o) => spriteEl(o))}
+          {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
           {!engine.isHiding() && characterEl}
           {patrolEls}
         </div>
@@ -367,7 +397,9 @@ export function GameView({
         style={{
           position: 'absolute',
           top: `${labelTop}px`,
-          right: '8px',
+          right: `${labelRight}px`,
+          whiteSpace: 'nowrap',
+          display: hideItemLabel && selectedItem ? 'none' : undefined,
           fontSize: '11px',
           fontFamily: 'monospace',
           color: '#a08a5a',
@@ -416,6 +448,7 @@ export function GameView({
       )}
 
       {/* Object hotspots */}
+      {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
       {objects.map((obj) => {
         if (obj.sprite) return layered ? null : spriteEl(obj);
         const isHovered = hoveredObject === obj.id;

@@ -21960,6 +21960,19 @@
     {
       "id": "intro_spacewalk",
       "name": "LUMEN-7, High Orbit",
+      "fallbacks": {
+        "self": {
+          "look": [
+            "Suit's green across the board. Tether's clipped. Beard's regrettable."
+          ],
+          "hand": [
+            "I check my tether clip. Still there. Always still there."
+          ],
+          "talk": [
+            "\"Easy job,\" I tell myself. \"In and out.\""
+          ]
+        }
+      },
       "background_key": "intro_spacewalk",
       "background_file": "intro/backgrounds/intro_orbit.webp",
       "objects": [
@@ -22190,6 +22203,19 @@
     {
       "id": "intro_panel_closeup",
       "name": "LUMEN-7 Service Panel",
+      "fallbacks": {
+        "self": {
+          "look": [
+            "Suit's green across the board. Tether's clipped. Beard's regrettable."
+          ],
+          "hand": [
+            "I check my tether clip. Still there. Always still there."
+          ],
+          "talk": [
+            "\"Easy job,\" I tell myself. \"In and out.\""
+          ]
+        }
+      },
       "background_key": "intro_panel_closeup",
       "background_file": "intro/backgrounds/intro_panel_gutted.webp",
       "objects": [
@@ -88848,7 +88874,8 @@
         "frame_rate": 2,
         "scale": 0.22,
         "flip": true,
-        "filter": "brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)"
+        "filter": "brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)",
+        "fade_out": 1.0
       },
       "interactions": [
         {

@@ -519,6 +519,10 @@ export interface View {
   background_key: string;
   background_file?: string;
   background_fit?: 'cover' | 'contain';
+  /** This view's own catch-all lines, the same shape as setting.fallbacks (verb pools, `empty`, `self`, `combine`).
+   *  Each pool here wins over the scenario's for clicks in this view. A view with `self` lines also answers a click
+   *  on the player character there, even when a hotspot sits behind him (and during a prologue). */
+  fallbacks?: Fallbacks;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -822,6 +826,9 @@ export interface ObjectSprite {
   talk_overlay?: TalkOverlay;
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
+  /** Seconds to fade out when the object is hidden (hide_object) while the player is in the room: a figure that
+   *  slips away instead of popping out. Takes no clicks while it fades. Default 0 (vanishes at once). */
+  fade_out?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
   filter?: string;
 }

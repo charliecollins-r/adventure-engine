@@ -2371,6 +2371,7 @@ For the complete specification — all condition types, effect types, puzzle wid
 
 ### Tethers, warning cues and sound on exit
 
+- A figure that slips away: give its sprite `"fade_out": 1.0` (seconds) and `hide_object` fades it out while the player watches, instead of it popping off the screen (`fade_in` is the same for `show_object`).
 - An opening shot without a cinematic: give your first (or prologue) view an `enter_camera` (`{focus: [x, y], zoom, seconds, fade_in}`). The picture starts close on `focus` and eases out to the whole room while the game is already playable. With a playable `setting.prologue` and no `intro_scenes`, play starts straight in the prologue's view (the paged `intro_text` only shows without a prologue).
 
 - A view's `character.tether` (`{from: [x, y], attach, sag, color, width}`) draws a safety line from a fixed point to the player that follows him wherever he goes: The Harvest's spacewalk clips him to the satellite. A sprite object can carry the same `tether`; in a cinematic, use the `rope` effect with `to_sprite`.
@@ -2388,5 +2389,7 @@ When a player clicks something you didn't write a response for, the engine answe
   "self": { "look": ["That's me! Tilly. I have very good pigtails."] }
 }
 ```
+
+A view can have its own `fallbacks` too (the same shape), for a place where the hero would say something different: each list in it wins over the scenario's in that view. A view's `self` lines also answer a click on the hero when a hotspot sits behind him and during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
 
 Colour keypads: a keypad key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button, no text) and the panel can be `"look": "wood"`, so a keypad can match a painted panel of coloured buttons and a child can use it.

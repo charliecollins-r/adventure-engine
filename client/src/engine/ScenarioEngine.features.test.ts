@@ -156,6 +156,32 @@ describe('setting.fallbacks.combine', () => {
   });
 });
 
+describe('view.fallbacks', () => {
+  const make = () => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'vfb', title: 'View fallbacks' },
+    setting: { initial_view: 'a', fallbacks: { look: ['Scenario look.'], hand: ['Scenario hand.'], self: { look: ['Scenario self.'] } } },
+    flags: {}, objects: [], items: [],
+    views: [
+      { id: 'a', background_key: 'a', objects: [], fallbacks: { look: ['View look.'], self: { look: ['View self.'], talk: ['View talk.'] } } },
+      { id: 'b', background_key: 'b', objects: [] }],
+  } as unknown as Scenario);
+  it('uses the view\'s pool first, pool by pool, then the scenario\'s', () => {
+    const e = make();
+    expect(e.fallbackLine('look')).toBe('View look.');
+    expect(e.fallbackLine('hand')).toBe('Scenario hand.');
+    expect(e.fallbackLine('look', 'self')).toBe('View self.');
+    expect(e.fallbackLine('talk', 'self')).toBe('View talk.');
+    expect(e.fallbackLine('hand', 'self')).toBeNull();
+  });
+  it('falls back to the scenario\'s lines in a view without its own', () => {
+    const e = make();
+    e.runEffects([{ type: 'set_view', view: 'b' }] as never);
+    expect(e.fallbackLine('look')).toBe('Scenario look.');
+    expect(e.fallbackLine('look', 'self')).toBe('Scenario self.');
+    expect(e.fallbackLine('talk', 'self')).toBeNull();
+  });
+});
+
 describe('tiered hints and the status line', () => {
   const make4 = () => new ScenarioEngine({
     schema_version: '1.0', metadata: { id: 'hints', title: 'Hints' },

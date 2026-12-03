@@ -465,6 +465,12 @@ Every verb produces feedback, even when nothing happens:
 | `use` / `use_item` | "That doesn't seem to work." |
 | *(unknown)* | "Nothing happens." |
 
+A scenario replaces these with its own lines through `setting.fallbacks`, and a view through its own `fallbacks`: `ScenarioEngine.fallbackLine(verb, where)` takes the current view's list for that verb (and `empty`/`self`) first, then the scenario's, then returns null so the engine's line is used. `ScenarioPlayer` asks for `self` lines when a click lands on the player's figure (`onCharacter()`): for empty clicks always, and before an object click only in a view that has its own `fallbacks.self` (clicks otherwise pass through him to the hotspot behind), including during a prologue.
+
+**Sprites fading out.** `GameView` remembers which sprite objects it drew last render. When one with `sprite.fade_out` disappears while the view is unchanged, it keeps drawing it for `fade_out` seconds with the same React key (so its frame keeps animating), a `ae-sprite-out` CSS animation and no pointer events, then drops it; a view change clears the list.
+
+**Full-screen HUD placement.** The subtitle band is raised above a `show_closeup` picture (z 510 over 500) while one is open. The verb label sits 16 px inside the picture's right edge and below Skip intro, and is hidden while an item is selected (the top-centre "Using X" says it). The closed Items tab sits high on the right edge (14% down, under ☰), and the open strip hangs from the same spot, wrapping into more columns before the bottom.
+
 ### Win/Lose Checking
 
 After every interaction and delayed effect batch, the engine scans `win_conditions` then `lose_conditions`:

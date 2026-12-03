@@ -33,6 +33,8 @@ interface SpriteObjectProps {
   fixedFrame?: number;
   /** The view's sprite_filter (lights the sprite like the room); the sprite's own `filter` wins, "none" opts out. */
   roomFilter?: string;
+  /** Seconds: the object was just hidden and this is its last look, fading out (sprite.fade_out). Takes no clicks. */
+  fadingOut?: number;
 }
 
 // When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
@@ -58,6 +60,7 @@ export function SpriteObject({
   roomFilter,
   patrolId,
   fixedFrame,
+  fadingOut,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
@@ -112,10 +115,10 @@ export function SpriteObject({
     backgroundRepeat: 'no-repeat',
     transform: sprite.flip ? 'scaleX(-1)' : undefined,
     imageRendering: 'auto',
-    pointerEvents: passThrough ? 'none' : 'auto',
+    pointerEvents: passThrough || fadingOut ? 'none' : 'auto',
     opacity: opacity ?? 1,
     filter: (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined,
-    animation: fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
+    animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
     zIndex: layerZ ?? 4,
     cursor,
     outline: 'none',
@@ -132,6 +135,7 @@ export function SpriteObject({
     background: `radial-gradient(ellipse, ${shColor} 0%, ${shColor} 40%, transparent 100%)`,
     opacity: (shadow.opacity ?? 0.6) * (opacity ?? 1),
     transform: shadow.skew_x ? `skewX(${shadow.skew_x}deg)` : undefined,
+    animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : undefined,
     pointerEvents: 'none',
     zIndex: layerZ !== undefined ? 1 : 4,
   } : null;
@@ -149,6 +153,7 @@ export function SpriteObject({
   return (
     <>
       {sprite.fade_in ? <style>{'@keyframes ae-sprite-in { from { opacity: 0; } to { opacity: 1; } }'}</style> : null}
+      {fadingOut ? <style>{'@keyframes ae-sprite-out { to { opacity: 0; } }'}</style> : null}
       {shadowStyle && <div style={shadowStyle} />}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}

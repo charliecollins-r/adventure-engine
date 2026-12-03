@@ -91,8 +91,8 @@ const styles: Record<string, CSSProperties> = {
   inputLock: { position: 'absolute', inset: 0, zIndex: 2500, background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
-    position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
-    color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
+    position: 'absolute', right: '16px', top: '44px', background: 'rgba(8,8,6,0.6)', border: '1px solid rgba(160,130,60,0.6)',
+    color: '#e0c060', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
     borderRadius: '4px', cursor: 'pointer', zIndex: 55,
   },
   // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
@@ -139,8 +139,15 @@ const styles: Record<string, CSSProperties> = {
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
   },
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
+  // open, the strip hangs from the same spot as the closed tab (so it never jumps out from under the mouse), wrapping
+  // into more columns before the bottom of the picture
   fsItems: {
-    position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
+    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', alignItems: 'flex-start', zIndex: 70,
+    borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
+  },
+  // closed, the tab sits high on the right edge, under the ☰ menu, clear of things painted mid-wall on the right
+  fsItemsClosed: {
+    position: 'absolute', right: 6, top: '14%', zIndex: 70,
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
   fsItemsTab: {
@@ -1308,11 +1315,33 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, scenario]);
 
+  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  const onCharacter = useCallback((pt: { x: number; y: number }) => {
+    const pl = engine.getCharacterPlacement();
+    const ch = scenario.character;
+    if (!pl || !ch) return false;
+    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
+    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
+    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
+    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+  }, [engine, scenario]);
+
   const handleObjectClick = useCallback(
     (objectId: string) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him.
+      const pt = clickPointRef.current;
+      if (verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt)) {
+        const own = engine.fallbackLine(verb, 'self');
+        if (own) {
+          if (!itemId) markVerbUsed(activeVerb);
+          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;
+        }
+      }
       if (!itemId) markVerbUsed(activeVerb);
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
@@ -1341,21 +1370,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed],
   );
 
-  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
-  const onCharacter = useCallback((pt: { x: number; y: number }) => {
-    const pl = engine.getCharacterPlacement();
-    const ch = scenario.character;
-    if (!pl || !ch) return false;
-    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
-    const area = engine.getWalkArea();
-    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
-    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
-    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
-    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
-  }, [engine, scenario]);
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (!selectedItem) markVerbUsed(activeVerb);
@@ -1365,14 +1382,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       return;
     }
     engine.dismissMessages();
-    // The opening has no unvoiced filler: an empty click there just clears the line.
-    if (prologueActive) { setSelectedItem(null); bump(); return; }
-    const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
-    if (point && onCharacter(point)) {
+    // A view's own `fallbacks.self` answers even during a prologue.
+    if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
       const own = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'self');
       if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
     }
+    // The opening has no unvoiced filler: an empty click there just clears the line.
+    if (prologueActive) { setSelectedItem(null); bump(); return; }
+    const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'empty');
     if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
@@ -2098,7 +2116,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           fadeRooms={!seamlessCut}
-          labelTop={fullscreen ? (prologueActive && !cinematic ? 80 : Math.ceil(44 / stageScale) + 2) : 6}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
+          labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
+          labelRight={fullscreen ? 16 : 8}
+          hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
         />
         </div>
@@ -2323,7 +2343,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
           {inventory.length > 0 && !endCardUp && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
@@ -2356,7 +2376,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
-              style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines}>{messageBlock}</div>); })()}
+              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+                // a show_closeup picture (z 500) never hides the line that comes with it
+                ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>
         {overlays}
       </div>
