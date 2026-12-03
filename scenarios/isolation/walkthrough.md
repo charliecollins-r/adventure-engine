@@ -66,12 +66,13 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"How do I get Dunleavy"* *"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture."*
 - Look at the **Dandelion**. *A dandelion, growing out of a crack in the concrete. Doing time like the rest of us, and blooming anyway.*
 - Use your hand on the **Basketball**. *I dribble it. It goes "fwump" and stays on the floor.*
-- Walk to the **Cage Gate**. *Dunleavy pats me down and walks me back to the Hole.*
+- Use your hand on the **Cage Gate**.
+- Say: *"Done. Take me back in."* *Dunleavy pats me down and walks me back to the Hole.*
 
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
+- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -93,14 +94,15 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Loose Mirror**. *A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.*
 - Use the **Bent Spork** on the **Loose Mirror**. *The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.*
 - Look at the **Steel Mirror** in your items. *Polished steel the size of a paperback. It throws the light like a signal lamp.*
-- Walk to the **Bars**. *"Time." Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.*
+- Use your hand on the **Bars**.
+- Say: *"Done. Take me back."* *Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.*
 
 ## Day 2, evening: the chow hall
 
 - Use your hand on the **Cell Door**.
 - Say: *"Coming."* *Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a…*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *Shoes: "Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread."*
+- Talk to the **Serving Line**. *Shoes: "Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Talk to **Tank**.
 - Say: *"It's your cornbread"* *I slide it over. Tank nods once. In here that's a friendship. I'll take it.*
@@ -112,7 +114,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"Here. It plays."* *I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.*
 - Look at the **Dunleavy's Marker** in your items. *A notebook page: DUNLEAVY, $300, crossed out twice and marked PAID in Ruiz's tidy hand. Worth more than stamps to the right man.*
 - Look at the **Metal Detector**. *A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.*
-- Walk to the **Metal Detector**. *The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs…*
+- Use your hand on the **Metal Detector**.
+- Say: *"Done. Walk me back."* *The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs…*
 
 ## Day 2, night: making a head
 
@@ -148,7 +151,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use the **Hook Line** on the **Sock**. *I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight…*
 - Look at the **Tunnel Map** in your items. *Birdie's drawing, from the county records: my cell, a crawlspace, a ladder, a junction. LEFT goes to the river outfall, with an X and a little sun. RIGHT…*
 - Look at the **Hacksaw Blades** in your items. *Two hacksaw blades, no handle. The teeth bite my fingers just holding them. They need a grip.*
-- Walk to the **Cage Gate**. *At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.*
+- Use your hand on the **Cage Gate**.
+- Say: *"Done. Take me back in."* *At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.*
 
 ## Day 3, night: the escape
 

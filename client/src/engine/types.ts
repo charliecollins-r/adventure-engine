@@ -664,7 +664,8 @@ export interface DialogueChoice {
 
 export interface Effect {
   type: string;
-  /** set_view: where the character appears in the new view (walking views). */
+  /** set_view: where the character appears in the new view (walking views). start_hiding: where he stands while
+   *  hidden, so he gets up from there (lying in a bunk: the spot beside it). */
   at?: StandPoint;
   /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
   walk_in?: boolean;
@@ -674,6 +675,8 @@ export interface Effect {
   text?: string;
   flag?: string;
   value?: string;
+  /** show_object/hide_object/...: the object. start_hiding: a hidden pass_through sprite object to show in his place
+   *  while he hides (lying in a bunk); it is put away by itself whenever hiding ends (walking, a physical action, stop_hiding). */
   object?: string;
   state?: string;
   item?: string;

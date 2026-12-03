@@ -35,7 +35,7 @@ export interface PatrolSighting {
 export interface EngineSnapshot {
   view: string; flags: Record<string, string>; objectStates: Record<string, string>; objectVisibility: Record<string, boolean>;
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
-  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
+  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
@@ -85,6 +85,8 @@ export class ScenarioEngine {
   private _gameOver: GameOverResult | null;
   private _currentPhaseId: string | null;
   private _isHiding: boolean;
+  /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
+  private _hidePose: string | null = null;
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -663,7 +665,7 @@ export class ScenarioEngine {
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
     // Doing anything physical brings you out of hiding (looking and talking don't).
-    if (actualVerb !== 'look' && actualVerb !== 'talk') this._isHiding = false;
+    if (actualVerb !== 'look' && actualVerb !== 'talk') this.endHiding();
 
     let matched = this.findMatchingInteraction(obj.interactions, actualVerb, itemId);
 
@@ -1032,7 +1034,13 @@ export class ScenarioEngine {
   isHiding(): boolean { return this._isHiding; }
 
   /** Come out of hiding (the player starts walking). */
-  stopHiding(): void { this._isHiding = false; }
+  stopHiding(): void { this.endHiding(); }
+
+  /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
+  private endHiding(): void {
+    this._isHiding = false;
+    if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
+  }
 
   /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
   private patrolFirst(p: Patrol): number | null {
@@ -1813,10 +1821,16 @@ export class ScenarioEngine {
 
         case 'start_hiding':
           this._isHiding = true;
+          if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
+          if (e.object) {
+            if (this._hidePose && this._hidePose !== e.object) this.objectVisibility[this._hidePose] = false;
+            this._hidePose = e.object;
+            this.objectVisibility[e.object] = true;
+          }
           break;
 
         case 'stop_hiding':
-          this._isHiding = false;
+          this.endHiding();
           break;
 
         case 'delay_then':
@@ -2005,7 +2019,7 @@ export class ScenarioEngine {
     return structuredClone({
       view: this._currentViewId, flags: this.flags, objectStates: this.objectStates, objectVisibility: this.objectVisibility,
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
-      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
+      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
@@ -2022,7 +2036,7 @@ export class ScenarioEngine {
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
-    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._characterOverride = s.characterOverride;
+    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._characterOverride = s.characterOverride;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;

@@ -110,7 +110,7 @@ function effs(es, ctx) {
     if (['add_item', 'remove_item', 'transform_item'].includes(e.type)) checkItem(e.item, ctx);
     if (e.type === 'add_item') granted.add(e.item);
     if (e.type === 'transform_item') { checkItem(e.into, ctx); granted.add(e.into); }
-    if (['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
+    if ((['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) || (e.type === 'start_hiding' && e.object)) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
     if (e.type === 'set_view' && !viewIds.has(e.view)) errors.push(`${ctx}: set_view to unknown view "${e.view}"`);
     if (e.type === 'game_over' && !e.reason) errors.push(`${ctx}: game_over has no "reason" (the text shown${e.message || e.text ? `; it has "${e.message ? 'message' : 'text'}", which the engine ignores` : ''})`);
     if (e.type === 'set_flag') flagsSet.add(e.flag);

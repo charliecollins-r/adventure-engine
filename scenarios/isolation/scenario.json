@@ -5,8 +5,8 @@
     "id": "isolation",
     "title": "Isolation",
     "generated_by": "scripts/build_scenario.py",
-    "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
-    "tagline": "Four rooms. Sixty days. One way out.",
+    "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+    "tagline": "A classic old-school prison break. Sixty days. One way out.",
     "author": "Adventure Engine",
     "difficulty": "medium",
     "estimated_minutes": 60,
@@ -8550,7 +8550,13 @@
               "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             }
           ]
         },
@@ -8748,6 +8754,15 @@
                         {
                           "type": "set_view",
                           "view": "cell_night"
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 395,
+                            "y": 615,
+                            "facing": "left"
+                          }
                         },
                         {
                           "type": "message",
@@ -9925,7 +9940,13 @@
               "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             }
           ]
         },
@@ -10062,6 +10083,15 @@
                         {
                           "type": "set_view",
                           "view": "cell_night"
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 395,
+                            "y": 615,
+                            "facing": "left"
+                          }
                         },
                         {
                           "type": "message",
@@ -21208,6 +21238,15 @@
       "id": "hole",
       "on_enter": [
         {
+          "type": "start_hiding",
+          "object": "gus_lie_back",
+          "at": {
+            "x": 372,
+            "y": 612,
+            "facing": "right"
+          }
+        },
+        {
           "type": "delay_then",
           "seconds": 3.5,
           "effects": [
@@ -21218,17 +21257,17 @@
             },
             {
               "type": "message",
-              "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
-              "voice": "audio/voice/intro_1.mp3",
+              "text": "They say after a week you stop hearing the lights hum. I've been in here three hours."
+            },
+            {
+              "type": "message",
+              "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose.",
+              "voice": "audio/voice/intro_2.mp3",
               "lock_input": true
             },
             {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
               "type": "delay_then",
-              "seconds": 11.97,
+              "seconds": 7.68,
               "effects": [
                 {
                   "type": "conditional_effect",
@@ -21242,39 +21281,76 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose.",
-                      "voice": "audio/voice/intro_2.mp3",
-                      "lock_input": true
+                      "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
+                      "voice": "audio/voice/intro_1.mp3"
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 7.68,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "say",
-                              "value": "c4"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
-                              "voice": "audio/voice/intro_3.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "say",
-                              "value": "none"
-                            }
-                          ]
-                        }
-                      ]
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "say",
+                      "value": "none"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 17.82,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "is_hiding"
+                }
+              ],
+              "then": [
+                {
+                  "type": "stop_hiding"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [372, 612],
+                    [440, 640],
+                    [510, 660]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "walk",
+                  "facing": "right"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 39.69,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cell"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "say",
+                  "value": "none"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                  "voice": "audio/voice/intro_3.mp3"
                 }
               ]
             }

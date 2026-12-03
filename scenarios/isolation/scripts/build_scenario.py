@@ -98,6 +98,14 @@ _MORNING_LINES = [
         M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."),
         SF("shakedown_done"), SCORE("shakedown", 1)]),
 ]
+# Lying in the bunk: the lying pose in his place, hidden from the count, standing beside the bunk so a click to walk
+# gets him up from there (start_hiding's object and at: the pose goes away by itself when he gets up)
+INTRO_LIGHTS = "They say after a week you stop hearing the lights hum. I've been in here three hours."
+INTRO_DANNY = "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."
+INTRO_DAY = "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
+INTRO_COUGH = "Somebody on the other side of my left wall is coughing, slow and patient."
+BUNKSIDE = {"x": 395, "y": 615, "facing": "left"}
+IN_BED = [{"type": "start_hiding", "object": "gus_lie_back", "at": BUNKSIDE}]
 WAKE = [
     SF("time", "morning"), SF("went_out", "false"), SF("cover", "false"),
     IF([F("sched", "yard")], [SF("sched", "showers")], [SF("sched", "yard")]),
@@ -111,7 +119,7 @@ WAKE = [
 ]
 LIGHTS_OUT = [
     SF("time", "night"), HIDE("tray"), HIDE("shoes_face"),
-    VIEW("cell_night"),
+    VIEW("cell_night"), *IN_BED,
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
@@ -350,7 +358,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     # Kroll's round: into the bunk before his light comes by (with the dummy in it, Kroll's light finds a sleeper anyway)
     I("hand", M("Somebody's already asleep in my bunk, and he's a better sleeper than me. I stand dead still in the shadow and let Kroll's light find him."), [KROLL_NEAR, ST("bunk", "dummy")]),
     I("hand", [IF([ST("vent_grille", "open")], [M("I set the grille back in its hole."), SS("vent_grille", "cut"), HIDE("grille_hole")]),
-               M("I'm under the blanket before the keys reach my door. Breathe slow. Snore a little."), START_HIDING], [KROLL_NEAR]),
+               M("I'm under the blanket before the keys reach my door. Breathe slow. Snore a little."), *IN_BED], [KROLL_NEAR]),
     I("look", M("The bunk: a two-inch mattress on a steel shelf. The grey blanket's folded at its foot, hem coming loose."), [INV("cell"), NF("thread_taken")]),
     I("look", M("The bunk. A steel shelf with a two-inch mattress, bolted to the wall like everything else in here that might wander off."), [INV("cell")]),
     I("look", M("The bunk, with a lumpy someone asleep under the blanket. He looks peaceful. He looks like me, if I was made of soap."), [ST("bunk", "dummy")]),
@@ -1348,8 +1356,8 @@ scenario = {
     "metadata": {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins.",
         "id": "isolation", "title": "Isolation", "generated_by": "scripts/build_scenario.py",
-        "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
-        "tagline": "Four rooms. Sixty days. One way out.",
+        "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+        "tagline": "A classic old-school prison break. Sixty days. One way out.",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
@@ -1448,9 +1456,10 @@ scenario = {
                     M("Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
                       portrait={"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}),
                     DELAY(5, [HIDE("dunleavy_face"), IF([INV("cell"), MORNING, NOT_OUT], [SHOW("shoes_face")])])]}],
-    "phases": [{"id": "hole", "on_enter": [M("Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.", sfx="slot_clank"),
-                                         M("Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."),
-                                         M("Somebody on the other side of my left wall is coughing, slow and patient.")]}],
+    # The opening: he lies on the bunk, staring at the light; he gets up during the second line (GETUP, below)
+    # (lying there: the lights, then Danny; up off the bunk; then the room and breakfast through the slot. The cough
+    # comes on its own, ten seconds later: see OPENING below)
+    "phases": [{"id": "hole", "on_enter": [M(INTRO_LIGHTS), M(INTRO_DANNY), M(INTRO_DAY, sfx="slot_clank")]}],
     # Kroll walks the tier at night: be in the bunk (or leave the dummy there) when his light comes by (the bunk's first Hand)
     "patrols": [{
         "id": "kroll_round", "when": [NIGHT], "first_after": 30, "period": 75, "warn_seconds": 5, "notice_seconds": 1.5,
@@ -1652,9 +1661,23 @@ def _clear_on_view(node, in_chain=False):
             _clear_on_view(node[i]); i += 1
 _clear_on_view(scenario)
 flags["say"] = "none"
-_opening = scenario["phases"][0]["on_enter"]
-if any(e.get("voice") for e in _opening if isinstance(e, dict)):
-    scenario["phases"][0]["on_enter"] = [{"type": "delay_then", "seconds": 3.5, "effects": _opening}]
+# OPENING: he lies on the bunk staring at the light (the lying pose; start_hiding's object and at) through the first
+# two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
+# through the wall, on its own. Line lengths: the recorded clip, or about 2.6 words a second until one exists.
+def _say_seconds(text):
+    return _clip_seconds(VOICES[text]) if text in VOICES else round(len(text.split()) / 2.6, 2)
+_start = 3.5
+_up = round(_start + _say_seconds(INTRO_LIGHTS) + 0.5 + _say_seconds(INTRO_DANNY) + 0.1, 2)
+_end = round(_up + 0.4 + _say_seconds(INTRO_DAY), 2)
+# (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
+GETUP = [IF([{"type": "is_hiding"}], [dict(STOP_HIDING),
+         {"type": "traverse", "path": [[372, 612], [440, 640], [510, 660]], "seconds": 1.6, "sprite_set": "walk", "facing": "right"}])]
+_cough = M(INTRO_COUGH)
+if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
+scenario["phases"][0]["on_enter"] = [{"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}},
+                                     {"type": "delay_then", "seconds": _start, "effects": scenario["phases"][0]["on_enter"]},
+                                     {"type": "delay_then", "seconds": _up, "effects": GETUP},
+                                     {"type": "delay_then", "seconds": round(_end + 10, 2), "effects": [IF([INV("cell"), F("say", "none")], [_cough])]}]
 scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
                                     " (Eleven v4, ElevenLabs paid plan).")
 

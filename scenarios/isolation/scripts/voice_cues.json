@@ -11,6 +11,17 @@
     }
   },
   "lines": {
+    "intro_0": {
+      "text": "They say after a week you stop hearing the lights hum. I've been in here three hours.",
+      "file": "audio/voice/intro_0.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "intro_0",
+          "prompt": "[half-asleep, low, quiet] They say after a week you stop hearing the lights hum. [dry, tired] I've been in here three hours."
+        }
+      ]
+    },
     "intro_1": {
       "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
       "file": "audio/voice/intro_1.mp3",
