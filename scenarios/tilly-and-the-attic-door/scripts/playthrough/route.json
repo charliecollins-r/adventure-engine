@@ -28,6 +28,11 @@
   "verb": "look"
  },
  {
+  "do": "closewidget",
+  "within": 5000,
+  "text": "Look on the locked door opens the colour lock 3 s later: she steps away"
+ },
+ {
   "do": "interact",
   "obj": "round_window",
   "verb": "look"

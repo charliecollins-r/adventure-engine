@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """State sprites from the owner's mask edits (art Steps 6 to 10): the 'after' look of one spot.
 
-Each edit is pixelated with its room's own palette, then only the changed area is cut out as a sprite
+Each edit is read on its room's own pixel grid (scripts/pixgrid.py: one cell's centre per game pixel, never averaged,
+never resampled), then only the changed area is cut out as a sprite
 that the game shows when it happens (show_object), so the room keeps its original paint.
 Prints each sprite's object fields (position = bottom centre in the 960x720 space, scale 0.5).
 Run from the scenario folder after scripts/build_backgrounds.py.
 """
+import os
+
 import numpy as np
 from PIL import Image
+from pixgrid import grid_of, phase, sample
 
-LOW, OUT = (384, 216), (1920, 1080)
+LOW, OUT = (480, 270), (1920, 1080)          # game pixels; the files are drawn 4x (scale 0.5 in the 960-wide stage)
 RAW = (1376, 768)
 # name: (room's raw picture, edit, box in raw 1376x768 pixels: everything Gemini changed there)
 # food_slot_open_empty is the slot without the tray: build_props.py puts the tray on it as food_slot_open.png
@@ -25,24 +29,47 @@ EDITS = {
 # these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
 CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)]}
 
-def palette_of(room):
-    img = Image.open(f'backgrounds/raw/{room}_raw.webp').convert('RGB').resize(LOW, Image.BOX)
-    return img.quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+_grids = {}
+def on_room_grid(room, rgb):
+    """rgb (a raw 1376x768 picture of the room) read on the room's own grid, exactly as build_backgrounds.py places
+    the room's cells on the 480x270 game grid: so a state sprite's pixels land on the room's pixels."""
+    if room not in _grids:
+        raw = np.asarray(Image.open(f'backgrounds/raw/{room}_raw.webp').convert('RGB'))
+        _grids[room] = grid_of(raw)
+    sx, sy, ox, oy = _grids[room]
+    # Gemini re-renders an edit, so its cells can sit a fraction of a cell off the room's: read the edit at its own
+    # cell centres (the phase nearest the room's), keeping the room's cell numbering
+    gray = rgb.astype(float).mean(2)
+    ex, ey = phase(gray, 1, sx), phase(gray, 0, sy)
+    ex -= round((ex - ox) / sx) * sx; ey -= round((ey - oy) / sy) * sy
+    c = sample(rgb, sx, sy, max(ex, 0), max(ey, 0))          # a cell centre just left of/above the edge: read at the edge
+    h, w = min(c.shape[0], LOW[1]), min(c.shape[1], LOW[0])
+    y0, x0 = (LOW[1] - h) // 2, (LOW[0] - w) // 2
+    out = np.zeros((LOW[1], LOW[0], 3), np.uint8)
+    out[y0:y0 + h, x0:x0 + w] = c[:h, :w]
+    to_game = lambda x, y: ((x - ox) / sx + x0, (y - oy) / sy + y0)   # raw pixel -> game pixel
+    return out, to_game
+
+def raw_of(path):
+    return np.asarray(Image.open(path).convert('RGB').crop((0, 0) + RAW))   # Gemini's edits are 1377 wide: crop, never resample
 
 for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
-    pal = palette_of(room)
-    e = Image.open(f'backgrounds/edits/{edit}.webp').convert('RGB').resize(RAW, Image.LANCZOS).resize(LOW, Image.BOX)
-    e = e.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB').resize(OUT, Image.NEAREST)
+    e, to_game = on_room_grid(room, raw_of(f'backgrounds/edits/{edit}.webp'))
+    gx0, gy0 = to_game(x0, y0); gx1, gy1 = to_game(x1, y1)
+    gx0, gy0, gx1, gy1 = int(np.floor(gx0)), int(np.floor(gy0)), int(np.ceil(gx1)), int(np.ceil(gy1))
+    alpha = np.full(e.shape[:2], 255, np.uint8)
     if name in CHANGED_ONLY:
-        base = np.asarray(pal.convert('RGB').resize(OUT, Image.NEAREST)).astype(int)
-        ea = np.asarray(e).astype(int)
-        changed = np.abs(ea - base).sum(2) > 60
+        base, _ = on_room_grid(room, raw_of(f'backgrounds/raw/{room}_raw.webp'))
+        changed = np.abs(e.astype(int) - base.astype(int)).sum(2) > 60
         for bx0, by0, bx1, by1 in CHANGED_ONLY[name]:
-            changed[int(by0 * OUT[1] / RAW[1]):int(by1 * OUT[1] / RAW[1]), int(bx0 * OUT[0] / RAW[0]):int(bx1 * OUT[0] / RAW[0])] = False
-        e = Image.fromarray(np.dstack([ea, changed * 255]).astype(np.uint8), 'RGBA')
-    # raw box to the 1920x1080 picture, snapped to whole game pixels (5 px)
-    sx, sy = OUT[0] / RAW[0], OUT[1] / RAW[1]
-    X0, Y0 = int(x0 * sx) // 5 * 5, int(y0 * sy) // 5 * 5
-    X1, Y1 = -(-int(x1 * sx) // 5) * 5, -(-int(y1 * sy) // 5) * 5
-    e.crop((X0, Y0, X1, Y1)).save(f'sprites/{name}.png')
-    print(f'{name}: frame {X1 - X0}x{Y1 - Y0}, scale 0.5, position ({(X0 + X1) / 4:.1f}, {Y1 / 1.5:.1f})')
+            (cx0, cy0), (cx1, cy1) = to_game(bx0, by0), to_game(bx1, by1)
+            changed[int(cy0):int(np.ceil(cy1)), int(cx0):int(np.ceil(cx1))] = False
+        alpha = changed * 255
+    crop = np.dstack([e, alpha])[gy0:gy1, gx0:gx1].astype(np.uint8)
+    img = Image.fromarray(np.repeat(np.repeat(crop, 4, 0), 4, 1), 'RGBA')
+    X0, Y0, X1, Y1 = gx0 * 4, gy0 * 4, gx1 * 4, gy1 * 4
+    # food_slot_open_empty is only an input to build_props.py, so it lives with the other build inputs
+    out = f'sprites/source/{name}.png' if name == 'food_slot_open_empty' else f'sprites/{name}.png'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out)
+    print(f'{name}: frame {X1 - X0}x{Y1 - Y0}, scale 0.5, position ({(X0 + X1) / 4:.1f}, {Y1 / 1.5:.1f}), crop at ({X0}, {Y0})')

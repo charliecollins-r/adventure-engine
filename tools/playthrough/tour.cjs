@@ -41,7 +41,7 @@ async function main(argv) {
       const said = [];
       const bad = [];
       e.dismissMessages();
-      if (effects) e.runEffects(effects);
+      if (effects) { e.cancelDelays(); e.runEffects(effects); }   // a jump in state drops the opening's (or any) timed lines still waiting
       for (let n = 0; until && n < 60 && e.getCyclePhase(until[0]) !== until[1]; n++) e.advanceClock(0.5);
       for (let n = 0; advance && n < advance * 2; n++) e.advanceClock(0.5);
       for (const s of steps || []) {

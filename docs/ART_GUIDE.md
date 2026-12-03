@@ -23,8 +23,9 @@ The single most common rejection in review was *"too painterly"* or *"too high f
 6. [Inventory Icons](#inventory-icons)
 7. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
 8. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
-9. [Verifying In-Game](#verifying-in-game)
-10. [Checklist](#checklist)
+9. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
+10. [Verifying In-Game](#verifying-in-game)
+11. [Checklist](#checklist)
 
 ---
 
@@ -173,6 +174,29 @@ Two more things decide how the walk reads:
 - Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
+
+### Talking: draw only the mouth
+
+A talking pose used to be the whole sheet again once per mouth shape: Tilly's sitting sheet with four mouths was
+3.3 MB on top of the 0.85 MB sheet itself, and the rocking-horse ride 1.6 MB. Only the mouth changes, so ship only the
+mouth: a `talk_overlay` (SCENARIO_SCHEMA → "Talking overlays") is a small sheet of mouth patches, one row per shape
+(closed to wide open) and one column per frame where the face moves, plus where each patch goes in the frame. The
+sprite keeps animating underneath and the patch is drawn over it while the voice plays.
+
+Make the full talking sheet the way you always did (mouths blended onto every frame), then cut it down mechanically:
+
+```python
+from advkit import sprites as S
+_, spec = S.talk_overlay("sprites/tilly_sit.png", "sprites/tilly_sit_talk.png", 366, 592, columns=11, shapes=4,
+                         out="sprites/tilly_sit_mouth.png")
+print(spec)   # {file, frame_width, frame_height, shapes, columns, anchor}: paste it as the sprite's "talk_overlay"
+```
+
+It finds every pixel that differs from the base frame in any shape, takes the box around them (one size for all
+columns), and writes one column if every patch is the same picture. Tilly's sit: 3.3 MB → 0.11 MB (89×51 patches);
+the ride: 1.6 MB → 0.03 MB. Then drop the full talk sheet from the package. It only fits a sprite whose frames are the
+same face as the talk sheet's: a talk set made from one idle frame (shown frozen while he speaks) is not a per-frame
+patch; keep it as a `talk` set unless the idle's face is still in every frame.
 
 ### When a result is too painterly
 
@@ -466,6 +490,19 @@ Screenshot every frame class next to the character, and check the map hint in se
 - **Hint order.** `getHint()` returns the *last* matching hint, and several rooms had their always-true hint last, which masked the specific ones. Put unconditional hints first. The validator now warns about this.
 - **Stale text.** After re-routing, old text still said "the right tunnel is a dead end". Grep the special rooms' look/hand text whenever routing changes.
 - **WebP in node-canvas.** node-canvas can't decode WebP. `preview-hotspots.mjs` falls back to ImageMagick; other tools may need `convert in.webp in.png` first.
+
+## Pixel-Art Games
+
+A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
+
+- Turn on `setting.pixel_art` (`{ "width": 480, "height": 270 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 4x backgrounds when it scales them and everything goes soft.
+- **Gemini's "pixel art" is already pixel art on its own grid** (Isolation's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut (`scenarios/isolation/scripts/pixgrid.py`: `grid_of`, `sample`, `cells`).
+- Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Isolation's rooms come out at 480x270.
+- Sprites: pick the size in game pixels (scale k = target / frame height in raw pixels), fit the grid's phase on the whole raw sheet with that step (`grid_of(sheet, 1 / k)`), then read each frame's crop with its offset in the sheet, and draw it at `scale` 2.0 (one sprite pixel = one game pixel; 960 / 480). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 1.8: that makes its pixels a different size from the room's. For the same reason a pixel-art room has no `depth_scale`: non-integer scaling drops pixel rows and distorts faces.
+- Sprites cut from mask edits: crop Gemini's 1377-wide edit to 1376 (never resample it) and read it on the room's own grid, so its pixels land exactly on the room's (`build_state_sprites.py`).
+- The bigger the shrink, the more detail a centre sample can skip (a face 10 pixels high loses its glasses). Make small people bigger in the prompt's layout or accept it; don't blur it back.
+- Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Isolation's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
+- Check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
 
 ## Verifying In-Game
 

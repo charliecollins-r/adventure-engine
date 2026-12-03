@@ -16,6 +16,8 @@ import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
+import { PortraitFrame } from './PortraitFrame';
+import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
@@ -131,7 +133,12 @@ const styles: Record<string, CSSProperties> = {
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
   fsItems: {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
-    borderRadius: '6px',
+    borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
+  },
+  fsItemsTab: {
+    pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', cursor: 'pointer',
+    background: 'rgba(10, 9, 7, 0.72)', border: '1px solid rgba(120, 100, 60, 0.55)', borderRadius: '6px',
+    fontFamily: '"Georgia", serif', color: '#e0c060', letterSpacing: '1px',
   },
   fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
   messagePanel: {
@@ -289,6 +296,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // ?dev (and ?framed) keep the framed layout with the title bar and panels, which the dev panel and the test suites use.
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
+  // setting.pixel_art: hard, square pixels everywhere in the game while it is on screen
+  useEffect(() => {
+    if (!scenario.setting.pixel_art) return;
+    const tag = document.createElement('style');
+    tag.textContent = PIXEL_ART_CSS;
+    document.head.appendChild(tag);
+    document.body.dataset.pixelArt = '';
+    return () => { tag.remove(); delete document.body.dataset.pixelArt; };
+  }, [scenario.setting.pixel_art]);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
   // The journal (setting.journal, default on): every line shown this game, so a faded subtitle can be read again.
   const journalOn = scenario.setting.journal !== false;
@@ -308,6 +324,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [journalOn]);
+  // Full screen: the items fold into a small tab on the right edge (so they never cover the room); hover it or press I to open.
+  const [itemsOpen, setItemsOpen] = useState(false);
+  const itemsCloseTimer = useRef(0);
+  const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
+  const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) setItemsOpen((o) => !o);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
+  }, []);
   // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [hudIdle, setHudIdle] = useState(false);
@@ -328,7 +357,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [fullscreen]);
   useEffect(() => {
     if (!fullscreen) return;
-    const fit = () => setStageScale(Math.min(window.innerWidth, (window.innerHeight * 16) / 9) / 960);
+    const pa = scenario.setting.pixel_art;
+    const fit = () => {
+      const w = Math.min(window.innerWidth, (window.innerHeight * 16) / 9);
+      setStageScale(pa ? pixelStageScale(pa, w, window.devicePixelRatio || 1) : w / 960);
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -666,6 +699,33 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     lockTimer.current = window.setTimeout(() => setInputLocked(false), afterMs);
   }, []);
   useEffect(() => () => clearTimeout(lockTimer.current), []);
+  // An unvoiced line with lock_input (its voice not recorded yet) holds the picture for its subtitle's reading time.
+  const lockTexts = useRef<Set<string> | null>(null);
+  const lockSeen = useRef<string[]>([]);
+  const lockedLineKey = engine.getMessages().join('\n');
+  useEffect(() => {
+    if (!lockedLineKey) { lockSeen.current = []; return; }
+    if (!lockTexts.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.text === 'string' && typeof o.voice !== 'string') set.add(o.text);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(scenario);
+      lockTexts.current = set;
+    }
+    const now = engine.getMessages();
+    const before = lockSeen.current;
+    lockSeen.current = now;
+    const locked = now.filter((t) => !before.includes(t) && lockTexts.current!.has(t));   // only lines that just appeared
+    if (locked.length === 0) return;
+    setInputLocked(true);
+    releaseLock(Math.max(4500, locked.join(' ').length * 70));   // the subtitle's own reading time (see lineKey)
+  }, [lockedLineKey, engine, scenario, releaseLock]);
 
   const stopVoice = useCallback(() => {
     if (voiceRef.current) {
@@ -1359,7 +1419,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     });
     setSelectedItem(null);
     setVerbCycles((n) => n + 1);
-    setVerbFlash((f) => ({ n: (f?.n ?? 0) + 1, ...pointerRef.current }));
+    // (the verb icon used to flash beside the pointer here; the owner found it noisy: the cursor itself shows the verb)
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
@@ -1695,6 +1755,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     window.addEventListener('keydown', onInput, true);
     return () => { done = true; clearInterval(poll); window.removeEventListener('pointerdown', onInput, true); window.removeEventListener('keydown', onInput, true); };
   }, [endSig, engine, fullscreen]);
+  /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
   // its voice (game_over `voice`) is said as the card appears
   const endVoiceSaid = useRef('');
@@ -1799,6 +1860,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           choices={dialogue.choices}
           onSelect={handleDialogueSelect}
           scale={fullscreen ? stageScale : 1}
+          portrait={dialogue.portrait}
+          scenarioId={scenario.metadata.id}
+          pixelArt={!!scenario.setting.pixel_art}
         />
       )}
 
@@ -1875,7 +1939,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         </div>
   );
   const titleRight = (
-        <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', gap: '8px', alignItems: 'center' }}>
+        // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
+        // and clicking a button past the edge scrolled the whole page (picture and all) sideways
+        <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '6px 8px', alignItems: 'center', flex: '1 1 0', minWidth: 0, marginLeft: '12px' }}>
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
               style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
@@ -2041,8 +2107,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         )}
         <style>{'@keyframes ae-lock-ping { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }'}</style>
 
-        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress */}
-        <div style={styles.bottomHud}>
+        {/* Bottom HUD overlay: the hint button, a gold ring that glows after a minute without progress (hidden under
+            the end card: the room name and ? don't belong over a win or death screen) */}
+        <div style={{ ...styles.bottomHud, ...(endCardUp ? { display: 'none' } : {}) }} data-bottom-hud>
           <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
@@ -2125,7 +2192,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%' }} onClick={handleDismiss}>
+          (() => { const portrait = messages.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
+          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%', ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
             {messages.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
@@ -2139,7 +2207,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               );
             })}
             {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}
-          </div>
+          </div>);
+          // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
+          return portrait ? (
+            <div data-line-portrait style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: portrait.side === 'right' ? 'row-reverse' : 'row' }}>
+              <PortraitFrame portrait={portrait} scenarioId={scenario.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} pixelArt={!!scenario.setting.pixel_art} />
+              {band}
+            </div>
+          ) : band; })()
         ) : ambientText && !fullscreen ? (
           <div style={{ ...styles.ambientPanel, width: '100%' }}>{ambientText}</div>
         ) : null}
@@ -2151,12 +2226,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
-        {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black */}
-        {!cinematicUp && engine.getCurrentView().background_file && (
+        {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
+        {!cinematicUp && !scenario.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(scenario.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
-        <div style={styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
-          <div data-viewport style={{ position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
+        <div style={scenario.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
+          <div data-viewport style={scenario.setting.pixel_art
+            // pixel art: CSS zoom lays the picture out at its final size, so the browser draws every game pixel hard;
+            // a transform scale is drawn small and then stretched (smoothly) by the GPU on many machines
+            ? { position: 'absolute', left: 0, top: 0, width: 960, zoom: stageScale }
+            : { position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
             {viewport}
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
@@ -2198,8 +2277,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && (
-            <div data-items-tray data-hud-dim style={styles.fsItems}>
+          {inventory.length > 0 && !endCardUp && (
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+              {!itemsOpen ? (
+                <button data-items-tab style={styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                  {selectedItem && (() => { const it = inventory.find((i) => i.id === selectedItem); return it?.icon_file
+                    ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
+                    : null; })()}
+                  <span style={{ fontSize: hudPx }}>Items</span>
+                  <span style={{ fontSize: hudPx, opacity: 0.75 }}>{inventory.length}</span>
+                </button>
+              ) : (
               <InventoryPanel
                 items={inventory}
                 selectedItem={selectedItem}
@@ -2211,6 +2299,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 labelPx={hudPx}
                 usingPx={fsLine}
               />
+              )}
             </div>
           )}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}

@@ -27,7 +27,7 @@ Playwright with Chromium.
 
 | Step | Script | Reads | Writes |
 | --- | --- | --- | --- |
-| art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 384x216 game pixels, 48 colours, drawn 5x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
+| art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`pixgrid.py`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
 | art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
 | art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |

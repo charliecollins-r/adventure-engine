@@ -38,7 +38,7 @@ const GROUPS: Group[] = [
   { title: 'Story and choice', color: '#b48cff', glyph: '❦', blocks: [
     { name: 'Branching dialogue', eg: 'A prisoner who remembers whether you kept your promise.', effects: ['show_dialogue', 'set_flag'], conditions: ['flag_is', 'flag_not'], patterns: [26], genres: 'FSPGNWVLCDOIKX' },
     { name: 'Choices that matter', eg: 'Spare the creature, or take its key. The last act remembers.', effects: ['conditional_effect'], patterns: [12, 25, 27], genres: 'FGNTWLOICA' },
-    { name: 'Cutscenes and a playable prologue', eg: 'The stars go out one by one while you can still move.', effects: ['play_cutscene'], json: ['setting.cutscenes', 'setting.prologue'], genres: 'FSGHTXLCZO' },
+    { name: 'Cutscenes and a playable prologue', eg: 'The stars go out one by one while you can still move.', effects: ['play_cutscene', 'camera_zoom'], json: ['setting.cutscenes', 'setting.prologue'], genres: 'FSGHTXLCZO' },
     { name: 'Endings and a score', eg: 'Seven endings, and points for being curious.', effects: ['game_over', 'add_score'], json: ['win_conditions'], genres: 'FSPGNWLIOX' },
     { name: 'Voiced lines with moving lips', eg: 'A dispatcher crackling in over a helmet radio.', effects: ['message'], json: ['voice', 'style', 'spoken'], genres: ALL },
   ] },
@@ -87,7 +87,7 @@ const EFFECTS: [string, string][] = [
   ['game_over', 'End the game: a win, or a death with a hint.'], ['add_score', 'Award points, once.'],
   ['advance_phase', 'Move the story on to its next stage.'], ['conditional_effect', 'Do one thing or another, depending.'],
   ['delay_then', 'Wait a few seconds, then do something.'], ['play_sound', 'Play a sound effect.'],
-  ['play_cutscene', 'Play a short cinematic.'], ['set_character', "Change the hero's pose or look."],
+  ['play_cutscene', 'Play a short cinematic.'], ['camera_zoom', 'Push the camera in on a point.'], ['set_character', "Change the hero's pose or look."],
   ['traverse', 'Move the hero along a path: climb, leap, fall.'], ['add_noise', 'Make noise something might hear.'],
   ['set_noise', 'Set the noise level outright.'], ['start_hiding', 'Hide: in a locker, under a bed.'],
   ['stop_hiding', 'Come out of hiding.'], ['meter_add', 'Raise or drain a meter: air, light, sanity.'],
@@ -95,7 +95,7 @@ const EFFECTS: [string, string][] = [
   ['set_checkpoint', 'Save a place to restart from.'], ['clear_checkpoint', 'Forget the save point.'],
   ['pursuer_divert', 'Lure the hunter somewhere else.'], ['pursuer_reset', 'Send the hunter back to the start.'],
   ['sense', 'Tell the player what is close by, and where.'], ['trigger_event', 'Fire a named event. Planned.'],
-  ['visual_cue', 'A visual flourish. Planned.'],
+  ['visual_cue', 'Shake the picture, or pulse it red.'],
 ];
 const CONDITIONS: [string, string][] = [
   ['flag_is', 'A remembered fact is true.'], ['flag_not', 'A remembered fact is not true.'],
@@ -108,10 +108,11 @@ const CONDITIONS: [string, string][] = [
   ['patrol_near', 'A patrol is about to walk in.'], ['patrol_active', 'A patrol is sweeping somewhere.'],
   ['pursuer_near', 'The hunter is close.'], ['meter_below', 'A meter is running low.'],
   ['cycle_is', 'A rhythm is at this beat: a breath, a tide, a gust.'], ['checkpoint_is', 'The last save point is this one.'],
-  ['time_after', 'After a moment on the clock. Planned.'], ['time_before', 'Before a moment on the clock. Planned.'],
+  ['time_after', 'Once the clock passes a moment.'], ['time_before', 'While the clock is still short of a moment.'],
   ['killer_is', "The killer's mood. Planned."],
 ];
-const PLANNED = new Set(['trigger_event', 'visual_cue', 'time_after', 'time_before', 'killer_is']);
+// specified but not working yet: trigger_event is a no-op, killer_is always false (drawn dashed)
+const PLANNED = new Set(['trigger_event', 'killer_is']);
 const PATTERNS: [number, string, string][] = [
   [1, 'Gateway puzzle', 'An easy first win, with no prerequisites.'], [2, 'Dependency chain', 'Each answer opens the next question.'],
   [3, 'The fork', 'Two puzzles at once; solve either first.'], [4, 'Progressive reveal', 'The room tells you more each time you return.'],

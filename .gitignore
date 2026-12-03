@@ -35,3 +35,4 @@ __pycache__/
 
 # Adventure packages built by tools/pack-scenario.mjs
 /packages/
+playthrough-out/

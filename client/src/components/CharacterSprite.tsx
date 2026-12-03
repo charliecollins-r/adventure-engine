@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap } from '../pixelArt';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
+import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
+import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -38,6 +41,7 @@ function preloadSheets(scenarioId: string, config: CharacterConfig) {
     img.src = url;
     img.decode?.().catch(() => {});
     preloaded.set(url, img);
+    preloadOverlay(scenarioId, set.talk_overlay);
   }
 }
 
@@ -64,12 +68,15 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   const baseSet = config.sprite_sets[placement.sprite_set];
-  const talkName = mouth !== null && placement.frame === undefined ? baseSet?.talk : undefined;
+  // A set with a talk_overlay keeps animating and gets mouth patches drawn over it instead (see below).
+  const overlay = baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
+  const talkName = mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
   // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
   const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
   const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
   const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
   const spriteSet = talkSet ?? baseSet;
+  const snap = useGridSnap();
   if (!spriteSet) return null;
 
   const fw = spriteSet.frame_width ?? config.frame_width;
@@ -119,8 +126,8 @@ export function CharacterSprite({
   const rendering: CSSProperties['imageRendering'] = scale < 1 ? 'auto' : 'pixelated';
   const renderW = fw * scale;
   const renderH = fh * scale;
-  const screenX = placement.x * scaleX;
-  const screenY = placement.y * scaleY;
+  const screenX = snap(placement.x * scaleX);
+  const screenY = snap(placement.y * scaleY);
   const sheetW = cols * fw * scale;
   const sheetH = spriteSet.rows * fh * scale;
 
@@ -131,7 +138,7 @@ export function CharacterSprite({
 
   const style: CSSProperties = {
     position: 'absolute',
-    left: `${screenX - (renderW / 2)}px`,
+    left: `${snap(screenX - (renderW / 2))}px`,
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
@@ -207,8 +214,11 @@ export function CharacterSprite({
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
-      <div data-object-hotspot style={style} onClick={handleClick}>
-        {!talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+      <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={handleClick}>
+        {overlay
+          ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
+              column={frame} row={row} openness={mouth} scale={scale} />
+          : !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
       </div>
       {overlayElements}
     </>

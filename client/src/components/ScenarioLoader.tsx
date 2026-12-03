@@ -1,5 +1,6 @@
 import { BuildMatrix } from './BuildMatrix';
 import { FitBox } from './FitBox';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -29,28 +30,13 @@ const ART = {
   build: { file: '/menu/build.webp', fallback: 'radial-gradient(ellipse at 60% 40%, #6a5230 0%, #2e2416 45%, #0d0a06 100%)' },
 };
 
-interface ScenarioMeta {
-  id: string;
-  title: string;
+interface ScenarioMeta extends AdventureInfo {
   description: string;
   difficulty?: string;
   estimated_minutes?: number;
-  credits?: string;
-  cover?: string;
-  tagline?: string;
-  madeNote?: string;
-  madeBy?: string;
-  madeStats?: { n: string; label: string }[];
-  madeStatsTitle?: string;
-  madePrompt?: string;
-  showcase?: boolean;
-  size?: string;
-  rating?: number;
-  playTime?: string;
   menuAudio?: string;
   menuVolume?: number;
   loading: boolean;
-  error?: string;
 }
 
 /** The line under the title: what this is, for the person deciding what to click. */
@@ -148,11 +134,12 @@ const HAND_TOOLS = [
 ];
 
 /** The Build page's headline numbers: everything in them is plain JSON. */
-// Only what works today: 39 effects and 23 conditions are specified, but trigger_event, visual_cue, time_after,
-// time_before and killer_is are not implemented yet (BuildMatrix draws those five dashed).
+// Only what works today: 40 effects and 23 conditions are specified, but trigger_event (a no-op) and
+// killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
+// Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '37', label: 'working effects', short: 'effects' },
-  { n: '20', label: 'working conditions', short: 'conditions' },
+  { n: '39', label: 'working effects', short: 'effects' },
+  { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
 ];
@@ -204,14 +191,10 @@ const styles: Record<string, CSSProperties> = {
     position: 'relative', flex: 1, minWidth: 0, borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)',
     cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
   },
-  doorPick: { display: 'flex', alignItems: 'baseline', gap: '10px', fontSize: 'clamp(14px, 1.15vw, 17px)', textShadow: '0 1px 3px #000', lineHeight: 1.35 },
-  doorPickBadge: { flexShrink: 0, fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#f0d27a', border: '1px solid rgba(240,210,122,0.6)', background: 'rgba(240,210,122,0.12)', borderRadius: '999px', padding: '2px 9px', minWidth: '92px', textAlign: 'center', boxSizing: 'border-box' },
-  doorPickTitle: { color: '#f0e2bc' },
-  doorPickBy: { color: '#b3a582', fontStyle: 'italic' },
-  blockHead: { display: 'flex', alignItems: 'center', gap: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: '#b8a472', marginTop: '4px' },
-  blockRule: { flex: 1, height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0.45), rgba(217,181,74,0))' },
-  communityRow: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(220px, 300px)', gap: '18px', alignItems: 'start' },
-  communityCards: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(560px, 100%), 1fr))', gap: '18px' },
+  doorPicks: { display: 'grid', gap: '8px', margin: '2px 0' },
+  // the adventures: one card each, all the same size (AdventureCard); 3 across on a desktop
+  adventureGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(330px, 100%), 1fr))', gap: '20px', alignItems: 'stretch' },
+  sideRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: '12px' },
   doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
   doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
   doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px' },
@@ -283,141 +266,26 @@ const styles: Record<string, CSSProperties> = {
 };
 
 
-/** One adventure on the Community page, always in the same order: who made it, the title and teaser, a big Play
- *  button, then two labelled blocks of facts ("At a glance", then "How it was made"), then the credits. The showcase
- *  (metadata.showcase) is the same card, larger and lit. */
-function AdventureCard({ m, showcase, busy, loading, copied, onPlay, onTry }: {
-  m: ScenarioMeta; showcase?: boolean; busy: boolean; loading: boolean; copied: boolean;
-  onPlay: () => void; onTry: () => void;
-}) {
-  const disabled = m.loading || !!m.error || busy;
-  const rating = m.rating != null ? Math.max(0, Math.min(10, Math.round(m.rating))) : null;
-  const glance: { key: string; value: React.ReactNode; label: string; title?: string }[] = [];
-  if (rating != null) glance.push({
-    key: 'difficulty', label: 'Difficulty', title: `Difficulty ${rating} out of 10`,
-    value: <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 7px' }}>
-      <span data-stars aria-hidden style={{ fontSize: showcase ? '14px' : '12px', letterSpacing: '1px', whiteSpace: 'nowrap' }}>
-        {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < rating ? '#f0d27a' : 'rgba(240,210,122,0.22)' }}>★</span>)}
-      </span>
-      <span>{rating}/10</span>
-    </span>,
-  });
-  if (m.playTime) glance.push({ key: 'time', label: 'Play time', value: m.playTime, title: 'How long a first play takes' });
-  if (m.size) glance.push({ key: 'size', label: 'Size', value: m.size });
-  const kicker = showcase ? `Showcase · by ${m.madeBy ?? 'the creator of Adventure Engine'}` : m.madeBy ? `Made by ${m.madeBy}` : 'Community adventure';
-  const accent = showcase ? '#f0d27a' : ACCENT.teal;
-  return (
-    <article data-adv-card={m.id} data-showcase-card={showcase ? '' : undefined} style={{ ...cardStyles.card, ...(showcase ? cardStyles.cardShowcase : null) }}>
-      <div data-adv-thumb aria-hidden style={{ ...cardStyles.thumb, backgroundImage: m.cover ? `url(/scenarios/${m.id}/${m.cover})` : undefined, cursor: disabled ? 'default' : 'pointer' }}
-        onClick={() => { if (!disabled) onPlay(); }} />
-      <div style={{ ...cardStyles.body, ...(showcase ? { padding: '22px 26px 20px', gap: '16px' } : null) }}>
-        <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 20px' }}>
-         <div style={{ display: 'grid', gap: '6px', flex: '1 1 260px', minWidth: 0 }}>
-          <div data-card-kicker style={{ ...cardStyles.kicker, color: accent, borderColor: `${accent}66`, background: `${accent}14` }}>{showcase ? '★ ' : ''}{kicker}</div>
-          <h2 style={{ ...cardStyles.title, ...(showcase ? { fontSize: 'clamp(30px, 2.6vw, 40px)' } : null) }}>{m.title}</h2>
-          {(m.tagline || m.description) && <p style={{ ...cardStyles.tagline, ...(showcase ? { fontSize: '16px' } : null) }}>{m.tagline || m.description}</p>}
-         </div>
-          <button data-play={showcase ? '' : undefined} data-play-community={m.id} disabled={disabled} onClick={onPlay}
-            style={{ ...cardStyles.play, ...(showcase ? { fontSize: '16px', padding: '13px 34px' } : null), ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
-            {loading ? 'Loading…' : m.error ? 'Unavailable' : '▶ Play'}
-          </button>
-        </header>
-        {glance.length > 0 && (
-          <section data-card-glance style={cardStyles.block}>
-            <div style={cardStyles.blockLabel}>At a glance</div>
-            <div data-fact-grid style={cardStyles.factGrid}>
-              {glance.map((g) => (
-                <div key={g.key} title={g.title} style={{ ...cardStyles.fact, gridColumn: 'span 2' }}>
-                  <div style={cardStyles.factValue}>{g.value}</div>
-                  <div style={cardStyles.factLabel}>{g.label}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-        {(m.madeStats?.length || m.madeNote || m.madePrompt) && (
-          <section data-made-stats style={cardStyles.block}>
-            <div style={cardStyles.blockLabel}>{m.madeStatsTitle ?? 'How it was made'}</div>
-            {!!m.madeStats?.length && (
-              <div data-fact-grid style={cardStyles.statGrid}>
-                {m.madeStats.map((x) => (
-                  <div key={x.label} style={cardStyles.fact}>
-                    <div style={{ ...cardStyles.statN, ...(showcase ? { fontSize: '28px' } : null), ...(String(x.n).length > 4 ? { fontSize: showcase ? '22px' : '17px', lineHeight: 1.25 } : null) }}>{x.n}</div>
-                    <div style={cardStyles.factLabel}>{x.label}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {m.madeNote && <p data-made-note style={cardStyles.note}>{m.madeNote}</p>}
-            {m.madePrompt && (
-              <div data-made-prompt style={cardStyles.prompt}>
-                <div style={{ ...cardStyles.factLabel, gridColumn: '1 / -1' }}>The prompt</div>
-                <div style={cardStyles.promptText}>“{m.madePrompt}”</div>
-                <button data-try-prompt style={cardStyles.tryBtn} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
-                  {copied ? 'Copied ✓' : 'Try this prompt'}
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-        {m.credits && <div data-card-credits style={cardStyles.credits}>{m.credits}</div>}
-      </div>
-    </article>
-  );
-}
-
-/** A small card on the Community page for something that isn't an adventure yet (Steam Workshop, loading a file). */
+/** Something on the Community page that isn't an adventure (Steam Workshop, loading a file): a slim, clearly
+ *  secondary strip under the adventure cards, never styled as one. */
 function SideCard({ icon, title, text, tag, onClick }: { icon: string; title: string; text: string; tag: string; onClick?: () => void }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag data-card aria-disabled={onClick ? undefined : 'true'} onClick={onClick} style={{ ...cardStyles.side, cursor: onClick ? 'pointer' : 'default' }}>
-      <div aria-hidden style={cardStyles.sideIcon}>{icon}</div>
-      <div style={{ display: 'grid', gap: '3px' }}>
-        <div style={{ fontSize: '16px', color: '#f0d27a' }}>{title}</div>
-        <div style={{ fontSize: '13px', color: '#a89a78', lineHeight: 1.4 }}>{text}</div>
-        <div style={{ ...cardStyles.factLabel, marginTop: '4px' }}>{tag}</div>
+    <Tag data-card aria-disabled={onClick ? undefined : 'true'} onClick={onClick} style={{ ...sideStyles.side, cursor: onClick ? 'pointer' : 'default' }}>
+      <div aria-hidden style={sideStyles.icon}>{icon}</div>
+      <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
+        <div style={{ fontSize: '15px', color: '#e8d6a6' }}>{title}</div>
+        <div style={{ fontSize: '12.5px', color: '#a89a78', lineHeight: 1.4 }}>{text}</div>
       </div>
+      <div style={sideStyles.tag}>{tag}</div>
     </Tag>
   );
 }
 
-const cardStyles: Record<string, CSSProperties> = {
-  card: {
-    display: 'grid', gridTemplateColumns: 'minmax(0, 0.7fr) minmax(0, 1.3fr)', borderRadius: '10px', overflow: 'hidden', textAlign: 'left',
-    border: '1px solid rgba(120,100,60,0.55)', background: 'rgba(10,9,7,0.86)', color: '#e8dcc0', fontFamily: SERIF, boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
-  },
-  cardShowcase: {
-    gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)', border: '1px solid rgba(240,210,122,0.75)',
-    background: 'linear-gradient(180deg, rgba(60,46,16,0.55) 0%, rgba(10,9,7,0.9) 180px)',
-    boxShadow: '0 0 0 1px rgba(240,210,122,0.25), 0 14px 44px rgba(0,0,0,0.6), 0 0 48px rgba(217,181,74,0.18)',
-  },
-  thumb: { minHeight: '200px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b' },
-  body: { padding: '16px 18px 16px', display: 'grid', gap: '12px', alignContent: 'start' },
-  kicker: { justifySelf: 'start', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '2px', textTransform: 'uppercase', border: '1px solid', borderRadius: '999px', padding: '4px 11px' },
-  title: { margin: 0, fontWeight: 'normal', fontSize: '24px', color: '#f0d27a', letterSpacing: '0.5px', lineHeight: 1.1 },
-  tagline: { margin: 0, fontSize: '14px', color: '#cfc3a6', fontStyle: 'italic', lineHeight: 1.45 },
-  play: {
-    flexShrink: 0, fontFamily: MONO, fontSize: '14px', letterSpacing: '3px', textTransform: 'uppercase', color: '#120e06', background: 'linear-gradient(180deg, #f6dc8a, #d9b54a)',
-    border: '1px solid #f0d27a', borderRadius: '6px', padding: '10px 26px', cursor: 'pointer', boxShadow: '0 4px 18px rgba(217,181,74,0.3)',
-  },
-  block: { display: 'grid', gap: '9px', paddingTop: '11px', borderTop: '1px solid rgba(217,181,74,0.22)' },
-  blockLabel: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', textTransform: 'uppercase', color: '#b8a472' },
-  // both blocks share one six-column grid (a fact spans two), so their dividers line up
-  factGrid: { display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: '10px 12px' },
-  fact: { display: 'grid', alignContent: 'start', gap: '4px', paddingLeft: '10px', borderLeft: '2px solid rgba(217,181,74,0.35)' },
-  factValue: { fontSize: '16px', color: '#f0e2bc', lineHeight: 1.2 },
-  factLabel: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', lineHeight: 1.35 },
-  // the stats: six columns like the facts above when the card is wide enough, fewer (wrapping onto a second row)
-  // when a value would not fit, so a long one ("< 30 min") never runs into its neighbour
-  statGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(96px, calc((100% - 60px) / 6)), 1fr))', gap: '10px 12px' },
-  statN: { fontSize: '22px', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)', whiteSpace: 'nowrap' },
-  note: { margin: 0, fontSize: '13px', color: '#d8c89c', fontStyle: 'italic', lineHeight: 1.45 },
-  prompt: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: '4px 14px', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 6px 6px 0', justifyItems: 'start' },
-  promptText: { fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.4 },
-  tryBtn: { fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 11px', marginTop: '2px', background: 'transparent', color: '#cdb4ff', border: '1px solid rgba(180,140,255,0.6)', borderRadius: '4px', cursor: 'pointer' },
-  credits: { fontFamily: MONO, fontSize: '10px', color: '#8f8064', lineHeight: 1.45 },
-  side: { display: 'grid', gridTemplateColumns: '44px minmax(0, 1fr)', gap: '12px', alignItems: 'start', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', border: '1px dashed rgba(120,100,60,0.65)', background: 'rgba(10,9,7,0.62)', color: '#e8dcc0', fontFamily: SERIF },
-  sideIcon: { width: '42px', height: '42px', borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: '20px', color: '#b8a472', border: '1px solid rgba(217,181,74,0.35)', background: 'rgba(217,181,74,0.06)' },
+const sideStyles: Record<string, CSSProperties> = {
+  side: { display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', gap: '12px', alignItems: 'center', textAlign: 'left', padding: '10px 14px', borderRadius: '8px', border: '1px dashed rgba(120,100,60,0.65)', background: 'rgba(10,9,7,0.62)', color: '#e8dcc0', fontFamily: SERIF },
+  icon: { width: '32px', height: '32px', borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: '16px', color: '#b8a472', border: '1px solid rgba(217,181,74,0.35)', background: 'rgba(217,181,74,0.06)' },
+  tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
 export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
@@ -545,6 +413,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // the creator's showcase (metadata.showcase) leads the Community page; without one, the first adventure in the manifest
   const featured = metas.find((m) => m.showcase) ?? metas[0];
   const others = metas.filter((m) => m !== featured);
+  // every adventure as an equal card, the showcase first (it only gets a badge)
+  const ordered = featured ? [featured, ...others] : metas;
   // metadata.menu_audio: a looping bed under the title screen, faded in; browsers that block autoplay start it on the
   // first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes away.
   const menuAudioUrl = featured?.menuAudio ? `/scenarios/${featured.id}/${featured.menuAudio}` : null;
@@ -593,7 +463,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const demoArt = featured?.cover ? `url(/scenarios/${featured.id}/${featured.cover})` : ART.community.fallback;
   return (
     <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } [data-card]:hover, [data-adv-card]:hover { border-color: #f0d27a !important; } [data-adv-card] [data-play-community]:hover:not(:disabled), [data-adv-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; } [data-adv-thumb] { transition: filter 0.4s ease; } [data-adv-card]:hover [data-adv-thumb] { filter: brightness(1.08) saturate(1.05); } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-adv-card], [data-community-row] { grid-template-columns: minmax(0, 1fr) !important; } [data-adv-thumb] { min-height: 0 !important; aspect-ratio: 16 / 9; } [data-fact-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } [data-fact-grid] > * { grid-column: auto !important; } [data-stars] { font-size: 9px !important; letter-spacing: 0 !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+      <style>{ADVENTURE_CARD_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
         <div data-package-error role="alert" style={styles.pkgError}>
@@ -616,7 +487,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
 
       {/* Three ways in. Each opens onto as much as it needs. */}
       <div data-doors style={styles.doors}>
-        <button data-door="community" autoFocus style={styles.door} onClick={() => setSection('community')}>
+        <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
           <div style={styles.doorShade} />
           <DoorLife />
@@ -624,18 +495,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             <div style={styles.doorKicker}>I'm here to play</div>
             <div data-door-name style={styles.doorName}>Play an adventure</div>
             <div style={styles.doorLine}>Pick one and play. Start with the showcase:</div>
-            {featured && (
-              <div data-door-showcase style={styles.doorPick}>
-                <span style={styles.doorPickBadge}>★ Showcase</span>
-                <span><span style={styles.doorPickTitle}>{featured.title}</span><span style={styles.doorPickBy}> · by the creator of Adventure Engine</span></span>
-              </div>
-            )}
-            {others.slice(0, 2).map((o) => (
-              <div key={o.id} style={styles.doorPick}>
-                <span style={{ ...styles.doorPickBadge, color: ACCENT.teal, borderColor: `${ACCENT.teal}77`, background: `${ACCENT.teal}14` }}>Community</span>
-                <span><span style={styles.doorPickTitle}>{o.title}</span>{o.madeBy && <span style={styles.doorPickBy}> · made by {o.madeBy}</span>}</span>
-              </div>
-            ))}
+            <div data-door-picks style={styles.doorPicks}>
+              {featured && <div data-door-showcase><AdventureChip a={featured} /></div>}
+              {others.slice(0, 2).map((o) => <AdventureChip key={o.id} a={o} />)}
+            </div>
             <div style={{ ...styles.doorLine, fontSize: '13px', color: '#a89a78' }}>Steam Workshop coming soon.</div>
             <span data-door-go style={styles.doorGo}>Choose an adventure</span>
           </div>
@@ -675,23 +538,16 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
             <FitBox min={0.8}>
-              <div data-community style={{ display: 'grid', gap: '18px' }}>
-                {featured && (
-                  <AdventureCard m={featured} showcase={!!featured.showcase} busy={!!loadingId} loading={loadingId === featured.id}
-                    copied={copiedId === featured.id} onPlay={() => start(featured.id)} onTry={() => tryPrompt(featured)} />
-                )}
-                <div style={styles.blockHead}><span>From the community</span><span style={styles.blockRule} /></div>
-                <div data-community-row style={styles.communityRow}>
-                  <div style={styles.communityCards}>
-                    {others.map((m) => (
-                      <AdventureCard key={m.id} m={m} busy={!!loadingId} loading={loadingId === m.id}
-                        copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={() => tryPrompt(m)} />
-                    ))}
-                  </div>
-                  <div style={{ display: 'grid', gap: '14px', alignContent: 'start' }}>
-                    <SideCard icon="…" title="Steam Workshop" text="Browse, subscribe and play adventures from everyone." tag="Coming soon" />
-                    <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'Play an adventure package (.zip) or a scenario.json someone shared with you, or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
-                  </div>
+              <div data-community style={{ display: 'grid', gap: '18px', maxWidth: '1680px', margin: '0 auto' }}>
+                <div data-adventure-grid style={styles.adventureGrid}>
+                  {ordered.map((m) => (
+                    <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}
+                      copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined} />
+                  ))}
+                </div>
+                <div data-community-more style={styles.sideRow}>
+                  <SideCard icon="…" title="Steam Workshop" text="Browse, subscribe and play adventures from everyone." tag="Coming soon" />
+                  <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'A package (.zip) or a scenario.json someone shared with you. Or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
                 </div>
               </div>
             </FitBox>

@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints) · [Journal](#journal)
+18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -632,7 +632,26 @@ An object sprite can fade in when it appears (`show_object`) instead of popping:
 
 A sprite object that shows the player (sitting, riding, any pose that takes their place) can talk too: give its `sprite` a `talk` sheet, `{"file": "sprites/tilly_sit_talk.png", "rows": 4}`, with the same columns and frame size as the sprite, one row per mouth shape from closed to wide open. While a spoken line plays, the sprite keeps its current column and shows the row that matches how loud the voice is (Tilly and the Attic Door's armchair; `build_sprites.py` blends her mouths onto every sitting frame).
 
-`lip_sync`: `"spoken"` (default: the mouth moves only for lines said out loud, a message's `spoken` or a quotation mark in its text) or `"always"` (every voiced line moves it, thoughts and the intro voice too: for a hero who narrates out loud, like Tilly). The mouth itself comes from a sprite set's `mouth` points (no art needed) or a `talk` set. `walk_motion`: `"paced"` (default) moves him continuously, slowing as each foot plants and speeding up mid-stride, with the walk frame, the movement and the footsteps on one clock, so it reads as steps without ever jumping; `walk_pulse` (0–0.95, default 0.6) sets how much the speed swells and dips (0 = constant). `"stepped"` is classic Sierra: the position jumps one stride each time the walk frame changes. `"smooth"` moves at constant speed with frames and footsteps on their own timers. `footsteps`: `{ "sounds": ["audio/steps/step_1.mp3", ...], "volume": 0.45, "interval": 0.33 }` plays a step (random, never the same twice in a row, slight pitch variation) on each half of the walk cycle (`paced`, `stepped`) or every `interval` seconds (`smooth`); a view's `walk_area.footsteps` overrides it for that room (another sound set, or `false` for silence). `draw_order`: see Draw order below.
+**Talking overlays** (`talk_overlay`, on a character sprite set or an object's `sprite`): the same lip movement for a fraction of the file size. Instead of the whole sheet again per mouth shape, a small sheet of mouth patches is drawn over the sprite's current frame while the voice plays; the sprite keeps animating underneath, and silent, nothing is drawn (the base frame already has the closed mouth). It wins over `talk` and `mouth` on the same sprite; a full `talk` sheet still works where there is no overlay.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `file` | string | yes | The overlay sheet: one row per mouth shape, closed (row 0) to wide open. |
+| `frame_width`, `frame_height` | number | yes | One patch's size, in the sprite's frame pixels. |
+| `shapes` | number | yes | Rows of the sheet. The voice's openness (0 to 1) picks row `round(openness × (shapes − 1))`, the same as `talk` sheets. |
+| `anchor` | `[[x, y], …]` | yes | Top-left of the patch inside the base frame: one for every frame, one per column of the sprite, or one per frame (columns × rows, row-major, for a character set with direction rows). |
+| `columns` | number | no | Columns of the sheet: 1 (one patch for every frame, the default), the sprite's columns (the face turns or rocks), or columns × rows. |
+| `directions` | list | no | Character sets only: the facings it is drawn for. Default every facing but `"up"`; `"left"` follows `"right"` when the set mirrors. |
+
+It follows the sprite's flip, scale and filter, and the same `lip_sync` rules. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet (ART_GUIDE → "Talking: draw only the mouth"); the validator checks the file, its size against `shapes` × `columns` patches, the number of anchors and that each patch fits in the frame.
+
+```json
+"sprite": { "file": "sprites/tilly_sit.png", "frame_width": 366, "frame_height": 592, "columns": 11, "rows": 1, "frame_rate": 2, "scale": 0.215,
+  "talk_overlay": { "file": "sprites/tilly_sit_mouth.png", "frame_width": 89, "frame_height": 51, "shapes": 4, "columns": 11,
+    "anchor": [[132, 111], [132, 111], [132, 111], [131, 111], [128, 111], [131, 111], [128, 111], [132, 111], [132, 111], [131, 110], [131, 110]] } }
+```
+
+`lip_sync`: `"spoken"` (default: the mouth moves only for lines said out loud, a message's `spoken` or a quotation mark in its text) or `"always"` (every voiced line moves it, thoughts and the intro voice too: for a hero who narrates out loud, like Tilly). The mouth itself comes from a sprite set's `mouth` points (no art needed), a `talk_overlay` (mouth patches) or a `talk` set. `walk_motion`: `"paced"` (default) moves him continuously, slowing as each foot plants and speeding up mid-stride, with the walk frame, the movement and the footsteps on one clock, so it reads as steps without ever jumping; `walk_pulse` (0–0.95, default 0.6) sets how much the speed swells and dips (0 = constant). `"stepped"` is classic Sierra: the position jumps one stride each time the walk frame changes. `"smooth"` moves at constant speed with frames and footsteps on their own timers. `footsteps`: `{ "sounds": ["audio/steps/step_1.mp3", ...], "volume": 0.45, "interval": 0.33 }` plays a step (random, never the same twice in a row, slight pitch variation) on each half of the walk cycle (`paced`, `stepped`) or every `interval` seconds (`smooth`); a view's `walk_area.footsteps` overrides it for that room (another sound set, or `false` for silence). `draw_order`: see Draw order below.
 
 `walk_in` (default off): walk in through doors. When a `set_view` with `at` (an arrival spot, see below) puts him in a walking view, he appears at `at`, by the door he came through, and walks a few steps toward the middle of the floor (its area centroid) instead of popping in standing still. `true` walks 140 px, a number sets the distance in 960x720 px; it is multiplied by the floor's `depth_scale` at `at`, so a far door gives short steps and he grows as he comes toward the camera. Any click takes over the walk. A `set_view` can opt out with `"walk_in": false` (a ladder, a fall, a scripted entrance).
 
@@ -927,7 +946,7 @@ Effects change the game world. They execute in order within an interaction's `th
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). |
+| `message` | `text`, `voice`?, `style`?, `static`? | Show text to the player. The primary narrative vehicle. `voice` plays a clip with it. `style: "radio"` delivers it as a transmission (a RADIO tag and cool italic text; the voice goes through a band-pass radio filter, grittier as `static` rises from 0 to 1, default 0.3); `style: "comms"` is the player talking over his suit radio (a light helmet-mic filter on the voice, plain text); `style: "telepathic"` is a voice inside his head (violet italic text with a soft glow; the voice is doubled with two slowly drifting copies and given a long, dark echo; no mouth moves). The Harvest's Keth-Vari speaks this way: write its lines without quotation marks, and keep the player's own words and observations in separate plain messages around them. `lock_input: true` makes a voiced line one the player must hear: while its clip plays, and 1.2 s after (so a back-and-forth of locked lines stays locked between them), clicks and right-clicks in the picture are quietly ignored (the cursor stays the verb cursor); **skip intro** and the menu still work. A locked line with no `voice` yet (a line waiting to be recorded) holds the picture for its subtitle's reading time instead. Use it sparingly, for the story beats a player can't miss (The Harvest locks the opening's radio briefing and the missing-boards line). `journal: true` marks a key line (a plan, a code, a clue said once): it is pinned at the top of the player's journal (see [Journal](#journal)). `portrait` frames the speaker's talking head beside the subtitle (see [Portraits](#portraits)). |
 | `add_item` | `item` | Add item to player's inventory. |
 | `remove_item` | `item` | Remove item from inventory. |
 | `set_state` | `object`, `state` | Change an object's state. |
@@ -945,7 +964,7 @@ Effects change the game world. They execute in order within an interaction's `th
 | `trigger_event` | `event` | Manually fire a named event. *(Not implemented yet: no-op.)* |
 | `visual_cue` | `cue`, `shake`?, `color`?, `seconds`? | A screen cue, drawn like a patrol's `warn_cue`: `"shake"` jiggles the picture (2.5 px, with a faint red pulse), `"red_pulse"` pulses red at the edges (2.4 s); `"flash"`, `"flicker"` and `"dim"` give a short pulse (pale, pale, black). `shake` (px), `color` ([r, g, b]) and `seconds` tune it. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image overlay. `layers: [{image, when?}]` are drawn over it while their conditions hold (map layers: the routes the colony scratched onto your map). Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks to dismiss. For a close-up the player can interact with, use a sub-view with `back_label` instead. |
-| `show_dialogue` | `prompt`, `choices` | Show a dialogue choice overlay. `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
+| `show_dialogue` | `prompt`, `choices`, `portrait`? | Show a dialogue choice overlay. `portrait` frames the speaker's talking head beside the box (see [Portraits](#portraits)). `prompt` is the situation text. `choices` is an array of `{label, when?, then}` objects — each choice has display text, optional conditions (hidden if not met), and effects to apply when selected. See Dialogue Choices section. |
 | `open_widget` | `widget` | Open an overlay puzzle widget (e.g. a `keypad`) by id. See Puzzle Widgets → Overlay Widgets. |
 | `set_view` | `view`, `at`?, `sound`? | Switch to a different view (closeup or back to main). `sound` names the transition sound for this move (`null` = silent), overriding the view's `enter_sound`. |
 | `add_score` | `points`, `id`? | Add points to the score. With `id`, awarded only once per id (safe to put on repeatable interactions). |
@@ -1783,6 +1802,44 @@ This is terrifying game design. The killer is an active opponent who responds to
 An entry with `conditions` ends the game when they hold: the engine checks win conditions, then lose conditions, after every interaction and every `delay_then` batch, and shows its `description` on the end screen. An entry without `conditions` (like the two above) is documentation only; the win then comes from a `game_over` effect on the winning action, which is the more common and clearer route.
 
 `time_limit` is **not implemented** (a meter with `on_empty` is the working countdown: see Meters), and `caught` belongs to the planned killer AI.
+
+---
+
+## Portraits
+
+Sierra's KQ5 and KQ6 showed who was talking as a framed **talking head** beside the words. A `message` or a `show_dialogue` takes `portrait`: the picture's path, or an object.
+
+```json
+{ "type": "message", "text": "\"Still dead, man. Them contacts are green as a frog.\"", "portrait": { "image": "portraits/shoes.png", "name": "Shoes" } }
+{ "type": "show_dialogue", "prompt": "Keys at the door. \"Chow, Mulvaney?\"", "portrait": "portraits/dunleavy.png", "choices": [ ... ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `image` | The picture, relative to the scenario folder. A head and shoulders, about as wide as tall, with its own backdrop. |
+| `side` | `"left"` (default) or `"right"`: which side of the subtitle or dialogue box it sits on. |
+| `name` | Optional, shown under the picture. |
+
+The subtitle's portrait is about 30% of the picture's height; the dialogue's about 36%. In a [pixel-art](#pixel-art) scenario it is drawn at a whole number of screen pixels per picture pixel, so make it at game resolution (Isolation's are 64 x 60 game pixels). Use it when the speaker is hard to see in the room: a face at a narrow door window, a voice on the far side of a wall. The validator checks the file exists.
+
+---
+
+## Pixel Art
+
+`setting.pixel_art` says the game is low-resolution pixel art drawn big (a VGA-style 320 x 200 or 384 x 216 picture), so it is drawn with hard, square pixels at every window size instead of being smoothed.
+
+```json
+"setting": { "pixel_art": { "width": 384, "height": 216 } }
+```
+
+| Field | Meaning |
+|---|---|
+| `width`, `height` | The picture in game pixels. One game pixel is `960 / width` CSS px in the 960x540 picture (Isolation: 2.5). |
+| `integer_scale` | Full-screen sizing. `"never"` (default): always fill the window, nearest-neighbour. `"auto"`: a whole number of screen pixels per game pixel when that keeps the picture at least 85% as big as the window allows, else it fills the window. `"always"`: always whole (smaller, with black bars). |
+
+What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 384x216 game gets exactly 5 screen pixels per game pixel; at 1440x900 it fills the window at 3.75 (columns of 3 and 4 pixels, still hard-edged).
+
+Make the art for it: backgrounds a whole multiple of the game size (Isolation's are 384 x 216 drawn 5x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2.5 for 384), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide 5x picture). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
 
 ---
 

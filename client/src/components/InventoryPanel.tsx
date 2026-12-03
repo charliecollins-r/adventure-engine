@@ -66,7 +66,9 @@ export function InventoryPanel({
         gap: '6px',
         padding: '6px 16px',
         // many items grow a second column to the left rather than scrolling (a scroll box would clip the names)
-        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '78vh' } : {}),
+        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '78vh',
+          // the strip's box can be wider than its columns of items: only the items themselves take clicks, the room behind stays clickable
+          pointerEvents: 'none' as const } : {}),
       }}
     >
       {/* the strip sits over the picture's right edge: partly see-through until the mouse is on it, so people standing there show through */}
@@ -95,7 +97,7 @@ export function InventoryPanel({
           <button
             key={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6)), padding: '4px 3px 3px', gap: 2,
+              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6)), padding: '4px 3px 3px', gap: 2,
               backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}

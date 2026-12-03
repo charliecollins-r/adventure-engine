@@ -99,6 +99,8 @@ Keep the human out of these rounds. The only things to ask for are the ones you 
 
 Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
 
+**Pixel-art check on a real screen.** Headless browsers draw in software and hide GPU smoothing: a pixel-art game that looks crisp in your screenshots can look blurry on a player's Windows/Chrome machine. Use `setting.pixel_art` (the engine then scales with CSS `zoom`, not a transform) and ask the human for one screenshot from their own screen before calling the look done.
+
 ### Work in Parallel: Sub-agents Make It Fast
 
 If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
@@ -163,7 +165,7 @@ Cold-start agents following this path have built validated, provably winnable on
 
 ### The Showcase Recipe: from one prompt to a finished, charming room
 
-Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase in **under 30 minutes of a person's time and $0** (free Gemini, about 4,500 of a free ElevenLabs month's 10,000 credits, free music and sounds). The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
+Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one sentence to a polished showcase with **about 2 to 4 hours of a person's time** (an estimate from the git history: 24 free Gemini pictures and about 8 rounds of feedback) and **under a free month of ElevenLabs credits** (about 4,200 of the 10,000, logged per batch; the voices were made on a paid plan for the licence), with free music and sounds. The agent built the playable game in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way. Follow it and the human only has to answer a few questions, paste a few prompts into Gemini and drop the pictures back in the chat.
 
 **The shape of the work (plan it with the human in this order):**
 1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.
@@ -473,15 +475,15 @@ If the kit lacks something you need, add it there with a test (`python3 -m pytes
    - The thin boxes it draws round icons: big, mostly empty pieces.
    - Something you said not to draw that touches the top edge (a shower head).
    - A mesh square under an object: a morphological opening removes thin wires and keeps the solid object.
-4. **Scale to one size measured in the game.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 96 game pixels, a man sitting behind a table 32 to 34 from crown to table edge, a pole 5 pixels wide). Shrink with a box filter that averages colour over the figure's own pixels only. Averaging in the blue screen turns thin or dithered art (steam, drops) dark.
+4. **Scale to one size measured in the game, on the sheet's own pixel grid.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 120 game pixels, a man sitting behind a table 40 to 42 from crown to table edge, a pole 7 pixels wide). Gemini's pixel art is already pixel art on its own grid, so never average it down (BOX, LANCZOS): find the grid, fitting its phase on the whole sheet at the step you need, and read each game pixel at a cell's centre (Isolation's `scripts/pixgrid.py`: `grid_of(sheet, 1 / k)`, then `cells(frame, grid, offset_in_sheet)`). Averaging onto a grid that doesn't line up is exactly what made Isolation blurry the first time.
 5. **Line the frames up** on what must stay still:
    - a standing figure on its head (top fifth), with its feet on the bottom row;
    - a camera on its pole;
    - a sheet where Gemini kept everything in place: fixed equal cells.
-6. **One palette** per character or prop (12 to 32 colours, median cut, no dither), and repaint any blue-tinted fringe dark.
+6. **Keep the sheet's own colours** (no palette cut: the cells are already flat pixel-art colours), and repaint any blue-tinted fringe dark. Only a sprite that must melt into painted scenery (a face in a door slit) takes the room's colours.
 7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
 
-**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 384×216 game pixels drawn 5× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.5`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, and paste props onto them on the same grid.
+**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 480×270 game pixels (read on the paintings' own grid) drawn 4× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.0`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, read on the room's own grid, and paste props onto them on the same grid. No `depth_scale` in a pixel-art room.
 
 **Making a sprite belong in the painting**
 - **Behind painted scenery:** a man outside a chain-link gate. Paste him in, then copy the painting's own frame and rail pixels back over him and draw the chain-link lattice across him (`gate_structure()` in `build_props.py`). No mask edit needed.

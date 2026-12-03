@@ -14,6 +14,7 @@ import type {
   GameOverResult,
   CharacterPlacement,
   DialogueChoice,
+  Portrait,
   PuzzleWidget,
   WidgetSubmitResult,
   Patrol,
@@ -157,6 +158,9 @@ export class ScenarioEngine {
   private _pendingCutscene: { id: string; wake: boolean; then: Effect[] } | null = null;
   /** How message lines are delivered (style "radio"/"comms"), keyed by text and by voice file. */
   private lineStyles = new Map<string, { style: 'radio' | 'comms' | 'telepathic'; static?: number }>();
+  /** message.portrait: the talking head shown beside a line (by its text). */
+  private linePortraits = new Map<string, Portrait>();
+  private _dialoguePortrait: Portrait | null = null;
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -468,6 +472,11 @@ export class ScenarioEngine {
   }
 
   /** How a message line or voice clip is delivered ("radio", "comms", "telepathic"), if the message effect said. */
+  /** The talking-head portrait a line was shown with (message.portrait), or null. */
+  getPortrait(text: string): Portrait | null {
+    return this.linePortraits.get(text) ?? null;
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1335,12 +1344,12 @@ export class ScenarioEngine {
     this._closeupImage = null;
   }
 
-  getDialogue(): { prompt: string; choices: DialogueChoice[] } | null {
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
-    return { prompt: this._dialoguePrompt, choices: available };
+    return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}) };
   }
 
   selectDialogueChoice(index: number): string[] {
@@ -1581,6 +1590,8 @@ export class ScenarioEngine {
         case 'message':
           if (e.text) {
             messages.push(e.text);
+            if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
+            else this.linePortraits.delete(e.text);
             if (e.style) {
               this.lineStyles.set(e.text, { style: e.style, static: e.static });
               if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -1829,6 +1840,7 @@ export class ScenarioEngine {
           if (e.prompt && e.choices) {
             this._dialoguePrompt = e.prompt;
             this._dialogueChoices = e.choices;
+            this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
           }
           break;
 

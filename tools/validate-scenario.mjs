@@ -124,6 +124,11 @@ function effs(es, ctx) {
     if (e.type === 'play_cutscene' && !s.setting?.cutscenes?.[e.cutscene]) errors.push(`${ctx}: play_cutscene for unknown cutscene "${e.cutscene}" (setting.cutscenes)`);
     if (e.type === 'message' && e.style && !['radio', 'comms', 'telepathic'].includes(e.style)) errors.push(`${ctx}: message style "${e.style}" must be "radio", "comms" or "telepathic"`);
     if (e.type === 'message' && e.voice) asset(e.voice, `${ctx} message voice`);
+    if ((e.type === 'message' || e.type === 'show_dialogue') && e.portrait) {   // a talking head beside the line
+      const pt = typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait;
+      if (!pt.image) errors.push(`${ctx}: ${e.type} portrait has no "image"`); else asset(pt.image, `${ctx} ${e.type} portrait`);
+      if (pt.side && !['left', 'right'].includes(pt.side)) errors.push(`${ctx}: portrait side "${pt.side}" must be "left" or "right"`);
+    }
     if (e.type === 'game_over' && e.sound && !s.setting?.sounds?.[e.sound]) asset(e.sound, `${ctx} game_over sound`);
     if (e.type === 'game_over' && e.voice) asset(e.voice, `${ctx} game_over voice`);
     if (e.type === 'game_over' && e.image) asset(e.image, `${ctx} game_over image`);
@@ -138,6 +143,29 @@ function effs(es, ctx) {
   }
 }
 const asset = (p, ctx) => { if (p && !existsSync(join(dir, p))) errors.push(`${ctx}: missing file ${p}`); };
+// talk_overlay (sprite sets and object sprites): the file, its shapes and size, one anchor per frame/column, patches inside the frame
+const pngSize = (p) => { try { const b = readFileSync(join(dir, p)); return b.toString('ascii', 12, 16) === 'IHDR' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; } catch { return null; } };
+function checkTalkOverlay(t, base, ctx) {
+  if (!t) return;
+  ctx = `${ctx}.talk_overlay`;
+  if (!t.file) { errors.push(`${ctx}: no file`); return; }
+  asset(t.file, ctx);
+  const cols = base.columns || 1, rows = base.rows || 1, n = cols * rows;
+  if (!(t.shapes >= 1)) errors.push(`${ctx}: "shapes" must be at least 1 (rows of the overlay sheet, closed to wide open)`);
+  if (!(t.frame_width > 0 && t.frame_height > 0)) { errors.push(`${ctx}: frame_width and frame_height must be positive`); return; }
+  const oc = t.columns ?? 1;
+  if (![1, cols, n].includes(oc)) errors.push(`${ctx}: columns ${oc} must be 1, the sprite's columns (${cols}) or columns x rows (${n})`);
+  const an = t.anchor || [];
+  if (![1, cols, n].includes(an.length)) errors.push(`${ctx}: ${an.length} anchors; give 1, one per column (${cols}) or one per frame (${n})`);
+  an.forEach((a, i) => {
+    if (!Array.isArray(a) || a.length !== 2 || a.some((v) => typeof v !== 'number')) { errors.push(`${ctx}: anchor #${i} must be [x, y]`); return; }
+    if (base.frame_width && base.frame_height && (a[0] < 0 || a[1] < 0 || a[0] + t.frame_width > base.frame_width || a[1] + t.frame_height > base.frame_height))
+      warnings.push(`${ctx}: anchor #${i} [${a}] puts the ${t.frame_width}x${t.frame_height} patch outside the ${base.frame_width}x${base.frame_height} frame`);
+  });
+  const size = /\.png$/i.test(t.file) ? pngSize(t.file) : null;
+  if (size && (size[0] < oc * t.frame_width || size[1] < t.shapes * t.frame_height))
+    errors.push(`${ctx}: ${t.file} is ${size[0]}x${size[1]}, smaller than ${oc} x ${t.shapes} patches of ${t.frame_width}x${t.frame_height}`);
+}
 
 // Meters, cycles, pursuers, player actions (SCENARIO_SCHEMA: Meters ... Rhythm widget)
 for (const m of s.meters || []) {
@@ -236,7 +264,11 @@ for (const v of scopeViews) {
   (v.ambient_lighting?.lights || []).forEach((l, i) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`view ${v.id}: ambient light #${i} missing numeric "${k}"`);
   });
-  for (const h of v.hints || []) conds(h.when, `view ${v.id} hint`);
+  for (const h of v.hints || []) {
+    conds(h.when, `view ${v.id} hint`);
+    if (h.voice) asset(h.voice, `view ${v.id} hint voice`);              // ViewHint.voice / nudge_voice: a spoken hint
+    if (h.nudge_voice) asset(h.nudge_voice, `view ${v.id} hint nudge_voice`);
+  }
   (v.hints || []).forEach((h, i, hs) => {
     const unconditional = !h.when || h.when.length === 0;
     if (unconditional && hs.slice(0, i).some(x => x.when && x.when.length)) warnings.push(`view ${v.id}: unconditional hint #${i} comes after conditional ones; the engine shows the LAST matching hint, so it masks them. Move it first.`);
@@ -247,6 +279,7 @@ for (const o of s.objects) {
   const { x, y } = o.position || {}; const { width: w, height: h } = o.size || {};
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
+    checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
   for (const it of o.interactions || []) {
@@ -283,7 +316,10 @@ for (const c of s.combinations || []) {
 }
 for (const [k, p] of Object.entries(s.setting?.sounds || {})) asset(p, `setting.sounds.${k}`);
 const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : ambient ? [ambient] : []).forEach(p => asset(p, 'setting.ambient_audio'));
-if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) asset(ss.file, `character.sprite_sets.${k}`);
+if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
+  asset(ss.file, `character.sprite_sets.${k}`);
+  checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
+}
 
 const scopedItemRefs = new Set();
 for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) if (it.item) scopedItemRefs.add(it.item);
@@ -291,6 +327,9 @@ for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
+{ const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
+  if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 384 x 216)');
+  if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
 if (s.setting?.dev_skip) warnings.push(`setting.dev_skip is present (${[].concat(s.setting.dev_skip).length} testing shortcut(s)): players never see them (only ?dev shows them), but remove them before release`);
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {

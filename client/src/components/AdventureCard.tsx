@@ -1,0 +1,274 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { resolveAsset } from '../engine/assetResolver';
+
+/**
+ * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
+ * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title
+ * and who made it, the teaser, an "at a glance" row (difficulty, play time, size), the two most telling "how it was
+ * made" numbers and a big Play button. The longer story (every made_stats entry, made_note, made_prompt, credits)
+ * opens over the card itself, so cards in a row stay the same height. The showcase only gets a small badge.
+ * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
+ */
+export interface AdventureInfo {
+  id: string;
+  title: string;
+  description?: string;
+  tagline?: string;
+  /** metadata.cover, or the first view's background_file */
+  cover?: string;
+  madeBy?: string;
+  madeStats?: { n: string; label: string }[];
+  madeStatsTitle?: string;
+  madeNote?: string;
+  madePrompt?: string;
+  credits?: string;
+  showcase?: boolean;
+  size?: string;
+  rating?: number;
+  playTime?: string;
+  loading?: boolean;
+  error?: string;
+}
+
+const SERIF = '"Georgia", "Times New Roman", serif';
+const MONO = 'ui-monospace, Menlo, monospace';
+const GOLD = '#f0d27a';
+
+/** "Made by AI agents" and "AI agents" both read "by AI agents". */
+export function makerLine(a: AdventureInfo): string {
+  return a.madeBy ? `by ${a.madeBy.replace(/^made by\s+/i, '')}` : 'Community adventure';
+}
+
+/** The two "how it was made" numbers a card shows: a prompt count or a person's time first, then paintings, pictures
+ *  or voiced lines, each with a short label. Falls back to the first stats; none without made_stats. */
+const KEY_STATS: { test: RegExp; short: (n: string) => string }[] = [
+  { test: /prompt/i, short: (n) => (n === '1' ? 'prompt' : 'prompts') },
+  { test: /person'?s time|human time|of a person/i, short: () => 'human time' },
+  { test: /painting/i, short: () => 'paintings' },
+  { test: /picture|image/i, short: () => 'pictures' },
+  { test: /voiced/i, short: () => 'voiced lines' },
+];
+export function keyStats(a: AdventureInfo): { n: string; label: string }[] {
+  const stats = a.madeStats ?? [];
+  const out: { n: string; label: string }[] = [];
+  for (const rule of KEY_STATS) {
+    const hit = stats.find((x) => rule.test.test(x.label));
+    if (hit && !out.some((o) => o.n === hit.n && o.label === rule.short(hit.n))) out.push({ n: hit.n, label: rule.short(hit.n) });
+    if (out.length === 2) return out;
+  }
+  for (const x of stats) {
+    if (out.length === 2) break;
+    if (!out.some((o) => o.n === x.n)) out.push({ n: x.n, label: x.label.replace(/\s*[(,].*$/, '') });
+  }
+  return out;
+}
+
+function coverUrl(a: AdventureInfo): string | undefined {
+  return a.cover ? resolveAsset(a.id, a.cover) : undefined;
+}
+
+function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
+  return (
+    <span data-stars aria-hidden style={{ fontSize: `${size}px`, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < rating ? GOLD : 'rgba(240,210,122,0.2)' }}>★</span>)}
+    </span>
+  );
+}
+
+function Badge({ showcase }: { showcase?: boolean }) {
+  return <span data-card-badge style={s.badge}>{showcase ? '★ Showcase' : 'Community'}</span>;
+}
+
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
+  a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
+  onPlay: () => void; onTry?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
+  const disabled = !!a.loading || !!a.error || !!busy;
+  const rating = a.rating != null ? Math.max(0, Math.min(10, Math.round(a.rating))) : null;
+  const stats = keyStats(a);
+  const hasMore = !!(a.madeStats?.length || a.madeNote || a.madePrompt || a.credits);
+  const img = coverUrl(a);
+  const close = () => { setOpen(false); toggleRef.current?.focus(); };
+
+  const glance: { key: string; label: string; value: ReactNode; title?: string; hot?: boolean }[] = [
+    { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
+      value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
+    { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
+    { key: 'size', label: 'Size', value: a.size ?? '—' },
+  ];
+
+  return (
+    <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} style={s.card}>
+      <div data-card-cover style={s.cover} onClick={() => { if (!disabled) onPlay(); }}>
+        <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }} />
+        <div style={s.coverShade} />
+        <div data-card-sheen aria-hidden="true" />
+        <div style={s.coverTop}><Badge showcase={a.showcase} /></div>
+      </div>
+
+      <div style={s.body}>
+        <div style={{ display: 'grid', gap: '3px' }}>
+          <h2 style={s.title}>{a.title}</h2>
+          <div data-card-maker style={s.maker}>{makerLine(a)}</div>
+        </div>
+        <p style={s.tagline}>{a.tagline || a.description || ' '}</p>
+
+        <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 1.25fr)' }} aria-label="At a glance">
+          {glance.map((g) => (
+            <div key={g.key} title={g.title ?? (typeof g.value === 'string' ? g.value : undefined)} style={s.cell}>
+              <div style={g.hot ? s.hotBox : s.value}>{g.value}</div>
+              <div style={s.label}>{g.label}</div>
+            </div>
+          ))}
+        </section>
+
+        <section data-card-made style={{ ...s.row, gridTemplateColumns: 'repeat(2, minmax(0, 1fr)) auto' }} aria-label="How it was made">
+          {[0, 1].map((k) => (
+            <div key={k} style={s.cell}>
+              <div style={s.statN}>{stats[k]?.n ?? '—'}</div>
+              <div style={s.label}>{stats[k]?.label ?? (k === 0 ? 'how it was made' : ' ')}</div>
+            </div>
+          ))}
+          <button ref={toggleRef} data-made-toggle disabled={!hasMore} aria-expanded={open} onClick={() => setOpen(true)} style={{ ...s.more, ...(hasMore ? null : { visibility: 'hidden' }) }}>
+            How it was made ▴
+          </button>
+        </section>
+
+        <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
+          style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
+          {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
+        </button>
+      </div>
+
+      {open && (
+        <div data-made-panel role="dialog" aria-label={`How ${a.title} was made`} style={s.panel}
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.madeStatsTitle ?? 'How it was made'}</div>
+            <button ref={closeRef} data-made-close onClick={close} style={s.closeBtn} aria-label="Close">✕</button>
+          </div>
+          {!!a.madeStats?.length && (
+            <div data-made-stats style={s.allStats}>
+              {a.madeStats.map((x) => (
+                <div key={x.label} style={s.cell}>
+                  <div style={{ ...s.statN, fontSize: String(x.n).length > 4 ? '17px' : '21px' }}>{x.n}</div>
+                  <div style={s.label}>{x.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {a.madeNote && <p data-made-note style={s.note}>{a.madeNote}</p>}
+          {a.madePrompt && (
+            <div data-made-prompt style={s.prompt}>
+              <div style={s.label}>The prompt</div>
+              <div style={s.promptText}>“{a.madePrompt}”</div>
+              {onTry && (
+                <button data-try-prompt style={s.tryBtn} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
+                  {copied ? 'Copied ✓' : 'Try this prompt'}
+                </button>
+              )}
+            </div>
+          )}
+          {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** The card in miniature: the same cover, badge, title and maker, for a line in a list (the menu's play door). */
+export function AdventureChip({ a }: { a: AdventureInfo }) {
+  const img = coverUrl(a);
+  return (
+    <div data-adventure-chip={a.id} style={s.chip}>
+      <div style={{ ...s.chipArt, backgroundImage: img ? `url("${img}")` : undefined }} />
+      <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+          <span style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
+        </div>
+        <span style={s.chipBy}>{makerLine(a)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Hover life (like the menu doors: lift, gold border, a slow push-in on the painting, a sheen) and phone tweaks.
+ *  Rendered once by whatever shows cards. */
+export const ADVENTURE_CARD_CSS = `
+@keyframes kq-card-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(260%) skewX(-18deg); opacity: 0; } }
+@keyframes kq-card-push { 0%, 100% { transform: scale(1.04) translate(0, 0); } 50% { transform: scale(1.09) translate(-0.6%, -0.8%); } }
+[data-adventure-card] { transition: transform 0.4s ease, border-color 0.3s ease, box-shadow 0.45s ease; }
+[data-adventure-card]:hover, [data-adventure-card]:focus-within { transform: translateY(-3px); border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(240,210,122,0.45), 0 14px 44px rgba(0,0,0,0.6), 0 0 40px rgba(217,181,74,0.2) !important; }
+[data-card-art] { transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
+[data-adventure-card]:hover [data-card-art] { filter: brightness(1.06) saturate(1.08) !important; animation: kq-card-push 8s ease-in-out infinite; }
+[data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.18) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
+[data-adventure-card]:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
+[data-adventure-card] [data-play-community]:hover:not(:disabled), [data-adventure-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
+[data-made-toggle]:hover:not(:disabled), [data-made-toggle]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
+@media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen] { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } }
+`;
+
+const s: Record<string, CSSProperties> = {
+  card: {
+    position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0, borderRadius: '10px', overflow: 'hidden', textAlign: 'left',
+    border: '1px solid rgba(120,100,60,0.6)', background: 'linear-gradient(180deg, rgba(22,18,10,0.94), rgba(10,9,7,0.94))', color: '#e8dcc0',
+    fontFamily: SERIF, boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+  },
+  cover: { position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', cursor: 'pointer', background: '#14110b', flexShrink: 0 },
+  art: { position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.92) saturate(0.98)' },
+  coverShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(14,12,8,0.9) 0%, rgba(14,12,8,0) 34%), linear-gradient(180deg, rgba(5,5,4,0.45) 0%, rgba(5,5,4,0) 28%)' },
+  coverTop: { position: 'absolute', top: '10px', left: '12px' },
+  badge: {
+    fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: GOLD, border: '1px solid rgba(240,210,122,0.6)',
+    background: 'rgba(10,9,7,0.72)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap', flexShrink: 0,
+  },
+  body: { flex: 1, display: 'flex', flexDirection: 'column', gap: '11px', padding: '12px 16px 16px' },
+  title: { margin: 0, fontWeight: 'normal', fontSize: '23px', color: GOLD, letterSpacing: '0.5px', lineHeight: 1.12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  maker: { fontSize: '13px', color: '#b3a582', fontStyle: 'italic' },
+  // two lines, always: the rows under it line up across the cards
+  tagline: {
+    margin: 0, fontSize: '14px', color: '#d8ccae', lineHeight: 1.45, minHeight: 'calc(2 * 1.45em)', display: '-webkit-box', WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical', overflow: 'hidden',
+  } as CSSProperties,
+  row: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px 10px', alignItems: 'start', paddingTop: '10px', borderTop: '1px solid rgba(217,181,74,0.2)' },
+  cell: { display: 'grid', alignContent: 'start', gap: '4px', paddingLeft: '9px', borderLeft: '2px solid rgba(217,181,74,0.35)', minWidth: 0 },
+  // two lines at most, always that tall, so the rows below line up across the cards
+  value: {
+    fontSize: '15px', color: '#f0e2bc', lineHeight: 1.25, height: '2.5em', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical', overflow: 'hidden',
+  } as CSSProperties,
+  hotBox: { height: '37.5px' },
+  hot: { fontSize: '24px', color: GOLD, lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.4)' },
+  hotOf: { fontSize: '13px', color: '#b8a472', marginLeft: '1px' },
+  label: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.4px', textTransform: 'uppercase', color: '#9d8c66', lineHeight: 1.35 },
+  statN: { fontSize: '21px', color: GOLD, lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)', whiteSpace: 'nowrap' },
+  more: {
+    alignSelf: 'center', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
+    border: '1px solid rgba(217,181,74,0.4)', borderRadius: '4px', padding: '6px 9px', cursor: 'pointer', whiteSpace: 'nowrap',
+  },
+  play: {
+    marginTop: 'auto', fontFamily: MONO, fontSize: '15px', letterSpacing: '4px', textTransform: 'uppercase', color: '#120e06',
+    background: 'linear-gradient(180deg, #f6dc8a, #d9b54a)', border: '1px solid #f0d27a', borderRadius: '6px', padding: '12px 20px', cursor: 'pointer',
+    boxShadow: '0 4px 18px rgba(217,181,74,0.3)',
+  },
+  // "How it was made", opened over the card so the card keeps its size
+  panel: {
+    position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', gap: '12px', padding: '14px 16px 16px', overflowY: 'auto',
+    background: 'linear-gradient(180deg, rgba(26,21,11,0.98), rgba(10,9,7,0.98))', borderTop: `2px solid ${GOLD}`,
+  },
+  closeBtn: { background: 'transparent', border: '1px solid rgba(217,181,74,0.5)', color: GOLD, borderRadius: '4px', width: '28px', height: '28px', cursor: 'pointer', fontSize: '13px', flexShrink: 0 },
+  allStats: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 12px' },
+  note: { margin: 0, fontSize: '13px', color: '#d8c89c', fontStyle: 'italic', lineHeight: 1.45 },
+  prompt: { display: 'grid', gap: '5px', justifyItems: 'start', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 6px 6px 0' },
+  promptText: { fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.4 },
+  tryBtn: { fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 11px', background: 'transparent', color: '#cdb4ff', border: '1px solid rgba(180,140,255,0.6)', borderRadius: '4px', cursor: 'pointer' },
+  credits: { fontFamily: MONO, fontSize: '10px', color: '#8f8064', lineHeight: 1.5 },
+  chip: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 },
+  chipArt: { width: '64px', aspectRatio: '16 / 9', flexShrink: 0, borderRadius: '4px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b', border: '1px solid rgba(240,210,122,0.45)', boxShadow: '0 2px 8px rgba(0,0,0,0.6)' },
+  chipTitle: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#f0e2bc', textShadow: '0 1px 3px #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  chipBy: { fontSize: '13px', color: '#b3a582', fontStyle: 'italic', textShadow: '0 1px 3px #000' },
+};

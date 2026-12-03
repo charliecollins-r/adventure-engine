@@ -4,6 +4,7 @@
     "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson (Eleven v4, ElevenLabs paid plan).",
     "id": "isolation",
     "title": "Isolation",
+    "generated_by": "scripts/build_scenario.py",
     "description": "Sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines. A four-room prison break, and a tunnel, in the style of a 1990 VGA adventure.",
     "tagline": "Four rooms. Sixty days. One way out.",
     "author": "Adventure Engine",
@@ -17,7 +18,32 @@
       "puzzle",
       "retro"
     ],
-    "version": "0.1"
+    "version": "0.1",
+    "made_by": "Made by AI agents",
+    "made_stats_title": "How it was made",
+    "made_stats": [
+      {
+        "n": "1",
+        "label": "prompt from a person"
+      },
+      {
+        "n": "43",
+        "label": "Gemini pictures a person made, from the agents' runbooks"
+      },
+      {
+        "n": "27",
+        "label": "voiced lines (about 4,000 ElevenLabs credits)"
+      },
+      {
+        "n": "2",
+        "label": "review rounds by an AI panel (the 3rd in progress)"
+      },
+      {
+        "n": "0",
+        "label": "of ~3,000 build-script lines written by a person"
+      }
+    ],
+    "made_note": "Agents designed, built, reviewed and fixed Isolation from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices."
   },
   "setting": {
     "initial_view": "cell",
@@ -1248,6 +1274,10 @@
       "padlock_snap": "audio/padlock_snap.mp3",
       "kroll_round": "audio/kroll_round.mp3",
       "door_clunk": "audio/door_clunk.mp3"
+    },
+    "pixel_art": {
+      "width": 480,
+      "height": 270
     }
   },
   "character": {
@@ -1286,9 +1316,9 @@
       }
     },
     "lip_sync": "always",
-    "frame_width": 55,
-    "frame_height": 99,
-    "scale": 2.5,
+    "frame_width": 67,
+    "frame_height": 124,
+    "scale": 2.0,
     "walk_speed": 130,
     "shadow": {
       "width": 52,
@@ -1352,6 +1382,7 @@
         "gus_crawl",
         "dunleavy_face",
         "kroll_face",
+        "kroll_day_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -1361,9 +1392,9 @@
         "cell_door",
         "door_window",
         "food_slot",
-        "door_gap",
         "tray",
         "shoes_face",
+        "door_gap",
         "bunk",
         "blanket",
         "bunk_sheet",
@@ -1388,7 +1419,7 @@
           "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."
         },
         {
-          "text": "Mornings, use the door: yard or showers, depending on the day.",
+          "text": "Mornings, the cell door opens: walk to it or knock, and you go out to the yard or the showers, depending on the day.",
           "when": [
             {
               "type": "flag_is",
@@ -1399,14 +1430,9 @@
               "type": "flag_not",
               "flag": "went_out",
               "value": "true"
-            },
-            {
-              "type": "flag_is",
-              "flag": "met_preacher",
-              "value": "true"
             }
           ],
-          "nudge": "Some things only happen outside this cell."
+          "nudge": "Somebody always comes by this door in the mornings. Maybe it opens for me, too."
         },
         {
           "text": "Nothing more today. Lie on the bunk to pass the night.",
@@ -1982,6 +2008,61 @@
           "nudge": "That slip in the morning was good news. Evenings, the door."
         },
         {
+          "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "dummy_head"
+            },
+            {
+              "type": "flag_not",
+              "flag": "dummy_made",
+              "value": "true"
+            }
+          ],
+          "nudge": "The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow."
+        },
+        {
+          "text": "Everything's ready. Skip the chow hall tonight: lie on the bunk and let the lights go out.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "dummy_head"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "dummy_made",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "nudge": "Tonight's the night. Let the day end."
+        },
+        {
           "text": "Mornings, use the door: yard or showers, depending on the day.",
           "when": [
             {
@@ -2211,6 +2292,7 @@
         "gus_crawl",
         "dunleavy_face",
         "kroll_face",
+        "kroll_day_face",
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
@@ -2377,30 +2459,58 @@
           {
             "x": 0.39,
             "y": 0.25,
-            "radius": 0.09,
+            "radius": 0.1,
             "color": [
               170,
               200,
               255
             ],
-            "alpha": 0.2,
-            "pulse_speed": 0.08,
-            "pulse_amount": 0.25,
+            "alpha": 0.26,
+            "pulse_speed": 0.11,
+            "pulse_amount": 0.35,
             "phase": 0
           },
           {
             "x": 0.48,
             "y": 0.8,
-            "radius": 0.28,
+            "radius": 0.3,
             "color": [
               150,
               180,
               255
             ],
-            "alpha": 0.1,
-            "pulse_speed": 0.06,
-            "pulse_amount": 0.3,
+            "alpha": 0.16,
+            "pulse_speed": 0.09,
+            "pulse_amount": 0.45,
             "phase": 2.0
+          },
+          {
+            "x": 0.885,
+            "y": 0.865,
+            "radius": 0.09,
+            "color": [
+              255,
+              214,
+              130
+            ],
+            "alpha": 0.3,
+            "pulse_speed": 0.33,
+            "pulse_amount": 0.65,
+            "phase": 0.5
+          },
+          {
+            "x": 0.876,
+            "y": 0.31,
+            "radius": 0.05,
+            "color": [
+              205,
+              222,
+              255
+            ],
+            "alpha": 0.26,
+            "pulse_speed": 0.8,
+            "pulse_amount": 0.55,
+            "phase": 1.2
           }
         ]
       },
@@ -2417,30 +2527,58 @@
               {
                 "x": 0.39,
                 "y": 0.25,
-                "radius": 0.09,
+                "radius": 0.1,
                 "color": [
                   170,
                   200,
                   255
                 ],
-                "alpha": 0.2,
-                "pulse_speed": 0.08,
-                "pulse_amount": 0.25,
+                "alpha": 0.26,
+                "pulse_speed": 0.11,
+                "pulse_amount": 0.35,
                 "phase": 0
               },
               {
                 "x": 0.48,
                 "y": 0.8,
-                "radius": 0.28,
+                "radius": 0.3,
                 "color": [
                   150,
                   180,
                   255
                 ],
-                "alpha": 0.1,
-                "pulse_speed": 0.06,
-                "pulse_amount": 0.3,
+                "alpha": 0.16,
+                "pulse_speed": 0.09,
+                "pulse_amount": 0.45,
                 "phase": 2.0
+              },
+              {
+                "x": 0.885,
+                "y": 0.865,
+                "radius": 0.09,
+                "color": [
+                  255,
+                  214,
+                  130
+                ],
+                "alpha": 0.3,
+                "pulse_speed": 0.33,
+                "pulse_amount": 0.65,
+                "phase": 0.5
+              },
+              {
+                "x": 0.876,
+                "y": 0.31,
+                "radius": 0.05,
+                "color": [
+                  205,
+                  222,
+                  255
+                ],
+                "alpha": 0.26,
+                "pulse_speed": 0.8,
+                "pulse_amount": 0.55,
+                "phase": 1.2
               },
               {
                 "x": 0.875,
@@ -2485,13 +2623,7 @@
           [760, 545],
           [860, 705],
           [110, 705]
-        ],
-        "depth_scale": {
-          "far_y": 545,
-          "far": 0.8,
-          "near_y": 705,
-          "near": 1.0
-        }
+        ]
       },
       "character": {
         "x": 430,
@@ -2943,7 +3075,8 @@
       ],
       "hints": [
         {
-          "text": "It's pitch black. Use the penlight: on anything."
+          "text": "It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
+          "nudge": "It's dark. You brought something for that."
         }
       ],
       "sprite_filter": "brightness(0.16) saturate(0.3)",
@@ -2952,29 +3085,43 @@
           {
             "x": 0.67,
             "y": 0.5,
-            "radius": 0.14,
+            "radius": 0.2,
             "color": [
               255,
               120,
               40
             ],
-            "alpha": 0.07,
-            "pulse_speed": 0.2,
-            "pulse_amount": 0.5,
+            "alpha": 0.14,
+            "pulse_speed": 0.24,
+            "pulse_amount": 0.6,
             "phase": 0
+          },
+          {
+            "x": 0.7,
+            "y": 0.62,
+            "radius": 0.1,
+            "color": [
+              255,
+              150,
+              60
+            ],
+            "alpha": 0.12,
+            "pulse_speed": 0.5,
+            "pulse_amount": 0.5,
+            "phase": 1.7
           },
           {
             "x": 0.1,
             "y": 0.72,
-            "radius": 0.09,
+            "radius": 0.12,
             "color": [
               150,
               180,
               255
             ],
-            "alpha": 0.08,
-            "pulse_speed": 0.06,
-            "pulse_amount": 0.3,
+            "alpha": 0.14,
+            "pulse_speed": 0.1,
+            "pulse_amount": 0.45,
             "phase": 0
           }
         ]
@@ -4250,6 +4397,54 @@
           ]
         },
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "showers"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The door bangs. \"Shower, Mulvaney. Hands through the slot.\" Cuffs on, and Kroll walks me down the tier himself."
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "tray"
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "set_view",
+              "view": "showers",
+              "sound": "door_clunk"
+            }
+          ]
+        },
+        {
           "verb": "hand",
           "when": [
             {
@@ -4290,7 +4485,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -4325,7 +4524,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\" His keys jingle off down the tier."
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "set_flag",
@@ -4347,7 +4550,11 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -4392,7 +4599,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -4427,7 +4638,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\" His keys jingle off down the tier."
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "set_flag",
@@ -4449,7 +4664,125 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
+              "type": "show_dialogue",
+              "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
+              "choices": [
+                {
+                  "label": "Yard. Yes. Fresh air.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "yard",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not today.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    }
+                  ]
+                }
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -4569,11 +4902,19 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\""
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -4693,11 +5034,151 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\""
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "chow_left",
+              "value": "0"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "dunleavy_face"
+            },
+            {
+              "type": "show_dialogue",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "choices": [
+                {
+                  "label": "Coming.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: noise. Trays. Voices. A room full of people."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "3"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "1"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "ate_chow",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "chow_hall",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not tonight.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -4732,7 +5213,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Didn't think so.\" The light moves on."
+                      "text": "\"Didn't think so.\" The light moves on.",
+                      "portrait": {
+                        "image": "portraits/kroll_night.png",
+                        "name": "Sgt. Kroll"
+                      }
                     }
                   ]
                 },
@@ -4751,7 +5236,11 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/kroll_night.png",
+                "name": "Sgt. Kroll"
+              }
             }
           ]
         },
@@ -4799,6 +5288,32 @@
         },
         {
           "verb": "move",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "went_out",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "time",
+                  "value": "night"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nobody's opening that door again till the morning count. The bunk's the quickest way to tomorrow."
+            }
+          ]
+        },
+        {
+          "verb": "move",
           "when": [],
           "then": [
             {
@@ -4824,8 +5339,30 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_day_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "kroll_day_face"
+                }
+              ]
+            },
+            {
               "type": "message",
-              "text": "I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names."
+              "text": "I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names.",
+              "portrait": {
+                "image": "portraits/kroll.png",
+                "name": "Sgt. Kroll"
+              }
             }
           ]
         },
@@ -4890,7 +5427,11 @@
             },
             {
               "type": "message",
-              "text": "I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\""
+              "text": "I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\"",
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             },
             {
               "type": "play_sound",
@@ -4898,7 +5439,11 @@
             },
             {
               "type": "message",
-              "text": "They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\""
+              "text": "They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             },
             {
               "type": "remove_item",
@@ -4972,7 +5517,11 @@
             },
             {
               "type": "message",
-              "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say."
+              "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say.",
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             },
             {
               "type": "play_sound",
@@ -4980,7 +5529,11 @@
             },
             {
               "type": "message",
-              "text": "He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\""
+              "text": "He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             },
             {
               "type": "remove_item",
@@ -5014,6 +5567,24 @@
             }
           ],
           "then": [
+            {
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_day_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "kroll_day_face"
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "It's Kroll on the door today. The marker's for Dunleavy's eyes only."
@@ -5140,7 +5711,11 @@
           "then": [
             {
               "type": "message",
-              "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, D-14!\""
+              "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, D-14!\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             }
           ]
         },
@@ -5196,12 +5771,12 @@
       "name": "Shoes",
       "description": "Shoes, the trusty, at the window with his food cart.",
       "position": {
-        "x": 833,
-        "y": 300
+        "x": 835,
+        "y": 288
       },
       "size": {
-        "width": 34,
-        "height": 159
+        "width": 10,
+        "height": 123
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -5237,11 +5812,19 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Heard my radio's playing in Ruiz's cell.\" Shoes shrugs. \"Hope it bought you something good, D-14.\""
+              "text": "\"Heard my radio's playing in Ruiz's cell.\" Shoes shrugs. \"Hope it bought you something good, D-14.\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             },
             {
               "type": "message",
-              "text": "\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning."
+              "text": "\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning.",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             },
             {
               "type": "set_flag",
@@ -5272,7 +5855,11 @@
           "then": [
             {
               "type": "message",
-              "text": "\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\""
+              "text": "\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             },
             {
               "type": "play_sound",
@@ -5314,7 +5901,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\""
+                      "text": "\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -5343,7 +5934,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\""
+                      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -5372,11 +5967,19 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\""
+                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     },
                     {
                       "type": "message",
-                      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+                      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -5431,11 +6034,19 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Keep your head up, D-14.\""
+                      "text": "\"Keep your head up, D-14.\"",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             }
           ]
         },
@@ -5466,11 +6077,19 @@
             },
             {
               "type": "message",
-              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\""
+              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             },
             {
               "type": "message",
-              "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\""
+              "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             },
             {
               "type": "play_sound",
@@ -5508,7 +6127,11 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Still dead, man. Them contacts are green as a frog.\" He hands it back."
+              "text": "\"Still dead, man. Them contacts are green as a frog.\" He hands it back.",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             }
           ]
         },
@@ -5519,7 +6142,11 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Getting there? It still don't play.\" He hands it back. That snapped tab, then."
+              "text": "\"Getting there? It still don't play.\" He hands it back. That snapped tab, then.",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              }
             }
           ]
         },
@@ -5536,12 +6163,13 @@
       ],
       "sprite": {
         "file": "sprites/face_shoes.png",
-        "frame_width": 34,
-        "frame_height": 119,
+        "frame_width": 5,
+        "frame_height": 47,
         "columns": 10,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 1.0
+        "scale": 2.0,
+        "hit_min": 60
       },
       "walk_to": {
         "x": 760,
@@ -5667,7 +6295,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky."
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -5702,7 +6334,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\" His keys jingle off down the tier."
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     },
                     {
                       "type": "set_flag",
@@ -5724,7 +6360,11 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -5844,11 +6484,19 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\""
+                      "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/dunleavy.png",
+                "name": "Officer Dunleavy"
+              }
             }
           ]
         },
@@ -5948,8 +6596,8 @@
       "name": "Breakfast Tray",
       "description": "A grey plastic tray on the open slot.",
       "position": {
-        "x": 796.2,
-        "y": 466.7
+        "x": 796,
+        "y": 464
       },
       "size": {
         "width": 152,
@@ -6058,8 +6706,8 @@
       ],
       "sprite": {
         "file": "sprites/food_slot_open.png",
-        "frame_width": 305,
-        "frame_height": 230,
+        "frame_width": 304,
+        "frame_height": 228,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7089,53 +7737,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7147,33 +7748,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -7312,53 +7978,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7370,33 +7989,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -7529,53 +8213,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -7587,33 +8224,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -7730,8 +8432,8 @@
       "name": "Dummy",
       "description": "A lumpy someone asleep under the blanket.",
       "position": {
-        "x": 208.8,
-        "y": 586.7
+        "x": 210,
+        "y": 581.3
       },
       "size": {
         "width": 317,
@@ -7790,8 +8492,8 @@
       ],
       "sprite": {
         "file": "sprites/dummy_in_bunk.png",
-        "frame_width": 635,
-        "frame_height": 320,
+        "frame_width": 624,
+        "frame_height": 316,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8260,53 +8962,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8318,33 +8973,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -8483,53 +9203,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8541,33 +9214,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -8700,53 +9438,6 @@
                   "view": "cell"
                 },
                 {
-                  "type": "message",
-                  "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "sched",
-                      "value": "showers"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\""
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Down the tier, Dunleavy's keys: yard day. If I want it."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "chow_privilege",
-                      "value": "pending"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "chow_privilege",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
-                    }
-                  ]
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -8758,33 +9449,98 @@
                       "type": "flag_not",
                       "flag": "shakedown_done",
                       "value": "true"
+                    },
+                    {
+                      "type": "has_item",
+                      "item": "steel_mirror"
                     }
                   ],
                   "then": [
                     {
+                      "type": "message",
+                      "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Shakedown",
+                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "has_item",
-                          "item": "steel_mirror"
+                          "type": "flag_is",
+                          "flag": "sched",
+                          "value": "showers"
                         }
                       ],
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Shakedown",
-                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                          "type": "message",
+                          "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock."
                         }
                       ],
                       "else": [
+                        {
+                          "type": "message",
+                          "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "pending"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "chow_privilege",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "mirror_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "shakedown_done",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "message",
                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."
                         },
                         {
                           "type": "message",
-                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."
+                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+                          "portrait": {
+                            "image": "portraits/kroll.png",
+                            "name": "Sgt. Kroll"
+                          }
                         },
                         {
                           "type": "set_flag",
@@ -9652,8 +10408,8 @@
         "y": 296.7
       },
       "size": {
-        "width": 17,
-        "height": 30
+        "width": 18,
+        "height": 29
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -9664,12 +10420,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/shelf_form.png",
-        "frame_width": 7,
-        "frame_height": 9,
+        "frame_width": 9,
+        "frame_height": 11,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -9815,8 +10571,8 @@
         "y": 296.7
       },
       "size": {
-        "width": 15,
-        "height": 23
+        "width": 16,
+        "height": 24
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -9827,12 +10583,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/shelf_toilet_paper.png",
-        "frame_width": 6,
-        "frame_height": 7,
+        "frame_width": 8,
+        "frame_height": 9,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -9913,7 +10669,7 @@
         "y": 331
       },
       "size": {
-        "width": 20,
+        "width": 18,
         "height": 16
       },
       "visual": {
@@ -9925,12 +10681,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/shelf_toothpaste.png",
-        "frame_width": 8,
-        "frame_height": 5,
+        "frame_width": 9,
+        "frame_height": 6,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -10734,8 +11490,8 @@
       "name": "Hole in the Wall",
       "description": "A black square into the crawlspace.",
       "position": {
-        "x": 521.2,
-        "y": 600
+        "x": 518,
+        "y": 597.3
       },
       "size": {
         "width": 222,
@@ -10953,8 +11709,8 @@
       ],
       "sprite": {
         "file": "sprites/grille_open.png",
-        "frame_width": 445,
-        "frame_height": 285,
+        "frame_width": 440,
+        "frame_height": 284,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -13011,7 +13767,7 @@
       "description": "A knotted grey sock on the mesh roof.",
       "position": {
         "x": 465,
-        "y": 78
+        "y": 77.3
       },
       "size": {
         "width": 55,
@@ -13147,12 +13903,12 @@
       },
       "sprite": {
         "file": "sprites/sock_on_roof.png",
-        "frame_width": 24,
-        "frame_height": 23,
+        "frame_width": 29,
+        "frame_height": 27,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -13956,12 +14712,12 @@
       ],
       "sprite": {
         "file": "sprites/dish_soap.png",
-        "frame_width": 10,
-        "frame_height": 7,
+        "frame_width": 12,
+        "frame_height": 9,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -14201,8 +14957,8 @@
       "name": "Screw Holes",
       "description": "Where the mirror used to hang.",
       "position": {
-        "x": 732.5,
-        "y": 376.7
+        "x": 731,
+        "y": 376
       },
       "size": {
         "width": 85,
@@ -14248,8 +15004,8 @@
       ],
       "sprite": {
         "file": "sprites/mirror_gone.png",
-        "frame_width": 170,
-        "frame_height": 355,
+        "frame_width": 172,
+        "frame_height": 356,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -14921,8 +15677,8 @@
       "name": "Open Gate",
       "description": "The gate, swung open.",
       "position": {
-        "x": 341.2,
-        "y": 656.7
+        "x": 341,
+        "y": 653.3
       },
       "size": {
         "width": 267,
@@ -14937,8 +15693,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gate_open.png",
-        "frame_width": 535,
-        "frame_height": 820,
+        "frame_width": 532,
+        "frame_height": 812,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -15776,12 +16532,12 @@
       ],
       "sprite": {
         "file": "sprites/chow_tank.png",
-        "frame_width": 65,
-        "frame_height": 34,
+        "frame_width": 81,
+        "frame_height": 42,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -16014,12 +16770,12 @@
       ],
       "sprite": {
         "file": "sprites/chow_ruiz.png",
-        "frame_width": 38,
-        "frame_height": 32,
+        "frame_width": 47,
+        "frame_height": 40,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -16082,7 +16838,7 @@
         "y": 612
       },
       "size": {
-        "width": 132,
+        "width": 130,
         "height": 253
       },
       "visual": {
@@ -16094,12 +16850,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_bail.png",
-        "frame_width": 53,
-        "frame_height": 76,
+        "frame_width": 65,
+        "frame_height": 95,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16112,7 +16868,7 @@
         "y": 612
       },
       "size": {
-        "width": 132,
+        "width": 130,
         "height": 253
       },
       "visual": {
@@ -16124,12 +16880,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_talk.png",
-        "frame_width": 53,
-        "frame_height": 76,
+        "frame_width": 65,
+        "frame_height": 95,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16142,7 +16898,7 @@
         "y": 600
       },
       "size": {
-        "width": 142,
+        "width": 140,
         "height": 240
       },
       "visual": {
@@ -16154,12 +16910,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_saw.png",
-        "frame_width": 57,
-        "frame_height": 72,
+        "frame_width": 70,
+        "frame_height": 90,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16184,12 +16940,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_back.png",
-        "frame_width": 97,
-        "frame_height": 36,
+        "frame_width": 121,
+        "frame_height": 45,
         "columns": 6,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16214,12 +16970,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_side.png",
-        "frame_width": 97,
-        "frame_height": 36,
+        "frame_width": 121,
+        "frame_height": 45,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16232,8 +16988,8 @@
         "y": 640
       },
       "size": {
-        "width": 152,
-        "height": 326
+        "width": 150,
+        "height": 325
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16244,12 +17000,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_slot.png",
-        "frame_width": 61,
-        "frame_height": 98,
+        "frame_width": 75,
+        "frame_height": 122,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16262,8 +17018,8 @@
         "y": 640
       },
       "size": {
-        "width": 152,
-        "height": 326
+        "width": 150,
+        "height": 325
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16274,12 +17030,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crouch.png",
-        "frame_width": 61,
-        "frame_height": 98,
+        "frame_width": 75,
+        "frame_height": 122,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16304,12 +17060,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crawl.png",
-        "frame_width": 64,
-        "frame_height": 87,
+        "frame_width": 80,
+        "frame_height": 109,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true,
         "loop": false
       },
@@ -16324,8 +17080,8 @@
         "y": 640
       },
       "size": {
-        "width": 128,
-        "height": 389
+        "width": 126,
+        "height": 386
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16336,12 +17092,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_mirror.png",
-        "frame_width": 56,
-        "frame_height": 127,
+        "frame_width": 63,
+        "frame_height": 145,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.3,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16354,8 +17110,8 @@
         "y": 600
       },
       "size": {
-        "width": 121,
-        "height": 367
+        "width": 120,
+        "height": 368
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16366,12 +17122,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_hook.png",
-        "frame_width": 56,
-        "frame_height": 127,
+        "frame_width": 60,
+        "frame_height": 138,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.17,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16380,12 +17136,12 @@
       "name": "Dunleavy",
       "description": "Dunleavy, at the door window.",
       "position": {
-        "x": 833,
-        "y": 300
+        "x": 835,
+        "y": 288
       },
       "size": {
-        "width": 34,
-        "height": 159
+        "width": 10,
+        "height": 123
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16396,12 +17152,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/face_dunleavy.png",
-        "frame_width": 34,
-        "frame_height": 119,
+        "frame_width": 5,
+        "frame_height": 47,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 1.0,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16410,12 +17166,12 @@
       "name": "Kroll",
       "description": "Kroll, at the door window.",
       "position": {
-        "x": 841,
-        "y": 300
+        "x": 839,
+        "y": 288
       },
       "size": {
-        "width": 34,
-        "height": 159
+        "width": 10,
+        "height": 123
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16426,12 +17182,42 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/face_kroll_night.png",
-        "frame_width": 34,
-        "frame_height": 119,
+        "frame_width": 5,
+        "frame_height": 47,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 1.0,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "kroll_day_face",
+      "name": "Kroll",
+      "description": "Kroll, at the door window.",
+      "position": {
+        "x": 835,
+        "y": 288
+      },
+      "size": {
+        "width": 10,
+        "height": 123
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/face_kroll.png",
+        "frame_width": 5,
+        "frame_height": 47,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16441,7 +17227,7 @@
       "description": "A steel spoon left on the table.",
       "position": {
         "x": 240,
-        "y": 556.7
+        "y": 554.7
       },
       "size": {
         "width": 65,
@@ -16456,8 +17242,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/spoon_on_table.png",
-        "frame_width": 130,
-        "frame_height": 65,
+        "frame_width": 128,
+        "frame_height": 68,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -16470,8 +17256,8 @@
       "name": "Dunleavy",
       "description": "Dunleavy, outside the gate.",
       "position": {
-        "x": 107.5,
-        "y": 700
+        "x": 108,
+        "y": 701.3
       },
       "size": {
         "width": 125,
@@ -16630,12 +17416,12 @@
       ],
       "sprite": {
         "file": "sprites/dunleavy_smoke.png",
-        "frame_width": 50,
-        "frame_height": 160,
+        "frame_width": 64,
+        "frame_height": 201,
         "columns": 20,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -16643,8 +17429,8 @@
       "name": "Camera",
       "description": "A security camera on a pole.",
       "position": {
-        "x": 606.25,
-        "y": 220
+        "x": 609,
+        "y": 218.7
       },
       "size": {
         "width": 85,
@@ -16659,12 +17445,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/yard_camera.png",
-        "frame_width": 34,
-        "frame_height": 30,
+        "frame_width": 46,
+        "frame_height": 42,
         "columns": 14,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true,
         "sync_cycle": "camera_sweep"
       }
@@ -16674,8 +17460,8 @@
       "name": "Fan",
       "description": "An extractor fan behind bars.",
       "position": {
-        "x": 103.75,
-        "y": 153.3
+        "x": 104,
+        "y": 152
       },
       "size": {
         "width": 38,
@@ -16690,12 +17476,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/shower_fan.png",
-        "frame_width": 15,
-        "frame_height": 26,
+        "frame_width": 18,
+        "frame_height": 32,
         "columns": 4,
         "rows": 1,
         "frame_rate": 8,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16704,8 +17490,8 @@
       "name": "Drips",
       "description": "Water dripping.",
       "position": {
-        "x": 478.75,
-        "y": 346.7
+        "x": 479,
+        "y": 344
       },
       "size": {
         "width": 78,
@@ -16720,12 +17506,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/shower_drips.png",
-        "frame_width": 31,
-        "frame_height": 64,
+        "frame_width": 38,
+        "frame_height": 79,
         "columns": 4,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16735,7 +17521,7 @@
       "description": "Shoes, behind the counter.",
       "position": {
         "x": 600,
-        "y": 393.3
+        "y": 394.7
       },
       "size": {
         "width": 108,
@@ -16823,12 +17609,12 @@
       ],
       "sprite": {
         "file": "sprites/chow_shoes.png",
-        "frame_width": 43,
-        "frame_height": 48,
+        "frame_width": 53,
+        "frame_height": 60,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -16836,8 +17622,8 @@
       "name": "Guard",
       "description": "The CO at the detector.",
       "position": {
-        "x": 765,
-        "y": 513.3
+        "x": 764,
+        "y": 512
       },
       "size": {
         "width": 138,
@@ -16986,12 +17772,12 @@
       ],
       "sprite": {
         "file": "sprites/chow_guard.png",
-        "frame_width": 55,
-        "frame_height": 84,
+        "frame_width": 68,
+        "frame_height": 105,
         "columns": 15,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5
+        "scale": 2.0
       }
     },
     {
@@ -17046,12 +17832,12 @@
       ],
       "sprite": {
         "file": "sprites/drone_flyin.png",
-        "frame_width": 260,
-        "frame_height": 80,
+        "frame_width": 325,
+        "frame_height": 100,
         "columns": 32,
         "rows": 1,
         "frame_rate": 8,
-        "scale": 2.5,
+        "scale": 2.0,
         "loop": false
       }
     },
@@ -17258,12 +18044,12 @@
       ],
       "sprite": {
         "file": "sprites/shower_guards.png",
-        "frame_width": 72,
-        "frame_height": 112,
+        "frame_width": 90,
+        "frame_height": 140,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5
+        "scale": 2.0
       }
     }
   ],
@@ -17339,12 +18125,12 @@
       "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
       "sprite": {
         "file": "sprites/face_kroll_night.png",
-        "frame_width": 34,
-        "frame_height": 119,
+        "frame_width": 5,
+        "frame_height": 47,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 1.0
+        "scale": 2.0
       },
       "stops": [
         {
@@ -17354,8 +18140,8 @@
           "enter": 0,
           "leave": 6,
           "path": [
-            [841, 300],
-            [841, 300]
+            [839, 288],
+            [839, 288]
           ],
           "safe_when": [
             {

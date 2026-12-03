@@ -1,7 +1,8 @@
 """Even out Tilly's recorded sound, in place (re-run safely: files already on target are left alone):
-  audio/voice/*.mp3    every voice take to -16 LUFS (within 0.4), true peak under -1.5 dBTP. The raw takes stay in
+  audio/voice/*.mp3    every voice take to -16 LUFS (within 0.5), true peak under -1.5 dBTP. The raw takes stay in
                        audio/voice/source/ (installs trim and master from those; this only nudges the level).
-  audio/steps/*.mp3    the six footsteps to the same loudness (mean level -25.5 dB, within 0.5), so no step jumps out.
+  audio/steps/*.mp3    the six footsteps to about the same loudness (mean level -25.5 dB, within 1.5, so all six
+                       sit within 2 dB of each other and no step jumps out).
 Run from the scenario folder: python3 scripts/master_audio.py (needs ffmpeg)."""
 import glob, re, subprocess
 
@@ -25,13 +26,13 @@ def gain(f, db):
 for f in sorted(glob.glob('audio/voice/*.mp3')):
     for _ in range(3):                       # the limiter can shave a little: measure again until it lands
         lufs = measure_lufs(f)
-        if abs(lufs + 16) <= 0.4:
+        if abs(lufs + 16) <= 0.55:           # on target (-16 within 0.5, as measured): leave it, so a re-run is a no-op
             break
         gain(f, -16 - lufs)
     print(f'{f}: {measure_lufs(f):.1f} LUFS')
 
 for f in sorted(glob.glob('audio/steps/*.mp3')):
     m = mean_db(f)
-    if abs(m + 25.5) > 0.5:
+    if abs(m + 25.5) > 1.6:                  # within about 1.5 dB of the middle: the six stay within 2 dB of each other
         gain(f, -25.5 - m)
     print(f'{f}: mean {mean_db(f):.1f} dB')

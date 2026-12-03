@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap } from '../pixelArt';
 import { talkSignal } from '../talkSignal';
 import type { ObjectSprite, CharacterShadow } from '../engine/types';
 import { Mouth } from './Mouth';
+import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
 import { TetherLine } from './TetherLine';
 
@@ -64,9 +66,11 @@ export function SpriteObject({
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
   // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
   const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
-  const talking = !!sprite.talk && mouthOpen !== null;
+  // sprite.talk_overlay wins: the frame keeps animating and only the mouth patch changes (TalkOverlayPatch below)
+  const talking = !!sprite.talk && !sprite.talk_overlay && mouthOpen !== null;
   const file = talking ? sprite.talk!.file : sprite.file;
   const rows = talking ? sprite.talk!.rows : sprite.rows;
+  useEffect(() => { preloadOverlay(scenarioId, sprite.talk_overlay); }, [scenarioId, sprite.talk_overlay?.file]);
   useEffect(() => { if (sprite.talk) { const img = new Image(); img.src = resolveAsset(scenarioId, sprite.talk.file); } }, [scenarioId, sprite.talk?.file]);
   const talkRow = talking ? Math.round(Math.max(0, Math.min(1, mouthOpen ?? 0)) * (sprite.talk!.rows - 1)) : 0;
 
@@ -88,8 +92,9 @@ export function SpriteObject({
 
   const renderW = fw * scale;
   const renderH = fh * scale;
-  const screenX = x * scaleX;
-  const screenY = y * scaleY;
+  const snap = useGridSnap();
+  const screenX = snap(x * scaleX);
+  const screenY = snap(y * scaleY);
   const shownFrame = fixedFrame ?? currentFrame;
   const bgX = -(shownFrame * fw);
   const sheetW = columns * fw * scale;
@@ -97,7 +102,7 @@ export function SpriteObject({
 
   const style: CSSProperties = {
     position: 'absolute',
-    left: `${screenX - (renderW / 2)}px`,
+    left: `${snap(screenX - (renderW / 2))}px`,
     top: `${screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
@@ -131,6 +136,11 @@ export function SpriteObject({
     zIndex: layerZ !== undefined ? 1 : 4,
   } : null;
 
+  const mouthLayer = sprite.talk_overlay
+    ? <TalkOverlayPatch overlay={sprite.talk_overlay} scenarioId={scenarioId} baseColumns={columns} baseRows={1}
+        column={shownFrame} row={0} openness={mouthOpen} scale={scale} />
+    : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />;
+
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onClick();
@@ -145,8 +155,8 @@ export function SpriteObject({
           frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />
       )}
       {passThrough
-        ? <div data-patrol={patrolId} style={style}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>
-        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />}</div>}
+        ? <div data-patrol={patrolId} data-sprite-object={objectId} data-frame={shownFrame} style={style}>{mouthLayer}</div>
+        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{mouthLayer}</div>}
       {/* sprite.hit_min: a small pickup gets an invisible click pad at least this big (960x720 units), centred on it */}
       {!passThrough && sprite.hit_min && (() => {
         const w = Math.max(renderW, sprite.hit_min * scaleX), h = Math.max(renderH, sprite.hit_min * scaleY);

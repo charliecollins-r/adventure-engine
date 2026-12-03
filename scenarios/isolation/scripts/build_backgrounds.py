@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Isolation's rooms: force the 1990 VGA look on Gemini's pictures.
+"""Isolation's rooms on their own pixel grid.
 
 Reads backgrounds/raw/<room>_raw.webp (the owner's Gemini pictures, kept as they arrived) and writes
-backgrounds/<room>.webp, pixelated: 384x216 game pixels, a 48-colour palette, hard 5x pixels at 1920x1080.
+backgrounds/<room>.webp: 480x270 game pixels, hard 4x pixels at 1920x1080. The pictures are already pixel
+art (about 2.87 raw pixels a cell), so each cell is read at its centre (scripts/pixgrid.py) with the
+painting's own colours. An earlier version averaged them onto a 384x216 grid that didn't line up with the
+painting's and cut them to 48 colours: everything came out blurry.
 Run from the scenario folder: python3 scripts/build_backgrounds.py
 """
-import cv2, numpy as np
+import numpy as np
 from PIL import Image
+from pixgrid import grid_of, sample
 
-LOW = (384, 216)      # one game pixel = 5 screen pixels at 1920x1080
+LOW = (480, 270)      # one game pixel = 4 screen pixels at 1920x1080
 OUT = (1920, 1080)
-COLOURS = 48
 
 # Painted things that a sprite replaces, painted out on the game-pixel grid: (x0, y0, x1, y1) game px, each row
 # refilled with the colour just left of the box (flat sky). The yard's camera head is the yard_camera sprite.
-ERASE = {'yard': [(218, 30, 253, 52)]}
+DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
+ERASE = {'yard': [(272, 37, 317, 65)]}
 
 def pixelate(rgb, room=None):
-    img = Image.fromarray(rgb).resize(LOW, Image.BOX)
-    img = img.quantize(colors=COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+    sx, sy, ox, oy = grid_of(rgb)
+    cells = sample(rgb, sx, sy, ox, oy)
+    a = np.zeros((LOW[1], LOW[0], 3), np.uint8)              # centre the cells on the 480x270 grid, edges repeated
+    h, w = min(cells.shape[0], LOW[1]), min(cells.shape[1], LOW[0])
+    y0, x0 = (LOW[1] - h) // 2, (LOW[0] - w) // 2
+    a[y0:y0 + h, x0:x0 + w] = cells[:h, :w]
+    a[:y0] = a[y0]; a[y0 + h:] = a[y0 + h - 1]; a[:, :x0] = a[:, x0:x0 + 1]; a[:, x0 + w:] = a[:, x0 + w - 1:x0 + w]
+    img = Image.fromarray(a)
     if room in ERASE:
-        a = np.asarray(img).copy()
         for x0, y0, x1, y1 in ERASE[room]:
             a[y0:y1, x0:x1] = a[y0:y1, x0 - 1:x0]
         img = Image.fromarray(a)
@@ -32,7 +41,7 @@ MERGES = {'chow_hall': ('backgrounds/raw/chow_hall_original.webp', 'backgrounds/
 
 def merge(original, edit, box):
     o = Image.open(original).convert('RGB')
-    e = Image.open(edit).convert('RGB').resize(o.size, Image.LANCZOS)
+    e = Image.open(edit).convert('RGB').crop((0, 0) + o.size)   # Gemini returns 1377 wide: crop the extra column, never resample pixel art
     o.paste(e.crop(box), box[:2])
     return o
 
@@ -44,3 +53,7 @@ if __name__ == '__main__':
         name = os.path.basename(raw)[:-len('_raw.webp')]
         pixelate(np.asarray(Image.open(raw).convert('RGB')), name).save(f'backgrounds/{name}.webp', lossless=True)
         print('wrote', f'backgrounds/{name}.webp')
+    # the pipe chase before the penlight: the lit tunnel at about a ninth of its light (same grid, same pixels)
+    lit = np.asarray(Image.open('backgrounds/chase.webp').convert('RGB')).astype(float)
+    Image.fromarray(np.round(lit * DARK).astype(np.uint8)).save('backgrounds/chase_dark.webp', lossless=True)
+    print('wrote backgrounds/chase_dark.webp')

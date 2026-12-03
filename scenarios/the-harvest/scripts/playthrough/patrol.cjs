@@ -12,6 +12,9 @@ async function fresh({ search = true, grace = false } = {}) {
   if (search) await g.p.evaluate((grace) => { const e = window.__engine; e.advanceClock(40 - e.getClock());
     e.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }, { type: 'set_flag', flag: 'curator_seen_in_hold', value: 'true' }]
       .concat(grace ? [] : [{ type: 'set_flag', flag: 'drone_grace', value: 'true' }])); e.advanceClock(0.001); window.__bump(); }, grace);
+  // the clock only runs once he is in control (after the wake-up's stand) and not while a voice plays: wait for it to tick
+  { const t0 = Date.now(); let c = await g.p.evaluate(() => window.__engine.getClock());
+    while (Date.now() - t0 < 25000) { await g.p.waitForTimeout(300); const n = await g.p.evaluate(() => window.__engine.getClock()); if (n > c) break; c = n; } }
   await unheld(g);
   await g.p.evaluate(() => { window.__plays = []; const orig = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); return orig.call(this).catch(() => {}); }; });
   return g;

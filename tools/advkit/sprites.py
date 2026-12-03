@@ -10,6 +10,7 @@ The pipeline, in the order a build script uses it:
     6. sheet      loop(cells, order) (loops are columns), grid(rows)
     7. colours    palette(imgs, n) one palette per character; pixelate()/snap_to_grid() for pixel-art games
     8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits)
+    9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -31,7 +32,7 @@ __all__ = [
     "drop_ground_line", "strip_thin", "split_touching", "components", "rgba", "frames", "crop_to_content",
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
     "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
-    "upscale", "behind", "lattice", "merge_edit", "changed_only",
+    "upscale", "behind", "lattice", "merge_edit", "changed_only", "talk_overlay",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -467,3 +468,74 @@ def changed_only(base, edit, threshold=60, ignore=()):
     for x0, y0, x1, y1 in ignore:
         changed[y0:y1, x0:x1] = False
     return np.dstack([e, changed * 255]).astype(np.uint8)
+
+
+# ── talking ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, threshold=24, pad=2, out=None):
+    """Cut a full talking sheet (the base sheet repeated once per mouth shape: `shapes` rows of `columns` frames,
+    row 0 closed to the last row wide open) down to the mouth patches, for a sprite's `talk_overlay`.
+
+    For each column, every pixel whose RGBA differs from the base frame by more than `threshold` (largest channel)
+    in any shape row is part of the mouth; the patch is the box around them, grown by `pad`. All patches share one
+    size (the largest box, clamped to the frame), so the overlay sheet is `columns` x `shapes` patches. When every
+    column's patch is the same picture, the sheet is a single column and the anchors are still one per base column.
+
+    base_sheet, talk_sheet: RGBA arrays or paths (base is columns x 1 frames; talk is columns x shapes).
+    Returns (overlay_rgba, spec): spec is the JSON for `talk_overlay` minus `file`:
+    {frame_width, frame_height, shapes, columns, anchor: [[x, y] per base column]} (top-left of the patch in the
+    base frame). With `out=path` it also saves the sheet there and puts the path in spec["file"].
+    """
+    def rgba_of(src):
+        if isinstance(src, str):
+            return np.asarray(Image.open(src).convert("RGBA"))
+        a = np.asarray(src)
+        return a if a.shape[2] == 4 else np.dstack([a, np.full(a.shape[:2], 255, a.dtype)])
+    base = rgba_of(base_sheet).astype(np.int16)
+    talk = rgba_of(talk_sheet).astype(np.int16)
+    if base.shape[0] < frame_h or base.shape[1] < columns * frame_w:
+        raise ValueError(f"base sheet {base.shape[1]}x{base.shape[0]} is smaller than {columns} frames of {frame_w}x{frame_h}")
+    if talk.shape[0] < shapes * frame_h or talk.shape[1] < columns * frame_w:
+        raise ValueError(f"talk sheet {talk.shape[1]}x{talk.shape[0]} is smaller than {columns}x{shapes} frames of {frame_w}x{frame_h}")
+
+    def frame(sheet, c, r):
+        return sheet[r * frame_h:(r + 1) * frame_h, c * frame_w:(c + 1) * frame_w]
+
+    boxes = []
+    for c in range(columns):
+        b = frame(base, c, 0)
+        diff = np.zeros((frame_h, frame_w), bool)
+        for r in range(shapes):
+            diff |= np.abs(frame(talk, c, r) - b).max(2) > threshold
+        ys, xs = np.nonzero(diff)
+        if len(xs) == 0:
+            boxes.append(None)
+            continue
+        boxes.append((max(0, xs.min() - pad), max(0, ys.min() - pad),
+                      min(frame_w, xs.max() + 1 + pad), min(frame_h, ys.max() + 1 + pad)))
+    found = [b for b in boxes if b]
+    if not found:
+        raise ValueError("the talking sheet is the same as the base: no mouth found")
+    pw = min(frame_w, max(b[2] - b[0] for b in found))
+    ph = min(frame_h, max(b[3] - b[1] for b in found))
+    anchors, patches = [], []
+    for c, b in enumerate(boxes):
+        if b is None:                                   # no change in this column: borrow a neighbour's spot
+            b = next(x for x in boxes[c:] + boxes[:c][::-1] if x)
+        cx, cy = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2  # centre the shared size on this column's box, keep it inside
+        x0 = int(min(max(0, cx - pw // 2), frame_w - pw))
+        y0 = int(min(max(0, cy - ph // 2), frame_h - ph))
+        anchors.append([x0, y0])
+        patches.append([frame(talk, c, r)[y0:y0 + ph, x0:x0 + pw] for r in range(shapes)])
+    same = all(np.array_equal(np.stack(p), np.stack(patches[0])) for p in patches[1:])
+    cols_out = 1 if same else columns
+    sheet = np.zeros((shapes * ph, cols_out * pw, 4), np.uint8)
+    for c in range(cols_out):
+        for r in range(shapes):
+            sheet[r * ph:(r + 1) * ph, c * pw:(c + 1) * pw] = patches[c][r]
+    spec = {"frame_width": int(pw), "frame_height": int(ph), "shapes": int(shapes), "columns": int(cols_out),
+            "anchor": anchors}
+    if out:
+        save(sheet, out)
+        spec = {"file": out, **spec}
+    return sheet, spec

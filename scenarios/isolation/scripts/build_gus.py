@@ -2,8 +2,10 @@
 """Gus's sprite sheets from the owner's Gemini sheets (art Steps 11 to 18), on the rooms' pixel grid.
 
 Keys out the blue, separates the frames, scales every sheet to Gus's size (Gemini draws each sheet at
-its own size), lines the frames up, and reduces everything to one 32-colour palette. The rooms are
-384x216 game pixels, so every sheet is drawn at scale 2.5 and lands pixel-exact on the backgrounds.
+its own size), and lines the frames up. Gemini's sheets are already pixel art (about 5.3 raw pixels a
+cell), so each cell is read at its centre (scripts/pixgrid.py) with the sheet's own colours, never averaged:
+averaging onto a grid that doesn't line up is what made him blurry. The rooms are 480x270 game pixels, so
+every sheet is drawn at scale 2.0 and lands pixel-exact on the backgrounds.
 
 Writes (run from the scenario folder):
   sprites/gus_idle.png   12 columns x 3 rows (down, right, up): a baked idle loop
@@ -20,10 +22,11 @@ and prints the frame sizes and object fields.
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from pixgrid import grid_of, sample
 
-TARGET = 96           # standing body height in game pixels (about 240 screen pixels in the 960x540 picture)
-KNEEL = 70            # kneeling height
-LIE = 92              # lying length, head to toe
+TARGET = 120          # standing body height in game pixels (about 240 screen pixels in the 960x540 picture)
+KNEEL = 87.5          # kneeling height
+LIE = 115             # lying length, head to toe
 PAD = 2
 IDLE_LOOP = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 3]
 WALK_STEPS = 6        # rows with 5 frames are spread over 6 steps
@@ -49,26 +52,26 @@ def frames(path, count=None):
         rgba = np.zeros(m.shape + (4,), np.uint8)
         rgba[..., :3] = a[sl]
         rgba[..., 3] = m * 255
-        out.append(((sl[0].start // 200, sl[1].start), rgba))     # reading order: rows, then left to right
+        out.append(((sl[0].start // 200, sl[1].start), (rgba, (sl[0].start, sl[1].start))))   # reading order: rows, then left to right
     return [f for _, f in sorted(out, key=lambda t: t[0])]
 
-def shrink(rgba, k):
-    h, w = rgba.shape[:2]
-    size = (max(1, round(w * k)), max(1, round(h * k)))
-    rgb = Image.fromarray(rgba[..., :3]).resize(size, Image.BOX)
-    al = np.asarray(Image.fromarray(rgba[..., 3]).resize(size, Image.BOX)) >= 128
-    out = np.zeros((size[1], size[0], 4), np.uint8)
-    out[..., :3] = np.asarray(rgb)
-    out[..., 3] = al * 255
+def shrink(rgba, k, grid, off):
+    """One game pixel per cell of the sheet's grid (step 1/k raw pixels), read at the cell's centre."""
+    step = 1 / k; _, _, ox, oy = grid
+    out = sample(rgba, step, step, ox - off[1], oy - off[0]).copy()
+    out[..., 3] = (out[..., 3] >= 128) * 255
+    al = out[..., 3] > 0
     tint = al & (out[..., 2].astype(int) - np.maximum(out[..., 0], out[..., 1]) > 30)   # blue-screen fringe
     out[tint, :3] = (40, 34, 40)
     return out
 
 def sized(path, target, measure='h', count=None):
     fs = frames(path, count)
-    ref = (max(f.shape[0] for f in fs) if measure == 'max' else
-           np.median([f.shape[0] if measure == 'h' else f.shape[1] for f in fs]))
-    return [shrink(f, target / ref) for f in fs]
+    ref = (max(f.shape[0] for f, _ in fs) if measure == 'max' else
+           np.median([f.shape[0] if measure == 'h' else f.shape[1] for f, _ in fs]))
+    k = target / ref
+    g = grid_of(np.asarray(Image.open(path).convert('RGB')), 1 / k)
+    return [shrink(f, k, g, off) for f, off in fs]
 
 def place(f, W, H, anchor='head'):
     """Into a W x H cell, feet on the bottom row; 'head' keeps the head still, 'left'/'right' an edge."""
@@ -102,13 +105,17 @@ talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)
 kneel = sized('sprites/raw/gus_kneel_raw.webp', KNEEL)
 lie = sized('sprites/raw/gus_lie_raw.webp', LIE, measure='w')
 saw = sized('sprites/raw/gus_saw_raw.webp', KNEEL)                 # kneeling from behind, sawing
-arm = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08) # mirror up, tilt, reach up with the line, pull down (arm above the head)
+# mirror up, tilt, reach up with the line, pull down (arm above the head). Each pose is built at the size it is shown
+# (scale 2.0, one sprite pixel per game pixel), so its pixels are the room's pixels.
+arm_m = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.3 / 2.5)
+arm_h = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.17 / 2.5)
 slot = sized('sprites/raw/gus_slot_raw.webp', TARGET, measure='max')   # push through the slot, crouch and listen, stand
 
 # Crawling into the hole: Gemini drew the hole as a black square behind him. Cut every frame the same size,
 # centred on the square (the first, kneeling, frame on him), so the square lands on the painted hole.
 def crawl_frames():
     a = np.asarray(Image.open('sprites/raw/gus_crawl_raw.webp').convert('RGB')).astype(int)
+    g = grid_of(a.astype(np.uint8), 1 / CRAWL_K)
     blue = (a[..., 2] > 140) & (a[..., 2] - a[..., 0] > 90) & (a[..., 2] - a[..., 1] > 90)
     out = []
     for cx in CRAWL_CX:
@@ -116,11 +123,11 @@ def crawl_frames():
         rgba = np.zeros((CRAWL_Y1 - CRAWL_Y0, CRAWL_W, 4), np.uint8)
         rgba[..., :3] = a[CRAWL_Y0:CRAWL_Y1, x0:x1]
         rgba[..., 3] = (~blue[CRAWL_Y0:CRAWL_Y1, x0:x1]) * 255
-        out.append(shrink(rgba, CRAWL_K))
+        out.append(shrink(rgba, CRAWL_K, g, (CRAWL_Y0, x0)))
     return out
 CRAWL_CX = [201, 541, 874, 1203]          # the kneeling figure, then the square's centre in each frame
 CRAWL_W, CRAWL_Y0, CRAWL_Y1 = 330, 150, 600
-CRAWL_K = 40.4 / 208                      # the square (208 raw pixels) = the painted hole (101 units = 40.4 game pixels)
+CRAWL_K = 50.5 / 208                      # the square (208 raw pixels) = the painted hole (101 units = 50.5 game pixels)
 crawl = crawl_frames()
 lie = [np.ascontiguousarray(f[:, ::-1]) for f in lie[:3]] + lie[3:]   # Gemini drew him head-left: the pillow is on the right
 
@@ -137,9 +144,10 @@ sheets = {
 KW, KH = max(f.shape[1] for f in kneel) + 2 * PAD, max(f.shape[0] for f in kneel) + PAD
 sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # lean in, scoop
 sheets['gus_kneel_talk'] = grid([[place(kneel[2], KW, KH, 'left')]])                       # head down to the bowl
-AW, AH = max(f.shape[1] for f in arm) + 2 * PAD, max(f.shape[0] for f in arm) + PAD
-sheets['gus_mirror'] = grid([[place(arm[i], AW, AH) for i in (0, 1)]])
-sheets['gus_hook'] = grid([[place(arm[i], AW, AH) for i in (2, 3)]])
+AW, AH = max(f.shape[1] for f in arm_m) + 2 * PAD, max(f.shape[0] for f in arm_m) + PAD
+sheets['gus_mirror'] = grid([[place(arm_m[i], AW, AH) for i in (0, 1)]])
+HW, HH = max(f.shape[1] for f in arm_h) + 2 * PAD, max(f.shape[0] for f in arm_h) + PAD
+sheets['gus_hook'] = grid([[place(arm_h[i], HW, HH) for i in (2, 3)]])
 OW, OH = max(f.shape[1] for f in slot) + 2 * PAD, max(f.shape[0] for f in slot) + PAD
 sheets['gus_slot'] = grid([[place(slot[0], OW, OH)]])
 sheets['gus_crouch'] = grid([[place(slot[1], OW, OH)]])
@@ -150,12 +158,7 @@ LW, LH = max(f.shape[1] for f in lie) + 2 * PAD, max(f.shape[0] for f in lie) + 
 sheets['gus_lie_back'] = grid([[place(lie[i], LW, LH, 'right') for i in (0, 0, 0, 1, 2, 2)]])   # eyes open, then closing
 sheets['gus_lie_side'] = grid([[place(lie[3], LW, LH, 'right')]])                                # asleep on his side
 
-# one 32-colour palette for all of Gus
-flat = np.concatenate([s[..., :3].reshape(-1, 3)[s[..., 3].reshape(-1) > 0] for s in sheets.values()])
-side = int(np.ceil(np.sqrt(len(flat))))
-sample = np.zeros((side * side, 3), np.uint8); sample[:len(flat)] = flat
-pal = Image.fromarray(sample.reshape(side, side, 3)).quantize(colors=32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+# the sheets' own colours (no palette cut: the cells already hold Gemini's flat pixel-art colours)
 for name, img in sheets.items():
-    q = np.asarray(Image.fromarray(img[..., :3]).quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB'))
-    Image.fromarray(np.dstack([q, img[..., 3]]).astype(np.uint8), 'RGBA').save(f'sprites/{name}.png')
-print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; arm {AW}x{AH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} (all drawn at scale 2.5)')
+    Image.fromarray(img.astype(np.uint8), 'RGBA').save(f'sprites/{name}.png')
+print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; hook {HW}x{HH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} (all drawn at scale 2.0)')
