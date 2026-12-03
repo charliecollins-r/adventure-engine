@@ -288,11 +288,14 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                                                 "Walk with the wind, freeze in the still, and use the shadows of the pillars and alcoves. You start again from the ledge.")]})
     # the Keth-Vari in the dwellings (ally), or seen once on a far perch (indifferent); the enemy has left false marks
     add(obj('v6_keth', 'The Keth-Vari', 'The four-armed prisoner from upstairs, perched on a rib.', (800, 470, 90, 80),
-            [it('look', [msg('The Keth-Vari, perched on a rib among the honeycomb homes, as at ease here as anywhere. It knows these people. "Wall-mothers," it says, and makes a breathing sound that might be a laugh.')]),
-             it('talk', [msg('"You came down after all." Four hands take your map and scratch the torn half onto it: the ducts, the folds, a curl for the court where the wall-mother sits. '
-                             '"She wants three things of you. To speak her way. To give up what the Choir put on you. And a promise." It taps the tag on your wrist. "That, first."'),
+            [it('look', [msg('The Keth-Vari, perched among the honeycomb homes, as at ease here as anywhere.'),
+                         tele('Wall-mothers. They took me in. They will take you in too, if you are polite.')]),
+             it('talk', [tele('You came down after all.'),
+                         msg('Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court.'),
+                         tele('She wants three things. Speak her way. Give up the Choir\'s mark. A promise.'),
+                         msg('It taps my tag.'), tele('That, first.'),
                          flag('keth_marks'), {'type': 'add_score', 'points': 2, 'id': 'v6_keth_marks'}]),
-             it('hand', [msg('It clasps your hand in two of its four. "Go on. They\'re watching you."')])],
+             it('hand', [msg('It clasps my hand in two of its four.'), tele('Go on. They are watching you.')])],
             visible=True, walk_to={'x': 820, 'y': 660}), vid(warren[2]))
     s['events'].append({'id': 'v6_keth_show', 'one_shot': False, 'trigger': {'type': 'view_is', 'view': vid(warren[2])},
                         'effects': [{'type': 'conditional_effect', 'when': [is_('keth_path', 'ally')], 'then': [{'type': 'show_object', 'object': 'v6_keth'}],
@@ -458,7 +461,8 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
         it('look', [msg('The border stands open, a ring of relaxed muscle. Heat breathes through it from the Core.')]),
         it('move', [msg('The wall won\'t open for a stranger.')], when=[not_('vesk_allied')]),
         it('move', [{'type': 'conditional_effect', 'when': [is_('keth_path', 'ally')], 'then': [{'type': 'add_item', 'item': 'claw_ring'},
-                     msg('At the border the Keth-Vari catches up with you, bends one of its own claws into a ring and presses it onto your finger. "I stay with the wall-mothers. We\'ll fight them from in here. Go."')]}]
+                     msg('At the border the Keth-Vari catches up, bends one of its own claws into a ring and presses it onto my finger.'),
+                     tele('I stay with the wall-mothers. We will fight them from in here. Go.')]}]
                     + core_entry(vid(CORE_IN), 'The Queen\'s guard walks you to the border and stops at its edge. No Vesk goes further. The heat hits you like a hand. From here on it\'s you, your breath, and what she gave you.')),
         it('hand', [msg('Warm muscle, and on the far side of it, heat.')])]
     # the drop-hole off the brood chamber, after the alliance
