@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   
 from advkit.scenario import *          # the JSON helpers
 from advkit import sprites as S        # the sprite pipeline (painterly sprites)
 from advkit import pixgrid as P        # pixel-art games: read every picture on its own grid
-from advkit import floors, voice       # floors from a painted mask; voice takes, attach, talk, report
+from advkit import floors, voice       # floors from a floor mask (made by script or painted); voice takes, attach, talk, report
 from advkit import refs                # true-size reference pictures for pose and object prompts
 from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-exported
 ```
@@ -22,7 +22,7 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json` |
 | `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talk overlays (painterly sprites) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
-| `advkit/floors.py` | `walk_area` floors traced from a painted magenta floor mask, and `check_floor` to prove a floor stays on the painted floor |
+| `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/cover.py` | Community-card covers: `collage()` of rooms cut on a slant, `hero()` drawn into a painting at his in-game size, `fit_height()` |
@@ -197,20 +197,46 @@ Isolation's `scripts/pixgrid.py` is the original; the functions have the same na
 
 ## Floors: `advkit.floors`
 
-Don't eyeball a floor. Add one runbook step per walking room: attach the painting and ask "Paint every bit of open
-floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing." Save the
-result as `backgrounds/edit_masks/<room>_floor.png` (a working file, never shipped). Then:
+Don't eyeball a floor. Every walking room gets a **floor mask**: the room painting with every bit of open floor pure
+magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The agent
+makes it; the owner only paints one if the script can't:
 
 ```python
 from advkit import floors
-view["walk_area"] = {**floors.walk_area_from_mask("backgrounds/edit_masks/cell_floor.png", inset=14),
-                     "depth_scale": {...}}                    # floor, plus `blocked` for a table in the middle
-assert not floors.check_floor(view["walk_area"]["floor"], "backgrounds/edit_masks/cell_floor.png", inset=10)
+m = floors.floor_mask_from_painting(
+    "backgrounds/cell_day.webp",                     # the installed painting
+    seeds=[(480, 640), (400, 690), (700, 640)],      # 960x720 units: one on every differently lit patch of floor
+    grid=4,                                          # pixel art: read on its own grid ("auto", a cell size, or pixgrid's tuple)
+    exclude=[[0, 400, 348, 320]],                    # furniture of the floor's colour, top to base (so the floor behind it goes too)
+    include=[[440, 606, 87, 52]],                    # floor-level things he may stand on: a drain, a puddle
+    out="backgrounds/floor_masks/cell.png")          # the magenta mask file, the painting's size
+view["walk_area"] = floors.walk_area_from_mask(m, inset=(40, 14))   # floor + `blocked` islands (+ depth_scale if painterly)
 ```
 
-`floor_from_mask(mask, inset=14, simplify=4)` traces the largest painted floor `inset` units in from its edge
-(docs/WALKABLE_AREAS.md), in 960x720 units. Then run `node tools/preview-hotspots.mjs <scenario> <view> --check
---mask <png> --ghosts` (exit 1 when the floor leaves the painted floor) and look once at the ghosts picture.
+- `floor_mask_from_painting(img, seeds, tolerance=28, grid=None, exclude=(), include=(), palette=(), smooth=3,
+  raw_tolerance=40, max_hole=2500, open_cells=1, out=None) -> (720, 960) bool`. Colours are compared after a
+  `smooth` x `smooth` blur, so a dithered (Bayer, checker) floor reads as one colour, and each game pixel must itself
+  be a floor colour (`raw_tolerance`), so outlines, rails and fence wire stop the fill. Holes under `max_hole` square
+  units (stains, specks) are filled; bridges `open_cells` wide are cut. `palette` adds floor colours.
+- **Look at the mask once** (`node tools/preview-hotspots.mjs <scenario> <view> --clean --mask <png>` tints it) and fix
+  what a colour can't know, in `exclude`/`include`: furniture of the floor's colour, the floor behind furniture
+  (he is always drawn over the painting: cover a thing from its top to its base), walls of the floor's colour (a
+  concrete yard's back wall: cut along its foot), and a night or dark variant of a room (reuse the day mask:
+  `save_floor_mask(day_mask, night_painting, path)`).
+- `save_floor_mask(mask, painting, path)` writes any mask the owner's way. `floor_mask(path)` reads either kind back
+  (magenta on the painting, or white on black, any size).
+- `walk_area_from_mask(mask, inset=14, simplify=4)` traces the largest floor at least `inset` units inside the mask
+  everywhere (the trace allows for its own simplifying), in 960x720 units; unpainted islands become `blocked`.
+  `inset=(x, y)`: sideways about half the hero's stance at his scale (Gus at 2x: 40), 14 front and back.
+  `floor_from_mask` is the outline alone.
+- Prove it: `node tools/preview-hotspots.mjs <scenario> <view> --check --mask <png> --clean --ghosts` exits 1 and lists
+  every spot where the floor leaves the mask and every stand point the game needs (start, `walk_to`, `set_view` "at")
+  that is off it; then look once at the ghosts picture. `--floors floors.json` checks a sidecar floor before the
+  generator reads it. In Python: `check_floor(floor, mask, inset=10)` returns the bad points.
+
+The worked example is `scenarios/isolation/scripts/build_floors.py`: every room's seeds and excludes, masks into
+`backgrounds/floor_masks/`, floors into `scripts/floors.json` (the generator reads it), `--check` for drift and
+stand points, `--compare` against the floors in scenario.json.
 
 ## Voices: `advkit.voice`
 

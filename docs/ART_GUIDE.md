@@ -19,7 +19,7 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 1. [Background Prompts](#background-prompts)
 2. [Sprite and Item Prompts](#sprite-and-item-prompts)
 3. [Processing Pipeline](#processing-pipeline)
-4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
+4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Floor Masks](#floor-masks-the-floor-he-may-stand-on), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
 5. [Sizing](#sizing)
 6. [Placement](#placement)
 7. [Inventory Icons](#inventory-icons)
@@ -275,6 +275,20 @@ A Gemini ("Nano Banana") edit re-renders **every** pixel a little softer and som
 4. **A thing the player can take is painted out of the background** (an edit) and becomes a sprite, or it stays on the shelf after pickup.
 
 Keep masks and raw edits under `backgrounds/edit_masks/` and `backgrounds/edit_raw/` (working files the packer leaves out).
+
+## Floor Masks: the Floor He May Stand On
+
+Every room the hero walks in gets one more mask: the painting with **every bit of open floor where a person could stand** pure magenta (#FF00FF), kept as `backgrounds/floor_masks/<view>.png` (a working folder the packer leaves out). The floor polygon is traced from it (`advkit.floors.walk_area_from_mask`) and proved against it (`preview-hotspots --check --mask`), so the floor follows the painting, not a guess. The agent makes the mask itself; it is not an owner step:
+
+1. **Fill from seeds.** `advkit.floors.floor_mask_from_painting(painting, seeds, out=mask_png)` flood-fills the floor from seed points (960x720 units). Put a seed on every differently lit patch of floor: a pool of lamplight, a sunlit stripe, a puddle, the glow from a doorway. For a pixel-art game pass `grid=` (the cell size of the installed upscale, or `"auto"`): the fill runs on the room's own game pixels, so a dithered floor reads as one colour and a one-pixel outline stops it.
+2. **Look at it once** (`node tools/preview-hotspots.mjs scenario.json <view> --clean --mask <mask>` tints it on the room) and fix what colour can't tell, with boxes `[x, y, w, h]` or polygons in 960x720 units:
+   - `exclude` furniture that has the floor's colour (a steel bunk on grey concrete), **from its top down to its base**, so the floor behind it goes too: he is always drawn over the painting, and standing behind a thing makes him look like he stands on it;
+   - `exclude` walls of the floor's colour along their foot (Isolation's concrete yard: the back wall and both side fences), and a small thing at a wall's foot he must not stand behind (a dandelion, a basketball);
+   - `include` floor-level things he may stand on that the fill stops at (a drain grate, a puddle).
+3. **A dark copy of a room** (night, lights out) reuses the lit room's mask: `save_floor_mask(day_mask, night_painting, path)`; a dark painting is too dark to tell floor from wall by colour.
+4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask the owner in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
+
+Isolation's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`.
 
 ## Painted Facts: Reconcile the Painting With the Script
 

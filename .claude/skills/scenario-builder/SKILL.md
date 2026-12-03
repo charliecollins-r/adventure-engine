@@ -28,7 +28,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 1 | Pick the audience and the art style; write them at the top of `design.md` | Ground Rules → Audience; 3. Style: Match the Room | — |
 | 2 | Design on paper, then a playable JSON from a generator committed on day one (`new-scenario.mjs --generated`, advkit) | Fast path; ADVENTURE_BUILDER → Building a Big Scenario From Scripts | validator 0 errors; `softlock-search --goal win` 0 soft-locked |
 | 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
-| 4 | Install each picture by script; reconcile its *painted facts* with the script; trace floors from a floor mask | Checking a Painting; ART_GUIDE → Painted Facts; Walkable Floors | `preview-hotspots --check --mask --ghosts`; `check-pixel-art.py` (pixel-art games) |
+| 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
 | 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
 | 6 | Room sound, music, effects (stand-ins first: never a silent game) | Music and Effects From Code | `make.py check` audio facts |
 | 7 | The three-way script audit, then freeze the words | The Human's Part Is Taste, Not Testing | script dump read by three auditors |
@@ -491,7 +491,7 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
 - `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
 - `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`).
 - `advkit.pixgrid`: pixel-art games read every picture on its own grid (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`), never averaged; `tools/check-pixel-art.py` proves the result.
-- `advkit.floors`: `walk_area` floors traced from a painted magenta floor mask, and `check_floor`.
+- `advkit.floors`: floor masks made by script (`floor_mask_from_painting`) or painted, `walk_area` floors traced from them (`walk_area_from_mask`), and `check_floor`.
 - `advkit.voice`: install takes, attach by exact text, `talk()` lines that wait for each other, `report()`.
 - `advkit.sfx`, `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`.
 
@@ -704,13 +704,17 @@ Each view that shows the character needs a `character` block:
 
 To let the player walk in a view, add `"walk_area": { "floor": [[x, y], ...] }` (960x720 space, points in order around the floor; `blocked` outlines for furniture; optional `depth_scale`). The floor is **only open, painted floor**: the character is always drawn over the background, so any spot behind furniture, pipes, pods or a hatch lip makes him look like he is standing on it. Leave furniture out entirely (walk him around it), let doors sit off the floor (a click walks him to the nearest floor point).
 
-**Trace floors from a mask; never eyeball one** (Isolation's first floors were too generous and the owner had to draw the cell's himself). Add one runbook step per walking room: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else." Then `advkit.floors.walk_area_from_mask(mask_png, inset=14)` gives the `floor` (and `blocked` islands), and this check is **required** for every walking room before a first look:
+**Make floors from a mask; never eyeball one** (Isolation's first floors were too generous and the owner had to draw the cell's himself). Every walking room gets a floor mask, `backgrounds/floor_masks/<view>.png`: the painting with its open floor pure magenta. You make it, with no owner step, in a `scripts/build_floors.py` (Isolation's is the worked example; ART_GUIDE → Floor Masks has the method):
+
+1. **Mask:** `advkit.floors.floor_mask_from_painting(painting, seeds, grid=..., exclude=[...], include=[...], out=mask_png)` flood-fills the floor from a seed on every differently lit patch of it (pixel art: `grid=` reads it on its own pixel grid, so dithering reads as one colour and outlines stop it). Look at the mask once (`preview-hotspots --clean --mask <png>`), and `exclude` what colour can't tell: furniture of the floor's colour **from its top down to its base** (that cuts the floor behind it too), walls of the floor's colour along their foot; `include` floor-level things he may stand on (a drain, a puddle). A night or dark copy of a room reuses the day mask (`save_floor_mask`). Only if the fill can't find the floor at all (a floor painted in the walls' colours with no edge between them), add a runbook step for the owner: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else." The file is the same.
+2. **Floor:** `advkit.floors.walk_area_from_mask(mask, inset=(x, 14))` gives `floor` and `blocked` islands, at least `inset` units inside the mask everywhere: 14 front and back, and sideways about half the hero's stance at his scale (Gus at 2x: 40, so his sandals never stand on a wall). Write the floors into a sidecar (`scripts/floors.json`) that the generator reads; add `depth_scale` in the generator for a painterly game, never in a pixel-art one.
+3. **Prove it** (required for every walking room before a first look):
 
 ```bash
-node tools/preview-hotspots.mjs scenario.json <view> --check --mask backgrounds/edit_masks/<view>_floor.png --clean --ghosts --out /tmp/<view>_floor.png
+node tools/preview-hotspots.mjs scenario.json <view> --check --mask backgrounds/floor_masks/<view>.png --clean --ghosts --out /tmp/<view>_floor.png
 ```
 
-It exits 1 when any part of the floor is not 10 units inside the painted floor, prints LOOK notes where the floor reaches under a big object's base, and draws his sprite at sample spots: open the picture and check every figure stands on open floor. Without a mask, pick the points from `node tools/preview-hotspots.mjs scenario.json <view> --grid` (or draw them in the editor's **Floor** tab, which shows the player under the mouse, red when off the floor, and saves straight into scenario.json), keep the view's `character.x`/`y` on the floor, then run `node tools/arrival-spots.mjs scenario.json --write` so he arrives by the door he came through, and `node tools/validate-scenario.mjs` (it warns about any object he can't reach). Close-ups stay without a character and without a floor. Reference: `docs/SCENARIO_SCHEMA.md` → Walkable Areas.
+It exits 1 and lists every spot where the floor is not 10 units inside the mask, and every stand point the game needs (the start spot, each `walk_to`, each `set_view` "at" into the view) that is off the floor. A floor that loses a `walk_to` means the mask or the exclude list is too strict: fix those, never the polygon. It prints LOOK notes where the floor reaches under a big object's base, and draws his sprite at sample spots: open the picture and check every figure stands on open floor, never behind furniture. `--floors scripts/floors.json` checks a sidecar floor before the generator has read it. Then run `node tools/arrival-spots.mjs scenario.json --write` so he arrives by the door he came through, and `node tools/validate-scenario.mjs` (it warns about any object he can't reach). Without a mask (a quick test room), pick the points from `node tools/preview-hotspots.mjs scenario.json <view> --grid` or draw them in the editor's **Floor** tab, which shows the player under the mouse, red when off the floor. Close-ups stay without a character and without a floor. Reference: `docs/SCENARIO_SCHEMA.md` → Walkable Areas.
 
 ### Walking: the standard method (Gus, Isolation)
 
@@ -1856,7 +1860,7 @@ Before registering, verify:
 - [ ] Design doc with image prompts exists at `design.md`
 - [ ] Every death has a warning first and a `reason` that hints at the way out
 - [ ] Every line is in the character's voice and names only what he has seen (Writing the Words)
-- [ ] With art: hotspots refitted to each painting (`preview-hotspots.mjs --image`), floors checked with `--ghosts`, and one walk through in the browser
+- [ ] With art: hotspots refitted to each painting (`preview-hotspots.mjs --image`), floors made from masks (`floors.floor_mask_from_painting` → `walk_area_from_mask`) and proved with `--check --mask --clean --ghosts`, and one walk through in the browser
 
 ---
 

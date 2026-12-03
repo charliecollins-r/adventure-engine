@@ -23,9 +23,16 @@
  *   its first frame at its anchor, with a half-see-through ghost of the hero standing at the walk_to of every object
  *   whose interaction plays it: one picture to judge whether the pose is his size and nothing jumps.
  *
- * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture):
+ * --floors <floors.json>: draw (and --check) the walk_area this sidecar holds for the view ({"<view>": {"floor": [...],
+ *   "blocked": [...]}}, what advkit.floors writes) instead of the one in scenario.json: a new floor before it is wired in.
+ * --mask <png>: tint the painted floor of a floor mask (magenta on the painting, or white-on-black) on the picture.
+ *
+ * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture). Every failing
+ *   spot is listed (FLOOR lines) and marked red on the picture:
  *   - with --mask <png> (the room painted with its open floor in pure magenta, or white-on-black; advkit.floors):
  *     every floor edge point and inside point is at least --inset units (default 10) inside the painted floor;
+ *   - always: the view's start spot, every walk_to of its objects and every set_view "at" into it are on the floor
+ *     (a floor traced from a mask that is too strict loses a stand point the game needs);
  *   - always (a LOOK note, not a failure: a hotspot box is not the thing's footprint): the floor reaching under the
  *     base of a large object that is not a way out (a table, a bunk, a pod). Things that lie flat on the floor (the
  *     top of their box is floor too: a drain, a grate) and layer "floor" are skipped. Check each note on --ghosts.
@@ -69,7 +76,30 @@ if (process.argv.includes('--grid')) {
   g.restore();
 }
 // Walk area: floor (cyan), blocked areas (red). --floor '<json>' previews a candidate floor.
-const wa = opt('--floor') ? { ...(view.walk_area || {}), floor: JSON.parse(opt('--floor')) } : view.walk_area;
+let wa = view.walk_area;
+if (opt('--floors')) {
+  const side = JSON.parse(readFileSync(opt('--floors'), 'utf8'))[viewId];
+  if (!side?.floor) { console.error(`--floors: no floor for "${viewId}" in ${opt('--floors')}`); process.exit(1); }
+  wa = { ...(view.walk_area || {}), floor: side.floor, blocked: side.blocked };
+}
+if (opt('--floor')) wa = { ...(wa || {}), floor: JSON.parse(opt('--floor')) };
+// --mask: the floor mask, read at 960x720 with hard edges (a pixel-art mask may be stored at game size)
+let maskPx = null, maskMagenta = false;
+if (opt('--mask')) {
+  const mk = await load(opt('--mask'));
+  const mc = createCanvas(960, 720); const mg = mc.getContext('2d');
+  mg.imageSmoothingEnabled = false;
+  mg.drawImage(mk, 0, 0, 960, 720);
+  maskPx = mg.getImageData(0, 0, 960, 720).data;
+  let n = 0; for (let i = 0; i < maskPx.length; i += 16) if (maskPx[i] > 195 && maskPx[i + 2] > 195 && maskPx[i + 1] < 100) n++;
+  maskMagenta = n / (maskPx.length / 16) > 0.005;
+}
+const isMaskFloor = (x, y) => { const i = (Math.min(719, Math.max(0, Math.round(y))) * 960 + Math.min(959, Math.max(0, Math.round(x)))) * 4; return maskMagenta ? maskPx[i] > 195 && maskPx[i + 2] > 195 && maskPx[i + 1] < 100 : maskPx[i] > 200 && maskPx[i + 1] > 200 && maskPx[i + 2] > 200; };
+if (maskPx) {
+  g.save(); g.fillStyle = 'rgba(255,0,255,0.28)';
+  for (let y = 0; y < 720; y += 4) for (let x = 0; x < 960; x += 2) if (isMaskFloor(x, y)) g.fillRect(x, y * SY, 2, 3);
+  g.restore();
+}
 const poly = (pts, fill, stroke) => { if (!pts || pts.length < 2) return; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y * SY) : g.moveTo(x, y * SY))); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.stroke(); pts.forEach(([x, y]) => { g.fillStyle = stroke; g.fillRect(x - 3, y * SY - 3, 6, 6); }); };
 if (wa?.floor) {
   poly(wa.floor, 'rgba(34,211,238,0.16)', '#22d3ee');
@@ -162,13 +192,8 @@ if (process.argv.includes('--check')) {
   else {
     const inside = (x, y, pts) => { let a = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) a = !a; } return a; };
     const onFloor = (x, y) => inside(x, y, fl) && !(wa.blocked || []).some((b) => inside(x, y, b));
-    if (opt('--mask')) {
-      const mk = await load(opt('--mask'));
-      const mc = createCanvas(960, 720); const mg = mc.getContext('2d');
-      mg.drawImage(mk, 0, 0, 960, 720);
-      const px = mg.getImageData(0, 0, 960, 720).data;
-      const magentaShare = (() => { let n = 0; for (let i = 0; i < px.length; i += 16) if (px[i] > 195 && px[i + 2] > 195 && px[i + 1] < 100) n++; return n / (px.length / 16); })();
-      const isFloor = (x, y) => { const i = (Math.round(y) * 960 + Math.round(x)) * 4; return magentaShare > 0.005 ? px[i] > 195 && px[i + 2] > 195 && px[i + 1] < 100 : px[i] > 200 && px[i + 1] > 200 && px[i + 2] > 200; };
+    if (maskPx) {
+      const isFloor = isMaskFloor;
       const inset = Number(opt('--inset') || 10);
       const deep = (x, y) => { for (let a = 0; a < 16; a++) { const dx = Math.cos(a * Math.PI / 8) * inset, dy = Math.sin(a * Math.PI / 8) * inset; const qx = Math.min(959, Math.max(0, x + dx)), qy = Math.min(719, Math.max(0, y + dy)); if (!isFloor(qx, qy)) return false; } return isFloor(Math.min(959, x), Math.min(719, y)); };
       const off = [];
@@ -177,9 +202,27 @@ if (process.argv.includes('--check')) {
         for (let t = 0; t < n; t++) { const x = x0 + (x1 - x0) * t / n, y = y0 + (y1 - y0) * t / n; if (!deep(x, y)) off.push([Math.round(x), Math.round(y)]); }
       }
       for (let y = 0; y < 720; y += 18) for (let x = 0; x < 960; x += 18) if (onFloor(x, y) && !isFloor(x, y)) off.push([x, y]);
-      if (off.length) checkProblems.push(`${off.length} floor point(s) not ${inset} units inside the painted floor, e.g. ${off.slice(0, 6).map((p) => `(${p})`).join(' ')}`);
+      if (off.length) {
+        // one line per run of neighbouring spots, so a long bad edge reads as one place
+        const runs = [];
+        for (const p of off) { const r = runs.find((q) => Math.hypot(q.at(-1)[0] - p[0], q.at(-1)[1] - p[1]) <= 26); if (r) r.push(p); else runs.push([p]); }
+        checkProblems.push(`${off.length} floor spot(s) not ${inset} units inside the painted floor, in ${runs.length} place(s):`);
+        for (const r of runs) {
+          const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+          checkProblems.push(`  ${r.length} spot(s) from (${Math.min(...xs)}, ${Math.min(...ys)}) to (${Math.max(...xs)}, ${Math.max(...ys)}): ${r.slice(0, 8).map((p) => `(${p})`).join(' ')}${r.length > 8 ? ' ...' : ''}`);
+        }
+      }
       for (const [x, y] of off) { g.fillStyle = '#ff2d55'; g.fillRect(x - 3, y * SY - 3, 6, 6); }
     }
+    // the stand points the game needs: start spot, walk_to, set_view "at" into this view
+    const need = [];
+    if (view.character && Number.isFinite(view.character.x)) need.push(['the start spot', view.character.x, view.character.y]);
+    for (const id of view.objects) { const w = objs[id]?.walk_to; if (w && Number.isFinite(w.x)) need.push([`${id}'s walk_to`, w.x, w.y]); }
+    const ats = (es, where) => { for (const e of es || []) { if (!e || typeof e !== 'object') continue; if (e.type === 'set_view' && e.view === viewId && e.at) need.push([`set_view "at" (${where})`, e.at.x, e.at.y]); for (const k of ['then', 'else', 'effects', 'chain', 'on_enter']) if (Array.isArray(e[k])) ats(e[k], where); for (const b of e.beats || []) ats(b.effects, where); for (const c of e.choices || []) ats(c.then, where); } };
+    for (const o of s.objects) for (const it of o.interactions || []) ats(it.then, o.id);
+    for (const v of s.views) { ats(v.on_enter, v.id); for (const ev of v.events || []) ats(ev.then, v.id); }
+    for (const ev of s.events || []) ats(ev.then || ev.effects, ev.id || 'event');
+    for (const [what, x, y] of need) if (!onFloor(x, y)) { checkProblems.push(`${what} (${x}, ${y}) is off the floor`); g.strokeStyle = '#ff2d55'; g.strokeRect(x - 6, y * SY - 6, 12, 12); }
     const leads = (es) => (es || []).some((e) => e.type === 'set_view' || leads(e.then) || leads(e.else) || leads(e.effects) || (e.beats || []).some((b) => leads(b.effects)));
     for (const id of view.objects) {
       const o = objs[id]; if (!o || o.pass_through || o.initially_visible === false || o.layer === 'floor') continue;
@@ -208,6 +251,7 @@ console.log(`Wrote ${out}`);
 if (checkProblems) {
   for (const p of checkProblems) console.log(`FLOOR  ${viewId}: ${p}`);
   for (const p of checkNotes) console.log(`LOOK   ${viewId}: ${p}`);
-  console.log(checkProblems.length ? `${checkProblems.length} floor problem(s) in ${viewId}` : `floor of ${viewId}: ok`);
+  const nProb = checkProblems.filter((p) => !p.startsWith('  ')).length;
+  console.log(nProb ? `${nProb} floor problem(s) in ${viewId}` : `floor of ${viewId}: ok`);
   process.exit(checkProblems.length ? 1 : 0);
 }

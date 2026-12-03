@@ -715,6 +715,8 @@ The view's `character.x`/`y` is where he appears on entering and must be on the 
 4. Doors and exits do not have to be on the floor: a click on an exit walks him to the nearest floor point, then the interaction runs. Don't stretch the floor up a back wall to reach a door.
 5. Check it: in the visual editor's **Floor** tab the player stands under the mouse (red when off the floor) and **Save to scenario.json** writes the result; from the command line, `node tools/preview-hotspots.mjs scenario.json <view> --clean --ghosts` draws his real sprite at sample spots all over the floor. Every figure must look like it stands on the floor. If one seems to stand on, in or behind something, pull the outline in there and look again.
 
+**Make floors from a mask, not by eye.** Every walking room has a floor mask, the painting with its open floor pure magenta (`backgrounds/floor_masks/<view>.png`, a working file never packed). The builder's agent makes it from the painting with `advkit.floors.floor_mask_from_painting` (a flood fill from seed points, on the pixel grid for pixel art, with `exclude` boxes for furniture and the floor behind it), or the owner paints one; `advkit.floors.walk_area_from_mask(mask, inset=...)` traces `floor` and `blocked` at least `inset` units inside it; and `node tools/preview-hotspots.mjs scenario.json <view> --check --mask <mask> --clean --ghosts` proves it (exit 1, listing every spot off the mask and every start spot, `walk_to` or `at` off the floor). Method: ART_GUIDE → Floor Masks; tools: `tools/advkit/README.md` → Floors; worked example: Isolation's `scripts/build_floors.py`.
+
 
 **What the player can do in a walking view**
 
