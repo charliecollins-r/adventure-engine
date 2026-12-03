@@ -133,7 +133,12 @@ const styles: Record<string, CSSProperties> = {
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
   fsItems: {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
-    borderRadius: '6px',
+    borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
+  },
+  fsItemsTab: {
+    pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', cursor: 'pointer',
+    background: 'rgba(10, 9, 7, 0.72)', border: '1px solid rgba(120, 100, 60, 0.55)', borderRadius: '6px',
+    fontFamily: '"Georgia", serif', color: '#e0c060', letterSpacing: '1px',
   },
   fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
   messagePanel: {
@@ -319,6 +324,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [journalOn]);
+  // Full screen: the items fold into a small tab on the right edge (so they never cover the room); hover it or press I to open.
+  const [itemsOpen, setItemsOpen] = useState(false);
+  const itemsCloseTimer = useRef(0);
+  const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
+  const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) setItemsOpen((o) => !o);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
+  }, []);
   // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [hudIdle, setHudIdle] = useState(false);
@@ -2260,7 +2278,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
           {inventory.length > 0 && !endCardUp && (
-            <div data-items-tray data-hud-dim style={styles.fsItems}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+              {!itemsOpen ? (
+                <button data-items-tab style={styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                  {selectedItem && (() => { const it = inventory.find((i) => i.id === selectedItem); return it?.icon_file
+                    ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
+                    : null; })()}
+                  <span style={{ fontSize: hudPx }}>Items</span>
+                  <span style={{ fontSize: hudPx, opacity: 0.75 }}>{inventory.length}</span>
+                </button>
+              ) : (
               <InventoryPanel
                 items={inventory}
                 selectedItem={selectedItem}
@@ -2272,6 +2299,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 labelPx={hudPx}
                 usingPx={fsLine}
               />
+              )}
             </div>
           )}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
