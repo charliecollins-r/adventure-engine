@@ -35,6 +35,7 @@ def art():
 
 def audio():
     run([sys.executable, 'scripts/make_audio.py'], SCN)
+    run([sys.executable, 'scripts/make_win_applause.py', 'jingle_win.mp3'], SCN)
 
 def scenario():
     run([sys.executable, f'{REL}/scripts/build_scenario.py', JSON], ROOT)

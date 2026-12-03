@@ -633,7 +633,8 @@ metadata = {
     "play_time": "5–15 min",
     "difficulty_rating": 2,
     "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE "
-               "(freesound.org/s/221674), CC BY 4.0. Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), "
+               "(freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
+               "Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), "
                "CC0.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a "
                    "couple of items and a couple of puzzles.",
@@ -645,7 +646,7 @@ setting = {
     "initial_view": "attic",
     "ambient_text": "Rain pitter-patters on the roof. Somewhere downstairs, a kettle whistles.",
     "room_style": {"background_color": "#2a1f2e", "wall_color": "#6b4a36", "floor_color": "#8a5a3a"},
-    "sounds": {"item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "win": "audio/win.mp3",
+    "sounds": {"item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "win": "audio/win_applause.mp3",
                "score": "audio/score.mp3"},
     "ambient_audio": "audio/attic_rain.mp3",
     # her own catch-all lines, so no click falls through to the engine's generic ones
