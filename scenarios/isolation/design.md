@@ -97,8 +97,8 @@ Score: 30 points for the main steps and a few extra kindnesses.
 
 ## Look and sound
 
-Real 1990 VGA pixel art: every room is 384x216 game pixels with a 48-colour palette, drawn 5x at 1920x1080. Gus and
-every sprite are built on the same grid at `scale: 2.5`. The owner made the pictures in Gemini from a 39-step runbook;
+Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini picture's own pixel grid (never
+averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
 Pictures still needed, from the review panel (steps with prompts and every reference picture inline in the doc at

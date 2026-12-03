@@ -475,15 +475,15 @@ If the kit lacks something you need, add it there with a test (`python3 -m pytes
    - The thin boxes it draws round icons: big, mostly empty pieces.
    - Something you said not to draw that touches the top edge (a shower head).
    - A mesh square under an object: a morphological opening removes thin wires and keeps the solid object.
-4. **Scale to one size measured in the game.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 96 game pixels, a man sitting behind a table 32 to 34 from crown to table edge, a pole 5 pixels wide). Shrink with a box filter that averages colour over the figure's own pixels only. Averaging in the blue screen turns thin or dithered art (steam, drops) dark.
+4. **Scale to one size measured in the game, on the sheet's own pixel grid.** Gemini draws every sheet at its own scale, so measure each sheet: the median frame height maps to a target height (the hero 120 game pixels, a man sitting behind a table 40 to 42 from crown to table edge, a pole 7 pixels wide). Gemini's pixel art is already pixel art on its own grid, so never average it down (BOX, LANCZOS): find the grid, fitting its phase on the whole sheet at the step you need, and read each game pixel at a cell's centre (Isolation's `scripts/pixgrid.py`: `grid_of(sheet, 1 / k)`, then `cells(frame, grid, offset_in_sheet)`). Averaging onto a grid that doesn't line up is exactly what made Isolation blurry the first time.
 5. **Line the frames up** on what must stay still:
    - a standing figure on its head (top fifth), with its feet on the bottom row;
    - a camera on its pole;
    - a sheet where Gemini kept everything in place: fixed equal cells.
-6. **One palette** per character or prop (12 to 32 colours, median cut, no dither), and repaint any blue-tinted fringe dark.
+6. **Keep the sheet's own colours** (no palette cut: the cells are already flat pixel-art colours), and repaint any blue-tinted fringe dark. Only a sprite that must melt into painted scenery (a face in a door slit) takes the room's colours.
 7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
 
-**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 384×216 game pixels drawn 5× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.5`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, and paste props onto them on the same grid.
+**Pixel-art scenarios: one grid for everything.** Isolation's rooms are 480×270 game pixels (read on the paintings' own grid) drawn 4× at 1920×1080. Every sprite is built in game pixels and drawn at `scale: 2.0`, so one sprite pixel is one room pixel. Cut state sprites on whole game pixels, read on the room's own grid, and paste props onto them on the same grid. No `depth_scale` in a pixel-art room.
 
 **Making a sprite belong in the painting**
 - **Behind painted scenery:** a man outside a chain-link gate. Paste him in, then copy the painting's own frame and rail pixels back over him and draw the chain-link lattice across him (`gate_structure()` in `build_props.py`). No mask edit needed.
