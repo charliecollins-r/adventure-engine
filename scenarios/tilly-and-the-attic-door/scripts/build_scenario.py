@@ -52,12 +52,15 @@ def V(name):
     """A recorded line: audio/voice/<name>.mp3."""
     return f"audio/voice/{name}.mp3"
 
-def SAY(text, voice=None, lock=False):
+def SAY(text, voice=None, lock=False, top=False):
     """A line Tilly says. voice= the clip name; lock=True keeps clicks off the picture while it plays (a line the
-    player must hear: the opening, the ride, the tug, the catch)."""
+    player must hear: the opening, the ride, the tug, the catch); top=True puts its subtitle at the top of the
+    picture (message.position), for moments whose action is in the bottom third (kneeling at the crack)."""
     d = M(text, voice=V(voice)) if voice else M(text)
     if lock:
         d["lock_input"] = True
+    if top:
+        d["position"] = "top"
     return d
 
 def PTS(score_id, points):
@@ -230,7 +233,7 @@ floor_crack = thing(
         # (the recorded words, raisin_1: the sad trombone lands after "a very old raisin")
         # she kneels at the crack, fishes it out and holds it up in disgust (tilly_raisin, 7 steps at 2 fps)
         on("hand", [SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.", "raisin_1",
-                        lock=True),
+                        lock=True, top=True),
                     *hold_pose("tilly_raisin", 7.0),
                     DELAY(6.4, [SOUND("audio/wah_wah.mp3")])]),
         on("talk", SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
@@ -238,7 +241,7 @@ floor_crack = thing(
         # goes out, and reaches her items when the line ends
         use("magnet_on_string", [
             SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
-                "floor_crack_4", lock=True),
+                "floor_crack_4", lock=True, top=True),
             START_HIDING, SHOW("tilly_fish"),
             SS("floor_crack", "empty"), ANIM_OFF("floor_crack"), REM("magnet_on_string"), PTS("key", 3),
             # the key reaches her items at the CLINK, so the items and the hint never wait on the end of the line
@@ -671,7 +674,8 @@ setting = {
     },
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
-    "item_tip": "Ooh, my Items! I click one, then click something in the room to try it.",
+    "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
+    "subtitle_scale": 1.3,   # bigger subtitles for beginner readers
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {"hold_seconds": 0.2, "fade_seconds": 0.8},   # play fades straight into the drawn attic

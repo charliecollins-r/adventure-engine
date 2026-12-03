@@ -1387,6 +1387,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Talking**: only lines he says out loud move his mouth (quoted text, or `"spoken": true` on the message); thoughts don't. Quickest: add `"mouth": {"points": [[x, y]], "width": 20}` to a sprite set or sprite (where his mouth is on each frame, in frame pixels) and a mouth opens there with his voice. Or give a sprite set `"talk": "<set>"`: the talk set's columns run from mouth closed to wide open (2 to 4 frames is plenty), one row per direction, and the engine picks the column from the voice's loudness. Radio-style lines don't move it.
 - **The journal**: every line shown is kept in the player's journal (☰ → Journal, or the J key), so a subtitle that faded can be read again. Add `"journal": true` to a message to pin a key line (a plan, a code, a one-time clue) at the top. `setting.journal: false` turns it off. Full reference: [SCENARIO_SCHEMA.md → Journal](docs/SCENARIO_SCHEMA.md#journal).
 - **Lines the player must hear**: add `"lock_input": true` to a voiced message and clicks in the picture are ignored while it plays (a back-and-forth of locked lines stays locked between them). Keep it for story beats a player can't miss; skip intro still works.
+- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers.
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
 
@@ -1475,7 +1476,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 ]
 ```
 
-`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off.
+`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off. The Items tab on the right edge also pulses for about 3 s on that first pickup (`setting.item_tab_pulse: false` turns it off).
 
 ### Hiding Spots
 
@@ -2223,6 +2224,8 @@ elements, no characters.
 - Include "No text, no UI elements, no characters" to keep backgrounds clean for hotspot overlays
 
 ### Creating Sprite Sheets
+
+> **Talking poses, small files:** a pose that talks (a hero sitting, riding) doesn't need the whole sheet again per mouth shape. Blend the mouths as a full talk sheet, then cut it to mouth patches with `advkit.sprites.talk_overlay()` and set `talk_overlay` on the sprite (rows are mouth shapes, one `anchor` per column). Tilly's sit went from 3.3 MB to 0.11 MB. See SCENARIO_SCHEMA → Talking overlays; check it with `tools/check-talk-overlay-in-browser.cjs`.
 
 Character and object sprites use **sprite sheets** — a single PNG with animation frames laid out in a grid (columns = frames per direction, rows = directions).
 

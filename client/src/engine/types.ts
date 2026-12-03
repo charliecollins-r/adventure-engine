@@ -153,6 +153,11 @@ export interface Setting {
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
    *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
   item_tip?: boolean | string;
+  /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
+   *  3 s, so they see where their items went. Default true; false turns it off. */
+  item_tab_pulse?: boolean;
+  /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
+  subtitle_scale?: number;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -738,6 +743,9 @@ export interface Effect {
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
+  /** message: where the line's full-screen subtitle sits: "bottom" (default) or "top" of the picture, for a moment
+   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). */
+  position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };

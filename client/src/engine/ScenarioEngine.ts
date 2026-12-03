@@ -161,6 +161,8 @@ export class ScenarioEngine {
   /** message.portrait: the talking head shown beside a line (by its text). */
   private linePortraits = new Map<string, Portrait>();
   private _dialoguePortrait: Portrait | null = null;
+  /** message.position: lines whose subtitle sits at the top of the picture (by text). */
+  private topLines = new Set<string>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -475,6 +477,11 @@ export class ScenarioEngine {
   /** The talking-head portrait a line was shown with (message.portrait), or null. */
   getPortrait(text: string): Portrait | null {
     return this.linePortraits.get(text) ?? null;
+  }
+
+  /** Where a line's subtitle sits (message.position): "top" or "bottom" (default). */
+  getLinePosition(text: string): 'top' | 'bottom' {
+    return this.topLines.has(text) ? 'top' : 'bottom';
   }
 
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
@@ -1592,6 +1599,7 @@ export class ScenarioEngine {
             messages.push(e.text);
             if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
             else this.linePortraits.delete(e.text);
+            if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
             if (e.style) {
               this.lineStyles.set(e.text, { style: e.style, static: e.static });
               if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });

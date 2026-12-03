@@ -126,7 +126,8 @@
     },
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
-    "item_tip": "Ooh, my Items! I click one, then click something in the room to try it.",
+    "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
+    "subtitle_scale": 1.3,
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {
@@ -1526,7 +1527,8 @@
               "type": "message",
               "text": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
               "voice": "audio/voice/raisin_1.mp3",
-              "lock_input": true
+              "lock_input": true,
+              "position": "top"
             },
             {
               "type": "show_object",
@@ -1585,7 +1587,8 @@
               "type": "message",
               "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
               "voice": "audio/voice/floor_crack_4.mp3",
-              "lock_input": true
+              "lock_input": true,
+              "position": "top"
             },
             {
               "type": "start_hiding"

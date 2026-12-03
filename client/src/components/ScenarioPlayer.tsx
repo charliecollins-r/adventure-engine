@@ -126,6 +126,8 @@ const styles: Record<string, CSSProperties> = {
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   // beside an open widget (keypad, rhythm): the panel is ~380 px wide and centred, so the line keeps to the left of it
   fsLinesBeside: { left: '2%', right: 'auto', width: 'max(200px, calc(50% - 240px))', bottom: '6%' },
+  // message.position "top": the band sits at the top of the picture, clear of action in the bottom third
+  fsLinesTop: { bottom: 'auto', top: '9%' },
   fsMessagePanel: {
     background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
@@ -1719,6 +1721,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const t = window.setTimeout(() => setItemTip('done'), 9000);
     return () => clearTimeout(t);
   }, [itemTip]);
+  // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
+  const [itemTabPulse, setItemTabPulse] = useState(false);
+  const itemTabPulsed = useRef(false);
+  useEffect(() => {
+    if (itemTabPulsed.current || scenario.setting.item_tab_pulse === false || inventory.length === 0 || itemTipBlocked) return;
+    itemTabPulsed.current = true;
+    setItemTabPulse(true);
+    const t = window.setTimeout(() => setItemTabPulse(false), 3200);
+    return () => { clearTimeout(t); setItemTabPulse(false); };
+  }, [inventory.length, itemTipBlocked, scenario.setting.item_tab_pulse]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
   // The end screen waits for the last line. Full screen: if a line is on screen (or its voice is still playing) when
@@ -2186,7 +2198,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           />
   );
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
-  const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03));
+  const subScale = Math.min(2, Math.max(0.7, scenario.setting.subtitle_scale ?? 1));   // setting.subtitle_scale
+  const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   const messageBlock = (
     <>
@@ -2280,7 +2293,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {inventory.length > 0 && !endCardUp && (
             <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
-                <button data-items-tab style={styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: 'ae-items-pulse 1s ease-in-out 3', borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                  {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {selectedItem && (() => { const it = inventory.find((i) => i.id === selectedItem); return it?.icon_file
                     ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
                     : null; })()}
@@ -2303,7 +2317,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             </div>
           )}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
-          {hasLine && <div data-lines data-lines-beside={activeWidget ? '' : undefined} style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : styles.fsLines}>{messageBlock}</div>}
+          {hasLine && (() => { const top = !activeWidget && messages.some((m) => engine.getLinePosition(m) === 'top'); return (
+            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined}
+              style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines}>{messageBlock}</div>); })()}
         </div>
         {overlays}
       </div>
