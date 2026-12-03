@@ -5,8 +5,10 @@ import * as exitVerbs from './exit-verbs.mjs';
 import * as fairHunt from './fair-hunt.mjs';
 import * as reveals from './reveals.mjs';
 import * as poseFit from './pose-fit.mjs';
+import * as roamingTalk from './roaming-talk.mjs';
+import * as itemIconPath from './item-icon-path.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath };
 
 export function lint(s, ctx = {}) {
   const out = [];

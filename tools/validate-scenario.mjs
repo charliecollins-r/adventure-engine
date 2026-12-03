@@ -435,12 +435,23 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
   }
   return out;
 }
-// (a) a chained delay or an in_view sequence is dropped when the player leaves the room: only words belong in it
+// (a) a chained delay or an in_view sequence is dropped when the player leaves the room: only words belong in it.
+// A dialogue's choices are not counted: they only run when the player picks one, so dropping the dialogue loses
+// nothing (the conversation is offered again), which is exactly what an in_view conversation should do.
 {
+  const deeds = (es, out = []) => {
+    for (const e of es || []) {
+      if (!e || typeof e !== 'object') continue;
+      out.push(e);
+      for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) deeds(e[k], out);
+      for (const b of e.beats || []) deeds(b.effects, out);
+    }
+    return out;
+  };
   const bad = new Map();
   for (const [list, ctx] of effectLists) for (const e of list) {
-    const lost = e.type === 'delay_then' && e.chain ? deepTypes(e.effects)
-      : e.type === 'sequence' && e.in_view ? (e.beats || []).slice(1).flatMap((b) => deepTypes(b.effects)) : [];
+    const lost = e.type === 'delay_then' && e.chain ? deeds(e.effects)
+      : e.type === 'sequence' && e.in_view ? (e.beats || []).slice(1).flatMap((b) => deeds(b.effects)) : [];
     const st = lost.filter((x) => STATE_EFFECTS.has(x.type)).map((x) => `${x.type} ${x.flag || x.item || x.object || x.id || ''}`.trim());
     if (st.length) bad.set(`${ctx || '(root)'} (${e.type === 'sequence' ? 'sequence in_view' : 'delay_then chain'})`, st);
   }
