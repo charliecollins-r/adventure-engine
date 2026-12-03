@@ -118,8 +118,9 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   );
 }
 
+// Only the showcases carry a badge (owner: the others aren't "community" adventures, so no tag at all)
 function Badge({ showcase }: { showcase?: boolean }) {
-  return <span data-card-badge style={s.badge}>{showcase ? '★ Showcase' : 'Community'}</span>;
+  return showcase ? <span data-card-badge style={s.badge}>★ Showcase</span> : null;
 }
 
 export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {

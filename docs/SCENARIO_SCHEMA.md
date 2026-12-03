@@ -156,7 +156,7 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `made_note` | string | no | A line on how this adventure was made, shown in its card's **About** panel. |
 | `made_stats` | array | no | Honest numbers shown as a tidy grid in the card's **About** panel: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |
 | `made_stats_title` | string | no | The block's heading. Default "How it was made" (The Harvest: "By the numbers"). |
-| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Community page and its card wears a small **★ Showcase** badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
+| `showcase` | boolean | no | The engine creator's own showcase adventure: it comes first on the Community page and its card wears a small **★ Showcase** badge; other cards carry no badge (every card is otherwise the same size and layout). One scenario has it (The Harvest). |
 | `made_prompt` | string | no | The prompt it was made from, shown on its Community card as a quote with a **Try this prompt** button, which copies the Build page's agent brief with this idea filled in. |
 | `credits` | string | no | A short credits line shown on the title screen ("Voices by ElevenLabs (elevenlabs.io)"). |
 | `tagline` | string | no | A one-line, spoiler-free teaser: the card's two-line brief description, and the line on the title-screen menu (the description can give away too much there). Default: `description`. |
