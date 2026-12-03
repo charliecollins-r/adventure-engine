@@ -104,7 +104,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── reviews/                      ← Review panel results per scenario (round-N.json, latest.json) for the dashboard
 ├── .claude/skills/
 │   ├── scenario-builder/SKILL.md ← The agent guide to building a scenario (+ examples/snowbound-observatory/)
-│   └── review-dashboard/SKILL.md ← Runs the five-persona panel and refreshes the dashboard
+│   └── review-dashboard/SKILL.md ← Runs the six-persona panel and refreshes the dashboard
 ├── packages/, playthrough-out/   ← Build output (git-ignored)
 └── .gitignore
 ```
@@ -281,7 +281,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 - **Never ship a silent game.** Stand-in music (`tools/chiptune.py`) and effects and beds (`tools/sfx.py`) go in as soon as the rooms exist; real recordings replace them file by file.
 - **When a generated picture is wrong, re-prompt; don't repair it in code.** Scripts are for keying, scaling, aligning and placing art. A wrong picture (painted background, cropped figure, extra scenery, numbers painted on, the wrong object) gets a rewritten prompt in its runbook step.
 - **Building should feel like magic; the human's part is taste, not testing.** The owner supplies pictures, sounds and choices. The agent finds every problem first: it proves the scenario can be finished, audits the script three ways, plays it through in the browser with screenshots of every state, and checks the sound, all before calling it "ready for a first look". Never hand the owner something to debug.
-- **The agent is a black box; the panel decides when it's done.** After building, run the five-persona review panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director) on a real playthrough for three rounds, fixing between rounds, without the owner. Report with 🟢/🔴 at the top. The panel's work shows live on the Adventure Progress dashboard (https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR): update its rows as each step starts and ends. The Art and Sound Director judges above all whether every sprite looks natural in its space, and lists any sprites the space still needs as owner asks with prompts. Green means every persona says ready and the Critic gives 8 or more. Ask the owner only for pictures or recordings the agent can't make, batched into the report. Full method: the agent guide, "The Review Panel".
+- **The agent is a black box; the panel decides when it's done.** After building, run the six-persona review panel (Critic, Adventure Veteran, Casual Player, Builder, Art and Sound Director, AI Agent) on a real playthrough for three rounds, fixing between rounds, without the owner. Report with 🟢/🔴 at the top. The panel's work shows live on the Adventure Progress dashboard (https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR): update its rows as each step starts and ends. The Art and Sound Director judges above all whether every sprite looks natural in its space, and lists any sprites the space still needs as owner asks with prompts. The AI Agent (added Dec 2026, owner's request) reviews each scenario as its own next job: how close an agent with one prompt and a few pictures and sounds would get to an 8 first try, where the docs and tools would let it down, and what engine, schema, advkit or validator change would make the next scenario easier (review-dashboard skill, "The AI Agent persona"). Green means every persona says ready and the Critic gives 8 or more. Ask the owner only for pictures or recordings the agent can't make, batched into the report. Full method: the agent guide, "The Review Panel".
 - **Write the lessons down as you go.** Whatever the owner corrects, and every mistake made while building a scenario, goes into the agent guide (`.claude/skills/scenario-builder/SKILL.md`), so the next scenario doesn't repeat it. "Build Scripts: Let Code Line Up the Art" holds the art pipeline lessons from Isolation.
 - **Generators live in the repo.** A scenario's `scripts/build_scenario.py` (or similar) is its JSON's source of truth, committed from day one, never only in a scratch folder.
 - **Adventure Engine and its showcase adventures are free, forever.** When rating or reviewing (critic, player and fan reports), judge them as free games and a free tool: weigh polish, fun and how far a few minutes of effort go, not the content volume expected of a paid release.
@@ -294,7 +294,7 @@ Keep this section to the current truth, a page or two. Record what you did, blow
 
 ### The showcases (Dec 2026)
 
-Each is reviewed by the five-persona panel (results in `reviews/<id>/latest.json`, shown on the Adventure Progress dashboard).
+Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`, shown on the Adventure Progress dashboard).
 
 **The Harvest** (`scenarios/the-harvest/`, `metadata.status: "under_construction"`): the flagship sci-fi horror.
 - **Act 1** is the *Outrider*'s pilot, taken from orbit over Earth, escaping a living alien ship.

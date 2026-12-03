@@ -224,7 +224,7 @@ scenarios/              the playable adventures (listed in manifest.json)
 tools/                  validator, soft-lock search, packager, preview, playthrough harness, advkit, sound tools
 docs/                   schema reference, art guide, hotspot and walking guides, architecture
 .claude/skills/         the agent guide (scenario-builder) and the review-dashboard skill
-reviews/                the five-persona review panel's scores, saved as data
+reviews/                the six-persona review panel's scores, saved as data
 archive/                early scenario designs, kept for reference (not maintained)
 server/                 Spring Boot stub, unused by the game
 ADVENTURE_BUILDER.md    the builder's guide

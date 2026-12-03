@@ -39,7 +39,7 @@ A scenario is a self-contained folder that the engine auto-discovers. No code ch
 16. **One way to leave a room, everywhere.** Pick a single rule for ways out and keep it in every room, or players get lost. For a guarded door (a cell, a gate, a counter with a guard), Hand (knock), Talk (ask the guard) and Move (walk up) all do the same thing: the guard asks a yes-or-no question, and yes takes you through. Write it once with `same_as(I("hand", DLG(...)), "talk", "move")`. A door that opens only at some hours says when, through its Look, its guard and a hint. Isolation's owner found knock-to-leave in one room and walk-to-leave in the next confusing.
 17. **Let the room tell the time** when the time of day matters to the puzzles. Use a visible cue that changes with it, not a clock: Isolation's stripe of sun moves across the cell floor from morning to evening (a sprite with `frame_when` on the time flag, plus a `lighting_variants` tint). Point it out once in a Look line.
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the five-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the six-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -61,9 +61,9 @@ Building with Adventure Engine should feel like magic: the human brings an idea,
 
 **Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
 
-### The Review Panel: Five Personas, Three Rounds
+### The Review Panel: Six Personas, Three Rounds
 
-Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of five personas, fix what they find, and do it three times.** Only then report to the human.
+Building should feel like a black box: a loose idea goes in, and a finished, delightful adventure comes out. The human only adds the pictures and sounds the runbook asks for. To get there on your own, **review your work through a panel of six personas, fix what they find, and do it three times.** Only then report to the human.
 
 **The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
 
@@ -74,6 +74,7 @@ Building should feel like a black box: a loose idea goes in, and a finished, del
 | **The Casual Player** | Plays in twenty-minute sessions, won't read a manual, quits when stuck or bored. | The first five minutes, knowing what to do next, the hints, frustration points, whether they'd come back tomorrow. |
 | **The Builder** | A builder deciding whether to make their own adventures with this engine. | Does this showcase what the engine can do? Is the package clean (scripts, docs, runbooks)? Could they build something like it? What's missing from the tools? |
 | **The Art and Sound Director** | Ships polished games. | One consistent look (the same pixel scale, palette and light everywhere), animation, sound in every room, loudness, anything that looks or sounds placeholder. Above all, **whether every sprite looks natural in the space it was given**: its size against the hero and the furniture, its perspective and facing, feet or bottom on the floor or seat, lit like the room, hidden behind what is in front of it, nothing floating, clipped or pasted on. Where the space needs more sprites to look right (a body for a face, a second pose, people in an empty room the lines describe), they list them as asks for the human, each with its complete picture prompt. |
+| **The AI Agent** | An AI coding agent that must build an adventure of this quality from one human prompt plus a few pictures and sounds, first try, reading only this repo's docs. | How easy the JSON (or generator) was to get right, and what would trip a fresh agent: docs that are missing, wrong, ambiguous or spread over several files; steps an agent can't verify alone; mistakes the validator and tools don't catch yet; hand-timed or hand-placed work that a helper could do. It proposes concrete changes at the doc, schema, engine, advkit or validator level (a default, a shorthand, a helper, a check, a worked example) that remove whole classes of mistakes, each citing the exact section or file. Its score answers: how close would an agent with a single prompt and the assets get to an 8-rated version of this scenario on the first try? Full brief: the review-dashboard skill, "The AI Agent persona". |
 
 Add personas when a scenario needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic.
 
@@ -83,11 +84,12 @@ Add personas when a scenario needs them (a parent for a kids' game, a horror fan
 - **The script dump:** every line with its location and conditions. The scenario's design doc goes in too.
 - **The game itself**, running locally: they may drive it in Playwright to try things off the main route. The Veteran and the Casual Player should.
 - **The audio:** the file list, and the loudness and length of each file. A persona can't hear, so the Art and Sound Director judges from that list.
+- **For the AI Agent:** the package as a builder gets it (the generator and `scripts/`, `design.md`, the runbooks, the asset folders), the docs it would have to read cold (this guide, `docs/SCENARIO_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `docs/ART_GUIDE.md`, `tools/README.md`, `tools/advkit/README.md`), the validator's output, and the build log (`docs/HISTORY.md`, the scenario's commit history): every fix that was needed while building is a place the docs or tools let an agent down.
 
 Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
 
 **The three rounds.**
-1. **Round 1:** the panel reviews. Merge the five reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
+1. **Round 1:** the panel reviews. Merge the six reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
 2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
 3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
 
