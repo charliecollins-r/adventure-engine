@@ -2326,10 +2326,6 @@
               "pause": 1.0,
               "voice": "audio/voice/glimpse_4.mp3",
               "spoken": true
-            },
-            {
-              "text": "Tall. Patient. Checking its collection like a museum curator counting exhibits. ...Fine. You're the Curator. And I'm the exhibit that got out.",
-              "pause": 0.8
             }
           ]
         }

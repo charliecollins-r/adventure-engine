@@ -288,6 +288,15 @@ const sideStyles: Record<string, CSSProperties> = {
   tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
+/** The menu doors' words grow with the window: 1x up to ~1050x620, about 2x on a 2000-wide screen (owner: at 100%
+ *  zoom on a big monitor the door text was much too small). CSS zoom keeps the layout honest (it lays out at that size). */
+function useDoorZoom(): number {
+  const calc = () => (typeof window === 'undefined' ? 1 : Math.max(1, Math.min(2, window.innerWidth / 1050, window.innerHeight / 600)));
+  const [z, setZ] = useState(calc);
+  useEffect(() => { const on = () => setZ(calc()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  return z;
+}
+
 /** A card's room count when metadata.rooms is missing: the views a player walks around in (not close-ups). */
 function countRooms(views: { back_label?: string; id?: string }[] | undefined): number | undefined {
   const n = (views ?? []).filter((v) => !v.back_label).length;
@@ -295,6 +304,7 @@ function countRooms(views: { back_label?: string; id?: string }[] | undefined): 
 }
 
 export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
+  const doorZoom = useDoorZoom();
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
@@ -497,7 +507,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
           <div style={styles.doorShade} />
           <DoorLife />
-          <div style={styles.doorText}>
+          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to play</div>
             <div data-door-name style={styles.doorName}>Play an adventure</div>
             <div style={styles.doorLine}>Pick one and play. Start with the showcase:</div>
@@ -513,7 +523,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.build) }} />
           <div style={styles.doorShade} />
           <DoorLife />
-          <div style={styles.doorText}>
+          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to make one</div>
             <div data-door-name style={styles.doorName}>Build your own</div>
             <div data-infinite style={styles.infinite}>Infinite possibilities.</div>
