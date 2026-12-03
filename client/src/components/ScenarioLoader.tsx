@@ -305,6 +305,7 @@ function countRooms(views: { back_label?: string; id?: string }[] | undefined): 
 
 export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const doorZoom = useDoorZoom();
+  const wideMenu = doorZoom > 1 || (typeof window !== 'undefined' && window.innerWidth >= 1000);   // a desktop: one row of up to 3 cards
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
@@ -361,6 +362,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         madeStatsTitle: data.metadata?.made_stats_title,
                         showcase: !!data.metadata?.showcase,
                         rooms: data.metadata?.rooms ?? countRooms(data.views),
+                        points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
                         madePrompt: data.metadata?.made_prompt,
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
@@ -553,9 +555,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
-            <FitBox min={0.8}>
-              <div data-community style={{ display: 'grid', gap: '18px', maxWidth: '1680px', margin: '0 auto' }}>
-                <div data-adventure-grid style={styles.adventureGrid}>
+            {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
+                they fill the height too; the width always fills */}
+            <FitBox min={0.8} max={2}>
+              <div data-community style={{ display: 'grid', gap: '18px' }}>
+                <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
                   {ordered.map((m) => (
                     <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}
                       copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined} />

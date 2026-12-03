@@ -147,7 +147,7 @@ Background images can be any resolution (1376x768 and 1920x1080 are common). The
 | `estimated_minutes` | number | yes | Approximate play time. |
 | `difficulty_rating` | number | no | How hard it is from 1 (a child can do it alone) to 10 (Sierra at its cruellest), shown as stars out of 10 on its Community card. Rate a first play, hints used. |
 | `play_time` | string | no | How long a first play takes, as a short range, shown on its Community card ("5–15 min", "about 2 hours"). Without it the card shows "about `estimated_minutes` min". |
-| `rooms` | number or string | no | How many rooms, shown under **At a glance** on its Community card beside the difficulty and play time (`1`, `4`, `"20 + a vent maze"`). Without it the card counts the views that have no `back_label`. |
+| `rooms` | number or string | no | How many rooms (`1`, `4`, `"20 + a vent maze"`). Kept for listings; the Community card's **At a glance** row shows the points to earn (`setting.max_score`) instead. |
 | `made_by` | string | no | Kept for the record. Every card shows the same maker line, "Made by an AI agent with some human love", so all adventures (the showcase, community and Steam Workshop ones) read alike. |
 | `made_note` | string | no | A line on how this adventure was made, shown in its Community card's **How it was made** block. |
 | `made_stats` | array | no | Honest numbers shown as a tidy grid in that block: `[{"n": "< 30 min", "label": "of human time"}, …]` (keep it to six, labels short, and count them from the files). |

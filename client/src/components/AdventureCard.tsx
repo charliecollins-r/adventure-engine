@@ -5,7 +5,7 @@ import { resolveAsset } from '../engine/assetResolver';
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
  * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title,
  * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
- * row (difficulty, play time, rooms) and a big Play button. The longer story (description, made_stats, made_note,
+ * row (difficulty, play time, points to earn) and a big Play button. The longer story (description, made_stats, made_note,
  * made_prompt, credits) opens over the card itself under "About", so cards stay the same height. The showcase only
  * gets a small badge. Community and Steam Workshop adventures use exactly this card.
  * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
@@ -24,8 +24,10 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
-  /** metadata.rooms, else counted from the views (those without back_label) */
+  /** metadata.rooms, else counted from the views (those without back_label); kept, not shown on the card */
   rooms?: number | string;
+  /** setting.max_score: the points there are to earn */
+  points?: number;
   rating?: number;
   playTime?: string;
   loading?: boolean;
@@ -48,8 +50,8 @@ function coverUrl(a: AdventureInfo): string | undefined {
 
 function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   return (
-    <span data-stars aria-hidden style={{ fontSize: `${size}px`, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
-      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < rating ? GOLD : 'rgba(240,210,122,0.2)' }}>★</span>)}
+    <span data-stars aria-hidden style={{ display: 'flex', maxWidth: `${size * 10}px`, fontSize: `${size}px`, lineHeight: 1, overflow: 'hidden' }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', color: i < rating ? GOLD : 'rgba(240,210,122,0.2)' }}>★</span>)}
     </span>
   );
 }
@@ -75,7 +77,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
       value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
-    { key: 'rooms', label: 'Rooms', value: a.rooms != null && a.rooms !== '' ? String(a.rooms) : '—' },
+    { key: 'points', label: 'Points to earn', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
 
   return (
