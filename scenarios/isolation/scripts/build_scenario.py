@@ -74,7 +74,7 @@ def ZOOM(focus, zoom, seconds=1.2):
     return {"type": "camera_zoom", "focus": list(focus), "zoom": zoom, "seconds": seconds}
 
 # Where Gus stands for things.
-AT_DOOR = (760, 640, "right")
+AT_DOOR = (750, 645, "right")
 START = (620, 660)          # Gus's start spot in the cell: clear of the grille, so the grille reads first
 AT_GRILLE = (482, 600, "up")
 UNDER_ROOF = (465, 600, "up")
@@ -124,6 +124,14 @@ LIGHTS_OUT = [
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
 ]
+
+# Going to sleep: he lies down with his eyes open, shuts them a second later, the picture fades to black, the next
+# part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
+# (gus_lie_back's second frame is his eyes shut, picked by the eyes_shut flag: frame_when)
+FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
+def fall_asleep(then):
+    return [*IN_BED, SF("eyes_shut", "false"), DELAY(1.2, [SF("eyes_shut")]), DELAY(2.4, [FADE]),
+            DELAY(4.0, [*then, *IN_BED, DELAY(2.5, [SF("eyes_shut", "false")])])]
 TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face")]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("yard", **DOOR)]
@@ -223,6 +231,9 @@ def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scal
     return v
 V = {}
 
+# Floors are open floor only (CLAUDE.md rule 16): every floor keeps his sandals (about 60 screen px wide) clear of walls,
+# fences, furniture and the door; the cell's right edge follows the door's foot diagonally, well inside it.
+CELL_FLOOR = [[380, 585], [560, 607], [721, 604], [825, 712], [308, 717]]   # the owner's floor (editor export, Dec 2026)
 # ── THE CELL ─────────────────────────────────────────────────────────────
 DOOR_LOOK = "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line."
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
@@ -333,7 +344,7 @@ add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 83
     I("look", M("Shoes's belt buckle, at slot height. That's the whole view, most mornings.")),
 ], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True)))
 
-add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 788, 662, 100, 22, [
+add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 770, 580, 125, 115, [
     I("look", M("Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one.")),
     I("hand", M("I slide my fingers under. Cold concrete and somebody's lost button.")),
     I("talk", M("I whisper under the door. A cockroach leaves, offended.")),
@@ -370,7 +381,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
             "I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.",
             "I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.",
-            "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."), *pose("gus_lie_back", 4, LIGHTS_OUT)]),
+            "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."), *fall_asleep(LIGHTS_OUT)]),
         CH("Not yet.", [M("Not yet. There's still day left in this day, such as it is.")]),
     ]), [INV("cell")]),
     # night
@@ -378,11 +389,11 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     # the night before the shakedown: one warning while the mirror's still on me, then morning finds it
     I("hand", [M("I lie down and the mirror digs into my ribs. Shakedown at breakfast. Kroll finds this in four seconds. It wants stashing somewhere he won't look."), SF("shake_warned")],
       [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror"), NF("shake_warned")]),
-    I("hand", [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."), *pose("gus_lie_side", 3.5, WAKE)],
+    I("hand", [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."), *fall_asleep(WAKE)],
       [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))]),
-    I("hand", [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws."), *pose("gus_lie_side", 3.5, WAKE)],
+    I("hand", [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws."), *fall_asleep(WAKE)],
       [ST("vent_grille", "half")]),
-    I("hand", [M("I lie down. The count goes past twice. Then it's morning, because it always is."), *pose("gus_lie_side", 3.5, WAKE)]),
+    I("hand", [M("I lie down. The count goes past twice. Then it's morning, because it always is."), *fall_asleep(WAKE)]),
     I("talk", M("\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all.")),
     I("use_item", [M("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."), REM("spork"), ADD("bent_spork")], item="spork"),
     I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me."),
@@ -680,7 +691,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # the sun through the slit, on the floor: by the toilet in the morning, over by the bunk in the evening (build_sunbar.py)
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
-V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
+V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
     ["sunbar"] + CELL_OBJS[:15] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
@@ -752,7 +763,7 @@ V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385,
     H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
       "Your signal lamp's still hidden."),
 ])
-V["cell_night"] = view("cell_night", "Cell D-14, Night", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
+V["cell_night"] = view("cell_night", "Cell D-14, Night", CELL_FLOOR, START,
     CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[
     H("Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
@@ -877,7 +888,7 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)"))
 
-V["yard"] = view("yard", "Yard Cage", [[200, 545], [760, 545], [860, 705], [110, 705]], AT_PINES[:2],
+V["yard"] = view("yard", "Yard Cage", [[230, 572], [712, 572], [790, 698], [175, 698]], AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
      "dandelion", "basketball", "sock_on_roof", "gus_mirror", "gus_hook", "drone_flyin"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [M("Dunleavy locks the gate, lights a cigarette and stares off at the pines like they owe him money. \"Twenty minutes,\" he says to nobody. \"I smoke slow.\"")],
@@ -977,7 +988,7 @@ add(obj("shower_fan", "Extractor Fan", "A fan behind bars, high on the wall.", 6
     I("talk", M("\"Take me with you.\" The fan hums. It's heard that one before.")),
 ]))
 
-V["showers"] = view("showers", "Shower Block", [[330, 590], [770, 590], [775, 705], [330, 705]], (560, 650),
+V["showers"] = view("showers", "Shower Block", [[355, 610], [690, 610], [745, 700], [350, 700]], (560, 650),
     ["shower_fan_blades", "shower_drips", "shower_bars", "shower_head", "shower_drain", "soap_dish", "soap_on_dish",
      "shower_mirror", "mirror_gone", "mop_cart", "shower_fan", "shower_guards"],
     on_enter=[IF([NF("knows_debt")], [M("Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.")])],
@@ -1056,7 +1067,7 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
     I("talk", M("\"Thank you, Preacher.\" The pipes gurgle. Close enough.")),
 ]))
 
-CHASE_FLOOR = [[175, 590], [800, 590], [815, 705], [165, 705]]
+CHASE_FLOOR = [[230, 600], [745, 600], [770, 700], [165, 700]]   # off the brick walls and the right-hand pipe
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", CHASE_FLOOR, (230, 650), ["chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
@@ -1160,7 +1171,7 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
-V["chow_hall"] = view("chow_hall", "Chow Hall", [[345, 530], [735, 530], [735, 705], [345, 705]], (540, 640),
+V["chow_hall"] = view("chow_hall", "Chow Hall", [[375, 540], [700, 540], [700, 700], [375, 700]], (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "ruiz",
      "chow_clock", "metal_detector"],
     hints=[
@@ -1231,7 +1242,7 @@ combinations = [
     combo("wet_paper", "hair_clump", "wet_paper", "Hair on sludge just sinks in. It needs the soap kneaded through first.", consumes=False),
 ]
 
-flags = {f: "false" for f in ["went_out", "cover", "knocked", "met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given",
+flags = {f: "false" for f in ["eyes_shut", "went_out", "cover", "knocked", "met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given",
          "radio_given", "radio_returned", "knows_debt", "bribed", "signal_sent", "drone_dropped", "sock_got", "tray_kept", "thread_taken",
          "strip_taken", "soap_taken", "pawn_taken", "hair_taken", "mirror_taken", "chase_lit"]}
 flags["time"] = "morning"; flags["sched"] = "yard"
@@ -1250,7 +1261,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
         ("gus_kneel_talk", 598, 612, 65, 95, 1, 0, 2.0, {}),
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
-        ("gus_lie_back", 197, 570.7, 113, 70, 1, 0, 2.0, {}),     # along the bunk, head on the pillow (build_lie_bunk.py)
+        ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
@@ -1358,6 +1369,7 @@ scenario = {
         "id": "isolation", "title": "Isolation", "generated_by": "scripts/build_scenario.py",
         "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
         "tagline": "A classic old-school prison break. Sixty days. One way out.",
+        "cover": "covers/cover_collage.webp",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
@@ -1447,15 +1459,18 @@ scenario = {
     "items": items,
     "combinations": combinations,
     "objects": objects,
-    # The first morning, if he hasn't gone out yet: Dunleavy stops at the door and says the door is how you leave
+    # The first morning, if he hasn't gone out yet: Dunleavy stops at the door and says the door is how you leave.
+    # 70 s in, so a new player has time to look around and take the tray first; Shoes takes the tray when Dunleavy comes
+    # (a new tray comes every morning, so nothing is lost for good)
     # (only while nothing else is being said: no pipe talk, no line waiting in a chain)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
-        {"type": "time_after", "seconds": 45}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
+        {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
         {"type": "not_hiding"}, F("say", "none")),
-        "effects": [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
-                    M("Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
+        "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank")]),
+                    HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
+                    M("Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
                       portrait={"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}),
-                    DELAY(5, [HIDE("dunleavy_face"), IF([INV("cell"), MORNING, NOT_OUT], [SHOW("shoes_face")])])]}],
+                    DELAY(5, [HIDE("dunleavy_face")])]}],
     # The opening: he lies on the bunk, staring at the light; he gets up during the second line (GETUP, below)
     # (lying there: the lights, then Danny; up off the bunk; then the room and breakfast through the slot. The cough
     # comes on its own, ten seconds later: see OPENING below)

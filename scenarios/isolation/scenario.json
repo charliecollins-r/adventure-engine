@@ -7,6 +7,7 @@
     "generated_by": "scripts/build_scenario.py",
     "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
     "tagline": "A classic old-school prison break. Sixty days. One way out.",
+    "cover": "covers/cover_collage.webp",
     "author": "Adventure Engine",
     "difficulty": "medium",
     "estimated_minutes": 60,
@@ -2017,9 +2018,10 @@
       "walk_area": {
         "floor": [
           [380, 585],
-          [770, 585],
-          [790, 700],
-          [385, 705]
+          [560, 607],
+          [721, 604],
+          [825, 712],
+          [308, 717]
         ]
       },
       "character": {
@@ -2987,9 +2989,10 @@
       "walk_area": {
         "floor": [
           [380, 585],
-          [770, 585],
-          [790, 700],
-          [385, 705]
+          [560, 607],
+          [721, 604],
+          [825, 712],
+          [308, 717]
         ]
       },
       "character": {
@@ -3334,10 +3337,10 @@
       "id": "yard",
       "walk_area": {
         "floor": [
-          [200, 545],
-          [760, 545],
-          [860, 705],
-          [110, 705]
+          [230, 572],
+          [712, 572],
+          [790, 698],
+          [175, 698]
         ]
       },
       "character": {
@@ -3598,10 +3601,10 @@
       "id": "showers",
       "walk_area": {
         "floor": [
-          [330, 590],
-          [770, 590],
-          [775, 705],
-          [330, 705]
+          [355, 610],
+          [690, 610],
+          [745, 700],
+          [350, 700]
         ],
         "footsteps": {
           "sounds": [
@@ -3760,10 +3763,10 @@
       "id": "chase_dark",
       "walk_area": {
         "floor": [
-          [175, 590],
-          [800, 590],
-          [815, 705],
-          [165, 705]
+          [230, 600],
+          [745, 600],
+          [770, 700],
+          [165, 700]
         ],
         "footsteps": {
           "sounds": [
@@ -3848,10 +3851,10 @@
       "id": "chow_hall",
       "walk_area": {
         "floor": [
-          [345, 530],
-          [735, 530],
-          [735, 705],
-          [345, 705]
+          [375, 540],
+          [700, 540],
+          [700, 700],
+          [375, 700]
         ]
       },
       "character": {
@@ -3976,10 +3979,10 @@
       "id": "chase",
       "walk_area": {
         "floor": [
-          [175, 590],
-          [800, 590],
-          [815, 705],
-          [165, 705]
+          [230, 600],
+          [745, 600],
+          [770, 700],
+          [165, 700]
         ],
         "footsteps": {
           "sounds": [
@@ -4129,6 +4132,7 @@
     }
   ],
   "flags": {
+    "eyes_shut": "false",
     "went_out": "false",
     "cover": "false",
     "knocked": "false",
@@ -6746,8 +6750,8 @@
         }
       ],
       "walk_to": {
-        "x": 760,
-        "y": 640,
+        "x": 750,
+        "y": 645,
         "facing": "right"
       }
     },
@@ -7297,8 +7301,8 @@
         "hit_min": 60
       },
       "walk_to": {
-        "x": 760,
-        "y": 640,
+        "x": 750,
+        "y": 645,
         "facing": "right"
       }
     },
@@ -7758,8 +7762,8 @@
         }
       ],
       "walk_to": {
-        "x": 760,
-        "y": 640,
+        "x": 750,
+        "y": 645,
         "facing": "right"
       }
     },
@@ -7941,12 +7945,12 @@
       "name": "Gap Under the Door",
       "description": "A dark half-inch under the door.",
       "position": {
-        "x": 788,
-        "y": 662
+        "x": 770,
+        "y": 580
       },
       "size": {
-        "width": 100,
-        "height": 22
+        "width": 125,
+        "height": 115
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8467,8 +8471,8 @@
         }
       ],
       "walk_to": {
-        "x": 760,
-        "y": 640,
+        "x": 750,
+        "y": 645,
         "facing": "right"
       }
     },
@@ -8708,23 +8712,47 @@
                       ]
                     },
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 395,
+                        "y": 615,
+                        "facing": "left"
+                      }
                     },
                     {
-                      "type": "show_object",
-                      "object": "gus_lie_back"
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4,
+                      "seconds": 1.2,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "gus_lie_back"
-                        },
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 2.4,
+                      "effects": [
                         {
-                          "type": "stop_hiding"
-                        },
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 4.0,
+                      "effects": [
                         {
                           "type": "set_flag",
                           "flag": "time",
@@ -8786,6 +8814,26 @@
                             {
                               "type": "message",
                               "text": "Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 395,
+                            "y": 615,
+                            "facing": "left"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
                             }
                           ]
                         }
@@ -8895,23 +8943,47 @@
               "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -9135,6 +9207,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -9157,23 +9249,47 @@
               "text": "Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -9397,6 +9513,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -9413,23 +9549,47 @@
               "text": "I lie down. The count goes past twice. Then it's morning, because it always is."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -9653,6 +9813,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -10037,23 +10217,47 @@
                       ]
                     },
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 395,
+                        "y": 615,
+                        "facing": "left"
+                      }
                     },
                     {
-                      "type": "show_object",
-                      "object": "gus_lie_back"
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4,
+                      "seconds": 1.2,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "gus_lie_back"
-                        },
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 2.4,
+                      "effects": [
                         {
-                          "type": "stop_hiding"
-                        },
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 4.0,
+                      "effects": [
                         {
                           "type": "set_flag",
                           "flag": "time",
@@ -10115,6 +10319,26 @@
                             {
                               "type": "message",
                               "text": "Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 395,
+                            "y": 615,
+                            "facing": "left"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
                             }
                           ]
                         }
@@ -10224,23 +10448,47 @@
               "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -10464,6 +10712,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -10486,23 +10754,47 @@
               "text": "Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -10726,6 +11018,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -10742,23 +11054,47 @@
               "text": "I lie down. The count goes past twice. Then it's morning, because it always is."
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 395,
+                "y": 615,
+                "facing": "left"
+              }
             },
             {
-              "type": "show_object",
-              "object": "gus_lie_side"
+              "type": "set_flag",
+              "flag": "eyes_shut",
+              "value": "false"
             },
             {
               "type": "delay_then",
-              "seconds": 3.5,
+              "seconds": 1.2,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_lie_side"
-                },
+                  "type": "set_flag",
+                  "flag": "eyes_shut",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.4,
+              "effects": [
                 {
-                  "type": "stop_hiding"
-                },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 1.5,
+                  "hold": 1.0,
+                  "fade_back": 1.5
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4.0,
+              "effects": [
                 {
                   "type": "set_flag",
                   "flag": "time",
@@ -10982,6 +11318,26 @@
                           "points": 1
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "start_hiding",
+                  "object": "gus_lie_back",
+                  "at": {
+                    "x": 395,
+                    "y": 615,
+                    "facing": "left"
+                  }
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 2.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
                     }
                   ]
                 }
@@ -19503,11 +19859,23 @@
         "file": "sprites/gus_lie_back.png",
         "frame_width": 113,
         "frame_height": 70,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "eyes_shut",
+                "value": "true"
+              }
+            ],
+            "frame": 1
+          }
+        ]
       }
     },
     {
@@ -21119,7 +21487,7 @@
         "conditions": [
           {
             "type": "time_after",
-            "seconds": 45
+            "seconds": 70
           },
           {
             "type": "time_before",
@@ -21156,6 +21524,35 @@
       },
       "effects": [
         {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "tray",
+              "state": "full"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_state",
+              "object": "tray",
+              "state": "eaten"
+            },
+            {
+              "type": "hide_object",
+              "object": "tray"
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_body"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            }
+          ]
+        },
+        {
           "type": "hide_object",
           "object": "shoes_face"
         },
@@ -21173,7 +21570,7 @@
         },
         {
           "type": "message",
-          "text": "Keys at the door. Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
+          "text": "Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
           "portrait": {
             "image": "portraits/dunleavy.png",
             "name": "Officer Dunleavy"
@@ -21186,47 +21583,6 @@
             {
               "type": "hide_object",
               "object": "dunleavy_face"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cell"
-                },
-                {
-                  "type": "flag_is",
-                  "flag": "time",
-                  "value": "morning"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "went_out",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "shoes_face"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "object_state",
-                      "object": "tray",
-                      "state": "full"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "shoes_body"
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
