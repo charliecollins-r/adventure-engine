@@ -501,7 +501,7 @@ If the kit lacks something you need, add it there with a test (`python3 -m pytes
   - Make it follow a cycle with `sync_cycle`: one column per second of the cycle, so it faces you exactly while the cycle says "watching".
 - **A face-on sprite in a painted opening seen at an angle** (a fan on a side wall): squash it into the opening's box and mask it with an ellipse.
 - **A prop on an existing state sprite** (a tray on the open food slot): composite it into that sprite instead of adding an object.
-- **Poses** (kneeling, crawling, hooking the sock): use a hidden `pass_through` sprite object. Show it with `start_hiding` and put it away in a `delay_then`, with `walk_to` first so he walks there. If another sprite anchors lower and covers the pose, give the pose `layer: "front"`.
+- **Poses** (kneeling, crawling, hooking the sock): use a hidden `pass_through` sprite object. Show it with `start_hiding` and put it away in a `delay_then`, with `walk_to` first so he walks there. A pose the player leaves when they choose (lying in bed, sitting): `{"type": "start_hiding", "object": "<pose>", "at": {x, y, facing}}` shows it until he walks or does something physical, then he stands up at `at`. Never script your own get-up for that. If another sprite anchors lower and covers the pose, give the pose `layer: "front"`.
 
 **Re-prompt, don't repair.** When the picture itself is wrong, ask Gemini again with a fixed prompt and keep the code for alignment and keying. Examples of a wrong picture: a painted background instead of blue, the figure cut off at the thighs, its own doorway or counter, numbers painted on the wall, the wrong object. What happened on Isolation, and the answer each time:
 
@@ -654,6 +654,48 @@ Each view that shows the character needs a `character` block:
 ### Walkable Floors (optional, recommended for main rooms)
 
 To let the player walk in a view, add `"walk_area": { "floor": [[x, y], ...] }` (960x720 space, points in order around the floor; `blocked` outlines for furniture; optional `depth_scale`). The floor is **only open, painted floor**: the character is always drawn over the background, so any spot behind furniture, pipes, pods or a hatch lip makes him look like he is standing on it. Leave furniture out entirely (walk him around it), let doors sit off the floor (a click walks him to the nearest floor point), and check every floor with `node tools/preview-hotspots.mjs scenario.json <view> --clean --ghosts`, which draws his sprite at sample spots: every figure must stand on the floor. Pick the points from `node tools/preview-hotspots.mjs scenario.json <view> --grid` (or draw them in the editor's **Floor** tab, which shows the player under the mouse, red when off the floor, and saves straight into scenario.json), keep the view's `character.x`/`y` on the floor, then run `node tools/arrival-spots.mjs scenario.json --write` so he arrives by the door he came through, and `node tools/validate-scenario.mjs` (it warns about any object he can't reach). Close-ups stay without a character and without a floor. Reference: `docs/SCENARIO_SCHEMA.md` → Walkable Areas.
+
+### Walking: the standard method (Gus, Isolation)
+
+The owner's verdict on Isolation's Gus: each footstep lands with a foot, and the pace suits the room. Use this method for every walking hero. Gus's builder is `scenarios/isolation/scripts/build_gus.py`; his wiring is `build_scenario.py`'s `character` block and `steps()`; his sounds come from `make_audio.py`'s `steps()`.
+
+**1. Decide the size first.** He stands **120 game pixels tall in a 270-pixel-high picture (about 44%)**. In 960x540 screen pixels that is about 240 px. Every frame of every sheet is scaled to that one height (`TARGET`), measured on the standing figure, never per frame. Pixel art is drawn at a whole-number scale (`scale: 2.0`, one sheet pixel per game pixel). Painted art may use any scale. Rooms without perspective have no `depth_scale`.
+
+**2. Draw a real six-frame side cycle.** Six frames for one full cycle, two foot plants:
+
+| Frame | Pose |
+|---|---|
+| 0 | Stride, near leg in front |
+| 1 | Settle |
+| 2 | Pass |
+| 3 | Far leg reaching forward |
+| 4 | Stride, far leg in front, near leg behind |
+| 5 | Near leg swinging through |
+
+Gemini will not draw a whole sheet with the far leg in front: it took four tries. So make the cycle from **edits**. Take a sheet of the frames that came out right, add empty slots that hold stick-figure legs in the missing poses (`sprites/raw/ref_walk_swap.png`, `ref_walk_pass2.png`), and ask it to draw the figure over the sticks. Then add the missing feet with a second small edit (`ref_walk_fix_feet.png`). Always attach a true-size guide (`ref_walk_true_size.png`: head, chin and sole lines at the model's proportions). Without it the walk came back with a head 25% of his height (the model's is 21%).
+
+Pick each frame with `one(path, index)`, read it on its own pixel grid, and scale it to `TARGET`. `tone_like()` matches a stray frame's colours to the others. `place()` puts each frame in one W x H cell with the **feet on the bottom row and the head still**. The front and back rows can have five frames, spread over six steps by `steps(frames, 6)`. Layout: `gus_walk.png`, 6 columns x 3 rows (right, down, up; left is mirrored), frame 80 x 124.
+
+**3. Set the numbers.**
+
+```json
+"character": {
+  "sprite_sets": {
+    "walk": { "file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"] }
+  },
+  "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+  "footsteps": { "sounds": ["audio/steps/sandal_1.mp3", "audio/steps/sandal_2.mp3", "audio/steps/sandal_3.mp3", "audio/steps/sandal_4.mp3"], "volume": 0.5 }
+}
+```
+
+- **`walk_motion`** stays at its default, `"paced"`. The frames, the movement and the footsteps then run on one clock. He slows a little as each foot plants and speeds up mid-stride (`walk_pulse` 0.6, also the default).
+- **Footsteps play when a foot lands.** A step plays on frame 0 and frame `columns/2`, so twice per cycle, on the two strides. The sound is tied to the frames: lower `frame_rate` and the steps slow with the legs. Never set a separate step `interval`.
+- **Distance per footfall** = `walk_speed × (columns / 2) / frame_rate`. For Gus that is 130 × 3 / 6.5 = **60 units, about a quarter of his on-screen height**. That is what looks right: at `frame_rate` 8 (49 units a step) his feet moved too much for the ground covered (owner).
+- **Tuning order:** set `walk_speed` for the room first, then lower `frame_rate` until the feet stop looking busy. Gus at 130 crosses the cell's floor (about 400 units wide) in about 3 seconds.
+
+**4. Footstep sounds.** Make four clips per surface, slightly different, with `sfx.footstep(surface, i, weight=1.25)` (heavier for a big man). Master them quiet under the room bed, at -24 LUFS (`sfx.save_short`). The player varies each step's pitch and volume a little and never repeats the same clip twice in a row. Set the scenario-wide steps in `character.footsteps`, and per-floor sounds in `walk_area.footsteps` (Isolation: tile in the showers, brick in the tunnel, sandals on concrete everywhere else). Real recordings, such as Tilly's rug steps, need cutting into single steps by onset detection first.
+
+**5. Check it in the running game.** Watch him cross the room at full screen with the sound on. You should hear one step per planted foot, and see no sliding or moonwalking. Every corner of the floor must stay clear of doors and furniture (`preview-hotspots --ghosts`).
 
 ## 4. JSON Scenario Structure
 
@@ -933,7 +975,7 @@ Navigation objects (IDs starting `nav_`) sit above regular objects so they stay 
 | `meter_set` | `meter`, `value` | Set a meter (a number, or `"max"` to refill) |
 | `game_over` | `result` ("win"/"lose"), `reason` | End the game |
 | `advance_phase` | `phase` | Move to a new game phase |
-| `start_hiding` | — | Player starts hiding |
+| `start_hiding` | `object`, `at` (optional) | Player starts hiding; `object` shows a lying/sitting pose in his place until he gets up (walking ends it), `at` is where he stands up |
 | `stop_hiding` | — | Player stops hiding |
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` | Change character appearance/position |

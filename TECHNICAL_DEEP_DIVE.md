@@ -290,7 +290,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 |------|--------|--------|--------|
 | `game_over` | `result` (win/lose), `reason` | End the game with a message; optional `title`, `sound`, `voice` (in full screen the end card waits for the last line, then plays `voice`, kept on `GameOverResult.voice`), `image`/`image_fit` (`GameOverResult.image`/`imageFit`, through `resolveAsset()`, `data-end-image`; the validator checks the file), `celebrate` (`GameOverResult.celebrate`, unset = wins only; `shouldCelebrate()`). The end screen is `components/EndScreen.tsx`: a win (`data-game-over="win"`) is a light warm wash over the room and a cream-and-gold card (`data-win-card`) with the picture framed at its top, the score as a pill and a canvas confetti burst (`Confetti`, `data-confetti="on"|"done"`, 2.6 s, skipped under prefers-reduced-motion); a death (`data-game-over="death"`) is the dark curtain with the picture as backdrop, **Restart from…**/**Undo**/**Restart**/**Main menu**. ScenarioPlayer still decides when it appears (the full-screen card waits for the last line) and plays `voice` then | Implemented |
 | `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects | Implemented |
-| `start_hiding` | *(none)* | Player enters hiding | Implemented |
+| `start_hiding` | `object`, `at` (optional) | Player enters hiding; shows the `object` pose until hiding ends (`endHiding()` puts it away), stands him at `at` | Implemented |
 | `stop_hiding` | *(none)* | Player exits hiding | Implemented |
 
 **Presentation:**
