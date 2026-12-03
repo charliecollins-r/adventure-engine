@@ -29,7 +29,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "61",
+        "n": "63",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -7062,6 +7062,10 @@
             }
           ],
           "then": [
+            {
+              "type": "show_closeup",
+              "image": "backgrounds/door_window_day.webp"
+            },
             {
               "type": "message",
               "text": "Through the wired glass: a strip of tier, a mop bucket, a CO's back going away. The world, in a slot.",

@@ -25,9 +25,10 @@ ERASE = {'yard': [(272, 37, 317, 65)]}
 # cells, so it goes on a 384x216 grid drawn 5x (still exactly 1920x1080), never resampled onto the rooms' 480x270.
 GRID = {'ending_marsh': (384, 216)}
 # Pictures whose period the detector would read at twice its size: the slit window's close-up is a big flat wall with
-# fine detail in the slot (2.69 raw pixels a cell, 512x286 cells; 5.37 fits the wall too, and across the night one 4.0 does). Its cells are cut to the
+# fine detail in the slot (2.69 raw pixels a cell, 512x286 cells; 5.37 fits the wall too, and across the night one 4.0 does).
+# The door window's close-ups are the same family (2.69; across, the riveted panels read 3.47). Its cells are cut to the
 # middle 480x270, losing only wall at the edges.
-PERIOD = {'window_day': (2.0, 4.0), 'window_night': (2.0, 4.0)}
+PERIOD = {'window_day': (2.0, 4.0), 'window_night': (2.0, 4.0), 'door_window_day': (2.0, 4.0), 'door_window_night': (2.0, 4.0)}
 
 def pixelate(rgb, room=None):
     if room in PERIOD:   # square cells: the period read down the picture (across, the wide flat wall misleads it)

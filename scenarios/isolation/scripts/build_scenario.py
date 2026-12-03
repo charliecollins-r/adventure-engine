@@ -1329,7 +1329,7 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
 # ── what's out there (the owner's pictures; each goes in once its file exists, nothing shows before) ──
 # Look shows a close-up of what's out there, then he says what he sees: the slit window (the marsh; backgrounds/raw/
 # window_<light>_raw.webp) and the door's wired glass (the tier; door_window_<light>_raw.webp), each read by
-# build_backgrounds.py like a room. Day pictures for the cell by day, night ones (falling back to day) for the night.
+# build_backgrounds.py like a room. Day pictures for the cell by day, night ones at night (none until it exists).
 # The door's morning Look is Shoes at the glass, not the empty tier: no close-up there.
 def closeup_on_look(oid, pic_name):
     pics = {light: f"backgrounds/{pic_name}_{light}.webp" for light in ("day", "night") if have(f"backgrounds/{pic_name}_{light}.webp")}
@@ -1337,7 +1337,7 @@ def closeup_on_look(oid, pic_name):
         if inter["verb"] != "look" or MORNING in inter.get("when", []):
             continue
         light = "day" if any(c.get("view") == "cell" for c in inter.get("when", [])) else "night"
-        pic = pics.get(light) or pics.get("day")
+        pic = pics.get(light)   # never the day picture at night: the words would contradict it
         if pic:
             then = inter["then"] if isinstance(inter["then"], list) else [inter["then"]]
             inter["then"] = [{"type": "show_closeup", "image": pic}] + then
