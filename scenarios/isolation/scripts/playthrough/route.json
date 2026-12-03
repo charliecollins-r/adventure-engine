@@ -365,7 +365,7 @@
   "do": "interact",
   "obj": "bunk",
   "verb": "hand",
-  "wait": 4300
+  "wait": 5500
  },
  {
   "do": "note",
@@ -567,7 +567,7 @@
   "do": "interact",
   "obj": "bunk",
   "verb": "hand",
-  "wait": 4300
+  "wait": 5500
  },
  {
   "do": "note",

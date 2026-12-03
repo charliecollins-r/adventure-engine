@@ -1003,20 +1003,30 @@ V["showers"] = view("showers", "Shower Block", [[355, 610], [690, 610], [745, 70
 # ── THE PIPE CHASE ───────────────────────────────────────────────────────
 # The ending: Gus walks through the open gate into the arch and is gone, the passage fills with the grey dawn light
 # (the chase's lighting_variants on `escaped`), and only then do the closing lines play, out in the marsh.
+def win_card():
+    """The ending's card; a player who paid with Ruiz's marker hears where the last points were (Shoes's radio)."""
+    def card(letter, loose):
+        t = ("Gus Mulvaney walked out of the Hole through a 1911 steam tunnel" + (", and a letter to his brother went out in the morning mail" if letter else "")
+             + ". Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")
+        if loose:
+            t += " (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
+        return WIN("Free", t)
+    return IF([F("letter_sent")], [IF([F("radio_returned")], [card(True, False)], [card(True, True)])],
+              [IF([F("radio_returned")], [card(False, False)], [card(False, True)])])
+
 ESCAPE_LINES = [M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips."),
           IF([HAS("white_king")], [M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")]),
           IF([F("letter_sent")], [M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")],
              [M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")]),
           M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."),
-          DELAY(6, [IF([F("letter_sent")],
-                       [WIN("Free", "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")],
-                       [WIN("Free", "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")])])]
+          DELAY(6, [win_card()])]
 AT_GATE = (330, 606, "up")
 ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up"},
           DELAY(1.3, [START_HIDING, SF("escaped")]), DELAY(2.4, ESCAPE_LINES)]
 
 add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
     I("hand", [M("I fumble the penlight out of my sock pocket."), *light_up()], [HAS("penlight")]),
+    I("look", [M("Black. I can't see my own hand. Good thing that sock had a light in it."), *light_up()], [HAS("penlight")]),
     I("look", M("Black. Total. I can hear pipes ticking, water dripping, and far off, something hissing like a kettle the size of a house.")),
     I("hand", M("I feel my way along a pipe. It's warm, then wet, then I bang my head. I'm not going anywhere blind.")),
     I("move", M("I'm not crawling blind. Something in that sock was a light."), [HAS("penlight")]),
@@ -1290,7 +1300,8 @@ def answers_like(at):
 add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", 240, 554.7, 65, 43, [], color=ITEMC,
         sprite=sp("spoon_on_table", 128, 68, scale=0.5, pass_through=True)))
 add(obj("dunleavy_smoke", "Dunleavy", "Dunleavy, outside the gate.", 108, 701.3, 125, 533, answers_like("yard_gate"), color=PERSON,
-        sprite=sp("dunleavy_smoke", 64, 201, 20, 2)))
+        # unpaid he's on duty, radio in hand; paid, he smokes slow (the loop's cigarette and puff)
+        sprite=sp("dunleavy_smoke", 64, 201, 20, 2, frame_when=[{"when": [NF("bribed")], "frame": 16}])))
 add(obj("camera_head", "Camera", "A security camera on a pole.", 609, 218.7, 85, 100, [], color=PERSON,
         sprite=sp("yard_camera", 46, 42, 14, 0, pass_through=True, sync_cycle="camera_sweep")))
 add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 38, 87, [], color=PERSON,
@@ -1310,6 +1321,10 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
 add(obj("shower_guards", "Guards", "Dunleavy and Kroll, outside the bars.", 870, 706.7, 180, 373, answers_like("shower_bars"), color=PERSON,
         sprite=sp("shower_guards", 90, 140)))
+
+# contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
+for oid, w in (("preacher_yard", 46), ("dunleavy_smoke", 50), ("chow_guard", 44)):
+    next(o for o in objects if o["id"] == oid)["shadow"] = {"width": w, "height": 9, "opacity": 0.45, "offset_y": -2}
 
 # ── room light: sprites drawn for a room get its light (sprites cut from the paintings carry it already: filter "none") ──
 SPRITE_FILTER = {"cell_night": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
@@ -1641,13 +1656,30 @@ def _chain(effects):
         if i in voiced: steps.append([e])
         elif steps and said(e): steps[-1].append(e)
         else: keep.append((len(steps), e))
+    def split(step):
+        """A cancelled chain only drops its words: what a later line's branch changes (a flag, an item) still happens.
+        Without this, leaving the cell during the morning's lines lost the step-down slip (chow_privilege stayed pending)."""
+        words, deeds = [], []
+        for e in step:
+            if e.get("type") == "conditional_effect" and any(x.get("type") != "message" for x in e.get("then", []) + e.get("else", [])):
+                said_ = lambda xs: [x for x in xs if x.get("type") == "message"]
+                done_ = lambda xs: [x for x in xs if x.get("type") != "message"]
+                words.append({**e, "then": said_(e.get("then", [])), "else": said_(e.get("else", []))})
+                deeds.append({**e, "then": done_(e.get("then", [])), "else": done_(e.get("else", []))})
+            else:
+                words.append(e)
+        return words, deeds
     out, total = None, 0.0
     for k in range(len(steps) - 1, 0, -1):
         for m in _voiced(steps[k - 1][0]): m["lock_input"] = True
         wait = round(max(_clip_seconds(m["voice"]) for m in _voiced(steps[k - 1][0])) + 0.5, 2)
         total += wait
-        step = steps[k] + ([out] if out else [SF("say", "none")])
-        out = {"type": "delay_then", "seconds": wait, "effects": [IF([F("say", token)], step)]}
+        words, deeds = split(steps[k])
+        if not out:
+            words.append(SF("say", "none"))
+        # the words run first (their branch reads the state before the deed changes it), then the deeds and the rest of
+        # the chain, always (later deeds must not be lost either)
+        out = {"type": "delay_then", "seconds": wait, "effects": [IF([F("say", token)], words)] + deeds + ([out] if out else [])}
     for _, e in keep:   # a pose held for the talk (kneeling at the pipe) lasts until the last line has started
         if e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", [])):
             e["seconds"] = max(e["seconds"], round(total + 4, 2))
@@ -1754,5 +1786,23 @@ def _scores(node, out):
     return out
 _total = sum(_scores(scenario, {}).values())
 assert scenario["setting"]["max_score"] == _total, f"max_score {scenario['setting']['max_score']} != the points on offer, {_total}"
+# A chain gated on the `say` token only drops words when it is cancelled: nothing that changes the game may sit inside
+# the gate (a lost flag or item soft-locks the run, as the step-down slip once did). Only lines and the token itself.
+def _gate_bad(node, inside=False, out=None):
+    out = [] if out is None else out
+    if isinstance(node, dict):
+        if node.get("type") == "conditional_effect" and any(c.get("type") == "flag_is" and c.get("flag") == "say" for c in node.get("when", [])):
+            inside = True
+        if inside and node.get("type") in ("add_item", "remove_item", "set_state", "show_object", "hide_object", "add_score", "set_view") \
+                or inside and node.get("type") == "set_flag" and node.get("flag") != "say":
+            out.append(f'{node.get("type")} {node.get("flag") or node.get("item") or node.get("object") or node.get("id") or node.get("view")}')
+        for k, v in node.items():
+            _gate_bad(v, inside and k != "else" or inside, out)
+    elif isinstance(node, list):
+        for v in node:
+            _gate_bad(v, inside, out)
+    return out
+_bad = _gate_bad(scenario)
+assert not _bad, f"state changes inside a say-gated chain (they'd be lost if the chain is cancelled): {sorted(set(_bad))}"
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))
