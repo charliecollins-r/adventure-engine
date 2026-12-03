@@ -27,7 +27,7 @@ const ID = 'tilly-and-the-attic-door';
   const t0 = Date.now();
   const timeline = [];
   while (Date.now() - t0 < 20000) {
-    const s = await page.evaluate(() => ({ lock: !!document.querySelector('[data-input-locked]'), msg: window.__engine.getMessages().join(' | ').slice(0, 40) }));
+    const s = await page.evaluate(() => ({ lock: !!document.querySelector('[data-input-locked]'), msg: window.__engine.getMessages().map((m) => m.slice(0, 18)).join(" | ") }));
     timeline.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s.lock ? 'LOCKED' : 'open  '} ${s.msg}`);
     await page.waitForTimeout(500);
   }
@@ -60,9 +60,11 @@ const ID = 'tilly-and-the-attic-door';
   await fx([{ type: 'set_state', object: 'round_door', state: 'unlocked' }, { type: 'show_object', object: 'door_open' }]);
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__engine.setCharacterPosition({ x: 400, y: 532, facing: 'down' }));
-  await act('round_door', 'move');
+  await page.waitForFunction(() => !document.querySelector('[data-input-locked]'), null, { timeout: 30000 });
+  await page.evaluate(() => window.__engine.dismissMessages());
+  await page.locator('[data-object-id="round_door"]').first().click({ force: true });   // a player's click (smart verb: through the exit)
   const t1 = Date.now();
-  for (const ms of [300, 900, 1400, 1700, 2100, 2500, 2900, 3300, 3600]) {
+  for (const ms of [200, 600, 1000, 1400, 1800, 2200, 2600, 3000, 3400]) {
     await page.waitForTimeout(Math.max(0, ms - (Date.now() - t1)));
     await shot(`06-walkout-${String(ms).padStart(4, '0')}`);
   }

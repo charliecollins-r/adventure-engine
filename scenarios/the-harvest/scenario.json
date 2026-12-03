@@ -43902,14 +43902,14 @@
     {
       "id": "dead_goblin",
       "name": "Open Drawer",
-      "description": "A drawer pulled open at floor level. Something is inside.",
+      "description": "A drawer pulled open at floor level, right in front of me. Somebody is lying in it.",
       "position": {
-        "x": 416,
-        "y": 211
+        "x": 150,
+        "y": 495
       },
       "size": {
-        "width": 65,
-        "height": 44
+        "width": 262,
+        "height": 225
       },
       "visual": {
         "color": "#2a2a3a",
