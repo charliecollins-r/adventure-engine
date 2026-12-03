@@ -148,7 +148,7 @@
     ],
     "wake": {
       "hold_seconds": 0.2,
-      "fade_seconds": 0.8
+      "fade_seconds": 3.5
     },
     "simple_verbs": true,
     "verb_nudge": false
@@ -3645,7 +3645,7 @@
       "on_enter": [
         {
           "type": "delay_then",
-          "seconds": 1.2,
+          "seconds": 3.0,
           "effects": [
             {
               "type": "message",
