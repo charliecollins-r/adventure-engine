@@ -15,7 +15,7 @@ Run from the scenario folder, after scripts/build_backgrounds.py.
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, cells
+from pixgrid import grid_of, cells, sample
 
 def keyed_frames(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -228,3 +228,11 @@ for who, (y0, y1) in ROWS.items():
         name = who + ('_night' if night else '')
         portrait(a[y0:y1, x0:x1], (y0, x0), night).save(f'portraits/{name}.png')
         print(f'portraits/{name}.png: {Image.open(f"portraits/{name}.png").size}')
+
+# ── Preacher's talking head: his own portrait sheet (six takes; the second is whole and smiling), read on its own grid ──
+pr = np.asarray(Image.open('sprites/raw/preacher_portraits_raw.webp').convert('RGB'))
+PX0, PY0, PX1, PY1 = 155, 0, 511, 330          # the second take, head and collar (the first is cut off, the fifth's hair warps)
+psx, psy, pox, poy = grid_of(pr)
+pcrop = pr[PY0:PY1, PX0:PX1]
+Image.fromarray(sample(pcrop, psx, psy, (pox - PX0) % psx, (poy - PY0) % psy)).save('portraits/preacher.png')
+print(f'portraits/preacher.png: {Image.open("portraits/preacher.png").size}')

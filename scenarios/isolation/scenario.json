@@ -13298,6 +13298,10 @@
                     {
                       "type": "message",
                       "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      },
                       "voice": "audio/voice/pipe_preacher_1.mp3",
                       "lock_input": true
                     },
@@ -13318,6 +13322,10 @@
                             {
                               "type": "message",
                               "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              },
                               "voice": "audio/voice/pipe_preacher_2.mp3",
                               "lock_input": true
                             },
@@ -13338,6 +13346,10 @@
                                     {
                                       "type": "message",
                                       "text": "\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
+                                      "portrait": {
+                                        "image": "portraits/preacher.png",
+                                        "name": "Preacher"
+                                      },
                                       "voice": "audio/voice/pipe_preacher_3.mp3"
                                     },
                                     {
@@ -13392,7 +13404,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "A long pause. A cough. \"Then what are you still doing talking to a toilet, son?\""
+                      "text": "A long pause. A cough. \"Then what are you still doing talking to a toilet, son?\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     },
                     {
                       "type": "set_flag",
@@ -13408,11 +13424,19 @@
                           "then": [
                             {
                               "type": "message",
-                              "text": "A cough that might be a laugh. \"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""
+                              "text": "A cough that might be a laugh. \"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\"",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              }
                             },
                             {
                               "type": "message",
-                              "text": "\"...Go on. Tell the river I said hello.\" One last flush, a beat longer than the others."
+                              "text": "\"...Go on. Tell the river I said hello.\" One last flush, a beat longer than the others.",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              }
                             },
                             {
                               "type": "play_sound",
@@ -13425,11 +13449,19 @@
                           "then": [
                             {
                               "type": "message",
-                              "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\" A pause. \"Go on.\""
+                              "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\" A pause. \"Go on.\"",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              }
                             },
                             {
                               "type": "message",
-                              "text": "\"Tell the river I said hello.\" One last flush, a beat longer than the others."
+                              "text": "\"Tell the river I said hello.\" One last flush, a beat longer than the others.",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              }
                             },
                             {
                               "type": "play_sound",
@@ -13475,7 +13507,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""
+                      "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     },
                     {
                       "type": "conditional_effect",
@@ -13488,7 +13524,11 @@
                       "then": [
                         {
                           "type": "message",
-                          "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\" I pocket it."
+                          "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\" I pocket it.",
+                          "portrait": {
+                            "image": "portraits/preacher.png",
+                            "name": "Preacher"
+                          }
                         },
                         {
                           "type": "add_item",
@@ -13498,7 +13538,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Go on.\" The first flush roars. The pipes bang."
+                      "text": "\"Go on.\" The first flush roars. The pipes bang.",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -13577,7 +13621,11 @@
                       "then": [
                         {
                           "type": "message",
-                          "text": "\"A line, son. A long thread, a weight. Under your door. Then wait.\""
+                          "text": "\"A line, son. A long thread, a weight. Under your door. Then wait.\"",
+                          "portrait": {
+                            "image": "portraits/preacher.png",
+                            "name": "Preacher"
+                          }
                         }
                       ],
                       "else": [
@@ -13593,7 +13641,11 @@
                           "then": [
                             {
                               "type": "message",
-                              "text": "\"Read my kite against the Good Book. Chapter, verse, word. You got time.\""
+                              "text": "\"Read my kite against the Good Book. Chapter, verse, word. You got time.\"",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              }
                             }
                           ],
                           "else": [
@@ -13609,7 +13661,11 @@
                               "then": [
                                 {
                                   "type": "message",
-                                  "text": "\"Write what you need, son. Know what's in your way first, and what's under it. And a man can borrow a pencil, if he's friendly with the cart.\""
+                                  "text": "\"Write what you need, son. Know what's in your way first, and what's under it. And a man can borrow a pencil, if he's friendly with the cart.\"",
+                                  "portrait": {
+                                    "image": "portraits/preacher.png",
+                                    "name": "Preacher"
+                                  }
                                 }
                               ],
                               "else": [
@@ -13625,7 +13681,11 @@
                                   "then": [
                                     {
                                       "type": "message",
-                                      "text": "\"My answer's in numbers, same as before. Count careful.\""
+                                      "text": "\"My answer's in numbers, same as before. Count careful.\"",
+                                      "portrait": {
+                                        "image": "portraits/preacher.png",
+                                        "name": "Preacher"
+                                      }
                                     }
                                   ],
                                   "else": [
@@ -13641,7 +13701,11 @@
                                       "then": [
                                         {
                                           "type": "message",
-                                          "text": "\"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women.\""
+                                          "text": "\"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women.\"",
+                                          "portrait": {
+                                            "image": "portraits/preacher.png",
+                                            "name": "Preacher"
+                                          }
                                         }
                                       ],
                                       "else": [
@@ -13657,17 +13721,29 @@
                                           "then": [
                                             {
                                               "type": "message",
-                                              "text": "\"Birdie's patient. That camera's lazy. And you're the clever one, son.\""
+                                              "text": "\"Birdie's patient. That camera's lazy. And you're the clever one, son.\"",
+                                              "portrait": {
+                                                "image": "portraits/preacher.png",
+                                                "name": "Preacher"
+                                              }
                                             }
                                           ],
                                           "else": [
                                             {
                                               "type": "message",
-                                              "text": "\"You got the sock? Then it's a matter of nerve, son. And me, flushing like a fool. And when you're down there: left. Always left.\""
+                                              "text": "\"You got the sock? Then it's a matter of nerve, son. And me, flushing like a fool. And when you're down there: left. Always left.\"",
+                                              "portrait": {
+                                                "image": "portraits/preacher.png",
+                                                "name": "Preacher"
+                                              }
                                             },
                                             {
                                               "type": "message",
-                                              "text": "\"I stoked that boiler house as a trusty, years back. They never shut the right side off. Too cheap, and too scared.\""
+                                              "text": "\"I stoked that boiler house as a trusty, years back. They never shut the right side off. Too cheap, and too scared.\"",
+                                              "portrait": {
+                                                "image": "portraits/preacher.png",
+                                                "name": "Preacher"
+                                              }
                                             }
                                           ]
                                         }
@@ -13701,6 +13777,10 @@
                     {
                       "type": "message",
                       "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      },
                       "voice": "audio/voice/cell_1.mp3",
                       "lock_input": true
                     },
@@ -13726,6 +13806,10 @@
                             {
                               "type": "message",
                               "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\"",
+                              "portrait": {
+                                "image": "portraits/preacher.png",
+                                "name": "Preacher"
+                              },
                               "voice": "audio/voice/cell_2.mp3"
                             },
                             {
@@ -13751,11 +13835,19 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"A man hurt my sister, son. I was quicker than the law. Thirty-one years, and I'd still be quicker.\""
+                      "text": "\"A man hurt my sister, son. I was quicker than the law. Thirty-one years, and I'd still be quicker.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     },
                     {
                       "type": "message",
-                      "text": "\"The Hole? They keep me here 'cause I keep walking out of everywhere else. On paper.\""
+                      "text": "\"The Hole? They keep me here 'cause I keep walking out of everywhere else. On paper.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 },
@@ -13771,7 +13863,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"My sister's boy. Six when they put me in. Flies his little machine like it's a kite now. Patient boy.\""
+                      "text": "\"My sister's boy. Six when they put me in. Flies his little machine like it's a kite now. Patient boy.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ],
                   "when": [
@@ -13794,11 +13890,19 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something.\""
+                      "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     },
                     {
                       "type": "message",
-                      "text": "\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\""
+                      "text": "\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 },
@@ -13814,7 +13918,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Go with God, and go quiet.\""
+                      "text": "\"Go with God, and go quiet.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 }
@@ -15545,7 +15653,11 @@
           "then": [
             {
               "type": "message",
-              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\""
+              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"",
+              "portrait": {
+                "image": "portraits/preacher.png",
+                "name": "Preacher"
+              }
             }
           ]
         },
@@ -15573,7 +15685,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\""
+                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 },
@@ -15582,7 +15698,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\""
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ],
                   "when": [
@@ -15598,7 +15718,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\""
+                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ],
                   "when": [
@@ -15619,11 +15743,19 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Every day's a nice day you're still breathing, son.\""
+                      "text": "\"Every day's a nice day you're still breathing, son.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/preacher.png",
+                "name": "Preacher"
+              }
             }
           ]
         },
@@ -15640,7 +15772,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\""
+                      "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 },
@@ -15649,7 +15785,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\""
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ],
                   "when": [
@@ -15665,7 +15805,11 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\""
+                      "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ],
                   "when": [
@@ -15686,11 +15830,19 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Every day's a nice day you're still breathing, son.\""
+                      "text": "\"Every day's a nice day you're still breathing, son.\"",
+                      "portrait": {
+                        "image": "portraits/preacher.png",
+                        "name": "Preacher"
+                      }
                     }
                   ]
                 }
-              ]
+              ],
+              "portrait": {
+                "image": "portraits/preacher.png",
+                "name": "Preacher"
+              }
             }
           ]
         },
@@ -15701,7 +15853,11 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Not at me, son. At the trees. And not while that thing's looking.\""
+              "text": "\"Not at me, son. At the trees. And not while that thing's looking.\"",
+              "portrait": {
+                "image": "portraits/preacher.png",
+                "name": "Preacher"
+              }
             }
           ]
         }
@@ -18917,12 +19073,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 218,
-        "y": 530
+        "x": 197,
+        "y": 570.7
       },
       "size": {
-        "width": 242,
-        "height": 120
+        "width": 226,
+        "height": 186
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -18933,11 +19089,11 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_back.png",
-        "frame_width": 121,
-        "frame_height": 45,
-        "columns": 6,
+        "frame_width": 113,
+        "frame_height": 70,
+        "columns": 1,
         "rows": 1,
-        "frame_rate": 1.5,
+        "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
       }

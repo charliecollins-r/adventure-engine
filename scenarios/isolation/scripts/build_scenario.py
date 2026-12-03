@@ -1237,7 +1237,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
         ("gus_kneel_talk", 598, 612, 65, 95, 1, 0, 2.0, {}),
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
-        ("gus_lie_back", 218, 530, 121, 45, 6, 1.5, 2.0, {}),
+        ("gus_lie_back", 197, 570.7, 113, 70, 1, 0, 2.0, {}),     # along the bunk, head on the pillow (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
@@ -1502,7 +1502,8 @@ scenario["setting"]["item_tab_pulse"] = "every"
 PORTRAITS = {"shoes_face": {"image": "portraits/shoes.png", "name": "Shoes"},
              "dunleavy_face": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"},
              "kroll_face": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"},
-             "kroll_day_face": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"}}
+             "kroll_day_face": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
+             "preacher_yard": {"image": "portraits/preacher.png", "name": "Preacher"}}
 def _talking_head(effects, who):
     for e in effects if isinstance(effects, list) else []:
         if not isinstance(e, dict): continue
@@ -1519,6 +1520,20 @@ for o in objects:
     for inter in o.get("interactions", []):
         if not (o["id"] == "shoes_face" and inter["verb"] == "look"):       # his description isn't him talking
             _talking_head(inter.get("then"), o["id"] if o["id"] in PORTRAITS else None)
+def _pipe_voice(n):
+    """Preacher on the pipe: his face beside his lines (any quoted line that isn't mine), and on his dialogue prompts."""
+    if isinstance(n, dict):
+        t = n.get("text", "")
+        if n.get("type") == "message" and '"' in t and not t.startswith("I ") and "portrait" not in n:
+            n["portrait"] = dict(PORTRAITS["preacher_yard"])
+        if n.get("type") == "show_dialogue" and t.startswith("Preacher"):
+            n.setdefault("portrait", dict(PORTRAITS["preacher_yard"]))
+        for v in n.values(): _pipe_voice(v)
+    elif isinstance(n, list):
+        for v in n: _pipe_voice(v)
+for inter in byid["toilet"]["interactions"]:
+    if inter["verb"] == "talk":
+        _pipe_voice(inter.get("then"))
 def _shakedown(n):   # Kroll tossing the cell at breakfast: his line gets his face too
     if isinstance(n, dict):
         if n.get("type") == "message" and n.get("text", "").startswith('"Somebody walked off with a mirror'):
