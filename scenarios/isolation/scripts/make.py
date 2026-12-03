@@ -30,7 +30,7 @@ def run(cmd, cwd):
 
 def art():
     # order matters: state sprites read the rebuilt backgrounds; props composite onto the state sprites
-    for script in ('build_backgrounds.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_cover.py'):
+    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_cover.py'):
         run([sys.executable, f'scripts/{script}'], SCN)
 
 def audio():
@@ -42,6 +42,7 @@ def scenario():
 
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
+    run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)   # the floors still match the painted masks
     run(['node', 'tools/puzzle-graph.mjs', JSON, '--out', f'{REL}/puzzle-graph.md'], ROOT)
     log = os.environ.get('PLAY_LOG')                  # a play.cjs log.md: the walkthrough quotes each step's line
     if log:
@@ -76,6 +77,7 @@ def check_strict():
     Writes nothing in the repo; exits 1 on drift (rebuild with `make.py scenario check`, or `make.py play` for the
     walkthrough's quotes)."""
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
+    run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     drift = []
     with tempfile.TemporaryDirectory() as tmp:

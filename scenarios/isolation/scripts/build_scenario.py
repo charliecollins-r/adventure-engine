@@ -18,6 +18,7 @@ Structure (each object is defined once, in its room, with its poses, sprite, wal
 Helpers come from tools/advkit (advkit.scenario); the local obj(), item() and sp() are thin Isolation variants.
 """
 import copy
+import json
 import os
 import sys
 
@@ -273,9 +274,8 @@ def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scal
     return v
 V = {}
 
-# Floors are open floor only (CLAUDE.md rule 16): every floor keeps his sandals (about 60 screen px wide) clear of walls,
-# fences, furniture and the door; the cell's right edge follows the door's foot diagonally, well inside it.
-CELL_FLOOR = [[380, 585], [560, 607], [721, 604], [825, 712], [308, 717]]   # the owner's floor (editor export, Dec 2026)
+# Floors are open floor only (CLAUDE.md rule 16). They come from the painted floor masks (scripts/build_floors.py ->
+# scripts/floors.json, put on the views after they are built, below); a view is made with no floor of its own.
 # ── THE CELL ─────────────────────────────────────────────────────────────
 DOOR_LOOK = "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line."
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
@@ -742,7 +742,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # the sun through the slit, on the floor: by the toilet in the morning, over by the bunk in the evening (build_sunbar.py)
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
-V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
+V["cell"] = view("cell", "Cell D-14", None, START,
     ["sunbar"] + CELL_OBJS[:16] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
@@ -814,7 +814,7 @@ V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
     H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
       "Your signal lamp's still hidden."),
 ])
-V["cell_night"] = view("cell_night", "Cell D-14, Night", CELL_FLOOR, START,
+V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
     CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[
     H("Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
@@ -826,6 +826,8 @@ V["cell_night"] = view("cell_night", "Cell D-14, Night", CELL_FLOOR, START,
     H("Shakedown at breakfast: stash the mirror behind the toilet before you sleep.", [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")]),
     H("Lift the grille out and crawl in. Make sure someone's asleep in your bunk first.", [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))],
       "The grille's free. The count still checks your bunk."),
+    # last, so it wins while Kroll's round is coming (the fair-hunt rule)
+    H("Kroll's coming. Into the bunk, or leave somebody in it.", [KROLL_NEAR], "Footsteps and keys: the count."),
 ])
 
 # ── THE YARD ─────────────────────────────────────────────────────────────
@@ -939,7 +941,7 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)"))
 
-V["yard"] = view("yard", "Yard Cage", [[230, 572], [712, 572], [790, 698], [175, 698]], AT_PINES[:2],
+V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
      "dandelion", "basketball", "sock_on_roof", "gus_mirror", "gus_hook", "drone_flyin"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [M("Dunleavy locks the gate, lights a cigarette and stares off at the pines like they owe him money. \"Twenty minutes,\" he says to nobody. \"I smoke slow.\"")],
@@ -1039,7 +1041,7 @@ add(obj("shower_fan", "Extractor Fan", "A fan behind bars, high on the wall.", 6
     I("talk", M("\"Take me with you.\" The fan hums. It's heard that one before.")),
 ]))
 
-V["showers"] = view("showers", "Shower Block", [[355, 610], [690, 610], [745, 700], [350, 700]], (560, 650),
+V["showers"] = view("showers", "Shower Block", None, (560, 650),
     ["shower_fan_blades", "shower_drips", "shower_bars", "shower_head", "shower_drain", "soap_dish", "soap_on_dish",
      "shower_mirror", "mirror_gone", "mop_cart", "shower_fan", "shower_guards"],
     on_enter=[IF([NF("knows_debt")], [M("Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.")])],
@@ -1135,11 +1137,10 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
     I("talk", M("\"Thank you, Preacher.\" The pipes gurgle. Close enough.")),
 ]))
 
-CHASE_FLOOR = [[230, 600], [745, 600], [770, 700], [165, 700]]   # off the brick walls and the right-hand pipe
-V["chase_dark"] = view("chase_dark", "The Pipe Chase", CHASE_FLOOR, (230, 650), ["chase_hole", "chase_dark"], facing="right",
+V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 650), ["chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Use the penlight: click it in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", CHASE_FLOOR, (230, 650), ["chase_hole", "chase_pipes", "left_gate", "gate_open", "right_passage"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 650), ["chase_hole", "chase_pipes", "left_gate", "gate_open", "right_passage"], facing="right",
     hints=[
     H("Read the map in your items: left or right?"),
     H("The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.", [ST("left_gate", "locked")]),
@@ -1239,7 +1240,7 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
-V["chow_hall"] = view("chow_hall", "Chow Hall", [[375, 540], [700, 540], [700, 700], [375, 700]], (540, 640),
+V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "ruiz",
      "chow_clock", "metal_detector"],
     hints=[
@@ -1322,6 +1323,7 @@ flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "e
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "tank_fed": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
+flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 
@@ -1614,7 +1616,10 @@ scenario = {
         "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
         "sprite": sp("face_kroll_night", 5, 47, 8, 2),
         "stops": [{"views": ["cell_night"], "enter": 0, "leave": 6, "path": [list(SLIT_NIGHT), list(SLIT_NIGHT)], "safe_when": [ST("bunk", "dummy")]}],
-        "on_caught": [DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.")],
+        # the first time, he lets it go with a warning, so the rule is learnt before it kills (the fair-hunt rule)
+        "on_caught": [IF([NF("kroll_grace")], [SF("kroll_grace"), SOUND("kroll_round"), {"type": "visual_cue", "cue": "red_pulse"},
+            M("The torch hits me square in the face. \"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\" The light moves on. That won't work twice.",
+              portrait={"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"})], [DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.")])],
     }],
 }
 
@@ -1631,6 +1636,13 @@ ROOM_SOUND = {   # view: (room bed, music)
 FLOOR_STEPS = {"showers": "tile", "chase": "brick", "chase_dark": "brick"}   # everywhere else: sandals on concrete
 def steps(kind):
     return {"sounds": [f"audio/steps/{kind}_{n}.mp3" for n in range(1, 5)], "volume": 0.5}
+FLOORS = json.load(open(os.path.join(HERE, "floors.json")))   # build_floors.py: floors from the painted masks
+for vid, wa in FLOORS.items():
+    if vid in V:
+        V[vid]["walk_area"]["floor"] = wa["floor"]
+        if wa.get("blocked"):
+            V[vid]["walk_area"]["blocked"] = wa["blocked"]
+assert all(v["walk_area"]["floor"] for v in V.values() if "walk_area" in v), "a room has no floor in floors.json"
 scenario["character"]["footsteps"] = steps("sandal")
 for v in views:
     bed, music = ROOM_SOUND[v["id"]]

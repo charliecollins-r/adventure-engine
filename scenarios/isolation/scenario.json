@@ -2029,11 +2029,20 @@
       "id": "cell",
       "walk_area": {
         "floor": [
-          [380, 585],
-          [560, 607],
-          [721, 604],
-          [825, 712],
-          [308, 717]
+          [306, 715],
+          [306, 719],
+          [864, 719],
+          [845, 708],
+          [794, 655],
+          [730, 598],
+          [721, 585],
+          [677, 592],
+          [586, 587],
+          [571, 582],
+          [562, 574],
+          [561, 551],
+          [545, 547],
+          [406, 547]
         ]
       },
       "character": {
@@ -3001,11 +3010,20 @@
       "id": "cell_night",
       "walk_area": {
         "floor": [
-          [380, 585],
-          [560, 607],
-          [721, 604],
-          [825, 712],
-          [308, 717]
+          [306, 715],
+          [306, 719],
+          [864, 719],
+          [845, 708],
+          [794, 655],
+          [730, 598],
+          [721, 585],
+          [677, 592],
+          [586, 587],
+          [571, 582],
+          [562, 574],
+          [561, 551],
+          [545, 547],
+          [406, 547]
         ]
       },
       "character": {
@@ -3183,6 +3201,16 @@
             }
           ],
           "nudge": "The grille's free. The count still checks your bunk."
+        },
+        {
+          "text": "Kroll's coming. Into the bunk, or leave somebody in it.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "kroll_round"
+            }
+          ],
+          "nudge": "Footsteps and keys: the count."
         }
       ],
       "sprite_filter": "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
@@ -3351,10 +3379,23 @@
       "id": "yard",
       "walk_area": {
         "floor": [
-          [230, 572],
-          [712, 572],
-          [790, 698],
-          [175, 698]
+          [80, 718],
+          [905, 719],
+          [798, 600],
+          [750, 596],
+          [724, 583],
+          [717, 575],
+          [717, 565],
+          [704, 564],
+          [365, 565],
+          [359, 575],
+          [349, 580],
+          [336, 583],
+          [309, 583],
+          [291, 590],
+          [271, 592],
+          [242, 588],
+          [223, 575]
         ]
       },
       "character": {
@@ -3615,10 +3656,34 @@
       "id": "showers",
       "walk_area": {
         "floor": [
-          [355, 610],
-          [690, 610],
+          [266, 719],
+          [682, 719],
+          [688, 709],
+          [698, 704],
           [745, 700],
-          [350, 700]
+          [733, 688],
+          [726, 671],
+          [718, 661],
+          [692, 650],
+          [677, 630],
+          [655, 617],
+          [652, 609],
+          [635, 605],
+          [626, 598],
+          [605, 604],
+          [584, 605],
+          [556, 601],
+          [545, 595],
+          [503, 592],
+          [449, 595],
+          [398, 592],
+          [362, 599],
+          [362, 660],
+          [355, 668],
+          [331, 681],
+          [335, 701],
+          [329, 708],
+          [306, 716]
         ],
         "footsteps": {
           "sounds": [
@@ -3777,10 +3842,33 @@
       "id": "chase_dark",
       "walk_area": {
         "floor": [
-          [230, 600],
-          [745, 600],
-          [770, 700],
-          [165, 700]
+          [112, 719],
+          [813, 719],
+          [813, 715],
+          [807, 707],
+          [789, 702],
+          [779, 692],
+          [779, 616],
+          [758, 589],
+          [746, 597],
+          [721, 604],
+          [640, 608],
+          [571, 602],
+          [547, 597],
+          [519, 600],
+          [445, 599],
+          [420, 590],
+          [412, 581],
+          [410, 574],
+          [338, 576],
+          [310, 573],
+          [288, 576],
+          [257, 574],
+          [262, 583],
+          [262, 592],
+          [251, 606],
+          [231, 615],
+          [205, 620]
         ],
         "footsteps": {
           "sounds": [
@@ -3865,10 +3953,11 @@
       "id": "chow_hall",
       "walk_area": {
         "floor": [
-          [375, 540],
-          [700, 540],
-          [700, 700],
-          [375, 700]
+          [374, 523],
+          [370, 531],
+          [370, 719],
+          [701, 719],
+          [701, 523]
         ]
       },
       "character": {
@@ -3993,10 +4082,33 @@
       "id": "chase",
       "walk_area": {
         "floor": [
-          [230, 600],
-          [745, 600],
-          [770, 700],
-          [165, 700]
+          [112, 719],
+          [813, 719],
+          [813, 715],
+          [807, 707],
+          [789, 702],
+          [779, 692],
+          [779, 616],
+          [758, 589],
+          [746, 597],
+          [721, 604],
+          [640, 608],
+          [571, 602],
+          [547, 597],
+          [519, 600],
+          [445, 599],
+          [420, 590],
+          [412, 581],
+          [410, 574],
+          [338, 576],
+          [310, 573],
+          [288, 576],
+          [257, 574],
+          [262, 583],
+          [262, 592],
+          [251, 606],
+          [231, 615],
+          [205, 620]
         ],
         "footsteps": {
           "sounds": [
@@ -4214,6 +4326,7 @@
     "goodbye_said": "false",
     "dummy_made": "false",
     "slip_day": "old",
+    "kroll_grace": "false",
     "reply_read": "false",
     "grille_known": "false",
     "tunnels_known": "false",
@@ -23384,10 +23497,45 @@
       ],
       "on_caught": [
         {
-          "type": "game_over",
-          "result": "lose",
-          "title": "Bed Check",
-          "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "kroll_grace",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "kroll_grace",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "kroll_round"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse"
+            },
+            {
+              "type": "message",
+              "text": "The torch hits me square in the face. \"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\" The light moves on. That won't work twice.",
+              "portrait": {
+                "image": "portraits/kroll_night.png",
+                "name": "Sgt. Kroll"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Bed Check",
+              "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."
+            }
+          ]
         }
       ]
     }
