@@ -46,7 +46,7 @@ The whole game is too big for one exhaustive search (it passes 13 GB), so it is 
 them starting from a `setting.dev_skip` shortcut. A goal needs a value (`flag:bribed=true`, not `flag:bribed`).
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
+N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 30000000"
 $N --exclude chow --goal flag:kite_read=true                    # the start to the kite read
 $N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true     # "Skip: kite read" to the order sent
 $N --from-dev-skip --dev-skip 1 --goal flag:bribed=true         # "Skip: plan sent" to Dunleavy bribed

@@ -90,9 +90,9 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 4. Close-up keeps his spot: Hand the console (walks, opens close-up), Back returns him to the same spot
   await L.setVerb(g, 'hand'); { const [x, y] = await at('security_console'); await g.p.mouse.click(x, y); await track(); await L.msg(g); await L.dismiss(g);
-    const inClose = await g.p.$('text=/^◀/'); const before = (engine.navigateToView('act1_security_hub'), engine.getApproach('security_console'));
+    const inClose = (await g.p.$('div[data-object-hotspot]:has-text("Step back")')) || (await g.p.$('text=/^◀/')); const before = (engine.navigateToView('act1_security_hub'), engine.getApproach('security_console'));
     if (!inClose) fail('Close-up: Hand on the console did not open it');
-    else { await inClose.click(); await g.p.waitForTimeout(600); const a = await engineFeet(); if (Math.hypot(a.x - before.x, a.y - before.y) > 3) fail(`Close-up: back at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected (${before.x.toFixed(0)}, ${before.y.toFixed(0)})`); else console.log('ok   leaving the close-up puts him back at the console'); } }
+    else { await inClose.click(); await g.p.waitForTimeout(600); for (let i = 0; i < 40 && !(await feet()); i++) await g.p.waitForTimeout(100); const a = await engineFeet(); if (Math.hypot(a.x - before.x, a.y - before.y) > 3) fail(`Close-up: back at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected (${before.x.toFixed(0)}, ${before.y.toFixed(0)})`); else console.log('ok   leaving the close-up puts him back at the console'); } }
 
   // 5. Redirect mid-walk
   await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 900, g.vp.y + 600 * 0.75); await g.p.waitForTimeout(250); await g.p.mouse.click(g.vp.x + 200, g.vp.y + 680 * 0.75);
@@ -100,7 +100,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 6. Doors: walk there, change room, arrive at the `at` spot
   { const navId = 'nav_act1_security_hub_to_act1_containment_corridor'; const [x, y] = await at(navId); await g.p.mouse.click(x, y); await track(); await g.p.waitForTimeout(500); await L.dismiss(g);
-    const label = await g.p.evaluate(() => [...document.querySelectorAll('div')].map((d) => d.innerText).find((t) => t === 'Containment Corridor'));
+    const label = (await g.p.evaluate(() => window.__engine.currentViewId)) === 'act1_containment_corridor';
     const sv = SC.objects.find((o) => o.id === navId).interactions.flatMap((i) => i.then || []).find((e) => e.type === 'set_view');
     const a = await engineFeet();
     if (!label) fail('Door: room did not change');
