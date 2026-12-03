@@ -17,6 +17,7 @@ OUT = (1920, 1080)
 
 # Painted things that a sprite replaces, painted out on the game-pixel grid: (x0, y0, x1, y1) game px, each row
 # refilled with the colour just left of the box (flat sky). The yard's camera head is the yard_camera sprite.
+DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
 ERASE = {'yard': [(272, 37, 317, 65)]}
 
 def pixelate(rgb, room=None):
@@ -52,3 +53,7 @@ if __name__ == '__main__':
         name = os.path.basename(raw)[:-len('_raw.webp')]
         pixelate(np.asarray(Image.open(raw).convert('RGB')), name).save(f'backgrounds/{name}.webp', lossless=True)
         print('wrote', f'backgrounds/{name}.webp')
+    # the pipe chase before the penlight: the lit tunnel at about a ninth of its light (same grid, same pixels)
+    lit = np.asarray(Image.open('backgrounds/chase.webp').convert('RGB')).astype(float)
+    Image.fromarray(np.round(lit * DARK).astype(np.uint8)).save('backgrounds/chase_dark.webp', lossless=True)
+    print('wrote backgrounds/chase_dark.webp')
