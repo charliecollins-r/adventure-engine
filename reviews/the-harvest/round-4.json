@@ -1,0 +1,506 @@
+{
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-03",
+  "commit": "ac205f7",
+  "round": 4,
+  "status": "red",
+  "why": "Four of five personas say ready (Critic 7.7, Veteran 7.9, Casual 7.8, Art and Sound 7.6), but the Builder (7.0) does not and the Critic is under 8, so the light stays red. Nothing on the Builder's round-3 list moved for the first floor: it is still hand-edited JSON with no generator, the Act 2-5 drafts still ship in scenario.json, the start-to-gap leg is unproven, and a full rebuild now undoes the new cover. For players, this round's changes (one subtitle at a time, the scalpel, the Keth-Vari's goodbye, the cover, the honest under-construction card) all help, but three small regressions appeared: the Stasis Hold's first hint points at the optional fluid, the console map lists 'bad air' as if there were a mask to find, and the pinned item strip reaches the ? button. Voices for the first floor and the open-vent painting still need the owner.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.7,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "A small step up from 7.6, mostly from polish rather than new content. The opening is still the best ten minutes here: the deadpan dispatcher, the boards that 'just evaporated', the stars going out under 'long-range is acting up. Great.', the beam and 'Why am I wet?'. One subtitle at a time reads far better than the stacked lines of round 3, the scalpel finally says what the tool does, and the Keth-Vari's goodbye in your head after the override ('Kept. Your word, kept.') gives its arc the ending it lacked. The collage cover and the honest 'under construction' notice set expectations well for a free showcase. What holds it under 8 is the same as last time, plus two small regressions. The pilot still goes quiet after the Stasis Hold: the big beats of the floor (the Choir named, the line made, the code, the override, the alarm, the shaft) are silent text. The open vent, the floor's exit, is still a red box. The helmet change left a stray line on the console map ('Bad air, something to jam, a card') that now reads as a shopping list for an item that isn't there, and the death screens talk about 'the Curator' though nobody names it any more since the naming line was cut. I'd recommend it as a free game today; voice the main path and paint the vent and it clears 8.",
+      "improvements": [
+        {
+          "title": "Voice the pilot on the first floor's main path",
+          "summary": "He talks through the whole opening and then mostly goes quiet upstairs, right where the story turns.",
+          "where": "First floor critical path: the corridor's first entry, the scalpel, the strap, the hook, the line, the keypad, the override, the alarm, the scratches, the shaft; audio/voice/",
+          "fix": "Record the 11 lines below in Brian (Eleven v4, one take each), install them with scripts/install_voice_takes.py and attach them to their lines.",
+          "detail": "Unchanged since round 3: 113 of 546 unique spoken texts are voiced (21%), almost all in the opening, the Stasis Hold and the Keth-Vari. The big upstairs beats are text only after an opening voiced in every line.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "ElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take per line, no retakes. Direction for every line: a tired, cold, wet man talking to himself under his breath. Low, quiet, a little hoarse, dry wit, never bright, never shouting. Read each line below as its own clip, named as given:\n\ncorridor_choir: [quietly, uneasy] I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. [dry] Whoever runs this place, that's what I'm calling them. The Choir.\nscalpel_take: [quiet, pleased] I take the smallest blade. Needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things.\nstrap_cut: [focused] I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material. It parts like wet paper.\nhook_take: [effort, then a grunt] I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.\nline_made: [effort, then relief] I thread the strap through the hook's eyelet, cinch it, and haul with all my weight. It holds. A grappling line.\ncode_solved: [quietly surprised] The keys flush green and the screens unlock. The override is armed. It wants a hand on that button in Security.\noverride_pressed: [tense, quiet] I press it. A wet click, then heavy thunks across the deck. Every door, grate and seal on this level opens. [wary] Whatever patrols here will notice.\nalarm_corridor: [urgent but low] The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. [sharp whisper] The vent, now.\nscratches_route: [soft, moved] Fresh gouges in the cage floor. A long winding line through a grid of little squares. The ducts. [quiet] The Keth-Vari kept its promise.\nshaft_entry: [effort, then hushed] I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\npatrol_warn_stasis: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.",
+          "prompt_label": "ElevenLabs: 11 first-floor pilot lines (Brian, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the override pressed, silent text",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/06-security-hub-override-pressed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the 11 MP3s into the chat (or into scenarios/the-harvest/audio/voice/source/) under those names. The agent trims and masters them to -16 LUFS with scripts/install_voice_takes.py, attaches each to its line (the first-floor declarations in scripts/first_floor/ and voice_pass.json's voice_relink), and replays the first floor to check every clip plays where it should."
+        },
+        {
+          "title": "Paint the open vent as a real hole",
+          "summary": "The hatch the whole floor builds to is a flat red rectangle beside a slab.",
+          "where": "act1_containment_corridor, sprite vent_cover_open (after the alarm)",
+          "fix": "Owner: one Nano Banana edit with the existing magenta mask. Agent: merge it, rebuild vent_cover_open from it.",
+          "detail": "The whole floor builds to this hatch, and in tour stop 04-corridor-alarm-vent-open it is still a flat red rectangle beside a grey slab that reads as pasted on.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta area; keep every other pixel of the corridor exactly as it is. In the magenta area, paint an open square maintenance shaft in the grated floor. The grate has been removed, leaving a dark rectangular hole with a thick riveted metal lip in the same worn bronze-and-green metal as the floor plates around it. Paint it in the same low camera angle and perspective as the floor: the far edge narrower and higher, the near lip thicker. Inside, the shaft drops away into darkness; two or three rungs of a ladder on the far inner wall catch the light, and a deep red emergency glow rises from below and colours the inner walls of the lip. The hole fills the magenta area exactly, edge to edge. Same painterly 1990s Sierra adventure-game style as the second picture, visible brushstrokes, same palette and lighting. No people, no creatures, no text, no labels, no numbers, no UI.",
+          "prompt_label": "Nano Banana: the corridor's floor hatch standing open, red light from below",
+          "attach": [
+            {
+              "label": "Mask: the corridor with the hatch area in magenta (edit this one)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Style and lighting reference: the corridor painting",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the open vent is a flat red box beside a pasted slab",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/04-corridor-alarm-vent-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into the chat. The agent merges only the magenta area into a copy of the corridor painting with scripts/merge_bg_edit.py, cuts the open hatch out as sprites/vent_cover_open.png with scripts/build_vent_open.py (the room keeps its closed-hatch painting) and checks it in the alarm state."
+        },
+        {
+          "title": "Don't send me looking for an air mask upstairs",
+          "summary": "The console map's second look now says 'Bad air, something to jam, a card', a shopping list for a breathing item that doesn't exist on this floor any more.",
+          "where": "hub_security_console look (second); play log step ~ 'Somebody drew me a shopping list'",
+          "fix": "Go back to the voiced line ('...a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol... Somebody drew me a shopping list.'), which lists dangers, not things to fetch, and gets its clip back.",
+          "detail": "Since the helmet became the Keth-Vari's gift, 'bad air' reads as an item to find. The original line was voiced (console_look_shaft.mp3) and only described the route.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Name the Curator before the deaths do",
+          "summary": "The sighting no longer names it (the owner cut that line), but the drone deaths say 'until the Curator arrives', a name the player has never heard.",
+          "where": "Death texts of the lab drone and patrol catch; hints",
+          "fix": "Say 'it' or 'its keeper' in the two first-floor death lines until curator_named is set, or set the name in a Look at the Stasis Hold monitor after the sighting.",
+          "detail": "The death screens are the only place the name appears on the first floor now, so it reads as a slip.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Point the first Stasis Hold hint at the gap, not the fluid",
+          "summary": "Once I have the glass shard, the ? button sends me after a sample jar for the stasis fluid, which is an optional errand; the gap hint never shows.",
+          "where": "act1_stasis_hold hints (last match wins): the fluid hint sits after the gap hint",
+          "fix": "Put the fluid hints first (lowest priority) so the gap, combine and line hints win, and let the 'you have the code' hint fire without the fluid.",
+          "detail": "Play log line 49: the hint at the start (shard in hand) reads 'The amber fluid in the drainage channel could be useful, but you need a container.' A first-time player follows it to the lab looking for jars.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Keep the item strip off the hint button and out of the cutscenes",
+          "summary": "With six or seven items the strip runs down past the room name and onto the ? button, and it covers the right edge of rooms (the breach panel, the hub's right monitor).",
+          "where": "Full-screen HUD: the open item strip (ScenarioPlayer fsItems: top 14%, bottom 3%)",
+          "fix": "End the strip above the hint row (it wraps into a second column sooner) and hide it while a cutscene plays.",
+          "detail": "Tour 04-corridor-alarm-vent-open.png: Carcass Hook's label sits on the ? button; the strip covers the breach panel. ",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 7.9,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Still a fair, well-built Sierra floor: strap, hook and line, the code read off the jars and scratched on the tag, the keypad, the override in the Hub, the alarm escape with warnings before every death. The scalpel rename fixes a real clue problem (a 'probe' that cuts straps was a stretch), and the helmet moving to the Keth-Vari makes the override's requirements simpler and kindness matter more. Clicks in orbit and on the pilot answer now. Two things pull it back to where it was: the Stasis Hold's first useful hint, once you hold the shard, points at an optional fluid errand rather than the gap, which is exactly the kind of hint ordering I flagged last time in a new place; and the console map's 'Bad air, something to jam, a card' tells a veteran to go find a breathing item that this floor no longer has. The Stasis Hold drone warning still ends 'back into your pod'. No death without warning, no dead ends found, and the soft-lock proofs cover all but the first leg. Fix the hint order and the console line and it's an 8.",
+      "improvements": [
+        {
+          "title": "Point the first Stasis Hold hint at the gap, not the fluid",
+          "summary": "Once I have the glass shard, the ? button sends me after a sample jar for the stasis fluid, which is an optional errand; the gap hint never shows.",
+          "where": "act1_stasis_hold hints (last match wins): the fluid hint sits after the gap hint",
+          "fix": "Put the fluid hints first (lowest priority) so the gap, combine and line hints win, and let the 'you have the code' hint fire without the fluid.",
+          "detail": "Play log line 49: the hint at the start (shard in hand) reads 'The amber fluid in the drainage channel could be useful, but you need a container.' Last-match hints mean the later, optional entry wins; reorder so the critical path wins.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Don't send me looking for an air mask upstairs",
+          "summary": "The console map's second look now says 'Bad air, something to jam, a card', a shopping list for a breathing item that doesn't exist on this floor any more.",
+          "where": "hub_security_console look (second); play log step ~ 'Somebody drew me a shopping list'",
+          "fix": "Go back to the voiced line ('...a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol... Somebody drew me a shopping list.'), which lists dangers, not things to fetch, and gets its clip back.",
+          "detail": "Since the helmet became the Keth-Vari's gift, 'bad air' reads as an item to find. The original line was voiced (console_look_shaft.mp3) and only described the route.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Make the Stasis Hold patrol warning first person",
+          "summary": "The drone warning in the Stasis Hold still ends in second person, 'back into your pod', the only slip left in the patrol lines.",
+          "where": "patrols.hunter_patrol stop act1_stasis_hold warn line (audio/voice/patrol_warn_stasis.mp3)",
+          "fix": "Re-record one Brian take with 'Out of its way, or back into my pod', then change the text with it.",
+          "detail": "Voiced, so the text can't change without losing the clip; it's in the voice batch's last line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "ElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take. Text with acting cues: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.",
+          "prompt_label": "ElevenLabs: Stasis Hold patrol warning (Brian)",
+          "attach": [
+            {
+              "label": "Where the line plays: the Stasis Hold patrol warning",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/10-patrol-drone-in-stasis-hold-hidden.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the MP3 into this chat. The agent installs it as audio/voice/patrol_warn_stasis.mp3 (old take to a backup folder, silence trim, -16 LUFS) and changes the warning text to match."
+        },
+        {
+          "title": "Say something when I climb back across",
+          "summary": "Climbing back over the line from the cataloguer's ledge prints nothing; every other crossing has a line.",
+          "where": "act1_stasis_hold, gap_grappling_line hand while on_far_ledge",
+          "fix": "Add a short line to the return traverse (it can reuse the voiced 'climb back' clip if one exists, or stay unvoiced).",
+          "detail": "Play log: the return crossing is the only physical action on the floor with no feedback.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Voice the pilot on the first floor's main path",
+          "summary": "The puzzle-carrying lines upstairs are text only.",
+          "where": "First floor critical path: the corridor's first entry, the scalpel, the strap, the hook, the line, the keypad, the override, the alarm, the scratches, the shaft; audio/voice/",
+          "fix": "Record the 11 lines below in Brian (Eleven v4, one take each), install them with scripts/install_voice_takes.py and attach them to their lines.",
+          "detail": "Unchanged since round 3: 113 of 546 unique spoken texts are voiced (21%), almost all in the opening, the Stasis Hold and the Keth-Vari. The lines that solve the floor are silent while flavour lines are voiced.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "ElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take per line, no retakes. Direction for every line: a tired, cold, wet man talking to himself under his breath. Low, quiet, a little hoarse, dry wit, never bright, never shouting. Read each line below as its own clip, named as given:\n\ncorridor_choir: [quietly, uneasy] I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. [dry] Whoever runs this place, that's what I'm calling them. The Choir.\nscalpel_take: [quiet, pleased] I take the smallest blade. Needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things.\nstrap_cut: [focused] I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material. It parts like wet paper.\nhook_take: [effort, then a grunt] I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.\nline_made: [effort, then relief] I thread the strap through the hook's eyelet, cinch it, and haul with all my weight. It holds. A grappling line.\ncode_solved: [quietly surprised] The keys flush green and the screens unlock. The override is armed. It wants a hand on that button in Security.\noverride_pressed: [tense, quiet] I press it. A wet click, then heavy thunks across the deck. Every door, grate and seal on this level opens. [wary] Whatever patrols here will notice.\nalarm_corridor: [urgent but low] The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. [sharp whisper] The vent, now.\nscratches_route: [soft, moved] Fresh gouges in the cage floor. A long winding line through a grid of little squares. The ducts. [quiet] The Keth-Vari kept its promise.\nshaft_entry: [effort, then hushed] I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\npatrol_warn_stasis: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.",
+          "prompt_label": "ElevenLabs: 11 first-floor pilot lines (Brian, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the override pressed, silent text",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/06-security-hub-override-pressed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the 11 MP3s into the chat (or into scenarios/the-harvest/audio/voice/source/) under those names. The agent trims and masters them to -16 LUFS with scripts/install_voice_takes.py, attaches each to its line (the first-floor declarations in scripts/first_floor/ and voice_pass.json's voice_relink), and replays the first floor to check every clip plays where it should."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.8,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Still fun and easy to get into. The opening holds my attention all the way to the wake-up, the one-line-at-a-time subtitles are easier to keep up with than before, and the bigger item pictures help me tell the strap from the hook. The 'under construction' note on the card told me what to expect, which I liked. The Keth-Vari saying goodbye in my head after I freed it was a nice moment. Things that bugged me: the item column on the right is now always open and big, and with a few items it covers the right side of the room and even the ? button; when I did press ?, in the first room it told me to go find a jar for the goo instead of how to get across the gap; and he still stops talking once I leave the first room. The escape hatch at the end is still a red box. I'd tell a friend to try it.",
+      "improvements": [
+        {
+          "title": "Voice the pilot on the first floor's main path",
+          "summary": "He talks through the opening and then goes quiet just when the story gets good.",
+          "where": "First floor critical path: the corridor's first entry, the scalpel, the strap, the hook, the line, the keypad, the override, the alarm, the scratches, the shaft; audio/voice/",
+          "fix": "Record the 11 lines below in Brian (Eleven v4, one take each), install them with scripts/install_voice_takes.py and attach them to their lines.",
+          "detail": "Unchanged since round 3: 113 of 546 unique spoken texts are voiced (21%), almost all in the opening, the Stasis Hold and the Keth-Vari. The good bits (the red button, the alarm, the vent) are where he goes quiet.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "ElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take per line, no retakes. Direction for every line: a tired, cold, wet man talking to himself under his breath. Low, quiet, a little hoarse, dry wit, never bright, never shouting. Read each line below as its own clip, named as given:\n\ncorridor_choir: [quietly, uneasy] I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. [dry] Whoever runs this place, that's what I'm calling them. The Choir.\nscalpel_take: [quiet, pleased] I take the smallest blade. Needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things.\nstrap_cut: [focused] I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material. It parts like wet paper.\nhook_take: [effort, then a grunt] I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.\nline_made: [effort, then relief] I thread the strap through the hook's eyelet, cinch it, and haul with all my weight. It holds. A grappling line.\ncode_solved: [quietly surprised] The keys flush green and the screens unlock. The override is armed. It wants a hand on that button in Security.\noverride_pressed: [tense, quiet] I press it. A wet click, then heavy thunks across the deck. Every door, grate and seal on this level opens. [wary] Whatever patrols here will notice.\nalarm_corridor: [urgent but low] The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. [sharp whisper] The vent, now.\nscratches_route: [soft, moved] Fresh gouges in the cage floor. A long winding line through a grid of little squares. The ducts. [quiet] The Keth-Vari kept its promise.\nshaft_entry: [effort, then hushed] I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\npatrol_warn_stasis: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.",
+          "prompt_label": "ElevenLabs: 11 first-floor pilot lines (Brian, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the override pressed, silent text",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/06-security-hub-override-pressed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the 11 MP3s into the chat (or into scenarios/the-harvest/audio/voice/source/) under those names. The agent trims and masters them to -16 LUFS with scripts/install_voice_takes.py, attaches each to its line (the first-floor declarations in scripts/first_floor/ and voice_pass.json's voice_relink), and replays the first floor to check every clip plays where it should."
+        },
+        {
+          "title": "Keep the item strip off the hint button and out of the cutscenes",
+          "summary": "With six or seven items the strip runs down past the room name and onto the ? button, and it covers the right edge of rooms (the breach panel, the hub's right monitor).",
+          "where": "Full-screen HUD: the open item strip (ScenarioPlayer fsItems: top 14%, bottom 3%)",
+          "fix": "End the strip above the hint row (it wraps into a second column sooner) and hide it while a cutscene plays.",
+          "detail": "Tour 04-corridor-alarm-vent-open.png: Carcass Hook's label sits on the ? button; the strip covers the breach panel. At 1440x900 seven items reach the bottom of the picture.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Point the first Stasis Hold hint at the gap, not the fluid",
+          "summary": "Once I have the glass shard, the ? button sends me after a sample jar for the stasis fluid, which is an optional errand; the gap hint never shows.",
+          "where": "act1_stasis_hold hints (last match wins): the fluid hint sits after the gap hint",
+          "fix": "Put the fluid hints first (lowest priority) so the gap, combine and line hints win, and let the 'you have the code' hint fire without the fluid.",
+          "detail": "Play log line 49: the hint at the start (shard in hand) reads 'The amber fluid in the drainage channel could be useful, but you need a container.' I spent a while looking for a jar.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Paint the open vent as a real hole",
+          "summary": "The whole floor builds up to the vent, and it doesn't look like somewhere I could climb into.",
+          "where": "act1_containment_corridor, sprite vent_cover_open (after the alarm)",
+          "fix": "Owner: one Nano Banana edit with the existing magenta mask. Agent: merge it, rebuild vent_cover_open from it.",
+          "detail": "The whole floor builds to this hatch, and in tour stop 04-corridor-alarm-vent-open it is still a flat red rectangle beside a grey slab that reads as pasted on.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta area; keep every other pixel of the corridor exactly as it is. In the magenta area, paint an open square maintenance shaft in the grated floor. The grate has been removed, leaving a dark rectangular hole with a thick riveted metal lip in the same worn bronze-and-green metal as the floor plates around it. Paint it in the same low camera angle and perspective as the floor: the far edge narrower and higher, the near lip thicker. Inside, the shaft drops away into darkness; two or three rungs of a ladder on the far inner wall catch the light, and a deep red emergency glow rises from below and colours the inner walls of the lip. The hole fills the magenta area exactly, edge to edge. Same painterly 1990s Sierra adventure-game style as the second picture, visible brushstrokes, same palette and lighting. No people, no creatures, no text, no labels, no numbers, no UI.",
+          "prompt_label": "Nano Banana: the corridor's floor hatch standing open, red light from below",
+          "attach": [
+            {
+              "label": "Mask: the corridor with the hatch area in magenta (edit this one)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Style and lighting reference: the corridor painting",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the open vent is a flat red box beside a pasted slab",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/04-corridor-alarm-vent-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into the chat. The agent merges only the magenta area into a copy of the corridor painting with scripts/merge_bg_edit.py, cuts the open hatch out as sprites/vent_cover_open.png with scripts/build_vent_open.py (the room keeps its closed-hatch painting) and checks it in the alarm state."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.0,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Nothing on my round-3 list moved for the first floor, so the score stays at 7.0. The good parts are still good: make.py runs the chain in order, idempotence now checks a temp copy and shows one drift, scripts/README.md lists every script, FEATURES.md maps moments to schema sections, view.fallbacks is a real schema feature, and pack-scenario leaves dev skips out. But the first floor (about 20 hand-built screens, 60-odd objects, 14 events, 2 patrols) is still hand-edited JSON inside a 2.4 MB file with no generator, so 'rebuild this moment from the docs' isn't true for the part a builder is most likely to copy. The 40 Act 2-5 draft views and 206 objects still sit in the shipping scenario.json (and leak the Curator into grep results and the validator's counts). The start-to-gap leg is still not proven exhaustively. And make.py idempotence now reports a drift: build_intro_v2.py resets metadata.cover to the orbit painting, so the next full rebuild silently undoes the new collage cover. Fix those four and I'd call it ready.",
+      "improvements": [
+        {
+          "title": "Generate the first floor from scripts on advkit",
+          "summary": "The first floor, the part builders will copy, is hand-edited JSON with no source of truth in scripts.",
+          "where": "scenarios/the-harvest/scenario.json (act1_* views and objects outside the maze); scripts/",
+          "fix": "Declare each first-floor room (views, objects), its items, combination, events, patrols and keypad in scripts/first_floor/<room>.py on tools/advkit, write them back with a build_first_floor.py that replaces entries in place, run it first in make.py scenario, and check it in idempotence.",
+          "detail": "Isolation and Tilly both have a generator; The Harvest's opening and maze do; the first floor is the gap. In place replacement keeps the rest of the file byte-identical.",
+          "gain": 0.8,
+          "effort": "L",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Move the Act 2-5 drafts out of the shipping file",
+          "summary": "40 unbuilt views, 206 objects, 13 events and 60 items for Acts 2-5 still ship in scenario.json.",
+          "where": "scenario.json views act2_* .. act5_*, their objects, later phases, events, widgets, items, combinations, win/lose conditions",
+          "fix": "Move them to drafts/acts_2_to_5.json (not loaded by the engine), keep what Act 1 references.",
+          "detail": "They make the file twice the size it needs to be, confuse grep and the validator's counts, and include draft lines like 'the Curator crashed a ship'.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Stop the opening build undoing the cover",
+          "summary": "make.py idempotence shows a drift: build_intro_v2.py sets metadata.cover back to intro_orbit.webp, so a full rebuild loses the collage cover.",
+          "where": "scripts/build_intro_v2.py main() (metadata.cover)",
+          "fix": "Remove the line (the cover is hand-owned metadata) so idempotence shows no drift.",
+          "detail": "Found by make.py idempotence: '.metadata.cover: covers/cover_collage.webp -> intro/backgrounds/intro_orbit.webp'.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Prove the start-to-gap leg",
+          "summary": "The first leg is still capped (14 M states, 0 soft-locked, not exhaustive), so the floor isn't proven end to end.",
+          "where": "make.py prove; setting.dev_skip",
+          "fix": "Split it at a natural milestone (the line made, or the code read) with one more dev_skip and prove each half exhaustively.",
+          "detail": "Every other leg (gap to override, override to shaft, the three maze zones) is exhaustive.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Sequence the Curator sighting with delay_then.chain",
+          "summary": "The sighting's staging is a hand-timed delay_then ladder in one event; delay_then.chain exists now.",
+          "where": "events.curator_glimpse",
+          "fix": "Chain the steps so a room change cancels the rest, and document the pattern in FEATURES.md.",
+          "detail": "Low risk, small gain; a builder copying it would copy the fragile version.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Clear the 67 files nothing references",
+          "summary": "The validator reports about 67 files in the folder nothing references; packing leaves them out, but they confuse a builder reading the folder.",
+          "where": "scenarios/the-harvest (validator's unreferenced-files line; pack-scenario --report)",
+          "fix": "Move the ones no script regenerates into source/ or retired/ folders, or delete them.",
+          "detail": "Some are regenerated by art/audio scripts, so it needs a per-file call.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.6,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "The look is unchanged and still strong: the rooms are rich, the Curator on the green CCTV feed is the best image on the floor, the hub's live monitors and the pulsing red hunt lighting work, and the collage cover finally shows the hero and the ship together. The bigger item icons read well. Sound is level across rooms after round 3's bed work. What keeps it at 7.6: the open vent is still a flat red box with a pasted slab; the lab screens still show Latin-looking letters; the pilot's voice stops after the Stasis Hold; and the pinned item strip now sits over the right edge of every room (the breach panel, the hub's right monitor and, with seven items, the ? button), which hides painted detail the rooms were composed around.",
+      "improvements": [
+        {
+          "title": "Paint the open vent as a real hole",
+          "summary": "The hole I escape through after the alarm is a flat red rectangle next to a grey slab.",
+          "where": "act1_containment_corridor, sprite vent_cover_open (after the alarm)",
+          "fix": "Owner: one Nano Banana edit with the existing magenta mask. Agent: merge it, rebuild vent_cover_open from it.",
+          "detail": "The whole floor builds to this hatch, and in tour stop 04-corridor-alarm-vent-open it is still a flat red rectangle beside a grey slab that reads as pasted on.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta area; keep every other pixel of the corridor exactly as it is. In the magenta area, paint an open square maintenance shaft in the grated floor. The grate has been removed, leaving a dark rectangular hole with a thick riveted metal lip in the same worn bronze-and-green metal as the floor plates around it. Paint it in the same low camera angle and perspective as the floor: the far edge narrower and higher, the near lip thicker. Inside, the shaft drops away into darkness; two or three rungs of a ladder on the far inner wall catch the light, and a deep red emergency glow rises from below and colours the inner walls of the lip. The hole fills the magenta area exactly, edge to edge. Same painterly 1990s Sierra adventure-game style as the second picture, visible brushstrokes, same palette and lighting. No people, no creatures, no text, no labels, no numbers, no UI.",
+          "prompt_label": "Nano Banana: the corridor's floor hatch standing open, red light from below",
+          "attach": [
+            {
+              "label": "Mask: the corridor with the hatch area in magenta (edit this one)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Style and lighting reference: the corridor painting",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the open vent is a flat red box beside a pasted slab",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/04-corridor-alarm-vent-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into the chat. The agent merges only the magenta area into a copy of the corridor painting with scripts/merge_bg_edit.py, cuts the open hatch out as sprites/vent_cover_open.png with scripts/build_vent_open.py (the room keeps its closed-hatch painting) and checks it in the alarm state."
+        },
+        {
+          "title": "Voice the pilot on the first floor's main path",
+          "summary": "After the first room he goes silent: the corridor, lab, hub and the alarm escape are text only.",
+          "where": "First floor critical path: the corridor's first entry, the scalpel, the strap, the hook, the line, the keypad, the override, the alarm, the scratches, the shaft; audio/voice/",
+          "fix": "Record the 11 lines below in Brian (Eleven v4, one take each), install them with scripts/install_voice_takes.py and attach them to their lines.",
+          "detail": "Unchanged since round 3: 113 of 546 unique spoken texts are voiced (21%), almost all in the opening, the Stasis Hold and the Keth-Vari. Re-record the Stasis Hold patrol warning in the first person in the same batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "ElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take per line, no retakes. Direction for every line: a tired, cold, wet man talking to himself under his breath. Low, quiet, a little hoarse, dry wit, never bright, never shouting. Read each line below as its own clip, named as given:\n\ncorridor_choir: [quietly, uneasy] I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. [dry] Whoever runs this place, that's what I'm calling them. The Choir.\nscalpel_take: [quiet, pleased] I take the smallest blade. Needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things.\nstrap_cut: [focused] I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material. It parts like wet paper.\nhook_take: [effort, then a grunt] I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.\nline_made: [effort, then relief] I thread the strap through the hook's eyelet, cinch it, and haul with all my weight. It holds. A grappling line.\ncode_solved: [quietly surprised] The keys flush green and the screens unlock. The override is armed. It wants a hand on that button in Security.\noverride_pressed: [tense, quiet] I press it. A wet click, then heavy thunks across the deck. Every door, grate and seal on this level opens. [wary] Whatever patrols here will notice.\nalarm_corridor: [urgent but low] The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. [sharp whisper] The vent, now.\nscratches_route: [soft, moved] Fresh gouges in the cage floor. A long winding line through a grid of little squares. The ducts. [quiet] The Keth-Vari kept its promise.\nshaft_entry: [effort, then hushed] I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\npatrol_warn_stasis: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.",
+          "prompt_label": "ElevenLabs: 11 first-floor pilot lines (Brian, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the override pressed, silent text",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/06-security-hub-override-pressed.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the 11 MP3s into the chat (or into scenarios/the-harvest/audio/voice/source/) under those names. The agent trims and masters them to -16 LUFS with scripts/install_voice_takes.py, attaches each to its line (the first-floor declarations in scripts/first_floor/ and voice_pass.json's voice_relink), and replays the first floor to check every clip plays where it should."
+        },
+        {
+          "title": "Keep the item strip off the hint button and out of the cutscenes",
+          "summary": "With six or seven items the strip runs down past the room name and onto the ? button, and it covers the right edge of rooms (the breach panel, the hub's right monitor).",
+          "where": "Full-screen HUD: the open item strip (ScenarioPlayer fsItems: top 14%, bottom 3%)",
+          "fix": "End the strip above the hint row (it wraps into a second column sooner) and hide it while a cutscene plays.",
+          "detail": "Tour 04-corridor-alarm-vent-open.png: Carcass Hook's label sits on the ? button; the strip covers the breach panel. The strip's box hides the right edge of the painting in every room.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": null,
+          "prompt_label": null,
+          "attach": null,
+          "result": null
+        },
+        {
+          "title": "Paint out the Latin-looking letters on the lab screens",
+          "summary": "The Processing Lab's big green screens show letters that read as English, on a ship where nothing else is in our script.",
+          "where": "backgrounds/act1_processing_lab.webp (tour 05-lab.png); also the lab terminal close-up's painted header",
+          "fix": "Owner: one Nano Banana edit with the existing text mask; agent merges only the masked patches.",
+          "detail": "Still visible in 05-lab.png and behind the keypad in 05-lab-keypad-open.png ('ZIBSRS OYFIZ', 'BASSYSTEM'-like strings).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Edit the first picture. Repaint ONLY the solid magenta patches and keep every other pixel exactly as it is. Each magenta patch sits on a glowing green alien laboratory screen: continue that screen inside each patch in the same glowing green on dark glass, with thin alien diagrams (anatomical line drawings, concentric rings, small dotted graphs) and rows of small curling alien glyphs, matching the strokes already on the screens. The glyphs must be clearly NOT Latin letters and NOT numbers. Same painterly 1990s Sierra adventure-game style, same light, glow and brushwork as the rest of the room. No English letters, no numbers, no readable text, no labels, no UI.",
+          "prompt_label": "Nano Banana: alien glyphs on the lab screens",
+          "attach": [
+            {
+              "label": "Processing Lab with the caption patches masked in magenta (attach first)",
+              "path": "backgrounds/edit_masks/act1_processing_lab_text_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: 'SSYFLIVTAT'-like letters on the lab screens",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r4/tour/05-lab.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture in the chat. The agent merges only the magenta patches into backgrounds/act1_processing_lab.webp with scripts/merge_bg_edit.py (the original goes to backgrounds/edit_raw/) and checks the room with preview-hotspots --clean and the lab tour stops."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: generate the first floor from scripts/first_floor/ on advkit, move the Act 2-5 drafts to drafts/, stop build_intro_v2 resetting the cover, prove the start-to-gap leg in two halves (Builder +0.8, +0.3, +0.2, +0.3).",
+    "Agent (all S): put the Stasis Hold's fluid hints below the gap hints, restore the voiced console-map line, keep the item strip above the hint row and out of cutscenes, a line for the climb back (Veteran, Casual, Critic +0.1 to +0.2 each).",
+    "Owner: the first floor's 11 critical-path lines in Brian, the open corridor vent painting, the lab screens' glyphs (Critic, Casual, Art and Sound +0.4 to +0.5)."
+  ],
+  "owner_asks": [
+    "Voice the pilot on the first floor's main path (Critic). ElevenLabs: 11 first-floor pilot lines (Brian, Eleven v4):\nElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take per line, no retakes. Direction for every line: a tired, cold, wet man talking to himself under his breath. Low, quiet, a little hoarse, dry wit, never bright, never shouting. Read each line below as its own clip, named as given:\n\ncorridor_choir: [quietly, uneasy] I slip into the corridor. The whole ship hums in low, overlapping chords, like a choir that never stops for breath. [dry] Whoever runs this place, that's what I'm calling them. The Choir.\nscalpel_take: [quiet, pleased] I take the smallest blade. Needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things.\nstrap_cut: [focused] I slip the scalpel's edge under a strap at the bolt. Choir tool, Choir material. It parts like wet paper.\nhook_take: [effort, then a grunt] I work the hook free with a wet creak. Heavy, curved like a talon, with a thick eyelet at the top.\nline_made: [effort, then relief] I thread the strap through the hook's eyelet, cinch it, and haul with all my weight. It holds. A grappling line.\ncode_solved: [quietly surprised] The keys flush green and the screens unlock. The override is armed. It wants a hand on that button in Security.\noverride_pressed: [tense, quiet] I press it. A wet click, then heavy thunks across the deck. Every door, grate and seal on this level opens. [wary] Whatever patrols here will notice.\nalarm_corridor: [urgent but low] The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft. Behind the side doors, something fast is clicking. Lots of somethings. [sharp whisper] The vent, now.\nscratches_route: [soft, moved] Fresh gouges in the cage floor. A long winding line through a grid of little squares. The ducts. [quiet] The Keth-Vari kept its promise.\nshaft_entry: [effort, then hushed] I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red.\npatrol_warn_stasis: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.\nThen: Drop the 11 MP3s into the chat (or into scenarios/the-harvest/audio/voice/source/) under those names. The agent trims and masters them to -16 LUFS with scripts/install_voice_takes.py, attaches each to its line (the first-floor declarations in scripts/first_floor/ and voice_pass.json's voice_relink), and replays the first floor to check every clip plays where it should.",
+    "Paint the open vent as a real hole (Critic). Nano Banana: the corridor's floor hatch standing open, red light from below: Attach, in order: 1) Mask: the corridor with the hatch area in magenta (edit this one) [backgrounds/edit_masks/act1_containment_corridor_vent_masked.png]; 2) Style and lighting reference: the corridor painting [backgrounds/act1_containment_corridor.webp].\nEdit the first picture. Repaint ONLY the solid magenta area; keep every other pixel of the corridor exactly as it is. In the magenta area, paint an open square maintenance shaft in the grated floor. The grate has been removed, leaving a dark rectangular hole with a thick riveted metal lip in the same worn bronze-and-green metal as the floor plates around it. Paint it in the same low camera angle and perspective as the floor: the far edge narrower and higher, the near lip thicker. Inside, the shaft drops away into darkness; two or three rungs of a ladder on the far inner wall catch the light, and a deep red emergency glow rises from below and colours the inner walls of the lip. The hole fills the magenta area exactly, edge to edge. Same painterly 1990s Sierra adventure-game style as the second picture, visible brushstrokes, same palette and lighting. No people, no creatures, no text, no labels, no numbers, no UI.\nThen: Drop the edited picture into the chat. The agent merges only the magenta area into a copy of the corridor painting with scripts/merge_bg_edit.py, cuts the open hatch out as sprites/vent_cover_open.png with scripts/build_vent_open.py (the room keeps its closed-hatch painting) and checks it in the alarm state.",
+    "Make the Stasis Hold patrol warning first person (Veteran). ElevenLabs: Stasis Hold patrol warning (Brian):\nElevenLabs, voice \"Brian – Deep, Resonant and Comforting\", model Eleven v4, one take. Text with acting cues: [whispering, tense, low and fast] A hum and fast-ticking legs from the far side of the hold. [quieter, urgent] A hunter drone, coming this way. [hushed, to himself] Out of its way, or back into my pod. [sharp breath] Now.\nThen: Drop the MP3 into this chat. The agent installs it as audio/voice/patrol_warn_stasis.mp3 (old take to a backup folder, silence trim, -16 LUFS) and changes the warning text to match.",
+    "Paint out the Latin-looking letters on the lab screens (Art and Sound). Nano Banana: alien glyphs on the lab screens: Attach, in order: 1) Processing Lab with the caption patches masked in magenta (attach first) [backgrounds/edit_masks/act1_processing_lab_text_masked.png].\nEdit the first picture. Repaint ONLY the solid magenta patches and keep every other pixel exactly as it is. Each magenta patch sits on a glowing green alien laboratory screen: continue that screen inside each patch in the same glowing green on dark glass, with thin alien diagrams (anatomical line drawings, concentric rings, small dotted graphs) and rows of small curling alien glyphs, matching the strokes already on the screens. The glyphs must be clearly NOT Latin letters and NOT numbers. Same painterly 1990s Sierra adventure-game style, same light, glow and brushwork as the rest of the room. No English letters, no numbers, no readable text, no labels, no UI.\nThen: Drop the picture in the chat. The agent merges only the magenta patches into backgrounds/act1_processing_lab.webp with scripts/merge_bg_edit.py (the original goes to backgrounds/edit_raw/) and checks the room with preview-hotspots --clean and the lab tour stops."
+  ]
+}
