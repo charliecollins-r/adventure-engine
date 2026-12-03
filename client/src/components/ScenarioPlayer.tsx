@@ -1401,7 +1401,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     });
     setSelectedItem(null);
     setVerbCycles((n) => n + 1);
-    setVerbFlash((f) => ({ n: (f?.n ?? 0) + 1, ...pointerRef.current }));
+    // (the verb icon used to flash beside the pointer here; the owner found it noisy: the cursor itself shows the verb)
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
 
@@ -2213,7 +2213,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(scenario.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
         <div style={scenario.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
-          <div data-viewport style={{ position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
+          <div data-viewport style={scenario.setting.pixel_art
+            // pixel art: CSS zoom lays the picture out at its final size, so the browser draws every game pixel hard;
+            // a transform scale is drawn small and then stretched (smoothly) by the GPU on many machines
+            ? { position: 'absolute', left: 0, top: 0, width: 960, zoom: stageScale }
+            : { position: 'absolute', left: 0, top: 0, width: 960, transform: `scale(${stageScale})`, transformOrigin: '0 0' }}>
             {viewport}
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
