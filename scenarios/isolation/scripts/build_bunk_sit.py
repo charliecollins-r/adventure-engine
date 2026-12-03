@@ -84,6 +84,21 @@ near[max(ys.min() - 14, 0):ys.max() + 1, xs.min() - 3:xs.max() + 4] = True
 for _ in range(14):
     m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & box & near & (diff > 55)))
 m = ndimage.binary_opening(m, iterations=1)          # no one-cell lines along re-toned edges
+# the top of his head: grey hair against the green wall sits above what the 14 steps reach, so grow on up, only over
+# the columns his head already fills (a mortar line that changed must not pull in a stripe of wall)
+ys, xs = np.nonzero(m)
+top = ys.min()
+hx = xs[ys <= top + 3]
+head = np.zeros(diff.shape, bool)
+head[max(top - 16, 0):top + 4, hx.min() - 3:hx.max() + 4] = True
+for _ in range(16):
+    m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & head & (diff > 55)))
+# his dark outline closes the head: add the outline cells that touch it, then fill what they enclose
+lum = new.mean(2)
+for _ in range(16):
+    m = m | (ndimage.binary_dilation(m) & head & (lum < 75) & (diff > 40))
+m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2))
+m = ndimage.binary_opening(m, iterations=1)
 ys, xs = np.nonzero(m)
 t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 spr = np.zeros((b - t, r - l, 4), np.uint8)

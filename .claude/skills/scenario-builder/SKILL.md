@@ -537,6 +537,7 @@ If the kit lacks something you need, add it there with a test (`python3 -m pytes
    - a standing figure on its head (top fifth), with its feet on the bottom row;
    - a camera on its pole;
    - a sheet where Gemini kept everything in place: fixed equal cells.
+   - Size the cell from the line-up point out to the widest pose on **each** side (`half = max(left, right)`, the cell `2 * half` wide), never `left + right` centred on the point: Isolation's guard raising his baton and the cook lifting his ladle lost an arm that way, and the owner saw it. `tools/check-pixel-art.py` warns about any frame whose figure runs off a top, left or right edge in fill colours; a sprite that touches on purpose (a patch of the painting, a bust, something at the screen's edge) lists those edges in `sprite.edge_ok`.
 6. **Keep the sheet's own colours** (no palette cut: the cells are already flat pixel-art colours), and repaint any blue-tinted fringe dark. Only a sprite that must melt into painted scenery (a face in a door slit) takes the room's colours.
 7. **Loops are columns.** Bake an idle or a smoking loop as a sequence of columns (`[0, 0, 0, 1, 1, 2, 2, 0, 3]`) at 1.5 to 2 fps, so held frames cost nothing.
 

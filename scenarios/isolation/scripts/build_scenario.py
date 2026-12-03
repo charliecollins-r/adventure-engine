@@ -1311,7 +1311,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 318, 661.3, 74, 115, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
+        ("gus_sit_edge", 318, 661.3, 74, 123, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
@@ -1367,9 +1367,9 @@ add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 3
 add(obj("shower_drips", "Drips", "Water dripping.", 479, 344, 78, 213, [], color=PERSON,
         sprite=sp("shower_drips", 38, 79, 4, 3, pass_through=True)))
 add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 394.7, 108, 160, answers_like("serving_line"), color=PERSON,
-        sprite=sp("chow_shoes", 53, 60, 13, 1.5)))
+        sprite=sp("chow_shoes", 56, 60, 13, 1.5)))
 add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_like("metal_detector"), color=PERSON,
-        sprite=sp("chow_guard", 68, 105, 15, 1.5)))
+        sprite=sp("chow_guard", 78, 105, 15, 1.5)))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("look", M("A black quadcopter, buzzing like a wasp. Birdie's bird.")),
@@ -1446,6 +1446,26 @@ _PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_r
 with open(os.path.join(HERE, '..', 'audio', 'voice', 'voices.json')) as _f:
     import json as _vj
     _VOICED = len(_vj.load(_f))
+# Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
+# frame's top, left or right edge): patches cut from a room's painting, busts and props a frame edge crops on purpose
+EDGE_OK = {
+    "dummy_in_bunk": ["top", "right"], "food_slot_open": ["top", "right"], "grille_open": ["top", "right"],
+    "mirror_gone": ["top", "left", "right"], "spoon_on_table": ["top", "left", "right"],   # patches of the painting
+    "face_shoes": ["top", "left", "right"], "face_kroll": ["top", "left", "right"],        # talk patches over a face
+    "face_kroll_night": ["top", "left", "right"], "face_dunleavy": ["top", "left", "right"],
+    "shoes_in_slot": ["top", "left", "right"],     # only what the slot's opening shows of him
+    "drone_flyin": ["top", "right"],               # flies in and out past the frame
+    "shower_guards": ["right"],                    # the frame's right edge is the screen's
+    "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
+    "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
+    "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"],   # busts behind the table
+}
+for _o in objects:
+    _sp = _o.get("sprite") or {}
+    _name = os.path.splitext(os.path.basename(_sp.get("file", "")))[0]
+    if _name in EDGE_OK:
+        _sp["edge_ok"] = EDGE_OK[_name]
+
 _SCRIPT_LINES = sum(sum(1 for _ in open(os.path.join(dp, n))) for dp in (HERE, os.path.join(HERE, 'playthrough'))
                     if os.path.isdir(dp) for n in os.listdir(dp) if n.endswith('.py'))
 

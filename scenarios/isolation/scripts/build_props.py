@@ -396,13 +396,16 @@ def staff():
         for f in fs:
             top = f[: f.shape[0] // 5, :, 3] > 0
             heads.append(np.nonzero(top.any(0))[0].mean())
-        left = max(heads); right = max(f.shape[1] - h for f, h in zip(fs, heads))
-        W = int(np.ceil(left + right)) + 2
+        # head on the frame's centre line (the anchor), so the cell reaches as far as the widest pose on either side:
+        # a raised baton or ladle sticks out on one side only, and a cell centred on the head but sized left + right
+        # sliced it off
+        half = int(np.ceil(max(max(heads), max(f.shape[1] - h for f, h in zip(fs, heads))))) + 1
+        W = 2 * half
         H = max(f.shape[0] for f in fs)
         out = []
         for f, h in zip(fs, heads):
             cell = np.zeros((H, W, 4), np.uint8)
-            paste(cell, f, int(round(W / 2 - h)), H - f.shape[0])
+            paste(cell, f, int(round(half - h)), H - f.shape[0])
             out.append(cell)
         if cut is not None:                                    # drop what the painted counter hides
             keep = H - (fy - cut)

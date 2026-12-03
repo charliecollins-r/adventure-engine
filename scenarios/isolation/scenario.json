@@ -7667,7 +7667,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "hit_min": 60
+        "hit_min": 60,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       },
       "walk_to": {
         "x": 750,
@@ -8307,7 +8312,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "right"
+        ]
       }
     },
     {
@@ -8349,7 +8358,12 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -10314,7 +10328,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "right"
+        ]
       }
     },
     {
@@ -12537,7 +12555,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left"
+        ]
       }
     },
     {
@@ -12707,7 +12729,12 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -14108,7 +14135,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "right"
+        ]
       },
       "walk_to": {
         "x": 482,
@@ -18450,7 +18481,12 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -20432,7 +20468,11 @@
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.0,
+        "edge_ok": [
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -20673,7 +20713,11 @@
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.0,
+        "edge_ok": [
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -20899,7 +20943,7 @@
       },
       "size": {
         "width": 148,
-        "height": 306
+        "height": 328
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -20911,12 +20955,15 @@
       "sprite": {
         "file": "sprites/gus_sit_edge.png",
         "frame_width": 74,
-        "frame_height": 115,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "right"
+        ]
       }
     },
     {
@@ -21098,7 +21145,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -21128,7 +21180,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -21158,7 +21215,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -21188,7 +21250,12 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -21624,7 +21691,11 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "left",
+          "right"
+        ]
       }
     },
     {
@@ -21751,7 +21822,7 @@
       ],
       "sprite": {
         "file": "sprites/chow_shoes.png",
-        "frame_width": 53,
+        "frame_width": 56,
         "frame_height": 60,
         "columns": 13,
         "rows": 1,
@@ -22080,7 +22151,7 @@
       ],
       "sprite": {
         "file": "sprites/chow_guard.png",
-        "frame_width": 68,
+        "frame_width": 78,
         "frame_height": 105,
         "columns": 15,
         "rows": 1,
@@ -22152,7 +22223,11 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "loop": false
+        "loop": false,
+        "edge_ok": [
+          "top",
+          "right"
+        ]
       }
     },
     {
@@ -22516,7 +22591,10 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0
+        "scale": 2.0,
+        "edge_ok": [
+          "right"
+        ]
       }
     }
   ],
