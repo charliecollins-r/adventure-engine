@@ -143,7 +143,18 @@ function effs(es, ctx) {
       for (const v of k.views || []) if (!viewIds.has(v)) errors.push(`${ctx}: sense kind "${k.label}" names unknown view "${v}"`);
     }
     if (e.type === 'sense') conds(e.bonus?.when, ctx);
+    if (e.type === 'sequence') {   // staged beats: each { wait?, after_voice?, effects }
+      if (!(e.beats || []).length) errors.push(`${ctx}: sequence has no "beats"`);
+      (e.beats || []).forEach((b, i) => {
+        if (!Array.isArray(b.effects)) errors.push(`${ctx}: sequence beat #${i + 1} has no "effects" list`);
+        if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
+        if (b.after_voice && i > 0 && !(e.beats[i - 1].effects || []).some((d) => d.type === 'message' && d.voice))
+          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${i} has no voiced line, so it runs at once`);
+      });
+      if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
+    }
     conds(e.when, ctx); effs(e.then, ctx); effs(e.else, ctx); effs(e.effects, ctx);
+    for (const b of e.beats || []) effs(b.effects, ctx);
     for (const ch of e.choices || []) { conds(ch.when, ctx); effs(ch.then, ctx); }
   }
 }
@@ -359,6 +370,23 @@ for (const p of s.patrols || []) {
   });
 }
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
+// declared flags nothing reads (dead weight), anywhere in the file: one warning listing them
+{
+  const readAnywhere = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x && typeof x === 'object') {
+      if ((x.type === 'flag_is' || x.type === 'flag_not') && typeof x.flag === 'string') readAnywhere.add(x.flag);
+      Object.values(x).forEach(walk);
+    }
+  };
+  walk(s);
+  const dead = Object.keys(s.flags || {}).filter((f) => !readAnywhere.has(f));
+  if (dead.length) warnings.push(`${dead.length} declared flag(s) that no condition reads (delete them from "flags"): ${dead.slice(0, 12).join(', ')}${dead.length > 12 ? ', ...' : ''}`);
+}
+// a view's character placement may name the object that stands for him (clicking him); it must exist
+for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.character.object_id))
+  warnings.push(`view ${v.id}: character.object_id "${v.character.object_id}" names no object (leave it out, or declare the object)`);
 
 // ---- walkable areas (docs/WALKABLE_AREAS.md): uses the real engine + geometry, bundled ----
 const walkViews = scopeViews.filter((v) => v.walk_area);

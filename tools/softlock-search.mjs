@@ -612,6 +612,7 @@ if (goals.length) {
       if (e.type === 'message' && e.text) texts.push(String(e.text).toLowerCase());
       if (e.type === 'set_flag' && e.flag) sets.push(`${e.flag}=${e.value ?? 'true'}`);
       for (const k of ['then', 'else', 'effects']) scan(e[k], texts, sets);
+      for (const b of e.beats || []) scan(b.effects, texts, sets);   // a sequence's beats
       for (const ch of e.choices || []) scan(ch.then, texts, sets);
     } };
     const consider = (es, extra = '') => {

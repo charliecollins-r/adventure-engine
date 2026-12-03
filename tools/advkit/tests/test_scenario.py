@@ -136,3 +136,31 @@ class JsonFormat(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ── staged moments and the smaller effect helpers ──────────────────────────────────────────────────────────────
+def test_seq_and_beat():
+    s = SEQ(BEAT(M("A.", voice="audio/voice/a.mp3")), BEAT([SF("b")], after_voice=True, wait=0.4), in_view=True)
+    assert s == {"type": "sequence", "in_view": True, "beats": [
+        {"effects": [{"type": "message", "text": "A.", "voice": "audio/voice/a.mp3"}]},
+        {"wait": 0.4, "after_voice": True, "effects": [{"type": "set_flag", "flag": "b", "value": "true"}]}]}
+    assert "sequence" in EFFECT_TYPES
+    # walk_effects reaches the beats (a cue pass sees lines inside a sequence)
+    seen = []
+    walk_effects({"x": [s]}, lambda effs: seen.extend(e["type"] for e in effs) or effs)
+    assert "message" in seen and "set_flag" in seen
+
+
+def test_small_effect_helpers():
+    assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
+    assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
+    assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}
+    assert CLOSEUP("c.webp") == {"type": "show_closeup", "image": "c.webp"}
+    assert SET_CHAR(facing="down") == {"type": "set_character", "facing": "down"}
+    assert WIDGET("k") == {"type": "open_widget", "widget": "k"}
+    assert DELAY(1, [], chain=True)["chain"] is True
+    assert NEAR("p") == {"type": "patrol_near", "patrol": "p"}
+    assert AFTER(5) == {"type": "time_after", "seconds": 5} and BEFORE(5)["type"] == "time_before"
+    assert light(0.5, 0.1, 0.3, (1, 2, 3), 0.2, 0.1, 0.2, 0) == {"x": 0.5, "y": 0.1, "radius": 0.3, "color": [1, 2, 3],
+                                                              "pulse_speed": 0.2, "pulse_amount": 0.1, "alpha": 0.2, "phase": 0}

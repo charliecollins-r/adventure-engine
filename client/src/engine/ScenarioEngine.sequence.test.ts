@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import type { Scenario } from './types';
+
+const obj = (id: string, interactions: unknown[]) => ({
+  id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
+  initial_state: 'default', initially_visible: true, interactions,
+});
+const flag = (f: string) => ({ type: 'set_flag', flag: f, value: 'true' });
+
+/** A hub with a monitor whose sighting is a staged moment: a line, a beat that waits for the line's voice, a timed
+ *  beat, and a door out. A second monitor's sequence only plays while he stays in the hub. */
+function scenario(): Scenario {
+  return {
+    schema_version: '1.0', metadata: { id: 'seq-test', title: 'Sequence' }, setting: { initial_view: 'hub' },
+    flags: {}, items: [],
+    views: [
+      { id: 'hub', background_key: 'hub', objects: ['monitor', 'feed', 'door', 'exit_seq'] },
+      { id: 'hall', background_key: 'hall', objects: [] },
+    ],
+    objects: [
+      obj('monitor', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+        { effects: [{ type: 'message', text: 'Something moves on the feed.', voice: 'audio/voice/a.mp3' }, flag('one')] },
+        { after_voice: true, effects: [{ type: 'message', text: 'It turns.', voice: 'audio/voice/b.mp3' }, flag('two')] },
+        { after_voice: true, wait: 1, effects: [flag('three')] },
+      ] }] }]),
+      obj('feed', [{ verb: 'look', when: [], then: [{ type: 'sequence', in_view: true, beats: [
+        { effects: [flag('f1')] },
+        { wait: 2, effects: [flag('f2')] },
+        { wait: 2, effects: [flag('f3')] },
+      ] }] }]),
+      obj('door', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'hall' }] }]),
+      obj('exit_seq', [{ verb: 'move', when: [], then: [{ type: 'sequence', beats: [{ wait: 1, effects: [{ type: 'set_view', view: 'hall' }] }] }] }]),
+    ],
+  } as unknown as Scenario;
+}
+const f = (e: ScenarioEngine, k: string) => e.getFlags()[k] === 'true';
+
+describe('sequence', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('runs the first beat at once and the next when the voice ends, then waits', () => {
+    const e = new ScenarioEngine(scenario());
+    e.interact('monitor', 'look');
+    expect(f(e, 'one')).toBe(true);
+    expect(f(e, 'two')).toBe(false);
+    vi.advanceTimersByTime(500);
+    expect(f(e, 'two')).toBe(false);          // still waiting for the clip
+    e.voiceEnded('audio/voice/a.mp3');
+    expect(f(e, 'two')).toBe(true);
+    expect(e.getMessages()).toEqual(['It turns.']);   // a late voiced line replaces the one on screen
+    e.voiceEnded('audio/voice/b.mp3');
+    expect(f(e, 'three')).toBe(false);        // then `wait` more
+    vi.advanceTimersByTime(1000);
+    expect(f(e, 'three')).toBe(true);
+  });
+
+  it('never sticks: a clip that never reports back carries on after its reading time', () => {
+    const e = new ScenarioEngine(scenario());
+    e.interact('monitor', 'look');
+    vi.advanceTimersByTime(4000);              // 1.2 s + 28 chars x 0.07 s
+    expect(f(e, 'two')).toBe(true);
+    e.voiceEnded('audio/voice/a.mp3');         // a late report changes nothing
+    vi.advanceTimersByTime(10000);
+    expect(f(e, 'three')).toBe(true);
+  });
+
+  it('in_view: leaving the room stops the remaining beats', () => {
+    const e = new ScenarioEngine(scenario());
+    e.interact('feed', 'look');
+    expect(f(e, 'f1')).toBe(true);
+    vi.advanceTimersByTime(2000);
+    expect(f(e, 'f2')).toBe(true);
+    e.interact('door', 'move');
+    vi.advanceTimersByTime(5000);
+    expect(f(e, 'f3')).toBe(false);
+  });
+
+  it('an undo (restore) drops the beats still waiting', () => {
+    const e = new ScenarioEngine(scenario());
+    const snap = e.snapshot();
+    e.interact('feed', 'look');
+    e.restore(snap);
+    vi.advanceTimersByTime(5000);
+    expect(f(e, 'f2')).toBe(false);
+  });
+
+  it('immediateDelays (the soft-lock search) runs every beat at once', () => {
+    const e = new ScenarioEngine(scenario());
+    e.immediateDelays = true;
+    e.interact('monitor', 'look');
+    expect(f(e, 'three')).toBe(true);
+  });
+
+  it('a set_view inside a beat makes the object an exit', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(e.isExit('exit_seq')).toBe(true);
+    expect(e.exitHint('exit_seq')).toBe('hall');
+  });
+});

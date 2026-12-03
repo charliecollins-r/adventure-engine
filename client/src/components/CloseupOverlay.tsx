@@ -5,6 +5,8 @@ interface CloseupOverlayProps {
   /** Images drawn over it, bottom first (show_closeup layers: a map's scratched routes). */
   layerSrcs?: string[];
   onClose: () => void;
+  /** A line is on screen: the "click anywhere to close" hint steps aside so it never sits under the subtitle. */
+  lineShowing?: boolean;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -64,7 +66,7 @@ const KEYFRAMES = `
 
 let closeupStylesInjected = false;
 
-export function CloseupOverlay({ imageSrc, layerSrcs, onClose }: CloseupOverlayProps) {
+export function CloseupOverlay({ imageSrc, layerSrcs, onClose, lineShowing }: CloseupOverlayProps) {
   useEffect(() => {
     if (!closeupStylesInjected) {
       closeupStylesInjected = true;
@@ -106,7 +108,7 @@ export function CloseupOverlay({ imageSrc, layerSrcs, onClose }: CloseupOverlayP
         {(layerSrcs ?? []).map((src) => (
           <img key={src} src={src} alt="" data-closeup-layer style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
         ))}
-        <div style={styles.closeHint}>click anywhere to close</div>
+        {!lineShowing && <div style={styles.closeHint}>click anywhere to close</div>}
       </div>
     </div>
   );

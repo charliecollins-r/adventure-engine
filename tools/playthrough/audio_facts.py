@@ -39,6 +39,8 @@ def main(argv):
             elif t == 'conditional_effect': walk(e.get('then'), w); walk(e.get('else'), w)
             elif t == 'delay_then': walk(e.get('effects'), w)
             elif t == 'play_pose': walk(e.get('then'), w)
+            elif t == 'sequence':
+                for b in e.get('beats', []): walk(b.get('effects'), w)
 
     st = scn.get('setting', {})
     sounds = st.get('sounds', {})

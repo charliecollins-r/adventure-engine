@@ -46,6 +46,9 @@ def main(argv):
                 walk(e.get('else'), where, (c + '; ' if c else '') + 'unless ' + cond(e.get('when')))
             elif t == 'delay_then':
                 walk(e.get('effects'), where + f" [after {e.get('seconds')} s]", c)
+            elif t == 'sequence':
+                for k, b in enumerate(e.get('beats', []), 1):
+                    walk(b.get('effects'), where + f" [beat {k}]", c)
 
     for o in s['objects']:
         for it in o.get('interactions', []):

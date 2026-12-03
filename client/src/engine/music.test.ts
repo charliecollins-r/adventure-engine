@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import { currentMusic } from './music';
+import type { Scenario } from './types';
+
+const scenario = (setting: Record<string, unknown>) => ({
+  schema_version: '1.0', metadata: { id: 'm', title: 'M' }, setting: { initial_view: 'a', music: 'audio/theme.mp3', ...setting },
+  flags: {}, items: [], objects: [],
+  views: [{ id: 'a', background_key: 'a', objects: [] }, { id: 'quiet', background_key: 'q', objects: [], music: null },
+    { id: 'own', background_key: 'o', objects: [], music: 'audio/own.mp3' }],
+}) as unknown as Scenario;
+
+describe('setting.music_when', () => {
+  it('absent: the music always plays', () => {
+    expect(currentMusic(new ScenarioEngine(scenario({})))).toBe('audio/theme.mp3');
+  });
+  it('plays only while the conditions hold', () => {
+    const e = new ScenarioEngine(scenario({ music_when: [{ type: 'flag_is', flag: 'lid_open', value: 'true' }] }));
+    expect(currentMusic(e)).toBeNull();
+    e.runEffects([{ type: 'set_flag', flag: 'lid_open', value: 'true' }]);
+    expect(currentMusic(e)).toBe('audio/theme.mp3');
+    e.runEffects([{ type: 'set_flag', flag: 'lid_open', value: 'false' }]);
+    expect(currentMusic(e)).toBeNull();
+  });
+  it("a view's own music still wins", () => {
+    const e = new ScenarioEngine(scenario({ music_when: [{ type: 'flag_is', flag: 'never', value: 'true' }] }));
+    e.navigateToView('own');
+    expect(currentMusic(e)).toBe('audio/own.mp3');
+    e.navigateToView('quiet');
+    expect(currentMusic(e)).toBeNull();
+  });
+});

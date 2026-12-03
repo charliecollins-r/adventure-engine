@@ -2,6 +2,7 @@ import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength,
 import type {
   Facing,
   PoseStep,
+  SequenceStep,
   StandPoint,
   WalkArea,
   Scenario,
@@ -110,6 +111,8 @@ export class ScenarioEngine {
   private epoch = 0;
   /** delay_then `chain: true`: bumped by every set_view and every new chained delay; a chained delay only runs if it still matches. */
   private chainEpoch = 0;
+  /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
+  private voiceWaiters: { voice: string; run: () => void }[] = [];
   private _score = 0;
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
@@ -323,7 +326,8 @@ export class ScenarioEngine {
     // Look inside conditional_effect (then/else) and delay_then (effects): a door that walks her
     // through and then ends the game after a beat is still an exit.
     const leads = (effects: Effect[] | undefined): boolean =>
-      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects));
+      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects)
+        || (e.beats ?? []).some((b) => leads(b.effects)));
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
   }
 
@@ -352,6 +356,7 @@ export class ScenarioEngine {
         }
         const d = dest(e.effects) ?? (e.type === 'play_pose' ? dest(e.then) : null);   // delay_then, or after a pose
         if (d) return d;
+        for (const b of e.beats ?? []) { const db = dest(b.effects); if (db) return db; }   // a sequence's beats
       }
       return null;
     };
@@ -712,8 +717,18 @@ export class ScenarioEngine {
     this.viewHistory.push(this._currentViewId);
     this.posHistory.push(this._characterPos);
     this._currentViewId = viewId;
+    this.dropWakePose();
     this._characterPos = null;
     this._messages = [];
+  }
+
+  /** The wake-up pose (sprite set "standup": lying in his pod, getting up) belongs to the room he woke in: in any other
+   *  room he stands (a jump, an undo or a checkpoint taken mid-wake once left him lying face-down by a door). */
+  private dropWakePose(): void {
+    if (this._characterOverride?.sprite_set === 'standup') {
+      const { sprite_set: _s, frame: _f, ...rest } = this._characterOverride;
+      this._characterOverride = Object.keys(rest).length ? rest : null;
+    }
   }
 
   navigateBack(): void {
@@ -1056,6 +1071,56 @@ export class ScenarioEngine {
     }, seconds * 1000);
   }
 
+  /** The UI tells the engine a voice clip has finished (or failed, or was cut off): a sequence beat waiting for it
+   *  (`after_voice`) carries on. Without a file, every waiting beat carries on. */
+  voiceEnded(voice?: string): void {
+    const due = this.voiceWaiters.filter((w) => !voice || w.voice === voice);
+    if (!due.length) return;
+    this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
+    for (const w of due) w.run();
+  }
+
+  /** sequence: run the beats from `i` on. Beats due at once run now (their lines are returned); the first one that
+   *  must wait is scheduled, and it schedules the rest when it runs. `view` stops the remaining beats when the player
+   *  has left it. `voice` is the clip of the previous beat's voiced line (for `after_voice`), `said` its text. */
+  private runSequence(beats: SequenceStep[], i: number, view: string | null, voice: string | null, said: string): string[] {
+    const out: string[] = [];
+    for (; i < beats.length; i++) {
+      const b = beats[i];
+      const wait = Math.max(0, b.wait ?? 0);
+      const forVoice = !!b.after_voice && !!voice && !this.immediateDelays;
+      if (!this.immediateDelays && (wait > 0 || forVoice)) {
+        const epoch = this.epoch;
+        const rest = beats.map((x, j) => (j === i ? { ...x, wait: 0, after_voice: false } : x));   // beat i has waited
+        const go = () => {
+          if (epoch !== this.epoch) return;
+          if (view && this._currentViewId !== view) return;
+          // as with delay_then, a voiced line coming in late replaces the lines still on screen
+          if (b.effects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
+          this.runSequence(rest, i, view, null, '');
+          this.checkGameEndConditions();
+          this.changeListener?.();
+        };
+        const afterWait = () => (wait > 0 ? setTimeout(go, wait * 1000) : go());
+        if (forVoice) {
+          // never stuck: if the clip never reports back (muted, blocked, missing), carry on after its reading time
+          let done = false;
+          const once = () => { if (!done) { done = true; afterWait(); } };
+          this.voiceWaiters.push({ voice: voice!, run: once });
+          const readSeconds = Math.min(14, 1.2 + said.length * 0.07);
+          setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
+        } else afterWait();
+        return out;
+      }
+      if (view && this._currentViewId !== view) return out;
+      out.push(...this.applyEffects(b.effects ?? []));
+      const line = (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
+      voice = line?.voice ?? null;
+      said = line?.text ?? '';
+    }
+    return out;
+  }
+
   /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
    *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
    *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
@@ -1133,6 +1198,7 @@ export class ScenarioEngine {
         for (const e of effects ?? []) {
           if (e.type === 'set_view' && e.view) out.push(e.view);
           targets(e.then, out); targets(e.else, out); targets(e.effects, out);
+          for (const b of e.beats ?? []) targets(b.effects, out);
         }
         return out;
       };
@@ -1774,6 +1840,7 @@ export class ScenarioEngine {
             this.viewHistory.push(this._currentViewId);
     this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
+            this.dropWakePose();
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
             this._walkIn = null;
             if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
@@ -1904,6 +1971,12 @@ export class ScenarioEngine {
             }, delayMs);
           }
           break;
+
+        case 'sequence': {
+          const view = e.in_view === true ? this._currentViewId : typeof e.in_view === 'string' ? e.in_view : null;
+          messages.push(...this.runSequence(e.beats ?? [], 0, view, null, ''));
+          break;
+        }
 
         case 'play_pose': {
           const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];

@@ -208,6 +208,9 @@ function extractText(scenario) {
       if (e.type === 'delay_then' && e.effects) {
         walkEffects(e.effects, `${src}(delay_then)`);
       }
+      if (e.type === 'sequence') {
+        (e.beats || []).forEach((b, k) => walkEffects(b.effects || [], `${src}(beat ${k + 1})`));
+      }
       if (e.type === 'conditional_effect') {
         if (e.then) walkEffects(e.then, `${src}(then)`);
         if (e.else) walkEffects(e.else, `${src}(else)`);

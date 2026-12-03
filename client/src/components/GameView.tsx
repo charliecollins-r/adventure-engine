@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
@@ -34,6 +35,8 @@ interface GameViewProps {
   labelTop?: number;
   /** Screen px from the picture's right edge for the verb label (default 8). */
   labelRight?: number;
+  /** "Show me what I can click" (setting.hotspot_reveal): while true, every clickable thing gets a soft marker. */
+  reveal?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
@@ -150,6 +153,14 @@ const ANIMATION_KEYFRAMES = `
   0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
   50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.6; }
 }
+@keyframes ae-verb-chip {
+  0% { transform: scale(1.35); box-shadow: 0 0 14px 4px rgba(240, 200, 90, 0.75); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240, 200, 90, 0); }
+}
+@keyframes ae-reveal-in {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
 @keyframes wt-arrow-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -183,6 +194,7 @@ export function GameView({
   labelRight = 8,
   hideItemLabel = false,
   showRoomName = true,
+  reveal = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
@@ -392,25 +404,50 @@ export function GameView({
         </div>
       )}
 
-      {/* Cursor action label */}
+      {/* The current verb: a gold word on a dark chip, so it reads on any painting; it pulses when the verb changes */}
       <div
+        key={`verb:${activeVerb}`}
         style={{
           position: 'absolute',
           top: `${labelTop}px`,
           right: `${labelRight}px`,
           whiteSpace: 'nowrap',
-          display: hideItemLabel && selectedItem ? 'none' : undefined,
-          fontSize: '11px',
-          fontFamily: 'monospace',
-          color: '#a08a5a',
-          textShadow: '0 1px 2px #000, 0 0 4px #000',
+          display: hideItemLabel && selectedItem ? 'none' : cursorLabel ? undefined : 'none',
+          fontSize: '14px',
+          fontFamily: '"Georgia", serif',
+          letterSpacing: '0.5px',
+          color: '#f0d27a',
+          background: 'rgba(10, 8, 5, 0.72)',
+          border: '1px solid rgba(217, 181, 74, 0.5)',
+          borderRadius: '5px',
+          padding: '2px 9px',
+          textShadow: '0 1px 2px #000',
           zIndex: 10,
           pointerEvents: 'none',
+          animation: 'ae-verb-chip 0.9s ease-out',
         }}
         data-verb-label
       >
         {cursorLabel}
       </div>
+
+      {/* setting.hotspot_reveal: while the player holds the key, a soft marker on every thing he can click */}
+      {reveal && (
+        <div data-hotspot-reveal aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 18, pointerEvents: 'none' }}>
+          {revealMarkers(engine).map((m) => (
+            <div key={m.id} data-reveal-marker={m.id} data-reveal-exit={m.exit ? '' : undefined} style={{
+              position: 'absolute', left: `${m.x * SCALE_X}px`, top: `${m.y * SCALE_Y}px`, transform: 'translate(-50%, -50%)',
+              width: m.exit ? 22 : 14, height: m.exit ? 22 : 14, borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: m.exit ? 'rgba(20, 30, 50, 0.72)' : 'radial-gradient(circle, rgba(255,236,170,0.95) 0%, rgba(240,200,90,0.85) 45%, rgba(240,200,90,0) 72%)',
+              border: m.exit ? '1.5px solid rgba(150, 200, 255, 0.9)' : 'none',
+              boxShadow: m.exit ? '0 0 8px rgba(120, 180, 255, 0.6)' : '0 0 10px 3px rgba(240, 200, 90, 0.45)',
+              color: '#cfe4ff', fontSize: '13px', lineHeight: 1, fontFamily: 'sans-serif',
+              animation: 'ae-reveal-in 0.25s ease-out',
+            }}>{m.exit ? '\u2794' : null}</div>
+          ))}
+        </div>
+      )}
 
       {/* Back navigation bar — only on views with explicit back_label */}
       {engine.getBackLabel() && (

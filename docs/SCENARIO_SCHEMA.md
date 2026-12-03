@@ -200,6 +200,7 @@ The setting defines the visual environment. Every scenario has a main view (the 
 | `ambient_audio` | string or string[] | no | Looping ambient track(s) for every view that doesn't set its own. |
 | `music` | string | no | Background music on its own channel (a path). It keeps playing across rooms and only changes when a view names a different track (view `music`; `null` there = no music). |
 | `music_volume` | number | no | Music volume 0..1. Default `0.3`. |
+| `music_when` | array | no | Conditions (like any `when`) for `music`: the track plays only while they hold, fading in over 2 s when they first hold and fading out when they stop (`[{"type": "flag_is", "flag": "chest_open"}]`: the music starts once the chest is open). Absent = always. A view's own `music` still overrides it. |
 | `noise_decay` | number | no | Noise points that fade every time the player goes to another view (`set_view`), so exploring isn't punished forever. Default `0`. |
 | `noise_sound_min` | number | no | Smallest rise in noise that plays `sounds.noise`. Default `3`. |
 | `max_score` | number | no | Total points available. Shows "Score: x of max" in the title bar and on the end screen. Points come from the `add_score` effect. |
