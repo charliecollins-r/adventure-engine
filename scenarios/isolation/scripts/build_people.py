@@ -3,16 +3,19 @@
 
 sprites/preacher.png      Preacher in the next yard cage, hands on the fence: a baked idle loop (still, nod, cough, smile)
 sprites/face_shoes.png    the faces seen through the cell door's slit window, Sierra style: only what the painted slit
-sprites/face_dunleavy.png  shows (4 x 37 game pixels): a sliver of face, an eye and the bridge of the nose, drawn on the
+sprites/face_dunleavy.png  shows (5 x 47 game pixels): a sliver of face, an eye and the bridge of the nose, drawn on the
 sprites/face_kroll.png     room's game-pixel grid in the room's own colours and masked exactly to the painted glass
 sprites/face_kroll_night.png  Kroll's night round: his sliver in the dark, the flashlight flaring in the slit
 portraits/<who>.png       the talking heads shown beside their lines (message.portrait, show_dialogue.portrait):
-                           cut from the same sheet, 60 game pixels tall, set in the dark tier, 24 colours
+                           cut from the same sheet at its own resolution (one cell per pixel), set in the dark tier
+Gemini's sheets are already pixel art: every picture is read on its own grid (scripts/pixgrid.py), one cell's centre
+per pixel, in its own colours. Never averaged onto a grid that doesn't line up (that made everything blurry).
 Run from the scenario folder, after scripts/build_backgrounds.py.
 """
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from pixgrid import grid_of, cells
 
 def keyed_frames(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -25,26 +28,21 @@ def keyed_frames(path):
             continue
         rgba = np.zeros(m.shape + (4,), np.uint8)
         rgba[..., :3] = a[sl]; rgba[..., 3] = m * 255          # no hole filling: the chain-link's holes stay see-through
-        out.append((sl[1].start, rgba))
-    return [f for _, f in sorted(out, key=lambda t: t[0])]
+        out.append((sl[1].start, (rgba, (sl[0].start, sl[1].start))))
+    return a, [f for _, f in sorted(out, key=lambda t: t[0])]
 
-def shrink(rgba, k):
-    h, w = rgba.shape[:2]
-    size = (max(1, round(w * k)), max(1, round(h * k)))
-    rgb = np.asarray(Image.fromarray(rgba[..., :3]).resize(size, Image.BOX))
-    al = np.asarray(Image.fromarray(rgba[..., 3]).resize(size, Image.BOX)) >= 160
-    tint = rgb[..., 2].astype(int) - np.maximum(rgb[..., 0], rgb[..., 1]) > 25        # blue-screen fringe
-    al = al & ~tint
-    return np.dstack([rgb, al * 255]).astype(np.uint8)
+def shrink(rgba, a, k, at):
+    """rgba (cut from sheet a at at=(y, x)) read on the sheet's grid at k pixels per raw px: one cell's centre each."""
+    out = cells(rgba, grid_of(a.astype(np.uint8), 1 / k), at)
+    tint = out[..., 2].astype(int) - np.maximum(out[..., 0], out[..., 1]) > 25        # blue-screen fringe
+    out[tint] = 0
+    return out
 
-def save_quantized(img, path, colours=32):
-    q = np.asarray(Image.fromarray(img[..., :3]).quantize(colors=colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB'))
-    Image.fromarray(np.dstack([q, img[..., 3]]).astype(np.uint8), 'RGBA').save(path)
-
-# ── Preacher: 92 game pixels tall, feet on one line ──
-pf = keyed_frames('sprites/raw/preacher_raw.webp')
-k = 74 / max(f.shape[0] for f in pf)     # 74 game px, drawn at 2.5 like everyone (it was 92 px at 2.0: finer pixels than the room's)
-pf = [shrink(f, k) for f in pf]
+# ── Preacher: 92 game pixels tall (Gus is 120), feet on one line, drawn at 2.0 like everyone ──
+PREACHER_H = 92
+sheet, pf = keyed_frames('sprites/raw/preacher_raw.webp')
+k = PREACHER_H / max(f.shape[0] for f, _ in pf)
+pf = [shrink(f, sheet, k, at) for f, at in pf]
 W, H = max(f.shape[1] for f in pf) + 4, max(f.shape[0] for f in pf) + 2
 def cell(f):
     c = np.zeros((H, W, 4), np.uint8)
@@ -52,17 +50,16 @@ def cell(f):
     c[H - f.shape[0]:, x0:x0 + f.shape[1]] = f
     return c
 LOOP = [0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]
-save_quantized(np.concatenate([cell(pf[i]) for i in LOOP], axis=1), 'sprites/preacher.png')
+Image.fromarray(np.concatenate([cell(pf[i]) for i in LOOP], axis=1), 'RGBA').save('sprites/preacher.png')
 print(f'preacher: frame {W}x{H}, {len(LOOP)} columns')
 
 # ── Faces at the door: a sliver in the painted slit, and a talking head for the conversation ──
-a = np.asarray(Image.open('sprites/raw/faces_raw.webp').convert('RGB')).astype(int)
 COLS = [(129, 397), (408, 683), (693, 968), (978, 1247)]       # neutral, talking, glance, frown
 ROWS = {'shoes': (3, 250), 'dunleavy': (262, 509), 'kroll': (518, 768)}
 LOOPS = {'shoes': [0, 0, 0, 1, 0, 0, 2, 0, 0, 1], 'dunleavy': [0, 0, 0, 2, 0, 0, 3, 0], 'kroll': [0, 0, 3, 0, 0, 2, 0, 0]}
 # The painted slit in game pixels (found in the paintings: the pale glass between the dark frame lines)
-SLIT = {'day': ('backgrounds/cell_day.webp', 332, 49, 4, 37, 135), 'night': ('backgrounds/cell_night.webp', 335, 49, 4, 37, 88)}
-HEAD = 15                                                      # game px from the top of the hair to the chin
+SLIT = {'day': ('backgrounds/cell_day.webp', 415, 61, 5, 47, 135), 'night': ('backgrounds/cell_night.webp', 417, 61, 5, 47, 88)}
+HEAD = 19                                                      # game px from the top of the hair to the chin
 
 def person(tile):
     """The person's RGBA: everything not connected to the tile's edge through backdrop-coloured pixels."""
@@ -88,8 +85,11 @@ def person(tile):
     return np.dstack([t, fg * 255]).astype(np.uint8)
 
 def native(path):
-    """A room painting at its game-pixel size (the files are drawn 5x)."""
-    return np.asarray(Image.open(path).convert('RGB').resize((384, 216), Image.NEAREST)).astype(int)
+    """A room painting at its game-pixel size (480x270: the files are drawn 4x, so each 4x4 block's centre)."""
+    return np.asarray(Image.open(path).convert('RGB'))[2::4, 2::4].astype(int)
+
+FACES = 'sprites/raw/faces_raw.webp'
+a = np.asarray(Image.open(FACES).convert('RGB')).astype(int)
 
 def nearest(rgb, pal):
     d = ((rgb[..., None, :] - pal[None, None]) ** 2).sum(-1)
@@ -105,7 +105,7 @@ def head_box(p):
     cx = (band * np.arange(al.shape[1])).sum() / band.sum()
     return top, chin, cx
 
-def sliver(tile, when, who):
+def sliver(tile, at, when, who):
     """What the slit shows of a face: the head scaled to HEAD game px, the 4 columns from the near eye to the bridge
     of the nose, eyes a third of the way down the glass, in the room's own colours, a little greener behind the glass."""
     path, gx, gy, gw, gh, bright = SLIT[when]
@@ -115,12 +115,12 @@ def sliver(tile, when, who):
     p = person(tile)
     top, chin, cx = head_box(p)
     k = HEAD / (chin - top)
-    size = (max(1, round(p.shape[1] * k)), max(1, round(p.shape[0] * k)))
-    rgb = np.asarray(Image.fromarray(p[..., :3].astype(np.uint8)).resize(size, Image.BOX)).astype(float)
-    al = np.asarray(Image.fromarray(p[..., 3]).resize(size, Image.BOX)) >= 128
+    small = cells(p, grid_of(a.astype(np.uint8), 1 / k), (at[0] + 4, at[1] + 4))   # person() trims 4 px off the tile
+    rgb, al = small[..., :3].astype(float), small[..., 3] > 0
+    size = (small.shape[1], small.shape[0])
     cx_s, top_s = cx * k, top * k
     eye_y = top_s + 0.42 * HEAD                            # the eyes, about 40% down the head
-    x0 = int(round(cx_s - 3))                              # near eye ... bridge of the nose
+    x0 = int(round(cx_s - 4))                              # near eye ... bridge of the nose
     y0 = int(round(eye_y - gh * 0.30))                     # eyes about 30% down the glass
     out = glass.astype(float).copy()
     face = np.zeros((gh, gw), bool)
@@ -155,19 +155,19 @@ def torch(fr, i):
     m = f[..., 3] > 0
     ys = np.where(m.any(1))[0]
     flare = [(255, 247, 214), (255, 226, 150), (210, 180, 110)]
-    yb = ys[-1] - [9, 7, 8, 9, 10, 8, 7, 9][i % 8]
-    for dy, dx, c in ((0, 1, 0), (0, 2, 0), (-1, 1, 1), (1, 2, 1), (1, 1, 1), (-1, 2, 2), (2, 1, 2), (0, 0, 2), (0, 3, 1)):
+    yb = ys[-1] - [11, 9, 10, 11, 12, 10, 9, 11][i % 8]
+    for dy, dx, c in ((0, 2, 0), (0, 3, 0), (-1, 2, 1), (1, 3, 1), (1, 2, 1), (-1, 3, 2), (2, 2, 2), (0, 1, 2), (0, 4, 1), (1, 1, 2)):
         y = yb + dy
         if 0 <= y < f.shape[0] and m[y, dx]:
             f[y, dx, :3] = flare[c]
     if i % 3 == 1:                                         # a glint off his glasses higher up
-        y = ys[0] + 8
-        if m[y, 1]: f[y, 1, :3] = (240, 240, 220)
+        y = ys[0] + 10
+        if m[y, 2]: f[y, 2, :3] = (240, 240, 220)
     return f
 
 for who, (y0, y1) in ROWS.items():
     for when in (('day', 'night') if who == 'kroll' else ('day',)):
-        frames = [sliver(a[y0:y1, x0:x1], when, who) for x0, x1 in COLS]
+        frames = [sliver(a[y0:y1, x0:x1], (y0, x0), when, who) for x0, x1 in COLS]
         seq = [frames[i] for i in LOOPS[who]]
         if when == 'night':
             seq = [torch(f, i) for i, f in enumerate(seq)]
@@ -176,34 +176,32 @@ for who, (y0, y1) in ROWS.items():
         Image.fromarray(sheet, 'RGBA').save(f'sprites/{name}.png')
         print(f'{name}: frame {sheet.shape[1] // len(seq)}x{sheet.shape[0]}, {len(seq)} columns')
 
-# ── Talking heads: 60 game px tall, set against the dark tier, 24 colours ──
+# ── Talking heads: the sheet's own pixels (one cell each, read at its centre), set against the dark tier ──
 import os
 os.makedirs('portraits', exist_ok=True)
-PH = 60
-def portrait(tile, night=False):
+FACE_GRID = grid_of(a.astype(np.uint8))                        # the sheet's own cell size (about 2.69 raw px)
+def portrait(tile, at, night=False):
     p = person(tile)
-    h, w = p.shape[:2]
-    k = PH / h
-    size = (round(w * k), PH)
-    rgb = np.asarray(Image.fromarray(p[..., :3].astype(np.uint8)).resize(size, Image.BOX)).astype(float)
-    al = (np.asarray(Image.fromarray(p[..., 3]).resize(size, Image.BOX)) >= 128)[..., None]
+    small = cells(p, FACE_GRID, (at[0] + 4, at[1] + 4))
+    blue = small[..., 2].astype(int) - np.maximum(small[..., 0], small[..., 1]) > 40       # the sheet's blue separators
+    rgb, al = small[..., :3].astype(float), ((small[..., 3] > 0) & ~blue)[..., None]
+    PH, size = small.shape[0], (small.shape[1], small.shape[0])
     yy = np.linspace(0, 1, PH)[:, None, None]
     back = (np.array([70, 84, 72]) * (1 - yy) + np.array([34, 40, 36]) * yy) if not night else (np.array([22, 28, 44]) * (1 - yy) + np.array([10, 13, 22]) * yy)
     back = np.broadcast_to(back, rgb.shape).astype(float)
-    bars = (np.arange(size[0]) % 14 == 6)[None, :, None]              # the tier's bars behind them
+    bars = (np.arange(size[0]) % 20 == 8)[None, :, None]              # the tier's bars behind them
     back = np.where(bars, back * 0.55, back)
     if night:                                                          # lit from below by the torch, one side hot
         gx = np.linspace(1.15, 0.45, size[0])[None, :, None]
         gy = np.linspace(0.55, 1.05, PH)[:, None, None]
         rgb = rgb * gx * gy * np.array([1.0, 0.95, 0.82])
     out = np.where(al, rgb, back)
-    q = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).quantize(colors=24, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
-    return q
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 PORTRAIT_COL = {'shoes': 0, 'dunleavy': 0, 'kroll': 3}             # Kroll never smiles
 for who, (y0, y1) in ROWS.items():
     x0, x1 = COLS[PORTRAIT_COL[who]]
     for night in ((False, True) if who == 'kroll' else (False,)):
         name = who + ('_night' if night else '')
-        portrait(a[y0:y1, x0:x1], night).save(f'portraits/{name}.png')
+        portrait(a[y0:y1, x0:x1], (y0, x0), night).save(f'portraits/{name}.png')
         print(f'portraits/{name}.png: {Image.open(f"portraits/{name}.png").size}')

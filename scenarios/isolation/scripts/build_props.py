@@ -216,7 +216,7 @@ def sock():
 
 # ── Step 26: the tray on the open slot ──
 TRAY_W = 38                                   # game px
-TRAY_AT = (146, 200)                          # bottom-centre on the slot's shelf, in food_slot_open's own (screen) pixels
+TRAY_AT = (150, 200)                          # bottom-centre on the slot's shelf, in food_slot_open's own (screen) pixels
 def tray():
     a, mask = keyed('sprites/raw/tray_raw.webp')
     (sl, m), = components(mask, 100000)
@@ -250,6 +250,8 @@ def fan():
         sx, sy = 2 * r / W, 2 * r / H                         # squashed: its own step along each axis
         g = (sx, sy, phase(gray, 1, sx), phase(gray, 0, sy))
         c = cells(f, g, (sl[0].start + cy - r, sl[1].start + cx - r))[:H, :W]
+        fringe = c[..., 2].astype(int) - np.maximum(c[..., 0], c[..., 1]) > 30     # blue-screen fringe: the duct's dark
+        c[fringe, :3] = (28, 40, 42)
         cell = np.zeros((H, W, 4), np.uint8)
         cell[:c.shape[0], :c.shape[1], :3] = c[..., :3]
         cell[..., 3] = ell * 255
