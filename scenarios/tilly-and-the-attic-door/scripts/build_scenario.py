@@ -726,7 +726,10 @@ setting = {
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_nursery_rhyme.mp3",
-    "music_volume": 0.35,
+    "music_volume": 0.2,   # owner: lower, under her voice
+    # owner: the nursery rhyme waits until she has fished the key out of the crack (the game's turn), not from the start
+    "music_when": [{"type": "any_of", "conditions": [{"type": "has_item", "item": "little_key"},
+                                                      {"type": "flag_is", "flag": "chest_visited"}]}],
     "wake": {"hold_seconds": 0.2, "fade_seconds": 0.8},   # play fades straight into the drawn attic
     "simple_verbs": True,
     "verb_nudge": False,
