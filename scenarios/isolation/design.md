@@ -120,19 +120,23 @@ FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synth
 
 ## Proof
 
-- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
-- The whole game is too big for one exhaustive soft-lock search (past 13 GB), so it is proven in four milestones, each
-  exhaustive (commands in `scripts/README.md`, or `python3 scripts/make.py prove`):
+- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 1 warning (the `dev_skip` testing
+  shortcuts, which come out before release).
+- The whole game is too big for one soft-lock search, so it is proven in four milestones (commands in
+  `scripts/README.md`, or `python3 scripts/make.py prove`). Since the day loop, the chow hall and the panel rounds
+  grew the game, the first two milestones no longer finish: they stop at their state cap with 0 soft-locked among the
+  states whose whole future was explored (a lower bound, not a proof). Splitting each of them at a mid-point
+  `dev_skip` would make them exhaustive again.
 
   | Milestone | States | Soft-locked | Shortest |
   | --- | --- | --- | --- |
-  | The start to the kite read (chow hall excluded) | 5,251,140 | 0 | 8 actions |
-  | "Skip: kite read" to the order sent | 4,850,040 | 0 | 6 actions |
-  | "Skip: plan sent" to Dunleavy bribed | 601,376 | 0 | 9 actions |
-  | "Skip: drop day" to the win | 29,383 | 0 | 17 actions |
+  | The start to the kite read (chow hall excluded) | 30,000,003 (capped) | 0 | 9 actions |
+  | "Skip: kite read" to the order sent | 7,000,001 (capped) | 0 | 6 actions |
+  | "Skip: plan sent" to Dunleavy bribed | 3,421,728 (exhaustive) | 0 | 10 actions |
+  | "Skip: drop day" to the win | 1,019,473 (exhaustive) | 0 | 19 actions |
 
-- The playthrough (`scripts/playthrough/play.cjs`) plays a 141-step route from the first line to the win through the
-  real game with no errors.
+- The playthrough (`python3 scripts/make.py play`) plays a 159-step route from the first line to the win through the
+  real game with no route errors.
 
 ## Status
 

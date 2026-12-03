@@ -505,6 +505,25 @@ export function GameView({
         );
       })}
 
+      {/* setting.exit_hints: hovering a way out names the room it leads to */}
+      {engine.getScenario().setting.exit_hints && hoveredObject && !selectedItem && (() => {
+        const obj = objects.find((o) => o.id === hoveredObject);
+        const name = obj ? engine.exitHint(obj.id) : null;
+        if (!obj || !name) return null;
+        const cx = Math.min(880, Math.max(80, (obj.position.x + obj.size.width / 2) * SCALE_X));
+        const top = obj.position.y * SCALE_Y;
+        const below = top < 40;   // too near the top edge: under the hotspot instead
+        const y = below ? (obj.position.y + obj.size.height) * SCALE_Y + 6 : top - 6;
+        return (
+          <div data-exit-hint style={{
+            position: 'absolute', left: `${cx}px`, top: `${y}px`, transform: below ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+            padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
+            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
+            textShadow: '0 1px 2px #000',
+          }}>&#x2192; {name}</div>
+        );
+      })()}
+
       {/* Walkthrough highlight rings */}
       {walkthroughHighlights && walkthroughHighlights.length > 0 && objects
         .filter(obj => walkthroughHighlights.includes(obj.id))

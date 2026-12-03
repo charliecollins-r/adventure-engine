@@ -112,7 +112,7 @@ MILESTONES = [
 def prove():
     for name, args in MILESTONES:
         print(f'\n## {name}')
-        run(['node', '--max-old-space-size=13000', 'tools/softlock-search.mjs', JSON, '--max', '30000000'] + args, ROOT)
+        run(['node', '--max-old-space-size=13000', 'tools/softlock-search.mjs', JSON, '--max', '7000000'] + args, ROOT)
 
 def play(out=None):
     # the shared harness in tools/playthrough/ with this scenario's route.json and tour.json

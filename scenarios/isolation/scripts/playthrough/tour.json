@@ -1314,7 +1314,8 @@
     "verb": "move"
    }
   ],
-  "wait": 40000
+  "wait": 40000,
+  "until_end_card": true
  },
  {
   "name": "death-bed-check",

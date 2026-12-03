@@ -1476,7 +1476,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 ]
 ```
 
-`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off. The Items tab on the right edge also pulses for about 3 s on that first pickup (`setting.item_tab_pulse: false` turns it off).
+`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off. The Items tab on the right edge also pulses for about 3 s on that first pickup (`setting.item_tab_pulse: false` turns it off; `"every"` pulses it for every new item, showing the item's icon). `setting.exit_hints: true` names the room a door leads to when the player hovers it, but only while it would open; and `delay_then` takes `chain: true` for a conversation's later lines, which then stay in the room they were said in.
 
 ### Hiding Spots
 

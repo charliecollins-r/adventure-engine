@@ -154,8 +154,12 @@ export interface Setting {
    *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
   item_tip?: boolean | string;
   /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
-   *  3 s, so they see where their items went. Default true; false turns it off. */
-  item_tab_pulse?: boolean;
+   *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
+   *  and shows that item's icon on the tab for about 1.5 s. */
+  item_tab_pulse?: boolean | 'every';
+  /** Hovering a way out (an object whose Move interaction leads to another room and can run right now) shows a small
+   *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See SCENARIO_SCHEMA → Exit hints. */
+  exit_hints?: boolean;
   /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
   subtitle_scale?: number;
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
@@ -677,6 +681,9 @@ export interface Effect {
   title?: string;
   seconds?: number;
   effects?: Effect[];
+  /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
+   *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
+  chain?: boolean;
   /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
    *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it. */
   cue?: string;

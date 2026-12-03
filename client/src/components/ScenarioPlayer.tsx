@@ -1728,15 +1728,27 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(t);
   }, [itemTip]);
   // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
+  // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
   const [itemTabPulse, setItemTabPulse] = useState(false);
+  const [arrivedItem, setArrivedItem] = useState<string | null>(null);
   const itemTabPulsed = useRef(false);
+  const knownItems = useRef<Set<string> | null>(null);
+  const pulseEvery = scenario.setting.item_tab_pulse === 'every';
+  const inventoryKey = inventory.map((i) => i.id).join('|');
   useEffect(() => {
-    if (itemTabPulsed.current || scenario.setting.item_tab_pulse === false || inventory.length === 0 || itemTipBlocked) return;
+    const ids = inventoryKey ? inventoryKey.split('|') : [];
+    const before = knownItems.current;
+    knownItems.current = new Set(ids);
+    if (scenario.setting.item_tab_pulse === false || ids.length === 0 || itemTipBlocked) return;
+    const fresh = before ? ids.filter((id) => !before.has(id)) : ids;
+    if (pulseEvery ? fresh.length === 0 : itemTabPulsed.current) return;
     itemTabPulsed.current = true;
     setItemTabPulse(true);
-    const t = window.setTimeout(() => setItemTabPulse(false), 3200);
-    return () => { clearTimeout(t); setItemTabPulse(false); };
-  }, [inventory.length, itemTipBlocked, scenario.setting.item_tab_pulse]);
+    if (pulseEvery) setArrivedItem(fresh[fresh.length - 1]);
+    const t = window.setTimeout(() => setItemTabPulse(false), pulseEvery ? 1600 : 3200);
+    const t2 = window.setTimeout(() => setArrivedItem(null), 1500);
+    return () => { clearTimeout(t); clearTimeout(t2); setItemTabPulse(false); setArrivedItem(null); };
+  }, [inventoryKey, itemTipBlocked, scenario.setting.item_tab_pulse, pulseEvery]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
   // The end screen waits for the last line. Full screen: if a line is on screen (or its voice is still playing) when
@@ -2208,7 +2220,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
-  const shownLines = fullscreen ? capLines(messages, scenario.setting.subtitle_max_lines) : messages;
+  // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
+  const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines)) : messages;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -2312,9 +2325,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {inventory.length > 0 && !endCardUp && (
             <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: 'ae-items-pulse 1s ease-in-out 3', borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
-                  {selectedItem && (() => { const it = inventory.find((i) => i.id === selectedItem); return it?.icon_file
+                  {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
                     : null; })()}
                   <span style={{ fontSize: hudPx }}>Items</span>

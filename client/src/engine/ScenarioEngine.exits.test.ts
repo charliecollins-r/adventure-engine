@@ -1,0 +1,79 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ScenarioEngine } from './ScenarioEngine';
+import type { Scenario } from './types';
+
+/** setting.exit_hints (exitHint) and delay_then `chain: true`. */
+const obj = (id: string, interactions: unknown[]) => ({ id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' }, initial_state: 'default', initially_visible: true, interactions });
+const make = () => new ScenarioEngine({
+  schema_version: '1.0', metadata: { id: 'exits', title: 'Exits' }, setting: { initial_view: 'cell', exit_hints: true },
+  flags: { open: 'false' }, items: [],
+  views: [
+    { id: 'cell', name: 'Cell D-14', background_key: 'cell', objects: ['door', 'wall', 'late_door', 'preacher', 'gate', 'hatch'] },
+    { id: 'yard', name: 'Exercise Yard', background_key: 'yard', objects: ['back'] },
+    { id: 'chow', background_key: 'chow', objects: [] },
+  ],
+  objects: [
+    obj('door', [
+      { verb: 'move', when: [{ type: 'flag_is', flag: 'open', value: 'true' }], then: [{ type: 'set_view', view: 'yard' }] },
+      { verb: 'move', when: [], then: [{ type: 'message', text: 'Locked.' }] },
+      { verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'open', value: 'true' }] },
+    ]),
+    obj('wall', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'A wall.' }] }]),
+    obj('late_door', [{ verb: 'move', when: [], then: [{ type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'chow' }] }] }]),
+    obj('preacher', [{ verb: 'talk', when: [], then: [
+      { type: 'message', text: 'One.' },
+      { type: 'delay_then', seconds: 2, chain: true, effects: [{ type: 'message', text: 'Two.' },
+        { type: 'delay_then', seconds: 2, chain: true, effects: [{ type: 'message', text: 'Three.' }] }] },
+    ] }]),
+    obj('hatch', [{ verb: 'move', when: [], then: [{ type: 'show_dialogue', prompt: 'Yard?', choices: [
+      { label: 'Not today', then: [{ type: 'message', text: 'Fine.' }] },
+      { label: 'Yard', then: [{ type: 'set_view', view: 'yard' }] }] }] }]),
+    obj('gate', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'yard' }] }]),
+    obj('back', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'cell' }] }]),
+  ],
+} as unknown as Scenario);
+
+describe('exitHint', () => {
+  it('names the room only while the Move that leads there can run', () => {
+    const e = make();
+    expect(e.exitHint('door')).toBeNull();          // locked: the first Move that holds only says so
+    e.interact('door', 'hand');
+    expect(e.exitHint('door')).toBe('Exercise Yard');
+    expect(e.exitHint('wall')).toBeNull();
+    expect(e.exitHint('late_door')).toBe('chow');
+    expect(e.exitHint('hatch')).toBe('Exercise Yard');   // through a dialogue choice   // inside delay_then; a view without a name falls back to its id
+  });
+});
+
+describe('delay_then chain', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const said = (e: ScenarioEngine) => e.getJournal().recent.map((x) => x.text);
+
+  it('plays every chained line when nothing interrupts it', () => {
+    const e = make();
+    e.interact('preacher', 'talk');
+    vi.advanceTimersByTime(4100);
+    expect(said(e)).toEqual(['Three.', 'Two.', 'One.']);
+  });
+
+  it('drops the later lines once the room changes', () => {
+    const e = make();
+    e.interact('preacher', 'talk');
+    vi.advanceTimersByTime(2100);
+    e.interact('gate', 'move');
+    vi.advanceTimersByTime(3000);
+    expect(said(e)).toEqual(['Two.', 'One.']);
+  });
+
+  it('a newer chain replaces an older one still waiting', () => {
+    const e = make();
+    e.interact('preacher', 'talk');
+    vi.advanceTimersByTime(500);
+    e.interact('preacher', 'talk');
+    vi.advanceTimersByTime(5000);
+    const t = said(e);
+    expect(t.filter((x) => x === 'Two.')).toHaveLength(1);
+    expect(t.filter((x) => x === 'Three.')).toHaveLength(1);
+  });
+});

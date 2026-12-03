@@ -37,16 +37,16 @@ Playwright with Chromium.
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
-| prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, each exhaustive, 0 soft-locked |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, 0 soft-locked (the first two currently stop at the state cap; see `design.md` → Proof) |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
 ## Proving it can be finished
 
-The whole game is too big for one exhaustive search (it passes 13 GB), so it is proven in four milestones, three of
+The whole game is too big for one search (time, not memory, is the limit now), so it is proven in four milestones, three of
 them starting from a `setting.dev_skip` shortcut. A goal needs a value (`flag:bribed=true`, not `flag:bribed`).
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 30000000"
+N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
 $N --exclude chow --goal flag:kite_read=true                    # the start to the kite read
 $N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true     # "Skip: kite read" to the order sent
 $N --from-dev-skip --dev-skip 1 --goal flag:bribed=true         # "Skip: plan sent" to Dunleavy bribed

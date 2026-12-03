@@ -1477,6 +1477,9 @@ cues.apply(scenario)            # raises if a cue matched nothing; turns every s
 
 # The pixel picture: 480 x 270 game pixels, drawn with hard pixels at any window size (SCENARIO_SCHEMA → Pixel Art)
 scenario["setting"]["pixel_art"] = {"width": 480, "height": 270}
+# Hovering the cell door (or any way out) when it opens names where it leads; every new item flashes on the Items tab
+scenario["setting"]["exit_hints"] = True
+scenario["setting"]["item_tab_pulse"] = "every"
 
 # Talking heads (build_people.py): who's at the door window is framed beside what they say (Sierra style). A line gets
 # the portrait of the face shown in the same effects (or the face object it's said from) when it holds a quote.

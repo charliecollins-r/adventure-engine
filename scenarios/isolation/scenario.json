@@ -1918,7 +1918,9 @@
     "pixel_art": {
       "width": 480,
       "height": 270
-    }
+    },
+    "exit_hints": true,
+    "item_tab_pulse": "every"
   },
   "character": {
     "sprite_sets": {

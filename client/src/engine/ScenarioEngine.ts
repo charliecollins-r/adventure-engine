@@ -105,6 +105,8 @@ export class ScenarioEngine {
   private equippedItems: Map<string, string>;
   /** Bumped by restore(): delayed effects scheduled before an undo are dropped. */
   private epoch = 0;
+  /** delay_then `chain: true`: bumped by every set_view and every new chained delay; a chained delay only runs if it still matches. */
+  private chainEpoch = 0;
   private _score = 0;
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
@@ -320,6 +322,40 @@ export class ScenarioEngine {
     const leads = (effects: Effect[] | undefined): boolean =>
       (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects));
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
+  }
+
+  /**
+   * setting.exit_hints: the name of the room a Move on this object would take the player to right now (the first Move
+   * interaction whose `when` holds, and a `set_view` among its effects, including inside delay_then,
+   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment.
+   */
+  exitHint(objectId: string): string | null {
+    const obj = this.objectIndex.get(objectId);
+    if (!obj) return null;
+    const move = (obj.interactions ?? []).find((i) => i.verb === 'move' && this.evaluateConditions(i.when));
+    if (!move) return null;
+    const dest = (effects: Effect[] | undefined): string | null => {
+      for (const e of effects ?? []) {
+        if (e.type === 'set_view' && e.view) return e.view;
+        if (e.type === 'conditional_effect') {
+          const d = this.evaluateConditions(e.when) ? dest(e.then) : dest(e.else);
+          if (d) return d;
+        }
+        if (e.type === 'show_dialogue') {   // a door that asks first ("Yard, Mulvaney?"): the first choice that leads out
+          for (const c of e.choices ?? []) {
+            const d = this.evaluateConditions(c.when) ? dest(c.then) : null;
+            if (d) return d;
+          }
+        }
+        const d = dest(e.effects);
+        if (d) return d;
+      }
+      return null;
+    };
+    const viewId = dest(move.then);
+    if (!viewId || viewId === this._currentViewId) return null;
+    const view = this.scenario.views.find((v) => v.id === viewId);
+    return view?.name ?? viewId;
   }
 
   /** The verb one smart click means (setting.simple_verbs): Hand if the thing answers to Hand, Move if it is an exit,
@@ -1672,6 +1708,7 @@ export class ScenarioEngine {
           break;
 
         case 'set_view':
+          this.chainEpoch++;   // lines still waiting in a chained delay_then stay in the room they were said in
           this._activeWidgetId = null; // moving to another view closes any open puzzle widget
           if (e.view) {
             this.viewHistory.push(this._currentViewId);
@@ -1788,8 +1825,10 @@ export class ScenarioEngine {
             const delayMs = (e.seconds ?? 0) * 1000;
             const delayedEffects = e.effects;
             const epoch = this.epoch;
+            const chain = e.chain ? ++this.chainEpoch : null;   // a newer chain supersedes this one's later lines
             setTimeout(() => {
               if (epoch !== this.epoch) return;
+              if (chain !== null && chain !== this.chainEpoch) return;
               // A new voiced line replaces whatever is still on screen (an opening told in delayed lines would
               // otherwise stack: the last line lingering under the one being said).
               if (delayedEffects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
