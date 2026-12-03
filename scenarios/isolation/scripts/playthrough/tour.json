@@ -1401,6 +1401,61 @@
   "wait": 5000
  },
  {
+  "name": "win-marsh",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 12000
+ },
+ {
   "name": "win-end-card",
   "effects": [
    {

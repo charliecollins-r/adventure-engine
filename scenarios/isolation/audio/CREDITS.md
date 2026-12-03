@@ -1,4 +1,4 @@
-# Isolation: audio credits
+# Blackmarsh Supermax (folder `isolation`): audio credits
 
 | File | Source | Licence |
 | --- | --- | --- |

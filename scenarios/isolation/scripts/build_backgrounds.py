@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolation's rooms on their own pixel grid.
+"""Blackmarsh Supermax's rooms (and its ending painting) on their own pixel grid.
 
 Reads backgrounds/raw/<room>_raw.webp (the owner's Gemini pictures, kept as they arrived) and writes
 backgrounds/<room>.webp: 480x270 game pixels, hard 4x pixels at 1920x1080. The pictures are already pixel
@@ -19,13 +19,17 @@ OUT = (1920, 1080)
 # refilled with the colour just left of the box (flat sky). The yard's camera head is the yard_camera sprite.
 DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
 ERASE = {'yard': [(272, 37, 317, 65)]}
+# Pictures painted on a coarser grid than the rooms keep it: the marsh ending is about 3.58 raw pixels a cell, 384x214
+# cells, so it goes on a 384x216 grid drawn 5x (still exactly 1920x1080), never resampled onto the rooms' 480x270.
+GRID = {'ending_marsh': (384, 216)}
 
 def pixelate(rgb, room=None):
     sx, sy, ox, oy = grid_of(rgb)
     cells = sample(rgb, sx, sy, ox, oy)
-    a = np.zeros((LOW[1], LOW[0], 3), np.uint8)              # centre the cells on the 480x270 grid, edges repeated
-    h, w = min(cells.shape[0], LOW[1]), min(cells.shape[1], LOW[0])
-    y0, x0 = (LOW[1] - h) // 2, (LOW[0] - w) // 2
+    low = GRID.get(room, LOW)
+    a = np.zeros((low[1], low[0], 3), np.uint8)              # centre the cells on the game-pixel grid, edges repeated
+    h, w = min(cells.shape[0], low[1]), min(cells.shape[1], low[0])
+    y0, x0 = (low[1] - h) // 2, (low[0] - w) // 2
     a[y0:y0 + h, x0:x0 + w] = cells[:h, :w]
     a[:y0] = a[y0]; a[y0 + h:] = a[y0 + h - 1]; a[:, :x0] = a[:, x0:x0 + 1]; a[:, x0 + w:] = a[:, x0 + w - 1:x0 + w]
     img = Image.fromarray(a)

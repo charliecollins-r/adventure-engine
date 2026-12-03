@@ -1,4 +1,4 @@
-# Isolation: Design
+# Blackmarsh Supermax: Design (folder `isolation`)
 
 A four-room prison break in the style of a 1990 VGA adventure: about four in-game days in segregation, a neighbour who
 talks through the toilet, a guard with debts, a drone in the pines, and a steam tunnel to the river. This file is the
@@ -17,7 +17,7 @@ whole design; nothing here lives only somewhere else.
 
 Gus Mulvaney, forty, an elevator mechanic, is doing twelve years for a robbery his kid brother Danny pulled at
 nineteen; Gus was the one with no record to lose. Danny writes every month to say sorry, and Gus never writes back.
-Now Gus starts sixty days in segregation ("the Hole") at Saltmarsh Correctional, a 1911 asylum turned prison, in cell
+Now Gus starts sixty days in segregation ("the Hole") at Blackmarsh Supermax, a 1911 asylum on the marsh turned prison, in cell
 D-14.
 
 Next door, in D-13, is Abel "Preacher" Tate: thirty-one years inside for being quicker than the law when a man hurt

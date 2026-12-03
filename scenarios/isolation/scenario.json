@@ -3,9 +3,9 @@
   "metadata": {
     "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson (Eleven v4, ElevenLabs paid plan).",
     "id": "isolation",
-    "title": "Isolation",
+    "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
-    "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+    "description": "A classic old-school prison break adventure: sixty days in the Hole at Blackmarsh Supermax, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
     "tagline": "A classic old-school prison break. Sixty days. One way out.",
     "cover": "covers/cover_collage.webp",
     "author": "Adventure Engine",
@@ -29,27 +29,27 @@
         "label": "prompt from a person"
       },
       {
-        "n": "43",
+        "n": "53",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
-        "n": "27",
-        "label": "voiced lines (about 4,000 ElevenLabs credits)"
+        "n": "295",
+        "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
-        "n": "2",
-        "label": "review rounds by an AI panel (the 3rd in progress)"
+        "n": "3",
+        "label": "review rounds by an AI panel (the 4th in progress)"
       },
       {
         "n": "0",
-        "label": "of ~3,000 build-script lines written by a person"
+        "label": "of ~4,000 build-script lines written by a person"
       }
     ],
-    "made_note": "Agents designed, built, reviewed and fixed Isolation from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices."
+    "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices."
   },
   "setting": {
     "initial_view": "cell",
-    "ambient_text": "The Hole hums: a bulb, a pipe, a cough through the left wall.",
+    "ambient_text": "The Hole at Blackmarsh hums: a bulb, a pipe, a cough through the left wall.",
     "room_style": {
       "background_color": "#1c2a22",
       "wall_color": "#4a6b4f",
@@ -4129,6 +4129,28 @@
         }
       ],
       "ambient_audio": "audio/ambient_chase.mp3",
+      "music": "audio/music_escape.mp3"
+    },
+    {
+      "id": "marsh",
+      "name": "The Marsh",
+      "background_key": "ending_marsh",
+      "background_file": "backgrounds/ending_marsh.webp",
+      "character": {
+        "x": 718,
+        "y": 640,
+        "facing": "up",
+        "sprite_set": "idle"
+      },
+      "objects": [],
+      "hints": [],
+      "enter_fade": 2.5,
+      "ambient_text": "",
+      "camera_drift": {
+        "zoom": 1.03,
+        "seconds": 24
+      },
+      "ambient_audio": "audio/ambient_marsh.mp3",
       "music": "audio/music_escape.mp3"
     }
   ],
@@ -13237,6 +13259,11 @@
                       ],
                       "then": [
                         {
+                          "type": "set_flag",
+                          "flag": "say",
+                          "value": "c27"
+                        },
+                        {
                           "type": "play_sound",
                           "sound": "kroll_round"
                         },
@@ -13247,33 +13274,78 @@
                         {
                           "type": "message",
                           "text": "Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.",
-                          "voice": "audio/voice/c_vent_grille_22.mp3"
+                          "voice": "audio/voice/c_vent_grille_22.mp3",
+                          "lock_input": true
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 3.2,
+                          "seconds": 9.59,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
-                              "portrait": {
-                                "image": "portraits/kroll_night.png",
-                                "name": "Sgt. Kroll"
-                              },
-                              "voice": "audio/voice/c_vent_grille_23.mp3"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "kroll_face"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "say",
+                                  "value": "c27"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
+                                  "portrait": {
+                                    "image": "portraits/kroll_night.png",
+                                    "name": "Sgt. Kroll"
+                                  },
+                                  "voice": "audio/voice/c_vent_grille_23.mp3",
+                                  "lock_input": true
+                                }
+                              ]
                             },
                             {
                               "type": "delay_then",
-                              "seconds": 3,
+                              "seconds": 4.73,
                               "effects": [
                                 {
-                                  "type": "message",
-                                  "text": "I breathe for the first time in a minute. Flush. Saw.",
-                                  "voice": "audio/voice/c_vent_grille_24.mp3"
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "say",
+                                      "value": "c27"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "I breathe for the first time in a minute. Flush. Saw.",
+                                          "voice": "audio/voice/c_vent_grille_24.mp3"
+                                        }
+                                      ],
+                                      "else": []
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "say",
+                                      "value": "none"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [],
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "kroll_face"
+                                    }
+                                  ],
+                                  "else": []
                                 }
                               ]
                             }
@@ -13416,7 +13488,7 @@
             {
               "type": "set_flag",
               "flag": "say",
-              "value": "c27"
+              "value": "c28"
             },
             {
               "type": "message",
@@ -13443,7 +13515,7 @@
                     {
                       "type": "flag_is",
                       "flag": "say",
-                      "value": "c27"
+                      "value": "c28"
                     }
                   ],
                   "then": [
@@ -14065,7 +14137,7 @@
             {
               "type": "set_flag",
               "flag": "say",
-              "value": "c28"
+              "value": "c29"
             },
             {
               "type": "start_hiding"
@@ -14117,7 +14189,7 @@
                         {
                           "type": "flag_is",
                           "flag": "say",
-                          "value": "c28"
+                          "value": "c29"
                         }
                       ],
                       "then": [
@@ -14143,7 +14215,7 @@
                             {
                               "type": "flag_is",
                               "flag": "say",
-                              "value": "c28"
+                              "value": "c29"
                             }
                           ],
                           "then": [
@@ -14169,7 +14241,7 @@
                                 {
                                   "type": "flag_is",
                                   "flag": "say",
-                                  "value": "c28"
+                                  "value": "c29"
                                 }
                               ],
                               "then": [
@@ -14195,7 +14267,7 @@
                                         {
                                           "type": "flag_is",
                                           "flag": "say",
-                                          "value": "c28"
+                                          "value": "c29"
                                         }
                                       ],
                                       "then": [
@@ -14292,7 +14364,7 @@
                                 {
                                   "type": "set_flag",
                                   "flag": "say",
-                                  "value": "c29"
+                                  "value": "c30"
                                 },
                                 {
                                   "type": "play_sound",
@@ -14322,7 +14394,7 @@
                                             {
                                               "type": "flag_is",
                                               "flag": "say",
-                                              "value": "c29"
+                                              "value": "c30"
                                             }
                                           ],
                                           "then": [
@@ -14358,7 +14430,7 @@
                                 {
                                   "type": "set_flag",
                                   "flag": "say",
-                                  "value": "c30"
+                                  "value": "c31"
                                 },
                                 {
                                   "type": "message",
@@ -14384,7 +14456,7 @@
                                             {
                                               "type": "flag_is",
                                               "flag": "say",
-                                              "value": "c30"
+                                              "value": "c31"
                                             }
                                           ],
                                           "then": [
@@ -14410,7 +14482,7 @@
                                                 {
                                                   "type": "flag_is",
                                                   "flag": "say",
-                                                  "value": "c30"
+                                                  "value": "c31"
                                                 }
                                               ],
                                               "then": [
@@ -14476,7 +14548,7 @@
                     {
                       "type": "set_flag",
                       "flag": "say",
-                      "value": "c31"
+                      "value": "c32"
                     },
                     {
                       "type": "hide_object",
@@ -14515,7 +14587,7 @@
                             {
                               "type": "flag_is",
                               "flag": "say",
-                              "value": "c31"
+                              "value": "c32"
                             }
                           ],
                           "then": [
@@ -14552,7 +14624,7 @@
                                 {
                                   "type": "flag_is",
                                   "flag": "say",
-                                  "value": "c31"
+                                  "value": "c32"
                                 }
                               ],
                               "then": [
@@ -14602,7 +14674,7 @@
                                     {
                                       "type": "flag_is",
                                       "flag": "say",
-                                      "value": "c31"
+                                      "value": "c32"
                                     }
                                   ],
                                   "then": [
@@ -14812,7 +14884,7 @@
                                             {
                                               "type": "set_flag",
                                               "flag": "say",
-                                              "value": "c32"
+                                              "value": "c33"
                                             },
                                             {
                                               "type": "message",
@@ -14834,7 +14906,7 @@
                                                     {
                                                       "type": "flag_is",
                                                       "flag": "say",
-                                                      "value": "c32"
+                                                      "value": "c33"
                                                     }
                                                   ],
                                                   "then": [
@@ -14876,7 +14948,7 @@
                     {
                       "type": "set_flag",
                       "flag": "say",
-                      "value": "c33"
+                      "value": "c34"
                     },
                     {
                       "type": "hide_object",
@@ -14910,7 +14982,7 @@
                             {
                               "type": "flag_is",
                               "flag": "say",
-                              "value": "c33"
+                              "value": "c34"
                             }
                           ],
                           "then": [
@@ -14940,7 +15012,7 @@
                     {
                       "type": "set_flag",
                       "flag": "say",
-                      "value": "c34"
+                      "value": "c35"
                     },
                     {
                       "type": "hide_object",
@@ -14969,7 +15041,7 @@
                             {
                               "type": "flag_is",
                               "flag": "say",
-                              "value": "c34"
+                              "value": "c35"
                             }
                           ],
                           "then": [
@@ -15027,7 +15099,7 @@
                     {
                       "type": "set_flag",
                       "flag": "say",
-                      "value": "c35"
+                      "value": "c36"
                     },
                     {
                       "type": "hide_object",
@@ -15056,7 +15128,7 @@
                             {
                               "type": "flag_is",
                               "flag": "say",
-                              "value": "c35"
+                              "value": "c36"
                             }
                           ],
                           "then": [
@@ -17714,7 +17786,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A drain. Clean, now. You're welcome, Saltmarsh."
+              "text": "A drain. Clean, now. You're welcome, Blackmarsh."
             }
           ]
         },
@@ -18671,6 +18743,15 @@
               "seconds": 2.4,
               "effects": [
                 {
+                  "type": "set_flag",
+                  "flag": "say",
+                  "value": "none"
+                },
+                {
+                  "type": "set_view",
+                  "view": "marsh"
+                },
+                {
                   "type": "message",
                   "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
                   "voice": "audio/voice/r_left_gate_1.mp3"
@@ -18744,7 +18825,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
                           "else": [
@@ -18752,7 +18834,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
                         }
@@ -18772,7 +18855,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
                           "else": [
@@ -18780,7 +18864,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
                         }
@@ -18826,6 +18911,15 @@
               "seconds": 2.4,
               "effects": [
                 {
+                  "type": "set_flag",
+                  "flag": "say",
+                  "value": "none"
+                },
+                {
+                  "type": "set_view",
+                  "view": "marsh"
+                },
+                {
                   "type": "message",
                   "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
                   "voice": "audio/voice/r_left_gate_1.mp3"
@@ -18899,7 +18993,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
                           "else": [
@@ -18907,7 +19002,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
                         }
@@ -18927,7 +19023,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you."
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
                           "else": [
@@ -18935,7 +19032,8 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
+                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
                         }
@@ -22279,7 +22377,7 @@
             {
               "type": "set_flag",
               "flag": "say",
-              "value": "c36"
+              "value": "c37"
             },
             {
               "type": "message",
@@ -22297,7 +22395,7 @@
                     {
                       "type": "flag_is",
                       "flag": "say",
-                      "value": "c36"
+                      "value": "c37"
                     }
                   ],
                   "then": [
@@ -22319,7 +22417,7 @@
                         {
                           "type": "flag_is",
                           "flag": "say",
-                          "value": "c36"
+                          "value": "c37"
                         }
                       ],
                       "then": [

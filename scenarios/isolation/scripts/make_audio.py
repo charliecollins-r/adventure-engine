@@ -42,6 +42,10 @@ def beds():
     # the chow hall: the tubes' hum and trays and cutlery clattering
     sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(1.6 + 0.3 * ((i * 7) % 4)), 1.3 + 2.6 * i + (i % 3) * 0.4, L, gain=0.18 + 0.1 * (i % 2), far=True) for i in range(17)]]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
+    # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up now and then
+    sfx.save(sfx.bed(L, [sfx.wind(L, 120, 900) * 0.7, sfx.running_water(L) * 0.25,
+                         sfx.at(sfx.distant(sfx.buzz(5.0)), 8, L, gain=0.35), sfx.at(sfx.distant(sfx.buzz(4.0, f=150)), 30, L, gain=0.25)]),
+             'audio/ambient_marsh.mp3', lufs=-30, loop=True)
 
 def kroll_round():
     """Hard soles coming down the tier, closer each step, and a ring of keys swinging on a belt."""

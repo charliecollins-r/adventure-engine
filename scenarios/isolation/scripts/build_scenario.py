@@ -218,9 +218,10 @@ def wet_fingers_warning(spork):
 # with the dummy in the bunk it takes the light; without it, the line still warns him to cover the bunk.
 KROLL_TORCH = [DELAY(5.5, [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [
     SOUND("kroll_round"), SHOW("kroll_face"),
+    # one voiced line after another (the build chains them on their clips' lengths); his face goes when the light has moved on
     M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops."),
-    DELAY(3.2, [M("Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.", portrait={"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}), HIDE("kroll_face"),
-                DELAY(3, [M("I breathe for the first time in a minute. Flush. Saw.")])])],
+    M("Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.", portrait={"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}),
+    IF([], [M("I breathe for the first time in a minute. Flush. Saw."), HIDE("kroll_face")])],   # a deed in a line's branch keeps its time
     [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])])]
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -953,7 +954,7 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
 
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("look", M("A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine."), [NF("hair_taken")]),
-    I("look", M("A drain. Clean, now. You're welcome, Saltmarsh.")),
+    I("look", M("A drain. Clean, now. You're welcome, Blackmarsh.")),
     I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."), ADD("hair_clump"), SF("hair_taken")], [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
@@ -1020,10 +1021,14 @@ V["showers"] = view("showers", "Shower Block", [[355, 610], [690, 610], [745, 70
 # ── THE PIPE CHASE ───────────────────────────────────────────────────────
 # The ending: Gus walks through the open gate into the arch and is gone, the passage fills with the grey dawn light
 # (the chase's lighting_variants on `escaped`), and only then do the closing lines play, out in the marsh.
+# The owner's ending painting (backgrounds/raw/ending_marsh_raw.webp → build_backgrounds.py): once it's in, the closing
+# lines play over it in the `marsh` view (Gus is painted wading out, so he stays hidden from the pipe onwards) and it is
+# the win card's picture too.
+MARSH = have("backgrounds/ending_marsh.webp")
 def win_card():
     """The ending's card; a player who paid with Ruiz's marker hears where the last points were (Shoes's radio)."""
     def card(letter, loose):
-        t = ("Gus Mulvaney walked out of the Hole through a 1911 steam tunnel" + (", and a letter to his brother went out in the morning mail" if letter else "")
+        t = ("Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel" + (", and a letter to his brother went out in the morning mail" if letter else "")
              + ". Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")
         if loose:
             t += " (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
@@ -1039,7 +1044,7 @@ ESCAPE_LINES = [M("I crawl out of the outfall pipe into the reeds and the cold. 
           DELAY(6, [win_card()])]
 AT_GATE = (330, 606, "up")
 ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up"},
-          DELAY(1.3, [START_HIDING, SF("escaped")]), DELAY(2.4, ESCAPE_LINES)]
+          DELAY(1.3, [START_HIDING, SF("escaped")]), DELAY(2.4, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]
 
 add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
     I("hand", [M("I fumble the penlight out of my sock pocket."), *light_up()], [HAS("penlight")]),
@@ -1208,7 +1213,11 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", [[375, 540], [700, 540], [700, 7
     H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL]),
 ])
 
-views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase")]
+if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click, Gus painted in (he is hiding since the pipe)
+    V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
+                  "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": [], "hints": [],
+                  "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24}}
+views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase") + (("marsh",) if MARSH else ())]
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -1412,33 +1421,45 @@ V["cell_night"]["lighting_variants"] = [{"when": [KROLL_NEAR], "lighting": {"lig
 # ═════════════════════════════════════════════════════════════════════════
 # 5. THE SCENARIO
 # ═════════════════════════════════════════════════════════════════════════
+# "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw (less
+# chow_hall_raw, which build_backgrounds.py merges) + backgrounds/edits + sprites/raw (less the agents' ref_* sheets);
+# voiced lines = audio/voice/voices.json; script lines = scripts/*.py and scripts/playthrough/*.py.
+def _count_files(rel, skip=lambda n: False):
+    d = os.path.join(HERE, '..', rel)
+    return sum(1 for n in os.listdir(d) if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n)) if os.path.isdir(d) else 0
+_PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_raw')) + _count_files('backgrounds/edits')
+             + _count_files('sprites/raw', lambda n: n.startswith('ref_')))
+with open(os.path.join(HERE, '..', 'audio', 'voice', 'voices.json')) as _f:
+    import json as _vj
+    _VOICED = len(_vj.load(_f))
+_SCRIPT_LINES = sum(sum(1 for _ in open(os.path.join(dp, n))) for dp in (HERE, os.path.join(HERE, 'playthrough'))
+                    if os.path.isdir(dp) for n in os.listdir(dp) if n.endswith('.py'))
+
 scenario = {
     "schema_version": "1.0",
     "metadata": {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins.",
-        "id": "isolation", "title": "Isolation", "generated_by": "scripts/build_scenario.py",
-        "description": "A classic old-school prison break adventure: sixty days in the Hole, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+        "id": "isolation", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_scenario.py",
+        "description": "A classic old-school prison break adventure: sixty days in the Hole at Blackmarsh Supermax, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
         "tagline": "A classic old-school prison break. Sixty days. One way out.",
         "cover": "covers/cover_collage.webp",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
         "tags": ["prison", "escape", "puzzle", "retro"], "version": "0.1",
-        # How it was made, counted from the repo: pictures = backgrounds/raw (less chow_hall_raw, which
-        # build_backgrounds.py merges) + backgrounds/edits + sprites/raw; script lines = scripts/*.py and playthrough/*.py.
         "made_by": "Made by AI agents",
         "made_stats_title": "How it was made",
         "made_stats": [
             {"n": "1", "label": "prompt from a person"},
-            {"n": "43", "label": "Gemini pictures a person made, from the agents' runbooks"},
-            {"n": "27", "label": "voiced lines (about 4,000 ElevenLabs credits)"},
-            {"n": "2", "label": "review rounds by an AI panel (the 3rd in progress)"},
-            {"n": "0", "label": "of ~3,000 build-script lines written by a person"},
+            {"n": str(_PICTURES), "label": "Gemini pictures a person made, from the agents' runbooks"},
+            {"n": str(_VOICED), "label": "voiced lines (ElevenLabs), the person chose the voices"},
+            {"n": "3", "label": "review rounds by an AI panel (the 4th in progress)"},
+            {"n": "0", "label": f"of ~{round(_SCRIPT_LINES / 1000):,},000 build-script lines written by a person"},
         ],
-        "made_note": "Agents designed, built, reviewed and fixed Isolation from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
+        "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
     },
     "setting": {
         "initial_view": "cell",
-        "ambient_text": "The Hole hums: a bulb, a pipe, a cough through the left wall.",
+        "ambient_text": "The Hole at Blackmarsh hums: a bulb, a pipe, a cough through the left wall.",
         "room_style": {"background_color": "#1c2a22", "wall_color": "#4a6b4f", "floor_color": "#5c5c57"},
         "max_score": 34,
         # a slow start: a beat of black, then the cell fades up over 4 s (the owner found the quick fade abrupt);
@@ -1544,7 +1565,7 @@ ROOM_SOUND = {   # view: (room bed, music)
     "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
     "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_cell"),
     "chow_hall": ("ambient_chow", "music_cell"), "chase_dark": ("ambient_chase", "music_escape"),
-    "chase": ("ambient_chase", "music_escape"),
+    "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_escape"),
 }
 FLOOR_STEPS = {"showers": "tile", "chase": "brick", "chase_dark": "brick"}   # everywhere else: sandals on concrete
 def steps(kind):

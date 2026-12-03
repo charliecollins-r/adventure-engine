@@ -1,4 +1,4 @@
-# Isolation: build scripts
+# Blackmarsh Supermax (folder `isolation`): build scripts
 
 Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
 `sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
@@ -33,13 +33,13 @@ Playwright with Chromium.
 | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
 | `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
 | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
-| art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`pixgrid.py`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
+| art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`pixgrid.py`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces. The owner's marsh ending (`ending_marsh_raw.webp`, a coarser 384x214-cell painting) keeps its own grid via `GRID`: 384x216 drawn 5x → `backgrounds/ending_marsh.webp`, which the generator then uses for the `marsh` ending view and the win card |
 | art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
 | art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
 | art | `build_props.py` | `sprites/raw/*` (props, people, icons) | Dunleavy behind the gate, the camera, drone, sock, tray, shower fan and drips, shelf items, the chow hall people, `items/*.png` icons |
 | (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
-| audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds, effects and music (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
+| audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects and music (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
