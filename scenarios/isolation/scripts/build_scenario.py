@@ -400,7 +400,10 @@ add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400
 ]))
 
 add(obj("slit_window", "Slit Window", "A window four inches wide.", 361, 86, 33, 172, [
-    I("look", M("A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."), [INV("cell")]),
+    I("look", [M("A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."),
+               M("Mornings it lays a stripe of sun on the floor by the toilet. By chow time the stripe's crawled over to the bunk. Best clock in the building.")], [INV("cell"), MORNING]),
+    I("look", [M("A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."),
+               M("The sun's low: its stripe has crawled across the floor to the bunk. Chow soon, then the dark.")], [INV("cell")]),
     I("look", M("At night the perimeter floodlight pours one cold stripe through it, across the floor and over my bunk.")),
     I("hand", M("Four inches. Even my ambitions are wider than that.")),
     I("talk", M("\"Hello, sky.\" A gull answers. Rude.")),
@@ -661,8 +664,11 @@ CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
+# the sun through the slit, on the floor: by the toilet in the morning, over by the bunk in the evening (build_sunbar.py)
+add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
+        sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
-    CELL_OBJS[:15] + ["tray", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar"] + CELL_OBJS[:15] + ["tray", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -1313,6 +1319,11 @@ LIGHT = {
 }
 for vid, lighting in LIGHT.items():
     V[vid]["ambient_lighting"] = lighting
+# evening in the cell: the slit glows orange and the low sun warms the bunk side (the stripe itself is the sunbar sprite)
+V["cell"]["lighting_variants"] = [{"when": [EVENING], "lighting": {"flicker": True, "lights": [
+    LIGHT["cell"]["lights"][0],
+    L(0.39, 0.25, 0.1, (255, 170, 90), 0.2, 0.1, 0.3, 1.0),
+    L(0.22, 0.75, 0.22, (255, 160, 80), 0.07, 0.06, 0.3, 0.4)]}}]
 # The ending: once he's through the gate, the dawn comes up the passage he left by, and the boiler's glow sinks
 V["chase"]["lighting_variants"] = [{"when": [F("escaped")], "lighting": {"lights": [
     L(0.67, 0.5, 0.22, (255, 130, 40), 0.14, 0.22, 0.35),

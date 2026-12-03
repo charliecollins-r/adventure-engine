@@ -2024,6 +2024,7 @@
       "background_key": "cell_day",
       "background_file": "backgrounds/cell_day.webp",
       "objects": [
+        "sunbar",
         "gus_slot",
         "gus_crouch",
         "gus_crawl",
@@ -2911,6 +2912,64 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            }
+          ],
+          "lighting": {
+            "flicker": true,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.07,
+                "radius": 0.32,
+                "color": [
+                  255,
+                  232,
+                  160
+                ],
+                "alpha": 0.16,
+                "pulse_speed": 0.35,
+                "pulse_amount": 0.2,
+                "phase": 0
+              },
+              {
+                "x": 0.39,
+                "y": 0.25,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  170,
+                  90
+                ],
+                "alpha": 0.2,
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.3,
+                "phase": 1.0
+              },
+              {
+                "x": 0.22,
+                "y": 0.75,
+                "radius": 0.22,
+                "color": [
+                  255,
+                  160,
+                  80
+                ],
+                "alpha": 0.07,
+                "pulse_speed": 0.06,
+                "pulse_amount": 0.3,
+                "phase": 0.4
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_cell.mp3",
       "music": "audio/music_cell.mp3"
     },
@@ -10701,6 +10760,11 @@
             {
               "type": "view_is",
               "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
             }
           ],
           "then": [
@@ -10708,6 +10772,30 @@
               "type": "message",
               "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
               "voice": "audio/voice/window_look.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Mornings it lays a stripe of sun on the floor by the toilet. By chow time the stripe's crawled over to the bunk. Best clock in the building."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
+              "voice": "audio/voice/window_look.mp3"
+            },
+            {
+              "type": "message",
+              "text": "The sun's low: its stripe has crawled across the floor to the bunk. Chow soon, then the dark."
             }
           ]
         },
@@ -14218,6 +14306,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sunbar",
+      "name": "Stripe of Sun",
+      "description": "Sun from the slit window, lying on the floor.",
+      "position": {
+        "x": 510,
+        "y": 714
+      },
+      "size": {
+        "width": 420,
+        "height": 136
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Stripe of Sun"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "layer": "floor",
+      "sprite": {
+        "file": "sprites/sunbar.png",
+        "frame_width": 210,
+        "frame_height": 68,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "time",
+                "value": "evening"
+              }
+            ],
+            "frame": 1
+          }
+        ]
+      }
     },
     {
       "id": "yard_gate",
