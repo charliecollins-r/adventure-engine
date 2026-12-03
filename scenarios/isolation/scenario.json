@@ -1943,7 +1943,7 @@
       },
       "walk": {
         "file": "sprites/gus_walk.png",
-        "columns": 8,
+        "columns": 6,
         "rows": 3,
         "frame_rate": 8,
         "directions": [

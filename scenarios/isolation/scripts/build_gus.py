@@ -29,8 +29,7 @@ KNEEL = 87.5          # kneeling height
 LIE = 115             # lying length, head to toe
 PAD = 2
 IDLE_LOOP = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 3]
-WALK_STEPS = 8        # the side walk's 8 frames; the front and back rows' 5 frames are spread over 8 steps
-WALK_SIDE = [0, 1, 2, 3, 5, 6, 7, 8]   # two half-strides from the 10-frame sheet (frames 5 and 10 repeat the contacts)
+WALK_STEPS = 6        # the side walk's 6 frames; the front and back rows' 5 frames are spread over 6 steps
 TALK_ORDER = [0, 3, 1, 2]   # closed, oo, slightly open, wide: from the sheet's closed, slight, wide, oo
 
 def frames(path, count=None):
@@ -99,20 +98,39 @@ def steps(fs, n):
 
 model = sized('sprites/raw/gus_model_raw.webp', TARGET)        # front, side (right), back
 idle = sized('sprites/raw/gus_idle_raw.webp', TARGET)
-def same_legs(f, top=0.58):
-    """Gemini always puts the near leg in front (the far leg is darker, so he limps on one leg). Paint the far
-    trouser leg and sock like the near ones: with both legs alike you can't tell which one leads, so each half-stride
-    reads as the next step (the classic sprite trick)."""
-    f = f.copy(); y0 = int(f.shape[0] * top)
-    p = f[y0:].astype(int); r, g, b = p[..., 0], p[..., 1], p[..., 2]; al = p[..., 3] > 0
-    dark = al & (r > 120) & (r < 185) & (g > 35) & (g < 85) & (b < 45) & (r - g > 70)
-    p[dark, :3] = (212, 98, 16)
-    grey = al & (abs(r - g) < 14) & (abs(g - b) < 14) & (r > 110) & (r < 200)
-    p[grey, :3] = (224, 224, 224)
-    f[y0:] = p.astype(np.uint8)
+def one(path, idx, target=TARGET):
+    """One figure from a picture (in reading order), read on that picture's own grid at the standing height."""
+    f, off = frames(path)[idx]
+    k = target / f.shape[0]
+    return shrink(f, k, grid_of(np.asarray(Image.open(path).convert('RGB')), 1 / k), off)
+
+def tone_like(f, ref):
+    """Gemini painted the reaching frame's near leg a flat, hotter orange (about 248,100,0) than the trousers in the
+    other frames: bring those pixels to the reference frame's near-leg orange, keeping their shading."""
+    def hot(x):
+        r, g, b = (x[..., i].astype(int) for i in range(3))
+        return (x[..., 3] > 0) & (r > 232) & (g > 70) & (g < 140) & (b < 40)
+    def leg_orange(x):   # the reference's lighter trouser shade
+        r, g, b = (x[..., i].astype(int) for i in range(3))
+        m = (x[..., 3] > 0) & (r > 190) & (r - b > 150) & (g > 80) & (g < 130)
+        return np.median(x[m][:, :3].astype(float), axis=0)
+    f = f.copy(); m = hot(f)
+    src = np.median(f[m][:, :3].astype(float), axis=0)
+    tgt = leg_orange(ref); out = f[m, :3].astype(float)
+    out[:, :2] *= tgt[:2] / np.maximum(src[:2], 1)        # red and green by ratio, keeping the shading
+    out[:, 2] += tgt[2] - src[2]                            # blue is near 0 in both: shift it, never multiply
+    f[m, :3] = np.clip(out, 0, 255).astype(np.uint8)
     return f
-walk_side = [same_legs(f) for f in sized('sprites/raw/gus_walk_v3_raw.webp', TARGET)]
-walk_r = [walk_side[i] for i in WALK_SIDE]
+
+# The side walk, a full cycle. Gemini will only ever lead with the near leg when it draws a whole sheet, so the
+# frames come from four pictures: the stride, settle and passing pose with the near leg leading (try 3), the reach
+# and the stride with the FAR leg leading (try 4: an edit with stick legs in empty slots, then its feet fixed),
+# and the near leg swinging through (an edit with one stick slot).
+_v3 = sized('sprites/raw/gus_walk_v3_raw.webp', TARGET)
+walk_r = [_v3[0], _v3[1], _v3[2],                                                   # stride (near leg front), settle, pass
+          tone_like(one('sprites/raw/gus_walk_reach_raw.webp', 1), _v3[0]),        # far leg reaching forward
+          one('sprites/raw/gus_walk_v5_raw.webp', 6),                              # stride, far leg front, near leg behind
+          one('sprites/raw/gus_walk_pass2_raw.png', 1)]                            # near leg swinging through
 walk_d = sized('sprites/raw/gus_walk_down_raw.webp', TARGET)
 walk_u = sized('sprites/raw/gus_walk_up_raw.webp', TARGET)
 talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)
