@@ -234,14 +234,45 @@ base = ride[0]
 Hb, Wb = base.shape[:2]
 yy, xx = np.mgrid[0:Hb, 0:Wb]
 variants = [base]
-for k, (rx, ry) in ((1, (22, 18)), (2, (24, 20)), (3, (36, 24))):  # oo, oh, the laugh (wider)
+def mouth_tilt(A, c, r=30):
+    """The mouth's slant in degrees (its dark pixels' long axis; positive: the right corner lower)."""
+    x0, y0 = int(c[0]), int(c[1])
+    sub = A[y0 - r:y0 + r, x0 - r:x0 + r]
+    R, G, B, Al = [sub[..., i] for i in range(4)]
+    m = (Al > 128) & (R < 150) & (R > B + 10) & (0.3 * R + 0.59 * G + 0.11 * B < 105)
+    ys, xs = np.nonzero(m)
+    if len(xs) < 20: return 0.0
+    w, v = np.linalg.eigh(np.cov(np.stack([xs - xs.mean(), ys - ys.mean()])))
+    ax = v[:, -1]; ax = ax if ax[0] >= 0 else -ax
+    return float(np.degrees(np.arctan2(ax[1], ax[0])))
+# owner: her mouth must read level while she talks on Pepper. The small oo and oh mouths go on a face whose smile is
+# painted out (the smile's corners showed beside them; a wider patch brought in the other drawing's jaw line instead,
+# a slanted stroke), and the laugh, drawn on a tilted head, is turned level.
+def smile_out(A, c, r=34):
+    """`A` with the closed smile around `c` painted over with the skin around it (cv2.inpaint)."""
+    x0, y0 = int(c[0]), int(c[1])
+    rgb = A[..., :3].clip(0, 255).astype(np.uint8).copy()
+    R, G, B = [rgb[..., i].astype(int) for i in range(3)]
+    dark = (R < 160) & (R > B + 5) & (0.3 * R + 0.59 * G + 0.11 * B < 130)
+    box = np.zeros(dark.shape, bool); box[y0 - 14:y0 + 12, x0 - r:x0 + r] = True
+    m = cv2.dilate((dark & box).astype(np.uint8), np.ones((5, 5), np.uint8))
+    out = A.copy(); out[..., :3] = cv2.inpaint(rgb, m, 5, cv2.INPAINT_TELEA)
+    return out
+plain = smile_out(base, mouths[0])
+for k, (rx, ry, level) in ((1, (14, 13, False)), (2, (16, 15, False)), (3, (38, 26, True))):  # oo, oh (tight: the other drawing's jaw line sits close), the laugh
     src = ride[k]
+    if level:
+        t = mouth_tilt(src, mouths[k])
+        src = cv2.warpAffine(src, cv2.getRotationMatrix2D(tuple(map(float, mouths[k])), t, 1.0),
+                             (src.shape[1], src.shape[0]), flags=cv2.INTER_LINEAR)
+        print('ride laugh turned level by', round(t, 1), 'degrees')
     dx, dy = mouths[k][0] - mouths[0][0], mouths[k][1] - mouths[0][1]
     M = np.float32([[1, 0, dx], [0, 1, dy]])                        # sample src at (x + dx, y + dy)
     warped = cv2.warpAffine(src, M, (Wb, Hb), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
     d = ((xx - mouths[0][0]) / rx) ** 2 + ((yy - mouths[0][1]) / ry) ** 2
     msk = (np.clip((1 - d) / 0.45, 0, 1) * (warped[..., 3] > 200))[..., None]
-    v = base.copy(); v[..., :3] = warped[..., :3] * msk + base[..., :3] * (1 - msk)
+    under = plain if k < 3 else base
+    v = base.copy(); v[..., :3] = warped[..., :3] * msk + under[..., :3] * (1 - msk)
     variants.append(v)
 print('ride mouths', [tuple(round(c) for c in m) for m in mouths])
 TS = 0.41                                                          # her head is as big as on the earlier ride
