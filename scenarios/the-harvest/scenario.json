@@ -4,6 +4,8 @@
     "id": "the-harvest",
     "title": "The Harvest",
     "tagline": "Snatched off a spacewalk by a living ship. Wake up, get out, get home. Go in knowing nothing.",
+    "status": "under_construction",
+    "status_note": "Much of Act 1 is playable; more acts are coming.",
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
     "author": "the creator of Adventure Engine",
     "difficulty": "Hard",

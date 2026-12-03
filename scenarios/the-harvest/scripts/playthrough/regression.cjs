@@ -88,8 +88,24 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
     else {
       await p.click('[data-door="community"]'); await p.waitForTimeout(800);
       const card = await p.evaluate(() => document.querySelector('[data-showcase-card]')?.innerText || '');
-      if (!/The Harvest/.test(card) || !/creator of Adventure Engine/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
-      else { ok('Community leads with The Harvest as the showcase'); await p.click('[data-play]'); await p.waitForTimeout(1500); }
+      if (!/The Harvest/.test(card) || !/Made by/i.test(card) || !(await p.$('[data-menu-page="community"] [data-play]'))) fail('Community has no Harvest showcase card with a Play button');
+      else {
+        ok('Community leads with The Harvest as the showcase');
+        // metadata.status "under_construction": the card says so, and Play shows a notice first (Escape backs out, Play anyway starts)
+        const building = await p.$('[data-showcase-card][data-under-construction] [data-card-construction]');
+        await p.click('[data-play]'); await p.waitForTimeout(600);
+        if (building) {
+          if (!(await p.$('[data-construction-notice="the-harvest"]'))) fail('Play on an under-construction adventure showed no notice');
+          else {
+            await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+            if ((await p.$('[data-construction-notice]')) || !(await p.$('[data-menu-page="community"]'))) fail('Escape did not close the under-construction notice back to Community');
+            else ok('the under-construction notice shows on Play and Escape backs out');
+            await p.click('[data-play]'); await p.waitForTimeout(600);
+            await p.click('[data-construction-play]');
+          }
+        }
+        await p.waitForTimeout(1500);
+      }
     }
     if ((await p.evaluate(() => window.__engine?.currentViewId)) !== 'intro_spacewalk') fail('Play did not start the opening'); else ok('main menu: Play starts the opening on the spacewalk');
     if ((await p.evaluate(() => window.__audioSources())).some((x) => /^menu_(ambience|stargazer)/.test(x))) fail('the menu ambience plays on into the game'); else ok('Play stops the menu ambience');

@@ -38,6 +38,12 @@ export interface Metadata {
   menu_audio?: string;
   /** Its volume, 0..1. Default 0.7. */
   menu_audio_volume?: number;
+  /** Where the adventure stands. "under_construction": its card gets an "Under construction" ribbon and the note, and
+   *  Play from the menu shows a short notice (Play anyway / Back) first. Omit it for a finished adventure. */
+  status?: 'under_construction';
+  /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
+   *  "Much of Act 1 is playable; more acts are coming." */
+  status_note?: string;
 }
 
 export interface RoomStyle {
@@ -599,6 +605,12 @@ export interface WalkArea {
 }
 
 /** Where the character stands (feet, bottom-center) and which way he faces. */
+/** play_pose: one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
+export interface PoseStep {
+  object: string;
+  seconds: number;
+}
+
 export interface StandPoint {
   x: number;
   y: number;
@@ -693,9 +705,21 @@ export interface Effect {
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
+  /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
+   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose. */
+  steps?: PoseStep[];
+  /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
+  also?: string[];
+  /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
+  hide_player?: boolean;
   /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
-   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it. */
+   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it.
+   *  "fade_to_black": the whole picture fades to black over `seconds` (default 1.5), stays black for `hold`
+   *  (default 0.8) and fades back up over `fade_back` (default 1.2): falling asleep, a passing of time. */
   cue?: string;
+  /** visual_cue "fade_to_black": seconds held at black, and seconds to fade back up. */
+  hold?: number;
+  fade_back?: number;
   shake?: number;
   color?: [number, number, number];
   /** show_closeup: the picture. game_over: the ending's picture (framed on a win's card; a death's backdrop instead of the dimmed room). */

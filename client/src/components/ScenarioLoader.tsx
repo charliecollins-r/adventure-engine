@@ -1,6 +1,6 @@
 import { BuildMatrix } from './BuildMatrix';
 import { FitBox } from './FitBox';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -313,6 +313,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
+  // metadata.status "under_construction": Play from the menu shows a short notice first (the adventure's id)
+  const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   // opening an adventure package (.zip) or a bare scenario.json: from the file picker or dropped on the Community page
   const [pkgBusy, setPkgBusy] = useState<string | null>(null);
@@ -369,6 +371,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
+                        status: data.metadata?.status,
+                        statusNote: data.metadata?.status_note,
                         loading: false,
                       }
                     : m,
@@ -457,7 +461,14 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     start();
     return () => { remove(); clearInterval(fade); a.pause(); a.src = ''; };
   }, [menuAudioUrl, menuVolume]);
-  const start = (id: string) => { enterFullscreen(); handleCardClick(id); };
+  const play = (id: string) => { setNotice(null); enterFullscreen(); handleCardClick(id); };
+  // an adventure still being built says so before it starts (direct ?play= links and opened files skip this)
+  const start = (id: string) => {
+    if (loadingId) return;
+    if (underConstruction(metas.find((m) => m.id === id))) setNotice(id);
+    else play(id);
+  };
+  const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
   const tryPrompt = (m: ScenarioMeta) => {
     if (!m.madePrompt) return;
     void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
@@ -466,6 +477,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (notice) return;   // the under-construction notice has the keys
       if (e.key === 'Escape' && section) { setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
       // Enter opens the adventures; on that page, Enter plays the showcase
@@ -579,6 +591,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           )}
         </div>
       )}
+
+      {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => play(noticeMeta.id)} onBack={() => setNotice(null)} />}
 
       {section === 'build' && (
         <div data-menu-page="build" style={styles.page}>
