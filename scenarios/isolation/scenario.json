@@ -5,8 +5,8 @@
     "id": "isolation",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_scenario.py",
-    "description": "A classic old-school prison break adventure: sixty days in the Hole at Blackmarsh Supermax, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
-    "tagline": "A classic old-school prison break. Sixty days. One way out.",
+    "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+    "tagline": "A classic old-school prison break, with a few twists of its own.",
     "cover": "covers/cover_collage.webp",
     "author": "Adventure Engine",
     "difficulty": "medium",
@@ -56,6 +56,7 @@
       "floor_color": "#5c5c57"
     },
     "max_score": 34,
+    "subtitle_style": "box",
     "wake": {
       "hold_seconds": 1.2,
       "fade_seconds": 4.0
@@ -10665,7 +10666,8 @@
             {
               "type": "message",
               "text": "\"Stay asleep, pal. Whatever they ask, you're me.\"",
-              "voice": "audio/voice/c_dummy_in_bunk_2.mp3"
+              "voice": "audio/voice/c_dummy_in_bunk_2.mp3",
+              "speaker": "Gus"
             }
           ]
         }
@@ -11881,7 +11883,8 @@
             {
               "type": "message",
               "text": "\"You and me, blanket. Sixty days.\"",
-              "voice": "audio/voice/c_blanket_2.mp3"
+              "voice": "audio/voice/c_blanket_2.mp3",
+              "speaker": "Gus"
             }
           ]
         }
@@ -14945,7 +14948,8 @@
                                   "type": "message",
                                   "text": "\"I need out, Preacher.\"",
                                   "voice": "audio/voice/pipe_gus_3.mp3",
-                                  "lock_input": true
+                                  "lock_input": true,
+                                  "speaker": "Gus"
                                 }
                               ]
                             },
@@ -17977,7 +17981,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Keep going, kid.\""
+              "text": "\"Keep going, kid.\"",
+              "speaker": "Gus"
             }
           ]
         }
@@ -18217,7 +18222,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -18287,7 +18293,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -18357,7 +18364,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -18593,7 +18601,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Don't drop the... no. Not doing that joke.\""
+              "text": "\"Don't drop the... no. Not doing that joke.\"",
+              "speaker": "Gus"
             }
           ]
         }
@@ -20160,7 +20169,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -20256,7 +20266,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -20352,7 +20363,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -20781,7 +20793,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tank leans over. \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\" Then he takes my cornbread again."
+              "text": "Tank leans over. \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\" Then he takes my cornbread again.",
+              "speaker": "Tank"
             },
             {
               "type": "set_flag",
@@ -20954,7 +20967,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\""
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "speaker": "Ruiz"
                     }
                   ]
                 },
@@ -20963,7 +20977,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Mm.\" He's already back in his notebook."
+                      "text": "\"Mm.\" He's already back in his notebook.",
+                      "speaker": "Ruiz"
                     }
                   ]
                 }
@@ -20984,7 +20999,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""
+                      "text": "Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
+                      "speaker": "Ruiz"
                     },
                     {
                       "type": "set_flag",
@@ -21010,11 +21026,13 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\""
+                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
+                      "speaker": "Ruiz"
                     },
                     {
                       "type": "message",
-                      "text": "\"What Dunleavy does then is between him and his conscience. And you.\""
+                      "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
+                      "speaker": "Ruiz"
                     }
                   ],
                   "when": [
@@ -21040,7 +21058,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
+                      "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                      "speaker": "Ruiz"
                     },
                     {
                       "type": "remove_item",
@@ -21073,7 +21092,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\""
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "speaker": "Ruiz"
                     }
                   ]
                 },
@@ -21082,7 +21102,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Mm.\" He's already back in his notebook."
+                      "text": "\"Mm.\" He's already back in his notebook.",
+                      "speaker": "Ruiz"
                     }
                   ]
                 }
@@ -21108,7 +21129,8 @@
             },
             {
               "type": "message",
-              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\""
+              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+              "speaker": "Ruiz"
             },
             {
               "type": "remove_item",
@@ -22368,7 +22390,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -22464,7 +22487,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -22560,7 +22584,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Bell's soon. Eat.\""
+                      "text": "\"Bell's soon. Eat.\"",
+                      "speaker": "CO"
                     }
                   ]
                 }
@@ -22833,7 +22858,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -22903,7 +22929,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -22973,7 +23000,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Two minutes. Wash, don't talk.\""
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
                     }
                   ]
                 }

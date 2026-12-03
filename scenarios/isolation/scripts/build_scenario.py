@@ -1499,8 +1499,8 @@ scenario = {
     "metadata": {
         "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Music and the other effects are synthesised stand-ins.",
         "id": "isolation", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_scenario.py",
-        "description": "A classic old-school prison break adventure: sixty days in the Hole at Blackmarsh Supermax, a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
-        "tagline": "A classic old-school prison break. Sixty days. One way out.",
+        "description": "A classic old-school prison break adventure in the Hole at Blackmarsh Supermax: a neighbour who talks through the toilet, a guard with debts, and a drone in the pines, in the style of a 1990 VGA adventure.",
+        "tagline": "A classic old-school prison break, with a few twists of its own.",
         "cover": "covers/cover_collage.webp",
         "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
         "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
@@ -1521,6 +1521,8 @@ scenario = {
         "ambient_text": "The Hole at Blackmarsh hums: a bulb, a pipe, a cough through the left wall.",
         "room_style": {"background_color": "#1c2a22", "wall_color": "#4a6b4f", "floor_color": "#5c5c57"},
         "max_score": 34,
+        # the owner's talk box: a Sierra-style translucent box with a double rule, naming who speaks (message.speaker)
+        "subtitle_style": "box",
         # a slow start: a beat of black, then the cell fades up over 4 s (the owner found the quick fade abrupt);
         # Gus's first line waits until the room is mostly up (the opening's delay_then below)
         "wake": {"hold_seconds": 1.2, "fade_seconds": 4.0},
@@ -1949,5 +1951,39 @@ def _gate_bad(node, inside=False, out=None):
     return out
 _bad = _gate_bad(scenario)
 assert not _bad, f"state changes inside a say-gated chain (they'd be lost if the chain is cancelled): {sorted(set(_bad))}"
+# Who's talking, for the talk box (message.speaker). Narration (Gus telling it, first person) is left unnamed.
+# A line with a face beside it (the door window, the pipe) is named by the face's frame. Otherwise: 1) a recorded line
+# spoken by one person alone: that person (Gus only when the whole line is a quote of his); 2) the people in the chow
+# hall: their quoted lines; 3) a few unrecorded one-liners, by hand.
+_VOICE_NAME = {"gus": "Gus", "preacher": "Preacher", "preacher_yard": "Preacher", "dunleavy": "Dunleavy", "kroll": "Kroll", "shoes": "Shoes"}
+with open(os.path.join(HERE, "voice_cues.json")) as _f:
+    _BY_FILE = {l["file"]: {pt["voice"] for pt in l["parts"]} for l in _vj.load(_f)["lines"].values()}
+_HAND = {"\"Two minutes. Wash, don't talk.\"": "Kroll", "\"Bell's soon. Eat.\"": "CO",
+         "\"Stay asleep, pal. Whatever they ask, you're me.\"": "Gus", "\"Keep going, kid.\"": "Gus",
+         "\"Don't drop the... no. Not doing that joke.\"": "Gus", "\"You and me, blanket. Sixty days.\"": "Gus",
+         "\"I need out, Preacher.\"": "Gus"}
+def _quote_only(t):
+    t = t.strip()
+    return t.startswith('"') and t.endswith('"') and t.count('"') == 2
+def _speaker(n, who=None):
+    if isinstance(n, dict):
+        # (not beside a face: its frame already names them; not the notes Gus reads out)
+        if n.get("type") == "message" and "speaker" not in n and not n.get("portrait") and n.get("text") not in (KITE_TEXT, REPLY_TEXT):
+            t, name = n.get("text", ""), None
+            vs = _BY_FILE.get(n.get("voice"), set())
+            if len(vs) == 1:
+                v = next(iter(vs))
+                name = _VOICE_NAME.get(v) if v != "gus" or _quote_only(t) else None
+            elif not vs and who and '"' in t and not t.startswith("I ") and '," I' not in t and '" I ' not in t:
+                name = who
+            name = name or _HAND.get(t)
+            if name:
+                n["speaker"] = name
+        for v in n.values(): _speaker(v, who)
+    elif isinstance(n, list):
+        for v in n: _speaker(v, who)
+for _o in objects:
+    _speaker(_o.get("interactions"), {"ruiz": "Ruiz", "tank": "Tank"}.get(_o["id"]))
+_speaker(scenario)
 write_json(scenario, OUT)
 print("objects", len(objects), "items", len(items), "views", len(views))
