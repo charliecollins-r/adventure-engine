@@ -5,7 +5,8 @@
 
 Each line in voice_cues.json has one or more parts (Gus and Preacher can share a line: Gus says "Then a muffled
 voice:" and Preacher answers). Each part's raw take is audio/voice/source/<id>[_<n>].mp3 (one take, Eleven v4).
-Per part: silence trimmed from both ends; Preacher's parts get the pipe treatment (heard up a steel pipe: band-pass
+Per part: silence trimmed from both ends; Preacher's pipe parts (voice `preacher`; `preacher_yard` is him face to
+face in the yard, left dry) get the pipe treatment (heard up a steel pipe: band-pass
 250-3500 Hz, a 25 ms metallic slap and a little room). Parts are joined with a short pause, mastered to -16 LUFS
 with a -1 dBFS limiter, and written to audio/voice/<id>.mp3. Then audio/voice/voices.json (exact line text -> clip)
 is rewritten; build_scenario.py reads it to put `voice` on every matching message.
@@ -45,7 +46,7 @@ def main():
                 out = os.path.join(tmp, f'{lid}_{n}.wav')
                 fx = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,'
                       'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse')
-                if part['voice'] == 'preacher':
+                if part['voice'] == 'preacher':   # up the pipe; 'preacher_yard' stays dry
                     fx += ',' + PIPE
                 run('-i', src, '-af', fx, '-ar', '44100', '-ac', '1', out)
                 parts.append(out)
