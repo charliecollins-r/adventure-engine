@@ -64,6 +64,7 @@ EFFECTS = {   # file: (recipe, loudness)
     'door_slam':    (lambda: sfx.slam(), -17),
     'pipe_knock':   (lambda: sfx.knock(3), -18),
     'flush':        (lambda: sfx.flush(), -20),
+    'cough_pipe':   (lambda: sfx.band(sfx.load(COUGH), 250, 3500), -24),   # Preacher coughing next door, up the pipe
     'saw_rasp':     (lambda: sfx.rasp(8), -19),
     'drone_buzz':   (lambda: sfx.buzz(4.5), -18),
     'camera_servo': (lambda: sfx.servo(), -22),

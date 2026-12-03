@@ -1527,6 +1527,10 @@
     "do": "interact",
     "obj": "bunk",
     "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "Sleep till morning"
    }
   ],
   "wait": 14000
@@ -1799,5 +1803,110 @@
     "label": "Get your own"
    }
   ]
+ },
+ {
+  "name": "bunk-night-choice",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "bunk-night-lie-still",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "keep my ears open"
+   }
+  ],
+  "wait": 2500
+ },
+ {
+  "name": "pipe-goodbye-live",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   },
+   {
+    "type": "set_state",
+    "object": "toilet",
+    "state": "dry"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "cut"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Grille's off"
+   }
+  ],
+  "wait": 1200
  }
 ]

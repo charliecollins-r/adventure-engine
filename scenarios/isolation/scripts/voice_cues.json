@@ -202,14 +202,9 @@
       ]
     },
     "pipe_preacher_1": {
-      "text": "A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
+      "text": "\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
       "file": "audio/voice/pipe_preacher_1.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "pipe_preacher_1_1",
-          "prompt": "[low] A slow voice comes up the pipe, warm as a radiator:"
-        },
         {
           "voice": "preacher",
           "take": "pipe_preacher_1_2",
@@ -229,14 +224,9 @@
       ]
     },
     "pipe_preacher_3": {
-      "text": "\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
+      "text": "\"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
       "file": "audio/voice/pipe_preacher_3.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "pipe_preacher_3_1",
-          "prompt": "[quiet, serious] \"I need out, Preacher.\" [beat] A long pause, a cough."
-        },
         {
           "voice": "preacher",
           "take": "pipe_preacher_3_2",
@@ -2618,14 +2608,9 @@
       ]
     },
     "c_toilet_11": {
-      "text": "A long pause. A cough. \"Then what are you still doing talking to a toilet, son?\"",
+      "text": "\"Then what are you still doing talking to a toilet, son?\"",
       "file": "audio/voice/c_toilet_11.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_toilet_11_1",
-          "prompt": "[low, dry] A long pause. A cough."
-        },
         {
           "voice": "preacher",
           "take": "c_toilet_11_2",
@@ -2634,14 +2619,9 @@
       ]
     },
     "c_toilet_12": {
-      "text": "A cough that might be a laugh. \"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\"",
+      "text": "\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\"",
       "file": "audio/voice/c_toilet_12.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_toilet_12_1",
-          "prompt": "[low, dry] A cough that might be a laugh."
-        },
         {
           "voice": "preacher",
           "take": "c_toilet_12_2",
@@ -2650,55 +2630,35 @@
       ]
     },
     "c_toilet_13": {
-      "text": "\"...Go on. Tell the river I said hello.\" One last flush, a beat longer than the others.",
+      "text": "\"...Go on. Tell the river I said hello.\"",
       "file": "audio/voice/c_toilet_13.mp3",
       "parts": [
         {
           "voice": "preacher",
           "take": "c_toilet_13_1",
           "prompt": "[slow, warm] ...Go on. Tell the river I said hello."
-        },
-        {
-          "voice": "gus",
-          "take": "c_toilet_13_2",
-          "prompt": "[low, dry] One last flush, a beat longer than the others."
         }
       ]
     },
     "c_toilet_14": {
-      "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\" A pause. \"Go on.\"",
+      "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\"",
       "file": "audio/voice/c_toilet_14.mp3",
       "parts": [
         {
           "voice": "preacher",
           "take": "c_toilet_14_1",
           "prompt": "[slow, warm] Abel. Name's Abel. Thirty-one years, and nobody's called me it."
-        },
-        {
-          "voice": "gus",
-          "take": "c_toilet_14_2",
-          "prompt": "[low, dry] A pause."
-        },
-        {
-          "voice": "preacher",
-          "take": "c_toilet_14_3",
-          "prompt": "[slow, warm] Go on."
         }
       ]
     },
     "c_toilet_15": {
-      "text": "\"Tell the river I said hello.\" One last flush, a beat longer than the others.",
+      "text": "\"Tell the river I said hello.\"",
       "file": "audio/voice/c_toilet_15.mp3",
       "parts": [
         {
           "voice": "preacher",
           "take": "c_toilet_15_1",
           "prompt": "[slow, warm] Tell the river I said hello."
-        },
-        {
-          "voice": "gus",
-          "take": "c_toilet_15_2",
-          "prompt": "[low, dry] One last flush, a beat longer than the others."
         }
       ]
     },
@@ -2714,34 +2674,13 @@
       ]
     },
     "c_toilet_17": {
-      "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\" I pocket it.",
+      "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\"",
       "file": "audio/voice/c_toilet_17.mp3",
       "parts": [
         {
           "voice": "preacher",
           "take": "c_toilet_17_1",
           "prompt": "[slow, warm] And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won."
-        },
-        {
-          "voice": "gus",
-          "take": "c_toilet_17_2",
-          "prompt": "[low, dry] I pocket it."
-        }
-      ]
-    },
-    "c_toilet_18": {
-      "text": "\"Go on.\" The first flush roars. The pipes bang.",
-      "file": "audio/voice/c_toilet_18.mp3",
-      "parts": [
-        {
-          "voice": "preacher",
-          "take": "c_toilet_18_1",
-          "prompt": "[slow, warm] Go on."
-        },
-        {
-          "voice": "gus",
-          "take": "c_toilet_18_2",
-          "prompt": "[low, dry] The first flush roars. The pipes bang."
         }
       ]
     },
@@ -3504,6 +3443,62 @@
           "voice": "gus",
           "prompt": "[low, dry] Birdie's drawing, from the county records: my cell, a crawlspace, a ladder, a junction. LEFT goes to the river outfall, with an X and a little sun. RIGHT has a little fire drawn on it and the word NO, underlined twice.",
           "take": "r_item_map_1"
+        }
+      ]
+    },
+    "pipe_gus_3": {
+      "text": "\"I need out, Preacher.\"",
+      "file": "audio/voice/pipe_gus_3.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "pipe_preacher_3_1",
+          "prompt": "[quiet, serious] \"I need out, Preacher.\" [beat] A long pause, a cough.",
+          "end": 1.6
+        }
+      ]
+    },
+    "c_toilet_14b": {
+      "text": "\"Go on.\"",
+      "file": "audio/voice/c_toilet_14b.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "c_toilet_14_3",
+          "prompt": "[slow, warm] Go on."
+        }
+      ]
+    },
+    "c_toilet_17b": {
+      "text": "I pocket it.",
+      "file": "audio/voice/c_toilet_17b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_toilet_17_2",
+          "prompt": "[low, dry] I pocket it."
+        }
+      ]
+    },
+    "bunk_lie_still": {
+      "text": "I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step.",
+      "file": "audio/voice/bunk_lie_still.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "bunk_lie_still",
+          "prompt": "[quiet, low, alert] I lie on my back with my eyes open. [listening] Pipes ticking, the tier breathing, keys somewhere far off. [dry] I can be up in one step."
+        }
+      ]
+    },
+    "bunk_not_yet_night": {
+      "text": "Not yet. The night's young, and so am I. Relatively.",
+      "file": "audio/voice/bunk_not_yet_night.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "bunk_not_yet_night",
+          "prompt": "[tired, dry] Not yet. The night's young, and so am I. [beat] Relatively."
         }
       ]
     }

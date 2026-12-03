@@ -43,8 +43,6 @@ flowchart LR
   state_bunk__dummy[/"Bunk: not dummy"/]:::state
   flag_chow_privilege_pending{{"chow_privilege = pending"}}:::flag
   flag_mirror_taken_true{{"mirror_taken"}}:::flag
-  state_vent_grille_half[/"Floor Grille: half"/]:::state
-  state_vent_grille__half[/"Floor Grille: not half"/]:::state
   item_blanket_thread(["Blanket Thread"]):::item
   flag_thread_taken_true{{"thread_taken"}}:::flag
   item_sheet_strip(["Sheet Strip"]):::item
@@ -59,12 +57,14 @@ flowchart LR
   item_toothpaste(["Toothpaste"]):::item
   state_vent_grille_bolted[/"Floor Grille: bolted"/]:::state
   state_vent_grille__bolted[/"Floor Grille: not bolted"/]:::state
+  state_vent_grille__half[/"Floor Grille: not half"/]:::state
   state_vent_grille__cut[/"Floor Grille: not cut"/]:::state
   flag_chase_lit_true{{"chase_lit"}}:::flag
   view_chase[("in The Pipe Chase")]:::state
   view_chase_dark[("in The Pipe Chase")]:::state
   flag_cover_true{{"cover"}}:::flag
   item_wrapped_blade(["Wrapped Blade"]):::item
+  state_vent_grille_half[/"Floor Grille: half"/]:::state
   item_steel_mirror(["Steel Mirror"]):::item
   flag_mirror_stashed_true{{"mirror_stashed"}}:::flag
   state_toilet_dry[/"Toilet: dry"/]:::state
@@ -167,13 +167,11 @@ flowchart LR
   a27["Hand Bunk"]:::act
   state_bunk_dummy --> a27
   a27 --> item_dummy_head
-  a28["Hand Bunk"]:::act
+  a28["Bunk › “Sleep till morning.”"]:::act
   state_bunk__dummy --> a28
   state_vent_grille_open --> a28
   flag_chow_privilege_pending --> a28
   flag_mirror_taken_true --> a28
-  state_vent_grille_half --> a28
-  state_vent_grille__half --> a28
   a28 --> state_vent_grille_cut
   a28 --> flag_chow_privilege_true
   a29["Use Spork on Bunk"]:::act
@@ -198,14 +196,12 @@ flowchart LR
   state_bunk_dummy --> a35
   flag_thread_taken_true --> a35
   a35 --> item_dummy_head
-  a36["Hand Wool Blanket"]:::act
+  a36["Wool Blanket › “Sleep till morning.”"]:::act
   flag_thread_taken_true --> a36
   state_bunk__dummy --> a36
   state_vent_grille_open --> a36
   flag_chow_privilege_pending --> a36
   flag_mirror_taken_true --> a36
-  state_vent_grille_half --> a36
-  state_vent_grille__half --> a36
   a36 --> state_vent_grille_cut
   a36 --> flag_chow_privilege_true
   a37["Hand Sheet"]:::act

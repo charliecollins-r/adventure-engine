@@ -28,6 +28,8 @@ Playwright with Chromium.
 | Step | Script | Reads | Writes |
 | --- | --- | --- | --- |
 | `build_lie_bunk.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_lie_bunk_raw.webp`, `gus_lie_bunk_closed_raw.webp` | `sprites/gus_lie_back.png` (lying along the bunk; frame 1 eyes shut). Run after `build_gus.py` |
+| `build_views.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `backgrounds/edits/door_window_{day,night}_edit.webp` (owner's edits, when they exist) | `sprites/door_view_{day,night}.png` (the tier through the door's 5x47 wired-glass window); `refs` writes the masks `backgrounds/edit_masks/door_window_{day,night}_masked.png` |
+| `build_bunk_refs.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `sprites/gus_lie_back.png`, `sprites/gus_idle.png` | `sprites/raw/ref_bunk_getup_{day,night}.png`: true-size 2x2 references for the owner's getting-up pose edit (lying and standing pasted at game size) |
 | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
 | `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
 | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |

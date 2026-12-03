@@ -2,9 +2,11 @@
 """Install Isolation's recorded voice lines.   Run from scenarios/isolation:
 
     python3 scripts/install_voice.py            # rebuild every clip in scripts/voice_cues.json from audio/voice/source/
+    python3 scripts/install_voice.py ID ...     # rebuild only these lines (the rest keep their clips)
 
 Each line in voice_cues.json has one or more parts (Gus and Preacher can share a line: Gus says "Then a muffled
 voice:" and Preacher answers). Each part's raw take is audio/voice/source/<id>[_<n>].mp3 (one take, Eleven v4).
+A part may take only `start`..`end` seconds of its take (when a line that held two speakers is split into two).
 Per part: silence trimmed from both ends; Preacher's pipe parts (voice `preacher`; `preacher_yard` is him face to
 face in the yard, left dry) get the pipe treatment (heard up a steel pipe: band-pass
 250-3500 Hz, a 25 ms metallic slap and a little room). Parts are joined with a short pause, mastered to -16 LUFS
@@ -36,6 +38,10 @@ def main():
     voices = {}
     with tempfile.TemporaryDirectory() as tmp:
         for lid, line in cues['lines'].items():
+            if ONLY and lid not in ONLY:   # keep the clip as it is; it still goes in voices.json
+                if os.path.exists(line['file']):
+                    voices[line['text']] = line['file']
+                continue
             missing = [pt['take'] for pt in line['parts'] if not os.path.exists(f"{VOICE}/source/{pt['take']}.mp3")]
             if missing:
                 print(f'{lid}: not recorded yet ({", ".join(missing)}), skipped')
@@ -46,6 +52,8 @@ def main():
                 out = os.path.join(tmp, f'{lid}_{n}.wav')
                 fx = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,'
                       'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse')
+                if 'end' in part or 'start' in part:   # a part cut from a longer take (a line split between speakers)
+                    fx = f"atrim=start={part.get('start', 0)}:end={part.get('end', 9999)},asetpts=PTS-STARTPTS," + fx
                 if part['voice'] == 'preacher':   # up the pipe; 'preacher_yard' stays dry
                     fx += ',' + PIPE
                 run('-i', src, '-af', fx, '-ar', '44100', '-ac', '1', out)
@@ -77,4 +85,6 @@ def main():
 
 
 if __name__ == '__main__':
+    import sys
+    ONLY = set(sys.argv[1:])   # line ids to rebuild (default: all)
     main()

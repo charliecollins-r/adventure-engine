@@ -26,6 +26,10 @@ from advkit import scenario as kit
 from advkit.scenario import *  # noqa: F401,F403  (M, SF, I, DLG, CH, F, NF, ST, H, sprite, pose, Cues, ...)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scenario.json')   # works from any folder
+HERE = os.path.dirname(os.path.abspath(__file__))
+def have(path):
+    """An owner's picture that is wired in once its file exists (nothing shows before it lands)."""
+    return os.path.exists(os.path.join(HERE, "..", path))
 
 
 # ── thin local variants ──────────────────────────────────────────────────
@@ -128,6 +132,10 @@ LIGHTS_OUT = [
 # Going to sleep: he lies down with his eyes open, shuts them a second later, the picture fades to black, the next
 # part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
 # (gus_lie_back's second frame is his eyes shut, picked by the eyes_shut flag: frame_when)
+def BEAT(m, seconds, sound=None):
+    """Live dialogue: a real pause before this (voiced) line, with `sound` in it (a cough down the pipe)."""
+    m["_beat"], m["_beat_sound"] = seconds, sound
+    return m
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
 def fall_asleep(then):
     return [*IN_BED, SF("eyes_shut", "false"), DELAY(1.2, [SF("eyes_shut")]), DELAY(2.4, [FADE]),
@@ -389,11 +397,17 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     # the night before the shakedown: one warning while the mirror's still on me, then morning finds it
     I("hand", [M("I lie down and the mirror digs into my ribs. Shakedown at breakfast. Kroll finds this in four seconds. It wants stashing somewhere he won't look."), SF("shake_warned")],
       [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror"), NF("shake_warned")]),
-    I("hand", [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans."), *fall_asleep(WAKE)],
-      [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))]),
-    I("hand", [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws."), *fall_asleep(WAKE)],
-      [ST("vent_grille", "half")]),
-    I("hand", [M("I lie down. The count goes past twice. Then it's morning, because it always is."), *fall_asleep(WAKE)]),
+    # at night the bunk asks: lie still (awake, safe from the count, up again with one step) or sleep the night away
+    I("hand", DLG("Lights out. The bunk.", [
+        CH("Lie down and keep my ears open.", [M("I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step."), *IN_BED]),
+        CH("Sleep till morning.", [IF([ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))],
+            [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.")],
+            [IF([ST("vent_grille", "half")],
+                [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.")],
+                [M("I lie down. The count goes past twice. Then it's morning, because it always is.")])]),
+            *fall_asleep(WAKE)]),
+        CH("Not yet.", [M("Not yet. The night's young, and so am I. Relatively.")]),
+    ])),
     I("talk", M("\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all.")),
     I("use_item", [M("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."), REM("spork"), ADD("bent_spork")], item="spork"),
     I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me."),
@@ -601,26 +615,29 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("talk", M("I say hello into the bowl. The water says \"blub\". The water is in the way."), [ST("toilet", "full")]),
     I("talk", pose("gus_kneel_talk", 7) + [
         M("I put my head down to the dry bowl. \"Hello? Anybody down there?\""),
-        M("A slow voice comes up the pipe, warm as a radiator: \"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""),
+        BEAT(M("\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""), 1.4),
         M("\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\""),
-        M("\"I need out, Preacher.\" A long pause, a cough. \"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\""),
+        M("\"I need out, Preacher.\""),
+        BEAT(M("\"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\""), 1.2),   # his take opens on a cough
         SF("met_preacher"), SCORE("met_preacher", 1)], [ST("toilet", "dry"), NF("met_preacher")]),
     # Gus kneels at the bowl for the whole conversation (the goodbye answer, added last, never had the stand-up)
     I("talk", [dict(START_HIDING), SHOW("gus_kneel_talk"), DLG("Preacher's voice comes up the pipe. \"Go on, son.\"", list(map(stand_up, [
         CH("Grille's off, Preacher.", [
-            M("A long pause. A cough. \"Then what are you still doing talking to a toilet, son?\""),
+            BEAT(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
             DLG("Thirty-one years on the other end of that pipe. I owe him more than a goodbye.", [
                 CH("\"Come with me.\"", [
-                    M("A cough that might be a laugh. \"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""),
-                    M("\"...Go on. Tell the river I said hello.\" One last flush, a beat longer than the others.", sfx="flush")]),
+                    BEAT(M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
+                    M("\"...Go on. Tell the river I said hello.\"", sfx="flush")]),
                 CH("\"Thank you, Preacher.\"", [
-                    M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\" A pause. \"Go on.\""),
-                    M("\"Tell the river I said hello.\" One last flush, a beat longer than the others.", sfx="flush")]),
+                    M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""),
+                    BEAT(M("\"Go on.\""), 1.2),
+                    M("\"Tell the river I said hello.\"", sfx="flush")]),
             ])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
         CH("Cover me tonight. I'm cutting the grille.", [M("\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""),
-            IF([NHAS("white_king")], [M("\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\" I pocket it."), ADD("white_king")]),
-            M("\"Go on.\" The first flush roars. The pipes bang.", sfx="flush"), SF("cover"), SCORE("cover", 1)],
+            IF([NHAS("white_king")], [M("\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\"")]),
+            IF([NHAS("white_king")], [M("I pocket it."), ADD("white_king")]),
+            M("\"Go on.\"", sfx="flush"), SF("cover"), SCORE("cover", 1)],
            [INV("cell_night"), NF("cover"), SAWING, ANY(HAS("wrapped_blade"), HAS("hacksaw_blade"))]),
         CH("What's the plan?", [IF([NF("kite_received")], [M("\"A line, son. A long thread, a weight. Under your door. Then wait.\"")],
             [IF([NF("kite_read")], [M("\"Read my kite against the Good Book. Chapter, verse, word. You got time.\"")],
@@ -692,7 +709,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
-    ["sunbar"] + CELL_OBJS[:15] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar"] + (["door_view_day"] if have("sprites/door_view_day.png") else []) + CELL_OBJS[:15] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -764,7 +781,7 @@ V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
       "Your signal lamp's still hidden."),
 ])
 V["cell_night"] = view("cell_night", "Cell D-14, Night", CELL_FLOOR, START,
-    CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[
+    CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"] + (["door_view_night"] if have("sprites/door_view_night.png") else []), hints=[
     H("Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],
@@ -1010,7 +1027,7 @@ def win_card():
              + ". Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")
         if loose:
             t += " (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
-        return WIN("Free", t)
+        return WIN("Free", t, **({"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))
     return IF([F("letter_sent")], [IF([F("radio_returned")], [card(True, False)], [card(True, True)])],
               [IF([F("radio_returned")], [card(False, False)], [card(False, True)])])
 
@@ -1291,6 +1308,24 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
             sprite=sp(face, 5, 47, 8, 2, pass_through=True)))
 
+# ── what's out there (the owner's pictures; each goes in once its file exists, nothing shows before) ──
+# the tier through the door's wired glass when nobody stands at it (build_views.py); drawn under the faces
+DOOR_VIEW = {"cell": ("door_view_day", SLIT_DAY), "cell_night": ("door_view_night", SLIT_NIGHT)}
+for vid, (name, (x, y)) in DOOR_VIEW.items():
+    if have(f"sprites/{name}.png"):
+        add(obj(name, "Door Window", "The tier, through the wired glass.", x, y, 10, 94, [], color=PERSON, layer="floor",
+                sprite=sp(name, 5, 47, 1, 0, pass_through=True, filter="none")))
+# the slit window's close-up (backgrounds/raw/window_<light>_raw.webp, read by build_backgrounds.py like a room)
+WINDOW_VIEW = {light: f"backgrounds/window_{light}.webp" for light in ("day", "night") if have(f"backgrounds/window_{light}.webp")}
+for inter in next(o for o in objects if o["id"] == "slit_window")["interactions"]:
+    if inter["verb"] == "look":   # Look shows the strip of outside, then he says what he sees; at night the night picture
+        light = "day" if any(c.get("view") == "cell" for c in inter.get("when", [])) else "night"
+        pic = WINDOW_VIEW.get(light) or WINDOW_VIEW.get("day")
+        if pic:
+            then = inter["then"] if isinstance(inter["then"], list) else [inter["then"]]
+            inter["then"] = [{"type": "show_closeup", "image": pic}] + then
+# the ending's picture, the marsh at first light (backgrounds/raw/ending_marsh_raw.webp): win_card() puts it on the win
+
 # ── props and people (build_props.py, build_people.py) ──
 byid = {o["id"]: o for o in objects}
 def answers_like(at):
@@ -1525,7 +1560,7 @@ scenario["setting"]["music"] = "audio/music_cell.mp3"
 scenario["setting"]["music_volume"] = 0.35
 scenario["setting"]["sounds"] = {
     "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_applause.mp3",
-    **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "saw_rasp", "drone_buzz",
+    **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
                                       "camera_servo", "padlock_snap", "kroll_round", "door_clunk")}}
 
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
@@ -1564,11 +1599,12 @@ for o in objects:
     for inter in o.get("interactions", []):
         if not (o["id"] == "shoes_face" and inter["verb"] == "look"):       # his description isn't him talking
             _talking_head(inter.get("then"), o["id"] if o["id"] in PORTRAITS else None)
+GUS_AT_PIPE = {'"I need out, Preacher."'}   # quoted, but mine
 def _pipe_voice(n):
     """Preacher on the pipe: his face beside his lines (any quoted line that isn't mine), and on his dialogue prompts."""
     if isinstance(n, dict):
         t = n.get("text", "")
-        if n.get("type") == "message" and '"' in t and not t.startswith("I ") and "portrait" not in n:
+        if n.get("type") == "message" and '"' in t and not t.startswith("I ") and t not in GUS_AT_PIPE and "portrait" not in n:
             n["portrait"] = dict(PORTRAITS["preacher_yard"])
         if n.get("type") == "show_dialogue" and t.startswith("Preacher"):
             n.setdefault("portrait", dict(PORTRAITS["preacher_yard"]))
@@ -1643,9 +1679,18 @@ def _voiced(e):   # the voiced lines an effect says now: a message, or a conditi
 # up in the showers the next morning. The last line puts the token back to "none", so the soft-lock search, which runs
 # delays at once, never sees it change.
 _chains = [0]
+def _beat_of(e):
+    """A line marked with BEAT(): (seconds of silence before it, the sound in that silence). Build-only keys, popped."""
+    if isinstance(e, dict) and e.get("type") == "message" and "_beat" in e:
+        return e.pop("_beat"), e.pop("_beat_sound", None)
+    return None
 def _chain(effects):
     voiced = [i for i, e in enumerate(effects) if _voiced(e)]
     if len(voiced) < 2:
+        b = _beat_of(effects[voiced[0]]) if voiced else None
+        if b:   # a lone line after a beat: the cough, the silence, then the line and what came with it
+            i = voiced[0]
+            return effects[:i] + ([SOUND(b[1])] if b[1] else []) + [DELAY(b[0], effects[i:])]
         return effects
     _chains[0] += 1
     token = f"c{_chains[0]}"
@@ -1674,17 +1719,25 @@ def _chain(effects):
         for m in _voiced(steps[k - 1][0]): m["lock_input"] = True
         wait = round(max(_clip_seconds(m["voice"]) for m in _voiced(steps[k - 1][0])) + 0.5, 2)
         total += wait
+        beat = _beat_of(steps[k][0])
         words, deeds = split(steps[k])
         if not out:
             words.append(SF("say", "none"))
         # the words run first (their branch reads the state before the deed changes it), then the deeds and the rest of
         # the chain, always (later deeds must not be lost either)
-        out = {"type": "delay_then", "seconds": wait, "effects": [IF([F("say", token)], words)] + deeds + ([out] if out else [])}
+        rest = [IF([F("say", token)], words)] + deeds + ([out] if out else [])
+        if beat:   # live dialogue: a real silence (and a cough down the pipe) before the next speaker, nobody narrating it
+            total += beat[0]
+            rest = ([IF([F("say", token)], [SOUND(beat[1])])] if beat[1] else []) + [DELAY(beat[0], rest)]
+        out = {"type": "delay_then", "seconds": wait, "effects": rest}
     for _, e in keep:   # a pose held for the talk (kneeling at the pipe) lasts until the last line has started
         if e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", [])):
             e["seconds"] = max(e["seconds"], round(total + 4, 2))
     before = [e for n, e in keep if n == 0]
     after = [e for n, e in keep if n > 0]
+    b0 = _beat_of(steps[0][0])
+    if b0:
+        return [SF("say", token)] + before + ([SOUND(b0[1])] if b0[1] else []) + [DELAY(b0[0], steps[0] + after + [out])]
     return [SF("say", token)] + before + steps[0] + after + [out]
 def _chain_all(node):
     if isinstance(node, dict):
@@ -1695,6 +1748,13 @@ def _chain_all(node):
     elif isinstance(node, list):
         for v in node: _chain_all(v)
 _chain_all(scenario)
+def _no_beats(n):
+    if isinstance(n, dict):
+        assert "_beat" not in n, f"BEAT() on a line that isn't voiced: {n.get('text')}"
+        for v in n.values(): _no_beats(v)
+    elif isinstance(n, list):
+        for v in n: _no_beats(v)
+_no_beats(scenario)
 def _clear_on_view(node, in_chain=False):
     """Every change of room cancels the lines still waiting in a chain (see _chain)."""
     if isinstance(node, dict):
