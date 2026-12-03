@@ -29,7 +29,8 @@ KNEEL = 87.5          # kneeling height
 LIE = 115             # lying length, head to toe
 PAD = 2
 IDLE_LOOP = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 3]
-WALK_STEPS = 6        # rows with 5 frames are spread over 6 steps
+WALK_STEPS = 8        # the side walk's 8 frames; the front and back rows' 5 frames are spread over 8 steps
+WALK_SIDE = [0, 1, 2, 3, 5, 6, 7, 8]   # two half-strides from the 10-frame sheet (frames 5 and 10 repeat the contacts)
 TALK_ORDER = [0, 3, 1, 2]   # closed, oo, slightly open, wide: from the sheet's closed, slight, wide, oo
 
 def frames(path, count=None):
@@ -98,7 +99,20 @@ def steps(fs, n):
 
 model = sized('sprites/raw/gus_model_raw.webp', TARGET)        # front, side (right), back
 idle = sized('sprites/raw/gus_idle_raw.webp', TARGET)
-walk_r = sized('sprites/raw/gus_walk_raw.webp', TARGET)
+def same_legs(f, top=0.58):
+    """Gemini always puts the near leg in front (the far leg is darker, so he limps on one leg). Paint the far
+    trouser leg and sock like the near ones: with both legs alike you can't tell which one leads, so each half-stride
+    reads as the next step (the classic sprite trick)."""
+    f = f.copy(); y0 = int(f.shape[0] * top)
+    p = f[y0:].astype(int); r, g, b = p[..., 0], p[..., 1], p[..., 2]; al = p[..., 3] > 0
+    dark = al & (r > 120) & (r < 185) & (g > 35) & (g < 85) & (b < 45) & (r - g > 70)
+    p[dark, :3] = (212, 98, 16)
+    grey = al & (abs(r - g) < 14) & (abs(g - b) < 14) & (r > 110) & (r < 200)
+    p[grey, :3] = (224, 224, 224)
+    f[y0:] = p.astype(np.uint8)
+    return f
+walk_side = [same_legs(f) for f in sized('sprites/raw/gus_walk_v3_raw.webp', TARGET)]
+walk_r = [walk_side[i] for i in WALK_SIDE]
 walk_d = sized('sprites/raw/gus_walk_down_raw.webp', TARGET)
 walk_u = sized('sprites/raw/gus_walk_up_raw.webp', TARGET)
 talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)

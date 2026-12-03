@@ -512,6 +512,9 @@ If the kit lacks something you need, add it there with a test (`python3 -m pytes
 | A guard cut off at the thighs, leaning on a doorway it drew | Re-prompt: "each drawn as a full figure from the top of the head to the feet… Draw ONLY the people: no counter, no doorway, no table, no wall, no floor" |
 | Facing the wrong way | Mirror it in the script |
 | An extra frame (a third radio) | Use it if it fits (the cleaned radio) or skip it (`None` in the names list) |
+| A side-view walk whose legs never pass, or the same leg always in front | Gemini rarely swaps the legs, even when asked frame by frame. Paint the far leg like the near one in the script (Isolation's `build_gus.py` `same_legs()`): with both legs alike you can't tell which one leads, so each half-stride reads as the next step |
+| A figure with the right pose but the wrong proportions (a big head, short legs: he looks short in game) | Re-prompt with a true-size guide: the model figure at full height, with lines at the top of the head, the chin and the soles, and "every figure touches these lines" (`sprites/raw/ref_walk_true_size.png`) |
+| Gus lying flat across a slanted bunk | Ask for an edit of a true-size crop of the painted bunk ("add ONLY him… keep everything else identical"), then cut out only what changed (`build_lie_bunk.py`) |
 | The wrong object (a spoon for a bent spork) | Use it as a stand-in, and list a redo as optional in the runbook |
 
 **Check every piece in the running game**, in the state where it appears. Set the flags and the view with `window.__engine.runEffects([...])` in Playwright. Then screenshot the room:

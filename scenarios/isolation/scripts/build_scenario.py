@@ -1417,11 +1417,11 @@ scenario = {
     "character": {
         "sprite_sets": {
             "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], "talk": "talk"},
-            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 8, "directions": ["right", "down", "up"]},
+            "walk": {"file": "sprites/gus_walk.png", "columns": 8, "rows": 3, "frame_rate": 8, "directions": ["right", "down", "up"]},
             "talk": {"file": "sprites/gus_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"]},
         },
         "lip_sync": "always",
-        "frame_width": 67, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+        "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
         "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
