@@ -1190,16 +1190,16 @@ flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known"
 # ═════════════════════════════════════════════════════════════════════════
 # ── Gus's poses: shown in his place while they play (see pose()); hotspot = the sprite's screen size ──
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 598, 612, 53, 76, 2, 2, 2.5, {}),
-        ("gus_kneel_talk", 598, 612, 53, 76, 1, 0, 2.5, {}),
-        ("gus_saw", 482, 600, 57, 72, 4, 4, 2.5, {}),
-        ("gus_lie_back", 218, 530, 97, 36, 6, 1.5, 2.5, {}),
-        ("gus_lie_side", 218, 530, 97, 36, 1, 0, 2.5, {}),
-        ("gus_slot", 760, 640, 61, 98, 1, 0, 2.5, {}),
-        ("gus_crouch", 760, 640, 61, 98, 1, 0, 2.5, {}),
-        ("gus_crawl", 486.5, 596, 64, 87, 4, 2, 2.5, {"loop": False}),
-        ("gus_mirror", 430, 640, 51, 117, 2, 2, 2.5, {}),
-        ("gus_hook", 465, 600, 49, 110, 2, 2, 2.5, {})]:
+        ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
+        ("gus_kneel_talk", 598, 612, 65, 95, 1, 0, 2.0, {}),
+        ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
+        ("gus_lie_back", 218, 530, 121, 45, 6, 1.5, 2.0, {}),
+        ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
+        ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
+        ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
+        ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
+        ("gus_mirror", 430, 640, 63, 145, 2, 2, 2.0, {}),
+        ("gus_hook", 465, 600, 60, 138, 2, 2, 2.0, {})]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
     if oid == "gus_crawl":
@@ -1361,7 +1361,7 @@ scenario = {
             "talk": {"file": "sprites/gus_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"]},
         },
         "lip_sync": "always",
-        "frame_width": 55, "frame_height": 99, "scale": 2.5, "walk_speed": 130,
+        "frame_width": 67, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
         "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
@@ -1423,7 +1423,7 @@ cues.add(shows("gate_open"), "padlock_snap")
 cues.apply(scenario)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
 
 # The pixel picture: 384 x 216 game pixels, drawn with hard pixels at any window size (SCENARIO_SCHEMA → Pixel Art)
-scenario["setting"]["pixel_art"] = {"width": 384, "height": 216}
+scenario["setting"]["pixel_art"] = {"width": 480, "height": 270}
 
 # Talking heads (build_people.py): who's at the door window is framed beside what they say (Sierra style). A line gets
 # the portrait of the face shown in the same effects (or the face object it's said from) when it holds a quote.

@@ -1276,8 +1276,8 @@
       "door_clunk": "audio/door_clunk.mp3"
     },
     "pixel_art": {
-      "width": 384,
-      "height": 216
+      "width": 480,
+      "height": 270
     }
   },
   "character": {
@@ -1316,9 +1316,9 @@
       }
     },
     "lip_sync": "always",
-    "frame_width": 55,
-    "frame_height": 99,
-    "scale": 2.5,
+    "frame_width": 67,
+    "frame_height": 124,
+    "scale": 2.0,
     "walk_speed": 130,
     "shadow": {
       "width": 52,
@@ -16529,7 +16529,7 @@
         "y": 612
       },
       "size": {
-        "width": 132,
+        "width": 130,
         "height": 253
       },
       "visual": {
@@ -16541,12 +16541,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_bail.png",
-        "frame_width": 53,
-        "frame_height": 76,
+        "frame_width": 65,
+        "frame_height": 95,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16559,7 +16559,7 @@
         "y": 612
       },
       "size": {
-        "width": 132,
+        "width": 130,
         "height": 253
       },
       "visual": {
@@ -16571,12 +16571,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_talk.png",
-        "frame_width": 53,
-        "frame_height": 76,
+        "frame_width": 65,
+        "frame_height": 95,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16589,7 +16589,7 @@
         "y": 600
       },
       "size": {
-        "width": 142,
+        "width": 140,
         "height": 240
       },
       "visual": {
@@ -16601,12 +16601,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_saw.png",
-        "frame_width": 57,
-        "frame_height": 72,
+        "frame_width": 70,
+        "frame_height": 90,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16631,12 +16631,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_back.png",
-        "frame_width": 97,
-        "frame_height": 36,
+        "frame_width": 121,
+        "frame_height": 45,
         "columns": 6,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16661,12 +16661,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_side.png",
-        "frame_width": 97,
-        "frame_height": 36,
+        "frame_width": 121,
+        "frame_height": 45,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16679,8 +16679,8 @@
         "y": 640
       },
       "size": {
-        "width": 152,
-        "height": 326
+        "width": 150,
+        "height": 325
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16691,12 +16691,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_slot.png",
-        "frame_width": 61,
-        "frame_height": 98,
+        "frame_width": 75,
+        "frame_height": 122,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16709,8 +16709,8 @@
         "y": 640
       },
       "size": {
-        "width": 152,
-        "height": 326
+        "width": 150,
+        "height": 325
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16721,12 +16721,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crouch.png",
-        "frame_width": 61,
-        "frame_height": 98,
+        "frame_width": 75,
+        "frame_height": 122,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16751,12 +16751,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crawl.png",
-        "frame_width": 64,
-        "frame_height": 87,
+        "frame_width": 80,
+        "frame_height": 109,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true,
         "loop": false
       },
@@ -16771,8 +16771,8 @@
         "y": 640
       },
       "size": {
-        "width": 127,
-        "height": 390
+        "width": 126,
+        "height": 386
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16783,12 +16783,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_mirror.png",
-        "frame_width": 51,
-        "frame_height": 117,
+        "frame_width": 63,
+        "frame_height": 145,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
@@ -16801,8 +16801,8 @@
         "y": 600
       },
       "size": {
-        "width": 122,
-        "height": 366
+        "width": 120,
+        "height": 368
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -16813,12 +16813,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_hook.png",
-        "frame_width": 49,
-        "frame_height": 110,
+        "frame_width": 60,
+        "frame_height": 138,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.5,
+        "scale": 2.0,
         "pass_through": true
       }
     },
