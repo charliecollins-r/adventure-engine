@@ -27,6 +27,9 @@ Playwright with Chromium.
 
 | Step | Script | Reads | Writes |
 | --- | --- | --- | --- |
+| `build_lie_bunk.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_lie_bunk_raw.webp`, `gus_lie_bunk_closed_raw.webp` | `sprites/gus_lie_back.png` (lying along the bunk; frame 1 eyes shut). Run after `build_gus.py` |
+| `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
+| `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
 | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`pixgrid.py`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
 | art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
