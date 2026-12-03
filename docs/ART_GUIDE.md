@@ -263,7 +263,7 @@ The biggest single fix for sprites that don't fit their room (Tilly, Isolation a
 3. Draw thin guide lines at his head, chin and soles if the new figure must line up with him.
 4. Attach it to the prompt and say the ratio in words too ("the lid's front edge is at about her shoulder height").
 
-Tilly's first ride came back with her as tall as the rocking horse because the reference showed her that size; `sprites/raw/ref_pepper_and_tilly_v2.png` (true size) fixed it. Make the references with a script that reads `character.scale` and `walk_area.depth_scale` from the JSON (never a copied depth formula: it drifts when the floor changes), and keep them under `sprites/raw/` or `art_refs/`. The agent guide's Showcase Recipe has the pose-sheet lessons that go with this.
+Tilly's first ride came back with her as tall as the rocking horse because the reference showed her that size; `sprites/raw/ref_pepper_and_tilly_v2.png` (true size) fixed it. Make the references with `advkit.refs.true_size(scenario, view, at=(x, y), layers=…, crop=…, zoom=2, guides=True)`, which reads `character.scale`, the frame and `walk_area.depth_scale` from the JSON (never a copied depth formula: it drifts when the floor changes), and keep them under `sprites/raw/` or `art_refs/`. When the pose comes back, check it in place with `node tools/preview-hotspots.mjs scenario.json <view> --pose <object id>` (the pose at its anchor beside a ghost of the hero at the spot he plays it from, with both heights printed). The agent guide's Showcase Recipe has the pose-sheet lessons that go with this.
 
 ## Editing an Approved Painting (masks, never the edit itself)
 

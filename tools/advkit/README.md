@@ -13,6 +13,7 @@ from advkit.scenario import *          # the JSON helpers
 from advkit import sprites as S        # the sprite pipeline (painterly sprites)
 from advkit import pixgrid as P        # pixel-art games: read every picture on its own grid
 from advkit import floors, voice       # floors from a painted mask; voice takes, attach, talk, report
+from advkit import refs                # true-size reference pictures for pose and object prompts
 from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-exported
 ```
 
@@ -22,6 +23,7 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talk overlays (painterly sprites) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | `walk_area` floors traced from a painted magenta floor mask, and `check_floor` to prove a floor stays on the painted floor |
+| `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/cover.py` | Community-card covers: `collage()` of rooms cut on a slant, `hero()` drawn into a painting at his in-game size, `fit_height()` |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
@@ -265,3 +267,22 @@ first panel round, payoffs first (opening, combination, solve, win), the rest in
 
 `advkit.sfx` is `tools/sfx.py` and `advkit.chiptune` is `tools/chiptune.py`. See their docstrings and the
 scenario-builder skill's "Music and Effects From Code".
+
+## True-size references: `advkit.refs`
+
+Gemini draws a figure at the size the reference shows, so every pose or object prompt the hero stands next to gets a
+reference at his in-game size (docs/ART_GUIDE.md -> Reference Pictures at True Size). `refs` reads the size from the
+JSON, so it never drifts when the floor or scale changes.
+
+```python
+from advkit import refs
+img = refs.true_size("scenario.json", "attic", at=(392, 462),       # feet, 960x720 units
+                     layers=["door_open"],                           # objects drawn as in that state
+                     extras=[("biscuit_loaf", (858, 660))],          # a sprite object moved to a spot
+                     crop=(380, 250, 840, 560), zoom=2, guides=True) # head and sole lines for a pose
+img.save("sprites/raw/ref_door_walkout.png")
+refs.hero_height(scenario, "attic", (392, 462))                      # his drawn height there, viewport px
+```
+
+Pixel-art games are pasted with nearest-neighbour at whole factors. To check a finished pose in place, use
+`node tools/preview-hotspots.mjs scenario.json <view> --pose <object id>`.

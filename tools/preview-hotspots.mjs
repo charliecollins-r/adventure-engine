@@ -19,6 +19,10 @@
  *   --ghosts (draw the player's idle sprite at sample spots across the floor, to check he never
  *   seems to stand on or in front of painted furniture), --clean (no hotspot boxes).
  *
+ * --pose <id>[,<id>...]: draw each pose sprite (a hidden pass_through object a play_pose shows) as the game would,
+ *   its first frame at its anchor, with a half-see-through ghost of the hero standing at the walk_to of every object
+ *   whose interaction plays it: one picture to judge whether the pose is his size and nothing jumps.
+ *
  * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture):
  *   - with --mask <png> (the room painted with its open floor in pure magenta, or white-on-black; advkit.floors):
  *     every floor edge point and inside point is at least --inset units (default 10) inside the painted floor;
@@ -122,6 +126,32 @@ if (process.argv.includes('--ghosts') && wa?.floor && s.character) {
     g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(x, y * SY, 3, 0, Math.PI * 2); g.fill();
   }
   console.log(`ghosts at ${pts.length} spots`);
+}
+// --pose: pose sprites over a ghost of the hero where he stands to play them
+if (opt('--pose') && s.character) {
+  const ids = opt('--pose').split(',');
+  const ch0 = s.character, set = ch0.sprite_sets.idle || Object.values(ch0.sprite_sets)[0];
+  const heroSheet = await load(join(dirname(file), set.file));
+  const hfw = set.frame_width ?? ch0.frame_width, hfh = set.frame_height ?? ch0.frame_height, hsc = (set.scale ?? ch0.scale ?? 1) * (wa?.scale ?? 1);
+  const dsa = wa?.depth_scale;
+  const depthAt = (x, y) => { if (!dsa) return 1; let t; if (dsa.far_at && dsa.near_at) { const dx = dsa.near_at[0] - dsa.far_at[0], dy = dsa.near_at[1] - dsa.far_at[1]; t = ((x - dsa.far_at[0]) * dx + (y - dsa.far_at[1]) * dy) / ((dx * dx + dy * dy) || 1); } else t = (y - dsa.far_y) / ((dsa.near_y - dsa.far_y) || 1); return dsa.far + (dsa.near - dsa.far) * Math.max(0, Math.min(1, t)); };
+  const plays = (es, id) => (es || []).some((e) => (e.type === 'play_pose' && (e.object === id || (e.steps || []).some((st) => st.object === id))) || plays(e.then, id) || plays(e.else, id) || plays(e.effects, id) || (e.beats || []).some((b) => plays(b.effects, id)) || (e.choices || []).some((c) => plays(c.then, id)));
+  for (const id of ids) {
+    const o = objs[id]; if (!o?.sprite) { console.log(`--pose: no sprite object "${id}"`); continue; }
+    const sp = o.sprite, sh = await load(join(dirname(file), sp.file)), k = sp.scale ?? 1;
+    g.globalAlpha = 1;
+    g.drawImage(sh, 0, 0, sp.frame_width, sp.frame_height, o.position.x - (sp.frame_width * k) / 2, o.position.y * SY - sp.frame_height * k, sp.frame_width * k, sp.frame_height * k);
+    label(`${id} (pose)`, o.position.x - (sp.frame_width * k) / 2, o.position.y * SY - sp.frame_height * k, '#f472b6');
+    for (const owner of s.objects.filter((x) => (x.interactions || []).some((it) => plays(it.then, id)))) {
+      const w = owner.walk_to; if (!w) continue;
+      const hk = hsc * depthAt(w.x, w.y);
+      g.globalAlpha = 0.45;
+      g.drawImage(heroSheet, 0, 0, hfw, hfh, w.x - (hfw * hk) / 2, w.y * SY - hfh * hk, hfw * hk, hfh * hk);
+      g.globalAlpha = 1;
+      g.strokeStyle = '#f472b6'; g.beginPath(); g.moveTo(w.x, w.y * SY); g.lineTo(o.position.x, o.position.y * SY); g.stroke();
+      console.log(`pose ${id}: anchor (${o.position.x}, ${o.position.y}), ${Math.round(sp.frame_height * k)} px tall; the hero at ${owner.id}'s walk_to (${w.x}, ${w.y}) is ${Math.round(hfh * hk)} px tall`);
+    }
+  }
 }
 // --check: the floor by numbers (see the header)
 let checkProblems = null; const checkNotes = [];

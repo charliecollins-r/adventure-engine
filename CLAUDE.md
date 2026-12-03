@@ -98,7 +98,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, cover.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, refs.py, cover.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
@@ -382,7 +382,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A wrong picture gets a re-prompt in its runbook step, not a code repair (User Preferences).
 - `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_helmet_sheets.py` and `build_talk_sheet.py` after it. Keep originals in `source/` whenever a script edits a sheet.
 - The Harvest: `build_hook_on_rail.py` must be re-run if the morgue hook moves; `draw_rigged_line.py`'s `CROSS_PATH` must match the gap's `traverse` effect.
-- Pixel art (Isolation): find the picture's own grid with `scripts/pixgrid.py` and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
+- Pixel art (Isolation): find the picture's own grid with `tools/advkit/pixgrid.py` (Isolation keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
 - Pixel-art games scale with CSS `zoom`, not `transform: scale()`: real GPUs blur a transformed stage, but headless test browsers render in software and look crisp, so screenshots hide the bug.
 - True-size reference pictures attached to pose prompts are the single biggest fix for sprites that don't fit (agent guide, The Showcase Recipe).
 
