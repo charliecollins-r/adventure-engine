@@ -310,7 +310,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
 - **Panel round 3:** red. Builder 7.0, Critic 7.6, the rest ready.
 - **Open work:**
-  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; every first-floor soft-lock milestone is proven (round 6 fixes, docs/HISTORY.md);
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; across the gap → shaft is soft-lock-proven, start → gap still too big to finish (round 6 fixes, docs/HISTORY.md);
   - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.

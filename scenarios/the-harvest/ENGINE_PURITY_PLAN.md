@@ -3,8 +3,8 @@
 > **Status (3 Dec 2026):** the first floor and every whole-game part of scenario.json are generated
 > (`scripts/first_floor/`, game.py included): nothing in scenario.json is hand-owned except the seven maze-era views
 > (act1_vent_junction ... act1_earth_closeup, patched by vent_story_v6.py). Staged moments use the engine's `sequence`
-> effect instead of hand-timed `delay_then` chains with `view_is` guards. Every first-floor soft-lock milestone is proven
-> by `make.py prove`. The sections below are the original audit.
+> effect instead of hand-timed `delay_then` chains with `view_is` guards. From across the gap to the shaft the first floor is
+> proven exhaustively by `make.py prove`; the start-to-gap leg still does not finish (3.3M states after 30 min). The sections below are the original audit.
 
 Read-only audit, 2 Dec 2026. Nothing in the repo was edited. Generators were run only on copies under
 `scratchpad/purity/` (`the-harvest/` = one full rebuild, `probe/` = an ownership probe, explained in §2).
