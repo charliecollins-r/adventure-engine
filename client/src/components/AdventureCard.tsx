@@ -39,7 +39,7 @@ const MONO = 'ui-monospace, Menlo, monospace';
 const GOLD = '#f0d27a';
 
 /** Every adventure says the same thing about who made it. */
-export const MAKER_LINE = 'Made by an AI agent with some human love';
+export const MAKER_LINE = 'Made by an AI agent plus some human love';
 export function makerLine(_a?: AdventureInfo): string {
   return MAKER_LINE;
 }
