@@ -10,7 +10,9 @@ Run after build_gus.py (which writes the older, flat gus_lie_back.png; make.py r
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, sample
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, sample
 
 CROP = (0, 380, 560, 768)          # where the reference was cut from the raw day painting
 RAW = 'backgrounds/raw/cell_day_raw.webp'

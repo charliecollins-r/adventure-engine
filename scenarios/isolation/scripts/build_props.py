@@ -2,7 +2,7 @@
 """The yard's living things and the breakfast tray, from the owner's Gemini sheets (art Steps 25 to 29).
 
 Keys out the blue and reads each sheet onto the rooms' 480x270 game-pixel grid. Gemini's sheets are already pixel
-art, so every sheet's grid is found (scripts/pixgrid.py) and each game pixel is one cell read at its centre, in the
+art, so every sheet's grid is found (advkit.pixgrid) and each game pixel is one cell read at its centre, in the
 sheet's own colours: never averaged, never cut to a small palette (averaging onto a grid that doesn't line up is what
 made Isolation blurry). Everything is drawn at scale 2.0, one sprite pixel per game pixel.
 Run from the scenario folder (after build_backgrounds.py and build_state_sprites.py):
@@ -29,7 +29,9 @@ and prints each sprite's fields (position = bottom centre in the 960x720 space: 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, cells, phase
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, cells, phase
 
 UX, UY = 2.0, 720 / 270                       # 960x720 units per game pixel
 

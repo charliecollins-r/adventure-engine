@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """State sprites from the owner's mask edits (art Steps 6 to 10): the 'after' look of one spot.
 
-Each edit is read on its room's own pixel grid (scripts/pixgrid.py: one cell's centre per game pixel, never averaged,
+Each edit is read on its room's own pixel grid (advkit.pixgrid: one cell's centre per game pixel, never averaged,
 never resampled), then only the changed area is cut out as a sprite
 that the game shows when it happens (show_object), so the room keeps its original paint.
 Prints each sprite's object fields (position = bottom centre in the 960x720 space, scale 0.5).
@@ -12,7 +12,9 @@ import os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, phase, sample
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, phase, sample
 
 LOW, OUT = (480, 270), (1920, 1080)          # game pixels; the files are drawn 4x (scale 0.5 in the 960-wide stage)
 RAW = (1376, 768)

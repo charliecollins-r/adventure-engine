@@ -109,7 +109,12 @@ INTRO_DANNY = "Twelve years for a robbery my kid brother Danny pulled. He was ni
 INTRO_DAY = "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
 INTRO_COUGH = "Somebody on the other side of my left wall is coughing, slow and patient."
 BUNKSIDE = {"x": 395, "y": 615, "facing": "left"}
-IN_BED = [{"type": "start_hiding", "object": "gus_lie_back", "at": BUNKSIDE}]
+# Lying down goes through sitting on the edge (sprites/gus_sit_edge.png, build_bunk_sit.py): he sits, then lies back.
+# A start_hiding with a new pose swaps the one shown; the lie only follows if he's still there (no click walked him off).
+SIT_SECONDS = 0.8
+SIT = {"type": "start_hiding", "object": "gus_sit_edge", "at": BUNKSIDE}
+LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BUNKSIDE}
+IN_BED = [SIT, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [LIE])])]
 WAKE = [
     SF("time", "morning"), SF("went_out", "false"), SF("cover", "false"),
     IF([F("sched", "yard")], [SF("sched", "showers")], [SF("sched", "yard")]),
@@ -123,7 +128,7 @@ WAKE = [
 ]
 LIGHTS_OUT = [
     SF("time", "night"), HIDE("tray"), HIDE("shoes_face"),
-    VIEW("cell_night"), *IN_BED,
+    VIEW("cell_night"), LIE,   # the room comes up with him already lying there
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
     IF([F("mirror_taken"), NF("shakedown_done")], [
         M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
@@ -138,8 +143,8 @@ def BEAT(m, seconds, sound=None):
     return m
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
 def fall_asleep(then):
-    return [*IN_BED, SF("eyes_shut", "false"), DELAY(1.2, [SF("eyes_shut")]), DELAY(2.4, [FADE]),
-            DELAY(4.0, [*then, *IN_BED, DELAY(2.5, [SF("eyes_shut", "false")])])]
+    return [*IN_BED, SF("eyes_shut", "false"), DELAY(SIT_SECONDS + 1.2, [SF("eyes_shut")]), DELAY(SIT_SECONDS + 2.0, [FADE]),
+            DELAY(SIT_SECONDS + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
 TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face")]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("yard", **DOOR)]
@@ -702,7 +707,7 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
 
 # Hints: the last match wins, so they run from the least to the most urgent.
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw",
-             "gus_lie_back", "gus_lie_side", "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
+             "gus_lie_back", "gus_lie_side", "gus_sit_edge", "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
@@ -710,7 +715,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
-    ["sunbar"] + (["door_view_day"] if have("sprites/door_view_day.png") else []) + CELL_OBJS[:15] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar"] + CELL_OBJS[:16] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -782,7 +787,7 @@ V["cell"] = view("cell", "Cell D-14", CELL_FLOOR, START,
       "Your signal lamp's still hidden."),
 ])
 V["cell_night"] = view("cell_night", "Cell D-14, Night", CELL_FLOOR, START,
-    CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"] + (["door_view_night"] if have("sprites/door_view_night.png") else []), hints=[
+    CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole"], hints=[
     H("Night. Kroll walks the tier: when you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],
@@ -1025,14 +1030,17 @@ V["showers"] = view("showers", "Shower Block", [[355, 610], [690, 610], [745, 70
 # lines play over it in the `marsh` view (Gus is painted wading out, so he stays hidden from the pipe onwards) and it is
 # the win card's picture too.
 MARSH = have("backgrounds/ending_marsh.webp")
+WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet"
+            " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
 def win_card():
     """The ending's card; a player who paid with Ruiz's marker hears where the last points were (Shoes's radio)."""
     def card(letter, loose):
-        t = ("Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel" + (", and a letter to his brother went out in the morning mail" if letter else "")
-             + ". Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.")
+        # Gus says it himself (voiced, first person); the letter is in the closing lines, and the loose end is the
+        # game's note to the player, so it stays unspoken after his words
+        t = WIN_LINE + (" Danny's letter went out in the morning mail." if letter else "")
         if loose:
             t += " (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)"
-        return WIN("Free", t, **({"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))
+        return {**WIN("Free", t, **({"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {})), "_say": WIN_LINE}
     return IF([F("letter_sent")], [IF([F("radio_returned")], [card(True, False)], [card(True, True)])],
               [IF([F("radio_returned")], [card(False, False)], [card(False, True)])])
 
@@ -1299,6 +1307,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
+        ("gus_sit_edge", 318, 661.3, 74, 115, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
         ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
@@ -1318,21 +1327,22 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
             sprite=sp(face, 5, 47, 8, 2, pass_through=True)))
 
 # ── what's out there (the owner's pictures; each goes in once its file exists, nothing shows before) ──
-# the tier through the door's wired glass when nobody stands at it (build_views.py); drawn under the faces
-DOOR_VIEW = {"cell": ("door_view_day", SLIT_DAY), "cell_night": ("door_view_night", SLIT_NIGHT)}
-for vid, (name, (x, y)) in DOOR_VIEW.items():
-    if have(f"sprites/{name}.png"):
-        add(obj(name, "Door Window", "The tier, through the wired glass.", x, y, 10, 94, [], color=PERSON, layer="floor",
-                sprite=sp(name, 5, 47, 1, 0, pass_through=True, filter="none")))
-# the slit window's close-up (backgrounds/raw/window_<light>_raw.webp, read by build_backgrounds.py like a room)
-WINDOW_VIEW = {light: f"backgrounds/window_{light}.webp" for light in ("day", "night") if have(f"backgrounds/window_{light}.webp")}
-for inter in next(o for o in objects if o["id"] == "slit_window")["interactions"]:
-    if inter["verb"] == "look":   # Look shows the strip of outside, then he says what he sees; at night the night picture
+# Look shows a close-up of what's out there, then he says what he sees: the slit window (the marsh; backgrounds/raw/
+# window_<light>_raw.webp) and the door's wired glass (the tier; door_window_<light>_raw.webp), each read by
+# build_backgrounds.py like a room. Day pictures for the cell by day, night ones (falling back to day) for the night.
+# The door's morning Look is Shoes at the glass, not the empty tier: no close-up there.
+def closeup_on_look(oid, pic_name):
+    pics = {light: f"backgrounds/{pic_name}_{light}.webp" for light in ("day", "night") if have(f"backgrounds/{pic_name}_{light}.webp")}
+    for inter in next(o for o in objects if o["id"] == oid)["interactions"]:
+        if inter["verb"] != "look" or MORNING in inter.get("when", []):
+            continue
         light = "day" if any(c.get("view") == "cell" for c in inter.get("when", [])) else "night"
-        pic = WINDOW_VIEW.get(light) or WINDOW_VIEW.get("day")
+        pic = pics.get(light) or pics.get("day")
         if pic:
             then = inter["then"] if isinstance(inter["then"], list) else [inter["then"]]
             inter["then"] = [{"type": "show_closeup", "image": pic}] + then
+closeup_on_look("slit_window", "window")
+closeup_on_look("door_window", "door_window")
 # the ending's picture, the marsh at first light (backgrounds/raw/ending_marsh_raw.webp): win_card() puts it on the win
 
 # ── props and people (build_props.py, build_people.py) ──
@@ -1548,7 +1558,7 @@ scenario = {
     "phases": [{"id": "hole", "on_enter": [M(INTRO_LIGHTS), M(INTRO_DANNY), M(INTRO_DAY, sfx="slot_clank")]}],
     # Kroll walks the tier at night: be in the bunk (or leave the dummy there) when his light comes by (the bunk's first Hand)
     "patrols": [{
-        "id": "kroll_round", "when": [NIGHT], "first_after": 30, "period": 75, "warn_seconds": 5, "notice_seconds": 1.5,
+        "id": "kroll_round", "when": [NIGHT], "first_after": 30, "period": 75, "warn_seconds": 7, "notice_seconds": 1.5,
         "warn_sound": "kroll_round", "warn_cue": {"shake": 1, "color": [255, 228, 150]},
         "warn_message": "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it.",
         "sprite": sp("face_kroll_night", 5, 47, 8, 2),
@@ -1674,6 +1684,9 @@ def _voice(node):
     if isinstance(node, dict):
         if node.get("type") == "message" and node.get("text") in VOICES and "voice" not in node:
             node["voice"] = VOICES[node["text"]]
+        if node.get("type") == "game_over" and "_say" in node:   # the win: voiced by its spoken part (WIN_LINE)
+            said = node.pop("_say")
+            if said in VOICES: node["voice"] = VOICES[said]
         for v in node.values(): _voice(v)
     elif isinstance(node, list):
         for v in node: _voice(v)
@@ -1798,8 +1811,9 @@ _start = 3.5
 _up = round(_start + _say_seconds(INTRO_LIGHTS) + 0.5 + _say_seconds(INTRO_DANNY) + 0.1, 2)
 _end = round(_up + 0.4 + _say_seconds(INTRO_DAY), 2)
 # (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
-GETUP = [IF([{"type": "is_hiding"}], [dict(STOP_HIDING),
-         {"type": "traverse", "path": [[372, 612], [440, 640], [510, 660]], "seconds": 1.6, "sprite_set": "walk", "facing": "right"}])]
+# getting up goes back through sitting on the edge, then he stands and walks off
+GETUP = [IF([{"type": "is_hiding"}], [{**SIT, "at": {"x": 372, "y": 612, "facing": "right"}}, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [dict(STOP_HIDING),
+         {"type": "traverse", "path": [[372, 612], [440, 640], [510, 660]], "seconds": 1.6, "sprite_set": "walk", "facing": "right"}])])])]
 _cough = M(INTRO_COUGH)
 if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
 scenario["phases"][0]["on_enter"] = [{"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}},
@@ -1854,6 +1868,7 @@ GOALS = [
 ]
 times = scenario["setting"]["status_line"]
 scenario["setting"]["status_line"] = [{"when": goal + t["when"], "text": f"{t['text']} · {text}"} for goal, text in GOALS for t in times] + times
+scenario["setting"]["status_line"].insert(0, {"when": [F("escaped")], "text": "Dawn · Free"})   # out in the marsh, not "Night"
 
 def _scores(node, out):
     if isinstance(node, dict):

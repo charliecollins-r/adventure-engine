@@ -29,7 +29,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "53",
+        "n": "61",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -549,6 +549,16 @@
       }
     },
     "status_line": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "escaped",
+            "value": "true"
+          }
+        ],
+        "text": "Dawn · Free"
+      },
       {
         "when": [
           {
@@ -2047,6 +2057,7 @@
         "gus_saw",
         "gus_lie_back",
         "gus_lie_side",
+        "gus_sit_edge",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -3017,6 +3028,7 @@
         "gus_saw",
         "gus_lie_back",
         "gus_lie_side",
+        "gus_sit_edge",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -9058,12 +9070,37 @@
             },
             {
               "type": "start_hiding",
-              "object": "gus_lie_back",
+              "object": "gus_sit_edge",
               "at": {
                 "x": 395,
                 "y": 615,
                 "facing": "left"
               }
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.8,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "is_hiding"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 395,
+                        "y": 615,
+                        "facing": "left"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "delay_then",
@@ -9249,12 +9286,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -9263,7 +9325,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 2.0,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -9274,7 +9336,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 2.8,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -9287,7 +9349,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.0,
+                      "seconds": 4.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -9506,12 +9568,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -9573,12 +9660,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -9587,7 +9699,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 2.0,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -9598,7 +9710,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 2.8,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -9611,7 +9723,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.0,
+                      "seconds": 4.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -10308,12 +10420,37 @@
             },
             {
               "type": "start_hiding",
-              "object": "gus_lie_back",
+              "object": "gus_sit_edge",
               "at": {
                 "x": 395,
                 "y": 615,
                 "facing": "left"
               }
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.8,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "is_hiding"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_lie_back",
+                      "at": {
+                        "x": 395,
+                        "y": 615,
+                        "facing": "left"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "delay_then",
@@ -10434,12 +10571,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -10448,7 +10610,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 2.0,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -10459,7 +10621,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 2.8,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -10472,7 +10634,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.0,
+                      "seconds": 4.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -10691,12 +10853,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -10758,12 +10945,37 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_lie_back",
+                      "object": "gus_sit_edge",
                       "at": {
                         "x": 395,
                         "y": 615,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 395,
+                                "y": 615,
+                                "facing": "left"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -10772,7 +10984,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 2.0,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -10783,7 +10995,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 2.8,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -10796,7 +11008,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.0,
+                      "seconds": 4.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -11405,6 +11617,10 @@
               "value": "c23"
             },
             {
+              "type": "show_closeup",
+              "image": "backgrounds/window_day.webp"
+            },
+            {
               "type": "message",
               "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
               "voice": "audio/voice/window_look.mp3",
@@ -11444,6 +11660,10 @@
           "verb": "look",
           "when": [],
           "then": [
+            {
+              "type": "show_closeup",
+              "image": "backgrounds/window_night.webp"
+            },
             {
               "type": "message",
               "text": "At night the perimeter floodlight pours one cold stripe through it, across the floor and over my bunk.",
@@ -18825,7 +19045,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail.",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
@@ -18834,7 +19054,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
@@ -18855,7 +19075,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
@@ -18864,7 +19084,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
@@ -18993,7 +19213,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail.",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
@@ -19002,7 +19222,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel, and a letter to his brother went out in the morning mail. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
@@ -19023,7 +19243,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you.",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ],
@@ -19032,7 +19252,7 @@
                               "type": "game_over",
                               "result": "win",
                               "title": "Free",
-                              "reason": "Gus Mulvaney walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind him, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did you. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
+                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
                               "image": "backgrounds/ending_marsh.webp"
                             }
                           ]
@@ -20637,6 +20857,36 @@
         "file": "sprites/gus_lie_side.png",
         "frame_width": 121,
         "frame_height": 45,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_sit_edge",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 318,
+        "y": 661.3
+      },
+      "size": {
+        "width": 148,
+        "height": 306
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_sit_edge.png",
+        "frame_width": 74,
+        "frame_height": 115,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -22456,18 +22706,43 @@
               ],
               "then": [
                 {
-                  "type": "stop_hiding"
+                  "type": "start_hiding",
+                  "object": "gus_sit_edge",
+                  "at": {
+                    "x": 372,
+                    "y": 612,
+                    "facing": "right"
+                  }
                 },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [372, 612],
-                    [440, 640],
-                    [510, 660]
-                  ],
-                  "seconds": 1.6,
-                  "sprite_set": "walk",
-                  "facing": "right"
+                  "type": "delay_then",
+                  "seconds": 0.8,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "is_hiding"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "stop_hiding"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [372, 612],
+                            [440, 640],
+                            [510, 660]
+                          ],
+                          "seconds": 1.6,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -22515,7 +22790,7 @@
       ],
       "first_after": 30,
       "period": 75,
-      "warn_seconds": 5,
+      "warn_seconds": 7,
       "notice_seconds": 1.5,
       "warn_sound": "kroll_round",
       "warn_cue": {

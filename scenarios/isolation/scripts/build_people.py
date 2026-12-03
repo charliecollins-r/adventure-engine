@@ -8,14 +8,16 @@ sprites/face_kroll.png     room's game-pixel grid in the room's own colours and 
 sprites/face_kroll_night.png  Kroll's night round: his sliver in the dark, the flashlight flaring in the slit
 portraits/<who>.png       the talking heads shown beside their lines (message.portrait, show_dialogue.portrait):
                            cut from the same sheet at its own resolution (one cell per pixel), set in the dark tier
-Gemini's sheets are already pixel art: every picture is read on its own grid (scripts/pixgrid.py), one cell's centre
+Gemini's sheets are already pixel art: every picture is read on its own grid (advkit.pixgrid), one cell's centre
 per pixel, in its own colours. Never averaged onto a grid that doesn't line up (that made everything blurry).
 Run from the scenario folder, after scripts/build_backgrounds.py.
 """
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, cells, sample
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, cells, sample
 
 def keyed_frames(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)

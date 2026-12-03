@@ -5,14 +5,17 @@ For each light (day, night): the bunk crop of the raw painting (x 0-720, y 280-7
 four times in a 2x2 grid. Panel 1 (top left) has Gus lying as he does in the game (sprites/gus_lie_back.png); panel 4
 (bottom right) has him standing at BUNKSIDE (the idle frame, facing left), both pasted at exactly their in-game size
 on the room's pixel grid. Panels 2 and 3 are empty: Gemini paints him sitting up, then sitting on the edge with his feet
-on the floor. Writes sprites/raw/ref_bunk_getup_day.png and ref_bunk_getup_night.png.
+on the floor. Writes sprites/raw/ref_bunk_getup_day.png and ref_bunk_getup_night.png, and ref_bunk_situp_day.png
+(panel 1 alone: the single-panel reference for the sat-up pose, which the 2x2 edit didn't deliver).
 Run from scenarios/isolation.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-from pixgrid import grid_of
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of
 
 CROP = (0, 280, 720, 768)          # build_lie_bunk.py's crop, widened to take him standing beside the bunk
 GAP = 12                                  # a white gutter between the panels
@@ -44,6 +47,9 @@ for light in ('day', 'night'):
     paste(p4, stand, at, grid)
     for i, p in enumerate((p1, crop, crop, p4)):
         sheet.alpha_composite(p, ((i % 2) * (w + GAP), (i // 2) * (h + GAP)))
+    if light == 'day':   # the single-panel reference for the re-prompt of the missing pose (sat up, legs still along the bunk)
+        p1.convert('RGB').save('sprites/raw/ref_bunk_situp_day.png')
+        print('wrote sprites/raw/ref_bunk_situp_day.png', p1.size)
     out = f'sprites/raw/ref_bunk_getup_{light}.png'
     sheet.convert('RGB').save(out)
     print('wrote', out, sheet.size, 'grid', [round(g, 3) for g in grid])
