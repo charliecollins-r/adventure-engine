@@ -45,3 +45,13 @@ def grid_of(rgb, step=None):
     gray = rgb[..., :3].astype(float).mean(2)
     sx = step or period(gray, 1); sy = step or period(gray, 0)
     return sx, sy, phase(gray, 1, sx), phase(gray, 0, sy)
+
+def cells(rgba, grid, off=(0, 0)):
+    """An RGBA crop cut from a sheet at off = (y, x), read on the sheet's grid (step_x, step_y, ox, oy from grid_of):
+    one pixel per cell, read at the cell's centre; alpha is cut hard at 128 and see-through pixels are cleared."""
+    sx, sy, ox, oy = grid
+    out = sample(rgba, sx, sy, ox - off[1], oy - off[0]).copy()
+    on = out[..., 3] >= 128
+    out[..., 3] = on * 255
+    out[~on] = 0
+    return out
