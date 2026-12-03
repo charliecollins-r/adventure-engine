@@ -269,9 +269,9 @@ nav_act1_feeding_station_to_act1_specimen_archive = obj("nav_act1_feeding_statio
 # Drawn by scripts/build_cage_scratches.py, on the floor of the Keth-Vari's own cage (the nearest one, where it paced).
 prisoner_cage_scratches = obj("prisoner_cage_scratches", "Scratches in the Empty Cage",
     "Fresh scratches on the floor of the open cage.",
-    246, 446, 70, 60, visible=False,
+    246, 462, 80, 50, visible=False,
     visual={"color": "rgba(200, 180, 120, 0.15)", "label": "Scratches", "animation": "glimmer"},
-    sprite=sprite("sprites/cage_scratches.png", 64, 40, scale=1, fade_in=0.8),
+    sprite=sprite("sprites/cage_scratches.png", 64, 22, scale=1, fade_in=0.8),
     interactions=[
         I("look", M("Frantic gouges round and round the cage floor, four hands' worth. Whatever it scratched, it meant nothing to anyone but itself."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),
         I("hand", M("Just marks. Whatever this was, it wasn't for me."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),

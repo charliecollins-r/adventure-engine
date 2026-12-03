@@ -140,7 +140,7 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: '"Georgia", serif',
     color: '#f2e8d2',
     backgroundColor: 'transparent',
-    border: '1px solid transparent',
+    borderWidth: 1, borderStyle: 'solid', borderColor: 'transparent',   // not the shorthand: the hover style changes borderColor
     borderRadius: '4px',
     cursor: 'pointer',
     textAlign: 'left' as const,

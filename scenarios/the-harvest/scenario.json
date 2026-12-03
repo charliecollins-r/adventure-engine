@@ -32056,11 +32056,11 @@
       "description": "Fresh scratches on the floor of the open cage.",
       "position": {
         "x": 246,
-        "y": 446
+        "y": 462
       },
       "size": {
-        "width": 70,
-        "height": 60
+        "width": 80,
+        "height": 50
       },
       "visual": {
         "color": "rgba(200, 180, 120, 0.15)",
@@ -32279,7 +32279,7 @@
       "sprite": {
         "file": "sprites/cage_scratches.png",
         "frame_width": 64,
-        "frame_height": 40,
+        "frame_height": 22,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
