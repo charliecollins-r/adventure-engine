@@ -87,7 +87,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── images/
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-scenario.mjs     ← Referential/schema lint (run before every commit that touches a scenario)
-│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine (+ tools/test/)
+│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail (+ tools/test/)
 │   ├── pack-scenario.mjs         ← Scenario folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
 │   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
 │   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
@@ -407,7 +407,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`. Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
 - When the Build page's claims or the schema grow, update `BUILD_NUMBERS` and `BuildMatrix.tsx`.
@@ -452,7 +453,7 @@ cd client && npx tsc -b
 # Unit tests (engine, walking, package loader, subtitles, talk overlays)
 cd client && npm test
 python3 -m pytest tools/advkit                 # advkit build kit
-node --test tools/test/softlock-search.test.mjs
+node --test tools/test/*.test.mjs              # soft-lock search (milestones, hint trail), docs and validator lints
 
 # Backend prototype (not needed to play)
 cd server && mvn spring-boot:run
@@ -518,6 +519,13 @@ node tools/puzzle-graph.mjs scenarios/<id>/scenario.json --out puzzle-graph.md  
 node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
 #   --goal flag:x=true | view:<id> | state:<obj>!=<state>   --views <prefix>  --exclude <prefix>  --max N
 #   --from-dev-skip --dev-skip N (start from a setting.dev_skip entry)  --then '<effects JSON>'  --ignore-meters  --no-layers
+#   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
+
+# Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
+node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --max 7000000   # --order start,2,1,0  --jobs 2
+
+# Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
+node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
 ```
 The search runs layer by layer over one-way variables (exact, and about 10x less memory than a plain search; `--no-layers` cross-checks it), so time, not memory, is the limit. Run it after any change that adds `remove_item`, `consumes: true`, irreversible `set_state`/`hide_object`, gated navigation or dialogue choices.
 
