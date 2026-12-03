@@ -283,14 +283,19 @@ def combo(a, b, result, message, consumes=True, then=None, **extra):
     d.update(extra)
     return d
 
-def H(text, when=None, nudge=None):
+def H(text, when=None, nudge=None, voice=None, nudge_voice=None):
     """A hint. getHint() returns the LAST one whose conditions hold, so order them least to most specific, with the
-    unconditional one first. nudge= is shown on the first ask, the answer on the next."""
+    unconditional one first. nudge= is shown on the first ask, the answer on the next. voice= / nudge_voice= are clips
+    that speak them (an existing clip whose words match exactly is fine)."""
     d = {"text": text}
     if when:
         d["when"] = list(when)
     if nudge:
         d["nudge"] = nudge
+    if voice:
+        d["voice"] = voice
+    if nudge_voice:
+        d["nudge_voice"] = nudge_voice
     return d
 
 def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, scale=1.0, **kw):

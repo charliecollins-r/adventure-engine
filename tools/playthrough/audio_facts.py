@@ -37,6 +37,7 @@ def main(argv):
                 for ch in e.get('choices', []): walk(ch.get('then'), w)
             elif t == 'conditional_effect': walk(e.get('then'), w); walk(e.get('else'), w)
             elif t == 'delay_then': walk(e.get('effects'), w)
+            elif t == 'play_pose': walk(e.get('then'), w)
 
     st = scn.get('setting', {})
     sounds = st.get('sounds', {})
@@ -50,6 +51,9 @@ def main(argv):
         note(v.get('ambient_audio'), f'room bed in {v["id"]}')
         note(v.get('music'), f'music in {v["id"]}')
         walk(v.get('on_enter'), v['id'] + '.on_enter')
+        for h in v.get('hints', []) or []:        # hints can speak too (voice on the answer, nudge_voice on the nudge)
+            for key, vkey in (('text', 'voice'), ('nudge', 'nudge_voice')):
+                if h.get(vkey): voices.setdefault(h[vkey], (v['id'] + ' hint', h.get(key, '')))
     for o in scn.get('objects', []):
         for it in o.get('interactions', []):
             w = f"{o['id']}.{it['verb']}" + (f"[{it['item']}]" if it.get('item') else '')
