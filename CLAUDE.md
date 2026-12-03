@@ -336,6 +336,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Panel round 3:** red. Builder 7.6 and Art and Sound 7.1 hold out.
 - **Open work:** owner asks for the marsh ending, Dunleavy smoking, the guards from behind, re-prompts, and voices for the other guards.
 
+### Waiting on the owner's go (Dec 2026)
+- **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
+
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
 - **Menu**: a splash (the title in a King's Quest-style box over the gallery painting; a click or key goes on), then two doors and Exit; the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
