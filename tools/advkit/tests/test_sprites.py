@@ -221,7 +221,9 @@ class Colours(unittest.TestCase):
 
     def test_pixelate_and_grid(self):
         rgb = np.random.default_rng(2).integers(0, 255, (108, 192, 3))
-        out = S.pixelate(rgb, low=(48, 27), out=(240, 135), colours=6)
+        with self.assertRaises(ValueError):
+            S.pixelate(rgb, low=(48, 27), out=(240, 135), colours=6)       # averaging is opt-in
+        out = S.pixelate(rgb, low=(48, 27), out=(240, 135), colours=6, allow_average=True)
         self.assertEqual(out.shape, (135, 240, 3))
         self.assertTrue((out[::5, ::5] == out[4::5, 4::5]).all())   # hard 5x pixels
         self.assertLessEqual(len(np.unique(out.reshape(-1, 3), axis=0)), 6)

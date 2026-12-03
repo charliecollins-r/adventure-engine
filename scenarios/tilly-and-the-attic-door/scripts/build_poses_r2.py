@@ -115,7 +115,7 @@ for i in range(1, 4):                                                # hop down 
     t = i / 3
     steps.append((3 + i % 5, start[0] + (hop_to[0] - start[0]) * t, start[1] + (hop_to[1] - start[1]) * t,
                   28 * np.sin(np.pi * t), 1))
-route = [hop_to, (565, 602), (482, 550), (412, 526), (398, 490), (394, 452)]
+route = [hop_to, (565, 602), (482, 550), (412, 526), (398, 490), (394, 452), (392, 436)]
 seg = [np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(route, route[1:])]
 total = sum(seg); n = int(np.ceil(total / SPEED * FPS))
 for i in range(1, n + 1):
@@ -123,13 +123,18 @@ for i in range(1, n + 1):
     while j < len(seg) - 1 and d > seg[j]: d -= seg[j]; j += 1
     a, b = route[j], route[j + 1]; t = min(1, d / seg[j])
     x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-    fade = float(np.clip((482 - y) / (482 - 452), 0, 1))           # past the rim she fades into the stairwell
+    # she fades only once her feet are past the rim's bottom (y 462), where door_rim_front hides them: she is seen
+    # stepping over it into the doorway, not fading out on the floor in front of it (round 6)
+    fade = float(np.clip((462 - y) / (462 - 436), 0, 1))
     steps.append((3 + (i + 3) % 5, x, y, 0, 1 - 0.85 * fade))
 steps.append((3, *route[-1], 0, 0))                                 # gone
 SHEET_S = 0.5                                                        # sheet px per screen px: 2 (sharp when scaled up)
+TROT_K = 1.3                                                         # trot frames' size to the loaf's (head widths)
 def cat_frame(fr, y, lift, alpha):
     f = cats[fr]
     s = LOAF_S * (POUF_DEPTH if fr < 3 and lift == 0 and y < 680 else depth(y)) / POUF_DEPTH / SHEET_S
+    if fr >= 3:   # Gemini drew the trotting cat smaller than the loaf (her head was about 3/4 its size): match them
+        s *= TROT_K
     f = resize(f, s).astype(float)
     h, w = f.shape[:2]; pad = int(lift / SHEET_S) + 6
     cell = np.zeros((h + pad, w, 4))

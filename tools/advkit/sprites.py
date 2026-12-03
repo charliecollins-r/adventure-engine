@@ -6,9 +6,10 @@ The pipeline, in the order a build script uses it:
     2. clean      drop_ground_line, strip_thin, split_touching, fill holes
     3. split      components(mask) / frames(rgb, mask)  each figure as an RGBA frame, in reading order
     4. scale      shrink(frame, k) / scale_to(frames, target)   box filter over the figure's OWN pixels
+                  (painterly sprites only: pixel art is read on its own grid with advkit.pixgrid, never averaged)
     5. align      anchors (head_x, feet_xy, pole_x, top_xy) + cells()/align() + place_at()
     6. sheet      loop(cells, order) (loops are columns), grid(rows)
-    7. colours    palette(imgs, n) one palette per character; pixelate()/snap_to_grid() for pixel-art games
+    7. colours    palette(imgs, n) one palette per character (painterly sprites). Pixel-art pictures: advkit.pixgrid
     8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits)
     9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
 
@@ -198,6 +199,7 @@ def outline(img, color=(28, 28, 32)):
 # ── 4. scaling ───────────────────────────────────────────────────────────────────────────────────────────────────
 def shrink(img, k, coverage=0.5, fringe=(60, 60, 66), fringe_margin=30):
     """Box-filter an RGBA frame down by factor k (0 < k <= 1), averaging colour over the figure's OWN pixels only.
+    For painterly sprites. A sprite that is already pixel art is read on its own grid instead (advkit.pixgrid).
 
     A plain resize averages the transparent (blue-screen) pixels into the colour, which turns thin or dithered art
     (steam, drops, chain-link, a checkerboard of light pixels) dark and blue. Here each output pixel's colour is the
@@ -401,10 +403,16 @@ def quantize(img, colours):
     """Quantize one RGBA image to its own `colours`-colour palette."""
     return palette([img], colours)(img)
 
-def pixelate(rgb, low=(384, 216), out=(1920, 1080), colours=48, pal=None):
-    """Force the 1990 VGA look on a painting: box-filter down to `low` game pixels, reduce to `colours` (or onto an
-    existing PIL palette `pal`, e.g. the room's own for a state sprite), then blow up with hard square pixels to
-    `out`. Returns an RGB array."""
+def pixelate(rgb, low=(480, 270), out=(1920, 1080), colours=48, pal=None, allow_average=False):
+    """Force a blocky look on a SMOOTH painting: box-filter down to `low` game pixels, reduce to `colours` (or onto an
+    existing PIL palette `pal`), then blow up with hard square pixels to `out`. Returns an RGB array.
+
+    NOT for pictures that are already pixel art (every Gemini "VGA pixel art" picture is): averaging mixes their
+    cells and the game looks blurry (Isolation's first version). Read those on their own grid with advkit.pixgrid.
+    Refuses to run unless allow_average=True, so nobody reaches for it by mistake."""
+    if not allow_average:
+        raise ValueError("pixelate() averages; pixel-art pictures are read on their own grid with advkit.pixgrid "
+                         "(grid_of + sample). Pass allow_average=True only for a smooth painting you want blocky.")
     img = Image.fromarray(np.asarray(rgb).clip(0, 255).astype(np.uint8)).convert("RGB").resize(low, Image.BOX)
     if pal is not None:
         img = img.quantize(palette=pal, dither=Image.Dither.NONE)

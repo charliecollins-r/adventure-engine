@@ -2,14 +2,15 @@
 
 > **Audience:** scenario authors and AI agents. Everything here was learned building *The Harvest*. Follow it and new art will match the existing look on the first or second try instead of the fifth.
 
-The engine renders two kinds of art on top of each other, and they deliberately use **two different styles**:
+The engine renders two kinds of art on top of each other: backgrounds, and sprites and item icons laid over them. **The rule is one sentence: every sprite matches the hero's fidelity, not the background's.** What that means depends on the game's art style, which you pick once per scenario and write at the top of its `design.md`:
 
-| Layer | Style | Why |
-|-------|-------|-----|
-| **Backgrounds** (`backgrounds/`, `closeups/`) | Painted: 2D gouache, visible brushstrokes, soft gradients (Sierra *King's Quest V/VI* painted backdrops) | Atmosphere, depth, mood |
-| **Sprites and item icons** (`sprites/`, `items/`) | **VGA pixel art**: visible hand-placed pixels, limited palette, crisp dark outlines, stepped/dithered shading | Must match the player character, which is pixel art. A smoothly painted prop next to a pixel-art character looks pasted in |
+| Art style | Backgrounds | Hero, sprites, poses and item icons | Example |
+|-----------|-------------|-------------------------------------|---------|
+| **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
+| **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
+| **Pixel-art game** | Real low-resolution pixel art (`setting.pixel_art`) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Isolation |
 
-The single most common rejection in review was *"too painterly"* or *"too high fidelity"* for a sprite. **Sprites must match the character's fidelity, not the background's.**
+The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. The template below is the Sierra-painted one; for a storybook game swap its pixel-art clauses for "painted in exactly the same gouache style as the attached room".
 
 ---
 
@@ -18,14 +19,16 @@ The single most common rejection in review was *"too painterly"* or *"too high f
 1. [Background Prompts](#background-prompts)
 2. [Sprite and Item Prompts](#sprite-and-item-prompts)
 3. [Processing Pipeline](#processing-pipeline)
-4. [Sizing](#sizing)
-5. [Placement](#placement)
-6. [Inventory Icons](#inventory-icons)
-7. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
-8. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
-9. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
-10. [Verifying In-Game](#verifying-in-game)
-11. [Checklist](#checklist)
+4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
+5. [Sizing](#sizing)
+6. [Placement](#placement)
+7. [Inventory Icons](#inventory-icons)
+8. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
+9. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
+10. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
+11. [Cover Pictures](#cover-pictures): the picture on the adventure's card
+12. [Verifying In-Game](#verifying-in-game)
+13. [Checklist](#checklist)
 
 ---
 
@@ -200,7 +203,7 @@ patch; keep it as a `talk` set unless the idle's face is still in every frame.
 
 ### When a result is too painterly
 
-Re-prompt first. If the shape is right but the rendering is too smooth, quantize it:
+(Sierra-painted games only. In a pixel-art game nothing is ever averaged: see [Pixel-Art Games](#pixel-art-games).) Re-prompt first. If the shape is right but the rendering is too smooth, quantize it:
 
 ```python
 # 3× downscale + 96-color palette + nearest-neighbour upscale ("more KQ5 pixelation")
@@ -218,6 +221,8 @@ Never "pixelate" by blurring down and back up with bilinear filtering. That prod
 ---
 
 ## Processing Pipeline
+
+**For a new scenario, process sprites with a build script on `tools/advkit`** (`advkit.sprites`: key, clean, split, scale, align, sheet; `advkit.pixgrid` in a pixel-art game), so every picture can be rebuilt the same way (tools/advkit/README.md; agent guide → Build Scripts). The node tool below is the quick path for a one-off single sprite:
 
 ```bash
 # 1. WebP → PNG (node-canvas may not decode WebP)
@@ -246,6 +251,34 @@ convert sprites/thing.png -background white -flatten /tmp/check_light.png
 Look for: blue/purple fringe, holes punched through the object (blue inside it got keyed), stray specks extending the bounding box, and enclosed regions that should be transparent (inside an eyelet, between rope loops) that stayed blue.
 
 Keep the processed PNG's real dimensions in the JSON: `frame_width` × `frame_height` must equal the trimmed frame size.
+
+---
+
+## Reference Pictures at True Size
+
+The biggest single fix for sprites that don't fit their room (Tilly, Isolation and The Harvest all paid for it): **Gemini draws a figure at whatever size the reference shows.** Before asking for a pose, a person or a prop the hero stands next to, make a reference picture yourself and attach it:
+
+1. Crop the room painting around where it happens.
+2. Paste the hero's real game sprite into it **at the size he is in the game at that spot**: `frame_height × character.scale × the floor's depth_scale at his feet` (in 960×720 units; ×2 for a 1920×1080 painting), feet on the same floor line the new figure will use. In a pixel-art game, at scale 2.0 on the room's grid.
+3. Draw thin guide lines at his head, chin and soles if the new figure must line up with him.
+4. Attach it to the prompt and say the ratio in words too ("the lid's front edge is at about her shoulder height").
+
+Tilly's first ride came back with her as tall as the rocking horse because the reference showed her that size; `sprites/raw/ref_pepper_and_tilly_v2.png` (true size) fixed it. Make the references with `advkit.refs.true_size(scenario, view, at=(x, y), layers=…, crop=…, zoom=2, guides=True)`, which reads `character.scale`, the frame and `walk_area.depth_scale` from the JSON (never a copied depth formula: it drifts when the floor changes), and keep them under `sprites/raw/` or `art_refs/`. When the pose comes back, check it in place with `node tools/preview-hotspots.mjs scenario.json <view> --pose <object id>` (the pose at its anchor beside a ghost of the hero at the spot he plays it from, with both heights printed). The agent guide's Showcase Recipe has the pose-sheet lessons that go with this.
+
+## Editing an Approved Painting (masks, never the edit itself)
+
+A Gemini ("Nano Banana") edit re-renders **every** pixel a little softer and sometimes repaints outside what it was asked to change (The Stasis Hold lost about 70% of its sharpness; Tilly's attic once lost a screen it was never asked to touch). So:
+
+1. **Make a mask yourself:** the original painting with the area to change filled pure magenta (#FF00FF). Attach the original and the mask, and say "Repaint ONLY the magenta area: <what goes there>. Keep everything else exactly as it is: same size, same framing."
+2. **Merge, don't install:** take only the masked area (feathered a little) from the edit and paste it into the original. `advkit.sprites.merge_edit(original, edit, box)` does a box; `scenarios/the-harvest/scripts/merge_bg_edit.py` also aligns an edit that came back rescaled or as a screenshot. In a pixel-art game, crop the edit to the original's size (never resample) and read it on the room's grid.
+3. **A state change becomes a sprite, not a second painting:** `advkit.sprites.changed_only(before, edit)` cuts out only what the edit changed (a door ajar, a lid open) as an RGBA sprite shown with `show_object`.
+4. **A thing the player can take is painted out of the background** (an edit) and becomes a sprite, or it stays on the shelf after pickup.
+
+Keep masks and raw edits under `backgrounds/edit_masks/` and `backgrounds/edit_raw/` (working files the packer leaves out).
+
+## Painted Facts: Reconcile the Painting With the Script
+
+When a painting arrives, look at it and list every countable or coloured fact the script, a widget or a clue relies on: buttons and their colours, balloons and their order, what sits on each shelf, how many bars, which way a door opens. Then **change the JSON and the lines to match the painting, or re-prompt**, before any line is recorded. Keep the list as a *Painted facts* table in `design.md`. Tilly's prompt asked for six buttons in six colours; the painting came back with eight (two yellows, two blues), and the keypad, the door's line and its recording all had to change after the fact.
 
 ---
 
@@ -496,13 +529,31 @@ Screenshot every frame class next to the character, and check the map hint in se
 A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
 
 - Turn on `setting.pixel_art` (`{ "width": 480, "height": 270 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 4x backgrounds when it scales them and everything goes soft.
-- **Gemini's "pixel art" is already pixel art on its own grid** (Isolation's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut (`scenarios/isolation/scripts/pixgrid.py`: `grid_of`, `sample`, `cells`).
+- **Gemini's "pixel art" is already pixel art on its own grid** (Isolation's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut: **`tools/advkit/pixgrid.py`** (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`; tested, documented in tools/advkit/README.md → Pixel-art games). Isolation's `scripts/pixgrid.py` is where it started. `advkit.sprites.pixelate()` averages and is not for pixel art (it refuses unless told `allow_average=True`).
 - Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Isolation's rooms come out at 480x270.
 - Sprites: pick the size in game pixels (scale k = target / frame height in raw pixels), fit the grid's phase on the whole raw sheet with that step (`grid_of(sheet, 1 / k)`), then read each frame's crop with its offset in the sheet, and draw it at `scale` 2.0 (one sprite pixel = one game pixel; 960 / 480). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 1.8: that makes its pixels a different size from the room's. For the same reason a pixel-art room has no `depth_scale`: non-integer scaling drops pixel rows and distorts faces.
 - Sprites cut from mask edits: crop Gemini's 1377-wide edit to 1376 (never resample it) and read it on the room's own grid, so its pixels land exactly on the room's (`build_state_sprites.py`).
 - The bigger the shrink, the more detail a centre sample can skip (a face 10 pixels high loses its glasses). Make small people bigger in the prompt's layout or accept it; don't blur it back.
 - Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Isolation's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
-- Check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
+- **Prove it by numbers, not by eye:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks that every background is a whole multiple of the game size and drawn in flat k×k blocks, and that every sprite's `scale` lands its pixels on whole game pixels with no soft edges (exit 1 otherwise). The validator also errors on a `depth_scale` in a pixel-art game and warns on an off-grid sprite scale. Headless browsers render in software and hide GPU blur, so a crisp screenshot proves nothing.
+- Then check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
+
+## Cover Pictures
+
+Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. `tools/advkit/cover.py` makes one from paintings you already have:
+
+```python
+from advkit.cover import collage, fit_height, hero
+hold = fit_height(Image.open('backgrounds/act1_stasis_hold.webp').convert('RGB'), 1080)
+hero(hold, 'sprites/character_idle.png', 12, 2, height=410 * 0.35 * 2, feet=(feet_x, feet_y), row=1)
+collage([(orbit, 0.62 * orbit.width), (hold, feet_x), (archive, 0.5 * archive.width)], 'covers/cover_collage.webp')
+```
+
+- `fit_height()` scales a painting to the cover's height (`nearest=True` for pixel art, so its pixels stay hard).
+- `hero()` draws one frame of a sprite sheet with its feet at a point, at a given height, with a soft contact shadow. Use his in-game height times the cover's scale (1080 / 540 = 2), and put his feet on open floor.
+- `collage()` cuts each panel on a slant around the x you give and divides them with a thin gold line.
+
+Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk, the Stasis Hold with the pilot, the Specimen Archive). Point `metadata.cover` at the result.
 
 ## Verifying In-Game
 
@@ -511,7 +562,7 @@ Do not report art as placed until you've seen it in the running game.
 1. Before installing, preview a raw image against the existing hotspots: `node tools/preview-hotspots.mjs <scenario.json> <view_id> --image new.webp`.
 2. `cd client && npm run dev`, then open `http://localhost:5173/?dev`. Dev mode skips the intro, shows hotspot outlines, and has a **Views** tab to teleport.
 3. `/editor.html` lets you drag sprites and hotspots, tune shadows, and export a position patch.
-4. For agents: drive the game with Playwright (Chromium is preinstalled in cloud sessions). Gotchas:
+4. For agents: drive the game with Playwright (Chromium is preinstalled in cloud sessions), or use the shared harness in `tools/playthrough/` (`play.cjs` plays a `route.json`, `tour.cjs` screenshots every state). Gotchas, for the framed layout that `?dev` and `?framed` give you (players get full screen):
    - The game viewport is the 960×540 element. Screen point = `(viewport.x + json_x, viewport.y + json_y × 0.75)`.
    - Click a sprite object at its visual center: `json_y − (frame_height × scale / 2) / 0.75`, not at `position`, which is its bottom edge.
    - There are no verb buttons. Right-click cycles **look → move → hand → talk**, and the default is look.
@@ -523,10 +574,13 @@ Do not report art as placed until you've seen it in the running game.
 
 ## Checklist
 
-- [ ] Prompt uses the template: pixel-art clauses, pure-blue background, no blue in the object, no shadow, one centered object
-- [ ] WebP converted to PNG, processed with `process-chromakey-sprite.mjs --padding 0`
+- [ ] Prompt uses the template for the game's art style (pixel-art clauses, or the room attached as the style for a storybook game), pure-blue background, no blue in the object, no shadow, one centered object
+- [ ] A true-size reference attached for anything the hero stands next to or becomes (poses)
+- [ ] Processed by the scenario's build script on advkit (or `process-chromakey-sprite.mjs --padding 0` for a one-off)
 - [ ] Checked on dark and light backdrops: no fringe, no holes, no stray specks
-- [ ] Looks like the same fidelity as the character (re-prompt or quantize if painterly)
+- [ ] The same fidelity as the hero: pixel art beside a pixel-art hero, the room's gouache beside a painted one (re-prompt if not)
+- [ ] Pixel-art game: `tools/check-pixel-art.py` passes
+- [ ] Painted facts (counts, colours, order) match the script, the widgets and the lines
 - [ ] `frame_width`/`frame_height` match the trimmed PNG; `scale` from the desired on-screen height
 - [ ] `position` is bottom-center for sprites (top-left for plain hotspots)
 - [ ] Placed on a surface, consistent with the object's description text

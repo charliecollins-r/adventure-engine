@@ -63,14 +63,33 @@ Paste each prompt into Gemini as written. Backgrounds are painterly gouache; ite
 
 ## Voice Recording Priorities
 
-34 lines are voiced (Aspyn, Eleven v4, one take each). Still to record, most important first (the exact texts are in
-`scripts/build_scenario.py`; a recorded clip is wired by its file name):
-1. The opening's lines 2 and 3 (the premise and "Okay, Tilly. Think!").
-2. The hints (the engine plays `ViewHint.voice` / `nudge_voice`): a child who can't read leans on the ? button.
-3. Grandpa through the door: a second voice, muffled as if from downstairs.
-4. The lock's first-miss and two-miss lines, "Left to right, just like reading!", the idea line ("Ooh! What if I tie
-   my magnet to my yo-yo?"), the drawing on the door, the drawing missed, Biscuit's "Even SHE is impressed!".
-5. The item replies and her catch-all lines.
+58 distinct clips are wired (Aspyn, Eleven v4, one take each; `audio.md` from `make.py play` lists every clip and every
+unvoiced line, counted from scenario.json, so it never drifts). New takes go in `scripts/voice_takes.json` and are
+installed by `make.py audio` (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`), and
+`build_scenario.py` attaches each clip to the line whose text matches exactly. Still to record, most important first:
+1. Grandpa through the door: a second voice, muffled as if from downstairs (the owner's call on the voice).
+2. The drawing's back note, the drawing held up to the lock, the item tip, the magnet hint's answer.
+3. The lantern and wall lamp lines, the item replies and her catch-all lines.
+
+## Every picture in the game and where its prompt is
+
+| Picture (raw file) | Made into | Prompt |
+| --- | --- | --- |
+| `backgrounds/source/attic_original.webp` | `backgrounds/attic.webp` (after the edits below) | section 1 above |
+| `backgrounds/chest_closeup.webp` | the chest close-up; `build_drawing_item.py`, `build_lid_lining.py` cut from it | section 2 above |
+| `items/magnet.png`, `yoyo.png`, `magnet_on_string.png`, `little_key.png` | the four item icons | sections 3 to 6 above |
+| `backgrounds/edit_raw/attic_door_open.webp`, `attic_no_yoyo.webp` | `door_open`, `yoyo_on_horse` (`build_paint_edits.py`) | "Bringing the Attic to Life" steps 4 and 5 |
+| `backgrounds/edit_raw/attic_no_magnet_glint.webp`, `attic_chest_open.webp` | `magnet_on_shelf`, `key_glint`, `chest_open` | "Pass 2 art" steps 1 and 2 |
+| `backgrounds/edit_raw/attic_no_pepper.webp` | `pepper_gone` (the floor under Pepper during the ride) | the Pass 2 mask edit: "Repaint ONLY the magenta area" with the rocking horse masked, painting the floor and wall behind it |
+| `sprites/raw/tilly_idle_raw.webp`, `tilly_walk_raw.webp` | `tilly_idle.png`, `tilly_walk.png` (`build_sprites.py`) | "Bringing the Attic to Life" prompts 2 and 3 |
+| `sprites/raw/tilly_talk_raw.webp` | the talk mouths | "Pass 2 art" step 3 |
+| `sprites/raw/biscuit_raw.webp`, `biscuit_loaf_raw.webp` | the old peek (retired), `biscuit_loaf.png` | prompt 1 above; the loaf: the same cat lying in a loaf on the pouf, attached `ref_pouf_and_biscuit.png` |
+| `sprites/raw/tilly_tug_raw.webp`, `tilly_sit_raw*.webp`, `tilly_climb_raw.webp`, `tilly_fish_raw.webp`, `tilly_ride_raw*.webp`, `tilly_ride_talk_raw.webp` | the poses (`build_sprites.py`) | the shared sprite ending in "Bringing the Attic to Life" plus the pose, with its true-size reference attached first (`ref_chest_and_tilly.png`, `ref_chair_and_tilly.png`, `ref_climb_chair.png`, `ref_crack_and_tilly.png`, `ref_pepper_and_tilly_v2.png`, `ref_ride_in_saddle.png`); the full texts of the later ones are in `reviews/tilly-and-the-attic-door/round-1.json` (tug) and `round-2.json` (ride) |
+| `sprites/raw/r2/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_ride_raw_v3.webp`, `tilly_raisin_raw.webp` | `build_poses_r2.py` | `reviews/tilly-and-the-attic-door/round-1.json` (walk-away) and `round-2.json` (Biscuit's trot, the ride), attached `ref_door_walkout.png`, `ref_pouf_to_door.png` |
+| `closeups/raw/win_cocoa_raw.webp` | `closeups/win_cocoa.webp` | `reviews/tilly-and-the-attic-door/round-2.json` (the cocoa kitchen) |
+
+The prompts not quoted here were written in chat with the owner before they were kept in the repo; from now on every
+new prompt goes in this table with its text.
 
 ## Bringing the Attic to Life (history: added after the first build)
 

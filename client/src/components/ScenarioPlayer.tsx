@@ -17,6 +17,7 @@ import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
+import { currentMusic } from '../engine/music';
 import { PortraitFrame } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
@@ -96,7 +97,7 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: '4px', cursor: 'pointer', zIndex: 55,
   },
   // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
-  fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'clip' },   // clip, not hidden: the blurred backdrop reaches 40 px past each edge, and a hidden box can still be scrolled (focus, a hint) — the picture jumped 40 px
   fsAmbient: {
     position: 'absolute', inset: '-40px', backgroundSize: 'cover', backgroundPosition: 'center',
     filter: 'blur(28px) brightness(0.32) saturate(1.2)', pointerEvents: 'none',
@@ -140,7 +141,8 @@ const styles: Record<string, CSSProperties> = {
     background: 'rgba(10,8,5,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '5px', cursor: 'pointer', whiteSpace: 'nowrap',
   },
   fsSoftPanel: {
-    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0) 78%)', borderRadius: '24px',
+    // a feathered dark pool behind the words: invisible on dark rooms, enough to keep them readable over a white hull
+    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.34) 45%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0) 82%)', borderRadius: '28px',
     textAlign: 'center', textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
   },
   fsMessagePanel: {
@@ -151,7 +153,7 @@ const styles: Record<string, CSSProperties> = {
   // open, the strip hangs from the same spot as the closed tab (so it never jumps out from under the mouse), wrapping
   // into more columns before the bottom of the picture
   fsItems: {
-    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,
+    position: 'absolute', right: 6, top: '14%', bottom: '11%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,   // ends above the room name and ? row
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
   // closed, the tab sits high on the right edge, under the ☰ menu, clear of things painted mid-wall on the right
@@ -353,17 +355,48 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // the item strip starts open (pinned) so it's in your face until you've used it; its ‹ button collapses it to the
   // tab, and clicking the tab pins it open again (hovering the tab only peeks)
   const [itemsPinned, setItemsPinned] = useState(true);
+  // The strip starts pinned open. Once it holds more than five items (a second column would grow over the room), it
+  // folds itself to its tab while the mouse is away, unless the player pinned it open himself (tab click or I).
+  const playerPinned = useRef(false);
+  const overItems = useRef(false);
   const itemsCloseTimer = useRef(0);
   const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
   const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsPinned((p) => !p); setItemsOpen(false); }
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsPinned((p) => { playerPinned.current = !p; return !p; }); setItemsOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
   }, []);
+  // setting.hotspot_reveal (default on): hold Tab (or Space, when no close-up, conversation or puzzle is open) to mark
+  // every thing in the room you can click; the ☰ menu's entry shows them for a few seconds.
+  const revealOn = scenario.setting.hotspot_reveal !== false;
+  const [revealHeld, setRevealHeld] = useState(false);
+  const [revealFlash, setRevealFlash] = useState(0);
+  const overlayOpenRef = useRef(false);
+  useEffect(() => {
+    if (!revealOn) return;
+    const isKey = (e: KeyboardEvent) => e.key === 'Tab' || (e.key === ' ' && !overlayOpenRef.current);
+    const down = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (!isKey(e) || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|BUTTON|SELECT/.test(t.tagName)) return;
+      e.preventDefault();
+      setRevealHeld(true);
+    };
+    const up = (e: KeyboardEvent) => { if (e.key === 'Tab' || e.key === ' ') setRevealHeld(false); };
+    const blur = () => setRevealHeld(false);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
+  }, [revealOn]);
+  useEffect(() => {
+    if (!revealFlash) return;
+    const t = window.setTimeout(() => setRevealFlash(0), 2600);
+    return () => window.clearTimeout(t);
+  }, [revealFlash]);
   // Real browser full screen (☰ menu or F); the controls fade while the mouse rests, so the painting has the screen.
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [hudIdle, setHudIdle] = useState(false);
@@ -568,9 +601,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const wakeViewRef = useRef<string | null>(null);   // the room he wakes in (the stand-up plays only there)
   useEffect(() => {
     if (!showIntro && wakeArmed && !eyeOpen && timingReady) {
       if (standupSet) {
+        wakeViewRef.current = engine.getCurrentView().id;
         engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
         bump();
       }
@@ -581,7 +616,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => {
     if (!eyeOpen || standingUp || !standupSet) return;
     const timer = setTimeout(() => {
-      engine.setCharacterOverride({ sprite_set: 'standup' });
+      // he gets up where he woke; if he is somewhere else by now (a jump, ?view=), he is simply standing there
+      if (engine.getCurrentView().id === wakeViewRef.current) engine.setCharacterOverride({ sprite_set: 'standup' });
       bump();
       setStandingUp(true);
     }, standupDelayMs);
@@ -665,7 +701,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Music: its own channel. It only changes when the track does, so it carries on across rooms.
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const [audioRun, setAudioRun] = useState(0);   // bumped by Restart: the music starts again even on the same track
-  const musicFile = (() => { const v = engine.getCurrentView(); return v.music !== undefined ? v.music : scenario.setting.music ?? null; })();
+  // re-read on every render, which every engine state change causes: setting.music_when turns the track on and off
+  const musicFile = currentMusic(engine);
   useEffect(() => {
     const cur = musicRef.current;
     if (cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
@@ -864,17 +901,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         stopVoice();
         voiceRef.current = audio;
         const locks = isLockVoice(file);
-        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); };
+        // a sequence beat waiting for this line (after_voice) carries on when it ends, fails or is refused
+        const ended = () => { engineRef.current.voiceEnded(file); bump(); };
+        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); ended(); };
+        audio.onerror = () => { if (locks) releaseLock(0); ended(); };
         if (locks) {
           setInputLocked(true);
-          audio.onerror = () => releaseLock(0);
           releaseLock(30000);   // never stuck: a clip that never ends still lets go
         }
       }
       // A voice the browser refuses to play (autoplay blocked: no click yet) never ends, so it must not hold input.
-      audio.play().catch(() => { if (isVoice && isLockVoice(file) && voiceRef.current === audio) releaseLock(0); });
+      audio.play().catch(() => { if (isVoice && voiceRef.current === audio) { if (isLockVoice(file)) releaseLock(0); engineRef.current.voiceEnded(file); } });
     },
-    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock],
+    [scenarioId, muted, stopVoice, routeVoice, trackMouth, isSpokenVoice, isLockVoice, releaseLock, bump],
   );
 
   useEffect(() => {
@@ -892,7 +931,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const frameRate = standupSet.frame_rate || 3;
     const duration = (standupSet.columns / frameRate) * 1000 + 200;
     const timer = setTimeout(() => {
-      engine.setCharacterOverride({ sprite_set: 'idle' });
+      if (engine.getCurrentView().id === wakeViewRef.current) engine.setCharacterOverride({ sprite_set: 'idle' });
       bump();
     }, duration);
     return () => clearTimeout(timer);
@@ -1716,6 +1755,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const messages = engine.getMessages();
   const inventory = engine.getInventory();
+  useEffect(() => {
+    if (!fullscreen || !itemsPinned || playerPinned.current || inventory.length <= 5) return;
+    const t = window.setInterval(() => { if (!overItems.current) setItemsPinned(false); }, 6000);
+    return () => window.clearInterval(t);
+  }, [fullscreen, itemsPinned, inventory.length]);
   // The "?" button glows after a minute with no new line and no new item: a player who is stuck may not know it's there.
   const [hintPulse, setHintPulse] = useState(false);
   const progressKey = `${messages.join('|')}#${inventory.length}`;
@@ -1844,6 +1888,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
+  overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   const ambientText = engine.getCurrentView().ambient_text ?? scenario.setting.ambient_text;
 
   const handleCloseupDismiss = useCallback(() => {
@@ -1910,6 +1955,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           imageSrc={resolveAsset(scenario.metadata.id, closeupImage)}
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(scenario.metadata.id, l))}
           onClose={handleCloseupDismiss}
+          lineShowing={engine.getMessages().length > 0}
         />
       )}
 
@@ -2132,6 +2178,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           labelRight={fullscreen ? 16 : 8}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
+          reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
         />
         </div>
         </div>
@@ -2358,6 +2405,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               }}>
                 {tipsOff ? 'Tips: off' : 'Tips: on'}
               </button>
+              {revealOn && (
+                <button data-reveal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setRevealFlash(Date.now()); }}>
+                  Show what I can click (Tab)
+                </button>
+              )}
               {journalOn && (
                 <button data-journal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
                   Journal (J)
@@ -2368,10 +2420,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && !endCardUp && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={itemsPinned ? undefined : closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+          {inventory.length > 0 && !endCardUp && !cinematicUp && (
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
@@ -2381,7 +2433,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 </button>
               ) : (
               <>
-              <button data-items-collapse onClick={() => { setItemsPinned(!itemsPinned); setItemsOpen(false); }} title={itemsPinned ? 'Hide items (I)' : 'Keep items open (I)'}
+              <button data-items-collapse onClick={() => { playerPinned.current = !itemsPinned; setItemsPinned(!itemsPinned); setItemsOpen(false); }} title={itemsPinned ? 'Hide items (I)' : 'Keep items open (I)'}
                 style={{ ...styles.fsItemsCollapse, fontSize: hudPx }}>
                 {itemsPinned ? 'Items ›' : 'Items 📌'}
               </button>

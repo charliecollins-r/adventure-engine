@@ -19,8 +19,9 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # pa
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
 ```
 
-`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 8.7 MB, under the 10 MB budget, from 16.4 MB as
-the files are. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
+`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.7 MB, under the 10 MB budget, from 16.4 MB as
+the files are. The options are in the scenario's `pack.json`, which the tool reads on every pack, so running
+`node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door` by hand makes the same package. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
 '^sprites/(tilly|biscuit)_'`: they are drawn at about a quarter of their size, where it doesn't show), the sprites
 laid over the painting stay pixel-identical (no seam), voices become mono 64 kbps and the music 128 kbps
 (`--compact-audio`). Check it with `node tools/check-package-in-browser.cjs packages/tilly-and-the-attic-door.zip`.
@@ -44,16 +45,17 @@ frame size or position they print changed.
 | --- | --- | --- |
 | `build_cover.py` | `backgrounds/attic.webp`, `sprites/tilly_idle.png` | `covers/cover.webp` (the Community card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py`) |
 | `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` |
-| `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the open chest with a glow, then without (2 frames; the sprite fades in over the closed chest) |
+| `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the lid pops open in a puff of light (3 frames, played once: a bright puff, a fading glow, the open chest), so the shut and open lids are never seen through each other |
 | `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
 | `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
-| `build_drawing_item.py` | `backgrounds/chest_closeup.webp` | `items/grandpas_drawing.png` and `closeups/grandpas_drawing.webp`, cut to the paper's own outline |
+| `build_drawing_item.py` | `backgrounds/chest_closeup.webp` | `items/grandpas_drawing.png` and `closeups/grandpas_drawing.webp`, cut to the paper's own outline (pins whole, the lid's stars cut away) with 6 px of transparent margin |
 | `build_sprites.py` | `sprites/raw/*` | Tilly's idle, walk and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf; the ride's and chair's full talk sheets go to `sprites/source/` and are cut down to mouth patches (`*_mouth.png`, spec in `talk_overlays.json`) |
 | `build_poses_r2.py` | `sprites/raw/r2/*`, `sprites/tilly_walk.png`, `sprites/tilly_fish.png` | `sprites/tilly_walk_away.png` (her back, for the walk-out), `sprites/biscuit_trot_a/b/c.png` and `scripts/biscuit_trot.json` (Biscuit following her out: where and when each sheet shows), `sprites/tilly_raisin.png` (the raisin kneel) |
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `build_win_cocoa.py` | `closeups/raw/win_cocoa_raw.webp` (the owner's painting) | `closeups/win_cocoa.webp`: the win card's picture |
 | `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop) |
 | `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops, the walk-out's paw pats and stair creak, and the rest |
+| `voice_takes.json` (read by `tools/advkit/voice.py`, the first step of `make.py audio`) | the raw takes in `audio/voice/source/r6/` | `audio/voice/<clip>.mp3` (silence trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip); `build_scenario.py` puts `voice` (and a hint's `nudge_voice`) on every line whose text matches, so a reworded line simply goes silent. An installed clip is left alone. |
 | `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely) |
 | `make_win_applause.py` | `audio/source/win.mp3` (the bare sting), `audio/source/applause_jppi_stu.flac` (CC BY 4.0) | `audio/win_applause.mp3`: the win sting with applause under it, about -18 LUFS |
 | `build_scenario.py` | the numbers the art scripts print | `scenario.json` (built on `tools/advkit`) |

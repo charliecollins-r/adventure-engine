@@ -18,6 +18,17 @@
  * Options: --grid (label 960x720 coordinates), --floor '[[x,y],...]' (preview a candidate floor),
  *   --ghosts (draw the player's idle sprite at sample spots across the floor, to check he never
  *   seems to stand on or in front of painted furniture), --clean (no hotspot boxes).
+ *
+ * --pose <id>[,<id>...]: draw each pose sprite (a hidden pass_through object a play_pose shows) as the game would,
+ *   its first frame at its anchor, with a half-see-through ghost of the hero standing at the walk_to of every object
+ *   whose interaction plays it: one picture to judge whether the pose is his size and nothing jumps.
+ *
+ * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture):
+ *   - with --mask <png> (the room painted with its open floor in pure magenta, or white-on-black; advkit.floors):
+ *     every floor edge point and inside point is at least --inset units (default 10) inside the painted floor;
+ *   - always (a LOOK note, not a failure: a hotspot box is not the thing's footprint): the floor reaching under the
+ *     base of a large object that is not a way out (a table, a bunk, a pod). Things that lie flat on the floor (the
+ *     top of their box is floor too: a drain, a grate) and layer "floor" are skipped. Check each note on --ghosts.
  */
 import { readFileSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
@@ -116,6 +127,75 @@ if (process.argv.includes('--ghosts') && wa?.floor && s.character) {
   }
   console.log(`ghosts at ${pts.length} spots`);
 }
+// --pose: pose sprites over a ghost of the hero where he stands to play them
+if (opt('--pose') && s.character) {
+  const ids = opt('--pose').split(',');
+  const ch0 = s.character, set = ch0.sprite_sets.idle || Object.values(ch0.sprite_sets)[0];
+  const heroSheet = await load(join(dirname(file), set.file));
+  const hfw = set.frame_width ?? ch0.frame_width, hfh = set.frame_height ?? ch0.frame_height, hsc = (set.scale ?? ch0.scale ?? 1) * (wa?.scale ?? 1);
+  const dsa = wa?.depth_scale;
+  const depthAt = (x, y) => { if (!dsa) return 1; let t; if (dsa.far_at && dsa.near_at) { const dx = dsa.near_at[0] - dsa.far_at[0], dy = dsa.near_at[1] - dsa.far_at[1]; t = ((x - dsa.far_at[0]) * dx + (y - dsa.far_at[1]) * dy) / ((dx * dx + dy * dy) || 1); } else t = (y - dsa.far_y) / ((dsa.near_y - dsa.far_y) || 1); return dsa.far + (dsa.near - dsa.far) * Math.max(0, Math.min(1, t)); };
+  const plays = (es, id) => (es || []).some((e) => (e.type === 'play_pose' && (e.object === id || (e.steps || []).some((st) => st.object === id))) || plays(e.then, id) || plays(e.else, id) || plays(e.effects, id) || (e.beats || []).some((b) => plays(b.effects, id)) || (e.choices || []).some((c) => plays(c.then, id)));
+  for (const id of ids) {
+    const o = objs[id]; if (!o?.sprite) { console.log(`--pose: no sprite object "${id}"`); continue; }
+    const sp = o.sprite, sh = await load(join(dirname(file), sp.file)), k = sp.scale ?? 1;
+    g.globalAlpha = 1;
+    g.drawImage(sh, 0, 0, sp.frame_width, sp.frame_height, o.position.x - (sp.frame_width * k) / 2, o.position.y * SY - sp.frame_height * k, sp.frame_width * k, sp.frame_height * k);
+    label(`${id} (pose)`, o.position.x - (sp.frame_width * k) / 2, o.position.y * SY - sp.frame_height * k, '#f472b6');
+    for (const owner of s.objects.filter((x) => (x.interactions || []).some((it) => plays(it.then, id)))) {
+      const w = owner.walk_to; if (!w) continue;
+      const hk = hsc * depthAt(w.x, w.y);
+      g.globalAlpha = 0.45;
+      g.drawImage(heroSheet, 0, 0, hfw, hfh, w.x - (hfw * hk) / 2, w.y * SY - hfh * hk, hfw * hk, hfh * hk);
+      g.globalAlpha = 1;
+      g.strokeStyle = '#f472b6'; g.beginPath(); g.moveTo(w.x, w.y * SY); g.lineTo(o.position.x, o.position.y * SY); g.stroke();
+      console.log(`pose ${id}: anchor (${o.position.x}, ${o.position.y}), ${Math.round(sp.frame_height * k)} px tall; the hero at ${owner.id}'s walk_to (${w.x}, ${w.y}) is ${Math.round(hfh * hk)} px tall`);
+    }
+  }
+}
+// --check: the floor by numbers (see the header)
+let checkProblems = null; const checkNotes = [];
+if (process.argv.includes('--check')) {
+  checkProblems = [];
+  const fl = wa?.floor;
+  if (!fl) checkProblems.push('no walk_area floor');
+  else {
+    const inside = (x, y, pts) => { let a = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) a = !a; } return a; };
+    const onFloor = (x, y) => inside(x, y, fl) && !(wa.blocked || []).some((b) => inside(x, y, b));
+    if (opt('--mask')) {
+      const mk = await load(opt('--mask'));
+      const mc = createCanvas(960, 720); const mg = mc.getContext('2d');
+      mg.drawImage(mk, 0, 0, 960, 720);
+      const px = mg.getImageData(0, 0, 960, 720).data;
+      const magentaShare = (() => { let n = 0; for (let i = 0; i < px.length; i += 16) if (px[i] > 195 && px[i + 2] > 195 && px[i + 1] < 100) n++; return n / (px.length / 16); })();
+      const isFloor = (x, y) => { const i = (Math.round(y) * 960 + Math.round(x)) * 4; return magentaShare > 0.005 ? px[i] > 195 && px[i + 2] > 195 && px[i + 1] < 100 : px[i] > 200 && px[i + 1] > 200 && px[i + 2] > 200; };
+      const inset = Number(opt('--inset') || 10);
+      const deep = (x, y) => { for (let a = 0; a < 16; a++) { const dx = Math.cos(a * Math.PI / 8) * inset, dy = Math.sin(a * Math.PI / 8) * inset; const qx = Math.min(959, Math.max(0, x + dx)), qy = Math.min(719, Math.max(0, y + dy)); if (!isFloor(qx, qy)) return false; } return isFloor(Math.min(959, x), Math.min(719, y)); };
+      const off = [];
+      for (let i = 0; i < fl.length; i++) {
+        const [x0, y0] = fl[i], [x1, y1] = fl[(i + 1) % fl.length]; const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 6));
+        for (let t = 0; t < n; t++) { const x = x0 + (x1 - x0) * t / n, y = y0 + (y1 - y0) * t / n; if (!deep(x, y)) off.push([Math.round(x), Math.round(y)]); }
+      }
+      for (let y = 0; y < 720; y += 18) for (let x = 0; x < 960; x += 18) if (onFloor(x, y) && !isFloor(x, y)) off.push([x, y]);
+      if (off.length) checkProblems.push(`${off.length} floor point(s) not ${inset} units inside the painted floor, e.g. ${off.slice(0, 6).map((p) => `(${p})`).join(' ')}`);
+      for (const [x, y] of off) { g.fillStyle = '#ff2d55'; g.fillRect(x - 3, y * SY - 3, 6, 6); }
+    }
+    const leads = (es) => (es || []).some((e) => e.type === 'set_view' || leads(e.then) || leads(e.else) || leads(e.effects) || (e.beats || []).some((b) => leads(b.effects)));
+    for (const id of view.objects) {
+      const o = objs[id]; if (!o || o.pass_through || o.initially_visible === false || o.layer === 'floor') continue;
+      if ((o.interactions || []).some((it) => leads(it.then))) continue;            // a way out may sit on the floor
+      let x0, y0, w, h;
+      if (o.sprite) { w = o.sprite.frame_width * (o.sprite.scale ?? 1); h = o.sprite.frame_height * (o.sprite.scale ?? 1) / SY; x0 = o.position.x - w / 2; y0 = o.position.y - h; }
+      else { x0 = o.position.x; y0 = o.position.y; w = o.size?.width ?? 0; h = o.size?.height ?? 0; }
+      if (w < 60 || h < 50) continue;                                               // small things lie on floors
+      const share = (f0, f1) => { let n = 0, hit = 0; for (let y = y0 + h * f0; y <= y0 + h * f1; y += Math.max(2, h * 0.05)) for (let x = x0 + w * 0.1; x <= x0 + w * 0.9; x += Math.max(3, w / 12)) { n++; if (onFloor(x, y)) hit++; } return [n, hit]; };
+      const [n, hit] = share(0.8, 0.98);
+      const [nt, ht] = share(0.02, 0.2);
+      if (nt && ht / nt > 0.5) continue;                                            // lies flat on the floor (a drain, a grate)
+      if (n && hit / n > 0.34) checkNotes.push(`the floor reaches under ${id}'s box (${Math.round(100 * hit / n)}% of its base): if that is a solid thing, he will look like he stands on it; pull the floor back or block it (a box drawn over open floor is fine)`);
+    }
+  }
+}
 const ch = view.character;
 if (ch && s.character && !clean) {
   const set = s.character.sprite_sets[ch.sprite_set] || {};
@@ -125,3 +205,9 @@ if (ch && s.character && !clean) {
 }
 writeFileSync(out, c.toBuffer('image/png'));
 console.log(`Wrote ${out}`);
+if (checkProblems) {
+  for (const p of checkProblems) console.log(`FLOOR  ${viewId}: ${p}`);
+  for (const p of checkNotes) console.log(`LOOK   ${viewId}: ${p}`);
+  console.log(checkProblems.length ? `${checkProblems.length} floor problem(s) in ${viewId}` : `floor of ${viewId}: ok`);
+  process.exit(checkProblems.length ? 1 : 0);
+}

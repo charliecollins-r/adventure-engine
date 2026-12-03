@@ -32,6 +32,8 @@
  * 128 kbps with its channels kept. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
  * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
  * biggest files.
+ * A scenario can keep its options in <scenario>/pack.json ({"args": [...]}), added after the command line's (which win);
+ * --no-pack-json ignores the file. pack.json itself is never packed.
  */
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'fs';
 import { join, dirname, relative, resolve, basename, sep } from 'path';
@@ -48,12 +50,21 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const flag = (name) => args.includes(name);
 const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>]');
+  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--budget <MB>] [--no-pack-json]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
 const jsonPath = join(dir, 'scenario.json');
 if (!existsSync(jsonPath)) { console.error(`No scenario.json in ${dir}`); process.exit(1); }
+// A scenario's own packing options: <scenario>/pack.json {"args": ["--compact-audio", ...]} is added after the command
+// line's (a flag given on the command line wins, since options are read from the first occurrence), so every route to
+// a package (make.py pack, this tool by hand, a CI job) packs it the same way. --no-pack-json ignores it.
+const packJson = join(dir, 'pack.json');
+if (existsSync(packJson) && !flag('--no-pack-json')) {
+  const extra = JSON.parse(readFileSync(packJson, 'utf8')).args || [];
+  args.push(...extra);
+  console.log(`pack.json: ${extra.join(' ')}`);
+}
 
 // ---- 1. the validator is the gate ---------------------------------------------------------------------------
 const vArgs = [join(ROOT, 'tools/validate-scenario.mjs'), jsonPath];

@@ -129,6 +129,9 @@ export interface Setting {
   music?: string;
   /** Music volume, 0..1. Default 0.3. */
   music_volume?: number;
+  /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
+   *  stop. Absent = always. A view's own `music` still overrides it. */
+  music_when?: Condition[];
   /** How the game opens after the intro: the eyes open (fade from black), sounds.intro_voice describes the room,
    *  and the player stands up (the `standup` sprite set) as the voice ends. */
   wake?: {
@@ -153,6 +156,10 @@ export interface Setting {
    *  through the four verbs) until the player has changed verbs three times. On by default whenever there is no
    *  tip-box tutorial; `false` turns it off. */
   verb_nudge?: boolean;
+  /** "Show me what I can click": holding Tab (or Space, when nothing else is open), or the ☰ menu's entry, marks every
+   *  thing in the room the player can click (a dot) and every way out (an arrow) for as long as it's held. Default
+   *  true; false turns it off. An object's `reveal: false` keeps a secret out of it. */
+  hotspot_reveal?: boolean;
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
@@ -611,6 +618,18 @@ export interface PoseStep {
   seconds: number;
 }
 
+/** sequence: one beat of a staged moment. It runs after the previous beat: first, when `after_voice` is true, once the
+ *  previous beat's voiced line has finished (or after the time it takes to read it, when the clip can't play), then
+ *  after `wait` more seconds. */
+export interface SequenceStep {
+  /** Seconds to wait before this beat (after the previous beat, or after its voice when `after_voice`). Default 0. */
+  wait?: number;
+  /** true = wait for the previous beat's voiced line to finish first, so re-recording a line never breaks the timing. */
+  after_voice?: boolean;
+  /** What this beat does. */
+  effects: Effect[];
+}
+
 export interface StandPoint {
   x: number;
   y: number;
@@ -708,6 +727,11 @@ export interface Effect {
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose. */
   steps?: PoseStep[];
+  /** sequence: the beats, in order (see SequenceStep). */
+  beats?: SequenceStep[];
+  /** sequence: stop the remaining beats if the player is no longer in this view when one is due. `true` = the view the
+   *  sequence started in. Default: the beats always run. */
+  in_view?: string | boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
@@ -881,6 +905,9 @@ export interface ScenarioObject {
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
   screen_feed?: ScreenFeed;
+  /** setting.hotspot_reveal: false keeps this thing out of the "show me what I can click" markers (a secret the player
+   *  should find by looking). Default true. */
+  reveal?: boolean;
 }
 
 /** object.screen_feed: a small live feed of another room, fitted into a painted screen. */

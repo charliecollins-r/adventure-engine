@@ -2,7 +2,8 @@
   items/grandpas_drawing.png      the inventory icon: the paper with its four balloons, tilted a touch, 256 px wide
   closeups/grandpas_drawing.webp  the drawing big, for looking at it from the Items strip (show_closeup)
 The paper is cut by its own outline (it sits a touch tilted on the lid, so a rectangle caught slivers of the blue lid
-and its stars): the biggest non-blue region in the crop, holes filled, eased in by a pixel.
+and its stars): the non-blue region at the centre of a crop wide enough that the pins aren't clipped, holes filled,
+eased in by a pixel, then trimmed to that outline plus 6 px of transparent margin (no lid fragments at the edges).
 Run from the scenario folder: python3 scripts/build_drawing_item.py (Pillow, NumPy, OpenCV)."""
 import cv2
 import numpy as np
@@ -11,24 +12,40 @@ from PIL import Image, ImageDraw, ImageFilter
 im = Image.open('backgrounds/chest_closeup.webp').convert('RGB')
 W, H = im.size
 X0, Y0 = int(326 * W / 960), int(122 * H / 720)            # the balloon_drawing hotspot's corner, in painting pixels
-paper = im.crop((X0 + 24, Y0 + 14, X0 + 458, Y0 + 294))      # the paper and its pins, with a little lid at the edges
+crop = im.crop((X0 + 4, Y0 - 6, X0 + 478, Y0 + 314))        # the paper and its pins, with lid all round (nothing clipped)
 
-def paper_mask(rgb):
-    """The paper's outline: the non-blue region at the crop's centre, its holes (the blue balloon) filled."""
-    px = np.asarray(rgb).astype(int)
-    nonblue = (px[..., 0] > px[..., 2] + 8).astype(np.uint8)   # cream paper and brass pins are warm; the lid is not
-    nonblue = cv2.morphologyEx(nonblue, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))   # cuts off a star tip touching it
+def _filled_centre(nonblue):
+    """The region at the crop's centre with its holes (the blue balloon) filled."""
     n, lab = cv2.connectedComponents(nonblue, connectivity=4)
     h, w = nonblue.shape
     keep = (lab == lab[h // 2, w // 2]).astype(np.uint8)
     holes = np.pad(keep, 1)                                   # a zero border, so the outside is one region
     cv2.floodFill(holes, np.zeros((h + 4, w + 4), np.uint8), (0, 0), 2)
-    holes = holes[1:-1, 1:-1]
-    m = (holes != 2).astype(np.uint8) * 255
-    m = cv2.erode(m, np.ones((3, 3), np.uint8))
+    return (holes[1:-1, 1:-1] != 2).astype(np.uint8)
+
+def paper_mask(rgb):
+    """The paper's outline: the warm region at the crop's centre, holes filled, limited to the convex hull of that
+    region without the lid's golden stars (so a star touching the paper's edge is cut away, but the yellow balloon
+    and the paper's own edge are kept)."""
+    px = np.asarray(rgb).astype(int)
+    nonblue = (px[..., 0] > px[..., 2] + 8).astype(np.uint8)   # cream paper and brass pins are warm; the lid is not
+    nonblue = cv2.morphologyEx(nonblue, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))   # cuts off a star tip touching it
+    whole = _filled_centre(nonblue)
+    star = (px[..., 1] > 80) & (px[..., 2] < 0.5 * px[..., 1]) & (px[..., 0] < 1.45 * px[..., 1])   # lit and shaded stars; pins are redder
+    nostars = nonblue.copy(); nostars[star] = 0
+    nostars = cv2.morphologyEx(nostars, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    core = _filled_centre(nostars)
+    hull = np.zeros_like(core)
+    cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero(core))], 1)
+    m = (whole & hull) * 255
+    m = cv2.erode(m.astype(np.uint8), np.ones((3, 3), np.uint8))
     return Image.fromarray(cv2.GaussianBlur(m, (0, 0), 0.8))
 
-PAPER = paper_mask(paper)
+CUT = paper_mask(crop)
+x0, y0, x1, y1 = CUT.point(lambda v: 255 if v > 8 else 0).getbbox()
+PAD = 6                                                      # transparent margin, so no pin or corner touches the frame
+box = (x0 - PAD, y0 - PAD, x1 + PAD, y1 + PAD)
+paper, PAPER = crop.crop(box), CUT.crop(box)
 
 big = paper.convert('RGBA'); big.putalpha(PAPER)
 big = big.resize((paper.width * 2, paper.height * 2), Image.LANCZOS)

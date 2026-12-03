@@ -1,11 +1,13 @@
 [
  {
-  "name": "cell-morning",
-  "effects": []
+  "name": "cell-morning"
  },
  {
   "name": "cell-evening",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -30,6 +32,9 @@
   "name": "cell-night",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "set_flag",
     "flag": "time",
     "value": "night"
@@ -51,6 +56,9 @@
  {
   "name": "cell-night-dummy",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -82,6 +90,9 @@
  {
   "name": "cell-night-kroll-passes",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -116,6 +127,9 @@
  {
   "name": "cell-night-grille-open",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -156,6 +170,9 @@
  {
   "name": "cell-night-kroll-near-miss",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -206,6 +223,9 @@
   "name": "yard-unbribed",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -222,6 +242,9 @@
  {
   "name": "yard-bribed",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -249,6 +272,9 @@
  {
   "name": "yard-drone",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -287,6 +313,9 @@
   "name": "yard-sock-on-roof",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -323,6 +352,9 @@
   "name": "showers-before",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -339,6 +371,9 @@
  {
   "name": "showers-after",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -389,6 +424,9 @@
   "name": "chow-hall",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -405,6 +443,9 @@
  {
   "name": "chow-hall-spoon-taken",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -429,6 +470,9 @@
  {
   "name": "chase-dark",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -455,6 +499,9 @@
  {
   "name": "chase-lit",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -486,6 +533,9 @@
  {
   "name": "chase-gate-open",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -527,6 +577,9 @@
   "name": "face-dunleavy",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "shoes_face"
    },
@@ -539,6 +592,9 @@
  {
   "name": "face-kroll",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "shoes_face"
@@ -553,6 +609,9 @@
   "name": "pose-bail",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "start_hiding"
    },
    {
@@ -564,6 +623,9 @@
  {
   "name": "pose-talk-at-bowl",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "start_hiding"
    },
@@ -577,6 +639,9 @@
   "name": "pose-lie-back",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "start_hiding"
    },
    {
@@ -588,6 +653,9 @@
  {
   "name": "pose-lie-side",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -618,6 +686,9 @@
   "name": "pose-slot",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "start_hiding"
    },
    {
@@ -630,6 +701,9 @@
   "name": "pose-crouch",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "start_hiding"
    },
    {
@@ -641,6 +715,9 @@
  {
   "name": "pose-saw",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -670,6 +747,9 @@
  {
   "name": "pose-crawl",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -710,6 +790,9 @@
   "name": "pose-mirror",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -733,6 +816,9 @@
  {
   "name": "pose-hook",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -761,6 +847,9 @@
  {
   "name": "death-extended-stay",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -794,6 +883,9 @@
  {
   "name": "death-count-off",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -838,6 +930,9 @@
   "name": "warning-ring-of-steel",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "set_flag",
     "flag": "time",
     "value": "night"
@@ -871,6 +966,9 @@
  {
   "name": "death-ring-of-steel",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -911,6 +1009,9 @@
   "name": "warning-lights-out",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "add_item",
     "item": "bent_spork"
    }
@@ -927,6 +1028,9 @@
  {
   "name": "death-lights-out",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "add_item",
     "item": "bent_spork"
@@ -949,6 +1053,9 @@
  {
   "name": "warning-lights-camera-lockdown",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -992,6 +1099,9 @@
  {
   "name": "death-lights-camera-lockdown",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -1041,6 +1151,9 @@
   "name": "warning-beep-beep",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -1072,6 +1185,9 @@
  {
   "name": "death-beep-beep",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -1110,6 +1226,9 @@
   "name": "death-food-fight",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -1142,6 +1261,9 @@
  {
   "name": "warning-steam-bath",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1180,6 +1302,9 @@
  {
   "name": "death-steam-bath",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1223,6 +1348,9 @@
  {
   "name": "win",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1273,8 +1401,66 @@
   "wait": 5000
  },
  {
+  "name": "win-marsh",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 12000
+ },
+ {
   "name": "win-end-card",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1329,6 +1515,9 @@
   "name": "death-bed-check",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "set_flag",
     "flag": "time",
     "value": "night"
@@ -1353,6 +1542,9 @@
  {
   "name": "death-shakedown",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1390,6 +1582,10 @@
     "do": "interact",
     "obj": "bunk",
     "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "Sleep till morning"
    }
   ],
   "wait": 14000
@@ -1397,6 +1593,9 @@
  {
   "name": "kite-decode",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "met_preacher",
@@ -1424,6 +1623,9 @@
  {
   "name": "night-kroll-flashlight",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1457,7 +1659,11 @@
  },
  {
   "name": "r4-door-look-yard-hour",
-  "effects": [],
+  "effects": [
+   {
+    "type": "stop_hiding"
+   }
+  ],
   "steps": [
    {
     "do": "interact",
@@ -1471,6 +1677,9 @@
   "name": "r4-dunleavy-calls-yard",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "set_flag",
     "flag": "say",
     "value": "none"
@@ -1482,6 +1691,9 @@
  {
   "name": "r4-preacher-behind-fence",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "hide_object",
     "object": "tray"
@@ -1506,6 +1718,9 @@
  {
   "name": "r4-kroll-torch-between-saws",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1555,6 +1770,9 @@
  {
   "name": "r4-goodbye-preacher",
   "effects": [
+   {
+    "type": "stop_hiding"
+   },
    {
     "type": "set_flag",
     "flag": "time",
@@ -1614,6 +1832,9 @@
   "name": "r4-tank-near-miss",
   "effects": [
    {
+    "type": "stop_hiding"
+   },
+   {
     "type": "hide_object",
     "object": "tray"
    },
@@ -1637,5 +1858,110 @@
     "label": "Get your own"
    }
   ]
+ },
+ {
+  "name": "bunk-night-choice",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "bunk-night-lie-still",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+   },
+   {
+    "do": "choose",
+    "label": "keep my ears open"
+   }
+  ],
+  "wait": 2500
+ },
+ {
+  "name": "pipe-goodbye-live",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   },
+   {
+    "type": "set_state",
+    "object": "toilet",
+    "state": "dry"
+   },
+   {
+    "type": "set_state",
+    "object": "vent_grille",
+    "state": "cut"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Grille's off"
+   }
+  ],
+  "wait": 1200
  }
 ]

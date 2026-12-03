@@ -154,6 +154,12 @@ An empty `when` array always passes — unconditional interactions fire regardle
 | `noise_below` | Noise level is below threshold | `threshold` |
 | `item_count` | Player has at least N items | `count` |
 | `widget_solved` | A puzzle widget has been solved | `widget` |
+| `patrol_near` / `patrol_active` | A patrol is near the player's room / mid-sweep anywhere | `patrol` |
+| `time_after` / `time_before` | The game clock is past / before a time | `seconds` |
+| `meter_below` / `meter_above` | A meter is below / above a threshold | `meter`, `threshold` |
+| `cycle_is` | A cycle is in a phase | `cycle`, `phase` |
+| `pursuer_near` | A pursuer is within N moves | `pursuer`, `threshold` |
+| `checkpoint_is` | The saved zone start is this checkpoint | `value` |
 | `killer_is` | Killer AI is in a specific state | *(stub — returns `false`)* |
 
 ### Composite Conditions
@@ -201,7 +207,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action |
 |------|--------|--------|
-| `message` | `text` | Display a message to the player |
+| `message` | `text` (+ `voice`, `style`, `lock_input`, `journal`, `portrait`, `position`) | Display a line; it is also logged in the journal |
 | `random_message` | `messages[]` | Pick and display a random message from the list |
 
 **State mutation:**
@@ -220,16 +226,22 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action |
 |------|--------|--------|
-| `set_view` | `view` | Navigate to a different view (pushes current to history stack) |
+| `set_view` | `view`, `at`, `sound` | Navigate to a different view (pushes current to history stack) |
+| `traverse` | `path`, `seconds`, `sprite_set` | Carry the character along a fixed route (a rope, a jump) |
 
 **Presentation:**
 
 | Type | Fields | Action |
 |------|--------|--------|
 | `set_animation` | `object`, `value` | Change or clear (`""`) an object's hotspot animation |
-| `show_closeup` | `image` | Show a detail image in a dismissable overlay |
+| `show_closeup` | `image`, `layers` | Show a detail image in a dismissable overlay |
+| `play_cutscene` | `cutscene`, `wake`, `then` | Play a named cinematic from `setting.cutscenes` |
+| `camera_zoom` | `focus`, `zoom`, `seconds` | Push the room's camera in on a point |
+| `visual_cue` | `cue`, … | A screen cue: shake, red pulse, flash, flicker, dim, `fade_to_black` |
+| `add_score` | `points`, `id` | Add to the score |
+| `play_animation` | `object` | Restart an object's sprite from its first frame |
 | `show_dialogue` | `prompt`, `choices[]` | Open a branching dialogue |
-| `open_widget` | `widget` | Open a puzzle widget overlay (keypad) |
+| `open_widget` | `widget` | Open a puzzle widget overlay (keypad, rhythm) |
 | `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` | Override the character sprite placement |
 | `play_sound` | `sound` | Queue a sound (a `setting.sounds` key or a file path) |
 | `equip_item` / `unequip_item` | `item` | Equip/unequip a `wearable` item overlay on the character |
@@ -245,23 +257,27 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action |
 |------|--------|--------|
-| `game_over` | `result` (win/lose), `reason` | End the game with a message |
+| `game_over` | `result` (win/lose), `reason`, `title`, `sound`, `voice`, `image`, `celebrate` | End the game: a win card or the death curtain |
 | `advance_phase` | `phase` | Move to a new phase, run its `on_enter` effects |
-| `start_hiding` | *(none)* | Player enters hiding |
+| `start_hiding` | `object`, `at` (optional) | Player enters hiding, optionally shown as a pose |
+| `play_pose` | `object`+`seconds` or `steps`, `also`, `hide_player`, `then` | Play a pose in the hero's place, then bring him back and run `then` |
 | `stop_hiding` | *(none)* | Player exits hiding |
 
 **Temporal and conditional:**
 
 | Type | Fields | Action |
 |------|--------|--------|
-| `delay_then` | `seconds`, `effects[]` | Run nested effects after a delay via `setTimeout` |
+| `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` |
+| `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount`, `to` | Change meters |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` | Save or forget a zone start |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Move a pursuer |
+| `sense` | `radius`, `kinds` | Name what is within N screens |
 | `conditional_effect` | `when[]`, `then[]`, `else[]` | Branch: if conditions met, run `then`; otherwise `else` |
 
 **Stub (no-op, pending implementation):**
 
 | Type | Purpose |
 |------|---------|
-| `visual_cue` | Screen effects (flicker, shake) |
 | `trigger_event` | Activate a scenario event |
 
 ### Branching Effects: conditional_effect
@@ -333,7 +349,7 @@ Interactions are searched **in order**. The first one whose verb matches, whose 
 
 ### Concrete Example
 
-From The Lighthouse Keeper — the ankle chain has multiple look interactions gated on different states:
+An ankle chain in a cell has several look interactions, each gated on a different state:
 
 ```json
 {
@@ -375,6 +391,8 @@ private checkGameEndConditions(): void {
 ---
 
 ## View Navigation
+
+![View stack and coordinate system](images/view-navigation.svg)
 
 Views are the screens of the game. Each view has a unique `id`, an optional background image, and a list of object IDs (references into the top-level `objects` array).
 
@@ -453,7 +471,7 @@ There are no verb buttons: right-clicking the viewport cycles look → move → 
 
 ### Why Four
 
-Every physical manipulation (push, pull, open, close, turn, flip, take) maps to `hand`. The schema analysis across all 13 scenarios confirmed zero usage of `push`, `pull`, `open`, or `close` as separate verbs — authors naturally use `hand` for all physical interaction. Navigation got its own `move` verb so exits are distinct from things you touch. Four verbs is the sweet spot: enough expressiveness for complex puzzles, simple enough for intuitive play.
+Every physical manipulation (push, pull, open, close, turn, flip, take) maps to `hand`. The schema analysis across the original 13 design scenarios confirmed zero usage of `push`, `pull`, `open`, or `close` as separate verbs — authors naturally use `hand` for all physical interaction. Navigation got its own `move` verb so exits are distinct from things you touch. Four verbs is the sweet spot: enough expressiveness for complex puzzles, simple enough for intuitive play.
 
 ### Using Items
 
@@ -483,32 +501,25 @@ When no interaction matches, the engine picks a random line from a small pool pe
 
 ## The React Layer
 
-`ScenarioPlayer` orchestrates the UI. (`VerbBar.tsx` and `MessagePanel.tsx` are still in the repo but no longer rendered.) The full component list is in [TECHNICAL_DEEP_DIVE.md → The React Layer](../TECHNICAL_DEEP_DIVE.md#the-react-layer).
+`ScenarioPlayer` orchestrates the UI. Players get a full-screen layout (the picture scaled to the window, small pop-overs at its edges); `?dev` and `?framed` keep a framed layout with a title bar and panels under the picture. (`VerbBar.tsx` and `MessagePanel.tsx` are still in the repo but no longer rendered.) The full component list is in [TECHNICAL_DEEP_DIVE.md → The React Layer](../TECHNICAL_DEEP_DIVE.md#the-react-layer).
 
 ### Component Tree
 
 ```
 ScenarioPlayer
-├── IntroSequence (paged intro text, before play)
-├── Title Bar
-│   ├── Scenario Title + NoiseIndicator (color-coded progress bar)
-│   ├── DEV / Debug / Mute toggles
-│   └── Exit Button
-├── Game Area (960px wide)
-│   ├── GameView (960×540 viewport)
-│   │   ├── Background Image (<img> with object-fit: cover)
-│   │   ├── AmbientCanvas (per-view ambient lighting)
-│   │   ├── CharacterSprite
-│   │   ├── SpriteObject / Object Hotspots (positioned <div>s)
-│   │   ├── Cursor Label (active verb / "Use {item} on...")
-│   │   ├── Back Button (views with back_label)
-│   │   └── Room Name Label
-│   ├── Hint "?" button
-│   └── EyeOpenTransition
-├── Items tab → InventoryPanel, then messages / ambient text (below the viewport)
-├── CloseupOverlay, DialogueOverlay, KeypadWidget
-├── Game Over Overlay (when gameOver ≠ null)
-└── DevPanel (?dev)
+├── IntroCinematic (intro_scenes and cutscenes, inside the picture) / IntroSequence (paged intro_text)
+├── Stage (16:9, scaled to the window)
+│   └── GameView (960×540 picture)
+│       ├── Background image, AmbientCanvas (ambient lighting)
+│       ├── SpriteObject / object hotspots, CharacterSprite (+ TetherLine)
+│       ├── CctvFeed (security feeds and live monitors)
+│       ├── Back button, exit hint pill
+│       └── EyeOpenTransition (the wake-up)
+├── HUD pop-overs: clock and meters, status line, ☰ menu, VerbNudge, Items strip (InventoryPanel), hint "?" and room name
+├── Subtitles (with PortraitFrame)
+├── CloseupOverlay, DialogueOverlay, KeypadWidget, RhythmWidget, Journal
+├── EndScreen (win card or death curtain)
+└── DevPanel (?dev, framed layout)
 ```
 
 ### ScenarioPlayer — The Orchestrator
@@ -533,13 +544,13 @@ Renders the 960×540 viewport:
 
 1. **Background image** — loaded through `resolveAsset(scenarioId, background_file)` with `object-fit: cover`. Falls back to the scenario's `room_style.background_color` if no image exists or loading fails (an `onError` handler hides broken images)
 2. **Object hotspots** — positioned `<div>` elements at scaled coordinates, transparent over painted art (outlined only in debug mode). Objects with a `sprite` are drawn by `SpriteObject`
-3. **Cursor label** — top-right indicator showing the active verb or "Use {item} on..."
+3. **Cursors** — a pixel-art cursor per verb (`cursors.ts`); a selected item becomes the cursor (`itemCursor.ts`)
 4. **Back button** — top-left on views with a `back_label`
 
 ### InventoryPanel and Messages
 
-- **InventoryPanel** — horizontal scrolling row in a collapsible tray below the viewport, with item icons. Click selects for use; double-click / right-click examines.
-- **Messages** — drawn by `ScenarioPlayer` below the inventory. Falls back to `ambient_text` when empty. Click dismisses.
+- **InventoryPanel** — in full screen, a strip of item icons with names on the right edge that folds into an Items tab; in the framed layout, a tray below the picture. Click selects for use; double-click / right-click examines.
+- **Messages** — in full screen, subtitles over the bottom of the picture (`setting.subtitle_style`, `subtitle_max_lines`), fading after their reading time or voice; every line also goes to the journal. In the framed layout they sit below the inventory.
 
 ### NoiseIndicator
 
@@ -589,7 +600,7 @@ An object at JSON position `(480, 360)` renders at pixel `(480, 270)` in the vie
 - **4:3 authoring ratio** is more natural for placing objects than 16:9
 - **The 0.75 Y scale** compresses gracefully without distorting hit targets
 - **Background images** use `object-fit: cover` so any resolution works (1920×1080 recommended)
-- **Matches real scenario data** — coordinate ranges across all 13 scenarios span x: 50–950, y: 30–720
+- **Matches real scenario data** — coordinate ranges across the original 13 design scenarios span x: 50–950, y: 30–720
 
 ---
 
@@ -624,7 +635,7 @@ A scenario JSON has this top-level structure:
 - **Interactions are ordered** — the engine takes the first match, so more specific conditions come before general fallbacks.
 - **Objects and items are global** — they exist at the scenario level, not scoped to views. Views list which objects they display.
 
-For the full 1700+ line specification with all field definitions and 30 design patterns, see [SCENARIO_SCHEMA.md](SCENARIO_SCHEMA.md).
+For the full specification with all field definitions and 30 design patterns, see [SCENARIO_SCHEMA.md](SCENARIO_SCHEMA.md).
 
 ---
 
@@ -730,7 +741,7 @@ A typical scenario uses 8–12 of the 30 patterns. That's over **30 million uniq
 
 ## Future Systems
 
-These systems are fully specified in the [schema](SCENARIO_SCHEMA.md) and referenced by all 13 scenario JSONs, but are not yet (or only partly) implemented in the engine.
+These systems are specified in the [schema](SCENARIO_SCHEMA.md). Events are now complete; puzzle widgets and the killer AI are only partly implemented.
 
 ### Events System
 
@@ -745,9 +756,9 @@ interface ScenarioEvent {
 }
 ```
 
-Condition triggers are implemented: the engine checks every event after each player action and fires it when its trigger becomes true (`one_shot` events once). Timer triggers (`time_after`) still need the game clock.
+Both kinds of trigger are implemented: the engine checks every event after each player action and fires it when its trigger becomes true (`one_shot` events once), and events whose triggers read the game clock (`time_after`, `time_before`) are also checked as the clock runs.
 
-Events enable atmospheric moments ("The lights flicker at the 2-minute mark"), story reveals ("After three puzzles, the phone rings"), and time pressure ("Killer starts patrolling after 5 minutes"). All 13 scenarios define events.
+Events enable atmospheric moments ("The lights flicker at the 2-minute mark"), story reveals ("After three puzzles, the phone rings"), and time pressure. For timed danger, top-level `patrols` sweep rooms on the game clock.
 
 ### Puzzle Widgets
 
@@ -765,9 +776,11 @@ interface PuzzleWidget {
 }
 ```
 
-All 13 scenarios define at least one puzzle widget. The `keypad` type is implemented as an overlay (`KeypadWidget.tsx`): an `open_widget` effect opens it, `on_solve` / `on_fail` / `on_max_fail` effects run from the engine, and the `widget_solved` condition reads the result (a widget with `"presentation": "overlay"` needs no `position`/`size`/`view`). Dials, combination locks, toggle panels and sequence puzzles are still unrendered.
+The `keypad` and `rhythm` types are implemented. The keypad is as an overlay (`KeypadWidget.tsx`): an `open_widget` effect opens it, `on_solve` / `on_fail` / `on_max_fail` effects run from the engine, and the `widget_solved` condition reads the result (a widget with `"presentation": "overlay"` needs no `position`/`size`/`view`). Dials, combination locks, toggle panels and sequence puzzles are still unrendered.
 
 ### Killer AI
+
+![Killer AI state machine (designed, not implemented)](images/killer-state-machine.svg)
 
 An optional AI antagonist with patrol timers, noise-based detection, search behaviors, and personality-driven dialogue:
 
@@ -788,7 +801,7 @@ interface Killer {
 }
 ```
 
-Phases modify killer behavior — early phases have longer intervals and lower thoroughness, while late phases have aggressive, nearly unavoidable patrols. Currently stubbed: the `killer_is` condition returns `false`. When implemented, killer AI may run server-side for competitive multiplayer.
+Phases modify killer behavior — early phases have longer intervals and lower thoroughness, while late phases have aggressive, nearly unavoidable patrols. Currently stubbed: the `killer_is` condition returns `false`. Today patrols, pursuers and sensing patrols cover hunting the player. When implemented, killer AI may run server-side for competitive multiplayer.
 
 ### Multiplayer
 

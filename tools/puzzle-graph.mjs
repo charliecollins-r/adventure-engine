@@ -43,6 +43,7 @@ const gated = {};
   const scan = (effects, n) => { for (const e of effects || []) {
     if (e.type === 'set_view') (entries[e.view] ||= []).push(n);
     for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) scan(e[k], n + (k === 'then' && e.type === 'conditional_effect' ? 1 : 0));
+    for (const b of e.beats || []) scan(b.effects, n);
     for (const ch of (e.dialogue || e).choices || []) scan(ch.then, n);
   } };
   for (const o of s.objects || []) for (const it of o.interactions || []) scan(it.then, (it.when || []).length + (it.item ? 1 : 0));
@@ -73,6 +74,7 @@ function walk(effects = [], ctx) {
       continue;
     }
     for (const k of ['then', 'effects']) if (Array.isArray(e[k])) walk(e[k], ctx);
+    for (const b of e.beats || []) walk(b.effects, ctx);
     const d = e.type === 'show_dialogue' ? (e.dialogue || e) : null;
     for (const ch of d?.choices || []) {
       const sub = { id: `${ctx.id}>${actions.length}`, label: `${ctx.label} › “${(ch.label || '').slice(0, 40)}”`,

@@ -4,17 +4,21 @@
     python3 scenarios/the-harvest/scripts/make.py all          # art, audio, opening, maze, check, prove (not play)
     python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
+    python3 scenarios/the-harvest/scripts/make.py first_floor  # scripts/first_floor/ (the opening's rooms aside, every first-floor room) into scenario.json
     python3 scenarios/the-harvest/scripts/make.py opening      # master the audio, then build_intro_v2.py into scenario.json (it measures the mastered clips)
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
-    python3 scenarios/the-harvest/scripts/make.py scenario     # opening + maze: every step that writes scenario.json
-    python3 scenarios/the-harvest/scripts/make.py check        # the validator (Act 1)
+    python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + opening + maze: every step that writes scenario.json
+    python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, then the validator (Act 1)
     python3 scenarios/the-harvest/scripts/make.py idempotence  # the scenario steps twice on a COPY: the 2nd run must change nothing
     python3 scenarios/the-harvest/scripts/make.py prove        # the soft-lock milestones (each exhaustive; the maze zones)
     python3 scenarios/the-harvest/scripts/make.py play         # every browser suite (dev server on :5173)
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
 
-scenario.json is part hand-written and part generated: these scripts patch it in place, and their order matters.
+scenario.json is generated in three parts, each patched in place: the first floor (scripts/first_floor/, written by
+build_first_floor.py), the opening (build_intro_v2.py) and the vent maze (build_vent_maze_v6.py); top-level metadata,
+setting and character are hand-owned. Edit the first floor's rooms in scripts/first_floor/, never in scenario.json.
+The order matters.
 build_vent_maze_v6.py regenerates every vent view and object, which brings back the old wording, the generic death
 sting and the metal footsteps, so the voice pass, the death sounds and the Gut's footsteps always run after it.
 `idempotence` proves the order is stable without touching the real file: it copies the whole scenario folder into a
@@ -32,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(SCN))
 REL = os.path.relpath(SCN, ROOT)                       # scenarios/the-harvest
 JSON = f'{REL}/scenario.json'
 PY = sys.executable
+os.environ.setdefault('ADVKIT_TOOLS', os.path.join(ROOT, 'tools'))   # scripts/first_floor/ builds on tools/advkit, also in a temp copy
 
 def run(cmd, cwd):
     t = time.time()
@@ -71,6 +76,9 @@ def audio():
         run([PY, f'scripts/{script}'], SCN)
 
 # ---- the steps that write scenario.json, as functions of the folder they work in (the real one or a copy) -------
+def first_floor_json(scn):
+    run([PY, 'scripts/build_first_floor.py'], scn)    # the first floor's rooms, items, events, patrols from scripts/first_floor/
+
 def opening_json(scn):
     run([PY, 'scripts/build_intro_v2.py'], scn)        # cwd-relative: scenario.json, intro/audio clip lengths
 
@@ -80,6 +88,9 @@ def maze_json(scn):
     run(['node', 'tools/arrival-spots.mjs', js, '--views', 'act1', '--write'], ROOT)
     for script in ('apply_voice_pass.py', 'wire_death_sounds.py', 'wire_footsteps.py'):   # the maze build undoes these
         run([PY, f'scripts/{script}'], scn)
+
+def first_floor():
+    first_floor_json(SCN)
 
 def opening():
     # master first: build_intro_v2.py times the opening from the mastered clips' lengths (ffprobe), so a re-recorded
@@ -91,10 +102,12 @@ def maze():
     maze_json(SCN)
 
 def scenario():
+    first_floor_json(SCN)
     opening_json(SCN)
     maze_json(SCN)
 
 def check():
+    run([PY, 'scripts/build_first_floor.py', '--check'], SCN)   # no hand edits to the first floor in scenario.json
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
 
 # ---- idempotence: everything on a copy ----------------------------------------------------------------------------
@@ -159,10 +172,10 @@ def idempotence():
         shutil.copytree(SCN, copy, ignore=SKIP)        # copy2: keeps mtimes (apply_voice_pass compares recording times)
         committed = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read()
         print('\n=== run 1 (on the copy) ===')
-        opening_json(copy); maze_json(copy)
+        first_floor_json(copy); opening_json(copy); maze_json(copy)
         first, h1 = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read(), _hashes(copy)
         print('\n=== run 2 (on the copy) ===')
-        opening_json(copy); maze_json(copy)
+        first_floor_json(copy); opening_json(copy); maze_json(copy)
         second, h2 = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read(), _hashes(copy)
 
         print('\n=== result ===')
@@ -213,9 +226,9 @@ def prove():
 def play():
     run(['node', 'run-all.cjs'], os.path.join(SCRIPTS, 'playthrough'))
 
-STEPS = {'art': art, 'audio': audio, 'opening': opening, 'maze': maze, 'scenario': scenario, 'check': check,
+STEPS = {'art': art, 'audio': audio, 'first_floor': first_floor, 'opening': opening, 'maze': maze, 'scenario': scenario, 'check': check,
          'idempotence': idempotence, 'prove': prove, 'play': play}
-ALL = ['art', 'audio', 'opening', 'maze', 'check', 'prove']
+ALL = ['art', 'audio', 'first_floor', 'opening', 'maze', 'check', 'prove']
 
 if __name__ == '__main__':
     args = sys.argv[1:]
@@ -225,8 +238,8 @@ if __name__ == '__main__':
     if bad:
         sys.exit(f'unknown step: {", ".join(bad)} (steps: all, {", ".join(STEPS)})')
     names = set(ALL if 'all' in args else args)
-    if 'scenario' in names and names & {'opening', 'maze'}:   # scenario is opening + maze: never run a step twice
-        names = (names - {'scenario'}) | {'opening', 'maze'}
+    if 'scenario' in names and names & {'first_floor', 'opening', 'maze'}:   # scenario is all three: never run a step twice
+        names = (names - {'scenario'}) | {'first_floor', 'opening', 'maze'}
     for name in [n for n in STEPS if n in names]:
         print(f'\n=== {name} ===', flush=True)
         STEPS[name]()

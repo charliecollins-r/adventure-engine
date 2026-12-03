@@ -209,6 +209,11 @@ An empty `when` array always passes — unconditional interactions fire regardle
 | `any_of` | Logical OR — at least one sub-condition must pass | `conditions[]` | Implemented |
 | `widget_solved` | A puzzle widget has been solved | `widget` | Implemented |
 | `patrol_near` | A patrol is about to come into, or is in, the player's room | `patrol` | Implemented |
+| `meter_below` / `meter_above` | A meter's value is below / above a threshold | `meter`, `threshold` | Implemented |
+| `cycle_is` | A cycle is in a phase right now | `cycle`, `phase` | Implemented |
+| `patrol_active` | A patrol is mid-sweep anywhere | `patrol` | Implemented |
+| `pursuer_near` | A pursuer is within `threshold` moves | `pursuer`, `threshold` | Implemented |
+| `checkpoint_is` | The saved zone start is this checkpoint | `value` | Implemented |
 | `killer_is` | Killer AI is in a specific state | *(stub)* | **Stub — returns `false`** |
 | `time_after` / `time_before` | Game clock past / before a time | `seconds` | Compares `_clock`; `advanceClock` runs `runEvents()` when any event trigger reads the clock |
 
@@ -252,7 +257,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `message` | `text` | Display a message to the player | Implemented |
+| `message` | `text`; `voice`, `style`, `spoken`, `static`, `lock_input`, `journal`, `portrait`, `position` | Display a line (logged to the journal; `lineStyles`, `topLines` and the lock list are read by `ScenarioPlayer`) | Implemented |
 | `random_message` | `messages[]` | Pick and display a random message from the list | Implemented |
 
 **State Mutation:**
@@ -299,23 +304,30 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
 | `set_animation` | `object`, `value` | Change or clear (`""`) an object's `visual.animation` | Implemented |
-| `show_closeup` | `image` | Show a detail image in a dismissable overlay | Implemented |
+| `show_closeup` | `image`, `layers` | Show a detail image in a dismissable overlay (`getCloseupLayers()`) | Implemented |
+| `camera_zoom` | `focus`, `zoom`, `seconds` | Push the room's camera in on a point (`takeCameraZoom()`; ScenarioPlayer's `fxCam`, `data-camera-zoom`) | Implemented |
+| `visual_cue` | `cue` (`shake`, `red_pulse`, `flash`, `flicker`, `dim`, `fade_to_black`), `shake`, `color`, `seconds`, `hold`, `fade_back` | Sets the same screen cue as a patrol's `warn_cue` (`takeScreenCue()`); `fade_to_black` carries a `fade` {down, hold, up} | Implemented |
+| `play_cutscene` | `cutscene`, `wake`, `then` | Queue a `setting.cutscenes` cinematic (`getCutscene()`, `finishCutscene()`) | Implemented |
+| `traverse` | `path`, `seconds`, `sprite_set`, `facing`, `at` | Move the character to the route's end and queue the route (`takeTraverse()`) | Implemented |
 | `show_dialogue` | `prompt`, `choices[]` | Open a branching dialogue | Implemented |
-| `open_widget` | `widget` | Open a puzzle widget overlay (only `keypad` is rendered) | Implemented |
+| `open_widget` | `widget` | Open a puzzle widget overlay (`keypad` and `rhythm` are rendered) | Implemented |
 | `play_sound` | `sound` | Queue a sound: a key of `setting.sounds`, or a path in the scenario folder | Implemented |
 
 **Temporal and Conditional:**
 
 | Type | Fields | Action | Status |
 |------|--------|--------|--------|
-| `delay_then` | `seconds`, `effects[]` | Run nested effects after a delay via `setTimeout` | Implemented |
+| `delay_then` | `seconds`, `effects[]`, `chain` | Run nested effects after a delay via `setTimeout` (cancelled by the epoch; `chain` also by a room change or a newer chain) | Implemented |
+| `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount`/`value`, `to` | Change meters (`changeMeter()`) | Implemented |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo` | Save or forget a zone start | Implemented |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Move a pursuer | Implemented |
+| `sense` | `radius`, `bonus`, `kinds`, `text` | Name what is within N screens (`sense()`) | Implemented |
 | `conditional_effect` | `when[]`, `then[]`, `else[]` | If/else branching on runtime conditions | Implemented |
 
 **Stub (no-op, pending implementation):**
 
 | Type | Purpose | Status |
 |------|---------|--------|
-| `visual_cue` | Screen effects (shake, red_pulse, flash, flicker, dim) | Sets the same screen cue as a patrol's `warn_cue` (`takeScreenCue()`) |
 | `trigger_event` | Activate a scenario event | No-op (condition-triggered events run automatically) |
 
 ### Recursive Effects
@@ -393,6 +405,8 @@ node tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 
 ```
 
 Meters are part of the state (every move can cost them), cycles always read their first phase (the player can wait for an in-breath), patrols and pursuers are off (they run on real time and only kill; checkpoints recover), and `setting.actions` are actions like any other. `--from-dev-skip` starts from the state `setting.dev_skip` sets up, to search one section (the vent maze) on its own.
+
+**Scaling.** Each state is a few dozen packed bytes (varint codes per variable, bit sets for items and visibilities) in byte arenas with their own hash index; the graph lives in typed arrays. The search goes layer by layer over **one-way variables** (a flag or state only ever set to one value, an object only shown or only hidden, an item only gained or only lost): a move never lowers the number of done one-way variables, so a finished layer can't be reached again and its visited set is freed. It is exact: a variable caught going back is dropped and the search restarts, and `--no-layers` cross-checks. `--goal win` stops on any winning `game_over`; `--max` raises the state cap (default 2,000,000); `--exclude` leaves views out. Tests: `node --test tools/test/softlock-search.test.mjs`.
 
 ---
 
@@ -501,32 +515,27 @@ Win conditions are checked first — if both a win and lose condition are true s
 
 ```
 App
-├── ScenarioLoader (reads scenarios/manifest.json; auto-launches a single scenario)
-└── ScenarioPlayer (game orchestrator)
-    ├── IntroCinematic (setting.intro_scenes: animated intro on one canvas, before play)
-    ├── IntroSequence (paged setting.intro_text, before play, when there is no cinematic)
-    ├── Title Bar
-    │   ├── Scenario Title + NoiseIndicator
-    │   ├── DEV toggle (?dev only), Debug toggle
-    │   ├── Mute Button (when any ambient_audio is present)
-    │   └── Exit Button
-    ├── Game Area (960px wide)
-    │   ├── GameView (960x540 viewport)
-    │   │   ├── Background Image (view.background_fit, default cover)
-    │   │   ├── AmbientCanvas (view.ambient_lighting glow)
-    │   │   ├── CharacterSprite (per-view placement + set_character override + shadow; the `talk` set while talkSignal is set)
-    │   │   ├── Cursor Label (active verb / "Use {item} on...")
-    │   │   ├── Back Button (top-left, views with back_label)
-    │   │   ├── SpriteObject / hotspot divs (with glimmer/pulse animations)
-    │   │   └── Room Name Label (bottom-right)
-    │   ├── Hint "?" button (bottom-right)
-    │   └── EyeOpenTransition (fade from black, with the stand-up animation)
-    ├── Below the viewport: "Items" toggle → InventoryPanel (ItemIcon / icon_file), then messages or ambient text
-    ├── CloseupOverlay (show_closeup)
-    ├── DialogueOverlay (show_dialogue)
-    ├── KeypadWidget (open_widget, keypad type)
-    ├── Game Over Overlay
-    └── DevPanel (?dev, side-by-side)
+├── ScenarioLoader (main menu: two doors, Play an adventure → Community page of AdventureCards, Build your own → Build page with BuildMatrix; loads packages via packageLoader)
+│   └── DocsViewer (?docs=…, the guides rendered in the app)
+└── ScenarioPlayer (game orchestrator; full-screen layout for players, framed layout under ?dev / ?framed)
+    ├── IntroCinematic (setting.intro_scenes and play_cutscene, drawn inside the picture: `embedded`)
+    ├── IntroSequence (paged setting.intro_text, when there is no cinematic and no prologue)
+    ├── Stage (16:9, scaled to the window; CSS `zoom` instead of a transform for setting.pixel_art)
+    │   └── GameView (960x540 picture; enter_camera / camera_drift / camera_zoom transforms around it)
+    │       ├── Background image (view.background_fit, default cover) or labelled boxes when a view has no art
+    │       ├── AmbientCanvas (view.ambient_lighting; lighting_variants)
+    │       ├── SpriteObject (sprite objects: sync_cycle, frame_when, fade_in/out, Mouth / TalkOverlayPatch) and hotspot divs
+    │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
+    │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
+    │       ├── Exit hint pill (setting.exit_hints), back button (view.back_label)
+    │       └── EyeOpenTransition (setting.wake: black, eyes opening, the standup set)
+    ├── HUD pop-overs: clock and meters (top left), status_line chip, actions and ☰ menu (top right), VerbNudge, TutorialCoach,
+    │   Items tab and InventoryPanel strip (right edge), hint "?" and room name (bottom right)
+    ├── Subtitles (soft or band; PortraitFrame beside a line with a portrait)
+    ├── CloseupOverlay (show_closeup + layers), DialogueOverlay (show_dialogue, PortraitFrame), KeypadWidget, RhythmWidget
+    ├── Journal (☰ → Journal, J)
+    ├── EndScreen (game_over: win card with image and Confetti, or the death curtain with Undo / Restart from checkpoint)
+    └── DevPanel (?dev, side by side; framed layout only)
 ```
 
 ### Walking (click-to-walk)
@@ -580,36 +589,32 @@ Renders the 960x540 viewport:
 3. **Object hotspots** — positioned `<div>` elements at scaled coordinates, fully transparent outside debug mode. Objects with a `sprite` are drawn by `SpriteObject` (bottom-center anchored) and are their own click target.
 4. **Navigation vs. regular hotspots** — objects with IDs starting with `nav_` get a higher z-index (2 vs. 1). In debug mode they are outlined red (regular objects gold), with a blue (`#4a90d9`) or gold (`#c0a030`) border on hover.
 5. **Animations** — objects with `visual.animation` get a glint or glow indicator (see [Hotspot Animation System](#hotspot-animation-system)).
-6. **Cursor** — each verb has its own SVG cursor (eye, footprints, hand, speech bubble); a selected item shows a star cursor. A label at the top right names the active verb or "Use {item} on...".
+6. **Cursor** — each verb has its own 16x16 pixel-art cursor in gold (`client/src/cursors.ts`: an eye, a walking man, a pointing hand, a speech bubble, a sigil for using an item). While an item is selected the cursor is that item's icon (`client/src/itemCursor.ts`). Under `setting.simple_verbs` the starting verb is "auto" (`smartVerb()`), with no cursor label.
 7. **Back button** — top-left, shown when the view has a `back_label`.
-8. **Room name** — the view's `name` in gold at the bottom right.
+8. **Room name** — the view's `name` as plain italic text beside the "?" button (`showRoomName`), outside the camera transforms.
 9. **Empty click detection** — clicks that don't hit a hotspot or the back button go to `onEmptyClick`; right-clicks go to `onCycleVerb`.
 
 ### InventoryPanel
 
 **File:** `client/src/components/InventoryPanel.tsx`
 
-Horizontal scrolling row of inventory items in a collapsible tray below the viewport (the "Items" tab toggles it; it opens automatically on pickup). Each item shows its `icon_file` image if it has one, otherwise an `ItemIcon` SVG glyph chosen by the item's `icon` keyword, followed by its name.
+In full-screen play the items are a strip on the right edge (`vertical`, `data-item-strip`): each icon with its name underneath, the full name flying out on hover. It starts open (pinned); **Items ›** folds it to a small tab (`data-items-tab`) that shows the count and the selected item's icon, opens on hover, click or the I key, and pulses on pickups (`setting.item_tab_pulse`). In the framed layout it is a tray below the picture. Each item shows its `icon_file` image or an `ItemIcon` SVG glyph chosen by its `icon` keyword.
 
-- **Click** — selects item for use (highlight it, then click a world object)
+- **Click** — selects the item for use (then click a world object); the cursor becomes the item
 - **Click another item while one is selected** — combines them
 - **Double-click / right-click** — examines the item (calls `onItemExamine`)
-- **Selected item** gets a gold border and brighter text
-- **Empty inventory** shows italic "No items yet"
 
 ### Messages
 
-Rendered by `ScenarioPlayer` under the inventory tray:
-
-- When messages are present: shows them in gold serif text with a "click to dismiss" hint.
-- When no messages: shows `engine.getAmbientText()` (phase-aware) in muted italic text.
-- Clicking the message area dismisses messages.
+In full-screen play `ScenarioPlayer` draws lines as subtitles over the bottom of the picture: `setting.subtitle_style` `"soft"` (outlined words, no box, the default) or `"band"`; at most `setting.subtitle_max_lines` at once (default 1); they fade after their reading time or their voice, and clicks pass through them. Styled lines (`radio`, `comms`, `telepathic`) get their own look, and a line with a `portrait` gets a `PortraitFrame`. Every line also goes to the journal. In the framed layout the lines sit under the item tray, with the phase's ambient text when idle.
 
 ### Overlays
 
-- **`CloseupOverlay`** — the framed image from `show_closeup`; click to dismiss.
-- **`DialogueOverlay`** — the prompt and visible choices from `show_dialogue`; selecting one calls `selectDialogueChoice()`.
-- **`KeypadWidget`** — the keypad overlay for an `open_widget` effect (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)).
+- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); click to dismiss.
+- **`DialogueOverlay`** — the prompt and visible choices from `show_dialogue` (number keys, arrows and Enter work); selecting one calls `selectDialogueChoice()`.
+- **`KeypadWidget`** / **`RhythmWidget`** — puzzle widget overlays opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)).
+- **`Journal`** — every line shown this game, pinned key lines first.
+- **`EndScreen`** — the game-over screen (`shouldCelebrate()` decides the confetti).
 
 ### NoiseIndicator
 
@@ -630,10 +635,10 @@ A color-coded progress bar showing noise level 0-100:
 
 The main menu:
 
-1. Fetches `scenarios/manifest.json` (a list of scenario folder IDs), then each scenario's metadata
-2. **Play**: a card per scenario with title, description, difficulty and estimated time; clicking one fetches the full `scenario.json` and calls `onLoad(scenario)`
-3. **Steam Workshop**: three placeholder cards (browse, subscribed, publish), marked "Coming soon", where the Workshop integration will go
-4. **Your own adventure**: a file input that loads any `.json` scenario (the only option if there is no manifest)
+1. Fetches `scenarios/manifest.json` (a list of scenario folder IDs), then each scenario's metadata.
+2. **Two doors**: **Play an adventure** (`data-door="community"`: the showcase's cover and `AdventureChip`s for the first adventures) and **Build your own** (`data-door="build"`). Enter opens Community.
+3. **Community page**: a grid of `AdventureCard`s (`data-adventure-grid`), the `metadata.showcase` adventure first, then a strip with Steam Workshop (coming soon) and **Load an adventure file** (a package `.zip` or a `scenario.json`, through `openAdventureFile()`; a file can also be dropped anywhere on the page). Play on a card with `metadata.status` shows `ConstructionNotice` first. Enter (not on a button) plays the showcase.
+4. **Build page**: three tabs (Two ways to build, What you can make (`BuildMatrix`), Guides and tools), with the agent brief (`AGENT_PROMPT`) and its Copy button.
 5. On the first visit only, `?play=<id>` starts that scenario directly, and the developer parameters `?dev`, `?skipIntro` and `?view` start the first scenario (the test harness relies on this). Leaving a game always returns to the menu.
 
 **Undo last move.** `ScenarioEngine.snapshot()` returns every piece of state a player action can change as plain data, and `restore(snap)` puts it back (delayed `delay_then` effects scheduled before the undo are dropped through an epoch counter). `ScenarioPlayer` takes a snapshot before each interaction, combination, dialogue choice and keypad entry. A lose screen offers **Undo last move** (unless `setting.allow_undo` is false), **Restart** and **Main menu**; a win screen offers **Play again** and **Main menu**. Tests: `ScenarioEngine.undo.test.ts`.
@@ -734,7 +739,7 @@ json_h = img_pixel_h × (720 / image_height)
 - **4:3 authoring ratio** is more natural for placing objects than 16:9
 - **The 0.75 Y scale** compresses gracefully without distorting hit targets
 - **Background images** use `object-fit: cover` so any resolution works (1376x768 and 1920x1080 most common)
-- **Matches real scenario data** — coordinate ranges across all 13 scenarios span x: 50-950, y: 30-720
+- **Matches real scenario data** — coordinate ranges across the original 13 design scenarios span x: 50-950, y: 30-720
 
 ### Hotspot Rendering and Debug Mode
 
@@ -980,13 +985,11 @@ The plugin only intercepts dev server requests. For production, scenario assets 
 
 ### 1. ScenarioLoader Reads the Manifest
 
-On mount, `ScenarioLoader` fetches `scenarios/manifest.json`, then each listed scenario's `scenario.json` to extract metadata (title, description, difficulty, estimated time). Failures are caught and shown as error cards.
+On mount, `ScenarioLoader` fetches `scenarios/manifest.json`, then each listed scenario's `scenario.json` to read its metadata for the cards. Failures are caught and shown as error cards.
 
 ### 2. User Selects a Scenario
 
-If the manifest lists a single scenario, it loads immediately. Otherwise clicking a card fetches the full JSON, parses it as a `Scenario` type, and calls `onLoad(scenario)`.
-
-Alternatively, the "Load Custom Scenario (JSON)" button opens a file picker for user-provided JSON files.
+**Play** on a card fetches the full JSON and calls `onLoad(scenario)`. **Load an adventure file** (or a drop) opens a package with `openAdventureFile()`, which registers its files with `assetResolver` before `onLoad`.
 
 ### 3. App Switches to ScenarioPlayer
 
@@ -1020,41 +1023,29 @@ After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds bl
 
 ## Implementation Status
 
+Usage is counted across the three showcase scenarios: **H**arvest, **T**illy, **I**solation (other scenarios are archived).
+
 ### Conditions
 
-| Condition | Implemented | Used By (of 13 scenarios) |
-|-----------|-------------|--------------------------|
-| `flag_is` | Yes | 13/13 |
-| `flag_not` | Yes | 13/13 |
-| `object_state` | Yes | 13/13 |
-| `has_item` | Yes | 12/13 |
-| `not_has_item` | Yes | 11/13 |
-| `view_is` | Yes | 6/13 |
-| `not_in_view` | Yes | — |
-| `phase_is` | Yes | 2/13 |
-| `is_hiding` | Yes | 2/13 |
-| `not_hiding` | Yes | 5/13 |
-| `any_of` | Yes | 11/13 |
-| `all_of` | Yes | 13/13 |
-| `noise_above` | Yes | 1/13 |
-| `noise_below` | Yes | 1/13 |
-| `item_count` | Yes | 1/13 |
-| `widget_solved` | Yes | — (The Harvest's keypad uses `on_solve` flags instead) |
-| `killer_is` | **Stub (returns false)** | 8/13 |
-| `time_after` / `time_before` | Yes (game clock) | 13/13 (events) |
+| Condition | Implemented | Used by |
+|-----------|-------------|---------|
+| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T I |
+| `patrol_near`, `cycle_is`, `time_after` / `time_before` | Yes | H I |
+| `is_hiding`, `not_hiding` | Yes | I |
+| `phase_is`, `not_in_view`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
+| `meter_below`, `checkpoint_is`, `noise_above`, `noise_below`, `item_count`, `widget_solved` | Yes | none yet |
+| `killer_is` | **Stub (returns false)** | none |
 
 ### Effects
 
-All 20+ effect types have implementations. Remaining no-ops:
-- `trigger_event` — needs events system
+Every effect type in [SCENARIO_SCHEMA → Effect Types](docs/SCENARIO_SCHEMA.md#effect-types) is implemented except `trigger_event`, which is a no-op (condition-triggered events run on their own). `play_pose` is used by Tilly; `traverse`, `start_hiding`, `camera_zoom` and `visual_cue` by several; the meter, checkpoint, pursuer and `sense` effects by The Harvest's vent maze.
 
 ### Major Unimplemented Systems
 
-| System | Used By | Priority | Notes |
-|--------|---------|----------|-------|
-| Events system | 13/13 | HIGH | Condition triggers done; timed triggers need a game clock |
-| Puzzle widgets | 13/13 | HIGH | `keypad` overlay implemented (`KeypadWidget.tsx`, `open_widget`, `widget_solved`); dials, toggles and sequence puzzles still TODO |
-| Killer AI | 13/13 | MEDIUM | Patrol, detection, search, personality |
+| System | Notes |
+|--------|-------|
+| Puzzle widgets | `keypad` and `rhythm` overlays implemented; dials, combination locks, toggles and sequence puzzles are specified but not rendered |
+| Killer AI | The `killer` block is specified; patrols, pursuers and sensing patrols cover hunting today |
 
 ---
 
@@ -1081,6 +1072,9 @@ cd client && npm install && npm run dev    # http://localhost:5173
 
 # Type check
 cd client && npx tsc -b
+
+# Unit tests (Vitest: engine, geometry, package loader)
+cd client && npm test
 
 # Backend (not needed for gameplay)
 cd server && mvn spring-boot:run
@@ -1112,15 +1106,39 @@ cd server && mvn spring-boot:run
 | `client/src/components/EyeOpenTransition.tsx` | Fade-from-black on game start |
 | `client/src/components/NoiseIndicator.tsx` | Noise level meter |
 | `client/src/components/DevPanel.tsx` | In-game developer tools (`?dev`) |
+| `client/src/components/AdventureCard.tsx` | The one card every adventure is shown with (cover, badge, title, maker line, tagline, at-a-glance row, Play, About panel); `AdventureChip` is its miniature; `ConstructionNotice` for `metadata.status` |
+| `client/src/components/EndScreen.tsx` | The end screen: a bright win card with the ending's `image` and `Confetti` (`shouldCelebrate()`), or the dark death curtain |
+| `client/src/components/Journal.tsx` | The player's journal overlay (☰ → Journal, J) |
+| `client/src/components/PortraitFrame.tsx` | Talking-head portrait beside a subtitle or a dialogue box (`portrait`) |
+| `client/src/components/CctvFeed.tsx` | `view.cctv` security feeds and `object.screen_feed` monitors (`ScreenFeedEl`, sharing `FeedPicture`) |
+| `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
+| `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
+| `client/src/components/Mouth.tsx`, `TalkOverlayPatch.tsx` | Lip movement: the drawn oval mouth (`mouth`) and mouth patches (`talk_overlay`) |
+| `client/src/components/VerbNudge.tsx` | The right-click badge (`setting.verb_nudge`, tutorial style `"nudge"`) |
+| `client/src/components/DocsViewer.tsx` | The guides read in the app (`?docs=builder\|schema\|art\|hotspots`), rendered with `marked` |
+| `client/src/components/BuildMatrix.tsx` | The Build page's capability map ("What you can make") |
+| `client/src/components/FitBox.tsx` | Scales menu pages to fit the window without scrolling |
 | `client/src/components/VerbBar.tsx`, `MessagePanel.tsx` | Older verb bar and message panel, not currently rendered |
+| `client/src/engine/walkable.ts` | Click-to-walk geometry: floor tests, exact shortest paths, `depthScaleAt()` |
+| `client/src/cursors.ts` | The pixel-art verb cursors (`VERB_ICONS` also feeds the verb nudge) |
+| `client/src/itemCursor.ts` | The selected item's icon as the cursor |
+| `client/src/pixelArt.ts` | `setting.pixel_art`: game-pixel size, grid snapping, whole-pixel stage scale |
+| `client/src/talkSignal.ts`, `talkOverlay.ts` | How open the hero's mouth is while his voice plays; which `talk_overlay` row to draw |
+| `client/src/subtitleBand.ts` | `capLines()` (`subtitle_max_lines`) and `bandCovers()` (`subtitle_avoid`) |
+| `client/src/audioBus.ts` | Tracks every sound the game starts; `stopAllAudio()` for Main menu and Restart |
+| `client/src/fullscreen.ts` | Browser full screen (Play enters it; ☰ and the F key toggle it) |
 | `client/public/editor.html` | Standalone visual editor (`/editor.html`) |
 | `client/src/App.tsx` | Entry point: ScenarioLoader → ScenarioPlayer |
 | `client/src/App.css` | Dark theme base styles |
 | `client/vite.config.ts` | Vite config + scenario serving plugin |
-| `docs/SCENARIO_SCHEMA.md` | Complete JSON schema specification (1700+ lines) |
+| `docs/SCENARIO_SCHEMA.md` | Complete JSON schema specification |
 | `tools/validate-scenario.mjs` | Static scenario lint |
 | `tools/softlock-search.mjs` | Exhaustive soft-lock search over the real engine |
 | `tools/preview-hotspots.mjs` | Render a view with its hotspots, sprite anchors and character drawn on |
+| `tools/pack-scenario.mjs` | Packs a scenario folder into an adventure package (`.zip`), validator-gated |
+| `tools/puzzle-graph.mjs` | The main puzzle chain as a Mermaid chart |
+| `tools/new-scenario.mjs` | Scaffolds a winnable one-room scenario (`--generated` for a script-built one) |
+| `tools/advkit/` | Shared, tested Python build kit: `scenario.py` (effect helpers incl. `play_pose`), `sprites.py`, `cover.py` (card collages) |
 
 ---
 
@@ -1175,21 +1193,21 @@ cd server && mvn spring-boot:run
 
 ## Future Systems
 
-### Events System (condition triggers DONE, timers TODO)
+### Events System (DONE)
 
-`ScenarioEngine.runEvents()` runs at the start of `checkGameEndConditions()`, i.e. after every player action. It evaluates each event's trigger with `evaluateConditions`, fires on a false→true edge (`eventsActive` remembers which triggers were true last time) and records `one_shot` events in `eventsFired`. Effects run through the normal `applyEffect` path, so an event can message, play sounds, set flags, show objects or end the game. Triggers whose type starts with `time_` are skipped (unknown condition types evaluate true, which would fire them at once); they need a game clock and tick loop. `trigger_event` is still a no-op. Tests: `ScenarioEngine.events.test.ts`.
+`ScenarioEngine.runEvents()` runs at the start of `checkGameEndConditions()`, i.e. after every player action. It evaluates each event's trigger with `evaluateConditions`, fires on a false→true edge (`eventsActive` remembers which triggers were true last time) and records `one_shot` events in `eventsFired`. Effects run through the normal `applyEffect` path, so an event can message, play sounds, set flags, show objects or end the game. Triggers that read the game clock (`time_after`, `time_before`) are also checked from `advanceClock()`, so they fire on time without a player action. `trigger_event` is still a no-op. Tests: `ScenarioEngine.events.test.ts`.
 
 ### Puzzle Widgets (HIGH PRIORITY)
 
-Pre-built UI components for physical puzzles: keypads, combination locks, toggle panels, dials, sliders, sequence memory. All 13 scenarios define at least one. The `keypad` overlay is done (`KeypadWidget.tsx`, opened by `open_widget`); the remaining types need their own components.
+Pre-built UI components for physical puzzles: keypads, combination locks, toggle panels, dials, sliders, sequence memory. The `keypad` (`KeypadWidget.tsx`) and `rhythm` (`RhythmWidget.tsx`) overlays are done, opened by `open_widget`; the remaining types need their own components.
 
 ### Killer AI (MEDIUM PRIORITY)
 
 An optional AI antagonist with patrol timers, noise-based detection, search behaviors, and personality-driven dialogue. Phases modify killer behavior. Currently the `killer_is` condition returns `false`. When implemented, killer AI may run server-side for competitive multiplayer fairness.
 
-### Spatial Movement (POST-MVP)
+### Spatial Movement (DONE as click-to-walk)
 
-Click-to-move with walkable area polygons. See `docs/SPATIAL_MOVEMENT_DESIGN.md`. Currently, movement is handled via navigation hotspots with the `move` verb.
+Click-to-walk with walkable-area polygons is implemented (see [Walking](#walking-click-to-walk) and `docs/WALKABLE_AREAS.md`). `docs/SPATIAL_MOVEMENT_DESIGN.md` holds the older, larger design (line of sight, killer movement) that is still deferred.
 
 ### Phaser Canvas Rendering (POST-MVP)
 

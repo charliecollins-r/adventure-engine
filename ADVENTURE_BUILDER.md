@@ -16,7 +16,7 @@ This guide covers everything you need to build a scenario package for the Advent
 ## Table of Contents
 
 1. [Package Structure](#package-structure)
-2. [Quick Start — Your First Scenario](#quick-start--your-first-scenario)
+2. [Quick Start — Your First Scenario](#quick-start--your-first-scenario) (and the three showcases to learn from)
 3. [The Four Verbs](#the-four-verbs)
 4. [Coordinate System](#coordinate-system)
 5. [Views](#views)
@@ -31,13 +31,15 @@ This guide covers everything you need to build a scenario package for the Advent
 14. [Audio](#audio)
 15. [Phases](#phases)
 16. [Win & Lose Conditions](#win--lose-conditions)
-17. [Advanced Features](#advanced-features)
+17. [Advanced Features](#advanced-features): keypads, tutorial, dialogue, the character, walking, meters and hunters, [Words on Screen](#words-on-screen), [Poses and Staging](#poses-and-staging), [Endings](#endings), [Young Players and Pixel Art](#young-players-and-pixel-art), [Your Adventure's Card](#your-adventures-card), events, hints, status line, hiding
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
 20. [Packaging and Sharing](#packaging-and-sharing)
 21. [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts)
 22. [Design Patterns](#design-patterns)
 23. [Art Direction](#art-direction)
+24. [Voiceover Narration](#voiceover-narration)
+25. [Full Schema Reference](#full-schema-reference)
 
 ---
 
@@ -332,6 +334,16 @@ Create `scenarios/my-first-escape/scenario.json`:
 - **`objects`** — Everything clickable in the world. Each has a position, size, visual appearance, state, and a list of interactions.
 - **`win_conditions`** — What triggers the victory screen. Here: unlocking the door.
 
+**Check it.** Run `node tools/validate-scenario.mjs scenarios/my-first-escape/scenario.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs scenarios/my-first-escape/scenario.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
+
+**Where to go next.** The three showcase adventures are the worked examples for everything after this, and each one is built by scripts you can read:
+
+| Adventure | What to learn from it | Start with |
+|---|---|---|
+| **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_scenario.py` |
+| **Isolation** (`scenarios/isolation/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
+| **The Harvest** (`scenarios/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
+
 ---
 
 ## The Four Verbs
@@ -341,7 +353,7 @@ Players interact with the world through four verbs, inspired by King's Quest V:
 | Verb | Cursor | What It Does | Default Fail Message |
 |------|--------|-------------|---------------------|
 | **Look** | eye | Examine visually. Always safe. No noise. | Shows the object's `description` field |
-| **Move** | footprints | Navigate between rooms. Click nav hotspots. | "You can't go that way." |
+| **Move** | walking man | Navigate between rooms. Click nav hotspots. | "You can't go that way." |
 | **Hand** | hand | Physical manipulation — push, pull, open, take, touch. | "You can't do anything useful with {name} right now." |
 | **Talk** | speech bubble | Speak, listen, read aloud. | "Talking to {name} doesn't accomplish anything." |
 
@@ -746,9 +758,15 @@ Conditions gate when interactions, events, and phases fire. A `when` array is AN
 | `patrol_near` | `patrol` | That patrol is about to come into, or is in, the player's room | `{"type": "patrol_near", "patrol": "hunter_patrol"}` |
 | `not_hiding` | — | Player is NOT hiding | `{"type": "not_hiding"}` |
 | `widget_solved` | `widget` | A puzzle widget has been solved | `{"type": "widget_solved", "widget": "vault_lock"}` |
+| `time_after` / `time_before` | `seconds` | The game clock (seconds of play) is at least / still under `seconds`. Events using it are checked as the clock runs | `{"type": "time_after", "seconds": 90}` |
+| `meter_below` / `meter_above` | `meter`, `threshold` | A meter's value is below / above the threshold | `{"type": "meter_below", "meter": "breath", "threshold": 3}` |
+| `cycle_is` | `cycle`, `phase` | A cycle is in that phase right now | `{"type": "cycle_is", "cycle": "camera_sweep", "phase": "away"}` |
+| `patrol_active` | `patrol` | That patrol is mid-sweep anywhere | `{"type": "patrol_active", "patrol": "surge"}` |
+| `pursuer_near` | `pursuer`, `threshold` | A pursuer is that many moves or fewer from reaching the player | `{"type": "pursuer_near", "pursuer": "curator", "threshold": 1}` |
+| `checkpoint_is` | `value` | The saved zone start is this checkpoint | `{"type": "checkpoint_is", "value": "gut"}` |
 | `killer_is` | `state` | Killer AI is in named state (planned: always false for now) | `{"type": "killer_is", "state": "searching"}` |
 
-**Patrols (timed danger, no code).** A top-level `patrols` array makes a unit sweep a fixed route of rooms on the game clock: every `period` seconds it walks through each room in `stops` (its `enter`/`leave` seconds and a `path` to walk), warns the player `warn_seconds` before it comes into their room (a sound and a message), and runs `on_caught` if it finds them there and not hiding. Turn on `"setting": { "clock": { "show": true } }` so players can learn the rhythm. Every room on the route needs a way out or a hiding spot whose hiding interaction is gated by `patrol_near`. Full reference: SCENARIO_SCHEMA → "Patrols and the game clock". To let players learn a sweep before they risk it, give them a **security feed**: a view with `cctv` shows the rooms on the route live, patrol included (SCENARIO_SCHEMA → "Security feeds").
+**Patrols (timed danger, no code).** A top-level `patrols` array makes a unit sweep a fixed route of rooms on the game clock: every `period` seconds it walks through each room in `stops` (its `enter`/`leave` seconds and a `path` to walk), warns the player `warn_seconds` before it comes into their room (a sound and a message), and runs `on_caught` if it finds them there and not hiding. Turn on `"setting": { "clock": { "show": true } }` so players can learn the rhythm. Every room on the route needs a way out or a hiding spot whose hiding interaction is gated by `patrol_near`. Full reference: SCENARIO_SCHEMA → "Patrols and the game clock". To let players learn a sweep before they risk it, give them a **security feed**: a view with `cctv` shows the rooms on the route live, patrol included (SCENARIO_SCHEMA → "Security feeds"); an object with `screen_feed` makes a painted monitor show its room live. A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound; keep `notice_seconds` short (0.5–0.6), since the warning is the player's chance.
 
 ### Composite Conditions
 
@@ -788,7 +806,7 @@ Effects change the game world. They execute in order within a `then` array.
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text` | Show text to the player |
+| `message` | `text`; `voice`?, `style`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"`; `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
 | `random_message` | `messages` (string[]) | Show one random message from the array |
 | `set_flag` | `flag`, `value` | Set a global flag |
 | `set_state` | `object`, `state` | Change an object's state |
@@ -813,7 +831,7 @@ Effects change the game world. They execute in order within a `then` array.
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
-| `show_closeup` | `image` | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
+| `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "idle_helmet"}`. |
 | `show_dialogue` | `prompt`, `choices` | Open a branching dialogue. See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
@@ -825,11 +843,18 @@ Effects change the game world. They execute in order within a `then` array.
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `delay_then` | `seconds`, `effects` | Wait N seconds, then apply nested effects |
+| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
-| `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`) |
+| `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`). `"fade_to_black"` fades the picture out over `seconds` (default 1.5), holds black for `hold` (0.8) and fades back over `fade_back` (1.2): going to sleep, time passing |
+| `camera_zoom` | `focus` ([x, y]), `zoom`, `seconds`? | Push the room's camera in on a point and hold (`zoom: 1` eases back out). Leads the eye before a reveal |
+| `traverse` | `path`, `seconds`, `sprite_set`?, `facing`?, `at`? | Carry the hero along a fixed route, ignoring the floor: a rope, a ladder, a jump, walking out through a door |
+| `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount` (or `value: "max"`), `to` | Spend, refill or pour a meter (breath, a lung-sac) |
+| `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo`? | Save a zone start: the death screen offers **Restart from…** |
+| `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Send a pursuer away, or back to its start |
+| `sense` | `radius`, `kinds`, `bonus`?, `text`? | Say what is within N screens and which way ("Cold air to the north, 2 screens away") |
+| `equip_item` / `unequip_item` | `item` | Show or remove a held item's `wearable` overlay on the hero |
 
 ### Examples
 
@@ -1385,10 +1410,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
 - **Walking in through doors**: `"walk_in": true` on `character` makes him enter each walking room by the door he came through and take a few steps toward the middle of the floor (shorter at the far end of a perspective floor), instead of appearing standing still. Needs arrival spots (`set_view.at`, filled by `tools/arrival-spots.mjs`). `"walk_in": false` on a `set_view` keeps him still for that entrance.
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
-- **Talking**: only lines he says out loud move his mouth (quoted text, or `"spoken": true` on the message); thoughts don't. Quickest: add `"mouth": {"points": [[x, y]], "width": 20}` to a sprite set or sprite (where his mouth is on each frame, in frame pixels) and a mouth opens there with his voice. Or give a sprite set `"talk": "<set>"`: the talk set's columns run from mouth closed to wide open (2 to 4 frames is plenty), one row per direction, and the engine picks the column from the voice's loudness. Radio-style lines don't move it.
-- **The journal**: every line shown is kept in the player's journal (☰ → Journal, or the J key), so a subtitle that faded can be read again. Add `"journal": true` to a message to pin a key line (a plan, a code, a one-time clue) at the top. `setting.journal: false` turns it off. Full reference: [SCENARIO_SCHEMA.md → Journal](docs/SCENARIO_SCHEMA.md#journal).
-- **Lines the player must hear**: add `"lock_input": true` to a voiced message and clicks in the picture are ignored while it plays (a back-and-forth of locked lines stays locked between them). Keep it for story beats a player can't miss; skip intro still works.
-- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers. `setting.subtitle_max_lines` (default 1: each new line replaces the last; 0 for no cap) keeps the band short (the journal keeps every line), and `setting.subtitle_avoid: true` moves the band to the top on its own whenever the hero or a patrol stands under it.
+- **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
 
@@ -1404,6 +1426,125 @@ These general features built The Harvest's vent maze. Full fields: [SCENARIO_SCH
 - **Player actions** (`setting.actions`): HUD buttons that run effects (Listen, Squeeze the lung-sac). The **`sense`** effect names what is within N screens, with compass directions from each view's `map_xy`.
 - **Rhythm widget** (`widget_type: "rhythm"`): call and response in long and short presses, with retries, a slower tempo after failures and an optional hint.
 - **Map layers**: `show_closeup` with `layers: [{image, when}]` draws images over a map while their conditions hold (a torn half filled in, routes scratched on).
+
+### Words on Screen
+
+Every line the player reads or hears is a `message` effect. A few fields shape how it lands:
+
+```json
+{ "type": "message", "text": "\"Still dead, man. Them contacts are green as a frog.\"",
+  "voice": "audio/voice/shoes_1.mp3", "lock_input": true, "journal": true,
+  "portrait": { "image": "portraits/shoes.png", "name": "Shoes" } }
+```
+
+- **`voice`**: a clip that says the line. Give a scene's lines a cast and record each line once (the agent guide, "Sound and Voices").
+- **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
+- **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
+- **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
+- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Isolation's guards and Preacher). `show_dialogue` takes it too.
+- **`position: "top"`**: the subtitle sits at the top of the picture, for a moment whose action is in the bottom third (Tilly kneeling at the crack).
+
+Settings for the subtitles, all in `setting`:
+
+| Field | Default | What it does |
+|---|---|---|
+| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box |
+| `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
+| `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
+| `subtitle_avoid` | `false` | Move the subtitles to the top while the hero or a patrol stands under them (The Harvest) |
+| `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Isolation's cell door) |
+| `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `false` turns it off |
+| `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |
+
+**Your hero's catch-all lines.** When the player clicks something you wrote nothing for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own with `setting.fallbacks`: lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`; `{object}` is the thing's name and `{item}` the held item's), plus `empty` (a click on nothing), `self` (a click on the hero) and `combine` (two items that don't go together, `{a}` and `{b}`). One line is picked at random.
+
+```json
+"fallbacks": {
+  "hand": ["I poke the {object}. Boop. Nothing."],
+  "use_item": ["Silly me. My {item} isn't for that."],
+  "empty": { "look": ["Just the attic wall. And some dust bunnies."] },
+  "self": { "look": ["That's me! Tilly. I have very good pigtails."] }
+}
+```
+
+A view can have its own `fallbacks` (the same shape), which win over the scenario's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
+
+### Poses and Staging
+
+A **pose** is the hero doing something physical: sitting in a chair, riding a rocking horse, kneeling at a crack. Draw the pose as its own sprite object (hidden, `"pass_through": true`, placed where the hero stands), then play it with one `play_pose` effect. The hero disappears, the pose plays in his place, then he is back and `then` runs.
+
+```json
+{ "verb": "hand", "then": [
+  { "type": "message", "text": "\"Giddy-up, Pepper!\"", "voice": "audio/voice/ride_1.mp3", "lock_input": true },
+  { "type": "play_pose", "object": "tilly_ride", "seconds": 6.2, "also": ["pepper_gone"] }
+] }
+```
+
+- `seconds`: about the length of the line said over it.
+- `also`: objects shown for the whole pose (here the painted floor without the horse, since the pose sprite carries the horse).
+- `steps`: several poses in turn. Tilly's armchair is `"steps": [{"object": "tilly_climb", "seconds": 0.75}, {"object": "tilly_sit", "seconds": 5.4}, {"object": "tilly_climb_down", "seconds": 0.8}]`.
+- `hide_player: false`: someone else's sheets in turn (Biscuit trotting after Tilly), with the win card in `then`.
+- If the player walks off mid-pose, the pose ends and `then` still runs.
+
+Other staging tools:
+
+| Tool | What it's for | Example |
+|---|---|---|
+| `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Isolation: lights out finds Gus in his bunk |
+| `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | The Harvest's rope across the gap; Tilly walking out |
+| `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by that rope) | The Harvest's Stasis Hold |
+| `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | The Harvest's Security Hub monitor |
+| `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Isolation: going to bed |
+| view `enter_camera` | An opening shot: start close on a point and ease out while the room is already playable | The Harvest's spacewalk |
+| view `camera_drift` | The picture never quite sits still (floating in orbit) | The Harvest's spacewalk |
+| sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; The Harvest's Curator |
+| sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
+| `character.tether` | A safety line from a fixed point to the hero | The Harvest's spacewalk |
+
+**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. Full fields: [SCENARIO_SCHEMA.md → Character Sprite](docs/SCENARIO_SCHEMA.md#character-sprite).
+
+### Endings
+
+A `game_over` effect ends the game. Make a win a celebration and a death a punchline:
+
+```json
+{ "type": "game_over", "result": "win", "title": "Hooray, Tilly!",
+  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
+  "voice": "audio/voice/win_1.mp3", "image": "closeups/win_cocoa.webp" }
+```
+
+- A win shows a bright card with the score, the ending's `image` framed at the top, and confetti (`celebrate: false` turns it off; `true` gives a joke death some).
+- A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a Sierra punchline with a hint in it.
+- `setting.score_format` words the score line ("{score} of {max} stars!").
+
+### Young Players and Pixel Art
+
+- **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
+- **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
+- **`setting.pixel_art: {"width": 480, "height": 270}`**: the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Isolation is built this way. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
+
+### Your Adventure's Card
+
+Every adventure is shown on the Community page with the same card. It reads these `metadata` fields:
+
+```json
+"metadata": {
+  "title": "Tilly and the Attic Door",
+  "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
+  "cover": "covers/cover.webp",
+  "difficulty_rating": 2,
+  "play_time": "5–15 min",
+  "made_note": "An AI agent built the playable game from one sentence in about two minutes.",
+  "made_stats": [ { "n": "1", "label": "prompt to a playable game" } ],
+  "credits": "Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."
+}
+```
+
+- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best; `tools/advkit/cover.py` (`collage()`, `hero()`) builds one, as each showcase's `scripts/build_cover.py` does.
+- `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
+- `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
+- `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
 
 ### Killer AI *(Planned)*
 
@@ -1481,7 +1622,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 
 ### Hiding Spots
 
-Mark objects as hiding spots for the killer AI system:
+A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`).
 
 ```json
 {
@@ -1516,7 +1657,7 @@ Noise is a global value (0-100) that tracks how much sound the player makes. Use
 - `set_noise` effect sets it to an exact value
 - `noise_above` / `noise_below` conditions gate interactions
 - The killer AI (when implemented) reacts to noise thresholds
-- Noise naturally decays over time
+- `setting.noise_decay` lets it fade a little every time the player changes room
 
 ---
 
@@ -1530,10 +1671,11 @@ node tools/validate-scenario.mjs scenarios/my-scenario/scenario.json
 
 # Prove there is no soft-lock: explores every reachable state with the real engine
 node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal "flag:escaped=true"
-#   goal forms: state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
+#   goal forms: win | state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
+#   more: --views <prefix>, --exclude <prefix>, --max <states>, --from-dev-skip --dev-skip <n>, --ignore-meters
 ```
 
-Run both before you share a scenario. The validator takes a second. The search takes seconds for a small scenario; The Harvest's Act 1 (about 27,000 states) takes around 20 seconds.
+Run both before you share a scenario. The validator takes a second. The search takes seconds for a one-room scenario. A big game is proved in milestones, each one starting from a `setting.dev_skip` shortcut (see [Prove it in milestones](#prove-it-in-milestones)); Isolation's legs run to a few million states each.
 
 Two more get a scenario started and reviewed:
 
@@ -1649,7 +1791,8 @@ Add your scenario's folder name to `scenarios/manifest.json`:
 ```json
 [
   "the-harvest",
-  "the-lighthouse-keeper",
+  "tilly-and-the-attic-door",
+  "isolation",
   "my-first-escape"
 ]
 ```
@@ -1703,6 +1846,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing).
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
+- **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
 
 **Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Community page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
 
@@ -1812,7 +1956,7 @@ Some things to notice:
 - **Order still matters.** The engine runs the *first* interaction whose conditions hold, so specific ones go first.
   Hints are the other way round: the *last* match wins.
 - **Thin local variants are fine.** Isolation wraps `obj()`, `item()` and a one-row `sp()` sprite helper for its own
-  defaults (scale 2.5, `items/<id>.png` icons). Keep such wrappers short, at the top of the script.
+  defaults (scale 2.0, `items/<id>.png` icons). Keep such wrappers short, at the top of the script.
 
 When a later pass has to change interactions found by search, use `patch()`. It fails if the search matches nothing.
 Don't use plain search-and-replace, which fails silently when a line is reworded. Declaring things at the object is
@@ -1860,7 +2004,7 @@ placing. Isolation's art scripts, in the order `make.py art` runs them:
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | each room at 384x216 game pixels, 48 colours, drawn 5x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
+| `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | each room read on the painting's own pixel grid (one cell per game pixel, never averaged, no palette cut) at 480x270 game pixels, drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
 | `build_state_sprites.py` | the rebuilt rooms and `backgrounds/edits/` | the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | `build_gus.py` | `sprites/raw/gus_*` | the hero's idle, walk and talk sheets and every pose |
 | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
@@ -1871,7 +2015,7 @@ Order matters. The state sprites read the rebuilt backgrounds, and the props are
 **The scripts print the numbers the JSON needs**, and `build_scenario.py` holds them. `build_gus.py` ends with:
 
 ```python
-print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; arm {AW}x{AH}; slot {OW}x{OH}; crawl ... (all drawn at scale 2.5)')
+print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; slot {OW}x{OH}; crawl ... (all drawn at scale 2.0)')
 ```
 
 and the generator's art wiring section uses them:
@@ -1879,9 +2023,9 @@ and the generator's art wiring section uses them:
 ```python
 # ── Gus's poses: shown in his place while they play (see pose()); hotspot = the sprite's screen size ──
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 598, 612, 53, 76, 2, 2, 2.5, {}),
-        ("gus_crouch", 760, 640, 61, 98, 1, 0, 2.5, {}),
-        ("gus_crawl", 486.5, 596, 64, 87, 4, 2, 2.5, {"loop": False}),
+        ("gus_kneel_bail", 598, 612, 65, 95, 2, 2, 2.0, {}),
+        ("gus_crouch", 760, 640, ...),                 # every pose at scale 2.0: one sprite pixel = one game pixel
+        ("gus_crawl", 486.5, 596, ...),
         ...]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
@@ -1897,7 +2041,10 @@ a climb, a sit and a climb down in turn. Tilly's `build_scenario.py` uses it for
 
 For a new scenario, write the art scripts with `advkit.sprites` instead of copying Isolation's local helpers. The
 [advkit README](tools/advkit/README.md) walks through the eight steps: key the blue, clean the mask, split into frames,
-scale, line up, make sheets, set the colours, and make the sprite belong in the room. The agent guide's
+scale, line up, make sheets, set the colours, and make the sprite belong in the room. **In a pixel-art game, every
+picture is read on its own pixel grid with `advkit.pixgrid`** (never averaged, never resampled by a fraction, no
+palette cut), sprites go in at scale 2.0 in a 480-wide game, and `python3 tools/check-pixel-art.py <scenario.json>`
+proves it ([ART_GUIDE → Pixel-Art Games](docs/ART_GUIDE.md#pixel-art-games)). The agent guide's
 "Build Scripts: Let Code Line Up the Art" lists what Gemini gets wrong and the new prompt that fixes each problem.
 
 ### Start one: `tools/new-scenario.mjs`
@@ -1984,7 +2131,7 @@ python3 tools/playthrough/walkthrough.py isolation /tmp/iso/play/log.md  # walkt
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
 error**. The run must end with the win and 0 route errors. The walkthrough is generated from the route, so it can never
-describe a route that doesn't win. The five-persona review panel (agent guide, "The Review Panel") reads these files and
+describe a route that doesn't win. The six-persona review panel (agent guide, "The Review Panel") reads these files and
 judges what a player sees, hears and reads.
 
 ### Prove it in milestones
@@ -2308,6 +2455,27 @@ node tools/splice-sprites.mjs frame1.png frame2.png frame3.png --cols 3 --output
 
 ## Voiceover Narration
 
+### The route the showcases use: the connector and `advkit.voice`
+
+1. **Freeze the words first.** Record after the script audit and the first review round: a line whose words change afterwards loses its clip. Record the payoffs first (the opening, the combination, the solve, the win).
+2. **Record one take per line** through the ElevenLabs connector (Eleven v4, a short acting cue per line, a small test batch before a big one). Keep each raw take untouched under `audio/voice/source/`.
+3. **List the takes in a takes file**, `scripts/voice_takes.json`, each with its file, the clip name and the line's **exact text as the game shows it** (no acting cues):
+
+   ```json
+   {"target_lufs": -16,
+    "takes": [{"take": "audio/voice/source/r1/door_proud.mp3", "clip": "door_proud",
+               "text": "Left to right, just like reading! Grandpa's going to be so proud."}]}
+   ```
+
+4. **Install them:** `python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each take to -16 LUFS under a limiter, writes `audio/voice/<clip>.mp3` and merges `audio/voice/voices.json` (exact text → clip). Running it again changes nothing; `--force` re-installs.
+5. **Attach them by exact text** in your generator: `voice.attach(scenario, json.load(open("audio/voice/voices.json")), keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))`. A reworded line simply goes unvoiced instead of saying the old words; the validator errors if a line's clip was recorded for other words and warns about takes that aren't attached.
+6. **Lines that follow lines** wait for each other: `voice.talk(line1, line2, ...)` builds one `sequence` effect whose beats wait for the clip before them, so a re-recorded take re-times itself. Never delay a line by the clip lengths before it.
+7. **Check:** `python3 tools/advkit/voice.py --report scenario.json` lists how many lines are voiced, which were reworded since recording and which clips nothing uses.
+
+Full reference: [tools/advkit/README.md → Voices](tools/advkit/README.md#voices-advkitvoice).
+
+### The older route: a batch tool with an API key
+
 The engine supports voiced narration via the ElevenLabs TTS API. A batch generation tool extracts all player-facing text from your scenario JSON and produces MP3 files.
 
 ### Setup
@@ -2368,33 +2536,8 @@ ElevenLabs free tier gives ~10,000 characters/month (resets monthly). Prioritize
 
 For the complete specification — all condition types, effect types, puzzle widget configurations, killer AI parameters, event triggers, hints, solution paths, validation rules, and all 30 design patterns with JSON examples — see:
 
-**[`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md)** — 1700+ lines of documentation.
+**[`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md)**: every field, with examples (about 2,600 lines).
 
 ---
 
 *Adventure Engine — where every game is just a JSON file away.*
-
-### Tethers, warning cues and sound on exit
-
-- A figure that slips away: give its sprite `"fade_out": 1.0` (seconds) and `hide_object` fades it out while the player watches, instead of it popping off the screen (`fade_in` is the same for `show_object`).
-- An opening shot without a cinematic: give your first (or prologue) view an `enter_camera` (`{focus: [x, y], zoom, seconds, fade_in}`). The picture starts close on `focus` and eases out to the whole room while the game is already playable. With a playable `setting.prologue` and no `intro_scenes`, play starts straight in the prologue's view (the paged `intro_text` only shows without a prologue).
-
-- A view's `character.tether` (`{from: [x, y], attach, sag, color, width}`) draws a safety line from a fixed point to the player that follows him wherever he goes: The Harvest's spacewalk clips him to the satellite. A sprite object can carry the same `tether`; in a cinematic, use the `rope` effect with `to_sprite`.
-- A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound. Keep `notice_seconds` short (0.5–0.6): the warning is the player's chance, not the time in the room.
-- Main menu and Restart cut every sound the game started (room ambience, music, voices, one-shots, cinematic tracks); you don't need to do anything for that.
-
-## Your Hero's Catch-all Lines
-
-When a player clicks something you didn't write a response for, the engine answers with a generic line ("You grasp at nothing."). Give your hero their own: `setting.fallbacks` holds lists of lines per verb (`look`, `move`, `hand`, `talk`, `use_item`, with `{object}` for the thing's name), plus `empty` (a click on nothing) and `self` (a click on the hero). One is picked at random.
-
-```json
-"fallbacks": {
-  "hand": ["I poke the {object}. Boop. Nothing."],
-  "empty": { "look": ["Just the attic wall. And some dust bunnies."] },
-  "self": { "look": ["That's me! Tilly. I have very good pigtails."] }
-}
-```
-
-A view can have its own `fallbacks` too (the same shape), for a place where the hero would say something different: each list in it wins over the scenario's in that view. A view's `self` lines also answer a click on the hero when a hotspot sits behind him and during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
-
-Colour keypads: a keypad key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button, no text) and the panel can be `"look": "wood"`, so a keypad can match a painted panel of coloured buttons and a child can use it.

@@ -22,6 +22,19 @@
  *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/scenario-files.mjs → isWorkingFile).
  *     `node tools/pack-scenario.mjs <folder> --report --list` lists them all.
  *
+ * Also (the first-try mistakes the AI Agent reviews found; SKILL → Validate and Prove Solvable):
+ *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
+ *     take not attached (warning), a voiced line cut off by the next one timed too soon (needs ffprobe; warning)
+ *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
+ *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
+ *   - patrols: a room it sweeps with no hiding spot and no way out
+ *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge
+ *
+ * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
+ * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
+ * and two moving things per walking room; a hint ladder; max_score equal to the points on offer; the card fields;
+ * a voiced, titled win; payoff lines voiced in a voiced game; patrol warnings of 6 s or more.
+ *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
  */
@@ -32,9 +45,10 @@ import { unusedAssets } from './scenario-files.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase]'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
+const showcase = args.includes('--showcase');
 const dir = dirname(file);
 const raw = readFileSync(file, 'utf8');
 const errors = [], warnings = [];
@@ -143,7 +157,18 @@ function effs(es, ctx) {
       for (const v of k.views || []) if (!viewIds.has(v)) errors.push(`${ctx}: sense kind "${k.label}" names unknown view "${v}"`);
     }
     if (e.type === 'sense') conds(e.bonus?.when, ctx);
+    if (e.type === 'sequence') {   // staged beats: each { wait?, after_voice?, effects }
+      if (!(e.beats || []).length) errors.push(`${ctx}: sequence has no "beats"`);
+      (e.beats || []).forEach((b, i) => {
+        if (!Array.isArray(b.effects)) errors.push(`${ctx}: sequence beat #${i + 1} has no "effects" list`);
+        if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
+        if (b.after_voice && i > 0 && !(e.beats[i - 1].effects || []).some((d) => d.type === 'message' && d.voice))
+          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${i} has no voiced line, so it runs at once`);
+      });
+      if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
+    }
     conds(e.when, ctx); effs(e.then, ctx); effs(e.else, ctx); effs(e.effects, ctx);
+    for (const b of e.beats || []) effs(b.effects, ctx);
     for (const ch of e.choices || []) { conds(ch.when, ctx); effs(ch.then, ctx); }
   }
 }
@@ -333,7 +358,7 @@ for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
 { const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
-  if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 384 x 216)');
+  if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 480 x 270)');
   if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
 { const ml = s.setting?.subtitle_max_lines;   // full-screen subtitle cap
   if (ml !== undefined && !(Number.isInteger(ml) && ml >= 1)) errors.push(`setting.subtitle_max_lines must be a whole number of 1 or more (got ${JSON.stringify(ml)})`); }
@@ -359,6 +384,236 @@ for (const p of s.patrols || []) {
   });
 }
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
+// declared flags nothing reads (dead weight), anywhere in the file: one warning listing them
+{
+  const readAnywhere = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x && typeof x === 'object') {
+      if ((x.type === 'flag_is' || x.type === 'flag_not') && typeof x.flag === 'string') readAnywhere.add(x.flag);
+      for (const k of ['camera_flag', 'silent_flag']) if (typeof x[k] === 'string') readAnywhere.add(x[k]);   // read by field
+      Object.values(x).forEach(walk);
+    }
+  };
+  walk(s);
+  for (const m of JSON.stringify(s).matchAll(/\{flag:([A-Za-z0-9_]+)\}/g)) readAnywhere.add(m[1]);     // {flag:x} in a text
+  const dead = Object.keys(s.flags || {}).filter((f) => !readAnywhere.has(f));
+  if (dead.length) warnings.push(`${dead.length} declared flag(s) that no condition reads (delete them from "flags"): ${dead.slice(0, 12).join(', ')}${dead.length > 12 ? ', ...' : ''}`);
+}
+// a view's character placement may name the object that stands for him (clicking him); it must exist
+for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.character.object_id))
+  warnings.push(`view ${v.id}: character.object_id "${v.character.object_id}" names no object (leave it out, or declare the object)`);
+
+// ---- first-try checks (the AI Agent persona's list): voices, chains, pixel art, patrols, audience, showcase ----
+// Every effect list in the file, with a context: a generic walk (lists of objects that carry a "type"), so nothing
+// (dialogue choices, dev skips, events, sequences) is missed.
+const CONDITION_LIKE = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
+  'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
+  'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of', 'timer']);
+const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object',
+  'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add', 'meter_transfer']);
+const effectLists = [];
+(function collect(x, ctx) {
+  if (Array.isArray(x)) {
+    if (x.length && x.every((e) => e && typeof e === 'object' && !Array.isArray(e)) && x.some((e) => typeof e.type === 'string' && !CONDITION_LIKE.has(e.type))) effectLists.push([x, ctx]);
+    x.forEach((e, i) => collect(e, e && e.id ? `${ctx} ${e.id}` : ctx));
+  } else if (x && typeof x === 'object') {
+    for (const [k, v] of Object.entries(x)) if (!['when', 'conditions', 'safe_when', 'requires', 'done_when', 'trigger', 'active_when', 'visible_when'].includes(k)) collect(v, x.id && k !== 'id' ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx);
+  }
+})(s, '');
+function deepTypes(es, out = []) {   // effect types anywhere inside a list (branches, delays, beats, choices)
+  for (const e of es || []) {
+    if (!e || typeof e !== 'object') continue;
+    if (e.type) out.push(e);
+    for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) deepTypes(e[k], out);
+    for (const b of e.beats || []) deepTypes(b.effects, out);
+    for (const ch of e.choices || []) deepTypes(ch.then, out);
+  }
+  return out;
+}
+// (a) a chained delay or an in_view sequence is dropped when the player leaves the room: only words belong in it
+{
+  const bad = new Map();
+  for (const [list, ctx] of effectLists) for (const e of list) {
+    const lost = e.type === 'delay_then' && e.chain ? deepTypes(e.effects)
+      : e.type === 'sequence' && e.in_view ? (e.beats || []).slice(1).flatMap((b) => deepTypes(b.effects)) : [];
+    const st = lost.filter((x) => STATE_EFFECTS.has(x.type)).map((x) => `${x.type} ${x.flag || x.item || x.object || x.id || ''}`.trim());
+    if (st.length) bad.set(`${ctx || '(root)'} (${e.type === 'sequence' ? 'sequence in_view' : 'delay_then chain'})`, st);
+  }
+  for (const [ctx, st] of bad) warnings.push(`${ctx}: holds state changes that are lost if the player leaves the room before it runs (${[...new Set(st)].slice(0, 4).join(', ')}). Only words belong in a chained delay or a later sequence beat: run the deeds first (advkit.voice.talk does this).`);
+}
+// (b) voices: audio/voice/voices.json (advkit.voice.install writes it: exact text -> clip) against the lines
+{
+  const vmapFile = join(dir, 'audio', 'voice', 'voices.json');
+  if (existsSync(vmapFile)) {
+    let vmap = {};
+    try { vmap = JSON.parse(readFileSync(vmapFile, 'utf8')); } catch { errors.push(`audio/voice/voices.json is not valid JSON`); }
+    const byClip = new Map();
+    for (const [t, c] of Object.entries(vmap)) { if (!byClip.has(c)) byClip.set(c, []); byClip.get(c).push(t); }
+    const norm = (t) => String(t).replace(/[“”"]/g, '"').replace(/\s+/g, ' ').trim();
+    const reworded = [], attachable = [];
+    const line = (text, clip, ctx) => {
+      if (typeof text !== 'string') return;
+      if (clip && byClip.has(clip) && !byClip.get(clip).some((t) => norm(t) === norm(text))) reworded.push(`${ctx}: "${text.slice(0, 60)}" plays ${clip}, recorded as "${byClip.get(clip)[0].slice(0, 50)}"`);
+      if (!clip && vmap[text]) attachable.push(text);
+    };
+    (function walk(x, ctx) {
+      if (Array.isArray(x)) { x.forEach((v) => walk(v, ctx)); return; }
+      if (!x || typeof x !== 'object') return;
+      const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
+      if (x.type === 'message') line(x.text, x.voice, c);
+      else if (x.type === 'game_over') line(x.reason, x.voice, c);
+      else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
+      for (const v of Object.values(x)) walk(v, c);
+    })(s, '');
+    for (const r of reworded) errors.push(`voice says other words: ${r}. The line was reworded after recording: re-record it, or attach voices by exact text (advkit.voice.attach) so it goes unvoiced instead.`);
+    if (attachable.length) warnings.push(`${attachable.length} line(s) have a recorded take in audio/voice/voices.json but no "voice" (run advkit.voice.attach in the generator): "${attachable[0].slice(0, 60)}"${attachable.length > 1 ? ', …' : ''}`);
+  }
+}
+// (c) a voiced line cut off by the next voiced line timed too soon (one clip plays at a time; a new voice stops the
+// last). Timed from one effect list: lines said now and in delay_then children (offsets add up). Needs ffprobe.
+{
+  const durCache = new Map();
+  let ffprobe = true;
+  const dur = (clip) => {
+    if (!ffprobe) return null;
+    if (durCache.has(clip)) return durCache.get(clip);
+    const f = join(dir, clip);
+    let d = null;
+    if (existsSync(f)) {
+      const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' });
+      if (r.error) { ffprobe = false; return null; }
+      d = parseFloat(r.stdout) || null;
+    }
+    durCache.set(clip, d);
+    return d;
+  };
+  const timeline = (es, t0, out) => {
+    for (const e of es || []) {
+      if (e?.type === 'message' && e.voice) out.push({ t: t0, e });
+      if (e?.type === 'delay_then' && typeof e.seconds === 'number') timeline(e.effects, t0 + e.seconds, out);
+    }
+    return out;
+  };
+  const seen = new Set(), cut = [];
+  for (const [list, ctx] of effectLists) {
+    const tl = timeline(list, 0, []);
+    if (tl.length < 2) continue;
+    tl.sort((a, b) => a.t - b.t);
+    for (let i = 1; i < tl.length; i++) {
+      const a = tl[i - 1], b = tl[i];
+      if (seen.has(b.e)) continue;
+      const d = dur(a.e.voice);
+      if (d && b.t < a.t + d - 0.3) { seen.add(b.e); cut.push(`${ctx || '(root)'}: "${String(a.e.text).slice(0, 40)}" (${d.toFixed(1)} s) is cut off after ${(b.t - a.t).toFixed(1)} s by "${String(b.e.text).slice(0, 40)}"`); }
+    }
+  }
+  for (const c of cut.slice(0, 12)) warnings.push(`voiced line cut off: ${c}. Let the next line wait for the voice (a sequence beat with after_voice, advkit.voice.talk), not a hand-set delay.`);
+  if (cut.length > 12) warnings.push(`… ${cut.length - 12} more voiced lines cut off by the next line`);
+}
+// (d) pixel-art games: one pixel size everywhere (ART_GUIDE → Pixel-Art Games)
+const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
+  try {
+    const b = readFileSync(join(dir, p));
+    if (b.toString('ascii', 12, 16) === 'IHDR') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const kind = b.toString('ascii', 12, 16);
+      if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
+      if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    }
+  } catch { /* missing: reported elsewhere */ }
+  return null;
+};
+{
+  const pa = s.setting?.pixel_art;
+  if (pa?.width > 0 && pa?.height > 0) {
+    const unit = 960 / pa.width;   // 960x720 units per game pixel
+    const offGrid = [];
+    const sc = (scale, ctx) => { const k = unit / (scale ?? 1); if (Math.abs(k - Math.round(k)) > 0.01 || Math.round(k) < 1) offGrid.push(`${ctx} (scale ${scale ?? 1})`); };
+    for (const v of s.views) if (v.walk_area?.depth_scale) errors.push(`view ${v.id}: walk_area.depth_scale in a pixel-art game resamples the hero to in-between sizes and blurs him; leave it out`);
+    if (s.character) {
+      sc(s.character.scale, 'character');
+      for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) if (ss.scale != null) sc(ss.scale, `character.sprite_sets.${k}`);
+    }
+    for (const o of s.objects) if (o.sprite) sc(o.sprite.scale, `object ${o.id}`);
+    if (offGrid.length) warnings.push(`pixel art: ${offGrid.length} sprite(s) whose scale doesn't land a sheet pixel on whole game pixels (${unit} / scale must be a whole number: 2 for game-pixel sheets, 0.5 for 4x sheets): ${offGrid.slice(0, 6).join(', ')}${offGrid.length > 6 ? ', …' : ''}`);
+    const badBg = [];
+    for (const f of new Set(s.views.map((v) => v.background_file).filter(Boolean))) {
+      const z = imgSize(f);
+      if (z && (z[0] % pa.width || z[1] % pa.height || z[0] / pa.width !== z[1] / pa.height)) badBg.push(`${f} ${z[0]}x${z[1]}`);
+    }
+    if (badBg.length) warnings.push(`pixel art: background(s) not a whole multiple of the game's ${pa.width}x${pa.height} pixels (read them on their own grid with advkit.pixgrid, then upscale by a whole number): ${badBg.join(', ')}`);
+  }
+}
+// (e) patrols: every room a hunter sweeps needs somewhere to hide or a way out (SKILL → Pressure and Timers)
+{
+  const objOf = Object.fromEntries(s.objects.map((o) => [o.id, o]));
+  const exitObj = (o) => (o.interactions || []).some((it) => deepTypes(it.then).some((e) => e.type === 'set_view'));
+  for (const p of s.patrols || []) {
+    const rooms = new Set((p.stops || []).flatMap((st) => st.views || []));
+    for (const vid of rooms) {
+      const v = s.views.find((x) => x.id === vid); if (!v) continue;
+      const os = (v.objects || []).map((id) => objOf[id]).filter(Boolean);
+      if (!os.some((o) => o.hiding_spot || exitObj(o)) && !(p.stops || []).some((st) => (st.views || []).includes(vid) && st.safe_when?.length))
+        warnings.push(`patrol ${p.id}: sweeps ${vid}, which has no hiding_spot object, no way out and no safe_when: once it's heard there is nothing to do but wait to be caught`);
+    }
+    if (showcase && (p.warn_seconds ?? 5) < 6) warnings.push(`showcase: patrol ${p.id} warns ${p.warn_seconds ?? 5} s ahead; give players 6 to 9 s (warn_seconds) to hear it, think and act`);
+  }
+}
+// (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
+if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
+if (s.metadata?.audience === 'young') {
+  for (const [list, ctx] of effectLists) for (const e of list) if (e.type === 'game_over' && e.result !== 'win' && !/win/i.test(String(e.result ?? ''))) {
+    errors.push(`audience "young": ${ctx || '(root)'} ends the game in a death ("${String(e.title || e.reason || '').slice(0, 40)}"). Keep the joke as a gag with a sound and play on (Ground Rule 15).`);
+  }
+  for (const m of s.meters || []) if ((m.on_empty || []).length && deepTypes(m.on_empty).some((e) => e.type === 'game_over')) errors.push(`audience "young": meter ${m.id} kills when it runs out`);
+  if (!s.setting?.simple_verbs) warnings.push('audience "young": turn on setting.simple_verbs (one smart click) and set verb_nudge: false');
+  const bare = s.views.flatMap((v) => (v.hints || []).filter((h) => h.when?.length && !h.nudge).map(() => v.id));
+  if (bare.length) warnings.push(`audience "young": ${bare.length} conditional hint(s) with no "nudge" (a gentle first press before the answer), in ${[...new Set(bare)].slice(0, 4).join(', ')}`);
+}
+// (g) --showcase: the bar every showcase meets (warnings; each names the rule)
+if (showcase) {
+  const st = s.setting || {}, md = s.metadata || {}, snd = st.sounds || {};
+  const fb = st.fallbacks || {};
+  const fbMissing = ['hand', 'talk', 'move', 'use_item', 'empty', 'self'].filter((k) => !fb[k]);
+  if (fbMissing.length) warnings.push(`showcase: setting.fallbacks has no ${fbMissing.join(', ')}: write them in the hero's voice (Ground Rule 6; SKILL → The Showcase Recipe → Words)`);
+  const sMissing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
+  if (sMissing.length) warnings.push(`showcase: setting.sounds has no ${sMissing.join(', ')} (Ground Rule 13)`);
+  if (!st.music && !s.views.some((v) => v.music)) warnings.push('showcase: no music (setting.music); stand-in music from tools/chiptune.py is fine until a real track exists');
+  const silent = scopeViews.filter((v) => !v.back_label && !v.ambient_audio && !st.ambient_audio && !v.sound).map((v) => v.id);
+  if (silent.length) warnings.push(`showcase: ${silent.length} room(s) with no room sound (view ambient_audio or setting.ambient_audio): ${silent.slice(0, 5).join(', ')}${silent.length > 5 ? ', …' : ''}`);
+  const objOf = Object.fromEntries(s.objects.map((o) => [o.id, o]));
+  const still = [], dark = [];
+  for (const v of scopeViews.filter((x) => x.walk_area)) {
+    const moving = (v.objects || []).map((id) => objOf[id]).filter((o) => o?.sprite && o.initially_visible !== false && ((o.sprite.columns || 1) * (o.sprite.rows || 1) > 1) && (o.sprite.frame_rate ?? 1) > 0);
+    if (moving.length < 2) still.push(`${v.id} (${moving.length})`);
+    if (!(v.ambient_lighting?.lights || []).length) dark.push(v.id);
+  }
+  if (still.length) warnings.push(`showcase: walking room(s) with fewer than two things that move (animated sprites; Ground Rule 13): ${still.slice(0, 5).join(', ')}${still.length > 5 ? ', …' : ''}`);
+  if (dark.length) warnings.push(`showcase: walking room(s) with no light that breathes (ambient_lighting; Ground Rule 13): ${dark.slice(0, 5).join(', ')}${dark.length > 5 ? ', …' : ''}`);
+  const noLook = s.objects.filter((o) => scopeObjs.has(o.id) && !o.pass_through && o.initially_visible !== false && (o.interactions || []).length && !(o.interactions || []).some((it) => it.verb === 'look' || it.verb === 'examine')).map((o) => o.id);
+  if (noLook.length) warnings.push(`showcase: ${noLook.length} object(s) with no look line (Ground Rule 6): ${noLook.slice(0, 6).join(', ')}${noLook.length > 6 ? ', …' : ''}`);
+  const nohint = scopeViews.filter((v) => !v.back_label && (v.objects || []).length >= 3 && !(v.hints || []).length).map((v) => v.id);
+  if (nohint.length) warnings.push(`showcase: ${nohint.length} room(s) with no hints: ${nohint.slice(0, 5).join(', ')}${nohint.length > 5 ? ', …' : ''}`);
+  const scores = new Map();
+  for (const e of deepTypes(effectLists.map(([l]) => l).flat())) if (e.type === 'add_score' && e.id) scores.set(e.id, e.points || 0);
+  const total = [...scores.values()].reduce((a, b) => a + b, 0);
+  if (scores.size && st.max_score !== total && !prefix) warnings.push(`showcase: setting.max_score is ${st.max_score ?? 'unset'}, but the points on offer (add_score, counted once per id) add up to ${total}`);
+  const card = ['tagline', 'difficulty_rating', 'play_time', 'cover', 'credits'].filter((k) => md[k] == null || md[k] === '');
+  if (card.length) warnings.push(`showcase: metadata has no ${card.join(', ')} (SKILL → The Showcase Recipe → The card)`);
+  const wins = effectLists.flatMap(([l]) => l).filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
+  const flat = wins.filter((e) => !e.title || !e.voice);
+  if (wins.length && flat.length === wins.length) warnings.push('showcase: the win has no title or its line (reason) has no voice (Ground Rule 15: a titled, voiced, first-person win)');
+  // in a voiced game, the payoffs are voiced: lines said where points are scored, the win, the opening
+  const msgs = deepTypes(effectLists.map(([l]) => l).flat()).filter((e) => e.type === 'message');
+  const voicedShare = msgs.length ? msgs.filter((m) => m.voice).length / msgs.length : 0;
+  if (voicedShare > 0.2) {
+    const unv = [];
+    for (const [list, ctx] of effectLists) if (list.some((e) => e.type === 'add_score')) for (const m of list) if (m.type === 'message' && !m.voice) unv.push(`${ctx}: "${String(m.text).slice(0, 40)}"`);
+    for (const ph of (s.phases || []).slice(0, 1)) for (const m of deepTypes(ph.on_enter)) if (m.type === 'message' && !m.voice) unv.push(`opening: "${String(m.text).slice(0, 40)}"`);
+    if (unv.length) warnings.push(`showcase: ${unv.length} payoff line(s) unvoiced in a voiced game (where points are scored, the opening): ${unv.slice(0, 3).join('; ')}${unv.length > 3 ? '; …' : ''}`);
+  }
+}
 
 // ---- walkable areas (docs/WALKABLE_AREAS.md): uses the real engine + geometry, bundled ----
 const walkViews = scopeViews.filter((v) => v.walk_area);

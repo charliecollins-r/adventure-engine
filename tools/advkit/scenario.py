@@ -22,10 +22,11 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
-    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL",
-    # interactions, objects, items, hints, sprites
-    "I", "same_as", "obj", "item", "combo", "H", "sprite",
+    "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
+    # interactions, objects, items, hints, sprites, lights
+    "I", "same_as", "obj", "item", "combo", "H", "sprite", "light",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
     "EFFECT_TYPES", "CONDITION_TYPES",
@@ -37,7 +38,7 @@ message random_message set_flag set_state add_item remove_item set_view open_wid
 hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding play_pose transform_item
 trigger_event visual_cue play_sound delay_then conditional_effect set_character equip_item unequip_item add_score
 play_animation play_cutscene camera_zoom traverse meter_add meter_set meter_transfer set_checkpoint clear_checkpoint
-pursuer_divert pursuer_reset sense
+pursuer_divert pursuer_reset sense sequence
 """.split())
 CONDITION_TYPES = frozenset("""
 flag_is flag_not object_state has_item not_has_item view_is not_in_view noise_above noise_below phase_is time_after
@@ -106,9 +107,90 @@ def SCORE(score_id, points):
     """add_score: counted once per id, so a repeatable action can't farm points."""
     return {"type": "add_score", "id": score_id, "points": points}
 
-def DELAY(seconds, effects):
-    """delay_then: run `effects` after `seconds` (poses, a line after a door swings, a death after a fall)."""
-    return {"type": "delay_then", "seconds": seconds, "effects": list(effects)}
+def DELAY(seconds, effects, **kw):
+    """delay_then: run `effects` after `seconds` (a death after a fall). kw: chain=True (cancelled by a room change).
+    For a staged moment of several beats, timed to its voiced lines, use SEQ instead."""
+    d = {"type": "delay_then", "seconds": seconds, "effects": list(effects)}
+    d.update(kw)
+    return d
+
+def SEQ(*beats, in_view=None):
+    """sequence: a staged moment, beat by beat (each a BEAT). in_view=True stops the remaining beats if the player
+    leaves the room the moment started in (or name a view id). The first beat runs at once.
+
+        SEQ(BEAT(M("Something moves on the feed.", voice="audio/voice/glimpse_1.mp3")),
+            BEAT(M("It's at my pod.", voice="audio/voice/glimpse_2.mp3"), after_voice=True, wait=0.4),
+            BEAT(ZOOM((480, 360), 1, 1.6), after_voice=True), in_view=True)
+    """
+    d = {"type": "sequence", "beats": list(beats)}
+    if in_view is not None:
+        d["in_view"] = in_view
+    return d
+
+def BEAT(*effects, wait=None, after_voice=False):
+    """One beat of a SEQ: its effects (one per argument, or one list). after_voice=True waits for the previous beat's
+    voiced line to finish (so a re-recorded line never breaks the timing), then wait= more seconds."""
+    if len(effects) == 1 and isinstance(effects[0], (list, tuple)):
+        effects = effects[0]
+    d = {}
+    if wait:
+        d["wait"] = wait
+    if after_voice:
+        d["after_voice"] = True
+    d["effects"] = list(effects)
+    return d
+
+def ZOOM(focus, zoom, seconds, **kw):
+    """camera_zoom: push the camera in on focus=(x, y) (960x720) to `zoom` over `seconds`; ZOOM(c, 1, s) eases back."""
+    d = {"type": "camera_zoom", "focus": list(focus), "zoom": zoom, "seconds": seconds}
+    d.update(kw)
+    return d
+
+def TRAVERSE(path, seconds=None, sprite_set=None, **kw):
+    """traverse: carry the hero along `path` ([(x, y), ...] feet positions) in `seconds`, drawn with `sprite_set`."""
+    d = {"type": "traverse", "path": [list(p) for p in path]}
+    if seconds is not None:
+        d["seconds"] = seconds
+    if sprite_set:
+        d["sprite_set"] = sprite_set
+    d.update(kw)
+    return d
+
+def PLAY_ANIM(obj_id):
+    """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing)."""
+    return {"type": "play_animation", "object": obj_id}
+
+def CUE(cue, **kw):
+    """visual_cue: "shake", "red_pulse", "flash", "flicker", "dim", "fade_to_black" (kw: seconds=, hold=, color=...)."""
+    d = {"type": "visual_cue", "cue": cue}
+    d.update(kw)
+    return d
+
+def CLOSEUP(image, **kw):
+    """show_closeup: a picture over the room until the player clicks (kw: layers=[...])."""
+    d = {"type": "show_closeup", "image": image}
+    d.update(kw)
+    return d
+
+def SET_CHAR(**kw):
+    """set_character: change how the hero stands (facing=, sprite_set=, x=, y=)."""
+    return {"type": "set_character", **kw}
+
+def WIDGET(widget_id):
+    """open_widget: open a puzzle widget (a keypad)."""
+    return {"type": "open_widget", "widget": widget_id}
+
+def CUTSCENE(name, **kw):
+    """play_cutscene: a named setting.cutscenes cinematic."""
+    d = {"type": "play_cutscene", "cutscene": name}
+    d.update(kw)
+    return d
+
+def CHECKPOINT(cp_id, **kw):
+    """set_checkpoint: where "Restart from..." puts the player after a death (kw: label=, view=, at=...)."""
+    d = {"type": "set_checkpoint", "id": cp_id}
+    d.update(kw)
+    return d
 
 def IF(when, then, els=None):
     """conditional_effect: `then` when every condition in `when` holds, else `els`."""
@@ -201,6 +283,22 @@ def INV(view_id):
 def NOT_IN(view_id):
     return {"type": "not_in_view", "view": view_id}
 
+def NEAR(patrol_id):
+    """patrol_near: the patrol is about to come into, or is in, the player's room."""
+    return {"type": "patrol_near", "patrol": patrol_id}
+
+def AFTER(seconds):
+    """time_after: the game clock has passed `seconds`."""
+    return {"type": "time_after", "seconds": seconds}
+
+def BEFORE(seconds):
+    """time_before: the game clock hasn't reached `seconds`."""
+    return {"type": "time_before", "seconds": seconds}
+
+def PHASE(phase_id):
+    """phase_is."""
+    return {"type": "phase_is", "phase": phase_id}
+
 def ANY(*conditions):
     return {"type": "any_of", "conditions": list(conditions)}
 
@@ -283,14 +381,19 @@ def combo(a, b, result, message, consumes=True, then=None, **extra):
     d.update(extra)
     return d
 
-def H(text, when=None, nudge=None):
+def H(text, when=None, nudge=None, voice=None, nudge_voice=None):
     """A hint. getHint() returns the LAST one whose conditions hold, so order them least to most specific, with the
-    unconditional one first. nudge= is shown on the first ask, the answer on the next."""
+    unconditional one first. nudge= is shown on the first ask, the answer on the next. voice= / nudge_voice= are clips
+    that speak them (an existing clip whose words match exactly is fine)."""
     d = {"text": text}
     if when:
         d["when"] = list(when)
     if nudge:
         d["nudge"] = nudge
+    if voice:
+        d["voice"] = voice
+    if nudge_voice:
+        d["nudge_voice"] = nudge_voice
     return d
 
 def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, scale=1.0, **kw):
@@ -298,6 +401,16 @@ def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, sca
     pass_through=True, sync_cycle=..., talk=..., fade_in=..., shadow={...}."""
     d = {"file": file, "frame_width": frame_width, "frame_height": frame_height, "columns": columns, "rows": rows,
          "frame_rate": frame_rate, "scale": scale}
+    d.update(kw)
+    return d
+
+def light(x, y, radius, color, speed=0.3, amount=0.2, alpha=0.2, phase=None, **kw):
+    """One ambient light (view.ambient_lighting.lights): x, y and radius as fractions of the picture, color [r, g, b],
+    pulse speed and amount, alpha, and an optional phase so neighbouring lights don't pulse together."""
+    d = {"x": x, "y": y, "radius": radius, "color": list(color), "pulse_speed": speed, "pulse_amount": amount,
+         "alpha": alpha}
+    if phase is not None:
+        d["phase"] = phase
     d.update(kw)
     return d
 

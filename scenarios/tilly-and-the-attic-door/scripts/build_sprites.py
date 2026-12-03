@@ -379,10 +379,22 @@ def twinkle(im, cx, cy, r):
     px[..., 0], px[..., 1], px[..., 2], px[..., 3] = 255, 246, 190, a * 255
     g = Image.fromarray(px.astype(np.uint8), 'RGBA'); im.alpha_composite(g)
 KEY_AT = {2: (42, 280), 3: (62, 86)}            # the key in each raw frame, in the sheet's frame pixels
+# Gemini's key on the magnet is a few dark pixels, lost under the twinkle at her size: the item icon (the star key the
+# player is about to get) is stuck to the magnet's poles in the lifting frames, big enough to read (round 6), and the
+# twinkle sits on its bow instead of over it.
+KEY_ICON = Image.open('items/little_key.png').convert('RGBA')
+KEY_ICON = KEY_ICON.crop(KEY_ICON.getbbox()).rotate(-35, resample=Image.BICUBIC, expand=True)
+KEY_ICON = KEY_ICON.resize((48, round(48 * KEY_ICON.height / KEY_ICON.width)), Image.LANCZOS)
+KEY_ON_MAGNET = (40, 292)                         # the icon's centre, just under the magnet's poles in raw frame 2
 for j, k in enumerate(order):
     if k in KEY_AT:
         cell = loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))
-        twinkle(cell, *KEY_AT[k], (52, 80, 64)[j % 3])
+        if k == 2:
+            cell.alpha_composite(KEY_ICON, (KEY_ON_MAGNET[0] - KEY_ICON.width // 2,
+                                            KEY_ON_MAGNET[1] - KEY_ICON.height // 2))
+            twinkle(cell, KEY_ON_MAGNET[0] - 12, KEY_ON_MAGNET[1] - 10, (30, 46, 38)[j % 3])
+        else:
+            twinkle(cell, *KEY_AT[k], (52, 80, 64)[j % 3])
         loop.paste(cell, (j * FW_, 0))
 loop.save('sprites/tilly_fish.png'); print('tilly_fish', len(order), 'steps', FW_, 'x', FH_, 'anchor', body_anchor(fish[0]), fish[0].size)
 

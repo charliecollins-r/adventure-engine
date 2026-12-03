@@ -2,8 +2,9 @@
 
 A learner's map. Each row is something you see or hear in the opening and on the first floor (the upper deck, before
 the vent), with the id to search for in `scenario.json`, the section of [`docs/SCENARIO_SCHEMA.md`](../../docs/SCENARIO_SCHEMA.md)
-that explains the field, and the script that writes it, if any. Where the script column says **by hand**, the JSON was
-written directly (search for the id). Every id here was checked against `scenario.json`.
+that explains the field, and the script that writes it, if any. Where the script column says **by hand**, the entry is
+declared in `scripts/first_floor/<room>.py` (search there or in scenario.json for the id) and written by
+`scripts/build_first_floor.py`; edit it there, never in scenario.json. Every id here was checked against `scenario.json`.
 
 How to look one up: open the game with `?dev` (the framed layout with the dev panel: jump to any view, see every
 hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (what each reads and writes:

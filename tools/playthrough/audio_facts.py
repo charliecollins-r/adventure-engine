@@ -5,7 +5,8 @@ speaks and every line with no clip: what the review panel judges audio from (a p
     python3 tools/playthrough/audio_facts.py <scenario-id> <out.md>
 
 Needs NumPy and ffmpeg (tools/sfx.py measures the files)."""
-import math, os, sys
+import math, os, subprocess, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
@@ -37,6 +38,9 @@ def main(argv):
                 for ch in e.get('choices', []): walk(ch.get('then'), w)
             elif t == 'conditional_effect': walk(e.get('then'), w); walk(e.get('else'), w)
             elif t == 'delay_then': walk(e.get('effects'), w)
+            elif t == 'play_pose': walk(e.get('then'), w)
+            elif t == 'sequence':
+                for b in e.get('beats', []): walk(b.get('effects'), w)
 
     st = scn.get('setting', {})
     sounds = st.get('sounds', {})
@@ -50,6 +54,9 @@ def main(argv):
         note(v.get('ambient_audio'), f'room bed in {v["id"]}')
         note(v.get('music'), f'music in {v["id"]}')
         walk(v.get('on_enter'), v['id'] + '.on_enter')
+        for h in v.get('hints', []) or []:        # hints can speak too (voice on the answer, nudge_voice on the nudge)
+            for key, vkey in (('text', 'voice'), ('nudge', 'nudge_voice')):
+                if h.get(vkey): voices.setdefault(h[vkey], (v['id'] + ' hint', h.get(key, '')))
     for o in scn.get('objects', []):
         for it in o.get('interactions', []):
             w = f"{o['id']}.{it['verb']}" + (f"[{it['item']}]" if it.get('item') else '')
@@ -78,7 +85,11 @@ def main(argv):
         x = sfx.load(f)
         secs = len(x) / sfx.SR
         lufs = sfx.loudness(f)
-        peak = 20 * math.log10(max(float(abs(x).max()) if len(x) else 0.0, 1e-9))
+        # the peak of the file's own channels (a mono fold-down of a stereo song adds up to 3 dB that never plays)
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ar', str(sfx.SR), '-f', 'f32le', '-'],
+                             capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, '<f4')
+        peak = 20 * math.log10(max(float(abs(y).max()) if len(y) else 0.0, 1e-9))
         l = f'{lufs:.1f}' if math.isfinite(lufs) else 'too short'
         return f'| {path} | {secs:.1f} | {l} | {peak:.1f} | {what} |'
 
