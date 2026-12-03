@@ -15,7 +15,7 @@ interface InventoryPanelProps {
   vertical?: boolean;
   /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
   labelPx?: number;
-  /** Full screen: the "Using X" label beside the selected item, subtitle-sized. Default 15. */
+  /** Full screen: the hovered item's label size when it is the selected one ("Using X"). Default 15. */
   usingPx?: number;
 }
 
@@ -131,8 +131,9 @@ export function InventoryPanel({
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
             {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${labelPx}px` }}>{item.name}</span>}
-            {/* the full name (and what a click will do) slides out to the left on hover */}
-            {vertical && (hovered === item.id || selectedItem === item.id) && (
+            {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
+                "Using X" sits at the top centre of the picture instead (ScenarioPlayer), clear of the room */}
+            {vertical && hovered === item.id && (
               <span data-item-label style={{ ...styles.flyout, fontSize: `${selectedItem === item.id ? usingPx : labelPx + 1}px` }}>
                 {selectedItem === item.id ? `Using ${item.name}` : combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
               </span>

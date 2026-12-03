@@ -16,7 +16,7 @@
  * The validator (tools/validate-scenario.mjs, passed --views if given) runs first; if it finds errors, nothing is
  * written. --list prints every packed file. --report lists the asset files in the folder that scenario.json
  * references and those it doesn't (left out of the package unless --with-sources), grouped by folder, with the
- * raw/ and source/ folders counted apart as source art. A scenario that still has setting.dev_skip gets a warning.
+ * raw/ and source/ folders counted apart as source art. setting.dev_skip (testing shortcuts) is left out of the packed scenario.json.
  * Default output: packages/<id>.zip at the repository root.
  *
  * PNGs are shrunk in the PACKED COPIES only (the scenario's own files are never touched): tools/optimize-png.py
@@ -68,9 +68,9 @@ const DOCS = /^(design\.md|readme(\.\w+)?|license(\.\w+)?|credits(\.\w+)?)$/i;
 
 const files = new Set(['scenario.json']);
 const walkAll = (d, cb) => walkFiles(d, cb);
-if (scenario.setting?.dev_skip) {
-  console.log(`warning: setting.dev_skip is still in scenario.json (${[].concat(scenario.setting.dev_skip).length} testing shortcut(s)). ` +
-    'Players never see the buttons (only ?dev shows them), but remove it before publishing.');
+const devSkips = scenario.setting?.dev_skip ? [].concat(scenario.setting.dev_skip).length : 0;
+if (devSkips) {
+  console.log(`setting.dev_skip: ${devSkips} testing shortcut(s) left out of the packed scenario.json (the repo's copy keeps them for ?dev and softlock-search --from-dev-skip).`);
 }
 // every asset file scenario.json names (always worked out: --report needs it even with --with-sources)
 const { referenced, missing } = referencedAssets(scenario, dir);
@@ -125,6 +125,12 @@ const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 // ---- 3a. shrink the packed copies of PNGs (lossless unless --lossy; cached by content) ----------------------
 const sortedPre = [...files];
 const packed = new Map();   // rel -> Buffer to pack instead of the file on disk
+// the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed scenario.json goes without them
+if (devSkips) {
+  const shipped = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  delete shipped.setting.dev_skip;
+  packed.set('scenario.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
+}
 if (!flag('--no-optimize')) {
   const lossy = flag('--lossy');
   const cacheDir = join(ROOT, 'packages', '.png-cache');

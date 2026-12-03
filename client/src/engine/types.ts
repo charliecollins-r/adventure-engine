@@ -158,6 +158,12 @@ export interface Setting {
   item_tab_pulse?: boolean;
   /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
   subtitle_scale?: number;
+  /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
+   *  early (the journal keeps every line). Default: no limit. */
+  subtitle_max_lines?: number;
+  /** Full screen: while the player character's feet or a patrol unit stand in the bottom of the picture under the
+   *  subtitle band, the band moves to the top, so a line never covers what is about to catch him. Default false. */
+  subtitle_avoid?: boolean;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;

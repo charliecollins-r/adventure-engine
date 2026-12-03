@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
+import { capLines, bandCovers, bandTopFraction } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -126,6 +127,11 @@ const styles: Record<string, CSSProperties> = {
   fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   // beside an open widget (keypad, rhythm): the panel is ~380 px wide and centred, so the line keeps to the left of it
   fsLinesBeside: { left: '2%', right: 'auto', width: 'max(200px, calc(50% - 240px))', bottom: '6%' },
+  fsUsing: {
+    position: 'absolute', top: '12%', left: '50%', transform: 'translateX(-50%)', zIndex: 66, pointerEvents: 'none', whiteSpace: 'nowrap',
+    background: 'rgba(8, 7, 5, 0.78)', border: '1px solid rgba(160, 130, 60, 0.55)', borderRadius: '6px', padding: '4px 14px',
+    fontFamily: '"Georgia", serif', color: '#e8d8a8', textShadow: '0 1px 2px #000',
+  },
   // message.position "top": the band sits at the top of the picture, clear of action in the bottom third
   fsLinesTop: { bottom: 'auto', top: '9%' },
   fsMessagePanel: {
@@ -2080,7 +2086,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           fadeRooms={!seamlessCut}
-          labelTop={fullscreen ? Math.ceil(44 / stageScale) + 2 : 6}
+          labelTop={fullscreen ? (prologueActive && !cinematic ? 80 : Math.ceil(44 / stageScale) + 2) : 6}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
         />
         </div>
@@ -2201,13 +2207,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const subScale = Math.min(2, Math.max(0.7, scenario.setting.subtitle_scale ?? 1));   // setting.subtitle_scale
   const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
+  // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
+  const shownLines = fullscreen ? capLines(messages, scenario.setting.subtitle_max_lines) : messages;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
-        {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          (() => { const portrait = messages.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
+        {cinematicUp || wakeQuiet ? null : shownLines.length > 0 ? (
+          (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
           <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%', ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
-            {messages.map((msg, i) => {
+            {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
                 <p key={i} data-radio-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#9ad0e0' }}>
@@ -2236,6 +2244,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   if (fullscreen) {
     const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
+    // setting.subtitle_avoid: the band moves to the top while he (or a patrol unit) stands under it
+    const linesAvoid = hasLine && !activeWidget && !!scenario.setting.subtitle_avoid && (() => {
+      const feet: { x: number; y: number }[] = [];
+      if (!engine.isHiding()) {
+        const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
+        if (at) feet.push({ x: at.x, y: at.y });
+      }
+      for (const p of engine.getPatrolSightings()) feet.push({ x: p.x, y: p.y });
+      return bandCovers(feet, bandTopFraction(shownLines.length, fsLine, 540 * stageScale));
+    })();
+    const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
@@ -2316,9 +2335,14 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               )}
             </div>
           )}
+          {/* the selected item: "Using X" at the top centre, under the verb badge, clear of the room's middle */}
+          {selectedItem && !cinematicUp && !engine.isGameOver() && !activeWidget && (() => { const it = inventory.find((i) => i.id === selectedItem); return it ? (
+            <div data-using-label aria-hidden style={{ ...styles.fsUsing, fontSize: Math.max(13, Math.round(fsLine * 0.8)), ...(linesTop ? { top: 'auto', bottom: '6%' } : {}) }}>
+              Using <b style={{ color: '#f0d060' }}>{it.name}</b>
+            </div>) : null; })()}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
-          {hasLine && (() => { const top = !activeWidget && messages.some((m) => engine.getLinePosition(m) === 'top'); return (
-            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined}
+          {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
+            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
               style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines}>{messageBlock}</div>); })()}
         </div>
         {overlays}

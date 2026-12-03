@@ -330,7 +330,9 @@ for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.tr
 { const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
   if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 384 x 216)');
   if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
-if (s.setting?.dev_skip) warnings.push(`setting.dev_skip is present (${[].concat(s.setting.dev_skip).length} testing shortcut(s)): players never see them (only ?dev shows them), but remove them before release`);
+{ const ml = s.setting?.subtitle_max_lines;   // full-screen subtitle cap
+  if (ml !== undefined && !(Number.isInteger(ml) && ml >= 1)) errors.push(`setting.subtitle_max_lines must be a whole number of 1 or more (got ${JSON.stringify(ml)})`); }
+// setting.dev_skip (testing shortcuts) is fine to keep: only ?dev shows it, and pack-scenario.mjs leaves it out of the package
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {
   const ctx = `patrol ${p.id}`;

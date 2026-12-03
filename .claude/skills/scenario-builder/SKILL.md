@@ -197,7 +197,7 @@ Tilly and the Attic Door (`scenarios/tilly-and-the-attic-door/`) went from one s
                   "anchor": [[132, 111], [132, 111], [132, 111], [131, 111], [128, 111], [131, 111], [128, 111], [132, 111], [132, 111], [131, 110], [131, 110]] }
 ```
 
-**Subtitles that stay out of the way.** When the action happens in the bottom third of the picture (kneeling at a crack, a pickup on the floor), give that line `"position": "top"` so its subtitle sits at the top. For young readers set `setting.subtitle_scale` (Tilly: 1.3). The Items tab on the right edge pulses on the first pickup (`setting.item_tab_pulse`, default on); say where the items are in `item_tip`.
+**Subtitles that stay out of the way.** When the action happens in the bottom third of the picture (kneeling at a crack, a pickup on the floor), give that line `"position": "top"` so its subtitle sits at the top. For young readers set `setting.subtitle_scale` (Tilly: 1.3). In a game with patrols or action near the floor, set `setting.subtitle_max_lines: 2` and `setting.subtitle_avoid: true`: stacked lines covered the drone that caught The Harvest's pilot in review, and the band now jumps to the top whenever he or a patrol stands under it. The Items tab on the right edge pulses on the first pickup (`setting.item_tab_pulse`, default on); say where the items are in `item_tip`.
 
 **The opening.** Drop the player straight into the fully drawn room (`setting.wake` with a short `fade_seconds`) and play the intro as the hero speaking: voiced `message` effects with `lock_input: true`, chained with `delay_then` from the first phase's `on_enter`. No intro text box, no blur, no "click to continue" (the owner's call on Tilly; the paged `intro_text` is for scenarios with no hero on screen).
 
@@ -1457,7 +1457,7 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 
 **Prove a big game in milestones** when the whole search takes too long. Isolation is also proven in four exhaustive pieces:
 1. **Pick milestones at one-way flags** that the rest of the game depends on: the kite read, the order sent, the guard bribed, drop day.
-2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game; remove it before release.
+2. **Add a `setting.dev_skip` shortcut for each milestone** that sets exactly what a player would have by then (items, flags, states, the day). It is also a testing shortcut in the game (only under `?dev`); `pack-scenario.mjs` leaves it out of the package, so it can stay.
 3. **Search each piece from its shortcut to the next milestone.** A goal needs a value (`flag:bribed=true`; `flag:bribed` alone is never met and reads as "unreachable, everything soft-locked"). Leave out a room that can't matter yet (`--exclude chow`).
 
 ```bash
@@ -1737,7 +1737,7 @@ Everything below is plain JSON too; each line names the SCENARIO_SCHEMA.md secti
 | Save points inside a hard section | `set_checkpoint` | Checkpoints |
 | Security cameras | view `cctv` | Security feeds |
 | A score | `add_score`, `setting.max_score` | Effect Types |
-| Testing shortcuts while you build | `setting.dev_skip` (remove before release) | Testing shortcut |
+| Testing shortcuts while you build | `setting.dev_skip` (left out of packages) | Testing shortcut |
 
 ## References
 

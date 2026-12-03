@@ -1387,7 +1387,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Talking**: only lines he says out loud move his mouth (quoted text, or `"spoken": true` on the message); thoughts don't. Quickest: add `"mouth": {"points": [[x, y]], "width": 20}` to a sprite set or sprite (where his mouth is on each frame, in frame pixels) and a mouth opens there with his voice. Or give a sprite set `"talk": "<set>"`: the talk set's columns run from mouth closed to wide open (2 to 4 frames is plenty), one row per direction, and the engine picks the column from the voice's loudness. Radio-style lines don't move it.
 - **The journal**: every line shown is kept in the player's journal (☰ → Journal, or the J key), so a subtitle that faded can be read again. Add `"journal": true` to a message to pin a key line (a plan, a code, a one-time clue) at the top. `setting.journal: false` turns it off. Full reference: [SCENARIO_SCHEMA.md → Journal](docs/SCENARIO_SCHEMA.md#journal).
 - **Lines the player must hear**: add `"lock_input": true` to a voiced message and clicks in the picture are ignored while it plays (a back-and-forth of locked lines stays locked between them). Keep it for story beats a player can't miss; skip intro still works.
-- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers.
+- **Subtitles out of the way**: `"position": "top"` on a message puts its subtitle at the top of the picture, for moments whose action is in the bottom third. `setting.subtitle_scale` (default 1) makes every subtitle bigger, for young readers. `setting.subtitle_max_lines` (e.g. 2) keeps the band short (the journal keeps every line), and `setting.subtitle_avoid: true` moves the band to the top on its own whenever the hero or a patrol stands under it.
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
 
@@ -1699,7 +1699,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). A scenario that still has `setting.dev_skip` gets a warning (its buttons only show under `?dev`, but remove it before you publish).
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing).
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 
@@ -2024,8 +2024,8 @@ one command. `--then '<effects JSON>'` runs extra effects after the shortcut (Th
 
 **Keep the shortcuts honest.** If a change of flags breaks a shortcut, the search starts from a state no player can
 reach, and its proof means nothing. Fix the shortcut in the generator. The shortcuts are also testing buttons in the
-game, but **only under `?dev`**: players never see them. **Remove `dev_skip` before release.** While it is there, the
-validator and `pack-scenario.mjs` warn about it.
+game, but **only under `?dev`**: players never see them. Keep them: `pack-scenario.mjs` leaves `dev_skip` out of the
+package, so a published adventure never carries them.
 
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 
@@ -2103,7 +2103,7 @@ longer be enough: Gus must use the hook line.
    python3 scenarios/isolation/scripts/make.py scenario check
    ```
 
-   The validator must say `0 error(s), 0 warning(s)`, apart from the `dev_skip` warning.
+   The validator must say `0 error(s), 0 warning(s)`.
    `git diff scenarios/isolation/scenario.json` shows just the mirror's interactions and the hint.
 3. **Re-prove.** The mirror is in the stage that ends with the kite read, so re-run that stage. Re-run later stages
    too if the change affects what a later shortcut must hold:
@@ -2136,12 +2136,12 @@ longer be enough: Gus must use the hook line.
 - [ ] Art scripts print the frame sizes and positions, and `build_scenario.py` holds those numbers.
 - [ ] `scripts/README.md` lists every script with what it reads and writes; `requirements.txt` lists the packages.
 - [ ] `make.py all` rebuilds everything from scratch, in a fixed order.
-- [ ] `make.py check --strict` reports no drift, and the validator shows 0 errors and 0 warnings (apart from `dev_skip`).
+- [ ] `make.py check --strict` reports no drift, and the validator shows 0 errors and 0 warnings.
 - [ ] Each milestone has a `dev_skip` shortcut, and each stage of `make.py prove` says `exhaustive` with 0 soft-locked.
 - [ ] `route.json` wins with 0 route errors; `tour.json` covers every room in every state, every pose, death and the win.
 - [ ] `walkthrough.md` and `puzzle-graph.md` are regenerated and committed with the change.
 - [ ] `pack-scenario.mjs --report` shows no leftovers worth deleting.
-- [ ] Before release: `setting.dev_skip` is removed, and the package is checked with `tools/check-package-in-browser.cjs`.
+- [ ] Before release: the package is checked with `tools/check-package-in-browser.cjs` (packing leaves `setting.dev_skip` out).
 
 ---
 
