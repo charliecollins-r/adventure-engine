@@ -38,8 +38,8 @@ def shrink(rgba, a, k, at):
     out[tint] = 0
     return out
 
-# ── Preacher: 92 game pixels tall (Gus is 120), feet on one line, drawn at 2.0 like everyone ──
-PREACHER_H = 92
+# ── Preacher: 106 game pixels tall (Gus is 120), feet on one line, drawn at 2.0 like everyone ──
+PREACHER_H = 106
 sheet, pf = keyed_frames('sprites/raw/preacher_raw.webp')
 k = PREACHER_H / max(f.shape[0] for f, _ in pf)
 pf = [shrink(f, sheet, k, at) for f, at in pf]
@@ -54,7 +54,7 @@ LOOP = [0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]
 # Dunleavy behind the gate, build_props.py), so the mesh's wires cross his whole body, not only his hands. His feet sit
 # a few pixels above the fence's base line (the dark diagonal, about y = 218 + 0.8 (x - 418) in game px), which is what
 # puts him on the far side of it. The scenario places the sprite's bottom-centre at PREACHER_FEET (x 2, y 8/3: units).
-PREACHER_FEET = (430, 220)                     # game px
+PREACHER_FEET = (440, 220)                     # game px
 def fence_over(frames):
     yard = np.asarray(Image.open('backgrounds/yard.webp').convert('RGB'))[2::4, 2::4]
     x0, y0 = PREACHER_FEET[0] - W // 2, PREACHER_FEET[1] - H

@@ -319,6 +319,11 @@ add(obj("tray", "Breakfast Tray", "A grey plastic tray on the open slot.", 796, 
     I("hand", [M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), SS("tray", "eaten"), HIDE("tray")]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
 ], state="full", color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none")))
+# Shoes himself through the open slot (build_props.py shoes_in_slot): his shirt tail, belt and trousers fill the opening
+# while his face is at the window. Shown and hidden with his face by the post-pass below.
+add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 832, 466.7, 36, 70, [
+    I("look", M("Shoes's belt buckle, at slot height. That's the whole view, most mornings.")),
+], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True)))
 
 add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 788, 662, 100, 22, [
     I("look", M("Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one.")),
@@ -668,7 +673,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", [[380, 585], [770, 585], [790, 700], [385, 705]], START,
-    ["sunbar"] + CELL_OBJS[:15] + ["tray", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar"] + CELL_OBJS[:15] + ["tray", "shoes_body", "shoes_face"] + CELL_OBJS[15:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -836,7 +841,7 @@ def yard_preacher_dlg(prompt):
         CH("How do I get Dunleavy to look away?", [M("\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"")], [F("kite_read"), NF("bribed")]),
         CH("Nice day.", [M("\"Every day's a nice day you're still breathing, son.\"")]),
     ])
-add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 860, 586.7, 150, 400, [
+add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 881, 586.7, 150, 400, [
     I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
     I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),
     I("hand", M("I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.")),
@@ -844,7 +849,7 @@ add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 860, 586.7,
     I("talk", [SF("yard_met"), yard_preacher_dlg("Preacher squints at me through two fences. \"So that's the face that goes with the voice.\"")], [NF("yard_met")]),
     I("talk", yard_preacher_dlg("Preacher nods through the wire. \"Son.\"")),
     I("use_item", M("\"Not at me, son. At the trees. And not while that thing's looking.\""), item="steel_mirror"),
-], color=PERSON, sprite=sp("preacher", 36, 94, 13, 1.5)))
+], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5)))
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
     I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),
@@ -1417,7 +1422,7 @@ scenario = {
     "character": {
         "sprite_sets": {
             "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], "talk": "talk"},
-            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 8, "directions": ["right", "down", "up"]},
+            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
             "talk": {"file": "sprites/gus_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"]},
         },
         "lip_sync": "always",
@@ -1545,6 +1550,25 @@ _shakedown(scenario)
 for inter in the("door_window")["interactions"]:
     if inter.get("when") and MORNING in inter["when"]:
         _talking_head(inter["then"], "shoes_face")
+
+# Shoes's body in the slot goes with his face, but only while the tray (and so the slot) is open.
+def _slot_body(lst):
+    if not isinstance(lst, list): return
+    i = 0
+    while i < len(lst):
+        e = lst[i]
+        if isinstance(e, dict):
+            t, o = e.get("type"), e.get("object")
+            if t == "show_object" and o == "shoes_face":
+                lst.insert(i + 1, IF([ST("tray", "full")], [SHOW("shoes_body")])); i += 1
+            elif t == "hide_object" and o in ("shoes_face", "tray"):
+                lst.insert(i + 1, HIDE("shoes_body")); i += 1
+            for v in e.values():
+                if isinstance(v, list): _slot_body(v)
+                elif isinstance(v, dict): _slot_body([v])
+        elif isinstance(e, list): _slot_body(e)
+        i += 1
+_slot_body([scenario])
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
 # scripts/voice_cues.json) puts `voice` on every message with that text. A reworded line simply goes unvoiced.

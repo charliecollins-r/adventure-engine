@@ -482,6 +482,40 @@ def shower_guards():
     save(cell, 'shower_guards')
     print(f'shower_guards: frame {W}x{H}, position ({(x0 + x1) / 2 * UX}, {y1 * UY:.1f}), scale 2.0')
 
+# ── Shoes through the open food slot: his white T-shirt fills the slot's opening while he stands at the door ──
+# The slit window shows his face (build_people.py: his hair from game y 68, his shirt collar from y 97), so he is
+# cut from his chow-hall frame at the size that puts his collar there, centred on the slit, and only what the slot's
+# opening (the corridor's warm brick, in food_slot_open_empty.png) would show of him is kept.
+SLOT_ANCHOR = (398, 174)          # the tray sprite's bottom-centre, game px (the tray object's 796, 464 in 960x720)
+SLIT_X, HAIR_Y, COLLAR_Y = 417, 68, 97
+def shoes_in_slot():
+    a, comps = staff_frames()
+    sl, m = comps[0]                                           # Shoes, standing
+    img = rgba(a, sl, m)
+    al = img[..., 3] > 0
+    white = al & (img[..., :3].min(2) > 200)
+    rows = np.nonzero(white.sum(1) > 0.4 * al.sum(1).clip(1))[0]
+    top, collar = np.nonzero(al.any(1))[0][0], rows[rows > al.shape[0] * 0.1][0]
+    k = (COLLAR_Y - HAIR_Y) / (collar - top)
+    f = shrink(img, a, k, off(sl))
+    fal = f[..., 3] > 0
+    head = np.nonzero(fal[: f.shape[0] // 8].any(0))[0].mean()
+    fx0 = int(round(SLIT_X - head)); fy0 = HAIR_Y - int(np.nonzero(fal.any(1))[0][0])
+    slot = np.asarray(Image.open('sprites/source/food_slot_open_empty.png').convert('RGBA'))[::4, ::4].astype(int)
+    sh, sw = slot.shape[:2]
+    sx0, sy0 = SLOT_ANCHOR[0] - sw // 2, SLOT_ANCHOR[1] - sh
+    warm = (slot[..., 3] > 0) & (slot[..., 0] - slot[..., 2] > 45)          # the brick and its mortar seen through the slot
+    warm = ndimage.binary_closing(warm, iterations=2) & (slot[..., 3] > 0)
+    out = np.zeros((sh, sw, 4), np.uint8)
+    paste(out, f, fx0 - sx0, fy0 - sy0)
+    out[~warm] = 0
+    ys, xs = np.nonzero(out[..., 3] > 0)
+    # kept down to one row under the slot's bottom, so the depth sort draws him over the tray sprite (anchored there)
+    out = np.concatenate([out, np.zeros((1, sw, 4), np.uint8)])[ys.min():, xs.min():xs.max() + 1]
+    save(out, 'shoes_in_slot')
+    bx = sx0 + (xs.min() + xs.max() + 1) / 2; by = sy0 + sh + 1
+    print(f'shoes_in_slot: {out.shape[1]}x{out.shape[0]}, position ({bx * UX}, {by * UY:.1f}), scale 2.0')
+
 if __name__ == '__main__':
     camera()
     dunleavy()
@@ -496,3 +530,4 @@ if __name__ == '__main__':
     staff()
     drone_flyin()
     shower_guards()
+    shoes_in_slot()
