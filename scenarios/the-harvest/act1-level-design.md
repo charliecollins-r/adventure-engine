@@ -24,7 +24,7 @@
                                                              [AIRLOCK BAY] (END)
 ```
 
-> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (it opens when the override's alarm sounds).
+> **Containment Corridor** is the primary hub with 5 exits: Stasis Hold, Processing Lab, Security Hub, Feeding Station, and the floor vent grate (it opens when the override's alarm sounds). After the alarm, hunter drones wait behind the side doors (Stasis Hold, lab, Security, and the morgue and archive off the Feeding Station): the first Move on each of those doors stops at the threshold with a warning (`door_warned_*`), only a second Move goes in and is caught. The Feeding Station stays safe, and if the Keth-Vari was promised or fed it calls him back to its cage for the scratched route.
 > **Feeding Station** is a secondary hub with 3 exits: back to Corridor, rear passage to Morgue, right door to Specimen Archive.
 > **Processing Lab** and **Security Hub** are dead ends: back to Corridor only. The lab has the terminal close-up; the hub's console opens the camera feeds (`act1_security_cctv`).
 > **Danger on the first floor:** the first visit to the Security Hub plays the Curator sighting and starts the hunter drone's sweep (Stasis Hold, Corridor, Feeding Station, Archive, every 45 s). Hide in your old pod or behind the archive benches, or leave the room. After the override, hunter drones wait in every side room except the Feeding Station.
@@ -178,13 +178,13 @@
 
 ### 6. Security Hub
 **Background**: `act1_security_hub.webp`
-**Purpose**: Find the containment key card and the helmet, watch other rooms on live monitors, and press the Emergency Override (the way into the vents).
+**Purpose**: Find the containment key card, watch other rooms on live monitors, and press the Emergency Override (the way into the vents).
 **Mood**: Voyeuristic unease. You're watching the monitors — but who watches you?
 
 **Key Visual Features**:
 - Back wall: three big screens (painted blank; the game draws the Stasis Hold, the Feeding Station and the corridor on them live, once the sighting has happened)
 - Centre: the console with the Emergency Override, a red button under a clear safety cover on a hazard-striped pedestal
-- Left: overturned bone chair with claw gouges; emergency cabinet low on the left
+- Left: overturned bone chair with claw gouges
 - Right wall: the jammed key-card drawer
 
 **Interactive Objects** (as built):
@@ -192,9 +192,8 @@
 |--------|-------------------|-------------|
 | security_console | (406, 343) | Look: the status screen in icons. Hand: opens the camera feeds (`act1_security_cctv`). |
 | hub_screen_center / _middle / _right | (390, 178) / (553, 172) / (723, 168) | Live feeds (`screen_feed`); Look/Hand opens that camera. |
-| hub_override_button | (414, 318) | First Hand flips the cover up; the next presses it, once the lab terminal has armed it and you carry the probe, the helmet and the key card. Sets `security_locks_overridden`: alarm, red strobe, the corridor grate opens. |
+| hub_override_button | (414, 318) | First Hand flips the cover up; the next presses it, once the lab terminal has armed it and you carry the probe and the key card. Sets `security_locks_overridden`: alarm, red strobe, the corridor grate opens. |
 | key_card_drawer | (793, 376) | Hand: take the containment key card. |
-| emergency_cabinet | (356, 543) | Hand: break the glass, take the emergency helmet. |
 | overturned_chair | (219, 388) | Look: claw gouges. A hiding spot. |
 
 **Events**: `curator_glimpse` on the first visit (he turns, the monitors wake, the camera pushes in, the CCTV cutscene of the Curator at his empty pod; starts the hunt).
@@ -316,7 +315,7 @@
 | airlock_shutters | sprite | Hidden when the key card opens them. |
 | blast_doors | (498, 192) | Look/Hand: sealed, the last barrier (Act 2). |
 | airlock_override_panel | (377, 239) | USE containment_key_card: the panel opens and the shutters lift. |
-| suit_locker | (744, 191) | Choir-sized suits, unwearable (the helmet comes from the Security Hub's emergency cabinet). |
+| suit_locker | (744, 191) | Choir-sized suits, unwearable; a spare helmet (the Keth-Vari's was torn off by the Warren's membrane). |
 | empty_docking_clamps | (683, 0) | Look: the scuffed outline of your own ship, the *Outrider*. |
 
 **Navigation**:
@@ -356,8 +355,8 @@ START: the opening (spacewalk, panel, abduction), then wake in the Stasis Hold
       │   └─ arms the Emergency Override in the Security Hub (its button starts to glow)
       │
       ├─ RIGHT → Security Hub (first visit: the Curator sighting; the hunter drone starts its sweep)
-      │   ├─ Take: containment_key_card (key card drawer), emergency helmet (emergency cabinet)
-      │   └─ HAND the override: flip the cover, then press (needs probe, helmet and key card)
+      │   ├─ Take: containment_key_card (key card drawer)
+      │   └─ HAND the override: flip the cover, then press (needs probe and key card)
       │       └─ security_locks_overridden → alarm, red strobe, the prisoner escapes,
       │          the corridor grate opens, hunter drones wait in the side rooms
       │

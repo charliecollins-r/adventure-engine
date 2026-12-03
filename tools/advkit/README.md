@@ -36,7 +36,7 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `SHOW(obj)` `HIDE(obj)` | `INV(view)` view_is, `NOT_IN(view)` | `combo(a, b, result, message, consumes=True, then=)` |
 | `VIEW(view, at=(x, y))` | `ANY(*c)` `ALL(*c)` | `H(text, when=, nudge=)` hint |
 | `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)` |
-| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=)` | | `pose(obj, seconds, after)` |
+| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 
 ```python
@@ -55,8 +55,12 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `sprite=`, `x, y` is the sprite's bottom-centre anchor.
 - `I()` refuses a `use_item` without `item=`. The engine runs the first interaction whose conditions hold, so put
   the specific ones first. Hints are the other way round: the last match wins.
-- `pose("gus_kneel", 3.2, after=[...])` shows a hidden `pass_through` pose sprite in the player's place, then
-  puts it away and runs `after`.
+- `play_pose("tilly_ride", 6.2, also=["pepper_gone"], then=[...])` is the `play_pose` effect: a hidden
+  `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
+  `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
+  `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+- `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
+  screen, kept because Isolation's generator uses it.
 
 ### The cue pass: sounds in one table
 

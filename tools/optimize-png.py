@@ -11,7 +11,7 @@ that holds the picture exactly (a palette when it has 256 colours or fewer, RGB 
 it has no colour). Every result is decoded again and compared with the original: if a single pixel differs, it is
 thrown away.
 
---lossy: pngquant if installed, else Pillow's 256-colour quantizer (with dithering). Pixels change; check the sprites
+--lossy (or "lossy": true on one job): pngquant if installed, else Pillow's 256-colour quantizer (with dithering). Pixels change; check the sprites
 in the game before you publish a lossy package.
 
 Needs Pillow and NumPy (pip install pillow numpy).
@@ -95,7 +95,7 @@ def job(j):
     with open(j['in'], 'rb') as f:
         src = f.read()
     best, how = src, []
-    if LOSSY:   # one lossy pass: the smallest quantized picture
+    if j.get('lossy', LOSSY):   # one lossy pass (--lossy, or a job's own "lossy": true): the smallest quantized picture
         lossy = []
         if shutil.which('pngquant'):
             lossy.append(('pngquant', lambda: cli(['pngquant', '--force', '--skip-if-larger', '--speed', '1', '--output', '{f}', '{f}'], src)))

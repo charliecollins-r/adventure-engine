@@ -38,7 +38,7 @@ const GROUPS: Group[] = [
   { title: 'Story and choice', color: '#b48cff', glyph: '❦', blocks: [
     { name: 'Branching dialogue', eg: 'A prisoner who remembers whether you kept your promise.', effects: ['show_dialogue', 'set_flag'], conditions: ['flag_is', 'flag_not'], patterns: [26], genres: 'FSPGNWVLCDOIKX' },
     { name: 'Choices that matter', eg: 'Spare the creature, or take its key. The last act remembers.', effects: ['conditional_effect'], patterns: [12, 25, 27], genres: 'FGNTWLOICA' },
-    { name: 'Cutscenes and a playable prologue', eg: 'The stars go out one by one while you can still move.', effects: ['play_cutscene', 'camera_zoom'], json: ['setting.cutscenes', 'setting.prologue'], genres: 'FSGHTXLCZO' },
+    { name: 'Cutscenes and a playable prologue', eg: 'The stars go out one by one while you can still move.', effects: ['play_cutscene', 'camera_zoom', 'play_pose'], json: ['setting.cutscenes', 'setting.prologue'], genres: 'FSGHTXLCZO' },
     { name: 'Endings and a score', eg: 'Seven endings, and points for being curious.', effects: ['game_over', 'add_score'], json: ['win_conditions'], genres: 'FSPGNWLIOX' },
     { name: 'Voiced lines with moving lips', eg: 'A dispatcher crackling in over a helmet radio.', effects: ['message'], json: ['voice', 'style', 'spoken'], genres: ALL },
   ] },
@@ -87,7 +87,7 @@ const EFFECTS: [string, string][] = [
   ['game_over', 'End the game: a win, or a death with a hint.'], ['add_score', 'Award points, once.'],
   ['advance_phase', 'Move the story on to its next stage.'], ['conditional_effect', 'Do one thing or another, depending.'],
   ['delay_then', 'Wait a few seconds, then do something.'], ['play_sound', 'Play a sound effect.'],
-  ['play_cutscene', 'Play a short cinematic.'], ['camera_zoom', 'Push the camera in on a point.'], ['set_character', "Change the hero's pose or look."],
+  ['play_cutscene', 'Play a short cinematic.'], ['camera_zoom', 'Push the camera in on a point.'], ['play_pose', 'Play a pose in the hero\'s place, then bring her back.'], ['set_character', "Change the hero's pose or look."],
   ['traverse', 'Move the hero along a path: climb, leap, fall.'], ['add_noise', 'Make noise something might hear.'],
   ['set_noise', 'Set the noise level outright.'], ['start_hiding', 'Hide: in a locker, under a bed.'],
   ['stop_hiding', 'Come out of hiding.'], ['meter_add', 'Raise or drain a meter: air, light, sanity.'],

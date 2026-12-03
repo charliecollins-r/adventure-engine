@@ -54,7 +54,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await g.p.keyboard.press('Escape'); await g.p.waitForTimeout(300); await L.hint(g, 'terminal no code');
     // 4. Security Hub
     await go('act1_security_hub'); await shot('06_security_hub'); await lookAll(view);
-    await A('hand', 'key_card_drawer'); await A('hand', 'emergency_cabinet'); await shot('07_security_hub_helmet');
+    await A('hand', 'key_card_drawer'); await shot('07_security_hub_card');
     await A('look', 'security_console'); await shot('08_security_override_dark'); await A('look', 'hub_override_button');
     await A('hand', 'hub_override_button'); await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');   // the cover, then the dead button
     await go('act1_containment_corridor'); await shot('09a_corridor_cat'); await A('look', 'black_cat'); await A('hand', 'black_cat');
@@ -64,6 +64,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await L.A(g, 'talk', 'caged_prisoner'); await g.p.waitForTimeout(400);
     const lbl = '"Do you know a way out of here?"';
     const ok = await g.p.$('button:has-text("Do you know a way out")'); if (ok) { await g.p.screenshot({ path: 'shots/10_dialogue.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } }); await ok.click(); await g.p.waitForTimeout(500); rec('dialogue', lbl, await L.msg(g)); }
+    await L.dismiss(g); await U('nutrient_paste_tube', 'caged_prisoner');   // kindness: the Keth-Vari's helmet waits at the vent junction
     await L.dismiss(g); await L.hint(g, 'feeding');
     // 6. Morgue
     await go('act1_morgue'); await shot('11_morgue'); await lookAll(view);

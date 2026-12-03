@@ -19,28 +19,31 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); });
   await L.go(g, 'act1_security_hub');
   await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const early = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
-  if (!/My hand hovers/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without probe, helmet and key card the override waits');
+  if (!/My hand hovers/.test(early || '')) fail(`pressed without the gear: ${early}`); else ok('without the probe and key card the override waits');
   const flag = await g.p.evaluate(() => window.__engine.getFlags().security_locks_overridden);
   if (flag === 'true') fail('override fired anyway'); else ok('no alarm yet');
 
   // 2. Ready: press it
-  await give(['surgical_probe', 'emergency_suit_helmet', 'containment_key_card']);
+  await give(['surgical_probe', 'containment_key_card']);   // no helmet: it comes from the Keth-Vari in the vents
   const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
-  if (!/every door, grate and seal/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
+  if (!/every lock on this level lets go/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
 
   // 3. Back through the real doors: the grate opens in the corridor
   await L.go(g, 'act1_security_hub'); await L.dismiss(g);
   if (await visible('alarm_hunter_security_hub')) fail('hunter in security before leaving it'); else ok('security hub is still safe until you leave');
   await L.A(g, 'move', 'nav_act1_security_hub_to_act1_containment_corridor');
   const open = await L.msg(g);
-  if (!/The vent, now\./.test(open || '')) fail(`no vent-opening moment: ${open}`); else ok('back in the corridor: the alarm opens the grate');
+  if (!/The vent, now\./.test(open || '') || !/side doors/.test(open || '')) fail(`no vent-opening moment: ${open}`); else ok('back in the corridor: the alarm opens the grate and warns off the side doors');
   await L.dismiss(g);
   if (!(await visible('vent_cover_open')) || (await visible('vent_cover'))) fail('grate sprite did not switch to open'); else ok('the open grate replaces the closed one');
   if (OUT) await L.shot(g, `${OUT}/alarm_corridor`);
 
-  // 4. Any other door: caught, with Undo
+  // 4. Any other door: a warning at the threshold first, then caught, with Undo
   for (const [nav, room] of [['nav_act1_containment_corridor_to_act1_processing_lab', 'processing_lab'], ['nav_act1_containment_corridor_to_act1_security_hub', 'security_hub'],
                              ['nav_act1_containment_corridor_to_act1_stasis_hold', 'stasis_hold']]) {
+    const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
+    if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_containment_corridor') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
+    await L.dismiss(g);
     await L.A(g, 'move', nav); await g.p.waitForTimeout(2600);
     if (OUT && room === 'processing_lab') await g.p.screenshot({ path: `${OUT}/alarm_caught.png` });
     const body = await g.p.evaluate(() => document.body.innerText);
@@ -56,6 +59,9 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   if (/caught/i.test(await g.p.evaluate(() => document.body.innerText)) || (await view()) !== 'act1_feeding_station') fail('feeding station should be safe'); else ok('feeding station: open, no hunter');
   await L.dismiss(g);
   for (const [nav, room] of [['nav_act1_feeding_station_to_act1_morgue', 'morgue'], ['nav_act1_feeding_station_to_act1_specimen_archive', 'specimen_archive']]) {
+    const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
+    if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_feeding_station') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
+    await L.dismiss(g);
     await L.A(g, 'move', nav); await g.p.waitForTimeout(2600);
     if (!/caught/i.test(await g.p.evaluate(() => document.body.innerText))) fail(`${room}: not caught`); else ok(`${room}: a hunter is waiting (caught)`);
     const undo = await g.p.$('[data-undo]'); if (!undo) { fail(`${room}: no undo`); break; }

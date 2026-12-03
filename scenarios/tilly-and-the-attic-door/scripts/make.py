@@ -11,6 +11,7 @@
                                                                                  # in a temp dir: exit 1 if it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py play [dir]       # playthrough, tour, audio, script
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # the adventure package, under 10 MB
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
@@ -34,9 +35,9 @@ def run(cmd, cwd=ROOT):
 
 # The order matters: each script reads what the ones before it write (README.md has the table).
 ART = ['build_paint_edits.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
-       'build_drawing_item.py', 'build_sprites.py', 'build_poses_r2.py', 'draw_window_rain.py', 'build_win_standin.py',
-       'build_win_cocoa.py']
-AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py']
+       'build_drawing_item.py', 'build_sprites.py', 'build_poses_r2.py', 'draw_window_rain.py',
+       'build_win_cocoa.py', 'build_cover.py']
+AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_win_applause.py']
 
 def art(where=SCN):
     for f in ART:
@@ -73,9 +74,23 @@ def scenario():
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON])
 
+def readme_lists_every_script():
+    """scripts/README.md's table must name every script in this folder (playthrough/ and retired/ too) and every
+    step make.py runs, so a new script can't slip in undocumented. Exits 1 with the missing names."""
+    readme = open(os.path.join(SCRIPTS, 'README.md'), encoding='utf-8').read()
+    names = {f for d, ds, fs in os.walk(SCRIPTS) for f in fs if f.endswith(('.py', '.cjs', '.mjs'))
+             and '__pycache__' not in d} | set(ART) | set(AUDIO)
+    missing = sorted(n for n in names if f'`{n}`' not in readme and f'/{n}`' not in readme and f' {n}' not in readme)
+    if missing:
+        print(f'\n  scripts/README.md doesn\'t mention: {", ".join(missing)}  (add a row: what it reads and writes)')
+        sys.exit(1)
+    print(f'\n  scripts/README.md: names all {len(names)} scripts')
+
 def check_strict():
-    """The validator, then scenario.json rebuilt into a temp dir and compared with the committed file. Writes
-    nothing in the repo; exits 1 on drift (someone hand-edited the JSON: move the edit into build_scenario.py)."""
+    """The README check, the validator, then scenario.json rebuilt into a temp dir and compared with the committed
+    file. Writes nothing in the repo; exits 1 on drift (someone hand-edited the JSON: move the edit into
+    build_scenario.py)."""
+    readme_lists_every_script()
     check()
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     with tempfile.TemporaryDirectory() as tmp:
@@ -114,7 +129,16 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     print(f'\n  playthrough written to {out}')
 
-STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'play': play}
+# The package players download (packages/<id>.zip). Her painted character sheets are drawn at a quarter of their size,
+# so 256 colours don't show there (--lossy-match); the state sprites laid over the painting stay pixel-identical so no
+# seam shows. Voices go to mono 64 kbps and the music to 128 kbps (--compact-audio). About 8.7 MB, under the 10 MB
+# budget (16.4 MB as the files are).
+PACK = ['--compact-audio', '--lossy-match', '^sprites/(tilly|biscuit)_', '--budget', '10']
+
+def pack():
+    run(['node', 'tools/pack-scenario.mjs', REL, *PACK])
+
+STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play}
 ALL = ['art', 'audio', 'scenario', 'check', 'prove']
 
 if __name__ == '__main__':

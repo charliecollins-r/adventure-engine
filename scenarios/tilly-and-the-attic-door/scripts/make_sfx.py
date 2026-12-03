@@ -12,6 +12,8 @@
   audio/sfx/mrrp.mp3           Biscuit waking up to follow Tilly out
   audio/sfx/door_chime.mp3     a warm music-box chime under the round door opening
   audio/sfx/squeak.mp3         Mr. Buttons' squeaky tummy when Tilly hugs him (a toy squeaker: a reedy pitch bend)
+  audio/sfx/paw_pats.mp3       Biscuit's soft paws trotting after Tilly on the walk-out
+  audio/sfx/stair_creak.mp3    the old attic stairs creaking under Tilly as she goes up through the round door
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
 import numpy as np
@@ -108,3 +110,12 @@ def squeak(secs, f0, f1):
     env = np.clip(tt / 0.02, 0, 1) * np.clip((secs - tt) / 0.06, 0, 1)
     return band(reed * env, 600, 5000)
 out(place(0.7, [(0, squeak(0.22, 900, 1500)), (0.3, squeak(0.3, 1350, 950) * 0.8)]), 'squeak', lufs=-20, short=True)
+
+# the walk-out: Biscuit's soft paw pats as she trots after Tilly (little low taps), and the old stairs creaking as
+# Tilly goes up them (appended last, so the effects above keep their random draws and bytes)
+def pat():
+    return band(rng.standard_normal(int(0.09 * SR)), 70, 700) * decay(0.09, 0.018)
+out(place(2.6, [(0.2 + i * 0.27 + 0.03 * rng.random(), pat() * (0.7 + 0.3 * rng.random())) for i in range(9)]),
+    'paw_pats', lufs=-26)
+out(place(2.2, [(0.0, creak(0.55, 150, 115)), (0.7, creak(0.5, 135, 105) * 0.75), (1.4, creak(0.6, 125, 100) * 0.55)]),
+    'stair_creak', lufs=-23)

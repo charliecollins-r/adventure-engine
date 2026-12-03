@@ -1,6 +1,6 @@
 import { BuildMatrix } from './BuildMatrix';
 import { FitBox } from './FitBox';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -134,11 +134,11 @@ const HAND_TOOLS = [
 ];
 
 /** The Build page's headline numbers: everything in them is plain JSON. */
-// Only what works today: 40 effects and 23 conditions are specified, but trigger_event (a no-op) and
+// Only what works today: 41 effects and 23 conditions are specified, but trigger_event (a no-op) and
 // killer_is (always false) are not implemented yet (BuildMatrix draws those two dashed).
 // Counted as SCENARIO_SCHEMA's table rows (equip/unequip_item and meter_below/above are one row each).
 const BUILD_NUMBERS: { n: string; label: string; short?: string }[] = [
-  { n: '39', label: 'working effects', short: 'effects' },
+  { n: '40', label: 'working effects', short: 'effects' },
   { n: '22', label: 'working conditions', short: 'conditions' },
   { n: '30', label: 'puzzle patterns', short: 'patterns' },
   { n: '0', label: 'lines of code' },
@@ -288,7 +288,24 @@ const sideStyles: Record<string, CSSProperties> = {
   tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
+/** The menu doors' words grow with the window: 1x up to ~1050x620, about 2x on a 2000-wide screen (owner: at 100%
+ *  zoom on a big monitor the door text was much too small). CSS zoom keeps the layout honest (it lays out at that size). */
+function useDoorZoom(): number {
+  const calc = () => (typeof window === 'undefined' ? 1 : Math.max(1, Math.min(2, window.innerWidth / 1050, window.innerHeight / 600)));
+  const [z, setZ] = useState(calc);
+  useEffect(() => { const on = () => setZ(calc()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  return z;
+}
+
+/** A card's room count when metadata.rooms is missing: the views a player walks around in (not close-ups). */
+function countRooms(views: { back_label?: string; id?: string }[] | undefined): number | undefined {
+  const n = (views ?? []).filter((v) => !v.back_label).length;
+  return n || undefined;
+}
+
 export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
+  const doorZoom = useDoorZoom();
+  const wideMenu = doorZoom > 1 || (typeof window !== 'undefined' && window.innerWidth >= 1000);   // a desktop: one row of up to 3 cards
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
@@ -296,6 +313,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
+  // metadata.status "under_construction": Play from the menu shows a short notice first (the adventure's id)
+  const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   // opening an adventure package (.zip) or a bare scenario.json: from the file picker or dropped on the Community page
   const [pkgBusy, setPkgBusy] = useState<string | null>(null);
@@ -344,13 +363,16 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         madeStats: data.metadata?.made_stats,
                         madeStatsTitle: data.metadata?.made_stats_title,
                         showcase: !!data.metadata?.showcase,
-                        size: data.metadata?.size,
+                        rooms: data.metadata?.rooms ?? countRooms(data.views),
+                        points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
                         madePrompt: data.metadata?.made_prompt,
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
+                        status: data.metadata?.status,
+                        statusNote: data.metadata?.status_note,
                         loading: false,
                       }
                     : m,
@@ -439,7 +461,14 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     start();
     return () => { remove(); clearInterval(fade); a.pause(); a.src = ''; };
   }, [menuAudioUrl, menuVolume]);
-  const start = (id: string) => { enterFullscreen(); handleCardClick(id); };
+  const play = (id: string) => { setNotice(null); enterFullscreen(); handleCardClick(id); };
+  // an adventure still being built says so before it starts (direct ?play= links and opened files skip this)
+  const start = (id: string) => {
+    if (loadingId) return;
+    if (underConstruction(metas.find((m) => m.id === id))) setNotice(id);
+    else play(id);
+  };
+  const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
   const tryPrompt = (m: ScenarioMeta) => {
     if (!m.madePrompt) return;
     void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
@@ -448,6 +477,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (notice) return;   // the under-construction notice has the keys
       if (e.key === 'Escape' && section) { setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
       // Enter opens the adventures; on that page, Enter plays the showcase
@@ -491,7 +521,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: demoArt }} />
           <div style={styles.doorShade} />
           <DoorLife />
-          <div style={styles.doorText}>
+          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to play</div>
             <div data-door-name style={styles.doorName}>Play an adventure</div>
             <div style={styles.doorLine}>Pick one and play. Start with the showcase:</div>
@@ -507,7 +537,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.build) }} />
           <div style={styles.doorShade} />
           <DoorLife />
-          <div style={styles.doorText}>
+          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
             <div style={styles.doorKicker}>I'm here to make one</div>
             <div data-door-name style={styles.doorName}>Build your own</div>
             <div data-infinite style={styles.infinite}>Infinite possibilities.</div>
@@ -537,9 +567,11 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               <div style={styles.frameLead}>Every adventure made with Adventure Engine, starting with the showcase. Steam Workshop subscriptions are coming; for now, play what is here or load an adventure file someone sent you.</div>
             </div>
             {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
-            <FitBox min={0.8}>
-              <div data-community style={{ display: 'grid', gap: '18px', maxWidth: '1680px', margin: '0 auto' }}>
-                <div data-adventure-grid style={styles.adventureGrid}>
+            {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
+                they fill the height too; the width always fills */}
+            <FitBox min={0.8} max={2}>
+              <div data-community style={{ display: 'grid', gap: '18px' }}>
+                <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
                   {ordered.map((m) => (
                     <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}
                       copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined} />
@@ -559,6 +591,8 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           )}
         </div>
       )}
+
+      {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => play(noticeMeta.id)} onBack={() => setNotice(null)} />}
 
       {section === 'build' && (
         <div data-menu-page="build" style={styles.page}>

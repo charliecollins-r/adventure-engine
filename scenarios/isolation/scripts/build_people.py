@@ -15,7 +15,7 @@ Run from the scenario folder, after scripts/build_backgrounds.py.
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from pixgrid import grid_of, cells
+from pixgrid import grid_of, cells, sample
 
 def keyed_frames(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -38,8 +38,8 @@ def shrink(rgba, a, k, at):
     out[tint] = 0
     return out
 
-# ── Preacher: 92 game pixels tall (Gus is 120), feet on one line, drawn at 2.0 like everyone ──
-PREACHER_H = 92
+# ── Preacher: 106 game pixels tall (Gus is 120), feet on one line, drawn at 2.0 like everyone ──
+PREACHER_H = 106
 sheet, pf = keyed_frames('sprites/raw/preacher_raw.webp')
 k = PREACHER_H / max(f.shape[0] for f, _ in pf)
 pf = [shrink(f, sheet, k, at) for f, at in pf]
@@ -50,8 +50,31 @@ def cell(f):
     c[H - f.shape[0]:, x0:x0 + f.shape[1]] = f
     return c
 LOOP = [0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]
-Image.fromarray(np.concatenate([cell(pf[i]) for i in LOOP], axis=1), 'RGBA').save('sprites/preacher.png')
-print(f'preacher: frame {W}x{H}, {len(LOOP)} columns')
+# He stands in the NEXT cage, behind the yard's right-hand fence: the painted chain-link is copied back over him (like
+# Dunleavy behind the gate, build_props.py), so the mesh's wires cross his whole body, not only his hands. His feet sit
+# a few pixels above the fence's base line (the dark diagonal, about y = 218 + 0.8 (x - 418) in game px), which is what
+# puts him on the far side of it. The scenario places the sprite's bottom-centre at PREACHER_FEET (x 2, y 8/3: units).
+PREACHER_FEET = (440, 220)                     # game px
+def fence_over(frames):
+    yard = np.asarray(Image.open('backgrounds/yard.webp').convert('RGB'))[2::4, 2::4]
+    x0, y0 = PREACHER_FEET[0] - W // 2, PREACHER_FEET[1] - H
+    bg = yard[y0:y0 + H, x0:x0 + W].astype(int)
+    lum = bg.sum(2)
+    smooth = ndimage.median_filter(lum, size=5)
+    wire = (lum - smooth) > 70                         # the wires' bright highlights only (their dark outlines would bury him)
+    xx = np.arange(W)[None, :] + x0
+    wire &= np.broadcast_to(xx > 401, wire.shape)       # right of the corner post: the side fence only
+    out = []
+    for f in frames:
+        c = f.copy()
+        him = c[..., 3] > 0
+        c[him & wire, :3] = bg[him & wire]
+        out.append(c)
+    return out
+cells_ = fence_over([cell(pf[i]) for i in range(len(pf))])
+Image.fromarray(np.concatenate([cells_[i] for i in LOOP], axis=1), 'RGBA').save('sprites/preacher.png')
+print(f'preacher: frame {W}x{H}, {len(LOOP)} columns, feet at game px {PREACHER_FEET} '
+      f'(units {(PREACHER_FEET[0] - W // 2) * 2 + W}, {PREACHER_FEET[1] * 720 / 270:.1f})')
 
 # ── Faces at the door: a sliver in the painted slit, and a talking head for the conversation ──
 COLS = [(129, 397), (408, 683), (693, 968), (978, 1247)]       # neutral, talking, glance, frown
@@ -205,3 +228,11 @@ for who, (y0, y1) in ROWS.items():
         name = who + ('_night' if night else '')
         portrait(a[y0:y1, x0:x1], (y0, x0), night).save(f'portraits/{name}.png')
         print(f'portraits/{name}.png: {Image.open(f"portraits/{name}.png").size}')
+
+# ── Preacher's talking head: his own portrait sheet (six takes; the second is whole and smiling), read on its own grid ──
+pr = np.asarray(Image.open('sprites/raw/preacher_portraits_raw.webp').convert('RGB'))
+PX0, PY0, PX1, PY1 = 155, 0, 511, 330          # the second take, head and collar (the first is cut off, the fifth's hair warps)
+psx, psy, pox, poy = grid_of(pr)
+pcrop = pr[PY0:PY1, PX0:PX1]
+Image.fromarray(sample(pcrop, psx, psy, (pox - PX0) % psx, (poy - PY0) % psy)).save('portraits/preacher.png')
+print(f'portraits/preacher.png: {Image.open("portraits/preacher.png").size}')

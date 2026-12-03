@@ -89,7 +89,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   for (const k of ['fern', 'curl', 'sprout', 'sprout']) { await g.p.click(`button[data-key="${k}"]`); await g.p.waitForTimeout(80); }
   await g.p.waitForTimeout(700); await L.dismiss(g);
   // the override waits until you carry what the ducts and the airlock demand
-  await g.p.evaluate(() => window.__engine.applyEffects(['surgical_probe', 'emergency_suit_helmet', 'containment_key_card'].map((item) => ({ type: 'add_item', item }))));
+  await g.p.evaluate(() => window.__engine.applyEffects(['surgical_probe', 'containment_key_card'].map((item) => ({ type: 'add_item', item }))));
   await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); }); await L.go(g, 'act1_security_hub'); await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/Four arms\. A blur\. Gone\./.test(press || '')) fail('override: no prisoner on the feed'); else ok('override: the prisoner escapes on the security feed');
   // v6: a kind player's Keth-Vari waits in the Warren's dwellings and scratches the torn half onto the map

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
+import { capLines, bandCovers, bandTopFraction } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -90,8 +91,8 @@ const styles: Record<string, CSSProperties> = {
   inputLock: { position: 'absolute', inset: 0, zIndex: 2500, background: 'transparent' },
   viewportSkip: {
     // top right, under the menu: the bottom corner belongs to the room name and the hint button
-    position: 'absolute', right: '10px', top: '44px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
-    color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
+    position: 'absolute', right: '16px', top: '44px', background: 'rgba(8,8,6,0.6)', border: '1px solid rgba(160,130,60,0.6)',
+    color: '#e0c060', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
     borderRadius: '4px', cursor: 'pointer', zIndex: 55,
   },
   // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
@@ -123,16 +124,39 @@ const styles: Record<string, CSSProperties> = {
     background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
   },
   // Lines read like subtitles: see-through, and clicks go straight through them to the room
-  fsLines: { position: 'absolute', left: '12%', right: '22%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
+  // centred at the bottom, clear of the room name and hint button in the bottom-right corner
+  fsLines: { position: 'absolute', left: '20%', right: '20%', bottom: 14, zIndex: 65, pointerEvents: 'none' },
   // beside an open widget (keypad, rhythm): the panel is ~380 px wide and centred, so the line keeps to the left of it
   fsLinesBeside: { left: '2%', right: 'auto', width: 'max(200px, calc(50% - 240px))', bottom: '6%' },
+  fsUsing: {
+    position: 'absolute', top: '12%', left: '50%', transform: 'translateX(-50%)', zIndex: 66, pointerEvents: 'none', whiteSpace: 'nowrap',
+    background: 'rgba(8, 7, 5, 0.78)', border: '1px solid rgba(160, 130, 60, 0.55)', borderRadius: '6px', padding: '4px 14px',
+    fontFamily: '"Georgia", serif', color: '#e8d8a8', textShadow: '0 1px 2px #000',
+  },
+  // message.position "top": the band sits at the top of the picture, clear of action in the bottom third
+  fsLinesTop: { bottom: 'auto', top: '9%' },
+  fsItemsCollapse: {
+    display: 'block', marginBottom: '4px', padding: '3px 8px', pointerEvents: 'auto', fontFamily: '"Georgia", serif', color: '#e8d6a0',
+    background: 'rgba(10,8,5,0.75)', border: '1px solid rgba(217,181,74,0.45)', borderRadius: '5px', cursor: 'pointer', whiteSpace: 'nowrap',
+  },
+  fsSoftPanel: {
+    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0) 78%)', borderRadius: '24px',
+    textAlign: 'center', textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
+  },
   fsMessagePanel: {
     background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
   },
   // a slim icon strip flush with the right edge, so it hides as little of the room as possible
+  // open, the strip hangs from the same spot as the closed tab (so it never jumps out from under the mouse), wrapping
+  // into more columns before the bottom of the picture
   fsItems: {
-    position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', zIndex: 70,
+    position: 'absolute', right: 6, top: '14%', bottom: '3%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', zIndex: 70,
+    borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
+  },
+  // closed, the tab sits high on the right edge, under the ☰ menu, clear of things painted mid-wall on the right
+  fsItemsClosed: {
+    position: 'absolute', right: 6, top: '14%', zIndex: 70,
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
   fsItemsTab: {
@@ -192,11 +216,12 @@ const styles: Record<string, CSSProperties> = {
     transition: 'color 0.2s ease',
   },
   hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
+  // plain outlined words beside the hint button, no backing: quiet, and never in the subtitle's centre lane
   roomName: {
-    marginBottom: '8px', padding: '2px 9px', borderRadius: '10px', maxWidth: '420px', whiteSpace: 'nowrap' as const,
+    marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
-    fontSize: '12px', lineHeight: '17px', fontFamily: '"Georgia", serif', letterSpacing: '1px', color: '#ecd79a',
-    backgroundColor: 'rgba(10, 8, 5, 0.8)', textShadow: '0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
+    fontSize: '13px', lineHeight: '17px', fontFamily: '"Georgia", serif', fontStyle: 'italic', letterSpacing: '1px', color: 'rgba(236, 215, 154, 0.8)',
+    textShadow: '0 0 3px #000, 0 0 2px #000, 0 1px 2px #000', pointerEvents: 'none' as const,
   },
   hintTab: {
     pointerEvents: 'auto' as const,
@@ -222,9 +247,8 @@ const styles: Record<string, CSSProperties> = {
   },
   itemTip: {
     position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 40, maxWidth: 560, textAlign: 'center',
-    padding: '6px 14px', borderRadius: 16, background: 'rgba(10, 8, 5, 0.78)', border: '1px solid rgba(192, 160, 48, 0.55)',
-    color: '#e8d8a8', fontFamily: '"Georgia", serif', fontSize: '13px', lineHeight: 1.4, pointerEvents: 'none',
-    textShadow: '0 1px 2px #000',
+    padding: '4px 14px', color: '#e8d8a8', fontFamily: '"Georgia", serif', fontStyle: 'italic', fontSize: '14px', lineHeight: 1.4, pointerEvents: 'none',
+    textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
   },
   score: { fontSize: '11px', fontFamily: 'monospace', color: '#8a7a5a', letterSpacing: '1px', marginLeft: '12px' },
 };
@@ -325,14 +349,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [journalOn]);
   // Full screen: the items fold into a small tab on the right edge (so they never cover the room); hover it or press I to open.
-  const [itemsOpen, setItemsOpen] = useState(false);
+  const [itemsOpenRaw, setItemsOpen] = useState(false);
+  // the item strip starts open (pinned) so it's in your face until you've used it; its ‹ button collapses it to the
+  // tab, and clicking the tab pins it open again (hovering the tab only peeks)
+  const [itemsPinned, setItemsPinned] = useState(true);
   const itemsCloseTimer = useRef(0);
   const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
   const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) setItemsOpen((o) => !o);
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsPinned((p) => !p); setItemsOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
@@ -872,7 +899,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }, [standingUp, wakeArmed, engine, bump, scenario]);
 
   // A patrol's warn_cue: the picture jiggles and pulses faintly red while it comes (drained with the sounds).
-  const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number } | null>(null);
+  const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
     const t = setTimeout(() => setScreenCue(null), screenCue.seconds * 1000);
@@ -1300,11 +1327,33 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, scenario]);
 
+  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  const onCharacter = useCallback((pt: { x: number; y: number }) => {
+    const pl = engine.getCharacterPlacement();
+    const ch = scenario.character;
+    if (!pl || !ch) return false;
+    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    const area = engine.getWalkArea();
+    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
+    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
+    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
+    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+  }, [engine, scenario]);
+
   const handleObjectClick = useCallback(
     (objectId: string) => {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him.
+      const pt = clickPointRef.current;
+      if (verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt)) {
+        const own = engine.fallbackLine(verb, 'self');
+        if (own) {
+          if (!itemId) markVerbUsed(activeVerb);
+          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;
+        }
+      }
       if (!itemId) markVerbUsed(activeVerb);
       if (itemId) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
@@ -1333,21 +1382,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed],
   );
 
-  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
-  const onCharacter = useCallback((pt: { x: number; y: number }) => {
-    const pl = engine.getCharacterPlacement();
-    const ch = scenario.character;
-    if (!pl || !ch) return false;
-    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
-    const area = engine.getWalkArea();
-    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
-    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
-    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
-    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
-  }, [engine, scenario]);
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (!selectedItem) markVerbUsed(activeVerb);
@@ -1357,14 +1394,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       return;
     }
     engine.dismissMessages();
-    // The opening has no unvoiced filler: an empty click there just clears the line.
-    if (prologueActive) { setSelectedItem(null); bump(); return; }
-    const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
-    if (point && onCharacter(point)) {
+    // A view's own `fallbacks.self` answers even during a prologue.
+    if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
       const own = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'self');
       if (own) { engine.showMessage(own); setSelectedItem(null); bump(); return; }
     }
+    // The opening has no unvoiced filler: an empty click there just clears the line.
+    if (prologueActive) { setSelectedItem(null); bump(); return; }
+    const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
     const ownEmpty = engine.fallbackLine(selectedItem ? 'use_item' : plainVerb, 'empty');
     if (ownEmpty) { engine.showMessage(ownEmpty); setSelectedItem(null); bump(); return; }
     if (selectedItem) {
@@ -1719,6 +1757,28 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const t = window.setTimeout(() => setItemTip('done'), 9000);
     return () => clearTimeout(t);
   }, [itemTip]);
+  // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
+  // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
+  const [itemTabPulse, setItemTabPulse] = useState(false);
+  const [arrivedItem, setArrivedItem] = useState<string | null>(null);
+  const itemTabPulsed = useRef(false);
+  const knownItems = useRef<Set<string> | null>(null);
+  const pulseEvery = scenario.setting.item_tab_pulse === 'every';
+  const inventoryKey = inventory.map((i) => i.id).join('|');
+  useEffect(() => {
+    const ids = inventoryKey ? inventoryKey.split('|') : [];
+    const before = knownItems.current;
+    knownItems.current = new Set(ids);
+    if (scenario.setting.item_tab_pulse === false || ids.length === 0 || itemTipBlocked) return;
+    const fresh = before ? ids.filter((id) => !before.has(id)) : ids;
+    if (pulseEvery ? fresh.length === 0 : itemTabPulsed.current) return;
+    itemTabPulsed.current = true;
+    setItemTabPulse(true);
+    if (pulseEvery) setArrivedItem(fresh[fresh.length - 1]);
+    const t = window.setTimeout(() => setItemTabPulse(false), pulseEvery ? 1600 : 3200);
+    const t2 = window.setTimeout(() => setArrivedItem(null), 1500);
+    return () => { clearTimeout(t); clearTimeout(t2); setItemTabPulse(false); setArrivedItem(null); };
+  }, [inventoryKey, itemTipBlocked, scenario.setting.item_tab_pulse, pulseEvery]);
   const noiseLevel = engine.getNoiseLevel();
   const gameOverResult = engine.getGameOverResult();
   // The end screen waits for the last line. Full screen: if a line is on screen (or its voice is still playing) when
@@ -2030,7 +2090,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
       {/* Game viewport with HUD overlays */}
       <div style={styles.gameArea}>
-        <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !engine.isGameOver() ? {
+        <div data-screen-cue={screenCue && !engine.isGameOver() ? 'on' : 'off'} style={screenCue && !screenCue.fade && !engine.isGameOver() ? {
           ['--kq-shake' as string]: `${screenCue.shake}px`, animation: 'kq-cue-jiggle 0.18s linear infinite' } : undefined}>
         <div data-enter-camera={enterCam ? (enterCam.going ? 'moving' : 'start') : 'off'} data-camera-zoom={fxCam && fxCam.z > 1 ? 'in' : 'off'} onPointerDownCapture={finishEnterCam}
           style={enterCam ? {
@@ -2068,13 +2128,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
           fadeRooms={!seamlessCut}
-          labelTop={fullscreen ? Math.ceil(44 / stageScale) + 2 : 6}
+          labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
+          labelRight={fullscreen ? 16 : 8}
+          hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
         />
         </div>
         </div>
         </div>
-        {screenCue && !engine.isGameOver() && (
+        {screenCue?.fade && !engine.isGameOver() && (() => {
+          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
+          const f = screenCue.fade, total = f.down + f.hold + f.up;
+          const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
+          return (
+            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
+              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}>
+              <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
+            </div>
+          );
+        })()}
+        {screenCue && !screenCue.fade && !engine.isGameOver() && (
           <div key={screenCue.seq} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
             boxShadow: `inset 0 0 120px 30px rgba(${screenCue.color.join(',')},0.55)`,
             background: `rgba(${screenCue.color.join(',')},0.06)`, animation: 'kq-cue-pulse 1.1s ease-in-out infinite' }}>
@@ -2186,15 +2259,22 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           />
   );
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
-  const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03));
+  const subScale = Math.min(2, Math.max(0.7, scenario.setting.subtitle_scale ?? 1));   // setting.subtitle_scale
+  const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
+  // setting.subtitle_style "soft" (the default): no dark box, just outlined text centred low on the picture, so the scene shows through
+  const softSubs = scenario.setting.subtitle_style !== 'band';   // soft is the default; "band" opts into the dark box
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
+  // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
+  // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
+  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
+  const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, scenario.setting.subtitle_max_lines ?? 1)) : messages;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
-        {cinematicUp || wakeQuiet ? null : messages.length > 0 ? (
-          (() => { const portrait = messages.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
-          <div style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px` } : {}), width: '100%', ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
-            {messages.map((msg, i) => {
+        {cinematicUp || wakeQuiet ? null : shownLines.length > 0 ? (
+          (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
+          <div data-subtitle-style={softSubs ? 'soft' : 'band'} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null), ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+            {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
                 <p key={i} data-radio-line style={{ ...styles.messageText, ...lineSize, fontStyle: 'italic', color: '#9ad0e0' }}>
@@ -2223,6 +2303,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   if (fullscreen) {
     const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
+    // setting.subtitle_avoid: the band moves to the top while he (or a patrol unit) stands under it
+    const linesAvoid = hasLine && !activeWidget && !!scenario.setting.subtitle_avoid && (() => {
+      const feet: { x: number; y: number }[] = [];
+      if (!engine.isHiding()) {
+        const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
+        if (at) feet.push({ x: at.x, y: at.y });
+      }
+      for (const p of engine.getPatrolSightings()) feet.push({ x: p.x, y: p.y });
+      return bandCovers(feet, bandTopFraction(shownLines.length, fsLine, 540 * stageScale));
+    })();
+    const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
@@ -2278,16 +2369,22 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
           {inventory.length > 0 && !endCardUp && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={styles.fsItems} onMouseLeave={closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={itemsPinned ? undefined : closeItemsSoon} onMouseEnter={itemsOpen ? openItems : undefined}>
               {!itemsOpen ? (
-                <button data-items-tab style={styles.fsItemsTab} onMouseEnter={openItems} onClick={openItems} title="Items (I)">
-                  {selectedItem && (() => { const it = inventory.find((i) => i.id === selectedItem); return it?.icon_file
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
+                  {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
+                  {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(scenario.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
                     : null; })()}
                   <span style={{ fontSize: hudPx }}>Items</span>
                   <span style={{ fontSize: hudPx, opacity: 0.75 }}>{inventory.length}</span>
                 </button>
               ) : (
+              <>
+              <button data-items-collapse onClick={() => { setItemsPinned(!itemsPinned); setItemsOpen(false); }} title={itemsPinned ? 'Hide items (I)' : 'Keep items open (I)'}
+                style={{ ...styles.fsItemsCollapse, fontSize: hudPx }}>
+                {itemsPinned ? 'Items ›' : 'Items 📌'}
+              </button>
               <InventoryPanel
                 items={inventory}
                 selectedItem={selectedItem}
@@ -2299,11 +2396,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                 labelPx={hudPx}
                 usingPx={fsLine}
               />
+              </>
               )}
             </div>
           )}
+          {/* the selected item: "Using X" at the top centre, under the verb badge, clear of the room's middle */}
+          {selectedItem && !cinematicUp && !engine.isGameOver() && !activeWidget && (() => { const it = inventory.find((i) => i.id === selectedItem); return it ? (
+            <div data-using-label aria-hidden style={{ ...styles.fsUsing, fontSize: Math.max(13, Math.round(fsLine * 0.8)), ...(linesTop ? { top: 'auto', bottom: '6%' } : {}) }}>
+              Using <b style={{ color: '#f0d060' }}>{it.name}</b>
+            </div>) : null; })()}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
-          {hasLine && <div data-lines data-lines-beside={activeWidget ? '' : undefined} style={activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : styles.fsLines}>{messageBlock}</div>}
+          {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
+            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
+              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+                // a show_closeup picture (z 500) never hides the line that comes with it
+                ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>
         {overlays}
       </div>

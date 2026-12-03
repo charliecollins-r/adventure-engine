@@ -35,6 +35,14 @@ class HelperShapes(unittest.TestCase):
         p = pose("gus_kneel", 3, [SF("done")])
         self.assertEqual([e["type"] for e in p], ["start_hiding", "show_object", "delay_then"])
         self.assertEqual(p[2]["effects"][-1]["flag"], "done")
+        pp = play_pose("tilly_ride", 6, also=["pepper_gone"], then=[SF("rode")])
+        self.assertEqual(pp, {"type": "play_pose", "object": "tilly_ride", "seconds": 6, "also": ["pepper_gone"],
+                              "then": [SF("rode")]})
+        seq = play_pose(steps=[("climb", 0.75), ("sit", 5)], hide_player=False)
+        self.assertEqual(seq["steps"][1], {"object": "sit", "seconds": 5})
+        self.assertIs(seq["hide_player"], False)
+        with self.assertRaises(ValueError):
+            play_pose("a", 1, steps=[("b", 1)])
 
     def test_message_tags(self):
         self.assertEqual(M("x", voice="audio/voice/x.mp3")["voice"], "audio/voice/x.mp3")

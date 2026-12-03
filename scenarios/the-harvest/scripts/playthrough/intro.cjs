@@ -78,6 +78,12 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await p.waitForTimeout(2500);
     const pos = await p.evaluate(() => window.__engine.getCharacterPlacement());
     check(pos && pos.x < 300, `he drifts where you click (x ${pos && Math.round(pos.x)})`);
+    await setVerb(g, 'look');
+    await click(g, 150, 90);
+    check(await waitFor(p, () => /Billions of them/.test(document.body.innerText), 8000), 'Look at the empty stars: he answers (sw_space)');
+    const me = await p.evaluate(() => { const c = window.__engine.getCharacterPosition?.() ?? window.__engine.getCharacterPlacement(); return { x: c.x, y: c.y }; });
+    await click(g, me.x, me.y - 40);
+    check(await waitFor(p, () => /Beard's regrettable/.test(document.body.innerText), 8000), 'Look at the pilot himself: his own line (view fallbacks.self), not the hotspot behind him');
     await setVerb(g, 'hand');
     await click(g, 607, 338);
     check(await waitFor(p, () => window.__engine.currentViewId === 'intro_panel_closeup', 12000), 'Hand on the satellite: into the panel close-up');
@@ -85,7 +91,8 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await shot(p, 'v2_03_panel');
     await setVerb(g, 'look');
     check(await p.evaluate(() => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown'), 'the nudge stays until all four verbs have been used');
-    await click(g, 120, 120); await p.waitForTimeout(300);
+    await click(g, 120, 120);
+    check(await waitFor(p, () => /Panel, rivets/.test(document.body.innerText), 4000), 'Look at open space beside the panel: he answers (pn_space)');
     await setVerb(g, 'talk'); await click(g, 120, 120);
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'hidden', 3000), 'the nudge has gone once look, move, hand and talk have all been used');
     await setVerb(g, 'look');

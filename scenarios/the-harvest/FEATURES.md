@@ -68,6 +68,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | The Keth-Vari speaks into his head (violet, doubled voice, no mouth) | object `caged_prisoner` → messages with `style: "telepathic"` | Effects → Effect Types (`message` `style`) | by hand (the vent lines: `vent_story_v6.py`) |
 | Its branching conversation | object `caged_prisoner` → `show_dialogue` (choices with `when`) | Effects (`show_dialogue`) | by hand |
 | Scratches with the safe duct route, if you promised or fed it | object `prisoner_cage_scratches` | Objects | by hand |
+| If you promised or fed it, it drops a breathing helmet to you at the vent junction (without one, the Gas Chamber is crossed holding your breath in a lull of the gas's pulse) | object `nav_act1_vent_entry_to_act1_vent_junction` (gift, flag `keth_gave_helmet`); object `nav_act1_vent_gas_to_act1_vent_fan_room` + cycle `v6_gas_pulse` (`cycle_is`) | Effects (`conditional_effect`); Cycles | `vent_story_v6.py` |
 | The carcass hook on its rail | object `morgue_carcass_hook` | Object Sprites | `build_hook_on_rail.py` |
 | Hiding in a morgue drawer or behind the chair | objects `morgue_drawers`, `overturned_chair` (`hiding_spot`) | Pattern: noise, guards and hiding | by hand |
 

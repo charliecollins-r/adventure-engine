@@ -4,7 +4,7 @@
     python3 scenarios/the-harvest/scripts/make.py all          # art, audio, opening, maze, check, prove (not play)
     python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
-    python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json, then master the audio
+    python3 scenarios/the-harvest/scripts/make.py opening      # master the audio, then build_intro_v2.py into scenario.json (it measures the mastered clips)
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
     python3 scenarios/the-harvest/scripts/make.py scenario     # opening + maze: every step that writes scenario.json
     python3 scenarios/the-harvest/scripts/make.py check        # the validator (Act 1)
@@ -56,6 +56,8 @@ ART = [
     'build_hunter_drone.py', 'build_curator_sheet.py',
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
+    # the Community card's cover: three paintings side by side
+    'build_cover.py',
 ]
 
 def art():
@@ -64,7 +66,8 @@ def art():
 
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
-    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py'):
+    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
+                   'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
 
 # ---- the steps that write scenario.json, as functions of the folder they work in (the real one or a copy) -------
@@ -79,8 +82,10 @@ def maze_json(scn):
         run([PY, f'scripts/{script}'], scn)
 
 def opening():
-    opening_json(SCN)
+    # master first: build_intro_v2.py times the opening from the mastered clips' lengths (ffprobe), so a re-recorded
+    # line must be mastered before the build measures it
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # rebuilds every mastered clip from its untouched source
+    opening_json(SCN)
 
 def maze():
     maze_json(SCN)
@@ -188,12 +193,16 @@ def idempotence():
 # ---- prove: the soft-lock milestones ------------------------------------------------------------------------------
 # The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
 # joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
-# (running out only kills, and checkpoints recover). The first floor (the upper deck) is not proven exhaustively yet.
+# (running out only kills, and checkpoints recover). The first floor is proven from the wake-up's second half on
+# (dev_skip 4 and 5, exhaustive, maze left out); the start-to-gap leg is still too big to finish (see CLAUDE.md).
 INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
 MILESTONES = [
     ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
-    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core']),
+    ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
+    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+    ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
+    ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
 ]
 
 def prove():

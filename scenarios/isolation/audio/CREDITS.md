@@ -13,3 +13,5 @@ footsteps (`steps/sandal_1..4` on concrete, `steps/tile_1..4` on wet tile, `step
 from `sfx.footstep()`), and the music, written as song files in
 `songs/` and rendered with AdLib-style FM voices by `tools/chiptune.py`. A real recording replaces any of them at the
 same path; credit it here and in `metadata.credits`.
+
+- `win_applause.mp3`: the win sting mixed with **SW_DHBP_Applause_3** by jppi_Stu, https://freesound.org/s/33564/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Trimmed to 7 s, faded, levelled and mixed by `scripts/make_win_applause.py`; the original is `audio/source/applause_jppi_stu.flac`.

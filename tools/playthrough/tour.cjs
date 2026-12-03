@@ -2,8 +2,9 @@
 // A screenshot of every room in every state it can be in, every person and pose, every death and the win,
 // for the review panel's Art and Sound Director (and everyone else). Each stop starts from a fresh load.
 //
-//   node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--base http://localhost:5173]
+//   node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]
 //
+// --viewport: the browser window (default 1920x1080; e.g. 1440x900 or 1280x720 to see how a laptop sees it).
 // --settle: how long to let the game run after loading, before setting a stop's state (default 2500 ms; a spoken
 // opening on timers needs longer, or its lines land on every picture). A stop's own "settle" overrides it.
 // tour.json defaults to scenarios/<id>/scripts/playthrough/tour.json; its format is in tools/playthrough/README.md.
@@ -11,15 +12,25 @@
 //   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
-//   "patrols": true (load with patrols on), "advance": seconds to run the game clock first }
+//   "patrols": true (load with patrols on), "advance": seconds to run the game clock first,
+//   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
+//   it back until the last line has been read) }
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
 const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]';
 
 async function main(argv) {
+  let viewport = { width: 1920, height: 1080 };
+  const vi = argv.indexOf('--viewport');
+  if (vi >= 0) {
+    const m = /^(\d+)x(\d+)$/.exec(argv[vi + 1] || '');
+    if (!m) { console.error(`--viewport takes WxH, e.g. 1440x900\n${USAGE}`); process.exit(1); }
+    viewport = { width: Number(m[1]), height: Number(m[2]) };
+    argv = argv.slice(0, vi).concat(argv.slice(vi + 2));
+  }
   const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 2500 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'tour');
@@ -29,7 +40,7 @@ async function main(argv) {
 
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const page = await browser.newPage({ viewport });
   const errors = [];
   const stepErrors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -63,6 +74,10 @@ async function main(argv) {
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return { said, bad };
     }, stop);
+    if (stop.until_end_card) {
+      await page.waitForSelector('[data-game-over]', { timeout: 30000 })
+        .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
+    }
     await page.waitForTimeout(stop.wait ?? 1500);
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });

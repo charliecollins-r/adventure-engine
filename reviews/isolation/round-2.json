@@ -1,0 +1,379 @@
+{
+  "scenario": "isolation",
+  "title": "Isolation",
+  "date": "2026-12-02",
+  "commit": "2336977",
+  "round": 2,
+  "status": "red",
+  "why": "Only the Veteran says ready (7.6); the Critic gives 7.0, and Casual (6.8), Builder (7.4) and Art and Sound (7.2) hold out. The pixel art read as blurry, the ending still played in the tunnel, Dunleavy never turned his back and the voices stopped after the opening. Agent work remained, so the bar is red.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.0,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "A tight, warm little prison break with smart props-in-a-cell puzzles, real VGA charm and a lovely Preacher, but its biggest moments (the bribe, the drone, Kroll's torch, the walk into the marsh) are only told in text, and the ending plays over a dimmed tunnel.",
+      "improvements": [
+        {
+          "title": "Show the escape: paint the marsh ending",
+          "gain": 0.6,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A final view marsh_dawn: Gus on the bank, the drone circling, the four lines timed, then the win. Prompt (attach the yard and chase paintings as style references): \"Pixel art game background, 1990 Sierra/LucasArts VGA adventure style, 384x216 pixels with hard square pixels and a 48-colour palette, Bayer dithering, matching the attached reference paintings exactly in palette and pixel size. A salt marsh at grey dawn seen from low on a muddy riverbank: in the left foreground a round brick outfall pipe mouth, wet and mossy, trickling into the reeds; tall pale reeds across the bottom fifth; flat open water and marsh in the middle; far back on the right, small and dark, a prison wall with razor wire, one floodlight still on and a water tower; the sky pale grey turning peach at the horizon, a few gulls as dark specks. Clear flat mud from 70% to 90% down in the left-centre where a man can stand. No people, no drone, no text, no numbers, no labels, no UI.\""
+        },
+        {
+          "title": "Let the guards act out the beats the text claims",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Dunleavy back-turned and smoking once bribed; two guards seen from behind in the showers. Prompt (attach the yard painting and the current Dunleavy sprite as true-size references): \"VGA pixel art sprite, 1990 Sierra adventure style, matching the attached Dunleavy sprite exactly in size, palette, pixel scale and outline: the same tired prison guard in a grey uniform, seen from BEHIND, slouched against a chain-link gate, one hand raised holding a lit cigarette near his face, a thin grey smoke wisp. Two frames side by side: cigarette lowered, then raised with more smoke. Pure #0000FF background, no blue in the figure, no cast shadow, no text, no numbers, no labels.\""
+        },
+        {
+          "title": "Give the escape night real danger instead of a scripted pass",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Kroll's round as a felt patrol warned 5 s ahead; caught standing with no dummy = Bed Check; the saw as two stages across one pass."
+        },
+        {
+          "title": "Make Kroll a character",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "A morning shakedown where contraband must be hidden first (the toilet tank, the Bible's pages); a fair death or lost day if left out; pay it off at the end."
+        },
+        {
+          "title": "Cut the repeated and muddled lines",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Preacher's repeated 'Every guard wants something'; the nightly '212 cracks'; the muddled 'His shoes' kite reading; a camera joke in the yard."
+        },
+        {
+          "title": "Pay off Danny",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "On the last night the letter gets written and Preacher mails it; 2 points; the win text mentions it."
+        },
+        {
+          "title": "Make dialogue choices readable",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Choices at least the subtitle size, a box about 55% wide, a gold highlight on hover."
+        },
+        {
+          "title": "Voice Gus and Preacher",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": false,
+          "detail": "About 40 key lines on Eleven v4, Preacher through a pipe filter."
+        },
+        {
+          "title": "Let the drone actually fly",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A fly-in from the treeline, a hover while the sock falls, then away. Prompt (attach the yard painting): \"VGA pixel art sprite, 1990 Sierra adventure style matching the attached painting's palette and pixel size: a small black quadcopter drone seen slightly from below, four rotors, a red status light, a grey knotted tube sock hanging under it on a short cord. Three frames side by side with rotor blur in different positions. Pure #0000FF background, no blue in the drone, no shadow, no text, no numbers, no labels.\""
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 7.6,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "A fair, well-warned Sierra-style jailbreak where wrong items almost always get a real answer, but its signature puzzle (the Bible book code) solves itself and the kites hand you the plan, so the hard-puzzle crowd gets too few earned aha moments.",
+      "improvements": [
+        {
+          "title": "Make the player actually crack the book code",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "bible.use_item[kite]: a dialogue showing two short verses with numbers, asking for the counted word ('bird'); wrong answers harmless ('That makes no sense. I count again.'). The reply kite arrives as numbers too, decoded at the Bible. Re-run the soft-lock search."
+        },
+        {
+          "title": "Earn the order: unlock each line of the shopping list",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Blades need the grille examined; a light and a map need Preacher's tunnel lines; otherwise 'I start writing and stop...'."
+        },
+        {
+          "title": "Stop the kites from spelling out the plan",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Reply kite: 'BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.'"
+        },
+        {
+          "title": "Warn before the Steam Bath like every other death",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "right_passage.move: a one-time 'the heat slaps my face... NO. Twice.' first, the death on the second."
+        },
+        {
+          "title": "Fix hint priority on shower and yard mornings",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Radio and step-down hints mask the mirror on shower mornings; append morning-specific hints for shower day (mirror) and bribed yard day (the drop) at the end."
+        },
+        {
+          "title": "Answer the plausible tries that still get a generic line",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Blade on the sheet, penlight on the grille and the gate, kite on the gap, radio on the toilet and the door, mirror on the cage roof."
+        },
+        {
+          "title": "Make the stamp bribe add up",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'Twenty stamps, a down payment; Birdie's uncle wires the other two-eighty to Ruiz by Friday.'"
+        },
+        {
+          "title": "Enlarge the shelf hotspots and move Gus off the grille",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Form, toilet paper, toothpaste at least 30x36 each; Gus's start spot about x 600 so the grille reads first."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 6.8,
+      "potential": 8.3,
+      "ready": false,
+      "verdict": "A charming, funny first ten minutes in the cell (the toilet phone and the bread-pawn fishing line made me grin), then I stalled because nothing ever told me that the door takes me out and the bunk moves the day on, and clicking the blanket on the bunk just repeats a line.",
+      "improvements": [
+        {
+          "title": "Teach the day loop in the hints: the door goes out, the bunk moves time on",
+          "detail": "Cell, Day 1, right after the order kite goes down the line. The ? button only ever offered the next side task: first 'That request form has a front as well as a back', then, after the step-down form, 'The kite asked for a mirror. Shower days, look at the walls', and that was on a yard day. The hints 'Mornings, use the door: yard or showers' and 'Nothing more today. Lie on the bunk to pass the night' both exist, but a later hint that also matches always replaces them (the last match wins), so I never saw either one. As a newcomer I had no idea how to leave the cell or end the day. Fix: move those two hints to the end of the cell's hint list, or build them into the progress hints ('...and it's a yard day: knock on the door'). Show the time-of-day hint first whenever the player has nothing else to do in the room.",
+          "gain": 0.6,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Clicking the blanket on the bunk should sleep, not repeat 'I've unravelled enough'",
+          "detail": "Cell. The folded blanket sits right in the middle of the bunk, so that's what you click to lie down. After the thread is taken, Hand on the blanket answers 'I've unravelled enough of the only warm thing I own.' every time, and the sleep dialogue never opens. I only got to sleep by clicking the bare mattress edge (about 300,880 on screen). Fix: give the blanket's fallback Hand the same effects as the bunk's (the 'Lie down now and that's today done' dialogue), or shrink the blanket hotspot to the frayed hem.",
+          "gain": 0.5,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Clicking the middle of the cell door hits the food slot and says it's locked",
+          "detail": "Cell. The food_slot hotspot (807,339, 51x74) covers the centre of the big door. On a yard morning, Hand on the middle of the door answers 'Shut and locked from the outside. It opens when they want it to.' That reads as 'wait', so I wandered off. Only clicking the lower door panel brought Dunleavy's 'Yard, Mulvaney?' dialogue. Fix: give the food slot's Hand the same morning yard and shower interactions as cell_door (or have it fall through to the door), and change its line to something like 'The slot's for trays. Knock on the door itself.' Related: the yard camera's pole is covered by the treeline hotspot, so Look on the camera pole gives the trees.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the dialogue box text bigger",
+          "detail": "Every conversation (Shoes, Preacher through the pipe, the pencil-on-form choices). At 1920x1080 the dialogue box prompt and choices are about 15 px serif on dark brown, about half the size of the subtitle lines. I leaned in to read 'Got a pencil?'. Fix: make the dialogue overlay's text match the subtitle size (about 26 px at 1080p), widen the box, and use a brighter choice colour with a clear hover highlight.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Second hint press should always say more than the first",
+          "detail": "In the showers ('Listen in: look at the guards through the bars.') and at night (one long three-part sentence about Preacher, the bunk and Kroll), pressing ? twice repeats the same text word for word. In the cell it works well (a vague nudge, then a direct answer), and those were the best moments of the session. Fix: give every room-and-state hint a vague and a direct level, and split the night hint so the first press names one thing to do.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Show item names in the item strip without hovering",
+          "detail": "The item strip on the right edge is seven small icons with no labels: cup, spork, foil, pawn, a white triangle (the kite), a pencil. Combining thread and pawn needed hovering to find out which was which, and the kite icon reads as a paper boat. The strip also overlaps Preacher in the yard and the guards behind the shower bars. Fix: add a small always-on label under each icon (or a count badge plus the name on first pickup), and pad the strip so it doesn't cover people at the right edge.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Show a short 'what am I doing' line after each milestone",
+          "detail": "The goal shifts quickly (talk to Preacher, make a line, read the kite, get a pencil, write the order, then 'buy Dunleavy, bring a mirror') and it all lives in subtitles that fade. I lost the thread after the yard. Fix: when a milestone flag is set, show one line under the time badge ('Goal: find a mirror and a way to pay Dunleavy'), driven by the same conditions as the hints. Players who would never press ? still know what to do next, and the ? button can be saved for how to do it.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice Gus's key lines and Preacher's pipe voice",
+          "detail": "The game has no voice clips at all. The opening text, Preacher's first words up the pipe, and the kite's decoded message are the emotional hooks, and as long silent paragraphs a casual player skims past them. Fix: record about 20 key lines in ElevenLabs on Eleven v4, one take each, mastered to -16 LUFS. Gus Mulvaney (prompt for voice design): 'Late-30s American man, working-class Boston edge, low and dry, tired but wry, speaks quietly like he's in a cell at night, small flashes of gallows humour; never shouts.' Preacher / Abel Tate: 'Man in his 70s, warm Southern Baptist baritone, slow and unhurried, a smoker's rasp and an occasional soft cough, kindly and amused, heard through a metal pipe.' Lines: the intro (3), the knock reply, the 4 pipe lines on first contact, the decoded kite, Shoes's greeting, Dunleavy's 'Yard, Mulvaney', the order reply, and the first line in each room.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.4,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "The most complete example package the engine has: one command rebuilds art, audio and JSON, an exhaustive proof, docs to match; but its 1,400-line generator built in eight rounds of patches shows the very trap the guide warns about, and it shows off only part of the engine.",
+      "improvements": [
+        {
+          "title": "Refactor build_scenario.py into the declare-at-the-object style",
+          "gain": 0.6,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Fold the round-by-round patches into obj()/I() parameters (pose=, walk_to=, sfx=, warn_before_death=), replace the CUES table with sfx= tags, and assert every remaining patch matched."
+        },
+        {
+          "title": "Make Isolation import the shared art and audio helpers (tools/advkit) with tests",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "key_blue, split_frames, scale_to_height, align_on, palette, merge_mask_edit, erase_rows from the library; a 30-line build_props.py instead of 490."
+        },
+        {
+          "title": "make.py check --strict fails on drift instead of rewriting",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rebuild into temp files and diff scenario.json, puzzle-graph.md and walkthrough.md; exit non-zero on drift."
+        },
+        {
+          "title": "Make the proof runnable on an ordinary laptop",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": false,
+          "detail": "Compact state hashing or partial-order reduction, a --quick mode, automatic milestones; document RAM and time per milestone."
+        },
+        {
+          "title": "Showcase the engine features a prison break calls for",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Kroll's torch as ambient lighting, a CCTV feed or camera zoom for the yard camera, a cutscene for the drone drop or the walk-out, a noise/cover meter while sawing, the Bible cipher as a widget."
+        },
+        {
+          "title": "A new-scenario template generator",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "tools/new-scenario.mjs <id> --generated scaffolds the folder, manifest, design.md, make.py, build_scenario.py importing advkit, make_audio.py, route.json stub."
+        },
+        {
+          "title": "Keep testing shortcuts out of the release package",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Move dev_skip to a sidecar the search and ?dev read, or strip it in a make.py release step that zips the package."
+        },
+        {
+          "title": "A 'building a big scenario from scripts' chapter in ADVENTURE_BUILDER.md",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Link Isolation's scripts/README.md; worked example: change a puzzle, rebuild, re-prove, replay."
+        },
+        {
+          "title": "Turn the playthrough harness into a shared tool",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Move play/tour/script/audio scripts to tools/playthrough with a route.json schema so every scenario gets panel material and a regression replay."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.2,
+      "potential": 8.7,
+      "ready": false,
+      "verdict": "One look holds across all seven rooms, with solid day, night and tunnel lighting and Gus believable in eleven poses; what gives it away is a ghosted second guard in the showers, a yard Dunleavy who never changes, an ending told only in text, rooms with no moving light, and all-synthesised audio with no footsteps or voices.",
+      "improvements": [
+        {
+          "title": "Showers: two guards seen from behind, fully in the corridor",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "The left guard is keyed nearly transparent (a teal ghost), the right faces the camera, and the frame crops both; the line says they have their backs to Gus. Attach backgrounds/showers.webp, sprites/gus_idle.png, sprites/face_kroll.png and sprites/face_dunleavy.png, then: 'Real 1990 VGA pixel art sprite in the style of Sierra and LucasArts adventure games from 1990, matching the attached prison shower-room painting and the attached character sprites exactly: hard square pixels, a limited 48-colour palette, dark 1-pixel outlines, two-step cel shading, ordered Bayer dithering, no anti-aliasing, no gradients. Two prison guards standing side by side in a corridor, seen from behind and slightly from the side, heads tilted toward each other as if talking quietly about money. LEFT: Sergeant Kroll, a heavy-set man in a dark grey correctional-officer uniform with a peaked cap, aviator sunglasses pushed up on the cap, a thick moustache visible in profile, a flashlight and a ring of keys on his belt, one hand jabbing a finger at the other man. RIGHT: Officer Dunleavy, older and thinner, balding grey hair, the same grey uniform but rumpled, shoulders hunched, hands in his pockets, head down. Both full figures from head to shoes, feet flat on the same ground line, the same height as the attached Gus sprite when scaled the same (about 96 pixels tall in a 384x216 frame), lit by cool fluorescent tile light from the upper left like the attached shower room. Plain solid pure #0000FF background filling the whole picture, no blue anywhere on the figures, no cast shadow, no floor, no bars, no other objects, no text, no numbers, no labels, no border.'"
+        },
+        {
+          "title": "An ending picture: the outfall at dawn, with Gus and the drone",
+          "gain": 0.6,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "The win plays in the dark pipe chase. Attach backgrounds/chase.webp and backgrounds/yard.webp, then: 'Real 1990 VGA pixel art adventure game background in the style of Sierra and LucasArts games from 1990, matching the attached prison paintings exactly: 384x216 pixels shown at 5x, hard square pixels, a limited 48-colour palette, ordered Bayer dithering, dark outlines, no anti-aliasing, no gradients, no photorealism. A wide view of a cold marsh at first light. On the left, a big round brick-and-iron outfall pipe juts from a muddy grass embankment, a trickle of dark water running from it into the reeds. Through the middle and right, tall pale reeds and still grey-green water reflect a sky going from deep blue at the top to a thin band of grey-pink dawn above the horizon. Far off on the right, across the water, the low dark silhouette of a prison wall with two guard towers, one small yellow searchlight. Mist lies low on the water. Clear open mud and flattened reeds in the lower-middle third (from about 65% to 95% down, 25% to 75% across) for a standing figure. Muted, cold palette: slate blues, olive greens, mud browns, one warm pink-orange glow on the horizon. No people, no animals, no drones, no text, no numbers, no labels, no UI.'"
+        },
+        {
+          "title": "Yard: Dunleavy watching before the bribe, smoking with his back turned after",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Both states show the same smoking loop, greyed into the wire. Attach backgrounds/yard.webp, sprites/dunleavy_smoke.png and sprites/gus_idle.png, then: 'Real 1990 VGA pixel art sprite sheet in the style of Sierra and LucasArts games from 1990, matching the attached prison-yard painting and character sprites: hard square pixels, limited 48-colour palette, dark 1-pixel outlines, two-step shading, ordered Bayer dithering, no anti-aliasing. Officer Dunleavy, an older thin balding prison guard in a rumpled dark grey uniform, standing just outside a chain-link gate and FACING the viewer, watching suspiciously: arms folded across his chest, chin down, eyes narrowed under heavy brows, a ring of keys and a padlock key on his belt. Six frames in one horizontal row, evenly spaced, identical size and the same ground line: arms folded, breathing; the same; eyes slide to the left; eyes back to centre; he taps two fingers on his folded arm; he shifts his weight. The same body proportions and height as the attached smoking Dunleavy (about 64 pixels tall), lit by flat overcast daylight from above. Plain solid pure #0000FF background, no blue on the figure, no fence, no cast shadow, no text, no numbers, no labels.' Also lift the grey on the bribed smoking sprite so he reads behind the mesh."
+        },
+        {
+          "title": "No room has moving light: ambient_lighting in every view",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Cell flicker, night moonlight and Kroll's flashlight sweep, chow-hall hum flicker, shower steam pulse, the chase's boiler glow breathing, a dim glow at the dark tunnel mouth."
+        },
+        {
+          "title": "Footsteps, a room-transition clunk, a combine sound; recorded takes for the weak stand-ins",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "character.footsteps per surface (concrete, wet tile, gritty brick), room_transition door clunk at -22, combine tape-and-twist; swap flush, saw, padlock and drone for CC0 recordings."
+        },
+        {
+          "title": "Gus's voice",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "25-30 key lines on Eleven v4 (opening, bread king, Danny, Preacher, the warnings, the ending); waits for the owner's go on the estimate."
+        },
+        {
+          "title": "Gus lying on the bunk floats above the mattress",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Lower gus_lie_back/side about 3 game px (y 522 to ~530) and hide or cover the folded blanket while he lies."
+        },
+        {
+          "title": "Door-window faces need shoulders; the night round needs a flashlight",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Draw the faces ~15% smaller and lower with the collar showing (the raw sheets have shoulders); a flashlight glow and beam on Kroll's night face."
+        },
+        {
+          "title": "UI legibility: room name, dialogue choices, repeated tip, win card",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "A backing or shadow on the room name and keep it clear of '?'; choices at subtitle size in warm off-white; the item tip once per game; show the ending lines before the win card."
+        },
+        {
+          "title": "Dark tunnel: Gus glows warmer than the room",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "saturate(0.5) and a hue shift, or brightness(0.18), in chase_dark."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Show the escape: paint the marsh ending (critic, +0.6, needs the owner): A final view marsh_dawn: Gus on the bank, the drone circling, the four lines timed, then the win. Prompt (attach the yard and chase paintings as style references): \"Pixel art game background, 1990 Sie",
+    "Teach the day loop in the hints: the door goes out, the bunk moves time on (casual, +0.6, agent): Cell, Day 1, right after the order kite goes down the line. The ? button only ever offered the next side task: first 'That request form has a front as well as a back', then, after the step-down form, ",
+    "Refactor build_scenario.py into the declare-at-the-object style (builder, +0.6, agent): Fold the round-by-round patches into obj()/I() parameters (pose=, walk_to=, sfx=, warn_before_death=), replace the CUES table with sfx= tags, and assert every remaining patch matched."
+  ],
+  "owner_asks": [
+    "Show the escape: paint the marsh ending (critic)",
+    "Let the guards act out the beats the text claims (critic)",
+    "Let the drone actually fly (critic)",
+    "Voice Gus's key lines and Preacher's pipe voice (casual)",
+    "Showers: two guards seen from behind, fully in the corridor (art_sound)",
+    "An ending picture: the outfall at dawn, with Gus and the drone (art_sound)",
+    "Yard: Dunleavy watching before the bribe, smoking with his back turned after (art_sound)",
+    "Gus's voice (art_sound)"
+  ]
+}

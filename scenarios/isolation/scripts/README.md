@@ -2,7 +2,7 @@
 
 Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
 `sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
-Re-run them after any change; they always produce the same files. `scenario.json` is generated too: **edit
+Re-run them after any change; they always produce the same files. To find which function writes a given moment, see [`FEATURES.md`](../FEATURES.md). `scenario.json` is generated too: **edit
 `build_scenario.py`, never the JSON.**
 
 ## One command
@@ -27,6 +27,7 @@ Playwright with Chromium.
 
 | Step | Script | Reads | Writes |
 | --- | --- | --- | --- |
+| `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`pixgrid.py`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces |
 | art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
@@ -37,12 +38,12 @@ Playwright with Chromium.
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
-| prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, each exhaustive, 0 soft-locked |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, 0 soft-locked (the first two currently stop at the state cap; see `design.md` → Proof) |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
 ## Proving it can be finished
 
-The whole game is too big for one exhaustive search (it passes 13 GB), so it is proven in four milestones, three of
+The whole game is too big for one search (time, not memory, is the limit now), so it is proven in four milestones, three of
 them starting from a `setting.dev_skip` shortcut. A goal needs a value (`flag:bribed=true`, not `flag:bribed`).
 
 ```bash

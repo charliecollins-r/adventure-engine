@@ -217,8 +217,8 @@ for k in ('warren', 'lever', 'collapsed', 'vera', 'chapel', 'hollow', 'camp', 'n
     key_row(py, lambda x, y, k=k, c=ZONE[z][2]: (dr.rounded_rectangle([x - 13, y - 13, x + 13, y + 13], 6, fill=(255, 255, 255), outline=c, width=3), dr.text((x, y + 1), LETTER[k], font=font(15, True), fill=c, anchor='mm')), NAME[k]); py += 32
 py += 10
 key_row(py, lambda x, y: dr.text((x, y), 'J', font=font(18, True), fill=ZONE['1'][2], anchor='mm'), 'Junction (the way in)'); py += 30
-key_row(py, lambda x, y: (dr.rounded_rectangle([x - 16, y - 11, x + 16, y + 11], 5, fill=(255, 255, 255), outline=(120, 120, 40), width=3), dr.text((x, y + 1), 'GAS', font=font(9, True), fill=(120, 120, 40), anchor='mm')), 'Gas Chamber: the helmet gets you through,'); py += 20
-dr.text((px + 44, py), 'then the Warren tears it off. Locked until the lever.', font=font(14), fill=INK, anchor='lm'); py += 30
+key_row(py, lambda x, y: (dr.rounded_rectangle([x - 16, y - 11, x + 16, y + 11], 5, fill=(255, 255, 255), outline=(120, 120, 40), width=3), dr.text((x, y + 1), 'GAS', font=font(9, True), fill=(120, 120, 40), anchor='mm')), 'Gas Chamber: a helmet (the Keth-Vari\'s gift),'); py += 20
+dr.text((px + 44, py), 'or a held breath in a lull. Locked until the lever.', font=font(14), fill=INK, anchor='lm'); py += 30
 dr.text((px, py + 14), 'North is up. Each square is one screen. Numbers in a', font=font(13), fill=QUIET)
 dr.text((px, py + 32), 'room are its levels: 1 opens from the duct, 2 lies behind 1.', font=font(13), fill=QUIET)
 

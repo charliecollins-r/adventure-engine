@@ -110,7 +110,12 @@ function effs(es, ctx) {
     if (['add_item', 'remove_item', 'transform_item'].includes(e.type)) checkItem(e.item, ctx);
     if (e.type === 'add_item') granted.add(e.item);
     if (e.type === 'transform_item') { checkItem(e.into, ctx); granted.add(e.into); }
-    if (['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
+    if ((['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) || (e.type === 'start_hiding' && e.object)) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
+    if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
+      const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
+      if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
+      for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
+    }
     if (e.type === 'set_view' && !viewIds.has(e.view)) errors.push(`${ctx}: set_view to unknown view "${e.view}"`);
     if (e.type === 'game_over' && !e.reason) errors.push(`${ctx}: game_over has no "reason" (the text shown${e.message || e.text ? `; it has "${e.message ? 'message' : 'text'}", which the engine ignores` : ''})`);
     if (e.type === 'set_flag') flagsSet.add(e.flag);
@@ -330,7 +335,9 @@ for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.tr
 { const pa = s.setting?.pixel_art;   // pixel-art rendering: the picture's size in game pixels
   if (pa && !(pa.width > 0 && pa.height > 0)) errors.push('setting.pixel_art needs a positive "width" and "height" (the picture in game pixels, e.g. 384 x 216)');
   if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
-if (s.setting?.dev_skip) warnings.push(`setting.dev_skip is present (${[].concat(s.setting.dev_skip).length} testing shortcut(s)): players never see them (only ?dev shows them), but remove them before release`);
+{ const ml = s.setting?.subtitle_max_lines;   // full-screen subtitle cap
+  if (ml !== undefined && !(Number.isInteger(ml) && ml >= 1)) errors.push(`setting.subtitle_max_lines must be a whole number of 1 or more (got ${JSON.stringify(ml)})`); }
+// setting.dev_skip (testing shortcuts) is fine to keep: only ?dev shows it, and pack-scenario.mjs leaves it out of the package
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {
   const ctx = `patrol ${p.id}`;

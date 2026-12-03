@@ -11,6 +11,7 @@ import os
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 from pixgrid import grid_of, phase, sample
 
 LOW, OUT = (480, 270), (1920, 1080)          # game pixels; the files are drawn 4x (scale 0.5 in the 960-wide stage)
@@ -27,7 +28,10 @@ EDITS = {
 }
 # Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
 # these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
-CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)]}
+CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': []}
+# ...but whole above this game-pixel row: the grille's hole and its frame are kept as painted (only the floor in front,
+# which Gemini re-toned a shade lighter and showed as a box at night, is cut down to the rubble)
+WHOLE_ABOVE = {'grille_open': 197}
 
 _grids = {}
 def on_room_grid(room, rgb):
@@ -64,6 +68,9 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
         for bx0, by0, bx1, by1 in CHANGED_ONLY[name]:
             (cx0, cy0), (cx1, cy1) = to_game(bx0, by0), to_game(bx1, by1)
             changed[int(cy0):int(np.ceil(cy1)), int(cx0):int(np.ceil(cx1))] = False
+        if name in WHOLE_ABOVE:
+            changed = ndimage.binary_dilation(changed, iterations=1)      # the rubble's dark outlines
+            changed[:WHOLE_ABOVE[name]] = True
         alpha = changed * 255
     crop = np.dstack([e, alpha])[gy0:gy1, gx0:gx1].astype(np.uint8)
     img = Image.fromarray(np.repeat(np.repeat(crop, 4, 0), 4, 1), 'RGBA')

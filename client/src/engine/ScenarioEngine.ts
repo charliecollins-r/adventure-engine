@@ -1,6 +1,7 @@
 import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import type {
   Facing,
+  PoseStep,
   StandPoint,
   WalkArea,
   Scenario,
@@ -35,7 +36,7 @@ export interface PatrolSighting {
 export interface EngineSnapshot {
   view: string; flags: Record<string, string>; objectStates: Record<string, string>; objectVisibility: Record<string, boolean>;
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
-  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; characterOverride: Partial<CharacterPlacement> | null;
+  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
@@ -85,6 +86,8 @@ export class ScenarioEngine {
   private _gameOver: GameOverResult | null;
   private _currentPhaseId: string | null;
   private _isHiding: boolean;
+  /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
+  private _hidePose: string | null = null;
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -95,7 +98,7 @@ export class ScenarioEngine {
   private eventsActive = new Set<string>();
   private _pendingSounds: string[];
   /** A patrol's warn_cue waiting for the player to show it (taken with takeScreenCue()). */
-  private _screenCue: { shake: number; color: [number, number, number]; seconds: number; seq: number } | null = null;
+  private _screenCue: { shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null = null;
   private _screenCueSeq = 0;
   private _dialoguePrompt: string | null;
   private _dialogueChoices: DialogueChoice[];
@@ -105,6 +108,8 @@ export class ScenarioEngine {
   private equippedItems: Map<string, string>;
   /** Bumped by restore(): delayed effects scheduled before an undo are dropped. */
   private epoch = 0;
+  /** delay_then `chain: true`: bumped by every set_view and every new chained delay; a chained delay only runs if it still matches. */
+  private chainEpoch = 0;
   private _score = 0;
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
@@ -161,6 +166,8 @@ export class ScenarioEngine {
   /** message.portrait: the talking head shown beside a line (by its text). */
   private linePortraits = new Map<string, Portrait>();
   private _dialoguePortrait: Portrait | null = null;
+  /** message.position: lines whose subtitle sits at the top of the picture (by text). */
+  private topLines = new Set<string>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -320,6 +327,40 @@ export class ScenarioEngine {
     return (obj.interactions ?? []).some((i) => i.verb === 'move' && leads(i.then));
   }
 
+  /**
+   * setting.exit_hints: the name of the room a Move on this object would take the player to right now (the first Move
+   * interaction whose `when` holds, and a `set_view` among its effects, including inside delay_then,
+   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment.
+   */
+  exitHint(objectId: string): string | null {
+    const obj = this.objectIndex.get(objectId);
+    if (!obj) return null;
+    const move = (obj.interactions ?? []).find((i) => i.verb === 'move' && this.evaluateConditions(i.when));
+    if (!move) return null;
+    const dest = (effects: Effect[] | undefined): string | null => {
+      for (const e of effects ?? []) {
+        if (e.type === 'set_view' && e.view) return e.view;
+        if (e.type === 'conditional_effect') {
+          const d = this.evaluateConditions(e.when) ? dest(e.then) : dest(e.else);
+          if (d) return d;
+        }
+        if (e.type === 'show_dialogue') {   // a door that asks first ("Yard, Mulvaney?"): the first choice that leads out
+          for (const c of e.choices ?? []) {
+            const d = this.evaluateConditions(c.when) ? dest(c.then) : null;
+            if (d) return d;
+          }
+        }
+        const d = dest(e.effects) ?? (e.type === 'play_pose' ? dest(e.then) : null);   // delay_then, or after a pose
+        if (d) return d;
+      }
+      return null;
+    };
+    const viewId = dest(move.then);
+    if (!viewId || viewId === this._currentViewId) return null;
+    const view = this.scenario.views.find((v) => v.id === viewId);
+    return view?.name ?? viewId;
+  }
+
   /** The verb one smart click means (setting.simple_verbs): Hand if the thing answers to Hand, Move if it is an exit,
    *  otherwise Look. */
   smartVerb(objectId: string): 'hand' | 'move' | 'look' {
@@ -477,6 +518,11 @@ export class ScenarioEngine {
     return this.linePortraits.get(text) ?? null;
   }
 
+  /** Where a line's subtitle sits (message.position): "top" or "bottom" (default). */
+  getLinePosition(text: string): 'top' | 'bottom' {
+    return this.topLines.has(text) ? 'top' : 'bottom';
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -620,7 +666,7 @@ export class ScenarioEngine {
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
     // Doing anything physical brings you out of hiding (looking and talking don't).
-    if (actualVerb !== 'look' && actualVerb !== 'talk') this._isHiding = false;
+    if (actualVerb !== 'look' && actualVerb !== 'talk') this.endHiding();
 
     let matched = this.findMatchingInteraction(obj.interactions, actualVerb, itemId);
 
@@ -989,7 +1035,63 @@ export class ScenarioEngine {
   isHiding(): boolean { return this._isHiding; }
 
   /** Come out of hiding (the player starts walking). */
-  stopHiding(): void { this._isHiding = false; }
+  stopHiding(): void { this.endHiding(); }
+
+  /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
+  private endHiding(): void {
+    this._isHiding = false;
+    if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
+  }
+
+  /** Run `fn` after `seconds`, like delay_then: at once under immediateDelays (the soft-lock search), otherwise on a
+   *  timer that a restart, undo or cutscene (the epoch) cancels; then redraw. */
+  private later(seconds: number, fn: () => void): void {
+    if (this.immediateDelays) { fn(); return; }
+    const epoch = this.epoch;
+    setTimeout(() => {
+      if (epoch !== this.epoch) return;
+      fn();
+      this.checkGameEndConditions();
+      this.changeListener?.();
+    }, seconds * 1000);
+  }
+
+  /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
+   *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
+   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[] }): string[] {
+    for (const o of run.also) this.objectVisibility[o] = true;
+    const show = (o: string) => {
+      if (run.hero) {
+        if (this._hidePose && this._hidePose !== o) this.objectVisibility[this._hidePose] = false;
+        this._isHiding = true; this._hidePose = o;
+      }
+      this.objectVisibility[o] = true;
+    };
+    const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
+    const out: string[] = [];
+    const finish = (last: string) => {
+      this.objectVisibility[last] = false;
+      for (const o of run.also) this.objectVisibility[o] = false;
+      if (run.hero && this._hidePose === last) this.endHiding();
+      // as with delay_then, a voiced line coming in late replaces the lines still on screen
+      if (!this.immediateDelays && run.then.some((d) => d.type === 'message' && d.voice)) this._lines = [];
+      out.push(...this.applyEffects(run.then));
+    };
+    const step = (i: number) => {
+      const cur = run.steps[i].object;
+      this.later(run.steps[i].seconds, () => {
+        if (i + 1 < run.steps.length && still(cur)) {
+          this.objectVisibility[cur] = false;
+          show(run.steps[i + 1].object);
+          step(i + 1);
+        } else finish(cur);
+      });
+    };
+    show(run.steps[0].object);
+    step(0);
+    return out;
+  }
 
   /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
   private patrolFirst(p: Patrol): number | null {
@@ -1261,7 +1363,8 @@ export class ScenarioEngine {
     });
 
     if (!combo) {
-      const pool = this.scenario.setting.fallbacks?.combine;
+      const own = this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks?.combine;
+      const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
       const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
       const line = pool?.length
         ? ScenarioEngine.pick(pool).replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
@@ -1424,7 +1527,7 @@ export class ScenarioEngine {
   }
 
   /** The patrol warning's screen cue, once (null when there is none new). */
-  takeScreenCue(): { shake: number; color: [number, number, number]; seconds: number; seq: number } | null {
+  takeScreenCue(): { shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null {
     const c = this._screenCue; this._screenCue = null; return c;
   }
 
@@ -1592,6 +1695,7 @@ export class ScenarioEngine {
             messages.push(e.text);
             if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
             else this.linePortraits.delete(e.text);
+            if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
             if (e.style) {
               this.lineStyles.set(e.text, { style: e.style, static: e.static });
               if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -1664,6 +1768,7 @@ export class ScenarioEngine {
           break;
 
         case 'set_view':
+          this.chainEpoch++;   // lines still waiting in a chained delay_then stay in the room they were said in
           this._activeWidgetId = null; // moving to another view closes any open puzzle widget
           if (e.view) {
             this.viewHistory.push(this._currentViewId);
@@ -1767,10 +1872,16 @@ export class ScenarioEngine {
 
         case 'start_hiding':
           this._isHiding = true;
+          if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
+          if (e.object) {
+            if (this._hidePose && this._hidePose !== e.object) this.objectVisibility[this._hidePose] = false;
+            this._hidePose = e.object;
+            this.objectVisibility[e.object] = true;
+          }
           break;
 
         case 'stop_hiding':
-          this._isHiding = false;
+          this.endHiding();
           break;
 
         case 'delay_then':
@@ -1780,8 +1891,10 @@ export class ScenarioEngine {
             const delayMs = (e.seconds ?? 0) * 1000;
             const delayedEffects = e.effects;
             const epoch = this.epoch;
+            const chain = e.chain ? ++this.chainEpoch : null;   // a newer chain supersedes this one's later lines
             setTimeout(() => {
               if (epoch !== this.epoch) return;
+              if (chain !== null && chain !== this.chainEpoch) return;
               // A new voiced line replaces whatever is still on screen (an opening told in delayed lines would
               // otherwise stack: the last line lingering under the one being said).
               if (delayedEffects.some((d) => d.type === 'message' && d.voice)) this._lines = [];
@@ -1791,6 +1904,12 @@ export class ScenarioEngine {
             }, delayMs);
           }
           break;
+
+        case 'play_pose': {
+          const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [] }));
+          break;
+        }
 
         case 'conditional_effect':
           if (e.when && this.evaluateConditions(e.when)) {
@@ -1915,6 +2034,11 @@ export class ScenarioEngine {
           const shake = e.shake ?? (kind === 'shake' ? 2.5 : 0);
           const color = (Array.isArray(e.color) ? e.color : kind === 'red_pulse' || kind === 'shake' ? [255, 30, 20]
             : kind === 'dim' ? [0, 0, 0] : [255, 240, 200]) as [number, number, number];
+          if (kind === 'fade_to_black') {
+            const fade = { down: e.seconds ?? 1.5, hold: e.hold ?? 0.8, up: e.fade_back ?? 1.2 };
+            this._screenCue = { shake: 0, color: [0, 0, 0], seconds: fade.down + fade.hold + fade.up, seq: ++this._screenCueSeq, fade };
+            break;
+          }
           this._screenCue = { shake, color, seconds: e.seconds ?? (kind === 'red_pulse' ? 2.4 : 1.2), seq: ++this._screenCueSeq };
           break;
         }
@@ -1957,7 +2081,7 @@ export class ScenarioEngine {
     return structuredClone({
       view: this._currentViewId, flags: this.flags, objectStates: this.objectStates, objectVisibility: this.objectVisibility,
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
-      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, characterOverride: this._characterOverride,
+      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
@@ -1974,7 +2098,7 @@ export class ScenarioEngine {
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
-    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._characterOverride = s.characterOverride;
+    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._characterOverride = s.characterOverride;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
@@ -2059,12 +2183,16 @@ export class ScenarioEngine {
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character. */
   fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = ''): string | null {
-    const fb = this.scenario.setting.fallbacks;
-    if (!fb) return null;
-    const pools = where ? fb[where] : fb;
-    let pool = pools?.[verb as keyof typeof pools] as string[] | undefined;
-    if (!itemName) pool = pool?.filter((l) => !l.includes('{item}'));   // {item} lines need an item in hand
-    if (!pool?.length) return null;
+    // The current view's own `fallbacks` win, pool by pool, over the scenario's `setting.fallbacks`.
+    const fbs = [this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks, this.scenario.setting.fallbacks];
+    let pool: string[] | undefined;
+    for (const fb of fbs) {
+      const pools = fb ? (where ? fb[where] : fb) : undefined;
+      const p = pools?.[verb as keyof typeof pools] as string[] | undefined;
+      const usable = itemName ? p : p?.filter((l) => !l.includes('{item}'));
+      if (usable?.length) { pool = usable; break; }
+    }
+    if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     return ScenarioEngine.pick(pool).replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
   }
 

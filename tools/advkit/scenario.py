@@ -21,7 +21,7 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL",
     # interactions, objects, items, hints, sprites
@@ -34,7 +34,7 @@ __all__ = [
 # Every effect and condition type the engine implements (client/src/engine/ScenarioEngine.ts).
 EFFECT_TYPES = frozenset("""
 message random_message set_flag set_state add_item remove_item set_view open_widget add_noise set_noise show_object
-hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding transform_item
+hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding play_pose transform_item
 trigger_event visual_cue play_sound delay_then conditional_effect set_character equip_item unequip_item add_score
 play_animation play_cutscene camera_zoom traverse meter_add meter_set meter_transfer set_checkpoint clear_checkpoint
 pursuer_divert pursuer_reset sense
@@ -157,6 +157,26 @@ def pose(obj_id, seconds, after=()):
     """Play a pose: hide the player, show the hidden pass_through sprite object `obj_id` in his place, and after
     `seconds` put it away and bring him back, then run `after`. Give the object `walk_to` so he walks there first."""
     return [dict(START_HIDING), SHOW(obj_id), DELAY(seconds, [HIDE(obj_id), dict(STOP_HIDING), *after])]
+
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True):
+    """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
+    pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
+    steps=[(obj, seconds), ...]; `also` are shown for the whole pose (the empty floor under a horse); `then` runs when
+    it ends. hide_player=False keeps the hero drawn (someone else's sequence of sheets: a cat trotting off)."""
+    if (obj_id is None) == (steps is None):
+        raise ValueError("play_pose: give obj_id and seconds, or steps")
+    e = {"type": "play_pose"}
+    if steps is None:
+        e.update(object=obj_id, seconds=seconds)
+    else:
+        e["steps"] = [{"object": o, "seconds": t} for o, t in steps]
+    if also:
+        e["also"] = list(also)
+    if not hide_player:
+        e["hide_player"] = False
+    if then:
+        e["then"] = list(then)
+    return e
 
 # ── conditions ───────────────────────────────────────────────────────────────────────────────────────────────────
 def F(flag, value="true"):

@@ -28,6 +28,8 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
 (async () => {
   const g = await L.start(); await g.p.click('button:text-is("Debug ON")');
+  // the Curator sighting (Security Hub) and its scare in the Stasis Hold take over the camera; features.cjs tests them
+  await g.p.evaluate(() => window.__engine.runEffects(['curator_glimpsed', 'curator_seen_in_hold'].map((flag) => ({ type: 'set_flag', flag, value: 'true' }))));
   const feet = () => g.p.evaluate((vp) => { const d = [...document.querySelectorAll('div')].find((d) => /character_/.test(d.style.backgroundImage)); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.x - vp.x + r.width / 2, y: (r.y - vp.y + r.height) / 0.75, set: (d.style.backgroundImage.match(/character_\w+/) || [''])[0], z: +d.style.zIndex, flip: d.style.transform, h: r.height }; }, g.vp);
   const topIdAt = (x, y) => g.p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const h = el && el.closest('[data-object-id]'); return h ? h.getAttribute('data-object-id') : (el && el.closest('[data-object-hotspot]') ? '__hotspot__' : null); }, [g.vp.x + x, g.vp.y + y * 0.75]);
   // Walk until settled; returns all samples.
@@ -68,15 +70,18 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 1. Hand walks first, message only on arrival
   await L.go(g, 'act1_security_hub'); await L.dismiss(g); await L.setVerb(g, 'hand');
-  { const [x, y] = await at('emergency_cabinet'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(150);
-    const early = await g.p.evaluate(() => !!document.body.innerText.match(/cabinet|helmet/i) && !!document.body.innerText.includes('click to dismiss'));
+  { const [x, y] = await at('key_card_drawer'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(150);
+    const early = await g.p.evaluate(() => !!document.body.innerText.match(/key card out of the jammed drawer/i) && !!document.body.innerText.includes('click to dismiss'));
     await track(); const m = await L.msg(g); const f = await engineFeet();
-    const ap = (engine.navigateToView('act1_security_hub'), engine.getApproach('emergency_cabinet'));
+    const ap = (engine.navigateToView('act1_security_hub'), engine.getApproach('key_card_drawer'));
     if (early) fail('Hand: message showed before he arrived');
-    if (!m || !/helmet|cabinet/i.test(m)) fail(`Hand: no cabinet message after arriving (${m})`);
-    if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the cabinet's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
-    if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite after taking the helmet is ${f.set}`);
-    console.log('ok   Hand walks to the cabinet, then the helmet message; helmet sprite on'); await L.dismiss(g); }
+    if (!m || !/key card|drawer/i.test(m)) fail(`Hand: no drawer message after arriving (${m})`);
+    if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the drawer's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
+    console.log('ok   Hand walks to the drawer, then the key card message'); await L.dismiss(g); }
+  // the helmet (the Keth-Vari's gift in the vents) worn here only to test its sprite sets
+  await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'set_character', sprite_set: 'idle_helmet' }]));
+  await g.p.waitForTimeout(200);
+  { const f = await feet(); if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite with the helmet on is ${f.set}`); else console.log('ok   helmet sprite on'); }
 
   // 2. Helmet walk cycle
   await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 800, g.vp.y + 640 * 0.75); await g.p.waitForTimeout(200);
@@ -88,9 +93,9 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 4. Close-up keeps his spot: Hand the console (walks, opens close-up), Back returns him to the same spot
   await L.setVerb(g, 'hand'); { const [x, y] = await at('security_console'); await g.p.mouse.click(x, y); await track(); await L.msg(g); await L.dismiss(g);
-    const inClose = await g.p.$('text=/^◀/'); const before = (engine.navigateToView('act1_security_hub'), engine.getApproach('security_console'));
+    const inClose = (await g.p.$('div[data-object-hotspot]:has-text("Step back")')) || (await g.p.$('text=/^◀/')); const before = (engine.navigateToView('act1_security_hub'), engine.getApproach('security_console'));
     if (!inClose) fail('Close-up: Hand on the console did not open it');
-    else { await inClose.click(); await g.p.waitForTimeout(600); const a = await engineFeet(); if (Math.hypot(a.x - before.x, a.y - before.y) > 3) fail(`Close-up: back at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected (${before.x.toFixed(0)}, ${before.y.toFixed(0)})`); else console.log('ok   leaving the close-up puts him back at the console'); } }
+    else { await inClose.click(); await g.p.waitForTimeout(600); for (let i = 0; i < 40 && !(await feet()); i++) await g.p.waitForTimeout(100); const a = await engineFeet(); if (Math.hypot(a.x - before.x, a.y - before.y) > 3) fail(`Close-up: back at (${a.x.toFixed(0)}, ${a.y.toFixed(0)}), expected (${before.x.toFixed(0)}, ${before.y.toFixed(0)})`); else console.log('ok   leaving the close-up puts him back at the console'); } }
 
   // 5. Redirect mid-walk
   await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 900, g.vp.y + 600 * 0.75); await g.p.waitForTimeout(250); await g.p.mouse.click(g.vp.x + 200, g.vp.y + 680 * 0.75);
@@ -98,7 +103,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
 
   // 6. Doors: walk there, change room, arrive at the `at` spot
   { const navId = 'nav_act1_security_hub_to_act1_containment_corridor'; const [x, y] = await at(navId); await g.p.mouse.click(x, y); await track(); await g.p.waitForTimeout(500); await L.dismiss(g);
-    const label = await g.p.evaluate(() => [...document.querySelectorAll('div')].map((d) => d.innerText).find((t) => t === 'Containment Corridor'));
+    const label = (await g.p.evaluate(() => window.__engine.currentViewId)) === 'act1_containment_corridor';
     const sv = SC.objects.find((o) => o.id === navId).interactions.flatMap((i) => i.then || []).find((e) => e.type === 'set_view');
     const a = await engineFeet();
     if (!label) fail('Door: room did not change');

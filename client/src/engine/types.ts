@@ -38,6 +38,12 @@ export interface Metadata {
   menu_audio?: string;
   /** Its volume, 0..1. Default 0.7. */
   menu_audio_volume?: number;
+  /** Where the adventure stands. "under_construction": its card gets an "Under construction" ribbon and the note, and
+   *  Play from the menu shows a short notice (Play anyway / Back) first. Omit it for a finished adventure. */
+  status?: 'under_construction';
+  /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
+   *  "Much of Act 1 is playable; more acts are coming." */
+  status_note?: string;
 }
 
 export interface RoomStyle {
@@ -153,6 +159,23 @@ export interface Setting {
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
    *  a string is the scenario's own wording (in its hero's voice). It never shows over a puzzle widget. */
   item_tip?: boolean | string;
+  /** Full screen: the first time the player gets an item, the Items tab on the right edge glows and pulses for about
+   *  3 s, so they see where their items went. Default true; false turns it off; "every" pulses it for every new item
+   *  and shows that item's icon on the tab for about 1.5 s. */
+  item_tab_pulse?: boolean | 'every';
+  /** Hovering a way out (an object whose Move interaction leads to another room and can run right now) shows a small
+   *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See SCENARIO_SCHEMA → Exit hints. */
+  exit_hints?: boolean;
+  /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
+  subtitle_scale?: number;
+  /** Full-screen subtitles: "soft" (default: outlined words centred at the bottom, no box) or "band" (light text on a dark box). */
+  subtitle_style?: 'band' | 'soft';
+  /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
+   *  early (the journal keeps every line). Default: no limit. */
+  subtitle_max_lines?: number;
+  /** Full screen: while the player character's feet or a patrol unit stand in the bottom of the picture under the
+   *  subtitle band, the band moves to the top, so a line never covers what is about to catch him. Default false. */
+  subtitle_avoid?: boolean;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -504,6 +527,10 @@ export interface View {
   background_key: string;
   background_file?: string;
   background_fit?: 'cover' | 'contain';
+  /** This view's own catch-all lines, the same shape as setting.fallbacks (verb pools, `empty`, `self`, `combine`).
+   *  Each pool here wins over the scenario's for clicks in this view. A view with `self` lines also answers a click
+   *  on the player character there, even when a hotspot sits behind him (and during a prologue). */
+  fallbacks?: Fallbacks;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -578,6 +605,12 @@ export interface WalkArea {
 }
 
 /** Where the character stands (feet, bottom-center) and which way he faces. */
+/** play_pose: one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
+export interface PoseStep {
+  object: string;
+  seconds: number;
+}
+
 export interface StandPoint {
   x: number;
   y: number;
@@ -643,7 +676,8 @@ export interface DialogueChoice {
 
 export interface Effect {
   type: string;
-  /** set_view: where the character appears in the new view (walking views). */
+  /** set_view: where the character appears in the new view (walking views). start_hiding: where he stands while
+   *  hidden, so he gets up from there (lying in a bunk: the spot beside it). */
   at?: StandPoint;
   /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
   walk_in?: boolean;
@@ -653,6 +687,8 @@ export interface Effect {
   text?: string;
   flag?: string;
   value?: string;
+  /** show_object/hide_object/...: the object. start_hiding: a hidden pass_through sprite object to show in his place
+   *  while he hides (lying in a bunk); it is put away by itself whenever hiding ends (walking, a physical action, stop_hiding). */
   object?: string;
   state?: string;
   item?: string;
@@ -666,9 +702,24 @@ export interface Effect {
   title?: string;
   seconds?: number;
   effects?: Effect[];
+  /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
+   *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
+  chain?: boolean;
+  /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
+   *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose. */
+  steps?: PoseStep[];
+  /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
+  also?: string[];
+  /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
+  hide_player?: boolean;
   /** visual_cue: "shake" (the picture jiggles), "red_pulse" (a red glow pulses at the edges), "flash", "flicker",
-   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it. */
+   *  "dim" (a short pulse in `color`); with `shake` (px), `color` ([r, g, b]) and `seconds` to tune it.
+   *  "fade_to_black": the whole picture fades to black over `seconds` (default 1.5), stays black for `hold`
+   *  (default 0.8) and fades back up over `fade_back` (default 1.2): falling asleep, a passing of time. */
   cue?: string;
+  /** visual_cue "fade_to_black": seconds held at black, and seconds to fade back up. */
+  hold?: number;
+  fade_back?: number;
   shake?: number;
   color?: [number, number, number];
   /** show_closeup: the picture. game_over: the ending's picture (framed on a win's card; a death's backdrop instead of the dimmed room). */
@@ -738,6 +789,9 @@ export interface Effect {
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
+  /** message: where the line's full-screen subtitle sits: "bottom" (default) or "top" of the picture, for a moment
+   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). */
+  position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   bonus?: { when: Condition[]; radius: number };
@@ -801,6 +855,9 @@ export interface ObjectSprite {
   talk_overlay?: TalkOverlay;
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
+  /** Seconds to fade out when the object is hidden (hide_object) while the player is in the room: a figure that
+   *  slips away instead of popping out. Takes no clicks while it fades. Default 0 (vanishes at once). */
+  fade_out?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
   filter?: string;
 }

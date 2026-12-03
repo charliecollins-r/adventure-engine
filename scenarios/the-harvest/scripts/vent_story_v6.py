@@ -108,6 +108,9 @@ ROOM_HINT = {
 }
 
 
+HELMET = 'emergency_suit_helmet'   # the Keth-Vari's gift at the junction (if you were kind to it upstairs); the Warren's membrane tears it off
+
+
 def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it, REFILL, SPR, CELLS, step, zone, K):
     nv, no = K['new_views'], K['new_objs']
     NV = {v['id']: v for v in nv}
@@ -190,6 +193,12 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                 flag('in_vents'),
                 {'type': 'conditional_effect', 'when': [keth_ally], 'then': [flag('keth_path', 'ally')],
                  'else': [{'type': 'conditional_effect', 'when': [keth_enemy], 'then': [flag('keth_path', 'enemy')], 'else': [flag('keth_path', 'none')]}]},
+                # the Keth-Vari's gift, if you were kind upstairs: a breathing helmet for the gas (without it, the Gas Chamber's lulls)
+                {'type': 'conditional_effect', 'when': [keth_ally, not_('keth_gave_helmet'), {'type': 'not_has_item', 'item': HELMET}],
+                 'then': [msg('Something clatters down a side duct and rolls to my feet: a Choir breathing helmet, far too big, tied up in a strip of shed grey skin.'),
+                          tele('For the bad air, small one. Your kind breathes so much.'),
+                          {'type': 'add_item', 'item': HELMET}, flag('keth_gave_helmet'), flag('emergency_helmet_taken'),
+                          {'type': 'add_score', 'points': 2, 'id': 'emergency_helmet_taken'}, {'type': 'set_character', 'sprite_set': 'idle_helmet'}]},
                 ckpt('outer', 'the vent junction')]
     V['act1_vent_junction']['map_xy'] = [J[0], 14 - J[1]]
     V['act1_vent_junction']['objects'] = [o for o in V['act1_vent_junction']['objects'] if o != 'junction_keth_vari']
@@ -231,9 +240,30 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
         for x in O[oid]['interactions']:
             for e in x.get('then', []):
                 if e.get('type') == 'set_view': e['view'] = vid(n); e.pop('at', None)
-                if e.get('type') == 'message' and x['verb'] == 'move' and d == 'W' and 'helmet' in e.get('text', '').lower():
-                    e['text'] = "The helmet's visor seals as you push on through the gas, past the curled bodies, toward the door at the far end."
         O[oid]['name'] = 'Deeper into the gas (west)' if d == 'W' else 'Back to the ducts (east)'
+    # through the gas: the helmet (the Keth-Vari's gift), or without it a dash in a lull of the pipe's pulse, holding your breath.
+    # A run into the surge is refused once with a warning; only a second one kills. (The soft-lock search sees the lull: a cycle's first phase.)
+    has_h, no_h = {'type': 'has_item', 'item': HELMET}, {'type': 'not_has_item', 'item': HELMET}
+    s['cycles'].append({'id': 'v6_gas_pulse', 'when': [no_h], 'views': ['act1_vent_gas_chamber'],
+                        'phases': [{'id': 'lull', 'seconds': 7, 'sound': 'throat_gulp', 'message': 'The pipe sucks back with a wet gasp. The haze thins.'},
+                                   {'id': 'surge', 'seconds': 6, 'sound': 'vent_scald', 'message': 'The pipe heaves. The gas rolls out thick again.'}]})
+    lull = {'type': 'cycle_is', 'cycle': 'v6_gas_pulse', 'phase': 'lull'}
+    west = vid(step(GAS, 'W'))
+    O['nav_act1_vent_gas_to_act1_vent_fan_room']['interactions'] = [
+        it('look', [msg('The tunnel goes on through the gas. With the helmet, I could make it. Beyond the haze, a rhythmic grinding.')], when=[has_h]),
+        it('look', [msg('The tunnel goes on through the thickest gas, toward a distant grinding. It comes in pulses: when the pipe sucks back, the haze thins. In a lull I could hold my breath and run for it.')]),
+        it('move', [setv(west), msg('The visor seals and I push on through the gas, past the curled bodies, to the door at the far end.')], when=[has_h]),
+        it('move', [setv(west), {'type': 'play_sound', 'sound': 'cough'},
+                    msg('I gulp the last clean air, hold it, and run through the thinning haze, past the curled bodies, to the door at the far end. ...And breathe.')], when=[lull]),
+        it('move', [msg('Not now: the pipe is heaving it out thick. I\'ll wait for it to suck back, then run.'), flag('gas_surge_warned')], when=[not_('gas_surge_warned')]),
+        it('move', [msg('I hold my breath and plunge into the thick of it. My eyes stream. My throat closes...'),
+                    dict(over('Toxic Death', 'You ran into the surge. A held breath lasts about nine seconds; the surge lasts longer. '
+                                             'Wait until the pipe sucks back and the haze thins, then run.'), sound='audio/deaths/gas.mp3')]),
+        it('hand', [msg('Air pushes against me from deeper in. Something ahead is moving a lot of it.')]),
+        it('talk', [msg('Grinding echoes through the gas from up ahead.')])]
+    gv['hints'] = [{'when': [], 'text': 'This section is full of toxic gas from a cracked bio-organic pipe. It comes in pulses.'},
+                   {'when': [no_h], 'text': 'No helmet? Watch the pipe: when it sucks back and the haze thins, go west at once and hold your breath. Never go in a surge.'},
+                   {'when': [has_h], 'text': 'The helmet should protect you from the gas. Press forward.'}]
     add(obj('v6_dead_vesk', 'Dead Vesk', 'Pale many-legged bodies curled on the floor.', (180, 600, 380, 110),
             [it('look', [msg('Three pale, many-legged things lie curled where the gas caught them, larger the closer they got to the door, skin greyed and blotched. They were trying to get out. Or trying to get something in.')]),
              it('hand', [msg('Through the glove the body is soft and cold. Whatever made this gas made it for them.')]),
@@ -257,9 +287,14 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
         it('look', [msg('The seal stands open. Across the opening beyond it the colony has grown a membrane, taut and wet, to keep the gas out. It breathes.')]),
         it('move', [msg('The seal won\'t move. A Choir lock: the release must be somewhere else in the ducts, probably far from here.')], when=[not_('lever_pulled')]),
         it('move', [setv(vid(warren[0]), at={'x': 160, 'y': 660, 'facing': 'right'}),
-                    msg('You push into the membrane. It clings, stretches, and seals around you, and then it peels the helmet off your head like skin off fruit and spits you out the other side. '
-                        'You come out small, on a ledge, under a sky made of breathing ribs. Below you is a city.'),
-                    {'type': 'play_sound', 'sound': 'membrane_tear'}, {'type': 'set_character', 'sprite_set': 'idle'}, flag('helmet_torn'), flag('in_thin_air'),
+                    {'type': 'conditional_effect', 'when': [{'type': 'has_item', 'item': HELMET}],
+                     'then': [msg('You push into the membrane. It clings, stretches, and seals around you, and then it peels the helmet off your head like skin off fruit and spits you out the other side. '
+                                  'You come out small, on a ledge, under a sky made of breathing ribs. Below you is a city.'),
+                              {'type': 'play_sound', 'sound': 'membrane_tear'}, {'type': 'set_character', 'sprite_set': 'idle'}, flag('helmet_torn'),
+                              {'type': 'remove_item', 'item': HELMET}],
+                     'else': [msg('The membrane clings, stretches, seals wet over my face, and spits me out on a ledge. Above, a sky of breathing ribs. Below, a city.'),
+                              {'type': 'play_sound', 'sound': 'membrane_tear'}]},
+                    flag('in_thin_air'),
                     {'type': 'meter_set', 'meter': 'breath', 'value': 'max'}, ckpt('gut', 'the Warren ledge')]),
         it('hand', [msg('Cold bronze, sweating gas.')]),
     ]
@@ -288,11 +323,14 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                                                 "Walk with the wind, freeze in the still, and use the shadows of the pillars and alcoves. You start again from the ledge.")]})
     # the Keth-Vari in the dwellings (ally), or seen once on a far perch (indifferent); the enemy has left false marks
     add(obj('v6_keth', 'The Keth-Vari', 'The four-armed prisoner from upstairs, perched on a rib.', (800, 470, 90, 80),
-            [it('look', [msg('The Keth-Vari, perched on a rib among the honeycomb homes, as at ease here as anywhere. It knows these people. "Wall-mothers," it says, and makes a breathing sound that might be a laugh.')]),
-             it('talk', [msg('"You came down after all." Four hands take your map and scratch the torn half onto it: the ducts, the folds, a curl for the court where the wall-mother sits. '
-                             '"She wants three things of you. To speak her way. To give up what the Choir put on you. And a promise." It taps the tag on your wrist. "That, first."'),
+            [it('look', [msg('The Keth-Vari, perched among the honeycomb homes, as at ease here as anywhere.'),
+                         tele('Wall-mothers. They took me in. They will take you in too, if you are polite.')]),
+             it('talk', [tele('You came down after all.'),
+                         msg('Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court.'),
+                         tele('She wants three things. Speak her way. Give up the Choir\'s mark. A promise.'),
+                         msg('It taps my tag.'), tele('That, first.'),
                          flag('keth_marks'), {'type': 'add_score', 'points': 2, 'id': 'v6_keth_marks'}]),
-             it('hand', [msg('It clasps your hand in two of its four. "Go on. They\'re watching you."')])],
+             it('hand', [msg('It clasps my hand in two of its four.'), tele('Go on. They are watching you.')])],
             visible=True, walk_to={'x': 820, 'y': 660}), vid(warren[2]))
     s['events'].append({'id': 'v6_keth_show', 'one_shot': False, 'trigger': {'type': 'view_is', 'view': vid(warren[2])},
                         'effects': [{'type': 'conditional_effect', 'when': [is_('keth_path', 'ally')], 'then': [{'type': 'show_object', 'object': 'v6_keth'}],
@@ -458,7 +496,8 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
         it('look', [msg('The border stands open, a ring of relaxed muscle. Heat breathes through it from the Core.')]),
         it('move', [msg('The wall won\'t open for a stranger.')], when=[not_('vesk_allied')]),
         it('move', [{'type': 'conditional_effect', 'when': [is_('keth_path', 'ally')], 'then': [{'type': 'add_item', 'item': 'claw_ring'},
-                     msg('At the border the Keth-Vari catches up with you, bends one of its own claws into a ring and presses it onto your finger. "I stay with the wall-mothers. We\'ll fight them from in here. Go."')]}]
+                     msg('At the border the Keth-Vari catches up, bends one of its own claws into a ring and presses it onto my finger.'),
+                     tele('I stay with the wall-mothers. We will fight them from in here. Go.')]}]
                     + core_entry(vid(CORE_IN), 'The Queen\'s guard walks you to the border and stops at its edge. No Vesk goes further. The heat hits you like a hand. From here on it\'s you, your breath, and what she gave you.')),
         it('hand', [msg('Warm muscle, and on the far side of it, heat.')])]
     # the drop-hole off the brood chamber, after the alliance

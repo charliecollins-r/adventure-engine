@@ -16,9 +16,9 @@
     ],
     "version": "1.0",
     "made_by": "an AI agent",
-    "size": "One room",
-    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice took under a free month's worth of ElevenLabs credits.",
-    "cover": "backgrounds/attic.webp",
+    "rooms": 1,
+    "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
+    "cover": "covers/cover.webp",
     "made_stats": [
       {
         "n": "1",
@@ -38,16 +38,16 @@
       },
       {
         "n": "<10k",
-        "label": "ElevenLabs credits for her voice (a free month)"
+        "label": "ElevenLabs credits for her voice (about a free month's worth)"
       },
       {
         "n": "0",
-        "label": "of ~1,900 build-script lines written by a person"
+        "label": "of ~2,300 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io), paid plan. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), CC0.",
+    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), CC0.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py"
   },
@@ -62,7 +62,7 @@
     "sounds": {
       "item_pickup": "audio/pickup.mp3",
       "combine": "audio/combine.mp3",
-      "win": "audio/win.mp3",
+      "win": "audio/win_applause.mp3",
       "score": "audio/score.mp3"
     },
     "ambient_audio": "audio/attic_rain.mp3",
@@ -82,9 +82,9 @@
         "That's not a door. The door is the round one!"
       ],
       "use_item": [
-        "Hmm. The {item} doesn't do anything to the {object}.",
-        "I try the {item}. Nope! Not for the {object}.",
-        "Silly me. The {item} isn't for the {object}."
+        "Hmm. My {item} doesn't do anything there.",
+        "I try my {item}. Nope! That's not what it's for.",
+        "Silly me. My {item} isn't for that."
       ],
       "empty": {
         "look": [
@@ -126,7 +126,9 @@
     },
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
-    "item_tip": "Ooh, my Items! I click one, then click something in the room to try it.",
+    "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
+    "subtitle_scale": 1.0,
+    "subtitle_style": "soft",
     "music": "audio/music_nursery_rhyme.mp3",
     "music_volume": 0.35,
     "wake": {
@@ -176,7 +178,7 @@
           "text": "I should look at everything in the attic. Grandpa hid clues all over!"
         },
         {
-          "text": "Something shiny is down in the crack in the floor. It's too deep for my fingers.",
+          "text": "Something is twinkling in the crack in the floor! I should take a look.",
           "when": [
             {
               "type": "object_state",
@@ -186,8 +188,13 @@
             {
               "type": "not_has_item",
               "item": "magnet_on_string"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crack_seen"
             }
-          ]
+          ],
+          "nudge": "Grandpa hid clues all over the attic. I should look at everything!"
         },
         {
           "text": "The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!",
@@ -196,6 +203,10 @@
               "type": "object_state",
               "object": "floor_crack",
               "state": "key_inside"
+            },
+            {
+              "type": "flag_is",
+              "flag": "crack_seen"
             },
             {
               "type": "any_of",
@@ -212,7 +223,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "nudge": "That key is way down deep. I need something long... and something that grabs metal!"
         },
         {
           "text": "I'll click my magnet in my Items, then click my yo-yo. I can tie them together!",
@@ -225,7 +237,8 @@
               "type": "has_item",
               "item": "yoyo"
             }
-          ]
+          ],
+          "nudge": "A magnet grabs metal, and my yo-yo has a really long string..."
         },
         {
           "text": "Now I click my magnet on a string, then the crack in the floor. Time to go fishing!",
@@ -239,7 +252,8 @@
               "object": "floor_crack",
               "state": "key_inside"
             }
-          ]
+          ],
+          "nudge": "A fishing rod needs something to fish for!"
         },
         {
           "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
@@ -248,7 +262,8 @@
               "type": "has_item",
               "item": "little_key"
             }
-          ]
+          ],
+          "nudge": "A star key... where have I seen a star lock?"
         },
         {
           "text": "Wiggle, wiggle... wait for it!",
@@ -281,7 +296,8 @@
               "type": "flag_not",
               "flag": "drawing_seen"
             }
-          ]
+          ],
+          "nudge": "Grandpa always hides something special in his treasure chest..."
         },
         {
           "text": "The balloons go red, yellow, blue, green. I press the door's buttons in that order!",
@@ -310,7 +326,8 @@
               "object": "round_door",
               "state": "locked"
             }
-          ]
+          ],
+          "nudge": "Which balloon comes first? The one on the left!"
         },
         {
           "text": "The door is open! I click it to go down for cocoa.",
@@ -486,7 +503,8 @@
       ],
       "hints": [
         {
-          "text": "I should look at Grandpa's drawing. I can take it with me, too!"
+          "text": "I should look at Grandpa's drawing. I can take it with me, too!",
+          "nudge": "Something is pinned inside the lid. I wonder what Grandpa drew?"
         },
         {
           "text": "The balloons go red, yellow, blue, green. Those are the colors for the door!",
@@ -506,7 +524,8 @@
               "type": "flag_is",
               "flag": "lock_missed"
             }
-          ]
+          ],
+          "nudge": "Which balloon comes first? The one on the left!"
         }
       ],
       "background_file": "backgrounds/chest_closeup.webp",
@@ -525,7 +544,10 @@
     "lock_missed": "false",
     "chest_visited": "false",
     "teddy_said_night": "false",
-    "walking_out": "false"
+    "walking_out": "false",
+    "crack_seen": "false",
+    "lock_tried": "false",
+    "drawing_held_up": "false"
   },
   "items": [
     {
@@ -758,34 +780,40 @@
               "object": "biscuit_loaf"
             },
             {
-              "type": "show_object",
-              "object": "biscuit_trot_a"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.375,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_a"
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
                 },
                 {
-                  "type": "show_object",
-                  "object": "biscuit_trot_b"
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.175
+                }
+              ],
+              "hide_player": false,
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             },
             {
               "type": "delay_then",
-              "seconds": 2.75,
+              "seconds": 0.4,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_b"
-                },
-                {
-                  "type": "show_object",
-                  "object": "biscuit_trot_c"
+                  "type": "play_sound",
+                  "sound": "audio/sfx/paw_pats.mp3"
                 }
               ]
             },
@@ -796,6 +824,10 @@
                 {
                   "type": "show_object",
                   "object": "door_rim_front"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/stair_creak.mp3"
                 }
               ]
             },
@@ -810,20 +842,6 @@
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3.925,
-              "effects": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                  "voice": "audio/voice/win_1.mp3",
-                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -864,34 +882,40 @@
               "object": "biscuit_loaf"
             },
             {
-              "type": "show_object",
-              "object": "biscuit_trot_a"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.375,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_a"
+                  "object": "biscuit_trot_a",
+                  "seconds": 1.375
                 },
                 {
-                  "type": "show_object",
-                  "object": "biscuit_trot_b"
+                  "object": "biscuit_trot_b",
+                  "seconds": 1.375
+                },
+                {
+                  "object": "biscuit_trot_c",
+                  "seconds": 1.175
+                }
+              ],
+              "hide_player": false,
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "win",
+                  "title": "Hooray, Tilly!",
+                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
+                  "voice": "audio/voice/win_1.mp3",
+                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             },
             {
               "type": "delay_then",
-              "seconds": 2.75,
+              "seconds": 0.4,
               "effects": [
                 {
-                  "type": "hide_object",
-                  "object": "biscuit_trot_b"
-                },
-                {
-                  "type": "show_object",
-                  "object": "biscuit_trot_c"
+                  "type": "play_sound",
+                  "sound": "audio/sfx/paw_pats.mp3"
                 }
               ]
             },
@@ -902,6 +926,10 @@
                 {
                   "type": "show_object",
                   "object": "door_rim_front"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/stair_creak.mp3"
                 }
               ]
             },
@@ -916,20 +944,6 @@
                   "type": "add_score",
                   "points": 2,
                   "id": "home"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3.925,
-              "effects": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                  "voice": "audio/voice/win_1.mp3",
-                  "image": "closeups/win_cocoa.webp"
                 }
               ]
             }
@@ -1055,6 +1069,11 @@
             {
               "type": "message",
               "text": "I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!"
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_held_up",
+              "value": "true"
             },
             {
               "type": "open_widget",
@@ -1295,31 +1314,11 @@
               "sound": "audio/sfx/rocker_creak.mp3"
             },
             {
-              "type": "show_object",
-              "object": "pepper_gone"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_ride"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
+              "type": "play_pose",
+              "object": "tilly_ride",
               "seconds": 6.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_ride"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "pepper_gone"
-                },
-                {
-                  "type": "stop_hiding"
-                }
+              "also": [
+                "pepper_gone"
               ]
             }
           ]
@@ -1380,6 +1379,16 @@
               "text": "I dangle my fishing rod in front of Pepper. She's a horse, not a fish!"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "Pepper looks at the balloons. Pepper is a horse. Pepper can't read."
+            }
+          ]
         }
       ]
     },
@@ -1417,6 +1426,11 @@
               "type": "message",
               "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
               "voice": "audio/voice/floor_crack_1.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "crack_seen",
+              "value": "true"
             }
           ]
         },
@@ -1425,7 +1439,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Just a crack now. And one very old, very wrinkly raisin."
+              "text": "Just a crack now. And more very old, very wrinkly raisins. No thank you!"
             }
           ]
         },
@@ -1443,6 +1457,11 @@
               "type": "message",
               "text": "My fingers are too big! I need something long to reach that key with.",
               "voice": "audio/voice/floor_crack_2.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "crack_seen",
+              "value": "true"
             }
           ]
         },
@@ -1456,24 +1475,9 @@
               "lock_input": true
             },
             {
-              "type": "show_object",
-              "object": "tilly_raisin"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 7.0,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_raisin"
-                },
-                {
-                  "type": "stop_hiding"
-                }
-              ]
+              "type": "play_pose",
+              "object": "tilly_raisin",
+              "seconds": 7.0
             },
             {
               "type": "delay_then",
@@ -1515,11 +1519,25 @@
               "lock_input": true
             },
             {
-              "type": "start_hiding"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_fish"
+              "type": "play_pose",
+              "object": "tilly_fish",
+              "seconds": 7.2,
+              "then": [
+                {
+                  "type": "delay_then",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/mrrp.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Biscuit opens one eye. Even SHE is impressed!"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "set_state",
@@ -1567,19 +1585,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 7.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_fish"
-                },
-                {
-                  "type": "stop_hiding"
-                }
-              ]
             }
           ]
         },
@@ -1612,6 +1617,16 @@
             {
               "type": "message",
               "text": "The string goes down, but the key won't hold on to string. I need something that grabs metal."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!"
             }
           ]
         }
@@ -1687,24 +1702,9 @@
               "sound": "audio/sfx/chest_rattle.mp3"
             },
             {
-              "type": "show_object",
-              "object": "tilly_tug"
-            },
-            {
-              "type": "start_hiding"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 6.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "tilly_tug"
-                },
-                {
-                  "type": "stop_hiding"
-                }
-              ]
+              "type": "play_pose",
+              "object": "tilly_tug",
+              "seconds": 6.2
             }
           ]
         },
@@ -1771,7 +1771,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.25,
+              "seconds": 0.85,
               "effects": [
                 {
                   "type": "show_object",
@@ -1839,6 +1839,16 @@
             {
               "type": "message",
               "text": "My yo-yo can't open a lock. It can only go up and down."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "Back in the lid? No way! I need it for the door."
             }
           ]
         }
@@ -1946,6 +1956,16 @@
               "text": "\"Is this your key, Biscuit?\" She sniffs it and closes her eyes. Not hers."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "I show Biscuit the balloons. She likes the red one best. Probably."
+            }
+          ]
         }
       ]
     },
@@ -2005,6 +2025,16 @@
               "text": "The window has no keyhole. And I don't want to go out in the rain!"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "Rainy-day balloons! If I opened the window they'd float right away."
+            }
+          ]
         }
       ]
     },
@@ -2050,7 +2080,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor! Okay. Break's over.",
+              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
               "voice": "audio/voice/armchair_1.mp3",
               "lock_input": true
             },
@@ -2065,50 +2095,19 @@
               ]
             },
             {
-              "type": "start_hiding"
-            },
-            {
-              "type": "show_object",
-              "object": "tilly_climb"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.75,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "tilly_climb"
+                  "object": "tilly_climb",
+                  "seconds": 0.75
                 },
                 {
-                  "type": "show_object",
-                  "object": "tilly_sit"
+                  "object": "tilly_sit",
+                  "seconds": 5.4
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 6.85,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "tilly_sit"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "tilly_climb_down"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.8,
-                      "effects": [
-                        {
-                          "type": "hide_object",
-                          "object": "tilly_climb_down"
-                        },
-                        {
-                          "type": "stop_hiding"
-                        }
-                      ]
-                    }
-                  ]
+                  "object": "tilly_climb_down",
+                  "seconds": 0.8
                 }
               ]
             }
@@ -2130,6 +2129,16 @@
             {
               "type": "message",
               "text": "No keyhole in Grandpa's chair. Just cookie crumbs."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "then": [
+            {
+              "type": "message",
+              "text": "Grandpa will want to see this! But first, his door."
             }
           ]
         }
@@ -2170,7 +2179,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!"
+              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!",
+              "voice": "audio/voice/drawing_lid_look.mp3"
             }
           ]
         },
@@ -2185,7 +2195,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you, Grandpa!\" The lid has only stars on it now."
+              "text": "\"Thank you, Grandpa!\" The lid has only stars on it now.",
+              "voice": "audio/voice/drawing_lid_talk.mp3"
             }
           ]
         },
@@ -2235,7 +2246,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've already got Grandpa's drawing with me. It's in my Items!"
+              "text": "I've already got Grandpa's drawing with me. It's in my Items!",
+              "voice": "audio/voice/drawing_have.mp3"
             }
           ]
         },
@@ -2244,7 +2256,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me."
+              "text": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.",
+              "voice": "audio/voice/drawing_unpin.mp3"
             },
             {
               "type": "add_item",
@@ -2337,7 +2350,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old."
+              "text": "Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.",
+              "voice": "audio/voice/teddy_look.mp3"
             }
           ]
         },
@@ -2346,7 +2360,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later."
+              "text": "I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.",
+              "voice": "audio/voice/teddy_hug.mp3"
             },
             {
               "type": "delay_then",
@@ -2371,7 +2386,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He whispered something! ...No, that was Biscuit snoring."
+              "text": "He whispered something! ...No, that was Biscuit snoring.",
+              "voice": "audio/voice/teddy_whisper.mp3"
             }
           ]
         },
@@ -2416,7 +2432,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane."
+              "text": "A little sailboat. Its sail has red and white stripes, like a candy cane.",
+              "voice": "audio/voice/boat_look.mp3"
             }
           ]
         },
@@ -2425,7 +2442,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I sail it across the chest. Whoosh! It lands safely on a sock."
+              "text": "I sail it across the chest. Whoosh! It lands safely on a sock.",
+              "voice": "audio/voice/boat_hand.mp3"
             }
           ]
         },
@@ -2434,7 +2452,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing."
+              "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing.",
+              "voice": "audio/voice/boat_talk.mp3"
             }
           ]
         }
@@ -2667,12 +2686,13 @@
         "file": "sprites/chest_lift.png",
         "frame_width": 310,
         "frame_height": 196,
-        "columns": 4,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 3.4,
+        "frame_rate": 2.5,
         "scale": 0.6977,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "fade_in": 0.45
       },
       "initial_state": "default",
       "initially_visible": false
@@ -3187,6 +3207,19 @@
             {
               "type": "has_item",
               "item": "grandpas_drawing"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "lock_tried"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "drawing_held_up"
+                }
+              ]
             }
           ]
         }
@@ -3260,6 +3293,43 @@
             {
               "type": "set_flag",
               "flag": "lock_missed",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lock_tried"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "drawing_seen"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Hmm... which balloon came first? The one on the left!"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "lock_tried",
               "value": "true"
             }
           ]
@@ -3407,15 +3477,17 @@
                 {
                   "type": "message",
                   "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                  "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 5.6,
+                  "seconds": 7.2,
                   "effects": [
                     {
                       "type": "message",
                       "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                      "voice": "audio/voice/intro_3.mp3",
                       "lock_input": true
                     }
                   ]

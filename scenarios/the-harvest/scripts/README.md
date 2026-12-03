@@ -11,12 +11,12 @@ scripts from there unless the line says otherwise.
 python3 scenarios/the-harvest/scripts/make.py scenario      # every step that writes scenario.json, in the right order
 python3 scenarios/the-harvest/scripts/make.py check         # the validator
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze, zone by zone)
+python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, two first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
 python3 scenarios/the-harvest/scripts/make.py all           # art, audio, opening, maze, check, prove
 ```
 
-Steps: `art`, `audio`, `opening` (build_intro_v2 + master_intro_audio), `maze` (build_vent_maze_v6 → arrival-spots →
+Steps: `art`, `audio`, `opening` (master_intro_audio, then build_intro_v2, which measures the mastered clips), `maze` (build_vent_maze_v6 → arrival-spots →
 apply_voice_pass → wire_death_sounds → wire_footsteps), `scenario` (both, without mastering), `check`, `idempotence`,
 `prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
 **drift**: values in the committed scenario.json that a rebuild would change (a hand edit the scripts will undo).
@@ -26,6 +26,7 @@ Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright f
 
 | Script | Reads | Writes |
 | --- | --- | --- |
+| `build_cover.py` | `intro/backgrounds/intro_orbit.webp`, `backgrounds/act1_stasis_hold.webp`, `backgrounds/act1_specimen_archive.webp`, `sprites/character_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | `build_intro_v2.py` | its own line table, `intro/audio/**` clip lengths (ffprobe), `intro/sprites/eva_rail_v3.json` and sprite sizes | **writes scenario.json**: the opening (views `intro_*`, `setting.prologue`, `setting.cutscenes`, tutorial, wake timing) |
 | `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items; also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png` |
 | `tools/arrival-spots.mjs` (repo tool) | scenario.json | **writes scenario.json**: `set_view.at` for every door into a walking view |
@@ -82,6 +83,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_intro_placeholders.py` | nothing | the opening's stand-in effects (`intro/audio/*`) where no real clip exists |
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
 | `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` stand-ins (never overwrites; `--force`) |
+| `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting) |
 | `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip: intro, voices (-16 LUFS), deaths, menu beds |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
 | `tts_intro_lines.py` | `build_intro_v2.py`'s texts, `voice_cues_intro.json`, `ELEVENLABS_API_KEY` | the opening's pilot lines (or `--install <dir>` for takes made elsewhere) |

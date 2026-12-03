@@ -3,10 +3,11 @@ import { resolveAsset } from '../engine/assetResolver';
 
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
- * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title
- * and who made it, the teaser, an "at a glance" row (difficulty, play time, size), the two most telling "how it was
- * made" numbers and a big Play button. The longer story (every made_stats entry, made_note, made_prompt, credits)
- * opens over the card itself, so cards in a row stay the same height. The showcase only gets a small badge.
+ * the same card, the same size and the same layout, driven only by its scenario metadata: a cover painting, the title,
+ * one maker line (the same for every adventure: MAKER_LINE), a brief description (metadata.tagline), an "at a glance"
+ * row (difficulty, play time, points to earn) and a big Play button. The longer story (description, made_stats, made_note,
+ * made_prompt, credits) opens over the card itself under "About", so cards stay the same height. The showcase only
+ * gets a small badge. Community and Steam Workshop adventures use exactly this card.
  * `AdventureChip` is the same design in miniature, for lists inside other things (the menu's play door).
  */
 export interface AdventureInfo {
@@ -23,9 +24,16 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
-  size?: string;
+  /** metadata.rooms, else counted from the views (those without back_label); kept, not shown on the card */
+  rooms?: number | string;
+  /** setting.max_score: the points there are to earn */
+  points?: number;
   rating?: number;
   playTime?: string;
+  /** metadata.status: "under_construction" puts a ribbon on the cover and a notice before Play */
+  status?: string;
+  /** metadata.status_note: what is playable so far */
+  statusNote?: string;
   loading?: boolean;
   error?: string;
 }
@@ -34,33 +42,68 @@ const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const GOLD = '#f0d27a';
 
-/** "Made by AI agents" and "AI agents" both read "by AI agents". */
-export function makerLine(a: AdventureInfo): string {
-  return a.madeBy ? `by ${a.madeBy.replace(/^made by\s+/i, '')}` : 'Community adventure';
+/** Every adventure says the same thing about who made it. */
+export const MAKER_LINE = 'Made by an AI agent plus some human love';
+export function makerLine(_a?: AdventureInfo): string {
+  return MAKER_LINE;
 }
 
-/** The two "how it was made" numbers a card shows: a prompt count or a person's time first, then paintings, pictures
- *  or voiced lines, each with a short label. Falls back to the first stats; none without made_stats. */
-const KEY_STATS: { test: RegExp; short: (n: string) => string }[] = [
-  { test: /prompt/i, short: (n) => (n === '1' ? 'prompt' : 'prompts') },
-  { test: /person'?s time|human time|of a person/i, short: () => 'human time' },
-  { test: /painting/i, short: () => 'paintings' },
-  { test: /picture|image/i, short: () => 'pictures' },
-  { test: /voiced/i, short: () => 'voiced lines' },
-];
-export function keyStats(a: AdventureInfo): { n: string; label: string }[] {
-  const stats = a.madeStats ?? [];
-  const out: { n: string; label: string }[] = [];
-  for (const rule of KEY_STATS) {
-    const hit = stats.find((x) => rule.test.test(x.label));
-    if (hit && !out.some((o) => o.n === hit.n && o.label === rule.short(hit.n))) out.push({ n: hit.n, label: rule.short(hit.n) });
-    if (out.length === 2) return out;
-  }
-  for (const x of stats) {
-    if (out.length === 2) break;
-    if (!out.some((o) => o.n === x.n)) out.push({ n: x.n, label: x.label.replace(/\s*[(,].*$/, '') });
-  }
-  return out;
+/** metadata.status: an adventure still being built. */
+export function underConstruction(a?: { status?: string }): boolean {
+  return a?.status === 'under_construction';
+}
+export const DEFAULT_STATUS_NOTE = 'Still being built: some of it may be missing or rough.';
+export function statusNote(a: AdventureInfo): string {
+  return a.statusNote?.trim() || DEFAULT_STATUS_NOTE;
+}
+
+/** Hazard tape: amber and near-black stripes. */
+const HAZARD = 'repeating-linear-gradient(135deg, #e8b53a 0 9px, #1a1408 9px 18px)';
+
+/** The striped ribbon across the cover's top-right corner. */
+function ConstructionRibbon() {
+  return (
+    <div data-card-construction aria-label="Under construction" style={s.ribbonWrap}>
+      <div style={s.ribbon}><span style={s.ribbonText}>Under construction</span></div>
+    </div>
+  );
+}
+
+/** Shown before an under-construction adventure starts from the menu: Play anyway (Enter) or Back (Escape). */
+export function ConstructionNotice({ a, onPlay, onBack }: { a: AdventureInfo; onPlay: () => void; onBack: () => void }) {
+  const playRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { playRef.current?.focus(); }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); onBack(); }
+      else if (e.key === 'Enter' && (e.target as HTMLElement)?.tagName !== 'BUTTON') { e.preventDefault(); e.stopImmediatePropagation(); onPlay(); }
+    };
+    // capture, so the menu's own Enter/Escape shortcuts never see these keys while the notice is up
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onPlay, onBack]);
+  const img = coverUrl(a);
+  return (
+    <div data-construction-notice={a.id} role="dialog" aria-modal="true" aria-label={`${a.title} is under construction`} style={s.noticeBack}
+      onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
+      <div style={s.noticeBox}>
+        <div style={{ ...s.noticeArt, backgroundImage: img ? `url("${img}")` : undefined }}>
+          <div style={s.noticeArtShade} />
+          <div style={s.noticeTape} />
+        </div>
+        <div style={s.noticeBody}>
+          <div style={s.noticeKicker}>⚠ Under construction</div>
+          <div style={s.noticeTitle}>{a.title}</div>
+          <p data-construction-note style={s.noticeText}>{statusNote(a)}</p>
+          <p style={s.noticeSmall}>You may hit unfinished rooms, missing voices or stand-in art. Thanks for playing it early.</p>
+          <div style={s.noticeActions}>
+            <button data-construction-back onClick={onBack} style={s.noticeBtnBack}>‹ Back</button>
+            <button ref={playRef} data-construction-play onClick={onPlay} style={s.play}>▶ Play anyway</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function coverUrl(a: AdventureInfo): string | undefined {
@@ -69,8 +112,8 @@ function coverUrl(a: AdventureInfo): string | undefined {
 
 function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   return (
-    <span data-stars aria-hidden style={{ fontSize: `${size}px`, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
-      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ color: i < rating ? GOLD : 'rgba(240,210,122,0.2)' }}>★</span>)}
+    <span data-stars aria-hidden style={{ display: 'flex', maxWidth: `${size * 10}px`, fontSize: `${size}px`, lineHeight: 1, overflow: 'hidden' }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', color: i < rating ? GOLD : 'rgba(240,210,122,0.2)' }}>★</span>)}
     </span>
   );
 }
@@ -89,25 +132,26 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
   const disabled = !!a.loading || !!a.error || !!busy;
   const rating = a.rating != null ? Math.max(0, Math.min(10, Math.round(a.rating))) : null;
-  const stats = keyStats(a);
-  const hasMore = !!(a.madeStats?.length || a.madeNote || a.madePrompt || a.credits);
   const img = coverUrl(a);
+  const building = underConstruction(a);
   const close = () => { setOpen(false); toggleRef.current?.focus(); };
 
   const glance: { key: string; label: string; value: ReactNode; title?: string; hot?: boolean }[] = [
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
       value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
-    { key: 'size', label: 'Size', value: a.size ?? '—' },
+    { key: 'points', label: 'Points to earn', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
 
   return (
-    <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} style={s.card}>
+    <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined} style={s.card}>
       <div data-card-cover style={s.cover} onClick={() => { if (!disabled) onPlay(); }}>
         <div data-card-art style={{ ...s.art, backgroundImage: img ? `url("${img}")` : undefined }} />
         <div style={s.coverShade} />
         <div data-card-sheen aria-hidden="true" />
         <div style={s.coverTop}><Badge showcase={a.showcase} /></div>
+        {building && <ConstructionRibbon />}
+        {building && <div data-card-status-note style={s.coverNote}>{statusNote(a)}</div>}
       </div>
 
       <div style={s.body}>
@@ -117,7 +161,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
         </div>
         <p style={s.tagline}>{a.tagline || a.description || ' '}</p>
 
-        <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 1.25fr)' }} aria-label="At a glance">
+        <section data-card-glance style={{ ...s.row, gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)' }} aria-label="At a glance">
           {glance.map((g) => (
             <div key={g.key} title={g.title ?? (typeof g.value === 'string' ? g.value : undefined)} style={s.cell}>
               <div style={g.hot ? s.hotBox : s.value}>{g.value}</div>
@@ -126,31 +170,35 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry }: {
           ))}
         </section>
 
-        <section data-card-made style={{ ...s.row, gridTemplateColumns: 'repeat(2, minmax(0, 1fr)) auto' }} aria-label="How it was made">
-          {[0, 1].map((k) => (
-            <div key={k} style={s.cell}>
-              <div style={s.statN}>{stats[k]?.n ?? '—'}</div>
-              <div style={s.label}>{stats[k]?.label ?? (k === 0 ? 'how it was made' : ' ')}</div>
-            </div>
-          ))}
-          <button ref={toggleRef} data-made-toggle disabled={!hasMore} aria-expanded={open} onClick={() => setOpen(true)} style={{ ...s.more, ...(hasMore ? null : { visibility: 'hidden' }) }}>
-            How it was made ▴
+        <div style={s.actions}>
+          <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
+            style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
+            {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
           </button>
-        </section>
-
-        <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} disabled={disabled} onClick={onPlay}
-          style={{ ...s.play, ...(disabled ? { opacity: 0.6, cursor: 'default' } : null) }}>
-          {loading ? 'Loading…' : a.error ? 'Unavailable' : a.loading ? '…' : '▶ Play'}
-        </button>
+          <button ref={toggleRef} data-made-toggle aria-expanded={open} onClick={() => setOpen(true)} style={s.more}>
+            About ▴
+          </button>
+        </div>
       </div>
 
       {open && (
-        <div data-made-panel role="dialog" aria-label={`How ${a.title} was made`} style={s.panel}
+        <div data-made-panel role="dialog" aria-label={`About ${a.title}`} style={s.panel}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.madeStatsTitle ?? 'How it was made'}</div>
+            <div style={{ ...s.label, fontSize: '11px', letterSpacing: '3px', color: '#c9b582', flex: 1 }}>{a.title}</div>
             <button ref={closeRef} data-made-close onClick={close} style={s.closeBtn} aria-label="Close">✕</button>
           </div>
+          {building && (
+            <div data-made-construction style={s.panelConstruction}>
+              <div style={s.panelTape} />
+              <div style={{ display: 'grid', gap: '3px', padding: '8px 12px 9px' }}>
+                <div style={{ ...s.label, color: '#f2c45a' }}>⚠ Under construction</div>
+                <div style={{ fontSize: '13px', color: '#f0e2bc', lineHeight: 1.45 }}>{statusNote(a)}</div>
+              </div>
+            </div>
+          )}
+          {a.description && a.description !== a.tagline && <p data-card-description style={s.desc}>{a.description}</p>}
+          {!!a.madeStats?.length && <div style={{ ...s.label, color: '#c9b582' }}>{a.madeStatsTitle ?? 'How it was made'}</div>}
           {!!a.madeStats?.length && (
             <div data-made-stats style={s.allStats}>
               {a.madeStats.map((x) => (
@@ -189,6 +237,7 @@ export function AdventureChip({ a }: { a: AdventureInfo }) {
       <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           <span style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase} />
+          {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
         </div>
         <span style={s.chipBy}>{makerLine(a)}</span>
       </div>
@@ -209,6 +258,8 @@ export const ADVENTURE_CARD_CSS = `
 [data-adventure-card]:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
 [data-adventure-card] [data-play-community]:hover:not(:disabled), [data-adventure-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-made-toggle]:hover:not(:disabled), [data-made-toggle]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
+[data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
+[data-construction-back]:hover, [data-construction-back]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
 @media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen] { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } }
 `;
 
@@ -246,12 +297,12 @@ const s: Record<string, CSSProperties> = {
   hotOf: { fontSize: '13px', color: '#b8a472', marginLeft: '1px' },
   label: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.4px', textTransform: 'uppercase', color: '#9d8c66', lineHeight: 1.35 },
   statN: { fontSize: '21px', color: GOLD, lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.35)', whiteSpace: 'nowrap' },
-  more: {
-    alignSelf: 'center', fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
-    border: '1px solid rgba(217,181,74,0.4)', borderRadius: '4px', padding: '6px 9px', cursor: 'pointer', whiteSpace: 'nowrap',
+  more: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '1px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
+    border: '1px solid rgba(217,181,74,0.4)', borderRadius: '4px', padding: '6px 12px', cursor: 'pointer', whiteSpace: 'nowrap',
   },
-  play: {
-    marginTop: 'auto', fontFamily: MONO, fontSize: '15px', letterSpacing: '4px', textTransform: 'uppercase', color: '#120e06',
+  actions: { marginTop: 'auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '8px', alignItems: 'stretch' },
+  desc: { margin: 0, fontSize: '13.5px', color: '#e2d5b4', lineHeight: 1.5 },
+  play: { fontFamily: MONO, fontSize: '15px', letterSpacing: '4px', textTransform: 'uppercase', color: '#120e06',
     background: 'linear-gradient(180deg, #f6dc8a, #d9b54a)', border: '1px solid #f0d27a', borderRadius: '6px', padding: '12px 20px', cursor: 'pointer',
     boxShadow: '0 4px 18px rgba(217,181,74,0.3)',
   },
@@ -267,6 +318,51 @@ const s: Record<string, CSSProperties> = {
   promptText: { fontSize: '13px', color: '#f0e2bc', fontStyle: 'italic', lineHeight: 1.4 },
   tryBtn: { fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 11px', background: 'transparent', color: '#cdb4ff', border: '1px solid rgba(180,140,255,0.6)', borderRadius: '4px', cursor: 'pointer' },
   credits: { fontFamily: MONO, fontSize: '10px', color: '#8f8064', lineHeight: 1.5 },
+  // the under-construction ribbon: a striped band across the cover's top-right corner, clipped by the cover
+  // the band's centre sits 58px in from the corner along the diagonal, so the whole label shows inside the clip
+  ribbonWrap: { position: 'absolute', top: 0, right: 0, width: '170px', height: '170px', overflow: 'hidden', pointerEvents: 'none' },
+  ribbon: {
+    position: 'absolute', top: '47px', left: '-8px', width: '240px', transform: 'rotate(45deg)', textAlign: 'center',
+    background: HAZARD, padding: '4px 0', boxShadow: '0 3px 10px rgba(0,0,0,0.55)', borderTop: '1px solid rgba(255,230,160,0.6)', borderBottom: '1px solid rgba(0,0,0,0.6)',
+  },
+  ribbonText: {
+    display: 'inline-block', fontFamily: MONO, fontSize: '9px', fontWeight: 'bold', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#f6dc8a',
+    background: 'rgba(14,11,5,0.92)', padding: '2px 8px', borderRadius: '2px',
+  },
+  coverNote: {
+    position: 'absolute', left: '12px', right: '12px', bottom: '9px', fontSize: '12.5px', color: '#f6e2a8', fontStyle: 'italic', lineHeight: 1.3,
+    textShadow: '0 1px 3px #000, 0 0 8px rgba(0,0,0,0.9)', paddingLeft: '9px', borderLeft: '3px solid #e8b53a',
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+  },
+  panelConstruction: { borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(232,181,58,0.55)', background: 'rgba(232,181,58,0.08)', flexShrink: 0 },
+  panelTape: { height: '6px', background: HAZARD },
+  chipTag: {
+    fontFamily: MONO, fontSize: '9px', letterSpacing: '1.2px', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
+    borderRadius: '3px', padding: '2px 6px', whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 'bold',
+  },
+  // the notice before Play
+  noticeBack: {
+    position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', padding: '16px',
+    background: 'rgba(5,4,2,0.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', fontFamily: SERIF,
+  } as CSSProperties,
+  noticeBox: {
+    width: 'min(560px, 100%)', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(232,181,58,0.7)', color: '#e8dcc0',
+    background: 'linear-gradient(180deg, rgba(26,21,11,0.98), rgba(10,9,7,0.98))',
+    boxShadow: '0 20px 70px rgba(0,0,0,0.75), 0 0 50px rgba(232,181,58,0.15)',
+  },
+  noticeArt: { position: 'relative', height: '150px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b' },
+  noticeArtShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(18,14,8,1) 0%, rgba(18,14,8,0.2) 60%, rgba(18,14,8,0.35) 100%)' },
+  noticeTape: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '10px', background: HAZARD, boxShadow: '0 -2px 8px rgba(0,0,0,0.5)' },
+  noticeBody: { display: 'grid', gap: '10px', padding: '18px 24px 22px' },
+  noticeKicker: { fontFamily: MONO, fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', color: '#f2c45a' },
+  noticeTitle: { fontSize: '28px', color: GOLD, lineHeight: 1.1 },
+  noticeText: { margin: 0, fontSize: '17px', color: '#f0e2bc', lineHeight: 1.45 },
+  noticeSmall: { margin: 0, fontSize: '13.5px', color: '#b3a582', fontStyle: 'italic', lineHeight: 1.45 },
+  noticeActions: { display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '10px', marginTop: '6px' },
+  noticeBtnBack: {
+    fontFamily: MONO, fontSize: '13px', letterSpacing: '2px', textTransform: 'uppercase', color: '#c9b582', background: 'transparent',
+    border: '1px solid rgba(217,181,74,0.45)', borderRadius: '6px', padding: '12px 18px', cursor: 'pointer',
+  },
   chip: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 },
   chipArt: { width: '64px', aspectRatio: '16 / 9', flexShrink: 0, borderRadius: '4px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b', border: '1px solid rgba(240,210,122,0.45)', boxShadow: '0 2px 8px rgba(0,0,0,0.6)' },
   chipTitle: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#f0e2bc', textShadow: '0 1px 3px #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },

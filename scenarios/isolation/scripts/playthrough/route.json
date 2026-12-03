@@ -304,7 +304,11 @@
  {
   "do": "interact",
   "obj": "yard_gate",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back in."
  },
  {
   "do": "note",
@@ -415,7 +419,11 @@
  {
   "do": "interact",
   "obj": "shower_bars",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back."
  },
  {
   "do": "note",
@@ -494,7 +502,11 @@
  {
   "do": "interact",
   "obj": "metal_detector",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Walk me back."
  },
  {
   "do": "note",
@@ -645,7 +657,11 @@
  {
   "do": "interact",
   "obj": "yard_gate",
-  "verb": "move"
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Take me back in."
  },
  {
   "do": "note",
@@ -722,6 +738,11 @@
   "wait": 1200
  },
  {
+  "do": "choose",
+  "label": "Thank you, Preacher",
+  "wait": 1200
+ },
+ {
   "do": "interact",
   "obj": "vent_grille",
   "verb": "hand"
@@ -784,6 +805,6 @@
   "do": "interact",
   "obj": "left_gate",
   "verb": "move",
-  "wait": 7500
+  "wait": 11000
  }
 ]

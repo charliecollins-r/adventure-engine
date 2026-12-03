@@ -13,9 +13,11 @@ interface InventoryPanelProps {
   showCombineTip?: boolean;
   /** One item per row (the full-screen column on the right edge). */
   vertical?: boolean;
+  /** The strip's icon size in px (default about 4x labelPx). */
+  iconPx?: number;
   /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
   labelPx?: number;
-  /** Full screen: the "Using X" label beside the selected item, subtitle-sized. Default 15. */
+  /** Full screen: the hovered item's label size when it is the selected one ("Using X"). Default 15. */
   usingPx?: number;
 }
 
@@ -51,7 +53,10 @@ export function InventoryPanel({
   vertical,
   labelPx = 12,
   usingPx = 15,
+  iconPx,
 }: InventoryPanelProps) {
+  // full-screen strip: icons grow with the picture (about 4x the label size, 48 px at a 12 px label); the strip folds away
+  const stripIcon = iconPx ?? Math.max(44, Math.round(labelPx * 4));
   const [hovered, setHovered] = useState<string | null>(null);
   const selected = items.find((it) => it.id === selectedItem) ?? null;
 
@@ -66,7 +71,7 @@ export function InventoryPanel({
         gap: '6px',
         padding: '6px 16px',
         // many items grow a second column to the left rather than scrolling (a scroll box would clip the names)
-        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '78vh',
+        ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '100%',
           // the strip's box can be wider than its columns of items: only the items themselves take clicks, the room behind stays clickable
           pointerEvents: 'none' as const } : {}),
       }}
@@ -97,7 +102,7 @@ export function InventoryPanel({
           <button
             key={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6)), padding: '4px 3px 3px', gap: 2,
+              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18), padding: '4px 3px 3px', gap: 2,
               backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
@@ -117,7 +122,7 @@ export function InventoryPanel({
                 src={resolveAsset(scenarioId, item.icon_file)}
                 alt={item.name}
                 style={{
-                  height: vertical ? '30px' : '26px',
+                  height: vertical ? `${stripIcon}px` : '26px',
                   width: 'auto',
                   marginRight: vertical ? 0 : '6px',
                   verticalAlign: 'middle',
@@ -126,13 +131,14 @@ export function InventoryPanel({
                 }}
               />
             ) : (
-              <ItemIcon icon={item.icon} size={vertical ? 30 : 22} style={{ marginRight: vertical ? 0 : '4px' }} />
+              <ItemIcon icon={item.icon} size={vertical ? stripIcon : 22} style={{ marginRight: vertical ? 0 : '4px' }} />
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
             {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${labelPx}px` }}>{item.name}</span>}
-            {/* the full name (and what a click will do) slides out to the left on hover */}
-            {vertical && (hovered === item.id || selectedItem === item.id) && (
+            {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
+                "Using X" sits at the top centre of the picture instead (ScenarioPlayer), clear of the room */}
+            {vertical && hovered === item.id && (
               <span data-item-label style={{ ...styles.flyout, fontSize: `${selectedItem === item.id ? usingPx : labelPx + 1}px` }}>
                 {selectedItem === item.id ? `Using ${item.name}` : combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
               </span>
