@@ -99,6 +99,8 @@ Keep the human out of these rounds. The only things to ask for are the ones you 
 
 Give a green light only when every persona says "ready for a human" and the Critic scores it at least 8. The bar is that the human plays it and is impressed, not that it works.
 
+**Pixel-art check on a real screen.** Headless browsers draw in software and hide GPU smoothing: a pixel-art game that looks crisp in your screenshots can look blurry on a player's Windows/Chrome machine. Use `setting.pixel_art` (the engine then scales with CSS `zoom`, not a transform) and ask the human for one screenshot from their own screen before calling the look done.
+
 ### Work in Parallel: Sub-agents Make It Fast
 
 If your environment lets you start sub-agents, use them from the start, without waiting to be asked. A scenario has many independent jobs: the script, the art pipeline, the sound, engine features, docs, the review panel and the proofs. Done one after another they take a day; in parallel, an afternoon. You coordinate: you split the work, brief each agent, route findings, commit, and keep the human informed. Every so often, check whether something else has become unblocked and start it.
