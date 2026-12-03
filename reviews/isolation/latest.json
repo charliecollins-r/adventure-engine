@@ -541,6 +541,145 @@
           "detail": "They face the camera while 'too busy to look my way'."
         }
       ]
+    },
+    {
+      "persona": "agent",
+      "score": 5.5,
+      "potential": 8.0,
+      "ready": false,
+      "verdict": "Not yet: the docs now hold most of Isolation's lessons (walk method, one way out, start_hiding poses, the pixel grid), but a fresh agent following advkit would rebuild the blurry first version, would have to reinvent ~150 lines of voice-chain plumbing, and still can't verify floors or crispness without the owner's eyes.",
+      "improvements": [
+        {
+          "title": "One pixel-art pipeline in every doc, with the grid reader in advkit",
+          "detail": "The correct method (find the picture's own grid, read cell centres, scale 2.0, no palette cut) is in ART_GUIDE -> Pixel-Art Games, the agent guide's step 4 and SCENARIO_SCHEMA -> Pixel Art, but all three point to a file inside Isolation (scripts/pixgrid.py) for the code. The two places an agent goes for code say the opposite: advkit's README tells it to scale by averaging and to pixelate rooms to 384x216 with 48 colours (the exact method HISTORY says made Isolation 'very blurry'), and ADVENTURE_BUILDER's art table still documents 384x216/48 colours/5x and poses at scale 2.5. The agent guide says 'build yours on the shared kit instead of copying its helpers', so following the guide loyally reproduces the mistake. Three docs agree and two disagree, and nothing checks for it.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "A fresh agent told to 'use advkit, don't copy Isolation's helpers' would rebuild exactly the blurry first version of Isolation.",
+          "where": "tools/advkit/README.md steps 4 and 7; tools/advkit/sprites.py pixelate(), scale_to(), shrink(); ADVENTURE_BUILDER.md -> Building a Big Scenario From Scripts -> Art pipeline scripts; scenarios/isolation/scripts/pixgrid.py",
+          "fix": "- Move scenarios/isolation/scripts/pixgrid.py into advkit as S.grid_of(img, step=None) -> Grid(cell_x, cell_y, phase_x, phase_y), S.sample(img, grid) and S.read_frame(sheet, grid, box), with tests on a synthetic 2.87-px grid; make Isolation's scripts import them.\n- Rewrite advkit README step 4 ('averaging colour over the figure's own pixels') and step 7 (S.pixelate(rgb, low=(384, 216), colours=48)) to: 'Pixel art: never average. Find the grid with S.grid_of and read cell centres; no palette cut.' Make pixelate() raise unless allow_average=True.\n- Fix ADVENTURE_BUILDER's Art pipeline table and code sample: 480x270 read on the painting's own grid, drawn 4x, sprites at scale 2.0 (it still says 384x216, 48 colours, 5x, scale 2.5)."
+        },
+        {
+          "title": "A 'conversation' effect so voiced lines queue themselves",
+          "detail": "Every owner correction about 'stacking text', 'live dialogue' and lines turning up in the showers came from this. The docs' answer today is delay_then with chain: true, with each delay hand-set to the length of the clip before it (SCENARIO_SCHEMA delay_then row). That forces the agent to measure clips with ffprobe in its generator, guess lengths for unvoiced lines, re-time everything when a take changes, and remember that a cancelled chain also drops set_flag/add_item inside it (Isolation lost the step-down slip that way, a real soft-lock the search can't see because delays apply at once). Isolation solved it with a `say` token flag, a words/deeds split and a build assert. The opening (_say_seconds, _start = 3.5, _up, _end + 10) is the same problem hand-timed. One engine effect removes the whole class.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "To make voiced exchanges play one after another without overlapping or leaking into the next room, Isolation's generator carries about 150 lines of private plumbing that no agent could rebuild from the docs.",
+          "where": "scenarios/isolation/scripts/build_scenario.py (_chain, _clip_seconds, _say_seconds, _clear_on_view, _gate_bad, the `say` flag); docs/SCENARIO_SCHEMA.md -> Effect Types -> delay_then; client/src/engine/ScenarioEngine.ts",
+          "fix": "- Schema first: {\"type\": \"conversation\", \"lines\": [<message>, ...], \"beats\": [{\"after\": 1, \"seconds\": 1.2, \"sound\": \"pipe_cough\"}], \"lock_input\": true}. The engine plays each line when the previous clip ends (it knows the real duration, so no ffprobe in the generator, and no 2.6-words-a-second guesses for unvoiced lines: it uses reading time). A room change drops the remaining WORDS only; every non-message effect in a line runs at once when the conversation starts (or at its line, and always on cancel).\n- The soft-lock search treats it as immediate.\n- advkit: TALK(*lines, beats=...). SKILL -> The Showcase Recipe -> Subtitles/The opening: replace 'nested delay_then with chain: true, delayed by the clip lengths' with the new effect."
+        },
+        {
+          "title": "Make floors from a mask and check them by numbers",
+          "detail": "Rule 16 and the SKILL's 'Floors are open floor only' are written down, and preview-hotspots --ghosts exists, but it produces a picture the agent must judge. An agent can't reliably see whether a ghost stands on a table edge, so the first try was too generous and HISTORY records the owner's editor floor (CELL_FLOOR, 'the owner's floor (editor export, Dec 2026)') and every other room redrawn conservatively. That is exactly the 'testing' the owner preferences say he should never do. A painted mask is something Gemini does well, and a numeric check turns the rule into a gate.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The floors were drawn too generously; the owner had to draw the cell floor himself in the editor and every other floor was pulled in afterwards.",
+          "where": "tools/advkit (new floors.py); tools/preview-hotspots.mjs --ghosts; tools/validate-scenario.mjs walk_area block; SKILL -> Walkable Floors",
+          "fix": "- advkit.floors.floor_from_mask(mask_png, inset=14, simplify=4) -> [[x, y], ...] in 960x720: the runbook gets one extra mask step per room ('paint every bit of open floor where a man could stand pure magenta; change nothing else'), and the script turns it into walk_area.floor.\n- preview-hotspots --ghosts --check: exit 1 and list spots when a ghost's foot box (the hero's shadow width) is not inside the floor inset by 14 px, or the floor comes within 14 px of a visible non-pass_through object's box that is not an exit.\n- validator warning: 'floor of <view> overlaps object <id> (<name>)' for any non-exit, non-pass_through object whose hotspot's bottom edge lies inside the floor.\n- SKILL -> Walkable Floors: say 'trace from the mask, then run --ghosts --check; never eyeball a floor'."
+        },
+        {
+          "title": "Pixel-art scale and crispness checks the agent can run blind",
+          "detail": "HISTORY: the owner found Isolation 'very blurry' and the face at the door 'looks like shit'; poses were at 2.0, 2.3 and 2.17 at one point, the yard had a depth_scale. The validator's only pixel_art check is that width and height are positive. Blur, mixed scales and resampled edits are all measurable, so an agent can prove crispness without eyes (and without the 'ask the human for one screenshot from their own screen' step for the common causes).",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing in the tools would have told the agent that its first Isolation art was blurry or drawn at mixed pixel sizes; the owner found it.",
+          "where": "tools/validate-scenario.mjs (the setting.pixel_art block, line ~346); new tools/check-pixel-grid.mjs",
+          "fix": "- Validator, when setting.pixel_art is set: error on any view depth_scale; warn on any character/object sprite whose scale is not a whole multiple of 960 / pixel_art.width (Isolation went through 2.0, 2.3, 2.17 and 2.5); warn on a background whose size is not a whole multiple of width x height.\n- tools/check-pixel-grid.mjs <scenario.json>: for every background and sprite, the share of k x k blocks (k = its expected screen pixels per game pixel) that are one flat colour, and the count of semi-transparent pixels; fail under 95% flat. Add it to make.py check."
+        },
+        {
+          "title": "Speakers with portraits instead of text heuristics",
+          "detail": "_pipe_voice decides Preacher is talking when a message holds a quote, doesn't start with 'I ' and isn't in GUS_AT_PIPE; _shakedown matches Kroll by the start of his sentence. These are the 'patch by search' the agent guide itself warns about ('Reword a line… and the patch silently stops applying'). A first-try agent would either skip portraits or write the same fragile pass.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Who is talking is guessed from quote marks and opening words in the generator, so a reworded line can silently lose or gain a face.",
+          "where": "scenarios/isolation/scripts/build_scenario.py (PORTRAITS, _talking_head, _pipe_voice, _shakedown, GUS_AT_PIPE); docs/SCENARIO_SCHEMA.md -> Portraits",
+          "fix": "- Schema: setting.speakers {\"preacher\": {\"name\": \"Preacher\", \"portrait\": \"portraits/preacher.png\"}} and message.speaker / show_dialogue.speaker; the engine shows that portrait and name. Validator: unknown speaker ids are errors.\n- advkit: M(text, who=\"preacher\").\n- Then Isolation drops the three tree walks that guess the speaker from '\"' in text, t.startswith('I ') and a startswith on Kroll's line."
+        },
+        {
+          "title": "Make Isolation model the current recipes",
+          "detail": "Agents learn more from the worked example than from prose. SKILL -> Build Scripts says Isolation 'is the full worked example', yet ADVENTURE_BUILDER admits pose() is 'kept because Isolation's generator uses it', the generator patches the cell door by the position of a condition (the exact trap the guide describes), and it ignores delay_then.chain in favour of its own token. A fresh agent copying it inherits three deprecated patterns.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The scenario the guide calls 'the full worked example' still uses the recipes the guide now tells agents not to use.",
+          "where": "scenarios/isolation/scripts/build_scenario.py (pose(), DOOR_HOURS, the `say` token, PORTRAITS); FEATURES.md",
+          "fix": "- Replace pose() with play_pose() everywhere (SKILL: 'Never hand-stitch start_hiding + show_object + delay_then').\n- Replace DOOR_HOURS = [... if i['when'][0] in (MORNING, EVENING)] (a search by condition position) with a declared helper used at the object.\n- Move to the conversation effect (or chain: true) and speakers once they exist.\n- Update FEATURES.md rows to match. Add a make.py check that greps the generator for the retired helpers."
+        },
+        {
+          "title": "True-size reference pictures from one advkit helper",
+          "detail": "Owner round-trips visible in git: walk try 1, stick-leg guide (1e7ae4c), try 3, try 4 plus two edit references (f23d579, 87eb0c7), the bunk true-size reference (9de7d0f), the lying edit, the eyes-shut edit (9fd41ee), the cell-door mask, a Preacher re-take. CLAUDE.md calls true-size references 'the single biggest fix for sprites that don't fit', but the code to make them is two Isolation scripts. Planned as the first move rather than the fourth, about half these round-trips go away.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Gus's walk took four tries plus two edit references, and his lying pose three pictures; the references that finally worked are scenario-local code.",
+          "where": "scenarios/isolation/scripts/make_art_refs.py, build_bunk_refs.py; tools/advkit (cover.py has hero()); SKILL -> The Art List and -> Walking: the standard method",
+          "fix": "- advkit.refs: true_size(room_png, hero_png, spot, lines=(\"head\", \"chin\", \"sole\")) -> PNG of the room crop with the hero pasted at in-game size and guide lines; walk_slots(good_frames, missing=[\"far_leg_front\", ...]) -> the stick-leg edit sheet.\n- SKILL -> The Art List: make the hero's walk a fixed three-step recipe up front (sheet with true-size guide; edit with stick-leg slots for the far-leg frames; small feet fix), with the prompts written out, instead of 'it took four tries' as a lesson after the fact. Every pose step attaches a true-size crop of where it happens."
+        },
+        {
+          "title": "Catch lost state in cancelled chains",
+          "detail": "Isolation found this only by playing (dc6a5ae: 'chained lines keep their state changes') and then added its own assert (_gate_bad). The soft-lock search runs delays at once, so it can't see it. The engine's documented chain drops everything, deeds included.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Leaving the cell mid-conversation once lost the step-down slip; the validator would not have said a word.",
+          "where": "tools/validate-scenario.mjs; docs/SCENARIO_SCHEMA.md -> delay_then row; SKILL -> Subtitles that stay out of the way",
+          "fix": "- Validator warning: 'delay_then chain: true at <ctx> holds set_flag/add_item/remove_item/set_state/show_object/hide_object/add_score; it is dropped if the player leaves the room'.\n- One sentence in the delay_then row and in the SKILL's chain paragraph: 'Only words go in a chained delay. Put flags, items and states before it.'"
+        },
+        {
+          "title": "Write the pacing lessons down: first timed call and continuity",
+          "detail": "HISTORY line 17 ('the first yard-day call comes 70 s in (was 45), and Shoes takes the tray back as Dunleavy comes to the window'). Neither lesson is in the agent guide (grep for 'first call', 'seconds in' finds nothing), against the owner's 'write the lessons down as you go'.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Dunleavy's first yard call came too soon and the breakfast tray stayed in the slot after the guard came; the owner caught both.",
+          "where": "SKILL -> Pressure and Timers; SKILL -> The Human's Part Is Taste, Not Testing (the audit list)",
+          "fix": "- Add: 'No timed interruption (an event, a guard calling) before the opening lines end plus 60 s of free play; Isolation's first yard call moved from 45 s to 70 s.'\n- Add to the 'Text against the logic' audit: 'props a scene leaves behind (a tray, a face at the window) are put away when the next person arrives'.\n- tools/playthrough/audio_facts.py or script_dump.py: list every clock- or delay-triggered event with its time after the opening ends, so the auditor sees it."
+        },
+        {
+          "title": "Check that every guarded way out answers the same verbs",
+          "detail": "Ground Rule 16 came from an owner correction (addce29, 'every guarded way out works the same way'). A rule a validator can check should be checked, because a fresh agent will read 16 ground rules and miss one.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Knock to leave in one room and walk to leave in the next confused the owner; the rule is written down but unchecked.",
+          "where": "tools/validate-scenario.mjs; SKILL Ground Rule 16",
+          "fix": "- Validator warning: for every object with a set_view in its interactions (an exit), collect the verbs that can reach it; warn when exits in the same scenario answer different verb sets (e.g. 'cell_door: hand, talk, move; yard_gate: hand') or when an exit answers Move only under conditions while another answers Move always."
+        },
+        {
+          "title": "Proof that fits an agent's machine",
+          "detail": "The milestone method works but is hand-assembled per scenario (four command lines, --max 7000000, --max-old-space-size 13000) and the README admits 'the first two currently stop at the state cap'. A first-try agent hits an out-of-memory crash and does not know what to do.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Proving Isolation needs about 13 GB and 30 minutes, and two milestones still stop at the state cap, so a fresh agent in a normal sandbox can't meet the guide's 'proven' bar.",
+          "where": "tools/softlock-search.mjs; scenarios/isolation/scripts/README.md -> Proving it can be finished; SKILL -> Validate and Prove Solvable",
+          "fix": "- softlock-search --milestones: read setting.dev_skip in order and prove each segment to the next skip's flags automatically, printing one table (states, soft-locked, exhaustive yes/no).\n- SKILL: state the expected memory per million states, and how to design dev_skip milestones so each segment stays under ~2 M states (the day-loop flags `time`/`sched` multiply the space; say so)."
+        },
+        {
+          "title": "A docs drift lint",
+          "detail": "The agent reads about 7,500 lines across six docs cold. Overlap is fine; contradiction is what costs a first try. The pixel-art contradiction (improvement 1) slipped through exactly this way.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Facts that changed (384x216, scale 2.5, five vs six personas) live on in some docs after others were fixed.",
+          "where": "new tools/check-docs.mjs, run by make.py check and CI",
+          "fix": "- A table of retired facts with their replacement ('384x216' -> '480x270', 'scale 2.5' in pixel-art context, 'five-persona'), grepped across ADVENTURE_BUILDER.md, docs/*.md (not HISTORY.md), SKILL.md, tools/**/README.md; fail with file:line. Whoever retires a fact adds a row."
+        },
+        {
+          "title": "Fix the scripts README table",
+          "detail": "Four rows have four cells under a five-column header, so their script lands in the Step column. Small, but it is the file the guide tells a builder to copy.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first rows of Isolation's script table are missing their Step column, so the build order reads wrong.",
+          "where": "scenarios/isolation/scripts/README.md -> What each script does",
+          "fix": "- Give build_lie_bunk.py, build_sunbar.py, build_cover.py ('art') and make_win_applause.py ('audio') their Step cell and put them in make.py's order.\n- make.py check --strict: also check every row of that table has five cells and every script in make.py appears once."
+        }
+      ]
     }
   ],
   "next": [

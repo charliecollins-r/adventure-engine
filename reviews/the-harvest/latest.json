@@ -620,6 +620,115 @@
           "detail": "Keep 'never ship silent' intact: replace file by file."
         }
       ]
+    },
+    {
+      "persona": "agent",
+      "score": 5.5,
+      "potential": 7.4,
+      "ready": false,
+      "verdict": "Not yet: every feature is in the schema and the generator, validator and proofs are solid, but an agent would still hand-time the opening, misorder hints, mis-size sprites and mis-voice reworded lines, because those lessons sit in HISTORY or Tilly's recipe and no check catches them.",
+      "improvements": [
+        {
+          "title": "Sequence voiced beats instead of hand-timing them",
+          "summary": "The opening's radio exchange and the Security Hub sighting are timed by hand-copied seconds (ffprobe'd clip lengths plus guesses), so a first-try agent mistimes them and every re-recording breaks them.",
+          "where": "scenarios/the-harvest/scripts/build_intro_v2.py (clip_len, LEN, T_P0..T_DONE, later()); scripts/first_floor/shared.py curator_glimpse (DELAY 1.3/2.2/2.9/4.6, 0.8/2.6/4.6/8.2, 1.6 x5); docs/SCENARIO_SCHEMA.md Effects -> Effect Types; .claude/skills/scenario-builder/SKILL.md The Showcase Recipe -> The opening, Beyond the Basics",
+          "fix": "- Commit the `sequence` effect now in progress in the working tree (types.ts `beats`, `in_view`; validator's `after_voice` check; ScenarioEngine.sequence.test.ts) and give it a row in SCENARIO_SCHEMA -> Effect Types (beats: [{wait?, after_voice?, effects}], in_view).\n- Rewrite SKILL -> The opening: 'Chain lines with one `sequence` whose beats use `after_voice: true`; only artistic pauses are numbers. Never compute delays from clip lengths.' Add a Beyond the Basics row.\n- Port build_intro_v2.py's T_* chain and curator_glimpse's DELAY ladder to `sequence` (drop clip_len/LEN and the `conditional_effect view_is` wrappers via `in_view: true`).\n- Validator: warn when a `delay_then.seconds` is within 0.3 s of the length of a clip voiced earlier in the same effect list ('use sequence after_voice').",
+          "detail": "Evidence: 68 of the 441 Harvest commits touch the opening, many purely re-timing ('Relay's first call a second later', '3.5 s of black', 'title card holds 5 s', 'the 9.17 s instead of 7.19 note'); ENGINE_PURITY_PLAN T1/T16 and E1/E10. HISTORY round 2 lists the voice-waiting sequence as 'not done'. An agent reading SKILL today is told to 'chain with delay_then', which is exactly the brittle method.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Write the cinematic-opening recipe the log already paid for",
+          "summary": "The guide's only opening advice is Tilly's ('drop the player into the room'); nothing tells an agent how The Harvest's playable prologue, abduction cutscene and wake-up were made to work, so it would repeat the ~60 commits of trial and error.",
+          "where": ".claude/skills/scenario-builder/SKILL.md -> The Showcase Recipe (new subsection 'A cinematic, playable opening'), linking scenarios/the-harvest/FEATURES.md section 1",
+          "fix": "Add a beat sheet and the decisions the log settled:\n- Start playable from the first frame (`setting.prologue` + view `enter_camera` fade-in and pull-out, `camera_drift`), no menu cinematic.\n- One physical action that ends the prologue (Hand on the panel), not an item puzzle (the bolt driver was added then removed).\n- Radio vs comms vs telepathic styles; `lock_input` only on the briefing lines; one seeded payoff (the star count).\n- `play_cutscene` with `wake: true`; title card at full strength with the impact, held about 5 s; `setting.wake` with blink and `stand_from`.\n- Tutorial tips `prologue: only` / `if_skipped`, the nudge badge rather than tip boxes.\n- A cutscene sprite must be drawn at the size play left him (today PANEL_SCALE copies the depth formula: until a cutscene `as_player` exists, say so).",
+          "detail": "Evidence commits: c1053e8 'no cinematic; the playable spacewalk starts with a camera pull-out', 2dd302c 'Remove the bolt driver from the opening', 66414f1 title card, 2fcea1a shot continuity, 1053a44/6d9aceb pilot scale passes, 86cc623 'no narrator cold open'. None of these lessons are in SKILL; FEATURES.md maps the fields but not the why.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Lint the hunt for fairness",
+          "summary": "The fair-hunt rules (warnings well ahead, a hiding spot or exit in every swept room, a first-catch grace, danger-first hints, the clock held for voices) were each learnt from a panel complaint, and nothing checks them.",
+          "where": "tools/validate-scenario.mjs (patrol block, after the 'no warning' check); .claude/skills/scenario-builder/SKILL.md Ground Rules (new rule 18)",
+          "fix": "Validator warnings per patrol stop view:\n- no object with `hiding_spot` whose first hand interaction has `patrol_near` on this patrol, AND no Move exit to a view this patrol does not occupy within `warn_seconds` of entering here;\n- `warn_seconds` < 6;\n- no hint in the view with `patrol_near` (danger-first hint);\n- `on_caught` ends the game unconditionally (no grace) -> info;\n- patrols present but `setting.clock.hold_for_voice` not true.\nRule 18 text: 'A hunter is fair: it is heard 6-9 s ahead, every room it sweeps has a hiding spot or a safe exit, the first catch lets you go, and the hint names the danger first.'",
+          "detail": "Evidence: HISTORY round 1 'Fair hunt: warnings 9 s ahead, a first catch that lets him go (drone_grace), danger-first hints while the drone is near', clock hold_for_voice added the same round; round 2 'Fair alarm'. SCHEMA's Patrols section states some rules in prose; SKILL has none (0 matches for grace or warn_seconds).",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Show the hint trail along the winning route",
+          "summary": "Hint order (last match wins) went wrong in four review rounds running; the validator only catches an unconditional hint placed late, not a hint that points at the wrong thing.",
+          "where": "tools/softlock-search.mjs (new --hint-trail on the shortest win) or tools/playthrough/play.cjs; SKILL section 10 Validate and Prove Solvable",
+          "fix": "For each step of the shortest win print: view, action, the hint the engine would show now (`engine.activeHint()`), and its nudge. Warn when the shown hint names neither the object nor the item of the next action taken in that view, or when two consecutive states in one view show the same hint although the step changed state. Document it as a required check before the first look.",
+          "detail": "Evidence: 1d415f3 (round 4) 'the hints point at the gap' and 'the optional fluid errand sits below the gap (last match wins)'; round 2 'corridor hints follow progress'; round 1 'staged corridor and Security Hub hints'. stasis_hold.py still carries an 11-hint ladder that only reasoning about last-match can order.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Document advkit.voice and check voice against text",
+          "summary": "tools/advkit/voice.py (lufs, master, install, attach by exact text) exists but its README never mentions it, so an agent copies The Harvest's install_voice_takes.py and voice_pass relink and ships clips that say the old words.",
+          "where": "tools/advkit/README.md (module table and a new 'Voices: advkit.voice' section; cover.py too); SKILL.md Sound and Voices; tools/validate-scenario.mjs",
+          "fix": "- README: add rows for `advkit/voice.py` (`lufs(path)`, `master(src, dst, target=-16)`, `install(takes, voice_dir, map_file='voices.json')`, `attach(node, voices)`) and `advkit/cover.py`, with the Isolation/Tilly usage.\n- SKILL Sound and Voices: 'Install every take with advkit.voice.install; attach voices by exact text from audio/voice/voices.json in the generator; a reworded line goes unvoiced, never mis-voiced.'\n- Validator: when audio/voice/voices.json exists, error on a message whose `voice` maps to different text there, and list lines whose text has a recorded take but no `voice`.",
+          "detail": "Evidence: HISTORY round 1 'Voiced lines whose text changed lost their clips (gap_look, keth_way; voice_relink points to *_v2.mp3)'; today's validator warns gap_use_probe.mp3 is orphaned; only 113 of 542 opening/first-floor lines are voiced, so re-recording churn is ahead. The Harvest still uses its own install_voice_takes.py and apply_voice_pass.py (ENGINE_PURITY_PLAN K2, G3).",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Put the sprite-fit lessons where art is done, and make contact visible",
+          "summary": "The biggest art fixes (true-size reference pictures, magenta-mask edits merged back) live only in SKILL's Tilly recipe; docs/ART_GUIDE.md, which rule 11 says art follows, has neither, and no tool shows an agent whether a sprite touches its floor.",
+          "where": "docs/ART_GUIDE.md -> Sprite and Item Prompts (new 'True-size reference pictures') and a new 'Editing an approved painting'; tools/preview-hotspots.mjs (new --contact); tools/advkit/sprites.py",
+          "fix": "- ART_GUIDE: copy SKILL's true-size reference method (frame height x scale x depth_scale at the spot) and the magenta-mask edit + merge method, with the Harvest examples.\n- Move scenarios/the-harvest/scripts/merge_bg_edit.py's ORB+RANSAC alignment into advkit as `S.merge_edit_aligned(original, edit, mask, feather=24)` with tests (ENGINE_PURITY_PLAN K3); point both docs at it.\n- `preview-hotspots.mjs --contact`: one image per view with a 3x crop around each visible sprite's base and the hero ghost drawn at that spot's depth scale beside it, so a multimodal agent judges contact and relative size from one picture.",
+          "detail": "Evidence commits: 1053a44 pilot 'a third of the satellite's height', 6d9aceb 'smaller-scale pass', c8e509b 'helmet on the hub chair at head size, cat on the console, drones over open floor', round 2 'the Curator stands on the ledge floor (toned, shadow)', the hook toned to the room; owner editor exports ee829bf, 82ce318, 378f8e5, dea5433 fixed hotspots and floors by hand. grep: ART_GUIDE has 0 mentions of 'true size' or 'magenta'.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Fix the docs that contradict each other",
+          "summary": "A cold agent reading the guides in order meets several flat contradictions and stale claims, and will follow the wrong one.",
+          "where": ".claude/skills/scenario-builder/SKILL.md Sound and Voices; docs/SCENARIO_SCHEMA.md Pattern: noise, guards and hiding; scenarios/the-harvest/scripts/build_intro_v2.py docstring; docs/ART_GUIDE.md Processing Pipeline",
+          "fix": "- SKILL 'A voiced hero moves her mouth' (drawn `mouth` points, 'no art needed') vs the Showcase Recipe 'Never use the drawn oval mouth on a painted face': say drawn mouths are for pixel-art or small heroes, a talk sheet for painted ones.\n- SKILL 'Room beds from free recordings' says master beds to about -30 LUFS with `loudnorm`; CLAUDE.md says beds about -20 and one-pass loudnorm misses by up to 9 dB: make it -20 LUFS, measure -> gain -> limiter (advkit.voice.master).\n- SCHEMA noise pattern: 'The Harvest Act 1 uses all of it', but noise was cut (0 add_noise in scenario.json): say it was cut and point to the patrol pattern.\n- build_intro_v2.py docstring: the pilot is Brian and Relay an android voice, not Silas and Emily.\n- ART_GUIDE Processing Pipeline (node process-chromakey-sprite.mjs) vs advkit.sprites (Python) used by every showcase: say which to use for a new scenario (advkit) and keep the node tool as the one-off path.",
+          "detail": "Each was verified by grep at commit 1d415f3. These are cheap, and each one is a first-try mistake waiting to happen (a smudge mouth on a painted pilot, beds 10 dB too quiet, building a noise system the flagship removed).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Warn on fields the engine does not read",
+          "summary": "Plausible but dead fields pass the validator silently, so an agent's invented keys look like working features.",
+          "where": "tools/validate-scenario.mjs (new unknown-key pass); client/src/engine/types.ts as the key source; scripts/first_floor/*.py",
+          "fix": "Generate a key list per node kind (view, object, sprite, interaction, effect by type, condition by type, setting) from types.ts at validate time (or a checked-in tools/schema-keys.json rebuilt by a test) and warn 'unknown key X on view Y (did you mean Z?)'. Then clean The Harvest: `room_animation: \"breathe\"` on 9 views (in types.ts, read by nothing, undocumented), `act_title`, `point_of_no_return`, `patterns_used` (ENGINE_PURITY_PLAN E14).",
+          "detail": "An agent writing JSON from a 2,600-line schema will invent a field sooner or later; the flagship itself ships nine. Isolation's and Tilly's generators would also benefit. Effort is mostly the key list.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Lint names the hero cannot know yet",
+          "summary": "Lines that name the Curator before the player has seen it slipped through three rounds; the 'He only names what he knows' rule has no check.",
+          "where": "docs/SCENARIO_SCHEMA.md Metadata (new `metadata.lint.reveals`); tools/validate-scenario.mjs; SKILL Writing the Words",
+          "fix": "`metadata.lint.reveals: { \"Curator\": \"curator_glimpsed\", \"Keth-Vari\": \"keth_named\" }` (read only by the validator). Walk every message, hint, death reason and dialogue text with the conditions on its path (interaction `when`, `conditional_effect`, event trigger, dialogue choice `when`); warn when a text contains the name and its path does not require the flag. Mention it in Writing the Words.",
+          "detail": "Evidence: 1d415f3 'the first-floor drone deaths no longer name the Curator before the player has'; 9eda7c1 'drop the Curator-naming line from the sighting'; round 2 'he names the Curator himself after the sighting'.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Make the flagship a template, not a transcript",
+          "summary": "The first-floor generator is a mechanical dump of the old JSON (247 raw '\"type\":' dicts, ~300 hand x/y pairs, copied scales), so an agent learning from it learns to hand-place and hand-time everything.",
+          "where": "scenarios/the-harvest/scripts/first_floor/*.py; tools/new-scenario.mjs --generated",
+          "fix": "- Rewrite the room modules with advkit's obj()/item()/H()/DIE(sound=) instead of raw dicts, positions from sprite sidecars (ENGINE_PURITY_PLAN K7/G6) and arrival spots left to the tool.\n- Add `new-scenario.mjs --generated --rooms 3 --hunt`: one module per room like first_floor/, a patrol with hiding spots and a grace, a keypad with a clue, hints in last-match order and a dev_skip milestone per room, already passing the new fairness and hint-trail checks.",
+          "detail": "Today the shape is right (one module per room, build_first_floor --check) but the content is the old hand JSON; the guide calls The Harvest the flagship example, so this is what a fresh agent will copy.",
+          "gain": 0.1,
+          "effort": "L",
+          "needs_owner": false
+        }
+      ]
     }
   ],
   "next": [
