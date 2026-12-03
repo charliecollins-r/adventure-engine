@@ -1536,6 +1536,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
   "title": "Tilly and the Attic Door",
   "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
   "cover": "covers/cover.webp",
+  "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
   "difficulty_rating": 2,
   "play_time": "5–15 min",
   "made_note": "An AI agent built the playable game from one sentence in about two minutes.",
@@ -1544,7 +1545,8 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 }
 ```
 
-- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best; `tools/advkit/cover.py` (`collage()`, `hero()`) builds one, as each showcase's `scripts/build_cover.py` does.
+- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best. Draw each room **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage()` cuts the rooms on a slant. Each showcase's `scripts/build_cover.py` is just a `SPEC` (the panels: view, slice centre, hero, state) and `cover_main(SPEC)`.
+- `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs scenarios/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.

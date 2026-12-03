@@ -1,6 +1,6 @@
 import { BuildMatrix } from './BuildMatrix';
 import { FitBox } from './FitBox';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
@@ -384,6 +384,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                         rating: data.metadata?.difficulty_rating,
                         playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
                         cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
+                        coverVideo: coverVideos(data.metadata?.cover_video),
                         menuAudio: data.metadata?.menu_audio,
                         menuVolume: data.metadata?.menu_audio_volume,
                         status: data.metadata?.status,

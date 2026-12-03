@@ -12,6 +12,10 @@ export interface Metadata {
   credits?: string;
   /** A painting (path in the scenario folder) for the title screen behind the menu. Default: the first view's background. */
   cover?: string;
+  /** The cover come alive: a short, muted, seamless loop (path, or paths in the order to try, e.g. a .webm then an
+   *  .mp4) the card plays over `cover` while the pointer is on it or it has focus. Same framing as the cover; made by
+   *  tools/cover-video.mjs. Never downloaded before a hover; never played for players who prefer reduced motion. */
+  cover_video?: string | string[];
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */

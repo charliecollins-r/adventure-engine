@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""The Community card's cover: the cell, the chow hall with Gus standing in it, and the showers, cut on a slant
-(tools/advkit/cover.py), so the card shows a whole prison break rather than one cell. Writes covers/cover_collage.webp
-(1920x1080), used by metadata.cover. The rooms are 1920x1080 already (twice the game's 960x540 picture) and are
-never rescaled, so the pixels stay hard; Gus is drawn nearest-neighbour at twice his in-game size."""
+"""The Community card's cover: the cell, the chow hall with Gus standing on his start spot, and the showers, cut on a
+slant, so the card shows a whole prison break rather than one cell. Each room is drawn as the player first sees it,
+with every sprite that shows (tools/advkit/cover.py room_as_played: the shelf things, the tray, the soap, the
+inmates and guards), nearest-neighbour on the game's pixel grid, so the cover never gives away which things are
+pickups. Writes covers/cover_collage.webp (1920x1080, metadata.cover); `--spec` prints the panels for
+tools/cover-video.mjs, which films the same slices live for the hover loop (covers/cover_live.mp4/.webm,
+metadata.cover_video)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
-from PIL import Image
-from advkit.cover import collage, hero
+from advkit.cover import cover_main
 
-OUT = 'covers/cover_collage.webp'
-GUS_AT = (540, 640)          # the chow hall's start spot (960x720 units)
-
-def main():
-    cell, chow, showers = (Image.open(f'backgrounds/{n}.webp').convert('RGB') for n in ('cell_day', 'chow_hall', 'showers'))
-    feet = (GUS_AT[0] * 2, GUS_AT[1] * 0.75 * 2)
-    hero(chow, 'sprites/gus_idle.png', 12, 3, 124 * 2.0 * 2, feet, row=0, nearest=True, shadow=(0.55, 0.18, 0.5))
-    os.makedirs('covers', exist_ok=True)
-    collage([(cell, 760), (chow, feet[0] - 40), (showers, 960)], OUT)
-    print(f'wrote {OUT}')
+SPEC = {
+    "still": "covers/cover_collage.webp",
+    "video": "covers/cover_live",
+    "panels": [
+        {"view": "cell", "centre": 760, "hero": False},
+        {"view": "chow_hall", "centre": 1040, "hero": True},      # Gus on the chow hall's start spot (540, 640)
+        {"view": "showers", "centre": 960, "hero": False},
+    ],
+}
 
 if __name__ == '__main__':
-    main()
+    cover_main(SPEC)

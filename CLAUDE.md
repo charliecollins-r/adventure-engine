@@ -44,7 +44,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
 │   │   │   ├── ScenarioLoader.tsx   ← Splash (title box, click to begin), then the main menu: two doors (Play an adventure → the adventure grid; Build your own → Build page) and Exit
-│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice)
+│   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
 │   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx, TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx
@@ -97,6 +97,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back (+ tools/test/)
 │   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
+│   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
 │   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, refs.py, cover.py; tests/)
@@ -203,7 +204,7 @@ SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share 
 - **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
-- **Metadata for cards**: `cover`, `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
+- **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
 
 ---
 

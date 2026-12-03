@@ -22,7 +22,7 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 | Tool | What it does | Usual command |
 | --- | --- | --- |
 | `new-scenario.mjs` | Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry; `--generated` adds a script-built package on advkit | `node tools/new-scenario.mjs <id> --title "My Adventure" [--generated]` |
-| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers, the sprite pipeline, pixel-art grid reading (`pixgrid`), floor masks from a painting and floors from a mask (`floors`), voices (`voice`), cover collages; see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
+| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers, the sprite pipeline, pixel-art grid reading (`pixgrid`), floor masks from a painting and floors from a mask (`floors`), voices (`voice`), covers drawn as played (`cover.room_as_played`, `collage`); see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
 | `pack-scenario.mjs` | Packs a scenario into an adventure package (`packages/<id>.zip`): scenario.json, every file it uses, design.md and credits; validator-gated, PNG copies shrunk without changing a pixel, size budget. A scenario keeps its packing options in `<scenario>/pack.json` (`{"args": ["--compact-audio", ...]}`, added after the command line's, which win; never packed); `--no-pack-json` ignores it | `node tools/pack-scenario.mjs scenarios/<id>` |
 | `optimize-png.py` | The PNG shrinker `pack-scenario.mjs` runs on the packed copies (never on the repo's files) | run by `pack-scenario.mjs` |
 | `scenario-files.mjs` | Library: which files a scenario references or leaves unused (shared by the packer and the validator) | imported, not run |
@@ -36,6 +36,7 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 | --- | --- | --- |
 | `process-chromakey-sprite.mjs` | Keys a pure-blue (#0000FF) sprite strip, despills the edges and trims each frame | `node tools/process-chromakey-sprite.mjs in.png --cols N --padding 0 --threshold 110` |
 | `splice-sprites.mjs` | Splits a sprite sheet into frames, or prints a `character` config for it | `node tools/splice-sprites.mjs sheet.png --cols N --rows N --fw W --fh H [--config]` |
+| `cover-video.mjs` | The card's hover loop (`metadata.cover_video`): films each panel of a scenario's cover (its `scripts/build_cover.py` SPEC) live in the running game under a fake clock, cuts them on the cover's slant, loops them seamlessly and writes `covers/cover_live.mp4` + `.webm`, 960 px, muted. Needs the dev server, Playwright, ffmpeg | `node tools/cover-video.mjs scenarios/<id> [--seconds 6]` |
 
 See [docs/ART_GUIDE.md](../docs/ART_GUIDE.md) for prompts, sizing and placement.
 

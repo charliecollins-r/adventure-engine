@@ -554,20 +554,26 @@ A game drawn as real low-resolution pixel art (Isolation: a 1990 VGA look) has o
 
 ## Cover Pictures
 
-Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. `tools/advkit/cover.py` makes one from paintings you already have:
+Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (the owner caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
 
 ```python
-from advkit.cover import collage, fit_height, hero
-hold = fit_height(Image.open('backgrounds/act1_stasis_hold.webp').convert('RGB'), 1080)
-hero(hold, 'sprites/character_idle.png', 12, 2, height=410 * 0.35 * 2, feet=(feet_x, feet_y), row=1)
-collage([(orbit, 0.62 * orbit.width), (hold, feet_x), (archive, 0.5 * archive.width)], 'covers/cover_collage.webp')
+from advkit.cover import cover_main
+SPEC = {"still": "covers/cover_collage.webp", "video": "covers/cover_live",
+        "panels": [{"view": "intro_spacewalk", "centre": 1192, "hero": False},
+                   {"view": "act1_stasis_hold", "centre": 960, "hero": False},
+                   {"view": "act1_specimen_archive", "centre": 945,
+                    "hero": {"at": [434, 576], "facing": "right", "scale": 0.9}}]}
+cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec prints the panels for tools/cover-video.mjs
 ```
 
-- `fit_height()` scales a painting to the cover's height (`nearest=True` for pixel art, so its pixels stay hard).
-- `hero()` draws one frame of a sprite sheet with its feet at a point, at a given height, with a soft contact shadow. Use his in-game height times the cover's scale (1080 / 540 = 2), and put his feet on open floor.
-- `collage()` cuts each panel on a slant around the x you give and divides them with a thin gold line.
+- `room_as_played(scenario, view, state=None, hero=None)` draws a view the way the game does: the painting filling the 960x540 picture (`object-fit: cover`), every sprite object visible in that state at its anchor (bottom centre), scale, frame (`frame_when` too) and layer order (walking views sort by feet; `floor` under, `front` over), its shadow, the sprite and room filters, and the room's ambient lighting. `hero=True` puts the hero on the view's start spot; a dict moves him (`at`, `facing`, `scale` for a spot a little behind the floor). `state` picks the moment: `{"dev_skip": n}`, `{"effects": [...]}`, or `flags`/`states`/`visible` overrides; the view's `on_enter` runs too. Pixel-art games are drawn nearest-neighbour on their pixel grid. The result is 1920x1080 (zoom 2).
+- `collage()` cuts each panel on a slant around the x you give (`centre`, in the 1920-wide room) and divides them with a thin gold line; one panel is a plain crop.
+- `hero()` and `fit_height()` remain for a figure that isn't the hero or a painting that isn't a view.
+- Look at the result: nothing pickup-like missing, nothing floating, the hero's feet on open floor.
 
-Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk, the Stasis Hold with the pilot, the Specimen Archive). Point `metadata.cover` at the result.
+**The hover loop.** `node tools/cover-video.mjs scenarios/<id>` films the same panels live in the running game (dev server on: `cd client && npm run dev`): it opens each view with `?view=<view>&skipIntro&noPatrols` under a fake clock, puts the game in the panel's state (the same visibility, object states and flags as the still; the hero on his spot or out of the picture), hides the HUD and camera moves, screenshots one frame per clock step, then `compose_loop()` cuts them on the same slant, cross-fades the end into the start so it loops without a seam, and writes `covers/cover_live.mp4` (H.264) and `.webm` (VP9), 960 px wide and muted (6 s by default; well under 1.5 MB). Set `metadata.cover_video` to both; the card fades the loop in over the still while the pointer is on it.
+
+Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk and the Stasis Hold without a figure, the pilot at the base of the Specimen Archive's pedestal; Isolation: the cell, Gus in the chow hall, the showers; Tilly: the whole attic). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
 
 ## Verifying In-Game
 
