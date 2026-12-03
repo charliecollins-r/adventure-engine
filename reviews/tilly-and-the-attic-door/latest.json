@@ -3,253 +3,552 @@
   "title": "Tilly and the Attic Door",
   "date": "2026-12-03",
   "commit": "28bd6f1",
-  "round": 5,
-  "status": "green",
-  "why": "All five personas say ready and every score is 8 or more (Critic 8.2, Veteran 8.3, Casual 8.4, Builder 8.5, Art and Sound 8.2). The round-4 agent fixes landed: a clean empty lid, hints that speak with Tilly's own recorded lines, no picture jump on ?, a quicker chest fade. What would lift it further needs the owner: Grandpa's voice, the remaining Aspyn lines, and a half-open lid painting.",
+  "round": 6,
+  "status": "red",
+  "why": "Round 6 was an independent panel: five separate reviewers, each with fresh eyes and only the round-5 material (commit 28bd6f1). Scores fell from round 5: critic 7.8, veteran 8.1, casual 7.5, builder 7.7, art and sound 7.6. What holds it back: hint answers, the colour lock's help lines, Grandpa and the ending are silent text a pre-reader can't use; the first ? press repeats the opening; the chest lid dissolves open and Biscuit vanishes at the door; the art prompts aren't all written down and the plain pack is over budget.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.2,
+      "score": 7.8,
       "potential": 8.8,
-      "ready": true,
-      "verdict": "Yes: a warm, finished little game a parent can hand over today; the lid is clean, the ? button speaks first, and the ending lands. Grandpa's silence and the text-only answers are what's left between it and a 9.",
+      "ready": false,
+      "verdict": "Almost: a warm, genuinely funny little attic with a payoff ending I'd show a parent friend today, but Grandpa, the heart of the story, never speaks, and the tale has no small surprise to make it memorable rather than merely lovely.",
       "improvements": [
         {
-          "title": "Give Grandpa a voice",
+          "title": "Let Grandpa speak through the door",
+          "detail": "Grandpa is the whole premise (he set the puzzle, he owns the cocoa, he's in the ending painting) yet his only line in the game, 'Every good puzzle has a treasure chest, Tilly!', is silent text glued to Tilly's own unvoiced question (round_door.talk while locked). A child who can't read never meets him. Record Grandpa as a second voice, warm and a little muffled as if calling up the stairs, and split the line: Tilly's question in Aspyn, then Grandpa's answer. Runbook step: in ElevenLabs Voice Design, describe the voice below, pick the take that sounds like a kind grandfather, then generate the one line with Eleven v4, one take. Also record Tilly's half: \"Grandpa! Is there a clue?\" in Aspyn.",
           "gain": 0.3,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard.",
-          "where": "round_door talk (Talk on the locked door); the door solve",
-          "fix": "Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "detail": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard. Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "prompt": "Design a new voice called \"Grandpa (Tilly)\": a kind, warm, slightly gravelly grandfather in his seventies, American, unhurried, with a twinkle of mischief, as if he is calling up the stairs from a kitchen to his granddaughter in the attic. Not frail, not spooky, not a cartoon. Save it. Then record with it on Eleven v4, one take per line, a separate file per line, named as given:\n1. grandpa_clue: [calling up the stairs, warm, a little sly] Every good puzzle has a treasure chest, Tilly!\n2. grandpa_cheer: [delighted, calling up from far off] I heard that click! Cocoa's getting cold, puzzle-solver!",
-          "prompt_label": "ElevenLabs: design Grandpa's voice and record 2 lines",
-          "result": "Drop the two MP3s into this chat; the agent installs them (radio-free, a touch of room echo, as if through the door)."
+          "summary": "Grandpa is the heart of the story but his one line is silent text, so young players never hear him.",
+          "where": "Attic, Talk on the round door while it is locked (round_door.talk); scripts/build_scenario.py",
+          "fix": "- Owner records Grandpa's line in a new designed voice and Tilly's question in Aspyn.\n- Agent splits the line into two chained messages (Tilly, then Grandpa after her clip ends), with a light low-pass on Grandpa so he sounds downstairs.\n- Wire them by file name: audio/voice/door_ask_grandpa.mp3 and audio/voice/grandpa_chest.mp3.",
+          "prompt": "Voice Design description: A kind, gently humorous grandfather in his seventies, warm and slightly gravelly, unhurried, smiling as he talks, calling up a staircase from the kitchen to his granddaughter. Line to generate (Eleven v4, one take): [warmly, calling from downstairs, amused] Every good puzzle has a treasure chest, Tilly!",
+          "prompt_label": "Prompt (ElevenLabs Voice Design + Eleven v4)",
+          "attach": [],
+          "result": "Save the take as audio/voice/grandpa_chest.mp3 (and Tilly's question as audio/voice/door_ask_grandpa.mp3) or drop both in this chat; the agent masters them to -16 LUFS and wires them."
         },
         {
-          "title": "Record the main-path lines that are still text",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The ? button's first press now speaks, but its answers, the idea line, the lock's tries and the drawing-on-the-door line are still text only.",
-          "where": "audio/voice/ (Aspyn); lines listed in audio.md, 'Lines with no voice clip'",
-          "fix": "Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "detail": "The idea line, the lock's tries, the drawing-on-the-door line and most hints still appear as text only, in a game for children who may not read yet. Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "prompt": "Voice: Aspyn (the same voice as Tilly's other 45 clips). Model: Eleven v4. One take per line, a separate file per line, named as given. Direction for every line: a cheerful, curious 7-year-old girl talking to herself in a cosy attic on a rainy evening; warm, bright, never shouty, small natural pauses at the dots.\n1. combine_idea: [sudden bright idea, a little gasp] Ooh! What if I tie my magnet to my yo-yo?\n2. biscuit_impressed: [giggling, proud] Biscuit opens one eye. Even SHE is impressed!\n3. drawing_on_door: [pleased, matter-of-fact] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n4. lock_first_miss: [puzzled, then working it out] Hmm... which balloon came first? The one on the left!\n5. lock_no_clue: [thinking aloud] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n6. solved_reading: [proud, happy] Left to right, just like reading! Grandpa's going to be so proud.\n7. maxfail_drawing: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n8. hint_magnet_yoyo: [figuring it out] The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!\n9. hint_tie: [helpful, slow] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n10. hint_fish: [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n11. hint_star_key: [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n12. hint_chest_open: [curious] The chest is open! I should look inside. Grandpa left something in the lid.\n13. hint_colors: [careful, counting] The balloons go red, yellow, blue, green. I press the door's buttons in that order!\n14. hint_door_open: [happy] The door is open! I click it to go down for cocoa.",
-          "prompt_label": "ElevenLabs (Aspyn, Eleven v4)",
-          "result": "Drop the 14 MP3s into this chat; the agent installs and wires them."
-        },
-        {
-          "title": "Give the lock one more beat of thinking",
-          "gain": 0.15,
+          "title": "Give the drawing a secret on its back",
+          "detail": "The story has no turn: every step is exactly what the opening promised, so the game is pleasant but not memorable. One small, free beat would give it a heart: Look at Grandpa's Drawing in Items a second time (or once the door is open) and Tilly turns it over: 'There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!' Pin it to the journal. It pays off at the win card ('Grandpa says I'm the best puzzle-solver') instead of that line arriving from nowhere, and it makes the drawing feel like a gift rather than a code sheet.",
+          "gain": 0.25,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Once the drawing is on the lock it's mostly copying four colours.",
-          "where": "Colour lock (round_door keypad)",
-          "fix": "Let the first hint after a miss ask 'which balloon is on the left?' before naming colours (the ladder already nudges first); keep it gentle for five-year-olds.",
-          "detail": "Once the drawing is on the lock it's mostly copying four colours. Let the first hint after a miss ask 'which balloon is on the left?' before naming colours (the ladder already nudges first); keep it gentle for five-year-olds."
+          "summary": "The story never surprises: the clue is just a code sheet, and the win card's 'best puzzle-solver' line comes from nowhere.",
+          "where": "Items, Grandpa's Drawing examine (grandpas_drawing.examine) in scripts/build_scenario.py",
+          "fix": "- Add a second examine branch (flag drawing_turned_over) with Tilly reading Grandpa's note on the back, journal: true.\n- Keep the first examine as is (the close-up).\n- Add the line to the voice list for Aspyn."
+        },
+        {
+          "title": "Biscuit is a different cat in the ending",
+          "detail": "The loaf-on-the-pouf Biscuit is big and round; the Biscuit that trots after Tilly at the end (biscuit_trot_a/b/c) is about half her size and leaner, so the final beat reads as a kitten replacing the cat. It undercuts the warmest moment. Scale the trot sheets so her head and body height match the loaf sprite at the pouf, shrinking only with the room's depth as she nears the door.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "In the ending, the cat that trots after Tilly is visibly smaller than the Biscuit asleep on the pouf.",
+          "where": "Attic walk-out, sprites/biscuit_trot_a.png, biscuit_trot_b.png, biscuit_trot_c.png (scripts/build_poses_r2.py, biscuit_trot.json)",
+          "fix": "- Measure Biscuit's head width in biscuit_loaf.png at its scale and match the trot frames to it at the pouf.\n- Let depth_scale shrink her toward the door as it does Tilly.\n- Screenshot the hand-off frame next to the loaf to confirm."
+        },
+        {
+          "title": "Shorten the locked opening",
+          "detail": "Play opens with three locked voiced lines, about 20 s before the first click does anything (clicks only get the 'listening' ear). For the target age that's a long time to sit on your hands, and line 1 ('best room in the whole house') adds nothing line 2 doesn't. Lock only the premise line (line 2) and let line 3 ('Okay, Tilly. Think!') play unlocked, or drop the lock after line 2. The room is the show; let them touch it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The opening holds clicks for about 20 seconds before a child can touch anything.",
+          "where": "Opening, phase attic on_enter (scripts/build_scenario.py)",
+          "fix": "- Keep lock_input on line 2 only.\n- Let line 3 play unlocked so a click can start play.\n- Check with the tour that the first click after ~13 s answers."
+        },
+        {
+          "title": "The raisin gag's picture contradicts its punchline",
+          "detail": "The line goes 'Finders keepers... crunch. ...Uh-oh. That was a very old raisin.' but the tilly_raisin pose shows her holding the raisin up and grimacing the whole time: she never eats it, so 'crunch' lands on nothing and the joke reads as 'she's angry at a raisin'. Needs a chew frame: hand empty at her mouth, cheeks puffed, eyes squeezed, then the grimace. Runbook step: attach the two pictures in order, paste the prompt, then hand back the sheet.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Tilly says 'crunch' while still holding the raisin up, so the joke doesn't land.",
+          "where": "Attic, Hand on the empty floor crack (floor_crack.hand), sprites/tilly_raisin.png",
+          "fix": "- Owner makes two extra frames from the existing raisin sheet: popping it in, then chewing with a puckered face, hand empty.\n- Agent appends them to tilly_raisin.png and times them to 'crunch' in raisin_1.mp3.",
+          "prompt": "Using the attached sprite sheet of the girl kneeling by the floor crack as the exact model (same girl, same size, same kneeling position, same clothes, same art style and line weight), draw two new frames side by side on a flat pure blue (#0000FF) background: 1) she pops a tiny raisin into her mouth, fingers at her lips; 2) she is chewing with puffed cheeks, eyes squeezed shut and lips puckered at the sour taste, both hands empty on her knees. Keep her exactly the same size and position as in the attached frames. No cast shadow, no floor, no text, no numbers or labels, no other objects.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Tilly's raisin pose sheet (the model)",
+              "path": "sprites/tilly_raisin.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (for style and scale)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys it, lines the frames up on her knees and adds them to the raisin pose."
+        },
+        {
+          "title": "Voice the lines that carry the story",
+          "detail": "47 lines are silent, including several that carry the plot for a child who can't read: the idea line ('Ooh! What if I tie my magnet to my yo-yo?'), the missed drawing ('Wait! There was a drawing pinned inside the chest lid...'), the lock's first miss ('Hmm... which balloon came first? The one on the left!'), two-miss lines, the drawing held to the door, and the button-pressing payoff 'Left to right, just like reading! Grandpa's going to be so proud.' Record these in Aspyn, Eleven v4, one take each, in the existing cheerful seven-year-old delivery.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The lines that steer a non-reading child (the idea, the missed drawing, the lock's nudges) are silent.",
+          "where": "Events combine_idea and drawing_missed, color_lock on_fail/on_max_fail/on_solve, round_door.use_item[grandpas_drawing] (scripts/build_scenario.py)",
+          "fix": "- Owner records the seven lines below in Aspyn.\n- Agent wires them by file name and keeps lock_input on the lock lines.",
+          "prompt": "Voice: Aspyn, model Eleven v4, one take per line, a bright, curious seven-year-old girl talking to herself. Save each under the file name given.\nidea_tie.mp3: [excited, getting an idea] Ooh! What if I tie my magnet to my yo-yo?\ndrawing_missed.mp3: [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it!\ndrawing_on_door.mp3: [pleased, concentrating] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\nlock_first_miss.mp3: [thinking, then brightening] Hmm... which balloon came first? The one on the left!\nlock_no_clue.mp3: [puzzled] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\nlock_look_again.mp3: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\nlock_proud.mp3: [delighted, proud] Left to right, just like reading! Grandpa's going to be so proud.",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [],
+          "result": "Drop the clips into this chat or audio/voice/; the agent masters them to -16 LUFS and wires each to its line."
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.3,
-      "potential": 8.8,
+      "score": 8.1,
+      "potential": 8.9,
       "ready": true,
-      "verdict": "Fair and clued throughout, nothing to die from, and the hints now step from a spoken nudge to an answer; the lock is still mostly copying for anyone over six.",
+      "verdict": "Yes, I'd hand this to a five-to-seven-year-old today. The chain is fair, every clue shows up before it's needed, nothing can soft-lock and there's no pixel hunting. It falls short of great because most hint answers and lock lines are text only, which a child who can't read yet never gets, and a few clicks get the wrong answer.",
       "improvements": [
         {
-          "title": "Give the lock one more beat of thinking",
+          "title": "Voice the hint answers and the lock lines",
+          "detail": "Pressing ? speaks only the nudge. The second press, which gives the actual answer, is silent text for 12 of the 14 hints. Silent text also covers the 'try this item on that' steps, every code hint, Grandpa's chest clue at the door, all five colour-lock fail lines, the drawing-missed reminder and the magnet-plus-yo-yo idea. A pre-reader stuck at the lock hears nothing that helps. The clips go in audio/voice/ and are wired by build_scenario.py: hint `voice`, message `voice`, and the keypad on_fail / on_max_fail lines. Grandpa's reply is rewritten so Tilly says the whole line. Since the old line is in Grandpa's voice, no second voice is needed. Record in the Aspyn voice on Eleven v4, one take each, cheerful and unhurried, the way a 6-year-old talks to herself.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "A child who can't read yet gets no help from most hints and lock lines, because they are silent text.",
+          "where": "Attic and chest close-up hints (? button), colour lock fail lines, the round door's Talk, events combine_idea and drawing_missed",
+          "fix": "- Record the lines below in Aspyn (Eleven v4, one take each).\n- Drop the takes in this chat. The agent masters them to -16 LUFS, names them, and wires `voice` on the hints, messages and keypad lines in build_scenario.py.\n- Then re-run make.py check and prove.",
+          "prompt_label": "Prompt (ElevenLabs, voice Aspyn, Eleven v4)",
+          "prompt": "Voice: Aspyn. Model: Eleven v4. One take per line. Read each as a bright, curious 6-year-old girl thinking out loud in her grandpa's cosy attic on a rainy day. Warm and unhurried, never shouty, a small smile in the voice, and a clear little pause between colour words. Save each as its own clip named by its number.\n1. [helpful] The magnet is still on the shelf. I'll take it!\n2. [helpful] Pepper still has my yo-yo. I'll take it!\n3. [proud] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n4. [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n5. [curious] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n6. [excited] The chest is open! I should look inside. Grandpa left something in the lid.\n7. [careful, slow on the colours] The balloons go red... yellow... blue... green. I press the door's buttons in that order!\n8. [patient, slow on the colours] Red... yellow... blue... green. That's the order! I press the door's buttons just like that.\n9. [helpful] I should look at Grandpa's drawing. I can take it with me, too!\n10. [careful] The balloons go red... yellow... blue... green. Those are the colors for the door!\n11. [calling out, then happy] Grandpa! Is there a clue? ...He says every good puzzle has a treasure chest!\n12. [thinking] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n13. [thinking] Hmm... I'll go one balloon at a time, starting on the left!\n14. [encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n15. [thinking] Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\n16. [thinking] Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\n17. [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it!\n18. [lightbulb moment] Ooh! What if I tie my magnet to my yo-yo?\n19. [giggly] A fishing rod needs something to fish for!",
+          "attach": [
+            {
+              "label": "Now: Grandpa's chest clue, text only",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/play/shots/057.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the lock's fail line, text only",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x06c-lock-second-wrong-code.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: chest-open hint, second press, text only",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x03c-hint-chest-open-second.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the 19 clips into this chat in order. The agent trims and masters them, wires each one to its line in build_scenario.py, and replays the hint ladder and the lock to check every press is heard."
+        },
+        {
+          "title": "Make the first wrong-code line fit any mistake",
+          "detail": "The first miss with the drawing seen always says 'Hmm... which balloon came first? The one on the left!'. In the playthrough she entered red, blue, yellow, green. Red was right and first; she only swapped the middle two. The line tells her the first balloon was wrong, which teaches the wrong lesson. on_fail can't see what was entered, so the line has to be neutral. Use 'Hmm... I'll go one balloon at a time, starting on the left!' (in the voice list above). The 'Which balloon comes first?' nudges in the attic and chest close-up lock_missed hints have the same problem. Change them to 'One balloon at a time, from left to right!'.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Once the drawing is on the lock it's mostly copying four colours.",
-          "where": "Colour lock (round_door keypad)",
-          "fix": "Let the first hint after a miss ask 'which balloon is on the left?' before naming colours (the ladder already nudges first); keep it gentle for five-year-olds.",
-          "detail": "Once the drawing is on the lock it's mostly copying four colours. Let the first hint after a miss ask 'which balloon is on the left?' before naming colours (the ladder already nudges first); keep it gentle for five-year-olds."
+          "summary": "When she gets only the middle colours wrong, Tilly suggests the first balloon was the mistake.",
+          "where": "Colour lock on_fail (drawing_seen branch) and the lock_missed hint nudges, in scripts/build_scenario.py",
+          "fix": "- Replace the on_fail line with \"Hmm... I'll go one balloon at a time, starting on the left!\"\n- Replace both lock_missed nudges with \"One balloon at a time, from left to right!\"\n- Rebuild and run make.py check --strict."
         },
         {
-          "title": "Record the main-path lines that are still text",
-          "gain": 0.3,
+          "title": "Answer the big painted things that aren't hotspots",
+          "detail": "The hanging lantern, the brass lamp, the rug, Biscuit's pouf, the patchwork blanket and the toy soldiers are prominent in the painting. Only the soldiers, as part of the shelf, are hotspots. Clicking the lantern says 'Just the attic wall. And some dust bunnies.', which is plainly wrong for a lamp a child just pointed at. Sierra's rule is that everything painted big gets its own line. Add plain hotspots for each with Look/Hand/Talk lines in Tilly's voice. Drafts:\n- lantern: 'Grandpa's old lantern. It makes the whole attic glow like honey.'\n- lamp: 'A shiny little lamp. Click! ...It's already on.'\n- rug: 'A squishy rug. Perfect for lying on and listening to the rain.'\n- pouf: 'Biscuit's cushion. Biscuit says it's hers. Biscuit says everything is hers.'\n- blanket: 'Grandma's patchwork blanket. Every square is a different color!'\nAlso make the empty-Look fallbacks place-neutral ('Nothing special there. Just attic.'), not 'the attic wall', since most empty clicks land on the floor.",
+          "gain": 0.15,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "The ? button's first press now speaks, but its answers, the idea line, the lock's tries and the drawing-on-the-door line are still text only.",
-          "where": "audio/voice/ (Aspyn); lines listed in audio.md, 'Lines with no voice clip'",
-          "fix": "Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "detail": "The idea line, the lock's tries, the drawing-on-the-door line and most hints still appear as text only, in a game for children who may not read yet. Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "prompt": "Voice: Aspyn (the same voice as Tilly's other 45 clips). Model: Eleven v4. One take per line, a separate file per line, named as given. Direction for every line: a cheerful, curious 7-year-old girl talking to herself in a cosy attic on a rainy evening; warm, bright, never shouty, small natural pauses at the dots.\n1. combine_idea: [sudden bright idea, a little gasp] Ooh! What if I tie my magnet to my yo-yo?\n2. biscuit_impressed: [giggling, proud] Biscuit opens one eye. Even SHE is impressed!\n3. drawing_on_door: [pleased, matter-of-fact] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n4. lock_first_miss: [puzzled, then working it out] Hmm... which balloon came first? The one on the left!\n5. lock_no_clue: [thinking aloud] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n6. solved_reading: [proud, happy] Left to right, just like reading! Grandpa's going to be so proud.\n7. maxfail_drawing: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n8. hint_magnet_yoyo: [figuring it out] The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!\n9. hint_tie: [helpful, slow] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n10. hint_fish: [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n11. hint_star_key: [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n12. hint_chest_open: [curious] The chest is open! I should look inside. Grandpa left something in the lid.\n13. hint_colors: [careful, counting] The balloons go red, yellow, blue, green. I press the door's buttons in that order!\n14. hint_door_open: [happy] The door is open! I click it to go down for cocoa.",
-          "prompt_label": "ElevenLabs (Aspyn, Eleven v4)",
-          "result": "Drop the 14 MP3s into this chat; the agent installs and wires them."
+          "needs_owner": false,
+          "summary": "Clicking the lantern, lamp, rug, pouf or blanket gets 'just the attic wall', though they're right there in the picture.",
+          "where": "Attic: new hotspots over the lantern, wall lamp, rug, pouf and armchair blanket; setting.fallbacks.empty.look",
+          "fix": "- In build_scenario.py, declare five plain hotspots fitted to the painting (check them with preview-hotspots).\n- Give each Look/Hand/Talk lines (drafts in the detail).\n- Reword the empty-Look fallbacks so they don't name the wall.\n- Run the validator and prove."
         },
         {
-          "title": "Give Grandpa a voice",
-          "gain": 0.3,
+          "title": "Let the child find the fishing-rod idea first",
+          "detail": "The combine_idea event says 'Ooh! What if I tie my magnet to my yo-yo?' 4.6 s after she holds both. That solves the game's only crafting puzzle before the child has a chance to have the idea. The magnet-on-crack line ('If only it was on a long string...') and the yo-yo-on-crack line already lead there, and the ? hint covers anyone stuck. Gate the event on the first failed try at the crack (a flag set by magnet or yo-yo on floor_crack), or on about 25 s of holding both. The 'aha' then belongs to the child.",
+          "gain": 0.1,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard.",
-          "where": "round_door talk (Talk on the locked door); the door solve",
-          "fix": "Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "detail": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard. Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "prompt": "Design a new voice called \"Grandpa (Tilly)\": a kind, warm, slightly gravelly grandfather in his seventies, American, unhurried, with a twinkle of mischief, as if he is calling up the stairs from a kitchen to his granddaughter in the attic. Not frail, not spooky, not a cartoon. Save it. Then record with it on Eleven v4, one take per line, a separate file per line, named as given:\n1. grandpa_clue: [calling up the stairs, warm, a little sly] Every good puzzle has a treasure chest, Tilly!\n2. grandpa_cheer: [delighted, calling up from far off] I heard that click! Cocoa's getting cold, puzzle-solver!",
-          "prompt_label": "ElevenLabs: design Grandpa's voice and record 2 lines",
-          "result": "Drop the two MP3s into this chat; the agent installs them (radio-free, a touch of room echo, as if through the door)."
+          "needs_owner": false,
+          "summary": "The game blurts out the magnet-plus-yo-yo idea a few seconds after the second pickup, before the child can think of it.",
+          "where": "Event combine_idea, scripts/build_scenario.py",
+          "fix": "- Set flag crack_tried in the magnet and yo-yo use_item replies on floor_crack.\n- Change combine_idea's trigger to has magnet + has yoyo + (crack_tried, or a 25 s delay_then after the second pickup).\n- Prove the win still holds."
+        },
+        {
+          "title": "Fix the small logic slips in the lines and hints",
+          "detail": "Four slips:\n- Look on the empty crack ends 'No thank you!' about the raisins, then Hand eats one ('Finders keepers... crunch'). Change the Look to 'Just a crack now. And a few very old, very wrinkly raisins. Hmm...'.\n- The hint 'The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!' still shows after she has taken one of them. Split it into two hints, one per missing item (lines 1 and 2 in the voice list).\n- The magnet-rod-on-door reply says 'The door is all wood', but the door is ringed in brass with a brass knob. Use 'The magnet slides off the knob. The key isn't for this door anyway!'.\n- Biscuit's Look says 'on her cushion' while the room calls it a pouf. Pick one word.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A few lines contradict the picture or each other (the raisin she refuses then eats, a hint naming an item she already has, a 'wooden' door ringed in brass).",
+          "where": "floor_crack Look (empty), attic hint 3, round_door use_item magnet_on_string, biscuit_cat Look, in scripts/build_scenario.py",
+          "fix": "- Apply the four rewrites in the detail.\n- Rebuild, then run make.py check --strict and the playthrough."
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 8.4,
-      "potential": 9.0,
+      "score": 7.5,
+      "potential": 8.6,
       "ready": true,
-      "verdict": "I'd hand it to a five-year-old today: Tilly talks you in, one click does the right thing, and pressing ? now gets her voice; the second press is still text a pre-reader can't read.",
+      "verdict": "Yes, I'd sit down with a five-year-old and play this tonight: it's warm, every main line is spoken, and nothing scary happens. But the first press of ? only repeats 'Think!', and at the colour lock, the one place a small child gets stuck, the help lines are silent text.",
       "improvements": [
         {
-          "title": "Record the main-path lines that are still text",
+          "title": "Make the first hint press point at something",
+          "detail": "At the start, the first press of ? says 'He hid clues all over the attic. Okay, Tilly. Think!', which is word for word the third opening line (x02-hint-first-press.png). A child presses ? because they don't know what to do, gets a line they've already heard, and decides the button doesn't work. The second press gives the crack line, but many kids won't press twice. Suggested first press: 'Something is sparkling down in that crack in the floor... I should look!' Then the second press says what to do with it.",
           "gain": 0.3,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "The ? button's first press now speaks, but its answers, the idea line, the lock's tries and the drawing-on-the-door line are still text only.",
-          "where": "audio/voice/ (Aspyn); lines listed in audio.md, 'Lines with no voice clip'",
-          "fix": "Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "detail": "The idea line, the lock's tries, the drawing-on-the-door line and most hints still appear as text only, in a game for children who may not read yet. Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "prompt": "Voice: Aspyn (the same voice as Tilly's other 45 clips). Model: Eleven v4. One take per line, a separate file per line, named as given. Direction for every line: a cheerful, curious 7-year-old girl talking to herself in a cosy attic on a rainy evening; warm, bright, never shouty, small natural pauses at the dots.\n1. combine_idea: [sudden bright idea, a little gasp] Ooh! What if I tie my magnet to my yo-yo?\n2. biscuit_impressed: [giggling, proud] Biscuit opens one eye. Even SHE is impressed!\n3. drawing_on_door: [pleased, matter-of-fact] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n4. lock_first_miss: [puzzled, then working it out] Hmm... which balloon came first? The one on the left!\n5. lock_no_clue: [thinking aloud] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n6. solved_reading: [proud, happy] Left to right, just like reading! Grandpa's going to be so proud.\n7. maxfail_drawing: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n8. hint_magnet_yoyo: [figuring it out] The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!\n9. hint_tie: [helpful, slow] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n10. hint_fish: [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n11. hint_star_key: [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n12. hint_chest_open: [curious] The chest is open! I should look inside. Grandpa left something in the lid.\n13. hint_colors: [careful, counting] The balloons go red, yellow, blue, green. I press the door's buttons in that order!\n14. hint_door_open: [happy] The door is open! I click it to go down for cocoa.",
-          "prompt_label": "ElevenLabs (Aspyn, Eleven v4)",
-          "result": "Drop the 14 MP3s into this chat; the agent installs and wires them."
+          "needs_owner": false,
+          "summary": "The first hint at the start only repeats 'Okay, Tilly. Think!', so a stuck child decides the ? button doesn't help.",
+          "where": "Attic, the unconditional hint (scripts/build_scenario.py, attic hints)",
+          "fix": "- Replace the first unconditional attic hint with a gentle pointer at the sparkle in the crack, e.g. 'Something is sparkling down in that crack in the floor... I should look!'\n- Keep the ladder: the second press stays more direct.\n- Voice the new line in Aspyn (add it to the voice list).",
+          "attach": [
+            {
+              "label": "Now: the first hint press",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x02-hint-first-press.png",
+              "role": "now"
+            }
+          ]
         },
         {
-          "title": "Give Grandpa a voice",
-          "gain": 0.3,
+          "title": "Voice the colour lock's help lines and the drawing line",
+          "detail": "The hardest moment for a 5-7-year-old is the colour lock, and every helping line there is unvoiced: 'I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!', 'Hmm... which balloon came first? The one on the left!', 'Let me look at Grandpa's drawing again. The balloons go from left to right!', 'Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!', the two 'Guessing is tricky...' lines, 'Left to right, just like reading! Grandpa's going to be so proud.', the door's Talk clue ('Grandpa! Is there a clue?' 'Every good puzzle has a treasure chest, Tilly!') and 'Wait! There was a drawing pinned inside the chest lid. I should look at it!'. A child who can't read gets nothing at the moment they need help. These about ten lines matter more than the other 37 unvoiced item replies.",
+          "gain": 0.45,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard.",
-          "where": "round_door talk (Talk on the locked door); the door solve",
-          "fix": "Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "detail": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard. Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "prompt": "Design a new voice called \"Grandpa (Tilly)\": a kind, warm, slightly gravelly grandfather in his seventies, American, unhurried, with a twinkle of mischief, as if he is calling up the stairs from a kitchen to his granddaughter in the attic. Not frail, not spooky, not a cartoon. Save it. Then record with it on Eleven v4, one take per line, a separate file per line, named as given:\n1. grandpa_clue: [calling up the stairs, warm, a little sly] Every good puzzle has a treasure chest, Tilly!\n2. grandpa_cheer: [delighted, calling up from far off] I heard that click! Cocoa's getting cold, puzzle-solver!",
-          "prompt_label": "ElevenLabs: design Grandpa's voice and record 2 lines",
-          "result": "Drop the two MP3s into this chat; the agent installs them (radio-free, a touch of room echo, as if through the door)."
+          "summary": "At the colour lock, where a small child gets stuck, every help line is silent text a non-reader can't follow.",
+          "where": "Colour lock (color_lock.on_fail, on_max_fail, on_solve), round_door.talk and use_item[grandpas_drawing], event drawing_missed",
+          "fix": "- Record these lines in Aspyn (Eleven v4, one take each) and install them through the usual voice install step.\n- If credits are short, the lock's on_fail and on_max_fail lines come first.",
+          "prompt": "ElevenLabs, voice Aspyn (Tilly), model Eleven v4, one take per line, a bright, curious 6-year-old, warm and never shouty:\n1. [pleased, a little proud] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n2. [thinking, puzzled] Hmm... which balloon came first? The one on the left!\n3. [thinking] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n4. [encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n5. [thoughtful] Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\n6. [thoughtful] Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\n7. [delighted] Left to right, just like reading! Grandpa's going to be so proud.\n8. [calling up loud, then Grandpa's muffled voice from below is NOT read] \"Grandpa! Is there a clue?\"\n9. [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it!",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [
+            {
+              "label": "Now: the first wrong code (silent help line, left)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x06-lock-wrong-code.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the second wrong code",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x06c-lock-second-wrong-code.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the nine takes into this chat in order; the agent trims, masters them to -16 LUFS and wires them by text. Grandpa's answer in line 8 needs his own voice or stays as text."
         },
         {
-          "title": "Make the item tip point at the strip",
+          "title": "Say the ending out loud",
+          "detail": "The win card's line ('Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!') is silent, yet audio/voice/win_1.mp3 is on disk and unused (audio.md). The best moment in the game should be heard, not read by a parent over a child's shoulder.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The happy ending's line is silent text, although a win clip is already on disk.",
+          "where": "game_over win (scripts/build_scenario.py), audio/voice/win_1.mp3",
+          "fix": "Listen to win_1.mp3. If its words match the win text, set the game_over's voice to it. If not, change the text to match the clip, or add the line to the voice list.",
+          "attach": [
+            {
+              "label": "Now: the win card",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/tour/20b-win-card-settled.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Let a parent reach Tilly without the alien art",
+          "detail": "To find a kids' game, a parent clicks 'Play an adventure', a door painted with the Harvest's dark organic alien hold under the tagline 'the occasional untimely death', then lands on a page where Tilly sits between an 'Under construction' space horror and a prison break (x11, x13). A 5-year-old sitting on your lap sees the alien hold first. Tilly works best if it's one click away and looks safe.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "A parent has to go through a dark alien painting and a prison card to reach the kids' game.",
+          "where": "Main menu door 'Play an adventure' and the Community page (client/src/components/ScenarioLoader.tsx)",
+          "fix": "- Add a 'For kids' tag on Tilly's card and its line in the door's list (from metadata, e.g. an audience field), so it stands out.\n- Optionally let a ?play=tilly-and-the-attic-door link be shared with parents (it already works), and mention it in Tilly's About.",
+          "attach": [
+            {
+              "label": "Now: the main menu",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x11-main-menu.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: Community",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x13-tilly-how-it-was-made.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Make the words easier to read over the floor",
+          "detail": "Subtitles are a thin serif with no box, laid over the busy floorboards and the black crack (00a, 010). The item tip at the top is italic over the bright lantern (03b) and is the hardest text in the game to read. A parent reading aloud squints, and a beginning reader gives up. The item names in the strip ('Horseshoe Magnet', 'Little Brass Key') are tiny too.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Subtitles and the item tip are thin text over a busy painting, hard for a parent or a new reader to read.",
+          "where": "Tilly's setting (subtitle_style, subtitle_scale), the item tip, the item strip labels",
+          "fix": "- Set Tilly to subtitle_style 'band' (or add a soft dark backing to 'soft' for kids' games), or use a rounder sans font at subtitle_scale 1.4.\n- Draw the item tip in upright text on the same backing.\n- Make the strip labels a little larger.",
+          "attach": [
+            {
+              "label": "Now: the item tip over the lantern",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/tour/03b-item-tip-first-pickup.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: a two-line subtitle over the crack",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/play/shots/010.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Shorten the locked opening and fix the odd fishing hint",
+          "detail": "The opening locks input for about 20 s over three lines; a child clicks straight away and gets a 'listening...' ear (x01) that they can't read. Two lines would do, or let the third line play unlocked. Separately, the hint for the moment between the key coming up and reaching the Items ('Wiggle, wiggle... wait for it!') reads oddly if a child presses ? there; and the drawing close-up's 'click anywhere to close' is tiny and half under a pin (16d).",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The first-pickup tip floats at the top while the items sit on the right edge.",
-          "where": "Attic, first pickup (setting.item_tip)",
-          "fix": "Place the tip near the strip, or keep the strip's pulse and shorten the tip to 'My Items are over here!'.",
-          "detail": "The first-pickup tip floats at the top while the items sit on the right edge. Place the tip near the strip, or keep the strip's pulse and shorten the tip to 'My Items are over here!'."
+          "summary": "The opening holds a child's clicks for about 20 seconds, and a few small helper texts are odd or tiny.",
+          "where": "Attic phase on_enter (intro lines 2-3, lock_input), attic hint {floor_crack:empty, !has little_key}, the show_closeup close label",
+          "fix": "- Lock only the first two opening lines; let 'Okay, Tilly. Think!' play while she can already click.\n- Rename the in-between hint to 'I've got it! Wait for it...'.\n- Move the close label clear of the pins and make it larger.",
+          "attach": [
+            {
+              "label": "Now: clicking during the opening",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x01-opening-click-listening.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the drawing close-up",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/tour/16d-drawing-item-closeup.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.5,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Recommend it: generated, proven, packed under budget, one play_pose effect per pose, and the empty lid is now a readable 150-line script; the tools still undercount voiced lines.",
+      "score": 7.7,
+      "potential": 8.7,
+      "ready": false,
+      "verdict": "Close: the generator, check --strict, prove and play_pose make this the cleanest package in the repo and a real showcase, but I couldn't rebuild its poses from the docs (the prompts for half its art aren't written down), its pose-alignment code is hand-tuned and not reusable, and a plain pack is 16.7 MB.",
       "improvements": [
         {
-          "title": "Count hint and win-card clips in audio_facts",
-          "gain": 0.15,
+          "title": "Write down every Gemini prompt that made the shipped art",
+          "detail": "design.md lists the 6 first-build prompts and Pass 2 steps 1-3, but the sheets the game actually shows most (tilly_climb_raw, tilly_fish_raw, tilly_tug_raw, tilly_ride_raw_v2, tilly_ride_talk_raw, tilly_sit_raw_b, biscuit_loaf_raw, the r2 walk-away and Biscuit trot sheets, closeups/raw/win_cocoa_raw) have no prompt in the package; only the raw outputs and the ref_*.png references are in sprites/raw/. A builder copying the recipe has the result but not the ask that produced it, which is the single most useful thing to copy.",
+          "gain": 0.3,
           "effort": "S",
           "needs_owner": false,
-          "summary": "audio.md still lists 47 unvoiced lines and calls win_1.mp3 unused, because it doesn't count hint voices or the win card's voice.",
-          "where": "tools/playthrough/audio_facts.py",
-          "fix": "Count game_over voice and hint voice/nudge_voice as used clips, and mark voiced hints [voiced] in the script dump.",
-          "detail": "audio.md still lists 47 unvoiced lines and calls win_1.mp3 unused, because it doesn't count hint voices or the win card's voice. Count game_over voice and hint voice/nudge_voice as used clips, and mark voiced hints [voiced] in the script dump."
+          "summary": "The prompts behind the poses, Biscuit's loaf and the cocoa ending aren't in the package, so a builder can't learn how they were made.",
+          "where": "scenarios/tilly-and-the-attic-door/design.md (Image Descriptions & Generation Prompts)",
+          "fix": "Add one section, 'Every picture in the game and its prompt': a table row per raw file in sprites/raw/, sprites/raw/r2/ and closeups/raw/ with the reference pictures attached (in order), the full prompt as sent, and which script consumes it.\n- Recover the prompts from the review docs and runbooks they were written in.\n- Mark the history sections as history and keep the current table at the top."
         },
         {
-          "title": "Hint voices in advkit's H()",
+          "title": "Fix the drift in design.md",
+          "detail": "design.md says '34 lines are voiced'; audio/voice holds 46 clips and the audio facts list 45 wired. Its 'still to record' list names the opening's lines 2 and 3, which are now voiced. A builder reading it as the reference gets wrong numbers.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Tilly needed a local wrapper to voice hints; advkit's H() has no voice= or nudge_voice=.",
-          "where": "tools/advkit/scenario.py H()",
-          "fix": "Add voice= and nudge_voice= to H() with a test; drop Tilly's wrapper.",
-          "detail": "Tilly needed a local wrapper to voice hints; advkit's H() has no voice= or nudge_voice=. Add voice= and nudge_voice= to H() with a test; drop Tilly's wrapper."
+          "summary": "The design doc's voice numbers and to-record list are out of date.",
+          "where": "scenarios/tilly-and-the-attic-door/design.md (Voice Recording Priorities)",
+          "fix": "Generate the voiced count and the unvoiced list from scenario.json (script_dump.py already knows which lines have clips) and have make.py check --strict fail when the doc's numbers drift, like it does for the build-script line count."
+        },
+        {
+          "title": "Make the default pack fit the budget",
+          "detail": "node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door --report gives 16.7 MB and a budget warning; only make.py pack (with --lossy-match and --compact-audio) reaches ~8.7 MB. A builder following ADVENTURE_BUILDER's packaging chapter gets the warning on the showcase itself. The 2.76 MB music file (144 s stereo at high bitrate, played at volume 0.35) is the biggest single file.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Packing Tilly the documented way warns it is 16.7 MB, over the 10 MB budget.",
+          "where": "tools/pack-scenario.mjs; scenarios/tilly-and-the-attic-door/audio/music_nursery_rhyme.mp3",
+          "fix": "Let a scenario declare its pack options (e.g. metadata.pack or a scripts/pack.json read by pack-scenario.mjs) so every route to a package uses the same flags.\n- Or make --compact-audio the default for voices (mono 64 kbps is plenty) and re-encode the music once in the repo at 128 kbps."
+        },
+        {
+          "title": "Move pose alignment into advkit",
+          "detail": "build_sprites.py (442 lines) does the hard part of the showcase recipe with scenario-only code: CLIMB_AT feet points in raw-sheet pixels, SIT_HEAD hand-off maths, a 20-point hand-traced ROCKERS polygon, face alignment by template matching for mouth blending. advkit has key/split/scale/align, but not 'place each frame where it happens inside one shared box' or 'match the last frame of pose A to the first of pose B'. Every builder will need exactly this for their hero's poses.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Lining poses up on hands, seats and feet is custom code a builder would have to rewrite from scratch.",
+          "where": "scenarios/tilly-and-the-attic-door/scripts/build_sprites.py (CLIMB_AT, SIT_HEAD, place()); tools/advkit/sprites.py",
+          "fix": "Add advkit.sprites.place_frames(frames, anchors, box) and handoff(sheet_a, sheet_b, point) with tests, and a mouths_from_faces() for the talk-patch blending.\n- Rewrite Tilly's climb, sit and ride to use them, as the worked example in tools/advkit/README.md."
+        },
+        {
+          "title": "A shared voice installer",
+          "detail": "Each showcase installs voices with its own script (Isolation's install_voice.py, the Harvest's install_voice_takes.py, Tilly's master_audio.py plus wiring by file name). tools/README.md admits it. A builder needs one: takes in a folder plus a cues JSON → trim silence, master to -16 LUFS, back up, write a text-to-clip map the generator attaches.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "There's no common tool to install recorded voice lines; each showcase rolled its own.",
+          "where": "tools/ (new tools/install-voices.py or advkit.voice); scenarios/*/scripts/install_voice*.py",
+          "fix": "Lift Isolation's install_voice.py into advkit with a CLI, have it write audio/voice/voices.json, and add an advkit.scenario helper that attaches voice to messages by exact text.\n- Use it in Tilly's make.py audio."
+        },
+        {
+          "title": "Voice the other half of her lines",
+          "detail": "45 clips against 96 lines plus 14 hints and 28 fallbacks; audio.md lists 47 unique unvoiced lines. In a kids' game with a voiced opening, silent item replies and hints stand out, and the showcase card implies a voiced hero.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "About half of Tilly's lines, and every catch-all, are silent text.",
+          "where": "audio/voice/ (Aspyn); scripts/build_scenario.py",
+          "fix": "Record the unvoiced lines in audio.md's list, most important first (hints, the lock lines, item replies, fallbacks), one take each, then run make.py audio and make.py scenario.",
+          "prompt": "ElevenLabs, voice Aspyn, model Eleven v4, one take per line: record each line exactly as written in the 'Lines with no voice clip' table of the review's audio.md, in the voice of a cheerful, curious 7-year-old girl talking to herself in her grandpa's attic: light, warm, playful, never shouting, gentle giggles where the line is funny.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Drop the clips into this chat named by their line id; the agent installs them, masters to -16 LUFS and rebuilds scenario.json."
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 8.2,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Ready to show: the empty lid now reads as painted planks with whole stars, the picture holds still, and the chest opens with only a brief fade; a real half-open lid and the last voices would make it the showcase.",
+      "score": 7.6,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Yes for a free kids' game: one warm painted attic and a Tilly who stays on-model through ten poses, but a few seams still show (the chest lid flashes open as a double exposure, the lid lining is patched, Biscuit pops out of existence at the door) and half the lines a pre-reader needs to hear, the ending included, are still silent.",
       "improvements": [
         {
-          "title": "A real half-open lid frame for the chest",
+          "title": "Voice the lines a young child can't read, starting with the ending",
+          "detail": "audio.md: 45 clips, 47 unique lines silent. The silent ones include the win text (\"Cocoa time! Down the twisty stairs I go...\"; win_1.mp3 is on disk but unused, so it no longer matches), the lock's success line (\"Left to right, just like reading!\"), every lock miss line (the ones that steer her back to the drawing), the combine nudge (\"Ooh! What if I tie my magnet to my yo-yo?\"), the missed-drawing event, Grandpa's only line through the door, and the item tip. For a kids' game these are the lines that carry the puzzle. Record in Aspyn on Eleven v4, one take each, master to -16 LUFS like the others, then the agent wires them by text. Grandpa's line needs a second voice (warm, old, offstage).",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Many important lines play silently, including the win screen, Grandpa's reply and every lock hint, so a child who can't read misses them.",
+          "where": "audio/voice/ (win, color_lock on_solve/on_fail/on_max_fail, events combine_idea and drawing_missed, round_door.talk, the item tip)",
+          "fix": "- Record the listed lines in Aspyn (Eleven v4, one take each).\n- Record Grandpa's answer in a warm older voice, muffled as if behind the door.\n- The agent installs them at -16 LUFS, wires them by exact text, and drops or relinks the stale win_1.mp3.",
+          "prompt": "Voice: Aspyn (ElevenLabs), model Eleven v4, one take per line, a cheerful 7-year-old girl, bright but not shouty, small natural pauses. Lines, one file each:\n1 win_2: \"Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!\"\n2 door_left_to_right: \"Left to right, just like reading! Grandpa's going to be so proud.\"\n3 lock_fail_order: \"Hmm... which balloon came first? The one on the left!\"\n4 lock_fail_noclue: \"Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\"\n5 lock_max_drawing: \"Let me look at Grandpa's drawing again. The balloons go from left to right!\"\n6 lock_max_chest_open: \"Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\"\n7 lock_max_chest_shut: \"Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\"\n8 combine_idea: \"Ooh! What if I tie my magnet to my yo-yo?\"\n9 drawing_missed: \"Wait! There was a drawing pinned inside the chest lid. I should look at it!\"\n10 door_talk_tilly: \"Grandpa! Is there a clue?\"\n11 door_thanks: \"Thank you, door! ...It creaks. I think that means you're welcome.\"\n12 item_tip: \"Ooh, my Items are on the right edge! I click one, then click something in the room to try it.\"\nGrandpa (a warm, gravelly grandfather, calling up from downstairs, smiling): 13 grandpa_clue: \"Every good puzzle has a treasure chest, Tilly!\"",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Drop the 13 MP3s into this chat; the agent masters them to -16 LUFS, puts them in audio/voice/, wires each to its line, and splits line 10/13 so Grandpa answers after Tilly."
+        },
+        {
+          "title": "Paint the chest lid half open so it lifts instead of cross-fading",
+          "detail": "x07-lid-00 (0.15 s) shows the open chest as a ghost over the shut one: the boat and teddy are half transparent while the closed lid is still there. By 0.45 s it is fully open. It reads as a dissolve, not a lid lifting. A real in-between painting (lid at about 45 degrees) gives a three-step lift: shut, half, open.",
           "gain": 0.25,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The chest opens by cross-fading closed into open; there is no in-between frame with the lid half up.",
-          "where": "Attic, chest opening; sprites/chest_lift.png",
-          "fix": "Paint one frame of the chest with the lid about halfway up; the agent cuts it and plays closed, half, open.",
-          "detail": "The chest opens by cross-fading closed into open; there is no in-between frame with the lid half up. Paint one frame of the chest with the lid about halfway up; the agent cuts it and plays closed, half, open.",
-          "prompt": "Edit this painting. Keep EVERYTHING identical: the attic, the light, the chest's size, position, colours and stars. Change ONLY the toy chest's lid: it is lifted about halfway open (tilted back about 45 degrees), showing a sliver of dark inside and the top of the teddy bear's ears. Same painterly gouache style, same brushwork. No text, no numbers, no labels, no people, no animals.",
-          "prompt_label": "Prompt (Gemini, edit)",
+          "summary": "When the key turns, the chest doesn't lift open: the open picture fades in over the shut one like a ghost.",
+          "where": "Attic, toy chest (sprites/chest_lift.png, sprites/chest_open.png)",
+          "fix": "Owner paints the half-open state into the magenta mask; the agent cuts it like chest_open.png and rebuilds chest_lift.png as shut, half, open with no cross-fade frames.",
+          "prompt": "Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. In the magenta area paint the blue toy chest with yellow stars with its curved lid HALF open, tipped back about 45 degrees on its hinges at the back, the star lock and hasp hanging open at the front. Through the gap show a dark warm interior with just the top of a teddy bear's ear and the tip of a red-and-white striped sail peeking out. Same gouache storybook style, same warm lantern light from the upper right, same brush texture and outlines as the rest of the room. The wall behind the lid matches the surrounding wall. No text, no labels, no numbers, no characters.",
+          "prompt_label": "Prompt (Gemini)",
           "attach": [
             {
-              "label": "The attic painting",
-              "path": "backgrounds/attic.webp",
+              "label": "The attic with the chest masked",
+              "path": "backgrounds/edit_masks/attic_chest_open_masked.png",
               "role": "attach"
             },
             {
-              "label": "Now: the chest opening",
-              "path": "scratchpad/panel/tilly-r5/extras/x07-lid-00-0.15s.png",
+              "label": "The open chest (for matching)",
+              "path": "sprites/chest_open.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: 0.15 s after the key turns",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x07-lid-00-0.15s.png",
               "role": "now"
             }
           ],
-          "result": "Drop the edited picture into this chat; the agent aligns it, cuts the chest and adds it as the middle frame."
+          "result": "Drop the picture into this chat; the agent merges only the masked area, cuts the half-open frame and rebuilds the lid lift."
         },
         {
-          "title": "Record the main-path lines that are still text",
-          "gain": 0.3,
+          "title": "Repaint the lid lining behind the drawing",
+          "detail": "16e: after the drawing is taken, the rebuilt lining (sprites/lid_lining.png) shows lighter rectangular patches with vertical seams near x 480 and x 980 (screen), and stamped stars that are smaller and flatter than the painted ones. It is the only place in the game that looks patched. The mask already exists.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
-          "summary": "The ? button's first press now speaks, but its answers, the idea line, the lock's tries and the drawing-on-the-door line are still text only.",
-          "where": "audio/voice/ (Aspyn); lines listed in audio.md, 'Lines with no voice clip'",
-          "fix": "Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "detail": "The idea line, the lock's tries, the drawing-on-the-door line and most hints still appear as text only, in a game for children who may not read yet. Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-          "prompt": "Voice: Aspyn (the same voice as Tilly's other 45 clips). Model: Eleven v4. One take per line, a separate file per line, named as given. Direction for every line: a cheerful, curious 7-year-old girl talking to herself in a cosy attic on a rainy evening; warm, bright, never shouty, small natural pauses at the dots.\n1. combine_idea: [sudden bright idea, a little gasp] Ooh! What if I tie my magnet to my yo-yo?\n2. biscuit_impressed: [giggling, proud] Biscuit opens one eye. Even SHE is impressed!\n3. drawing_on_door: [pleased, matter-of-fact] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n4. lock_first_miss: [puzzled, then working it out] Hmm... which balloon came first? The one on the left!\n5. lock_no_clue: [thinking aloud] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n6. solved_reading: [proud, happy] Left to right, just like reading! Grandpa's going to be so proud.\n7. maxfail_drawing: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n8. hint_magnet_yoyo: [figuring it out] The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!\n9. hint_tie: [helpful, slow] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n10. hint_fish: [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n11. hint_star_key: [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n12. hint_chest_open: [curious] The chest is open! I should look inside. Grandpa left something in the lid.\n13. hint_colors: [careful, counting] The balloons go red, yellow, blue, green. I press the door's buttons in that order!\n14. hint_door_open: [happy] The door is open! I click it to go down for cocoa.",
-          "prompt_label": "ElevenLabs (Aspyn, Eleven v4)",
-          "result": "Drop the 14 MP3s into this chat; the agent installs and wires them."
+          "summary": "Where the drawing used to hang inside the lid, the blue wood looks patched, with visible seams and odd stars.",
+          "where": "Inside the Toy Chest, sprites/lid_lining.png",
+          "fix": "Owner repaints the masked area; the agent merges it and cuts lid_lining.png from it instead of the rebuilt planks.",
+          "prompt": "Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. Fill the magenta area with more of the inside of the toy chest lid: the same horizontal blue painted planks with their dark seams continuing straight across from the planks on either side, and a few yellow five-pointed stars the same size, colour and brushwork as the stars around it, spaced like them. Warm lantern glow from the top centre, same as the rest of the lid. No paper, no drawing, no pins, no text, no labels, no numbers.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The chest close-up with the drawing masked",
+              "path": "backgrounds/edit_masks/chest_closeup_drawing_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the lining after taking the drawing",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/tour/16e-lid-lining-after-drawing-taken.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the picture into this chat; the agent merges the masked area onto backgrounds/chest_closeup.webp and recuts sprites/lid_lining.png."
         },
         {
-          "title": "Give Grandpa a voice",
-          "gain": 0.3,
-          "effort": "S",
+          "title": "Biscuit hops through the door instead of vanishing",
+          "detail": "x08-walkout 2.83 to 3.40 s: Biscuit trots to the foot of the door, then simply fades out on the floor in front of the rim (a faint ghost at 3.40 s). Tilly steps over the rim and is occluded properly; the cat should do the same. Agent half: route her trot path up onto the threshold and behind door_rim_front so the rim hides her feet. Owner half: two or three frames of Biscuit hopping over a low brass rim seen from behind.",
+          "gain": 0.15,
+          "effort": "M",
           "needs_owner": true,
-          "summary": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard.",
-          "where": "round_door talk (Talk on the locked door); the door solve",
-          "fix": "Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "detail": "Grandpa set the whole puzzle and calls back through the door, but he is only ever read, never heard. Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-          "prompt": "Design a new voice called \"Grandpa (Tilly)\": a kind, warm, slightly gravelly grandfather in his seventies, American, unhurried, with a twinkle of mischief, as if he is calling up the stairs from a kitchen to his granddaughter in the attic. Not frail, not spooky, not a cartoon. Save it. Then record with it on Eleven v4, one take per line, a separate file per line, named as given:\n1. grandpa_clue: [calling up the stairs, warm, a little sly] Every good puzzle has a treasure chest, Tilly!\n2. grandpa_cheer: [delighted, calling up from far off] I heard that click! Cocoa's getting cold, puzzle-solver!",
-          "prompt_label": "ElevenLabs: design Grandpa's voice and record 2 lines",
-          "result": "Drop the two MP3s into this chat; the agent installs them (radio-free, a touch of room echo, as if through the door)."
+          "summary": "At the end Biscuit trots to the door and then just disappears on the floor instead of following Tilly through it.",
+          "where": "Attic ending, sprites/biscuit_trot_c.png, sprites/door_rim_front.png",
+          "fix": "- Agent: end the trot on the threshold behind door_rim_front and fade only once she is inside the doorway.\n- Owner: a short hop sheet so she jumps over the rim.",
+          "prompt": "Pixel-tidy storybook sprite sheet, same gouache style and outlines as the attached cat sprites: an orange tabby cat with stripes and a long upright tail, seen from behind and a little to the side, hopping up and over a low curved brass door rim into a doorway. Three frames left to right in one row, evenly spaced: 1) crouched, about to jump, 2) in the air, front paws reaching forward, tail up, 3) landed on the far side, back half still visible, tail up. Same size and proportions as the cat in the attached trot sprites, matching the size the cat would be at the doorway in the attached reference. Pure #0000FF flat background, no blue in the cat, no cast shadow, no door, no floor, no text, no labels, no numbers.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Biscuit's trot frames (style and size)",
+              "path": "sprites/biscuit_trot_c.png",
+              "role": "attach"
+            },
+            {
+              "label": "True-size reference at the open door",
+              "path": "sprites/raw/ref_door_walkout.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: Biscuit fading on the floor at 3.4 s",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/tilly-r5/extras/x08-walkout-11-3.40s.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys it, scales it to her trot size and plays it on the threshold behind the rim."
         },
         {
-          "title": "Soften the lid patch's left edge",
+          "title": "Show the key coming up on the magnet",
+          "detail": "13a (4.7 s, at CLINK) shows the magnet hanging at the crack lip with nothing on it; 13c shows her holding up a key with a sparkle. The key is never seen on the magnet, so the payoff happens off-screen. Agent fix with no new art: at the CLINK frame, draw the little key icon hanging from the magnet sprite (a small pass-through sprite anchored to the magnet's position in the fish sheet's lifting frames), then hand over to the held-up frame.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "When Tilly fishes, the key never appears on the magnet; it just shows up in her hand.",
+          "where": "Attic, floor crack, sprites/tilly_fish.png",
+          "fix": "Composite the key (items/ icon, scaled to about 14 px) onto the magnet in the lifting frames of tilly_fish.png in build_sprites.py, from the CLINK step on."
+        },
+        {
+          "title": "Clean the edges of the drawing close-up",
+          "detail": "16d: the drawing item close-up (closeups/grandpas_drawing.webp) is cut along the paper but its frame still shows blue lid slivers on the left edge and a yellow-and-blue fragment on the right edge near the bottom; the corner pins are clipped by the frame, and the bottom-right pin covers 'click anywhere to close'. The keypad's reference picture has the same yellow fragment at its right edge.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Grandpa's drawing, held up close, has scraps of the blue chest showing along its edges.",
+          "where": "closeups/grandpas_drawing.webp, the keypad reference image",
+          "fix": "Recut with the paper's alpha outline plus a 6 px margin of transparent, drop the edge fragments, keep the pins whole, and show it on a plain dark backdrop."
+        },
+        {
+          "title": "Keep only one line of words on the picture at a time",
+          "detail": "In most captured states after the first pickup (05, 13a, 14b, 16e, x07, x08 walk-out frames) the item tip \"Ooh, my Items are on the right edge!...\" sits at the top over the lantern while another line plays at the bottom, even during the walk-out. Two lines of text on the painting is clutter; in a kids' game it is also two things to read at once. If it is a capture artefact (the tour re-triggers the first pickup), confirm; otherwise time it out after its reading time and never show it during a voiced line.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "On a close look, a faint vertical edge shows where the rebuilt lid planks meet the painted ones on the left.",
-          "where": "Chest close-up after the drawing; scripts/build_lid_lining.py",
-          "fix": "Widen the fade on the left side or match the streak brightness to the left band.",
-          "detail": "On a close look, a faint vertical edge shows where the rebuilt lid planks meet the painted ones on the left. Widen the fade on the left side or match the streak brightness to the left band."
+          "summary": "The 'my Items are on the right edge' tip seems to linger at the top of the picture while other lines play.",
+          "where": "Full-screen HUD, the item tip",
+          "fix": "Confirm in a real play; hide the tip after about 6 s and never alongside another subtitle."
+        },
+        {
+          "title": "Bring the music's peak under 0 dBFS",
+          "detail": "audio.md lists audio/music_nursery_rhyme.mp3 at -20.8 LUFS with a +0.3 dBFS sample peak. It plays at volume 0.35, so it won't clip in practice, but a packaged file that overs is the one loudness number out of line; every other clip peaks at -1 or lower.",
+          "gain": 0.0,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The music file's loudest moment goes just over full scale.",
+          "where": "audio/music_nursery_rhyme.mp3",
+          "fix": "Re-master from audio/source/ with a true-peak limiter at -1.5 dBTP, same -20 LUFS target, same loop points."
         }
       ]
     }
   ],
   "next": [
-    "Give Grandpa a voice (critic, +0.3, needs the owner): Design Grandpa's voice and record two lines; the agent plays his clue when Tilly talks to the door and his cheer from downstairs after the door opens.",
-    "Record the main-path lines that are still text (critic, +0.3, needs the owner): Record the 14 lines below in Aspyn, one take each; drop the files in this chat and the agent installs them (trim, -16 LUFS) and wires each line and hint.",
-    "A real half-open lid frame for the chest (art_sound, +0.25, needs the owner): Paint one frame of the chest with the lid about halfway up; the agent cuts it and plays closed, half, open."
+    "Voice the colour lock's help lines and the drawing line (casual, +0.45, needs the owner): - Record these lines in Aspyn (Eleven v4, one take each) and install them through the usual voice install step.\n- If credits are short, the lock's on_fail and on_max_fail lines come first.",
+    "Voice the lines a young child can't read, starting with the ending (art_sound, +0.4, needs the owner): - Record the listed lines in Aspyn (Eleven v4, one take each).\n- Record Grandpa's answer in a warm older voice, muffled as if behind the door.\n- The agent installs them at -16 LUFS, wires them by exact text, and drops or relinks the stale win_1.mp3.",
+    "Voice the hint answers and the lock lines (veteran, +0.35, needs the owner): - Record the lines below in Aspyn (Eleven v4, one take each).\n- Drop the takes in this chat. The agent masters them to -16 LUFS, names them, and wires `voice` on the hints, messages and keypad lines in build_scenario.py.\n- Then re-run make.py check and prove."
   ],
   "owner_asks": [
-    "Give Grandpa a voice (critic). ElevenLabs: design Grandpa's voice and record 2 lines: Design a new voice called \"Grandpa (Tilly)\": a kind, warm, slightly gravelly grandfather in his seventies, American, unhurried, with a twinkle of mischief, as if he is calling up the stairs from a kitchen to his granddaughter in the attic. Not frail, not spooky, not a cartoon. Save it. Then record with it on Eleven v4, one take per line, a separate file per line, named as given:\n1. grandpa_clue: [calling up the stairs, warm, a little sly] Every good puzzle has a treasure chest, Tilly!\n2. grandpa_cheer: [delighted, calling up from far off] I heard that click! Cocoa's getting cold, puzzle-solver! Then: Drop the two MP3s into this chat; the agent installs them (radio-free, a touch of room echo, as if through the door).",
-    "Record the main-path lines that are still text (critic). ElevenLabs (Aspyn, Eleven v4): Voice: Aspyn (the same voice as Tilly's other 45 clips). Model: Eleven v4. One take per line, a separate file per line, named as given. Direction for every line: a cheerful, curious 7-year-old girl talking to herself in a cosy attic on a rainy evening; warm, bright, never shouty, small natural pauses at the dots.\n1. combine_idea: [sudden bright idea, a little gasp] Ooh! What if I tie my magnet to my yo-yo?\n2. biscuit_impressed: [giggling, proud] Biscuit opens one eye. Even SHE is impressed!\n3. drawing_on_door: [pleased, matter-of-fact] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n4. lock_first_miss: [puzzled, then working it out] Hmm... which balloon came first? The one on the left!\n5. lock_no_clue: [thinking aloud] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n6. solved_reading: [proud, happy] Left to right, just like reading! Grandpa's going to be so proud.\n7. maxfail_drawing: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n8. hint_magnet_yoyo: [figuring it out] The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!\n9. hint_tie: [helpful, slow] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n10. hint_fish: [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n11. hint_star_key: [helpful] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n12. hint_chest_open: [curious] The chest is open! I should look inside. Grandpa left something in the lid.\n13. hint_colors: [careful, counting] The balloons go red, yellow, blue, green. I press the door's buttons in that order!\n14. hint_door_open: [happy] The door is open! I click it to go down for cocoa. Then: Drop the 14 MP3s into this chat; the agent installs and wires them.",
-    "A real half-open lid frame for the chest (art_sound). Prompt (Gemini, edit): Edit this painting. Keep EVERYTHING identical: the attic, the light, the chest's size, position, colours and stars. Change ONLY the toy chest's lid: it is lifted about halfway open (tilted back about 45 degrees), showing a sliver of dark inside and the top of the teddy bear's ears. Same painterly gouache style, same brushwork. No text, no numbers, no labels, no people, no animals. Attach, in order: The attic painting (backgrounds/attic.webp) Then: Drop the edited picture into this chat; the agent aligns it, cuts the chest and adds it as the middle frame."
+    "Let Grandpa speak through the door (critic). Prompt (ElevenLabs Voice Design + Eleven v4): Voice Design description: A kind, gently humorous grandfather in his seventies, warm and slightly gravelly, unhurried, smiling as he talks, calling up a staircase from the kitchen to his granddaughter. Line to generate (Eleven v4, one take): [warmly, calling from downstairs, amused] Every good puzzle has a treasure chest, Tilly! Then: Save the take as audio/voice/grandpa_chest.mp3 (and Tilly's question as audio/voice/door_ask_grandpa.mp3) or drop both in this chat; the agent masters them to -16 LUFS and wires them.",
+    "The raisin gag's picture contradicts its punchline (critic). Prompt (Gemini): Using the attached sprite sheet of the girl kneeling by the floor crack as the exact model (same girl, same size, same kneeling position, same clothes, same art style and line weight), draw two new frames side by side on a flat pure blue (#0000FF) background: 1) she pops a tiny raisin into her mouth, fingers at her lips; 2) she is chewing with puffed cheeks, eyes squeezed shut and lips puckered at the sour taste, both hands empty on her knees. Keep her exactly the same size and position as in the attached frames. No cast shadow, no floor, no text, no numbers or labels, no other objects. Attach, in order: Tilly's raisin pose sheet (the model) (sprites/tilly_raisin.png); The attic painting (for style and scale) (backgrounds/attic.webp) Then: Drop the sheet into this chat; the agent keys it, lines the frames up on her knees and adds them to the raisin pose.",
+    "Voice the lines that carry the story (critic). Prompt (ElevenLabs, Eleven v4): Voice: Aspyn, model Eleven v4, one take per line, a bright, curious seven-year-old girl talking to herself. Save each under the file name given.\nidea_tie.mp3: [excited, getting an idea] Ooh! What if I tie my magnet to my yo-yo?\ndrawing_missed.mp3: [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it!\ndrawing_on_door.mp3: [pleased, concentrating] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\nlock_first_miss.mp3: [thinking, then brightening] Hmm... which balloon came first? The one on the left!\nlock_no_clue.mp3: [puzzled] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\nlock_look_again.mp3: [patient, encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\nlock_proud.mp3: [delighted, proud] Left to right, just like reading! Grandpa's going to be so proud. Then: Drop the clips into this chat or audio/voice/; the agent masters them to -16 LUFS and wires each to its line.",
+    "Voice the hint answers and the lock lines (veteran). Prompt (ElevenLabs, voice Aspyn, Eleven v4): Voice: Aspyn. Model: Eleven v4. One take per line. Read each as a bright, curious 6-year-old girl thinking out loud in her grandpa's cosy attic on a rainy day. Warm and unhurried, never shouty, a small smile in the voice, and a clear little pause between colour words. Save each as its own clip named by its number.\n1. [helpful] The magnet is still on the shelf. I'll take it!\n2. [helpful] Pepper still has my yo-yo. I'll take it!\n3. [proud] I'll click my magnet in my Items, then click my yo-yo. I can tie them together!\n4. [excited] Now I click my magnet on a string, then the crack in the floor. Time to go fishing!\n5. [curious] A little key with a star! I'll click it, then click the toy chest. It has a star too.\n6. [excited] The chest is open! I should look inside. Grandpa left something in the lid.\n7. [careful, slow on the colours] The balloons go red... yellow... blue... green. I press the door's buttons in that order!\n8. [patient, slow on the colours] Red... yellow... blue... green. That's the order! I press the door's buttons just like that.\n9. [helpful] I should look at Grandpa's drawing. I can take it with me, too!\n10. [careful] The balloons go red... yellow... blue... green. Those are the colors for the door!\n11. [calling out, then happy] Grandpa! Is there a clue? ...He says every good puzzle has a treasure chest!\n12. [thinking] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n13. [thinking] Hmm... I'll go one balloon at a time, starting on the left!\n14. [encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n15. [thinking] Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\n16. [thinking] Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\n17. [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it!\n18. [lightbulb moment] Ooh! What if I tie my magnet to my yo-yo?\n19. [giggly] A fishing rod needs something to fish for! Attach, in order:  Then: Drop the 19 clips into this chat in order. The agent trims and masters them, wires each one to its line in build_scenario.py, and replays the hint ladder and the lock to check every press is heard.",
+    "Voice the colour lock's help lines and the drawing line (casual). Prompt (ElevenLabs): ElevenLabs, voice Aspyn (Tilly), model Eleven v4, one take per line, a bright, curious 6-year-old, warm and never shouty:\n1. [pleased, a little proud] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n2. [thinking, puzzled] Hmm... which balloon came first? The one on the left!\n3. [thinking] Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\n4. [encouraging herself] Let me look at Grandpa's drawing again. The balloons go from left to right!\n5. [thoughtful] Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\n6. [thoughtful] Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\n7. [delighted] Left to right, just like reading! Grandpa's going to be so proud.\n8. [calling up loud, then Grandpa's muffled voice from below is NOT read] \"Grandpa! Is there a clue?\"\n9. [suddenly remembering] Wait! There was a drawing pinned inside the chest lid. I should look at it! Attach, in order:  Then: Drop the nine takes into this chat in order; the agent trims, masters them to -16 LUFS and wires them by text. Grandpa's answer in line 8 needs his own voice or stays as text.",
+    "Voice the other half of her lines (builder). Prompt (ElevenLabs): ElevenLabs, voice Aspyn, model Eleven v4, one take per line: record each line exactly as written in the 'Lines with no voice clip' table of the review's audio.md, in the voice of a cheerful, curious 7-year-old girl talking to herself in her grandpa's attic: light, warm, playful, never shouting, gentle giggles where the line is funny. Then: Drop the clips into this chat named by their line id; the agent installs them, masters to -16 LUFS and rebuilds scenario.json.",
+    "Voice the lines a young child can't read, starting with the ending (art_sound). Prompt (ElevenLabs): Voice: Aspyn (ElevenLabs), model Eleven v4, one take per line, a cheerful 7-year-old girl, bright but not shouty, small natural pauses. Lines, one file each:\n1 win_2: \"Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!\"\n2 door_left_to_right: \"Left to right, just like reading! Grandpa's going to be so proud.\"\n3 lock_fail_order: \"Hmm... which balloon came first? The one on the left!\"\n4 lock_fail_noclue: \"Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!\"\n5 lock_max_drawing: \"Let me look at Grandpa's drawing again. The balloons go from left to right!\"\n6 lock_max_chest_open: \"Guessing is tricky. Grandpa's toy chest is open now. Maybe there's something inside it!\"\n7 lock_max_chest_shut: \"Guessing is tricky. Grandpa hides his secrets in his star chest... but it's locked. Maybe the shiny thing in the crack is a key!\"\n8 combine_idea: \"Ooh! What if I tie my magnet to my yo-yo?\"\n9 drawing_missed: \"Wait! There was a drawing pinned inside the chest lid. I should look at it!\"\n10 door_talk_tilly: \"Grandpa! Is there a clue?\"\n11 door_thanks: \"Thank you, door! ...It creaks. I think that means you're welcome.\"\n12 item_tip: \"Ooh, my Items are on the right edge! I click one, then click something in the room to try it.\"\nGrandpa (a warm, gravelly grandfather, calling up from downstairs, smiling): 13 grandpa_clue: \"Every good puzzle has a treasure chest, Tilly!\" Then: Drop the 13 MP3s into this chat; the agent masters them to -16 LUFS, puts them in audio/voice/, wires each to its line, and splits line 10/13 so Grandpa answers after Tilly.",
+    "Paint the chest lid half open so it lifts instead of cross-fading (art_sound). Prompt (Gemini): Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. In the magenta area paint the blue toy chest with yellow stars with its curved lid HALF open, tipped back about 45 degrees on its hinges at the back, the star lock and hasp hanging open at the front. Through the gap show a dark warm interior with just the top of a teddy bear's ear and the tip of a red-and-white striped sail peeking out. Same gouache storybook style, same warm lantern light from the upper right, same brush texture and outlines as the rest of the room. The wall behind the lid matches the surrounding wall. No text, no labels, no numbers, no characters. Attach, in order: The attic with the chest masked (backgrounds/edit_masks/attic_chest_open_masked.png); The open chest (for matching) (sprites/chest_open.png) Then: Drop the picture into this chat; the agent merges only the masked area, cuts the half-open frame and rebuilds the lid lift.",
+    "Repaint the lid lining behind the drawing (art_sound). Prompt (Gemini): Edit this painting. Repaint ONLY the magenta area; keep every other pixel identical. Fill the magenta area with more of the inside of the toy chest lid: the same horizontal blue painted planks with their dark seams continuing straight across from the planks on either side, and a few yellow five-pointed stars the same size, colour and brushwork as the stars around it, spaced like them. Warm lantern glow from the top centre, same as the rest of the lid. No paper, no drawing, no pins, no text, no labels, no numbers. Attach, in order: The chest close-up with the drawing masked (backgrounds/edit_masks/chest_closeup_drawing_masked.png) Then: Drop the picture into this chat; the agent merges the masked area onto backgrounds/chest_closeup.webp and recuts sprites/lid_lining.png.",
+    "Biscuit hops through the door instead of vanishing (art_sound). Prompt (Gemini): Pixel-tidy storybook sprite sheet, same gouache style and outlines as the attached cat sprites: an orange tabby cat with stripes and a long upright tail, seen from behind and a little to the side, hopping up and over a low curved brass door rim into a doorway. Three frames left to right in one row, evenly spaced: 1) crouched, about to jump, 2) in the air, front paws reaching forward, tail up, 3) landed on the far side, back half still visible, tail up. Same size and proportions as the cat in the attached trot sprites, matching the size the cat would be at the doorway in the attached reference. Pure #0000FF flat background, no blue in the cat, no cast shadow, no door, no floor, no text, no labels, no numbers. Attach, in order: Biscuit's trot frames (style and size) (sprites/biscuit_trot_c.png); True-size reference at the open door (sprites/raw/ref_door_walkout.png) Then: Drop the sheet into this chat; the agent keys it, scales it to her trot size and plays it on the threshold behind the rim."
   ]
 }
