@@ -34,9 +34,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.scenario import (  # noqa: E402
     M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, START_HIDING, play_pose,
-    F, ST, HAS, NHAS, INV, ANY, ALL, H, combo, sprite, write_json,
+    F, ST, HAS, NHAS, INV, ANY, ALL, combo, sprite, write_json,
 )
 from advkit import scenario as kit  # noqa: E402
+
+
+def H(text, when=None, nudge=None, voice=None, nudge_voice=None):
+    """advkit's hint, plus voice= / nudge_voice=: her recorded clip of the text / the nudge (ViewHint.voice,
+    nudge_voice), played when the hint shows, so a child who can't read hears it."""
+    d = kit.H(text, when, nudge)
+    if voice:
+        d["voice"] = voice
+    if nudge_voice:
+        d["nudge_voice"] = nudge_voice
+    return d
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "scenario.json")
 # The ride's and the chair's talking mouths (sprite.talk_overlay): the patch size and anchors build_sprites.py measured
@@ -341,7 +352,7 @@ attic_art = [
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 196)),
     prop("chest_lift", "The toy chest lid lifting", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 196, 2, 2.5, loop=False, fade_in=0.45)),   # fades open, glows, settles (0.8 s)
+         spr=art("chest_lift", 310, 196, 2, 2.5, loop=False, fade_in=0.22)),   # a quick fade open (a slower one showed the lid ghosting through), glows, settles
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
          spr=art("pepper_gone", 347, 295), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
@@ -409,8 +420,8 @@ toy_boat = thing(
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
 # the chest lid with the drawing gone (build_lid_lining.py): its numbers are the ones that script prints
-lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 487.7, 431.2, visible=False,
-                  spr=sprite("sprites/lid_lining.png", 494, 346, 1, 1, 0, 0.7031, pass_through=True))
+lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 492.0, 445.3, visible=False,
+                  spr=sprite("sprites/lid_lining.png", 544, 358, 1, 1, 0, 0.7031, pass_through=True))
 
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
            balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
@@ -513,6 +524,17 @@ LAMP = light(0.5, 0.21, 0.12, [255, 210, 120], 0.7, 0.1, 0.22, 1.1)
 WINDOW = light(0.87, 0.22, 0.2, [120, 160, 255], 0.35, 0.25, 0.22, 2.0)
 KEY_GLINT = light(0.4, 0.9, 0.05, [255, 220, 110], 1.2, 0.6, 0.35, 0.4)
 
+# Hints a pre-reader can hear: where one of her recorded lines says the same thing, the hint IS that line, with its
+# clip (no new recording). The words must match the clip exactly.
+THINK = "He hid clues all over the attic. Okay, Tilly. Think!"                                          # intro_3
+SHINY = "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though."  # floor_crack_1
+FINGERS = "My fingers are too big! I need something long to reach that key with."                       # floor_crack_2
+REACH = "The magnet can't reach. If only it was on a long string..."                                    # floor_crack_6
+STAR_KEY = "A tiny key with a star on it. The toy chest has a star on its lock too!"                     # little_key_1
+DREW = ("Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his "
+        "lock!")                                                                                       # drawing_code
+COCOA = "The door is open! I can smell the cocoa from here."                                            # round_door_2
+
 attic = {
     "id": "attic",
     "name": "Grandpa's Attic",
@@ -525,30 +547,30 @@ attic = {
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     "hints": [
-        H("I should look at everything in the attic. Grandpa hid clues all over!"),
-        H("Something is twinkling in the crack in the floor! I should take a look.",
-          [KEY_INSIDE, NHAS("magnet_on_string"), NOFLAG("crack_seen")],
-          nudge="Grandpa hid clues all over the attic. I should look at everything!"),
+        H(THINK, voice=V("intro_3")),
+        H(SHINY, [KEY_INSIDE, NHAS("magnet_on_string"), NOFLAG("crack_seen")], voice=V("floor_crack_1"),
+          nudge=THINK, nudge_voice=V("intro_3")),
         H("The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!",
           [KEY_INSIDE, FLAG("crack_seen"), ANY(ST("toy_shelf", "has_magnet"), ST("rocking_horse", "has_yoyo"))],
-          nudge="That key is way down deep. I need something long... and something that grabs metal!"),
+          nudge=FINGERS, nudge_voice=V("floor_crack_2")),
         H("I'll click my magnet in my Items, then click my yo-yo. I can tie them together!",
           [HAS("magnet"), HAS("yoyo")],
-          nudge="A magnet grabs metal, and my yo-yo has a really long string..."),
+          nudge=REACH, nudge_voice=V("floor_crack_6")),
         H("Now I click my magnet on a string, then the crack in the floor. Time to go fishing!",
           [HAS("magnet_on_string"), KEY_INSIDE], nudge="A fishing rod needs something to fish for!"),
         H("A little key with a star! I'll click it, then click the toy chest. It has a star too.", [HAS("little_key")],
-          nudge="A star key... where have I seen a star lock?"),
+          nudge=STAR_KEY, nudge_voice=V("little_key_1")),
         H("Wiggle, wiggle... wait for it!", [ST("floor_crack", "empty"), NHAS("little_key"), ST("toy_chest", "locked")]),
         H("The chest is open! I should look inside. Grandpa left something in the lid.",
           [ST("toy_chest", "open"), NOFLAG("drawing_seen")],
           nudge="Grandpa always hides something special in his treasure chest..."),
         H("The balloons go red, yellow, blue, green. I press the door's buttons in that order!",
           [FLAG("drawing_seen"), DOOR_LOCKED],
-          nudge="Grandpa's drawing has four balloons. I look at them from left to right, like reading!"),
+          nudge=DREW, nudge_voice=V("drawing_code")),
         H("Red, yellow, blue, green. That's the order! I press the door's buttons just like that.",
           [FLAG("lock_missed"), DOOR_LOCKED], nudge="Which balloon comes first? The one on the left!"),
-        H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")]),
+        H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")],
+          nudge=COCOA, nudge_voice=V("round_door_2")),
     ],
     "background_file": "backgrounds/attic.webp",
     # lantern, lamp, the rainy window, and the key's glint in the crack (which goes out once she has the key)
@@ -573,7 +595,7 @@ chest_closeup = {
     "objects": ["balloon_drawing", "teddy_bear", "toy_boat", "lid_lining"],
     "hints": [
         H("I should look at Grandpa's drawing. I can take it with me, too!",
-          nudge="Something is pinned inside the lid. I wonder what Grandpa drew?"),
+          nudge=DREW, nudge_voice=V("drawing_code")),
         H("The balloons go red, yellow, blue, green. Those are the colors for the door!", [F("drawing_seen")],
           nudge="I look at the balloons from left to right. Those are the colors for the door!"),
         H("Red, yellow, blue, green. I press the door's buttons in that order!", [FLAG("lock_missed")],

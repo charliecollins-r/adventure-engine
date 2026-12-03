@@ -175,10 +175,11 @@
       ],
       "hints": [
         {
-          "text": "I should look at everything in the attic. Grandpa hid clues all over!"
+          "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+          "voice": "audio/voice/intro_3.mp3"
         },
         {
-          "text": "Something is twinkling in the crack in the floor! I should take a look.",
+          "text": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
           "when": [
             {
               "type": "object_state",
@@ -194,7 +195,9 @@
               "flag": "crack_seen"
             }
           ],
-          "nudge": "Grandpa hid clues all over the attic. I should look at everything!"
+          "nudge": "He hid clues all over the attic. Okay, Tilly. Think!",
+          "voice": "audio/voice/floor_crack_1.mp3",
+          "nudge_voice": "audio/voice/intro_3.mp3"
         },
         {
           "text": "The shelf has a magnet, and Pepper has my yo-yo. I'll take them both!",
@@ -224,7 +227,8 @@
               ]
             }
           ],
-          "nudge": "That key is way down deep. I need something long... and something that grabs metal!"
+          "nudge": "My fingers are too big! I need something long to reach that key with.",
+          "nudge_voice": "audio/voice/floor_crack_2.mp3"
         },
         {
           "text": "I'll click my magnet in my Items, then click my yo-yo. I can tie them together!",
@@ -238,7 +242,8 @@
               "item": "yoyo"
             }
           ],
-          "nudge": "A magnet grabs metal, and my yo-yo has a really long string..."
+          "nudge": "The magnet can't reach. If only it was on a long string...",
+          "nudge_voice": "audio/voice/floor_crack_6.mp3"
         },
         {
           "text": "Now I click my magnet on a string, then the crack in the floor. Time to go fishing!",
@@ -263,7 +268,8 @@
               "item": "little_key"
             }
           ],
-          "nudge": "A star key... where have I seen a star lock?"
+          "nudge": "A tiny key with a star on it. The toy chest has a star on its lock too!",
+          "nudge_voice": "audio/voice/little_key_1.mp3"
         },
         {
           "text": "Wiggle, wiggle... wait for it!",
@@ -312,7 +318,8 @@
               "state": "locked"
             }
           ],
-          "nudge": "Grandpa's drawing has four balloons. I look at them from left to right, like reading!"
+          "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+          "nudge_voice": "audio/voice/drawing_code.mp3"
         },
         {
           "text": "Red, yellow, blue, green. That's the order! I press the door's buttons just like that.",
@@ -337,7 +344,9 @@
               "object": "round_door",
               "state": "unlocked"
             }
-          ]
+          ],
+          "nudge": "The door is open! I can smell the cocoa from here.",
+          "nudge_voice": "audio/voice/round_door_2.mp3"
         }
       ],
       "background_file": "backgrounds/attic.webp",
@@ -504,7 +513,8 @@
       "hints": [
         {
           "text": "I should look at Grandpa's drawing. I can take it with me, too!",
-          "nudge": "Something is pinned inside the lid. I wonder what Grandpa drew?"
+          "nudge": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+          "nudge_voice": "audio/voice/drawing_code.mp3"
         },
         {
           "text": "The balloons go red, yellow, blue, green. Those are the colors for the door!",
@@ -2692,7 +2702,7 @@
         "scale": 0.6977,
         "pass_through": true,
         "loop": false,
-        "fade_in": 0.45
+        "fade_in": 0.22
       },
       "initial_state": "default",
       "initially_visible": false
@@ -3105,8 +3115,8 @@
       "name": "The chest lid, its drawing taken",
       "description": "The chest lid, its drawing taken.",
       "position": {
-        "x": 487.7,
-        "y": 431.2
+        "x": 492.0,
+        "y": 445.3
       },
       "size": {
         "width": 10,
@@ -3118,8 +3128,8 @@
       },
       "sprite": {
         "file": "sprites/lid_lining.png",
-        "frame_width": 494,
-        "frame_height": 346,
+        "frame_width": 544,
+        "frame_height": 358,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

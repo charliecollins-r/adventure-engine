@@ -96,7 +96,7 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: '4px', cursor: 'pointer', zIndex: 55,
   },
   // Full-screen play: the picture fills the window, controls are small and translucent at its edges.
-  fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fsContainer: { position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'clip' },   // clip, not hidden: the blurred backdrop reaches 40 px past each edge, and a hidden box can still be scrolled (focus, a hint) — the picture jumped 40 px
   fsAmbient: {
     position: 'absolute', inset: '-40px', backgroundSize: 'cover', backgroundPosition: 'center',
     filter: 'blur(28px) brightness(0.32) saturate(1.2)', pointerEvents: 'none',
