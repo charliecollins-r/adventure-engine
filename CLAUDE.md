@@ -199,7 +199,7 @@ SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share 
 - **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
 - **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).
 - **Cinematics**: `setting.intro_scenes`, `setting.cutscenes`, `setting.prologue`, `setting.wake`, `enter_camera`, `camera_drift` (→ Intro Cinematic, Cutscenes and a playable prologue).
-- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
+- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
 - **Metadata for cards**: `cover`, `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
@@ -340,7 +340,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
 - **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
 - **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`), poses (`play_pose`, `traverse`, hiding poses), shadows, tether (→ Character Sprite).
-- **Dialogue and words**: `show_dialogue` with conditional choices, message styles (radio, comms, telepathic), portraits, voice clips, `lock_input`, journal, fallbacks.
+- **Dialogue and words**: `show_dialogue` with conditional choices, message styles (radio, comms, telepathic), portraits, voice clips, `lock_input`, journal, fallbacks. Timed lines (delays, events, patrol warnings, pose `then`) wait until the line being said has finished; clicks and `message.interrupt` cut in (SCENARIO_SCHEMA → Timed lines wait their turn).
 - **Time and danger**: game clock, timed events, patrols with warnings and grace, hiding, deaths with Undo and Restart from checkpoint, meters, cycles, pursuers, sensing (→ Patrols and the game clock; Meters … Rhythm widget).
 - **Cinematics**: intro scenes, cutscenes, playable prologue, wake staging, camera moves (`enter_camera`, `camera_drift`, `camera_zoom`), `visual_cue` (→ Intro Cinematic; Cutscenes and a playable prologue).
 - **Puzzles**: items, combinations, keypad and rhythm widgets, close-ups, hints (→ Puzzle Widgets; Hints).
@@ -360,6 +360,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - A Move whose `set_view`/`game_over` sits in `delay_then` or `play_pose.then` still counts as an exit (`isExit()`).
 - Duplicate JSON keys parse silently and the last wins (rule 15); scripts write canonical `json.dumps(indent=2)`.
 - `response` shorthand can't carry a voice: use `message` effects for anything voiced.
+- A timed line waits for the line being said (its voice or reading time), so never time a `delay_then` to a clip's length; engine tests that check a timed line right after another line must read `getQueuedLines()` or advance fake timers.
 - Item use matches the **item** id; a `use_item` with no `item` field never fires (it once made Act 1 unwinnable).
 - Off-canvas sprite anchors (an editor export once put one at y=-23) make pickups invisible: watch the validator's off-canvas warnings.
 - Ambient lights need numeric `pulse_speed`/`pulse_amount`, or the lighting canvas gets NaN.

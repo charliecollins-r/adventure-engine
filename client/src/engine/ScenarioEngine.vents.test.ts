@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ScenarioEngine } from './ScenarioEngine';
 import { depthScaleAt } from './walkable';
 import type { Scenario, WalkArea } from './types';
@@ -124,14 +124,20 @@ describe('cycles', () => {
     expect(off.getCyclePhase('lung')).toBe('out');
   });
 
-  it('adds a phase\'s message after the line already showing, never in its place', () => {
-    const e = new ScenarioEngine(scenario());
-    move(e, 'b');
-    run(e, 3.1);
-    run(e, 1.0);
-    e.showMessage('Gus is mid-sentence.');
-    run(e, 1.0);
-    expect(e.getMessages()).toEqual(['Gus is mid-sentence.', 'The lung breathes in.']);
+  it('says a phase\'s message after the line being said, never in its place', () => {
+    vi.useFakeTimers();
+    try {
+      const e = new ScenarioEngine(scenario());
+      move(e, 'b');
+      run(e, 3.1);
+      run(e, 1.0);
+      e.showMessage('Gus is mid-sentence.');
+      run(e, 1.0);
+      expect(e.getMessages()).toEqual(['Gus is mid-sentence.']);   // its words wait for his
+      expect(e.getQueuedLines()).toEqual(['The lung breathes in.']);
+      vi.advanceTimersByTime(4000);
+      expect(e.getMessages()).toContain('The lung breathes in.');
+    } finally { vi.useRealTimers(); }
   });
 
   it('gives a phase\'s message and sound only in its views', () => {

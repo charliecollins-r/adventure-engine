@@ -145,6 +145,15 @@ const styles: Record<string, CSSProperties> = {
     background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.34) 45%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0) 82%)', borderRadius: '28px',
     textAlign: 'center', textShadow: '0 0 3px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 8px rgba(0,0,0,0.8)',
   },
+  // setting.subtitle_style "box": a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule,
+  // sized to the words and centred at the bottom; the speaker's name sits small at its top left
+  fsBoxPanel: {
+    background: 'rgba(10, 10, 26, 0.7)', border: '3px double rgba(236, 226, 196, 0.9)', borderRadius: '4px',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.45)', textAlign: 'left', textShadow: '1px 1px 0 #000', width: 'fit-content',
+  },
+  fsBoxSpeaker: {
+    fontFamily: '"Georgia", serif', fontWeight: 'bold', letterSpacing: '1px', color: '#f0c85a', lineHeight: 1.2, textShadow: '1px 1px 0 #000',
+  },
   fsMessagePanel: {
     background: 'rgba(4, 3, 2, 0.9)', border: 'none', borderTop: 'none', borderRadius: '6px',
     maxHeight: '42%', cursor: 'inherit', textShadow: '1px 1px 0 #000',
@@ -793,8 +802,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const stopVoice = useCallback(() => {
     if (voiceRef.current) {
-      voiceRef.current.pause();
+      const cut = voiceRef.current;
+      cut.pause();
       voiceRef.current = null;
+      // nothing is being said by it any more: timed lines waiting for it may come (after the line that cut it off)
+      if (cut.dataset.voiceFile) engineRef.current.voiceStopped(cut.dataset.voiceFile);
     }
     releaseLock(0);
   }, [releaseLock]);
@@ -900,6 +912,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
+        audio.dataset.voiceFile = file;
+        // timed lines (a delay_then, an event, a patrol warning) wait until this clip has finished
+        engineRef.current.voiceStarted(file);
         const locks = isLockVoice(file);
         // a sequence beat waiting for this line (after_voice) carries on when it ends, fails or is refused
         const ended = () => { engineRef.current.voiceEnded(file); bump(); };
@@ -2308,8 +2323,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Full screen: lines are about 2.2% of the picture's height (24px at 1080p), scaled with it.
   const subScale = Math.min(2, Math.max(0.7, scenario.setting.subtitle_scale ?? 1));   // setting.subtitle_scale
   const fsLine = Math.max(16, Math.round(540 * stageScale * 0.03 * subScale));
-  // setting.subtitle_style "soft" (the default): no dark box, just outlined text centred low on the picture, so the scene shows through
-  const softSubs = scenario.setting.subtitle_style !== 'band';   // soft is the default; "band" opts into the dark box
+  // setting.subtitle_style "soft" (the default): no dark box, just outlined text centred low on the picture, so the scene shows through.
+  // "band" opts into the dark box; "box" is a Sierra-style talk box (translucent, double rule, the speaker named).
+  const subStyle = scenario.setting.subtitle_style === 'band' || scenario.setting.subtitle_style === 'box' ? scenario.setting.subtitle_style : 'soft';
+  const softSubs = subStyle === 'soft';
+  const boxSubs = fullscreen && subStyle === 'box';
+  const pixelBox = boxSubs && !!scenario.setting.pixel_art;   // crisp: square corners, whole-pixel rules, no soft shadow
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
@@ -2319,8 +2338,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     <>
         {/* Messages or ambient text */}
         {cinematicUp || wakeQuiet ? null : shownLines.length > 0 ? (
-          (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null; const band = (
-          <div data-subtitle-style={softSubs ? 'soft' : 'band'} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null), ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+          (() => { const portrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
+          // the box names who speaks, unless the portrait beside it already says so
+          const named = boxSubs ? shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null : null;
+          const speaker = named && named !== portrait?.name ? named : null; const band = (
+          <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
+            ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.3 : 0.45))}px ${Math.round(fsLine * 0.7)}px ${Math.round(fsLine * 0.2)}px`,
+              ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null),
+            ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+            {speaker && <div data-subtitle-speaker style={{ ...styles.fsBoxSpeaker, fontSize: `${Math.max(11, Math.round(fsLine * 0.68))}px`, marginBottom: Math.round(fsLine * 0.12) }}>{speaker}</div>}
             {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
               return ls?.style === 'radio' ? (
@@ -2358,7 +2384,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         if (at) feet.push({ x: at.x, y: at.y });
       }
       for (const p of engine.getPatrolSightings()) feet.push({ x: p.x, y: p.y });
-      return bandCovers(feet, bandTopFraction(shownLines.length, fsLine, 540 * stageScale));
+      // the box style's speaker name adds most of a line on top
+      const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
+      return bandCovers(feet, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale));
     })();
     const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (

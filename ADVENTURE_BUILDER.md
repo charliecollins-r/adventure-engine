@@ -845,7 +845,7 @@ Effects change the game world. They execute in order within a `then` array.
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room |
+| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: SCENARIO_SCHEMA → Timed lines wait their turn |
 | `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, effects}` runs after the one before, once its voiced line has ended (`after_voice`) and then `wait` more seconds. `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
@@ -1451,7 +1451,7 @@ Settings for the subtitles, all in `setting`:
 
 | Field | Default | What it does |
 |---|---|---|
-| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box |
+| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | `false` | Move the subtitles to the top while the hero or a patrol stands under them (The Harvest) |

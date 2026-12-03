@@ -19,23 +19,29 @@ function scenario(events: unknown[]): Scenario {
   } as unknown as Scenario;
 }
 
+/** Lines on screen plus timed lines waiting for the line being said (an event's line waits behind the click's). */
+const said = (e: ScenarioEngine) => [...e.getMessages(), ...e.getQueuedLines()];
+
 describe('condition-triggered events', () => {
   it('fire when the trigger becomes true, again only after it was false (not one_shot)', () => {
     const e = new ScenarioEngine(scenario([{ id: 'loud', trigger: { type: 'noise_above', threshold: 49 }, one_shot: false, effects: [{ type: 'message', text: 'Something listens.' }] }]));
     expect(e.interact('bell', 'hand').messages).toEqual(['DONG']);
-    expect(e.getMessages()).not.toContain('Something listens.');
+    expect(said(e)).not.toContain('Something listens.');
     e.interact('bell', 'hand'); // 60 > 49: fires
-    expect(e.getMessages()).toContain('Something listens.');
+    expect(said(e)).toContain('Something listens.');
+    expect(e.getMessages()).toEqual(['DONG']);   // after the click's own line, never in its place
+    e.restore(e.snapshot());   // (drop the waiting line)
     e.interact('clock', 'look'); // still true: does not fire again
-    expect(e.getMessages()).not.toContain('Something listens.');
+    expect(said(e)).not.toContain('Something listens.');
     e.interact('pillow', 'hand'); // drops to 0
     e.interact('bell', 'hand'); e.interact('bell', 'hand'); // rises again: fires again
-    expect(e.getMessages()).toContain('Something listens.');
+    expect(said(e)).toContain('Something listens.');
   });
   it('one_shot events fire once', () => {
     const e = new ScenarioEngine(scenario([{ id: 'once', trigger: { type: 'noise_above', threshold: 10 }, one_shot: true, effects: [{ type: 'message', text: 'Once.' }] }]));
-    e.interact('bell', 'hand'); expect(e.getMessages()).toContain('Once.');
-    e.interact('pillow', 'hand'); e.interact('bell', 'hand'); expect(e.getMessages()).not.toContain('Once.');
+    e.interact('bell', 'hand'); expect(said(e)).toContain('Once.');
+    e.restore(e.snapshot());
+    e.interact('pillow', 'hand'); e.interact('bell', 'hand'); expect(said(e)).not.toContain('Once.');
   });
   it('can end the game', () => {
     const e = new ScenarioEngine(scenario([{ id: 'caught', trigger: { type: 'noise_above', threshold: 89 }, one_shot: true, effects: [{ type: 'game_over', result: 'lose', reason: 'Found.', title: 'Caught' }] }]));

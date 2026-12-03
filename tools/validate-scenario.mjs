@@ -24,7 +24,7 @@
  *
  * Also (the first-try mistakes the AI Agent reviews found; SKILL → Validate and Prove Solvable):
  *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
- *     take not attached (warning), a voiced line cut off by the next one timed too soon (needs ffprobe; warning)
+ *     take not attached (warning), a voiced line cut off by another said in the same moment (needs ffprobe; warning)
  *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
  *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
  *   - patrols: a room it sweeps with no hiding spot and no way out
@@ -470,8 +470,10 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     if (attachable.length) warnings.push(`${attachable.length} line(s) have a recorded take in audio/voice/voices.json but no "voice" (run advkit.voice.attach in the generator): "${attachable[0].slice(0, 60)}"${attachable.length > 1 ? ', …' : ''}`);
   }
 }
-// (c) a voiced line cut off by the next voiced line timed too soon (one clip plays at a time; a new voice stops the
-// last). Timed from one effect list: lines said now and in delay_then children (offsets add up). Needs ffprobe.
+// (c) a voiced line cut off by the next voiced line (one clip plays at a time; a new voice stops the last). A line a
+// timer brings (delay_then) waits for the line being said, so only lines said in the same moment cut each other off:
+// two voiced lines straight in one effect list, or a timed line marked `interrupt: true` (meant to cut; not flagged).
+// Timed from one effect list: lines said now and in delay_then children (offsets add up). Needs ffprobe.
 {
   const durCache = new Map();
   let ffprobe = true;
@@ -504,10 +506,12 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       const a = tl[i - 1], b = tl[i];
       if (seen.has(b.e)) continue;
       const d = dur(a.e.voice);
-      if (d && b.t < a.t + d - 0.3) { seen.add(b.e); cut.push(`${ctx || '(root)'}: "${String(a.e.text).slice(0, 40)}" (${d.toFixed(1)} s) is cut off after ${(b.t - a.t).toFixed(1)} s by "${String(b.e.text).slice(0, 40)}"`); }
+      // a delayed line (b.t > 0) waits its turn in the engine; one said straight after the first (b.t === 0) does not
+      if (b.t > 0 || b.e.interrupt) continue;
+      if (d && b.t < a.t + d - 0.3) { seen.add(b.e); cut.push(`${ctx || '(root)'}: "${String(a.e.text).slice(0, 40)}" (${d.toFixed(1)} s) is cut off at once by "${String(b.e.text).slice(0, 40)}"`); }
     }
   }
-  for (const c of cut.slice(0, 12)) warnings.push(`voiced line cut off: ${c}. Let the next line wait for the voice (a sequence beat with after_voice, advkit.voice.talk), not a hand-set delay.`);
+  for (const c of cut.slice(0, 12)) warnings.push(`voiced line cut off: ${c}. Two voiced lines said in the same moment: put the second in a delay_then (any delay: a timed line waits for the line being said) or a sequence beat with after_voice.`);
   if (cut.length > 12) warnings.push(`… ${cut.length - 12} more voiced lines cut off by the next line`);
 }
 // (d) pixel-art games: one pixel size everywhere (ART_GUIDE → Pixel-Art Games)

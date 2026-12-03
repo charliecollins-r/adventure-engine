@@ -80,7 +80,8 @@ describe('game clock: time triggers, holds, visual cues, spared catches', () => 
   it('a catch that does not end the game spares him for the rest of that visit; the next visit catches', () => {
     const e = new ScenarioEngine(scenario());
     run(e, 11);
-    expect(e.getMessages()).toContain('It lets you go.');
+    // "Drip." (5 s) is still being read in real time, so the catch's line waits its turn behind it
+    expect([...e.getMessages(), ...e.getQueuedLines()]).toContain('It lets you go.');
     run(e, 4);
     expect(e.isGameOver()).toBe(false);
     run(e, 100);   // the next sweep: no second grace
