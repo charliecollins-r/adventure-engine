@@ -16,6 +16,8 @@ Idempotent: originals are kept in audio/source/ (copied there the first time) an
   audio/ambient_lab.mp3       the lab's bed, cut to a seamless 90 s stereo loop from the first part of the original 10-minute
                               recording and mastered to -20 LUFS (it was -14.6, about 5 dB over every other bed, and 9.6 MB).
                               Source: audio/source/ambient_lab.mp3.
+  audio/ambient_industrial.mp3  the corridor's and the shaft's machinery bed, a seamless 24 s stereo loop at -20 LUFS (it was
+                              a 7.8 MB WAV at -18). Source: audio/source/ambient_industrial.wav.
   audio/ambient_stasis_hold.mp3  the Stasis Hold's own bed (and its cataloguer close-up's): a pod hum, slow drips of
                               stasis fluid and a low pump like a heartbeat. -21 LUFS, a 48 s loop.
   audio/ambient_morgue.mp3    the morgue (it was silent): a refrigeration compressor's cold hum, now and then a tick of
@@ -169,6 +171,10 @@ def save_stereo_loop(x, out, lufs, secs, xf=3.0):
 
 # ── the lab: a 90 s loop, at the other beds' level ──
 save_stereo_loop(load_stereo(keep('ambient_lab.mp3'), 5, 94), 'audio/ambient_lab.mp3', -20, 90)
+
+# ── the corridor (and the ventilation shaft): the machinery recording as a seamless 24 s stereo MP3 loop at the other
+# beds' level (it was a 7.8 MB WAV at -18 LUFS, the loudest bed on the floor). Source: audio/source/ambient_industrial.wav.
+save_stereo_loop(load_stereo(keep('ambient_industrial.wav'), 0, 27), 'audio/ambient_industrial.mp3', -20, 24)
 
 # ── the Stasis Hold ──
 L = 48

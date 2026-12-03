@@ -2326,6 +2326,10 @@
               "pause": 1.0,
               "voice": "audio/voice/glimpse_4.mp3",
               "spoken": true
+            },
+            {
+              "text": "Tall. Patient. Checking its collection like a museum curator counting exhibits. ...Fine. You're the Curator. And I'm the exhibit that got out.",
+              "pause": 0.8
             }
           ]
         }
@@ -2624,6 +2628,30 @@
           ]
         },
         {
+          "text": "The cataloguer is across a torn gap; jumping it would be suicide. The far railing looks solid: a hook on a long, strong line might catch it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pod_glass_shard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gap_crossed",
+              "value": "true"
+            }
+          ],
+          "nudge": "Jumping is out. But that railing over there looks like it could take a lot of weight. What could reach it from here?"
+        },
+        {
+          "text": "There's a specimen tag hanging by your pod, with your identification on it. Take it.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "specimen_tag"
+            }
+          ]
+        },
+        {
           "text": "The amber fluid in the drainage channel could be useful, but you need a container. Try the other rooms: sample jars, perhaps.",
           "when": [
             {
@@ -2650,55 +2678,6 @@
             {
               "type": "flag_not",
               "flag": "stasis_fluid_collected"
-            }
-          ]
-        },
-        {
-          "text": "There's a specimen tag on a hook by your pod, with your identification on it. Take it.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "stasis_fluid_vial"
-            },
-            {
-              "type": "not_has_item",
-              "item": "specimen_tag"
-            }
-          ]
-        },
-        {
-          "text": "The cataloguer is across a torn gap; jumping it would be suicide. The far railing looks solid: a hook on a long, strong line might catch it.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "pod_glass_shard"
-            },
-            {
-              "type": "flag_not",
-              "flag": "gap_crossed",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "text": "You've gathered what you can here, and you have the cataloguer's code. The archway leads deeper into the ship.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "pod_glass_shard"
-            },
-            {
-              "type": "has_item",
-              "item": "stasis_fluid_vial"
-            },
-            {
-              "type": "has_item",
-              "item": "specimen_tag"
-            },
-            {
-              "type": "flag_is",
-              "flag": "lab_code_known",
-              "value": "true"
             }
           ]
         },
@@ -2782,6 +2761,28 @@
             }
           ],
           "text": "Your line is rigged across the pit. Hand on the line climbs you over to the cataloguer."
+        },
+        {
+          "text": "You've gathered what you can here, and you have the cataloguer's code. The archway leads deeper into the ship.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pod_glass_shard"
+            },
+            {
+              "type": "has_item",
+              "item": "stasis_fluid_vial"
+            },
+            {
+              "type": "has_item",
+              "item": "specimen_tag"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lab_code_known",
+              "value": "true"
+            }
+          ]
         },
         {
           "text": "The drone is coming! Climb back into your pod (Hand on it) or get out through the archway, now.",
@@ -3099,7 +3100,7 @@
       "back_label": "Stasis Hold",
       "hints": [
         {
-          "text": "Study the three specimens: Velith Ammonite, Kethrani Weaver and Neural Orchid. The screens below each tank carry alien text.",
+          "text": "Study the three specimens: the tentacled shell, the giant spider and the red orchid. The screens below each tank carry alien text.",
           "when": [
             {
               "type": "flag_not",
@@ -3574,7 +3575,8 @@
               "type": "flag_not",
               "flag": "security_locks_overridden"
             }
-          ]
+          ],
+          "nudge": "Whatever the cataloguer guards is across that gap. The rooms off this corridor are full of things for holding and hanging."
         },
         {
           "text": "Half a grappling line: the lab's restraint straps make a strong line, and somewhere past the cages, something hangs on a hook.",
@@ -3780,7 +3782,7 @@
         ],
         "flicker": true
       },
-      "ambient_audio": "audio/ambient_industrial.wav",
+      "ambient_audio": "audio/ambient_industrial.mp3",
       "walk_area": {
         "floor": [
           [217, 554],
@@ -4677,7 +4679,7 @@
         ],
         "flicker": true
       },
-      "ambient_audio": "audio/ambient_industrial.wav",
+      "ambient_audio": "audio/ambient_industrial.mp3",
       "walk_area": {
         "floor": [
           [297, 720],
@@ -21961,6 +21963,7 @@
       "background_key": "intro_spacewalk",
       "background_file": "intro/backgrounds/intro_orbit.webp",
       "objects": [
+        "sw_space",
         "sw_lumen_body",
         "sw_outrider",
         "sw_dish",
@@ -22040,7 +22043,7 @@
         "intro/audio/v2/breath_loop.mp3",
         "intro/audio/bed_space_ambience.mp3"
       ],
-      "ambient_text": "Four hundred kilometres up. The only sound is your own breathing, and LUMEN-7 saying nothing at all.",
+      "ambient_text": "Four hundred kilometres up. The only sound is my own breathing, and LUMEN-7 saying nothing at all.",
       "music": "intro/audio/radio_rock.mp3",
       "enter_sound": null,
       "on_enter": [
@@ -22190,6 +22193,7 @@
       "background_key": "intro_panel_closeup",
       "background_file": "intro/backgrounds/intro_panel_gutted.webp",
       "objects": [
+        "pn_space",
         "pn_door_swing",
         "pn_pilot_open",
         "pn_pilot_turn",
@@ -22213,7 +22217,7 @@
       ],
       "enter_fade": 0.35,
       "back_label": "LUMEN-7",
-      "ambient_text": "LUMEN-7's service panel, open. Your breath fogs the bottom of your visor.",
+      "ambient_text": "LUMEN-7's service panel, open. My breath fogs the bottom of my visor.",
       "ambient_audio": [
         "intro/audio/v2/breath_loop.mp3",
         "intro/audio/bed_space_ambience.mp3"
@@ -22240,7 +22244,7 @@
       },
       "hints": [
         {
-          "text": "LOOK inside the panel."
+          "text": "Look inside the panel."
         }
       ]
     }
@@ -25183,7 +25187,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I take the smallest probe: needle point, scalpel edge, all one piece of polished bone. Made for opening Choir things. Good for locks, too."
+              "text": "I take the smallest probe: needle point, scalpel edge, all one piece of polished bone. Made for cutting Choir things. Stiff enough to jam a gear, too."
             },
             {
               "type": "add_item",
@@ -26894,7 +26898,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A drawer grown into the wall, jammed half-open. Inside, bio-organic key cards pulse faintly: access cards for the containment deck."
+              "text": "A drawer grown into the wall, jammed half-open. Inside, bio-organic key cards pulse faintly, each stamped with the same little card-slot symbol."
             }
           ]
         },
@@ -26920,7 +26924,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I work a key card out of the jammed drawer. It pulses like a heartbeat: circuitry in compressed cartilage. It should open standard containment doors."
+              "text": "I work a key card out of the jammed drawer. It pulses like a heartbeat: circuitry in compressed cartilage. Somewhere on this ship there's a slot with this symbol on it."
             },
             {
               "type": "add_item",
@@ -27260,7 +27264,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I slot in my tag. Up come my vitals, a little primate, the third planet of a yellow star, and a queue of seven marks with mine near the front, glowing. Low priority, next in line. Great."
+              "text": "I slot in my tag. Up come my vitals, a small primate from the third planet of a yellow star, and a queue of seven marks with mine at the very back. Low priority. For once in my life, I'm glad to be at the bottom of a list."
             },
             {
               "type": "play_sound",
@@ -27581,8 +27585,8 @@
     },
     {
       "id": "specimen_tank_left",
-      "name": "Velith Ammonite",
-      "description": "Specimen 7319-101: a Velith Ammonite, a deep-ocean cephalopod with a coiled nautilus shell and dozens of tentacles.",
+      "name": "Tentacled Shell-Thing",
+      "description": "Specimen 7319-101: something with a coiled shell and dozens of tentacles, floating in fluid.",
       "position": {
         "x": 248,
         "y": 56
@@ -27593,7 +27597,7 @@
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
-        "label": "Left Tank"
+        "label": "Tentacled Shell-Thing"
       },
       "initial_state": "sealed",
       "initially_visible": true,
@@ -27633,8 +27637,8 @@
     },
     {
       "id": "specimen_tank_center",
-      "name": "Kethrani Weaver",
-      "description": "Specimen 7319-102: a Kethrani Weaver, a huge eight-legged arachnoid predator with an armored carapace and bone-crushing mandibles.",
+      "name": "Giant Weaver-Spider",
+      "description": "Specimen 7319-102: eight legs, an armoured shell and mandibles bigger than my hands.",
       "position": {
         "x": 413,
         "y": 57
@@ -27645,7 +27649,7 @@
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
-        "label": "Center Tank"
+        "label": "Giant Weaver-Spider"
       },
       "initial_state": "sealed",
       "initially_visible": true,
@@ -27656,7 +27660,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Weaver fills the center tank, bigger than I am, all legs and mandibles. The green display scrolls glyphs beside a specimen number. I'm glad I never visited."
+              "text": "Something bigger than I am fills the centre tank, all legs and mandibles. The green display scrolls glyphs beside a specimen number. Wherever it came from, I'm glad it's in there."
             }
           ]
         },
@@ -27685,8 +27689,8 @@
     },
     {
       "id": "specimen_tank_right",
-      "name": "Neural Orchid",
-      "description": "Specimen 7319-103: a Neural Orchid, an alien plant with burgundy petals and thick root tendrils, preserved in golden fluid.",
+      "name": "Red Orchid",
+      "description": "Specimen 7319-103: a plant with burgundy petals and thick root tendrils, in golden fluid.",
       "position": {
         "x": 576,
         "y": 57
@@ -27697,7 +27701,7 @@
       },
       "visual": {
         "color": "rgba(180, 140, 60, 0.15)",
-        "label": "Right Tank"
+        "label": "Red Orchid"
       },
       "initial_state": "sealed",
       "initially_visible": true,
@@ -41044,7 +41048,7 @@
             },
             {
               "type": "message",
-              "text": "I heave the grate aside and squeeze down into the shaft. Below, everything is red."
+              "text": "I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."
             }
           ]
         },
@@ -47324,7 +47328,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.08
+        "scale": 0.08,
+        "filter": "saturate(0.6) hue-rotate(-12deg) brightness(0.9)"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -87974,12 +87979,12 @@
       "name": "Center Monitor",
       "description": "The big monitor in the middle, watching the hall I woke up in.",
       "position": {
-        "x": 389.9,
-        "y": 178.2
+        "x": 393.1,
+        "y": 181.2
       },
       "size": {
-        "width": 127.9,
-        "height": 118.8
+        "width": 121.5,
+        "height": 112.8
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -88105,12 +88110,12 @@
       "name": "Right Monitor",
       "description": "A monitor watching the corridor outside.",
       "position": {
-        "x": 722.7,
-        "y": 167.9
+        "x": 726.2,
+        "y": 171.1
       },
       "size": {
-        "width": 139.0,
-        "height": 129.1
+        "width": 132.0,
+        "height": 122.7
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -88236,12 +88241,12 @@
       "name": "Middle Monitor",
       "description": "A monitor showing a room of glowing cages.",
       "position": {
-        "x": 553.2,
-        "y": 171.7
+        "x": 556.5,
+        "y": 174.9
       },
       "size": {
-        "width": 133.4,
-        "height": 129.1
+        "width": 126.8,
+        "height": 122.7
       },
       "visual": {
         "color": "rgba(120,255,200,0.15)",
@@ -88458,13 +88463,13 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "The override is glowing now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+                  "text": "It's glowing now. Whatever I did at that lab terminal woke it up. One push and every lock on this deck lets go: the grate in the corridor floor, the cages, and whatever's been waiting behind the doors."
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "The override is glowing under its cover now; opening the processing terminal armed it. Pressing it will release every containment lock on this deck, including the vent grate in the corridor floor."
+                  "text": "Glowing under its little clear lid now, like it's been expecting me. One push and every lock on this deck lets go, the grate in the corridor floor included. And whatever's been waiting behind the doors."
                 }
               ]
             }
@@ -88590,13 +88595,66 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes out. Four arms. A blur. Gone."
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every lock on this level lets go. Whatever patrols here will notice. On the feed, the middle barrier in the feeding station goes dark. Four arms. A blur. Gone."
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "I press it. A wet click, then heavy thunks across the deck: every door, grate and seal on this level opens. Whatever patrols here will notice. On one feed, an energy barrier in a purple-lit room goes out. Four arms. A blur. Gone."
+                  "text": "I press it. A wet click, then heavy thunks across the deck: every lock on this level lets go. Whatever patrols here will notice. On one feed, an energy barrier in a purple-lit room goes dark. Four arms. A blur. Gone."
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 6.5,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "act1_security_hub"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "flag_is",
+                              "flag": "promised_freedom",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_is",
+                              "flag": "prisoner_fed",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Kept. Your word, kept. Few ever have. I will not forget the wet one.",
+                          "style": "telepathic",
+                          "journal": true
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "The door opens. I do not know why you did this, small one. ...Thank you anyway.",
+                          "style": "telepathic",
+                          "journal": true
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -88831,6 +88889,54 @@
         "width": 40,
         "height": 8
       }
+    },
+    {
+      "id": "sw_space",
+      "name": "Open Space",
+      "description": "Stars, and a very long way down.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 960,
+        "height": 720
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Open Space"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Stars. Billions of them, and not one is going to fix this relay."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I grab a fistful of nothing. Space is generous like that."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I hum along with the radio. Morale."
+            }
+          ]
+        }
+      ],
+      "walk_to": false
     },
     {
       "id": "sw_lumen_body",
@@ -89131,6 +89237,54 @@
               "type": "message",
               "text": "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
               "voice": "intro/audio/v2/voice/s14.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": false
+    },
+    {
+      "id": "pn_space",
+      "name": "Open Space",
+      "description": "Space, around LUMEN-7's panel.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 960,
+        "height": 720
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Open Space"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Panel, rivets, and my own breath on the visor."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing out there but vacuum, and I'm keeping my glove out of it."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I hum along with the radio. Morale."
             }
           ]
         }
@@ -89654,8 +89808,8 @@
         "fail_text": [
           "The display flashes red. A dry, disapproving buzz.",
           "Red again. The terminal hums, unimpressed.",
-          "Wrong. These characters are the same flowing script you've seen on the ship's labels and displays. Somewhere, four of them are written down in order.",
-          "Nothing. Guessing could take you all day. There must be a record of the right four characters somewhere on this deck."
+          "Wrong. These are the same flowing characters I've seen on labels all over the ship. Somewhere, four of them are written down in order.",
+          "Nothing. Guessing could take me all day. Somebody on this deck must have written the right four down."
         ],
         "reference": {
           "image": "ui/code_reference.webp",
@@ -91347,6 +91501,11 @@
               "cutscene": "curator_glimpse",
               "then": [
                 {
+                  "type": "set_flag",
+                  "flag": "curator_named",
+                  "value": "true"
+                },
+                {
                   "type": "play_sound",
                   "sound": "audio/alarm_hunt.mp3"
                 },
@@ -91354,21 +91513,6 @@
                   "type": "message",
                   "text": "And now something's skittering around out there. Looking for me. Fantastic.",
                   "voice": "audio/voice/glimpse_5.mp3"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 6.4,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Tall, patient, checking on its collection like a museum curator counting exhibits. Fine. You're the Curator. And I'm the exhibit that got out."
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "curator_named",
-                      "value": "true"
-                    }
-                  ]
                 }
               ]
             }
@@ -91461,7 +91605,30 @@
         },
         {
           "type": "delay_then",
-          "seconds": 5.2,
+          "seconds": 4.6,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "act1_stasis_hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera_zoom",
+                  "focus": [480, 360],
+                  "zoom": 1,
+                  "seconds": 1.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 8.2,
           "effects": [
             {
               "type": "hide_object",
@@ -91477,10 +91644,8 @@
               ],
               "then": [
                 {
-                  "type": "camera_zoom",
-                  "focus": [480, 360],
-                  "zoom": 1,
-                  "seconds": 1.6
+                  "type": "play_sound",
+                  "sound": "audio/curator_steps.mp3"
                 }
               ]
             }
@@ -92845,9 +93010,9 @@
         "scale": 0.3
       },
       "shadow": {
-        "width": 56,
-        "height": 12,
-        "opacity": 0.4,
+        "width": 64,
+        "height": 13,
+        "opacity": 0.55,
         "offset_y": 22,
         "color": "rgba(4,22,20,0.95)"
       },
@@ -93007,11 +93172,11 @@
         "scale": 0.3
       },
       "shadow": {
-        "width": 56,
-        "height": 12,
-        "opacity": 0.4,
+        "width": 70,
+        "height": 14,
+        "opacity": 0.6,
         "offset_y": 22,
-        "color": "rgba(4,22,20,0.95)"
+        "color": "rgba(28,2,0,0.95)"
       },
       "stops": [
         {

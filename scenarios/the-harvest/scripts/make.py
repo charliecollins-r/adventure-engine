@@ -4,7 +4,7 @@
     python3 scenarios/the-harvest/scripts/make.py all          # art, audio, opening, maze, check, prove (not play)
     python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
-    python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json, then master the audio
+    python3 scenarios/the-harvest/scripts/make.py opening      # master the audio, then build_intro_v2.py into scenario.json (it measures the mastered clips)
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
     python3 scenarios/the-harvest/scripts/make.py scenario     # opening + maze: every step that writes scenario.json
     python3 scenarios/the-harvest/scripts/make.py check        # the validator (Act 1)
@@ -80,8 +80,10 @@ def maze_json(scn):
         run([PY, f'scripts/{script}'], scn)
 
 def opening():
-    opening_json(SCN)
+    # master first: build_intro_v2.py times the opening from the mastered clips' lengths (ffprobe), so a re-recorded
+    # line must be mastered before the build measures it
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # rebuilds every mastered clip from its untouched source
+    opening_json(SCN)
 
 def maze():
     maze_json(SCN)

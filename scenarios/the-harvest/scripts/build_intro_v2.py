@@ -174,6 +174,12 @@ LINES = {
     's23': "Earth, over my shoulder. Still there. Good.",
     's24': "Earth's a long way past my glove. Back to the panel.",
     's25': "\u201cHold on down there. Won't be long.\u201d",
+    # open space around LUMEN-7 and the panel (sw_space, pn_space: so a click on the stars always answers)
+    's26': "Stars. Billions of them, and not one is going to fix this relay.",
+    's27': "I grab a fistful of nothing. Space is generous like that.",
+    's28': "I hum along with the radio. Morale.",
+    's29': "Panel, rivets, and my own breath on the visor.",
+    's30': "Nothing out there but vacuum, and I'm keeping my glove out of it.",
     # the wake-up line (replaces the narrator's "Your eyes open..." once w01.mp3 exists)
     # (owner: the long room description was for when there was no opening; now just a groggy line, said out loud)
     'w01': "\u201cNnngh\u2026 wha\u2026? \u2026Why am I wet?\u201d",
@@ -348,7 +354,7 @@ T_DONE = T_P1 + LEN['p1'] + 0.6
 SPACE_VIEW = {
     'id': SPACE, 'name': 'LUMEN-7, High Orbit',
     'background_key': SPACE, 'background_file': 'intro/backgrounds/intro_orbit.webp',
-    'objects': ['sw_lumen_body', 'sw_outrider', 'sw_dish', 'sw_solar_wing', 'sw_earth'],
+    'objects': ['sw_space', 'sw_lumen_body', 'sw_outrider', 'sw_dish', 'sw_solar_wing', 'sw_earth'],
     'character': {'x': START[0], 'y': START[1], 'facing': 'right', 'sprite_set': 'eva_tune', 'shadow': {'opacity': 0},   # tuning his radio
                   'tether': {'from': TETHER_AT, 'attach': [0.5, 0.55], 'sag': 40, **TETHER}},   # clipped to LUMEN-7 wherever he drifts
     # the opening shot: a fade up from black that lasts the whole move, close on his helmet, easing out to the whole
@@ -362,7 +368,7 @@ SPACE_VIEW = {
                   'motion': 'smooth', 'speed': 0.85, 'footsteps': False, 'depth_scale': DEPTH},
     'ambient_lighting': {'lights': [SUN]},
     'ambient_audio': [A + 'breath_loop.mp3', 'intro/audio/bed_space_ambience.mp3'],   # his breathing and the space bed
-    'ambient_text': 'Four hundred kilometres up. The only sound is your own breathing, and LUMEN-7 saying nothing at all.',
+    'ambient_text': 'Four hundred kilometres up. The only sound is my own breathing, and LUMEN-7 saying nothing at all.',
     'music': 'intro/audio/radio_rock.mp3',   # his helmet radio: easy rock while he works (scripts/make_radio_rock.py)
     'enter_sound': None,
     'on_enter': [{'type': 'conditional_effect', 'when': [{'type': 'flag_not', 'flag': 'sw_briefed', 'value': 'true'}], 'then': [
@@ -394,6 +400,9 @@ OPEN_PANEL = [
 ]
 
 SPACE_OBJECTS = [
+    # open space: first in the view's list, so every other hotspot sits on top of it; Move on it still drifts him there
+    obj('sw_space', 'Open Space', "Stars, and a very long way down.", (0, 0), (960, 720),
+        [say('look', 's26'), say('hand', 's27'), say('talk', 's28')], walk_to=False),
     obj('sw_lumen_body', 'LUMEN-7', "LUMEN-7, a relay satellite.", (525, 222), (165, 232), [
         say('look', 's01'),
         {'verb': 'hand', 'then': OPEN_PANEL},   # Move only drifts him around (owner: walking never opens the close-up)
@@ -426,16 +435,16 @@ PANEL_VIEW = {
     'id': PANEL, 'name': 'LUMEN-7 Service Panel',
     'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (scripts/gut_panel.py)
     # the door and the pilot are sprites over the painting with its door removed: the door swings open as he pulls
-    'objects': ['pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
+    'objects': ['pn_space', 'pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
     'on_enter': [later(1.2, {'type': 'set_flag', 'flag': 'sw_door_swung', 'value': 'true'})],
     'enter_fade': 0.35,   # quick, so the door is seen swinging open
     'back_label': 'LUMEN-7',
-    'ambient_text': "LUMEN-7's service panel, open. Your breath fogs the bottom of your visor.",
+    'ambient_text': "LUMEN-7's service panel, open. My breath fogs the bottom of my visor.",
     'ambient_audio': [A + 'breath_loop.mp3', 'intro/audio/bed_space_ambience.mp3'],   # his breathing and the space bed
     'music': 'intro/audio/radio_rock.mp3',   # his helmet radio: easy rock while he works (scripts/make_radio_rock.py)
     'enter_sound': A + 'panel.mp3',
     'ambient_lighting': {'lights': [{'x': 0.76, 'y': 0.45, 'radius': 0.16, 'color': [150, 190, 255], 'alpha': 0.06, 'pulse_speed': 0.2, 'pulse_amount': 0.2, 'phase': 0}]},
-    'hints': [{'text': 'LOOK inside the panel.'}],
+    'hints': [{'text': 'Look inside the panel.'}],
 }
 
 # The v3 rail sheets (scripts/build_eva_v3.py) share one cell, anchored on the end of the red placeholder bar his glove
@@ -449,6 +458,8 @@ RAIL_SCALE = 0.92      # twice the half-gold-body proportion (owner): a close-up
 PILOT_AT_PANEL = {'x': round(RAIL_GRIP[0] - (RAIL['anchor_x'] - RAIL['frame_width'] / 2) * RAIL_SCALE),
                   'y': round((RAIL_GRIP[1] + (RAIL['frame_height'] - RAIL['anchor_y']) * RAIL_SCALE) / 0.75)}   # sprite bottom-centre, 960x720
 PANEL_OBJECTS = [
+    obj('pn_space', 'Open Space', "Space, around LUMEN-7's panel.", (0, 0), (960, 720),
+        [say('look', 's29'), say('hand', 's30'), say('talk', 's28')], walk_to=False),
     obj('pn_door_swing', 'Panel Door', "The service panel's door.", (716, 664), (1, 1), [], walk_to=False,
         sprite={'file': 'intro/sprites/panel_door.png', 'frame_width': 626, 'frame_height': 605, 'columns': 8, 'rows': 1, 'frame_rate': 9,
                 'scale': 0.7031, 'loop': False, 'pass_through': True,

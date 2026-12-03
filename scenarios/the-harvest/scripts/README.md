@@ -16,7 +16,7 @@ python3 scenarios/the-harvest/scripts/make.py play          # every browser suit
 python3 scenarios/the-harvest/scripts/make.py all           # art, audio, opening, maze, check, prove
 ```
 
-Steps: `art`, `audio`, `opening` (build_intro_v2 + master_intro_audio), `maze` (build_vent_maze_v6 → arrival-spots →
+Steps: `art`, `audio`, `opening` (master_intro_audio, then build_intro_v2, which measures the mastered clips), `maze` (build_vent_maze_v6 → arrival-spots →
 apply_voice_pass → wire_death_sounds → wire_footsteps), `scenario` (both, without mastering), `check`, `idempotence`,
 `prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
 **drift**: values in the committed scenario.json that a rebuild would change (a hand edit the scripts will undo).

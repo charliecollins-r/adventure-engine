@@ -26,7 +26,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   // 2. Ready: press it
   await give(['surgical_probe', 'emergency_suit_helmet', 'containment_key_card']);
   const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
-  if (!/every door, grate and seal/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
+  if (!/every lock on this level lets go/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
 
   // 3. Back through the real doors: the grate opens in the corridor
   await L.go(g, 'act1_security_hub'); await L.dismiss(g);
