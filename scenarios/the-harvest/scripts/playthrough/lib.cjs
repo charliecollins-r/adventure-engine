@@ -245,3 +245,13 @@ module.exports.waitLine = async (g, re, tries = 16) => {
   }
   return seen.join('\n');
 };
+/** Past the menu's splash: its first click (or key) finishes the title reveal, the next one begins (ScenarioLoader's
+ *  Splash), and the splash steps out over 0.3 s, so click until it is gone. URLs with ?play= or ?dev skip the menu. */
+module.exports.passSplash = async (p, tries = 4) => {
+  for (let i = 0; i < tries && (await p.$('[data-splash]')); i++) {
+    await p.click('[data-splash]', { force: true }).catch(() => {});
+    await p.waitForTimeout(500);
+  }
+  await p.waitForSelector('[data-splash]', { state: 'detached', timeout: 3000 }).catch(() => {});
+  return !(await p.$('[data-splash]'));
+};

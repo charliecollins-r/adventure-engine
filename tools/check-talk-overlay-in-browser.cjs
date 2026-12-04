@@ -31,7 +31,9 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
 
   await p.goto(url);
   await p.waitForSelector('[data-splash], [data-door="community"]');
-  if (await p.$('[data-splash]')) { await p.click('[data-splash]'); await p.waitForSelector('[data-splash]', { state: 'detached' }); }
+  // the splash's first click finishes its title reveal, the next begins: click until it has stepped out
+  for (let i = 0; i < 4 && (await p.$('[data-splash]')); i++) { await p.click('[data-splash]', { force: true }).catch(() => {}); await p.waitForTimeout(500); }
+  await p.waitForSelector('[data-splash]', { state: 'detached' });
   await p.click('[data-door="community"]');
   await p.waitForSelector('[data-menu-page="community"]');
   await p.setInputFiles('[data-adventure-file]', zip);

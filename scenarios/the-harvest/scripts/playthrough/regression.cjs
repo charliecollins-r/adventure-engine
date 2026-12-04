@@ -1,6 +1,7 @@
 // Browser regression tests: one check per bug found in playtesting, so each stays fixed.
 // Usage: node regression.cjs   (dev server on :5173)
 const { chromium } = require('playwright');
+const { passSplash } = require('./lib.cjs');
 let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); }; const ok = (m) => console.log('ok   ' + m);
 const URL = 'http://localhost:5173/';
 const PLAY = URL + '?play=the-harvest';
@@ -83,7 +84,7 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
   {
     const p = await page(b);
     await p.goto(URL); await p.waitForTimeout(2000);
-    if (await p.$('[data-splash]')) { await p.click('[data-splash]'); await p.waitForTimeout(700); }
+    if (!(await passSplash(p))) fail('the splash would not let the menu through');
     const title = await p.evaluate(() => document.querySelector('[data-title-screen]')?.innerText || '');
     if (!/The Harvest/i.test(title) || !(await p.$('[data-door="community"]'))) fail('the title screen has no Harvest and no way in to play');
     else {
