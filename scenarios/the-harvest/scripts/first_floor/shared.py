@@ -222,18 +222,22 @@ EVENTS = [
         ],
     },
     {
-        # The sighting on the hub's monitors: he turns to the screens, the camera pushes in, the cutscene plays (its
-        # lines and their timing are CUTSCENES["curator_glimpse"] below). The hunt starts as it begins.
+        # The sighting on the hub's monitors: he walks in to three dark screens, turns, and they warm up one by one
+        # (hub_screens_on: a line, static, then each room live, with the CRT power-on), the camera pushes in, the
+        # cutscene plays ("Huh? The monitors just woke up...": its lines and timing are CUTSCENES["curator_glimpse"]
+        # in game.py). The hunt starts as it begins. The screens' flag rides a plain delay, not a later beat, so they
+        # come on even if he walks straight out; every later visit finds them on.
         "id": "curator_glimpse",
         "one_shot": True,
         "trigger": ALL(INV("act1_security_hub"), NF("curator_glimpsed"), NF("security_locks_overridden")),
         "effects": [
             SF("curator_glimpsed"),
             SF("curator_named"),
+            DELAY(2.2, [SF("hub_screens_on")]),
             SEQ(
                 BEAT(SET_CHAR(facing="down"), wait=1.3),
-                BEAT(SET_CHAR(facing="left"), wait=0.9),
-                BEAT(ZOOM([454, 238], 1.35, 1.6), wait=0.7),
+                BEAT(SET_CHAR(facing="left"), SOUND("audio/crt_power_on.mp3"), wait=0.9),
+                BEAT(ZOOM([454, 238], 1.35, 1.6), wait=1.6),   # once the screens are on (1.4 s warm-up)
                 BEAT(CUTSCENE("curator_glimpse", then=[
                     SOUND("audio/alarm_hunt.mp3"),
                     M("And now something's skittering around out there. Looking for me. Fantastic.", voice="audio/voice/glimpse_5.mp3"),

@@ -60,7 +60,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
 │   │   ├── packageLoader.ts      ← Opens a .zip adventure package (fflate) or a bare scenario.json (+ test)
 │   │   ├── audioBus.ts, fullscreen.ts, itemCursor.ts, cursors.ts, pixelArt.ts
-│   │   ├── talkSignal.ts, talkOverlay.ts (+ test), subtitleBand.ts (+ test)
+│   │   ├── talkSignal.ts, talkOverlay.ts (+ test), subtitleBand.ts (+ test), screenPower.ts (+ test: a screen_feed's power-on warm-up)
 │   │   └── App.css
 │   ├── public/
 │   │   ├── scenarios → ../../scenarios   ← Symlink: Vite serves scenario folders
@@ -202,7 +202,7 @@ SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share 
 - **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
 - **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).
 - **Cinematics**: `setting.intro_scenes`, `setting.cutscenes`, `setting.prologue`, `setting.wake`, `enter_camera`, `camera_drift` (→ Intro Cinematic, Cutscenes and a playable prologue).
-- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed`, portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
+- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed` (`power_on`: a dark screen warms up, line, static, picture), portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
 - **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.

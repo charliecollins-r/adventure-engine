@@ -1623,7 +1623,8 @@ A view with `cctv` shows other rooms live, as their cameras see them: each camer
   "id": "hub_screen_center", "name": "Center Monitor", "position": { "x": 390, "y": 180 }, "size": { "width": 127, "height": 114 },
   "screen_feed": { "view": "act1_stasis_hold", "focus": { "x": 0.42, "y": 0.55 }, "radius": "18%", "opacity": 1,
     "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
-    "when": [ { "type": "flag_is", "flag": "curator_glimpsed", "value": "true" } ] },
+    "when": [ { "type": "flag_is", "flag": "hub_screens_on", "value": "true" } ],
+    "power_on": { "seconds": 1.4, "static": { "file": "sprites/feed_static.png", "columns": 4 } } },
   "interactions": [ { "verb": "look", "then": [
     { "type": "set_flag", "flag": "cctv_camera", "value": "act1_stasis_hold" }, { "type": "set_view", "view": "act1_security_cctv" } ] } ]
 }
@@ -1637,6 +1638,7 @@ A view with `cctv` shows other rooms live, as their cameras see them: each camer
 | `radius` | CSS border-radius of the glass (default `14%`). |
 | `opacity` | How strongly the feed covers the painted screen (default 0.92). |
 | `when` | Only while these conditions hold (for example once the cameras wake); until then the painted screen shows. |
+| `power_on` | How the screen comes on when `when` starts to hold while the player is in the room: `{seconds, static}`. A thin bright line opens across the dark glass, turns to static (`static`: a sprite sheet, frames across one row, `{file, columns}`; default a plain grey snow), and the picture fades in over it, all in `seconds` (default 1.4). A screen already on when he walks in just shows, so only the first time reads as a warm-up. Play the power-on sound in the same beat that sets the flag. |
 
 Paint the monitor's glass blank (dark, faintly glowing, no picture) so the feed sits inside it cleanly: a picture painted on the glass shows around the feed's rounded corners.
 

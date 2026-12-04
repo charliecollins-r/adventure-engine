@@ -71,7 +71,7 @@ def art():
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
     for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
-                   'make_hold_beats.py',
+                   'make_hold_beats.py', 'make_crt_power_on.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # every mastered clip from its untouched source (any order: the

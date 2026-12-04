@@ -403,8 +403,8 @@ export function GameView({
       {view.cctv && <CctvFeed key={view.id} engine={engine} feed={view.cctv} />}
 
       {/* Painted monitors showing another room live (object.screen_feed) */}
-      {objects.filter((o) => o.screen_feed && engine.conditionsHold(o.screen_feed.when)).map((o) => (
-        <ScreenFeedEl key={`feed:${o.id}`} engine={engine} feed={o.screen_feed!}
+      {objects.filter((o) => o.screen_feed && (o.screen_feed.power_on || engine.conditionsHold(o.screen_feed.when))).map((o) => (
+        <ScreenFeedEl key={`feed:${view.id}:${o.id}`} engine={engine} feed={o.screen_feed!}
           box={{ x: o.position.x * SCALE_X, y: o.position.y * SCALE_Y, w: o.size.width * SCALE_X, h: o.size.height * SCALE_Y }} />
       ))}
 

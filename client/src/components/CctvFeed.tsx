@@ -4,6 +4,7 @@ import type { CctvFeed as CctvFeedDef, CutsceneFeed as CutsceneFeedDef, ScreenFe
 import { depthScaleAt } from '../engine/walkable';
 import { resolveAsset } from '../engine/assetResolver';
 import { SpriteObject } from './SpriteObject';
+import { powerOnLook } from '../screenPower';
 
 /**
  * A security feed (view.cctv): another room, live, as its camera sees it. Draws that room's painting, its visible
@@ -53,19 +54,44 @@ function useTicker(ms = 0) {
 /**
  * object.screen_feed: a small live feed fitted into a painted monitor (the object's hotspot box). The room's
  * 16:9 picture covers the box, centred on `focus`, with soft scanlines and a glass sheen. Never takes clicks.
+ * It shows while its `when` holds. With `power_on`, a screen that comes on while the room is on screen warms up (a
+ * line, static, then the picture: screenPower.ts); one already on when the room is entered just shows.
  */
 export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; feed: ScreenFeedDef; box: { x: number; y: number; w: number; h: number } }) {
-  useTicker(66);
+  const on = engine.conditionsHold(feed.when);
+  useTicker(on ? 66 : 120);
+  const wasOn = useRef(on);
+  const poweredAt = useRef<number | null>(null);
+  if (on && !wasOn.current && feed.power_on) poweredAt.current = performance.now();
+  wasOn.current = on;
+  if (!on) {
+    poweredAt.current = null;
+    return null;
+  }
+  const warm = poweredAt.current != null ? powerOnLook((performance.now() - poweredAt.current) / 1000, feed.power_on?.seconds) : null;
+  if (!warm) poweredAt.current = null;
   const s = Math.max(box.w / 960, box.h / 540);
   const fx = feed.focus?.x ?? 0.5, fy = feed.focus?.y ?? 0.5;
   const left = Math.min(0, Math.max(box.w - 960 * s, box.w / 2 - fx * 960 * s));
   const top = Math.min(0, Math.max(box.h - 540 * s, box.h / 2 - fy * 540 * s));
+  const snow = feed.power_on?.static;
+  const cols = Math.max(1, snow?.columns ?? 1);
+  const frame = Math.floor(performance.now() / 70) % cols;
+  const band: CSSProperties | null = warm && warm.staticOpacity > 0 ? {
+    position: 'absolute', left: `${50 - warm.bandX * 50}%`, top: `${50 - warm.bandY * 50}%`, width: `${warm.bandX * 100}%`, height: `${warm.bandY * 100}%`,
+    opacity: warm.staticOpacity, boxShadow: '0 0 10px 3px rgba(200,255,230,0.6)',
+    ...(warm.bandY < 0.2 ? { background: '#e8fff4' }   // the bright line before it opens
+      : snow ? { backgroundImage: `url(${resolveAsset(engine.getScenario().metadata.id, snow.file)})`, backgroundSize: `${cols * 100}% 100%`,
+          backgroundPosition: `${(frame / Math.max(1, cols - 1)) * 100}% 0`, filter: feed.filter ?? DEFAULT_FILTER }
+      : { background: 'repeating-linear-gradient(0deg, #9a9a9a 0px, #d8d8d8 1px, #6a6a6a 2px, #c0c0c0 3px)', filter: feed.filter ?? DEFAULT_FILTER }),
+  } : null;
   return (
-    <div data-screen-feed={feed.view} style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden',
-      borderRadius: feed.radius ?? '14%', opacity: feed.opacity ?? 0.92, pointerEvents: 'none', zIndex: 1, background: '#020806' }}>
-      <div style={{ position: 'absolute', left, top, width: 960, height: 540, transform: `scale(${s})`, transformOrigin: '0 0' }}>
+    <div data-screen-feed={feed.view} data-screen-warming={warm ? '1' : undefined} style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden',
+      borderRadius: feed.radius ?? '14%', opacity: feed.opacity ?? 0.92, pointerEvents: 'none', zIndex: 1, background: warm ? 'transparent' : '#020806' }}>
+      <div style={{ position: 'absolute', left, top, width: 960, height: 540, transform: `scale(${s})`, transformOrigin: '0 0', opacity: warm ? warm.picture : 1 }}>
         <FeedPicture engine={engine} viewId={feed.view} filter={feed.filter} />
       </div>
+      {band && <div style={band} />}
       <div style={styles.miniGlass} />
     </div>
   );

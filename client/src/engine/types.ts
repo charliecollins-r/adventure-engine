@@ -1047,6 +1047,17 @@ export interface ScreenFeed {
   opacity?: number;
   /** Only while these hold (e.g. once the cameras are powered). Default: always. */
   when?: Condition[];
+  /** How the screen comes on when `when` starts to hold while the player is in the room: a bright line opens into
+   *  static, then the picture fades in. A screen already on when he walks in just shows. Default: it simply appears. */
+  power_on?: ScreenPowerOn;
+}
+
+/** screen_feed.power_on: a dark screen warming up, like an old CRT. */
+export interface ScreenPowerOn {
+  /** The whole warm-up, line to picture, in seconds. Default 1.4. */
+  seconds?: number;
+  /** A sprite sheet of static (frames across one row), e.g. the cctv `static`. Default: a plain grey snow. */
+  static?: { file: string; columns?: number };
 }
 
 export interface ItemExamine {

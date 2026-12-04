@@ -910,6 +910,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "hub_screens_on",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "security_hub_accessed",
             "value": "true"
           },
@@ -20890,6 +20895,7 @@
     "prisoner_absence_seen": "false",
     "hunter_in_lab": "false",
     "curator_glimpsed": "false",
+    "hub_screens_on": "false",
     "earth_revealed": "false",
     "earth_seen": "false",
     "ring_taken": "false",
@@ -22244,8 +22250,8 @@
       "name": "Surgical Instrument Rack",
       "description": "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
       "position": {
-        "x": 630,
-        "y": 452
+        "x": 714,
+        "y": 448
       },
       "size": {
         "width": 37,
@@ -27724,8 +27730,26 @@
               }
             },
             {
-              "type": "message",
-              "text": "The panels part with a wet hiss. Monitors light a small control room."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "hub_screens_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The panels part with a wet hiss. The control room, its three big screens still watching."
+                }
+              ]
             },
             {
               "type": "set_flag",
@@ -33238,7 +33262,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33259,7 +33283,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33343,10 +33367,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -33373,7 +33404,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33394,7 +33425,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33478,10 +33509,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -33508,7 +33546,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33529,7 +33567,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33648,10 +33686,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -75255,6 +75300,17 @@
           "value": "true"
         },
         {
+          "type": "delay_then",
+          "seconds": 2.2,
+          "effects": [
+            {
+              "type": "set_flag",
+              "flag": "hub_screens_on",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -75272,11 +75328,15 @@
                 {
                   "type": "set_character",
                   "facing": "left"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/crt_power_on.mp3"
                 }
               ]
             },
             {
-              "wait": 0.7,
+              "wait": 1.6,
               "effects": [
                 {
                   "type": "camera_zoom",

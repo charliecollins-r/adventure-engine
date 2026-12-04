@@ -240,6 +240,7 @@ for (const v of s.views) {
     if (o?.screen_feed) {
       if (!viewIds.has(o.screen_feed.view)) errors.push(`object ${id}: screen_feed on unknown view "${o.screen_feed.view}"`);
       conds(o.screen_feed.when, `object ${id} screen_feed`);
+      asset(o.screen_feed.power_on?.static?.file, `object ${id} screen_feed power_on static`);
     }
     if (o?.sprite?.sync_cycle && !cycleIds.has(o.sprite.sync_cycle)) errors.push(`object ${id}: sprite.sync_cycle on unknown cycle "${o.sprite.sync_cycle}"`);
     for (const f of o?.sprite?.frame_when || []) { conds(f.when, `object ${id} frame_when`); if (f.frame >= (o.sprite.columns || 1)) errors.push(`object ${id}: frame_when frame ${f.frame} is past the sheet's last column`); }
