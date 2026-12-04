@@ -20550,6 +20550,7 @@
           ]
         }
       },
+      "look_range": false,
       "background_key": "intro_spacewalk",
       "background_file": "intro/backgrounds/intro_orbit.webp",
       "objects": [
@@ -21707,7 +21708,8 @@
         "opacity": 1,
         "width": 60,
         "height": 8
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "broken_pod",
@@ -22154,7 +22156,8 @@
         "frame_rate": 1.5,
         "scale": 0.05,
         "hit_min": 44
-      }
+      },
+      "look_range": 135
     },
     {
       "id": "examination_tables",
@@ -22344,7 +22347,8 @@
         "opacity": 0.7,
         "width": 60,
         "height": 10
-      }
+      },
+      "look_range": 100
     },
     {
       "id": "sample_jars",
@@ -22466,7 +22470,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "lab_startup_display",
@@ -22585,7 +22590,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "lab_terminal_screen",
@@ -23453,7 +23459,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.12
-      }
+      },
+      "look_range": 180
     },
     {
       "id": "feeding_troughs",
@@ -23525,7 +23532,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "energy_barrier_enclosures",
@@ -23703,7 +23711,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 130
     },
     {
       "id": "security_console",
@@ -23934,7 +23943,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "hub_cover_open",
@@ -24207,7 +24217,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "crystal_rack",
@@ -24367,7 +24378,8 @@
         "frame_rate": 2,
         "scale": 0.8,
         "filter": "none"
-      }
+      },
+      "look_range": 140
     },
     {
       "id": "reading_device",
@@ -24814,7 +24826,8 @@
         "opacity": 1,
         "width": 86,
         "height": 23
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "specimen_tank_left",
@@ -26373,7 +26386,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "corridor_organic_growth",
@@ -26596,7 +26610,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 120
     },
     {
       "id": "morgue_drain_channel",
@@ -26658,7 +26673,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "vent_old_remains",
@@ -26731,7 +26747,8 @@
         "opacity": 0.7,
         "width": 60,
         "height": 10
-      }
+      },
+      "look_range": 150
     },
     {
       "id": "vent_maintenance_hatch",
@@ -26803,7 +26820,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.22
-      }
+      },
+      "look_range": 150
     },
     {
       "id": "nav_act1_stasis_hold_to_act1_containment_corridor",
@@ -29050,7 +29068,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "restraint_straps",
@@ -29246,7 +29265,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 170
     },
     {
       "id": "overturned_chair",
@@ -29430,7 +29450,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "caged_prisoner",
@@ -32656,7 +32677,8 @@
         "scale": 1,
         "filter": "none",
         "fade_in": 0.8
-      }
+      },
+      "look_range": 130
     },
     {
       "id": "lab_hunter_drone",
@@ -34101,7 +34123,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 220
     },
     {
       "id": "stasis_curator",
@@ -34401,7 +34424,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 175
     },
     {
       "id": "sw_space",
@@ -72414,7 +72438,8 @@
             "frame": 0
           }
         ]
-      }
+      },
+      "look_range": false
     },
     {
       "id": "v6_keth",
@@ -72558,7 +72583,8 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.09
-      }
+      },
+      "look_range": false
     },
     {
       "id": "v6_vera",
@@ -74866,7 +74892,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": false
     }
   ],
   "puzzle_widgets": [

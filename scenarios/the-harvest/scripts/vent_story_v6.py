@@ -308,7 +308,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     add(obj('v6_scout_warren', 'The scout', 'The pale scout from the Outer Ducts.', (220, 560, 60, 50),
             [it('look', [msg("The pale scout from the Outer Ducts. It watched me cross the gas it couldn't, and now scuttles into the city to tell someone."), {'type': 'hide_object', 'object': 'v6_scout_warren'}]),
              it('talk', [msg('"I came through your gas. You\'re welcome." It flees.'), {'type': 'hide_object', 'object': 'v6_scout_warren'}])],
-            sprite=dict(SPR['scout'](0), scale=0.09)), vid(warren[0]))
+            sprite=dict(SPR['scout'](0), scale=0.09), look_range=False), vid(warren[0]))   # fleeing: seen from anywhere
 
     # ── 3. the Warren: sensing Wardens, the wind, the Keth-Vari ─────────────────────────────────────
     lanes = {1: ([[880, 470], [100, 470], [880, 470]], 24, 150), 2: ([[100, 668], [880, 650], [100, 668]], 28, 140), 3: ([[760, 650], [640, 655], [760, 650]], 10, 125)}
@@ -343,7 +343,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     add(obj('v6_workers', 'Vesk workers', 'Cat-sized pale workers, coming and going.', (420, 610, 60, 40),
             [it('look', [msg("Cat-sized workers carry food and egg crust along the ledge, breathing at each other in passing. A whole city of them.")]),
              it('talk', [msg("They freeze at my voice, slits wide, then hurry on.")])],
-            sprite=dict(SPR['worker'], scale=0.09)), vid(warren[2]))
+            sprite=dict(SPR['worker'], scale=0.09), look_range=False), vid(warren[2]))   # a sensing Warden walks this room: a Look never walks him
 
     # ── 4. the people of the Gut ────────────────────────────────────────────────────────────────────
     greet = flag('vesk_greeting_known')
@@ -641,7 +641,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     # the cat, if you petted it, sits on a far rib in the Warren
     add(obj('v6_warren_cat', 'The black cat', 'A small black shape on a far rib.', (880, 300, 50, 50),
             [it('look', [msg("On a far rib, the cat from upstairs licks a paw. The Vesk find its breathing strange and leave it be.")])],
-            visible=False), vid(warren[0]))
+            visible=False, look_range=False), vid(warren[0]))   # on a far rib: seen from the ledge
     s['events'].append({'id': 'v6_warren_cat', 'one_shot': True, 'trigger': {'type': 'all_of', 'conditions': [is_('cat_petted'), {'type': 'view_is', 'view': vid(warren[0])}]},
                         'effects': [{'type': 'show_object', 'object': 'v6_warren_cat'}]})
     # mercy for Vera dims the Warren's lights

@@ -161,7 +161,7 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
         I("hand", M("It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached.")),
         I("talk", M("\"Status report?\" The panel chirps once, which I decide means \"bad\".")),
         I("use_item", M("No slot. The panel only tells me things. It doesn't take things."), item="containment_key_card"),
-    ])
+    ], look_range=160)
 
 black_cat = obj("black_cat", "Shadow Cat",
     "A small black cat with glowing purple-amber eyes. Nothing like it belongs on an alien harvester.",
@@ -181,7 +181,7 @@ black_cat = obj("black_cat", "Shadow Cat",
         I("hand", M("The cat is gone. Cats are like that."), when=[F("cat_petted")]),
         I("move", M("I grab for the cat. Better men have tried. It's gone before my hand arrives.")),
         I("use_item", M("It sniffs the paste and gives me a look of pure contempt. Fair."), item="nutrient_paste_tube"),
-    ])
+    ], look_range=160)
 
 nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_corridor_to_act1_stasis_hold", "Stasis Hold",
     "A passage leading to Stasis Hold.",

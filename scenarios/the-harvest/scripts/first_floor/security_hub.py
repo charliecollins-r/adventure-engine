@@ -138,7 +138,7 @@ security_console = obj("security_console", "Security Console",
         I("move", M("It's cabled into the floor, and it's the only thing on this ship that's helped me. It stays.")),
         I("talk", M("I mutter the symbols on the display. A few keep recurring. Status codes, maybe. Or countdowns.")),
         I("use_item", M("No slot for it. The console wants a hand, not a card."), item="containment_key_card"),
-    ])
+    ], look_range=180)
 
 hub_screen_right = obj("hub_screen_right", "Right Monitor",
     "A monitor watching the corridor outside.",
@@ -309,7 +309,7 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
         I("talk", M("\"Big red button,\" I tell it, respectfully.")),
         I("use_item", M("No slot, no screw. It wants arming, not picking."), item="containment_key_card"),
         I("use_item", M("No slot, no screw. It wants arming, not picking."), item="surgical_probe"),
-    ])
+    ], look_range=220)
 
 key_card_drawer = obj("key_card_drawer", "Security Drawer",
     "A drawer grown into the wall beside the console, jammed half-open.",
@@ -335,7 +335,7 @@ key_card_drawer = obj("key_card_drawer", "Security Drawer",
         I("hand", M("I already have a key card. The rest are too high a clearance for me."), when=[HAS("containment_key_card")]),
         I("talk", M("A faint label over the slot: three glyphs and a clearance level. The lowest tier, if I'm reading it right.")),
         I("move", M("It slides on organic rails but won't come out. It's grown into the wall.")),
-    ])
+    ], look_range=140)
 
 overturned_chair = obj("overturned_chair", "Overturned Chair",
     "An overturned chair with a snapped leg.",

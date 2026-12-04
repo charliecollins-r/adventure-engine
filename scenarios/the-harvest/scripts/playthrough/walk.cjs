@@ -91,7 +91,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
     for (let i = 0; i < 8; i++) { const t = await helmetTop(); if (t !== null) tops.add(Math.round(t * 2)); sets.add((await feet()).set); await g.p.waitForTimeout(60); }
     if (![...sets].some((s) => /character_walk/.test(s)) || tops.size < 2) fail(`Helmet: walking uses ${[...sets]}, helmet heights ${[...tops]}`); else console.log('ok   helmeted walk: the helmet follows the head'); await track(); }
 
-  // 3. Look turns in place
+  // 3. Look turns in place (he stands within the drawer's look_range here, so no walk)
   await L.setVerb(g, 'look'); { const b = await engineFeet(); const [x, y] = await at('key_card_drawer'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(400); const a = await engineFeet();
     if (Math.hypot(a.x - b.x, a.y - b.y) > 1) fail('Look: he moved'); else console.log('ok   Look stays put'); await L.dismiss(g); }
 

@@ -273,7 +273,7 @@ cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
         ], when=[ALL(F("gap_crossed"), F("lab_code_known"))]),
         I("talk", M("\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting.", voice="audio/voice/robot_talk.mp3")),
         I("use_item", M("I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude."), item="specimen_tag"),
-    ])
+    ], look_range=160)
 
 specimen_tag_hook = obj("specimen_tag_hook", "Specimen Tag",
     "A small tag hanging from my pod's frame, etched with alien notation.",
@@ -290,7 +290,7 @@ specimen_tag_hook = obj("specimen_tag_hook", "Specimen Tag",
         ], when=[NHAS("specimen_tag")]),
         I("talk", M("I try mouthing the alien numerals on the tag. Human throats weren't built for this.", voice="audio/voice/tag_talk.mp3")),
         I("move", M("The hook bends a little, then springs back. It's had a lot of practice holding on to things.", voice="audio/voice/tag_move.mp3")),
-    ])
+    ], look_range=135)
 
 walkway_railing = obj("walkway_railing", "Metal Walkway",
     "A walkway between the pod racks. The metal is warm and slightly flexible.",

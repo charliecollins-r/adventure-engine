@@ -104,7 +104,7 @@ morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabin
         I("talk", M("\"Pretty please?\" The cabinet stays shut. Choir security is tactile, not polite.")),
         I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
         I("use_item", M("I work the tip into the bio-lock. It clenches shut around the scalpel and I yank it back. Whatever's in there can stay in there."), item="surgical_probe"),
-    ])
+    ], look_range=120)
 
 morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
     "A wide floor channel catching runoff from the vats and the slab.",
@@ -114,7 +114,7 @@ morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
         I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back. Nothing useful here.")),
         I("talk", M("The channel gurgles as it drains. It sounds uncomfortably like digestion.")),
         I("use_item", M("It's mostly runoff from the vats. I'll find something cleaner to bottle."), item="empty_sample_jar"),
-    ])
+    ], look_range=160)
 
 human_body = obj("human_body", "Open Drawer",
     "A drawer pulled open at floor level, right in front of me. Somebody is lying in it.",
@@ -144,7 +144,7 @@ human_body = obj("human_body", "Open Drawer",
         ], when=[F("body_seen"), NF("ring_taken")]),
         I("hand", M("I've closed his eyes. All that's left to do for him is get out and tell someone."), when=[F("body_seen")]),
         I("talk", M("\"I'll tell someone you were here.\" It's the one promise on this ship I can keep.")),
-    ])
+    ], look_range=175)
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
