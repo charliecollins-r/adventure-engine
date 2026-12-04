@@ -340,9 +340,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** soft-lock-proved in `dev_skip` milestones.
-- **Panel round 3:** red. Builder 7.6 and Art and Sound 7.1 hold out.
-- **Open work:** owner asks for the marsh ending, Dunleavy smoking, the guards from behind, re-prompts, and voices for the other guards.
+- **Proof:** `make.py prove` runs every `dev_skip` milestone (`--milestones`); the first segment (the start → the kite read, the whole first day) is still capped at 7 M states: bounded, not proved.
+- **Panel round 7:** red, average 7.75 (self-scored: Critic 8.0, Veteran 8.0, Casual 8.0, Builder 7.8, Art and Sound 7.7, AI Agent 7.0).
+- **Open work:** agent: the voice chains onto `sequence`, a first-night shortcut so the proof finishes; owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
 
 ### Waiting on the owner's go (Dec 2026)
 - **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
