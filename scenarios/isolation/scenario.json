@@ -63,7 +63,7 @@
     },
     "dev_skip": [
       {
-        "label": "Skip: drop day",
+        "label": "Skip: drop day, Dunleavy paid",
         "effects": [
           {
             "type": "add_item",
@@ -76,10 +76,6 @@
           {
             "type": "add_item",
             "item": "pencil_stub"
-          },
-          {
-            "type": "add_item",
-            "item": "stamp_book"
           },
           {
             "type": "add_item",
@@ -125,7 +121,7 @@
           },
           {
             "type": "set_flag",
-            "flag": "radio_returned",
+            "flag": "bribed",
             "value": "true"
           },
           {
@@ -186,6 +182,11 @@
           {
             "type": "set_flag",
             "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "dummy_made",
             "value": "true"
           },
           {
@@ -539,6 +540,181 @@
           {
             "type": "set_view",
             "view": "cell"
+          }
+        ]
+      },
+      {
+        "label": "Skip: shower-day night",
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "bent_spork"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "pencil_stub"
+          },
+          {
+            "type": "add_item",
+            "item": "fixed_radio"
+          },
+          {
+            "type": "add_item",
+            "item": "dummy_head"
+          },
+          {
+            "type": "add_item",
+            "item": "steel_mirror"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pencil_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "soap_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hair_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "dummy_made",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
+          {
+            "type": "hide_object",
+            "object": "shoes_body"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube"
+          },
+          {
+            "type": "hide_object",
+            "object": "soap_on_dish"
+          },
+          {
+            "type": "hide_object",
+            "object": "shower_mirror"
+          },
+          {
+            "type": "show_object",
+            "object": "mirror_gone"
+          },
+          {
+            "type": "set_view",
+            "view": "cell_night"
           }
         ]
       }
@@ -5621,6 +5797,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "showers",
                       "sound": "door_clunk"
@@ -5762,6 +5948,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "showers",
                       "sound": "door_clunk"
@@ -5901,6 +6097,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     },
                     {
                       "type": "set_view",
@@ -5992,6 +6198,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "yard",
                       "sound": "door_clunk"
@@ -6039,6 +6255,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     }
                   ]
                 }
@@ -6128,6 +6354,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "yard",
                       "sound": "door_clunk"
@@ -6175,6 +6411,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     }
                   ]
                 }
@@ -6264,6 +6510,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "yard",
                       "sound": "door_clunk"
@@ -6311,6 +6567,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     }
                   ]
                 }
@@ -7635,6 +7901,11 @@
                       "type": "flag_not",
                       "flag": "pencil_given",
                       "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
                     }
                   ]
                 },
@@ -7668,6 +7939,11 @@
                     {
                       "type": "flag_not",
                       "flag": "radio_given",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
                       "value": "true"
                     }
                   ]
@@ -8093,6 +8369,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "showers",
                       "sound": "door_clunk"
@@ -8182,6 +8468,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "yard",
                       "sound": "door_clunk"
@@ -8229,6 +8525,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     }
                   ]
                 }
@@ -9609,6 +9915,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "showers",
                       "sound": "door_clunk"
@@ -9723,6 +10039,11 @@
                                   "value": "night"
                                 },
                                 {
+                                  "type": "set_flag",
+                                  "flag": "went_out",
+                                  "value": "true"
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "tray"
                                 },
@@ -9737,6 +10058,21 @@
                                 {
                                   "type": "hide_object",
                                   "object": "shoes_body"
+                                },
+                                {
+                                  "type": "set_state",
+                                  "object": "tray",
+                                  "state": "eaten"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "old"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "ate_chow",
+                                  "value": "false"
                                 },
                                 {
                                   "type": "set_view",
@@ -10975,6 +11311,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "showers",
                       "sound": "door_clunk"
@@ -11089,6 +11435,11 @@
                                   "value": "night"
                                 },
                                 {
+                                  "type": "set_flag",
+                                  "flag": "went_out",
+                                  "value": "true"
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "tray"
                                 },
@@ -11103,6 +11454,21 @@
                                 {
                                   "type": "hide_object",
                                   "object": "shoes_body"
+                                },
+                                {
+                                  "type": "set_state",
+                                  "object": "tray",
+                                  "state": "eaten"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "old"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "ate_chow",
+                                  "value": "false"
                                 },
                                 {
                                   "type": "set_view",
@@ -16201,6 +16567,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -16289,6 +16665,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -16375,6 +16761,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     },
                     {
                       "type": "set_view",
@@ -17850,6 +18246,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -17916,6 +18322,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -17980,6 +18396,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     },
                     {
                       "type": "set_view",
@@ -18128,6 +18554,22 @@
           "when": [
             {
               "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
               "flag": "hair_taken",
               "value": "true"
             }
@@ -18197,6 +18639,22 @@
             {
               "type": "message",
               "text": "A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that."
             }
           ]
         },
@@ -18278,6 +18736,27 @@
             {
               "type": "message",
               "text": "A steel soap dish, and in it a fresh bar of soap."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "soap_taken",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that."
             }
           ]
         },
@@ -18401,6 +18880,40 @@
             {
               "type": "message",
               "text": "The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bent_spork",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."
             }
           ]
         },
@@ -21404,6 +21917,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -21492,6 +22015,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -21578,6 +22111,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     },
                     {
                       "type": "set_view",
@@ -22396,6 +22939,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -22462,6 +23015,16 @@
                       "object": "shoes_body"
                     },
                     {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
                       "type": "set_view",
                       "view": "cell",
                       "sound": "door_clunk"
@@ -22526,6 +23089,16 @@
                     {
                       "type": "hide_object",
                       "object": "shoes_body"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
                     },
                     {
                       "type": "set_view",

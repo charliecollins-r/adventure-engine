@@ -133,8 +133,13 @@ WAKE = [
        [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
        _MORNING_LINES),
 ]
+# When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
+# matter in the morning are put back, so a day's leftovers never split the rest of it in two (the soft-lock proof
+# counts every combination of flags; this halves it more than once). ate_chow likewise only matters in the evening,
+# and at lights out the door is done for the day whether he went out or not (went_out).
+MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old")]
 LIGHTS_OUT = [
-    SF("time", "night"), HIDE("tray"), HIDE("shoes_face"),
+    SF("time", "night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
     VIEW("cell_night"), LIE,   # the room comes up with him already lying there
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
     IF([F("mirror_taken"), NF("shakedown_done")], [
@@ -153,9 +158,9 @@ FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.
 def fall_asleep(then):
     return [*IN_BED, SF("eyes_shut", "false"), DELAY(SIT_SECONDS + 1.2, [SF("eyes_shut")]), DELAY(SIT_SECONDS + 2.0, [FADE]),
             DELAY(SIT_SECONDS + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
-TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face")]
+TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
-TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("yard", **DOOR)]
+TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, VIEW("yard", **DOOR)]
 
 def forced_shower(start):
     """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
@@ -175,7 +180,7 @@ def forced_shower(start):
               after_voice=True, wait=0.4),
         BEAT_(M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True), wait=round(walk + 0.2, 2)),
         BEAT_({"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": 0.8, "fade_back": 1.2}, after_voice=True, wait=0.2),
-        BEAT_(HIDE("tray"), VIEW("showers", **DOOR), wait=1.4),   # the showers come up out of the black
+        BEAT_(HIDE("tray"), *MORNING_OVER, VIEW("showers", **DOOR), wait=1.4),   # the showers come up out of the black
         in_view=False)]
 
 # ── Gus at the door: guards' faces fill the window while they talk ──
@@ -341,9 +346,11 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("talk", [M("\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\"", sfx="slot_clank"), SF("shoes_bye")],
       [MORNING, F("sock_got"), NF("shoes_bye")]),
     I("look", M("Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber.")),
+    # the pencil and the radio are offered once Gus has a reason to want them (Preacher's kite, read): asked for when they
+    # mean something, and the first day's proof stays small (no chow hall before the plan exists)
     I("talk", [DLG("\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?\"", [
-        CH("Got a pencil?", [M("\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given")]),
-        CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given")]),
+        CH("Got a pencil?", [M("\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given"), F("kite_read")]),
+        CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given"), F("kite_read")]),
         CH("Here's your radio. Fixed.", shoes_return(), [HAS("fixed_radio")]),
         CH("Any news on the tier?", [RANDOM(
             "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
@@ -991,22 +998,28 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("look", M("A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine."), [NF("hair_taken")]),
     I("look", M("A drain. Clean, now. You're welcome, Blackmarsh.")),
+    # before Preacher's answer Gus has no plan, so he leaves the shower block's makings where they are (it keeps the
+    # start → plan sent proof in reach: no head, dummy or mirror shakedown before there is a reason for them)
+    I("hand", M("A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."), [NF("reply_read")]),
     I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."), ADD("hair_clump"), SF("hair_taken")], [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
 ], color=ITEMC))
 
+NO_PLAN_SOAP = M("Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.")
 def take_soap():
     return [M("I take the soap. Shoes stocks these by the case. Nobody will miss one, and one is all a head needs."), ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken")]
 
 add(obj("soap_on_dish", "Soap", "A fresh bar of white soap in the dish.", 595, 340, 30, 30, [
     I("look", M("A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.")),
+    I("hand", NO_PLAN_SOAP, [NF("reply_read")]),
     I("hand", take_soap()),
     I("talk", M("\"Don't drop the... no. Not doing that joke.\"")),
 ], color=ITEMC, sprite=sp("dish_soap", 12, 9)))
 
 add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, [
     I("look", M("A steel soap dish, and in it a fresh bar of soap."), [NF("soap_taken")]),
+    I("hand", NO_PLAN_SOAP, [NF("soap_taken"), NF("reply_read")]),
     I("hand", take_soap(), [NF("soap_taken")]),
     I("look", M("An empty soap dish. Shoes will fill it again on Thursday.")),
     I("hand", M("Empty. Even the soap got out.")),
@@ -1018,6 +1031,8 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
     I("talk", M("\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.")),
     I("use_item", M("The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver."), item="spork"),
+    *[I("use_item", M("That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."),
+        [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
                      M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
                      ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)], item=x)
@@ -1535,11 +1550,13 @@ scenario = {
         # Gus's first line waits until the room is mostly up (the opening's sequence, below)
         "wake": {"hold_seconds": 1.2, "fade_seconds": 4.0},
         # TEMPORARY testing shortcuts (remove before release); the soft-lock proof starts from them
-        "dev_skip": [{"label": "Skip: drop day", "effects": [
-            *[ADD(i) for i in ("styrofoam_cup", "hook_line", "pencil_stub", "stamp_book", "steel_mirror", "dummy_head", "sheet_strip")],
-            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "radio_returned",
+        # drop day with Dunleavy already paid: the stamps (the radio back to Shoes) and Ruiz's marker (the radio to Ruiz) both
+        # end in "bribed", so the milestone holds on either route (a shortcut holding the stamps made every Ruiz state look stuck)
+        "dev_skip": [{"label": "Skip: drop day, Dunleavy paid", "effects": [
+            *[ADD(i) for i in ("styrofoam_cup", "hook_line", "pencil_stub", "steel_mirror", "dummy_head", "sheet_strip")],
+            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "bribed",
                               "knows_debt", "tray_kept", "thread_taken", "pawn_taken", "strip_taken", "hair_taken", "soap_taken", "mirror_taken",
-                              "reply_read", "grille_known", "tunnels_known", "shakedown_done")],
+                              "reply_read", "grille_known", "tunnels_known", "shakedown_done", "dummy_made")],
             SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")],
             VIEW("cell")]}, {"label": "Skip: plan sent", "effects": [
@@ -1563,7 +1580,16 @@ scenario = {
             *[ADD(i) for i in ("styrofoam_cup", "spork", "butter_foil")],
             *[SF(f) for f in ("met_preacher", "tray_kept")],
             SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
-            VIEW("cell")]}],
+            VIEW("cell")]},
+            # between plan sent and drop day, a milestone for the proof: lights out after the shower day, the radio fixed, the
+            # dummy made and the mirror still down his jumpsuit (the shakedown comes at breakfast)
+            {"label": "Skip: shower-day night", "effects": [
+            *[ADD(i) for i in ("styrofoam_cup", "bent_spork", "fishing_line", "pencil_stub", "fixed_radio", "dummy_head", "steel_mirror")],
+            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "tray_kept", "thread_taken", "pawn_taken",
+                              "reply_read", "grille_known", "tunnels_known", "knows_debt", "soap_taken", "hair_taken", "mirror_taken", "dummy_made")],
+            SF("time", "night"), SF("sched", "showers"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
+            *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
+            VIEW("cell_night")]}],
         "fallbacks": {
             "look": ["In here, even that's interesting. For about a minute."],
             "hand": ["I give it a try. It gives me nothing back. Very prison of it.", "Nothing doing. It's as stuck as I am."],

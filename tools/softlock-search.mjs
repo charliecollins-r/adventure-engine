@@ -24,7 +24,11 @@
  *   --no-layers        Don't search layer by layer (see "Memory" below; same result, more memory)
  *   --progress <n>     Report progress on stderr every n expanded states (default 1,000,000)
  *   --goal skip:N      The state setting.dev_skip N sets up: its flags, object states and items, in its view (the goal
- *                      of one milestone segment; facts no effect in the game can ever set are left out, with a note)
+ *                      of one milestone segment; facts no effect in the game can ever set are left out, with a note).
+ *                      An item fact also holds while the player has what the item turns into (a combination's
+ *                      result, or an item an effect list adds where it removes this one: the fixed radio for the
+ *                      broken one, the stamp book it was traded for) or has spent it (a flag set where it is
+ *                      removed, as a bribe sets "bribed"): the order a player makes things in is not a milestone
  *   --milestones       Prove the game in milestones with one command: the setting.dev_skip shortcuts in order (see
  *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
  *                      last one to --goal (default win). Every segment is its own child process with this one's heap
@@ -137,11 +141,54 @@ function skipFacts(i) {
   return { facts, dropped, engine: e };
 }
 function factKey(f) { return f.kind === 'item' ? `item:${f.name}` : f.kind === 'view' ? `view:${f.name}` : `${f.kind}:${f.name}=${f.value}`; }
+/** What each item turns into (combinations; effect lists that remove it and add another, or transform it) and the
+ *  flags that say it was spent (set in an effect list that removes it), transitively: a milestone's item fact holds
+ *  while any of them does, so making the hook line before the shortcut's moment doesn't count as missing the line. */
+const LATER = (() => {
+  const next = new Map(), spent = new Map();
+  const link = (m, a, b) => { if (a === b) return; (m.get(a) || m.set(a, new Set()).get(a)).add(b); };
+  for (const c of scenario.combinations || []) if (c.consumes !== false) for (const i of c.items || []) link(next, i, c.result);
+  const walk = (x) => {
+    if (Array.isArray(x)) {
+      const rem = x.filter((e) => e && e.type === 'remove_item').map((e) => e.item);
+      for (const e of x) {
+        if (!e || typeof e !== 'object') continue;
+        if (e.type === 'transform_item' && e.item && e.into) link(next, e.item, e.into);
+        for (const r of rem) {
+          if (e.type === 'add_item') link(next, r, e.item);
+          if (e.type === 'set_flag' && e.flag) link(spent, r, `${e.flag}=${e.value ?? 'true'}`);
+        }
+      }
+      x.forEach(walk); return;
+    }
+    if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+  };
+  walk(scenario);
+  const out = new Map();
+  const close = (item) => {
+    if (out.has(item)) return out.get(item);
+    const r = { items: new Set([item]), flags: new Set() };
+    out.set(item, r);
+    const todo = [item];
+    while (todo.length) {
+      const it = todo.pop();
+      for (const f of spent.get(it) || []) r.flags.add(f);
+      for (const n of next.get(it) || []) if (!r.items.has(n)) { r.items.add(n); todo.push(n); }
+    }
+    return r;
+  };
+  return close;
+})();
 function factHolds(f, e) {
   switch (f.kind) {
     case 'flag': return e.flags[f.name] === f.value;
     case 'state': return e.objectStates[f.name] === f.value;
-    case 'item': return e.inventory.includes(f.name);
+    case 'item': {
+      const later = LATER(f.name);
+      for (const it of later.items) if (e.inventory.includes(it)) return true;
+      for (const fv of later.flags) { const k = fv.indexOf('='); if (e.flags[fv.slice(0, k)] === fv.slice(k + 1)) return true; }
+      return false;
+    }
     default: return e._currentViewId === f.name;
   }
 }
@@ -170,9 +217,13 @@ else if (gKind === 'skip' || gKind === 'milestone') {
   const { facts, dropped } = skipFacts(i);
   goalFacts = facts;
   goal = e => facts.every(f => factHolds(f, e));
-  goalVars = facts.filter(f => f.kind !== 'view').map(f => (f.kind === 'item' ? 'item:' : f.kind + ':') + f.name);
+  goalVars = facts.filter(f => f.kind !== 'view').flatMap(f => (f.kind !== 'item' ? [f.kind + ':' + f.name]
+    : [...[...LATER(f.name).items].map((it) => 'item:' + it), ...[...LATER(f.name).flags].map((fv) => 'flag:' + fv.slice(0, fv.indexOf('=')))]));
   console.log(`goal: the state of setting.dev_skip ${i} "${DEV_SKIPS[i].label || ''}": ${facts.length} facts (${facts.map(factKey).join(', ')})`);
   if (dropped.length) console.log(`  left out of the goal (no effect in the game ever sets them, so only the shortcut can): ${dropped.map(factKey).join(', ')}`);
+  const later = facts.filter((f) => f.kind === 'item' && (LATER(f.name).items.size > 1 || LATER(f.name).flags.size))
+    .map((f) => `${f.name} (or ${[...[...LATER(f.name).items].slice(1), ...LATER(f.name).flags].join(', ')})`);
+  if (later.length) console.log(`  item facts also met by what they turn into or are spent on: ${later.join('; ')}`);
 }
 else if (gKind === 'view') { goal = e => e.currentViewId.startsWith(gRest); goalVars = []; }
 else if (gKind === 'item') { goal = e => e.inventory.includes(gRest); goalVars = ['item:' + gRest]; }

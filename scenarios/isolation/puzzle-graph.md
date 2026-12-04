@@ -21,6 +21,7 @@ flowchart LR
   item_stamp_book(["Book of Stamps"]):::item
   flag_bribed_true{{"bribed"}}:::flag
   item_ruiz_marker(["Dunleavy's Marker"]):::item
+  flag_kite_read_true{{"kite_read"}}:::flag
   item_pencil_stub(["Pencil Stub"]):::item
   item_broken_radio(["Broken Radio"]):::item
   item_fixed_radio(["Fixed Radio"]):::item
@@ -46,7 +47,6 @@ flowchart LR
   item_blanket_thread(["Blanket Thread"]):::item
   flag_thread_taken_true{{"thread_taken"}}:::flag
   item_sheet_strip(["Sheet Strip"]):::item
-  flag_kite_read_true{{"kite_read"}}:::flag
   flag_reply_read_true{{"reply_read"}}:::flag
   item_bread_pawn(["Bread Pawn"]):::item
   flag_grille_known_true{{"grille_known"}}:::flag
@@ -107,8 +107,10 @@ flowchart LR
   item_ruiz_marker --> a9
   a9 --> flag_bribed_true
   a10["Shoes › “Got a pencil?”"]:::act
+  flag_kite_read_true --> a10
   a10 --> item_pencil_stub
   a11["Shoes › “Your radio died?”"]:::act
+  flag_kite_read_true --> a11
   a11 --> item_broken_radio
   a12["Shoes › “Here's your radio. Fixed.”"]:::act
   item_fixed_radio --> a12
@@ -342,9 +344,11 @@ flowchart LR
   view_showers --> a70
   a70 --> flag_knows_debt_true
   a71["Hand Drain"]:::act
+  flag_reply_read_true --> a71
   view_showers --> a71
   a71 --> item_hair_clump
   a72["Hand Soap"]:::act
+  flag_reply_read_true --> a72
   view_showers --> a72
   a72 --> item_soap_bar
   a73["Hand Soap Dish"]:::act
@@ -352,11 +356,13 @@ flowchart LR
   a73 --> item_soap_bar
   a74["Use Bent Spork on Loose Mirror"]:::act
   item_bent_spork --> a74
+  flag_reply_read_true --> a74
   view_showers --> a74
   a74 --> item_steel_mirror
   a74 --> flag_mirror_taken_true
   a75["Use Hook Line on Loose Mirror"]:::act
   item_hook_line --> a75
+  flag_reply_read_true --> a75
   view_showers --> a75
   a75 --> item_steel_mirror
   a75 --> flag_mirror_taken_true

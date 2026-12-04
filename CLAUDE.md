@@ -338,9 +338,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** `make.py prove` runs every `dev_skip` milestone (`--milestones`); 0 soft-locked states found; drop day → win is exhaustive, but the start → kite read and plan sent → drop day hit the 7 M cap before their goals: bounded, not proved.
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; the night after the shower day → drop day (Dunleavy paid, route-neutral) → win is exhaustive, but the four segments from the start to that night hit the 15 M cap: bounded, not proved (the day loop lets the player put each step off for days).
 - **Panel round 7:** red, average 7.75 (self-scored: Critic 8.0, Veteran 8.0, Casual 8.0, Builder 7.8, Art and Sound 7.7, AI Agent 7.0).
-- **Open work:** agent: the voice chains onto `sequence`, a first-night shortcut so the proof finishes; owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
+- **Open work:** agent: a search that doesn't multiply free day-loop branches (the shortcuts alone can't finish the first four segments); owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
 
 ### Waiting on the owner's go (Dec 2026)
 - **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
@@ -417,7 +417,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 15000000`, `--jobs 3` and about 14 GB (`make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
@@ -532,7 +532,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 #   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
-node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --max 7000000   # --order start,2,1,0  --jobs 2
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
 
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones

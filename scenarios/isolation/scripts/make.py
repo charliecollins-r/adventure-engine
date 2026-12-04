@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild Isolation from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about an hour, ~7 GB)
+    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about two hours, ~14 GB)
     python3 scenarios/isolation/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/isolation/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/isolation/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
@@ -128,7 +128,10 @@ def check_strict():
 def prove():
     # every setting.dev_skip segment in one run (softlock-search --milestones): one shortcut to the state of the next,
     # the last to the win; one table, exit 1 on a soft-lock or an unreachable goal
-    run(['node', '--max-old-space-size=7000', 'tools/softlock-search.mjs', JSON, '--milestones', '--max', '7000000'], ROOT)
+    # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), three
+    # segments at a time (about 4.5 GB each, about two hours in all)
+    run(['node', '--max-old-space-size=4500', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,4,2,1,5,0',
+         '--max', '15000000', '--jobs', '3'], ROOT)
 
 def play(out=None):
     # the shared harness in tools/playthrough/ with this scenario's route.json and tour.json
