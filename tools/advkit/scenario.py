@@ -27,6 +27,9 @@ __all__ = [
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
     "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
+    # showcase conventions and checks
+    "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop",
+    "design_prompt", "check_painted_keypad",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
     "EFFECT_TYPES", "CONDITION_TYPES",
@@ -574,6 +577,238 @@ class Cues:
         if strict and unmatched:
             raise ValueError(f"sound cues that matched no line (a reworded line lost its sound): {unmatched}")
         return report
+
+# ── showcase conventions (Tilly's, shared): a line by clip, a deed after the line, items with art, the checks ──
+def LINE(text, clip=None, lock=False, voice_dir="audio/voice"):
+    """A line in the hero's voice, by clip name: `voice` = <voice_dir>/<clip>.mp3 (or none). lock=True keeps clicks
+    off the picture while it plays (a line the player must hear: the opening, a pose, the catch)."""
+    d = M(text, voice=f"{voice_dir}/{clip}.mp3") if clip else M(text)
+    if lock:
+        d["lock_input"] = True
+    return d
+
+def voiced(line, voices=()):
+    """Whether a line has a recording: its own `voice`, or one `voices` (voices.json: exact text -> clip) attaches."""
+    return bool(line.get("voice") or line.get("text") in voices)
+
+def THEN(line, *effects, voices=(), gap=0.4):
+    """The line, then `effects` once it has been said: after its recording ends (+ `gap`) when it is voiced (its own
+    voice, or its text in `voices`, the voices.json map advkit.voice.attach() will apply), else after its reading
+    time (advkit.voice.reading_seconds, the engine's own estimate). Never a number timed to a clip, so a re-recorded
+    take re-times itself. A SEQ: the deed waits, the room can't be left mid-line with it pending (in_view)."""
+    from .voice import reading_seconds
+    if voiced(line, voices):
+        return SEQ(BEAT(line), BEAT(*effects, after_voice=True, wait=gap))
+    return SEQ(BEAT(line), BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1)))
+
+def pocket(id, name, desc, icon, look, folder="items"):
+    """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
+    return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
+
+def score_total(scenario):
+    """The points on offer: every add_score id once (a score given in two places counts once, like the engine)."""
+    found = {}
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("type") == "add_score":
+                found[node["id"]] = node["points"]
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(scenario)
+    return sum(found.values())
+
+def check_score(scenario):
+    """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable)."""
+    total, said = score_total(scenario), scenario.get("setting", {}).get("max_score")
+    if said != total:
+        raise AssertionError(f"max_score {said} != the points on offer, {total}")
+    return total
+
+def check_views(scenario):
+    """Raise unless every object is listed by exactly one view and every view lists only objects that exist (an
+    object left out of every view is silently never drawn)."""
+    ids = [o["id"] for o in scenario.get("objects", [])]
+    listed = [oid for v in scenario.get("views", []) for oid in v.get("objects", [])]
+    missing = sorted(set(ids) - set(listed))
+    unknown = sorted(set(listed) - set(ids))
+    twice = sorted({x for x in listed if listed.count(x) > 1})
+    if missing or unknown or twice:
+        raise AssertionError(f"objects in no view: {missing}; listed but not defined: {unknown}; in two views: {twice}")
+    return len(ids)
+
+_NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+def design_prompt(design_md, heading):
+    """The picture prompt under the design doc's heading that starts with `heading` ("### 1."): the backquoted text
+    of its first "Prompt" line. `design_md` is a path or the doc's text. Raises if there is none."""
+    text = open(design_md, encoding="utf-8").read() if os.path.exists(str(design_md)) else design_md
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.startswith(heading)), None)
+    if start is None:
+        raise ValueError(f"design doc: no heading starting {heading!r}")
+    for l in lines[start + 1:]:
+        if l.startswith("#"):
+            break
+        m = re.search(r"Prompt\*{0,2}:?\*{0,2}:?\s*`([^`]+)`", l)
+        if m:
+            return m.group(1)
+    raise ValueError(f"design doc: no prompt under {heading!r}")
+
+def check_painted_keypad(prompt, widget):
+    """Raise unless a painting's prompt describes the keypad as built (the painted facts written back into the
+    prompt, ART_GUIDE -> Painted Facts): the number of keys (as a word or a digit) and every key's name (its
+    colour) must appear in it. `widget` is the puzzle_widgets entry (config.keys: [{value, label?}]). Tilly's
+    prompt once asked for six buttons while the painting, and the lock, had eight."""
+    keys = widget.get("config", {}).get("keys", [])
+    low = prompt.lower()
+    n = len(keys)
+    missing = []
+    if not (re.search(rf"\b{n}\b", low) or (n < len(_NUMBER_WORDS) and re.search(rf"\b{_NUMBER_WORDS[n]}\b", low))):
+        missing.append(f"{n} keys")
+    for name in dict.fromkeys(str(k.get("value", k.get("label", ""))).lower() for k in keys):
+        if name and name not in low:
+            missing.append(name)
+    if missing:
+        raise AssertionError(f"the prompt doesn't describe {widget.get('id')} as built: missing {', '.join(missing)}"
+                             " (rewrite the prompt in design.md to what was painted)")
+    return n
+
+# ── a day loop: parts of the day, a rotating schedule, nights ──────────────────────────────────────────────────
+class DayLoop:
+    """A multi-room game that runs on days (Isolation's pattern, declared once): each day goes through `slots`
+    (parts of the day, e.g. morning, evening, night), and the days rotate through `schedule` (what is on: yard day,
+    shower day...). Two flags hold it: `time_flag` = the slot, `sched_flag` = today's schedule entry. Rooms and
+    people open by slot and day (when()), the hero moves the clock on (to(), sleep()), and the status chip says
+    where in the loop he is (status_line()).
+
+    Why it keeps a game soft-lock free: whatever a slot or a day gates comes round again within one cycle
+    (len(slots) x len(schedule) steps, cycle()), as long as every slot has a way on (a door, a bunk) and nothing
+    else writes the two flags. Flags that matter only for a day (went out, ate) are put back at the wake (`daily`),
+    so a day's leftovers never split the rest of the game in two (and the soft-lock search stays small).
+
+        day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
+                      daily={"went_out": "false", "ate": "false"},
+                      on_enter={"morning": [SS("tray", "full"), SHOW("tray")], "night": [VIEW("cell_night")]},
+                      labels={"morning": "Morning", "evening": "Evening", "night": "Night"},
+                      day_labels={"yard": "Yard day", "showers": "Shower day"})
+        scenario["setting"]["flags"] = {**day.flags(), ...}              # the first day: morning, yard
+        I("hand", day.to("evening", SF("went_out")), day.when("morning", "yard"))   # the door, on yard days
+        I("hand", day.sleep(M("Lights out.")), day.when("night"))                   # the bunk: on to tomorrow
+        scenario["setting"]["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knock to go out")])
+
+    Effects are plain lists (splice them: [*day.to("evening"), ...]); conditions are lists for `when`.
+    """
+
+    def __init__(self, slots=("morning", "evening", "night"), schedule=("odd", "even"), time_flag="time",
+                 sched_flag="sched", daily=None, on_enter=None, on_wake=(), labels=None, day_labels=None):
+        if len(set(slots)) != len(slots) or not slots:
+            raise ValueError("DayLoop: slots must be distinct and not empty")
+        if len(set(schedule)) != len(schedule) or not schedule:
+            raise ValueError("DayLoop: schedule entries must be distinct and not empty")
+        self.slots, self.schedule = tuple(slots), tuple(schedule)
+        self.time_flag, self.sched_flag = time_flag, sched_flag
+        self.daily = dict(daily or {})
+        self.on_enter = {k: list(v) for k, v in (on_enter or {}).items()}
+        bad = set(self.on_enter) - set(self.slots)
+        if bad:
+            raise ValueError(f"DayLoop: on_enter names no slot: {sorted(bad)}")
+        self.on_wake = list(on_wake)
+        self.labels = {s: s.capitalize() for s in self.slots} | dict(labels or {})
+        self.day_labels = {d: d.capitalize() for d in self.schedule} | dict(day_labels or {})
+
+    # conditions
+    def when(self, slot=None, day=None):
+        """Conditions: the slot is `slot` (a name or a tuple of names) and today is `day` (likewise). None: any."""
+        out = []
+        for flag, val, known in ((self.time_flag, slot, self.slots), (self.sched_flag, day, self.schedule)):
+            if val is None:
+                continue
+            vals = (val,) if isinstance(val, str) else tuple(val)
+            unknown = [v for v in vals if v not in known]
+            if unknown:
+                raise ValueError(f"DayLoop.when: {unknown} not in {known}")
+            out.append(F(flag, vals[0]) if len(vals) == 1 else ANY(*[F(flag, v) for v in vals]))
+        return out
+
+    # effects
+    def flags(self, slot=None, day=None):
+        """The initial flags: the first slot of the first day (or the ones named), and the daily flags' values."""
+        return {self.time_flag: slot or self.slots[0], self.sched_flag: day or self.schedule[0], **self.daily}
+
+    def to(self, slot, *extra):
+        """Effects: move the clock to `slot` today (its on_enter effects follow), then `extra`. To go past the last
+        slot use sleep()."""
+        if slot not in self.slots:
+            raise ValueError(f"DayLoop.to: {slot!r} not in {self.slots}")
+        return [SF(self.time_flag, slot), *self.on_enter.get(slot, []), *_flat(extra)]
+
+    def next(self, *extra):
+        """Effects: on to the next slot (from the last one: the next day, as sleep()). One IF per slot."""
+        chain = None
+        for i in range(len(self.slots) - 1, -1, -1):
+            s = self.slots[i]
+            step = self.to(self.slots[i + 1]) if i + 1 < len(self.slots) else self._wake()
+            chain = [IF([F(self.time_flag, s)], step, chain)] if chain else [IF([F(self.time_flag, s)], step)]
+        return [*chain, *_flat(extra)]
+
+    def _rotate(self):
+        n = len(self.schedule)
+        if n == 1:
+            return []
+        chain = None
+        for i in range(n - 2, -1, -1):
+            step = [SF(self.sched_flag, self.schedule[i + 1])]
+            chain = [IF([F(self.sched_flag, self.schedule[i])], step, chain or [SF(self.sched_flag, self.schedule[0])])]
+        return chain
+
+    def _wake(self):
+        return [*[SF(k, v) for k, v in self.daily.items()], *self._rotate(), *self.to(self.slots[0])[:1],
+                *self.on_wake, *self.on_enter.get(self.slots[0], [])]
+
+    def sleep(self, *extra):
+        """Effects: the night is over: the daily flags are put back, the schedule turns to the next day, the clock
+        goes to the first slot (its on_enter, after the `on_wake` effects), then `extra` (the morning's lines)."""
+        return [*self._wake(), *_flat(extra)]
+
+    # the plan
+    def cycle(self):
+        """Every (slot, day) in the order the loop visits them, starting from the first: one full cycle."""
+        return [(s, d) for d in self.schedule for s in self.slots]
+
+    def tomorrow(self, day):
+        return self.schedule[(self.schedule.index(day) + 1) % len(self.schedule)]
+
+    def status_line(self, extra=(), tomorrow_from=None, goals=(), sep=" · ", tomorrow_labels=None):
+        """setting.status_line entries for the loop: "Morning · Yard day" for every slot and day; from the slot
+        `tomorrow_from` on (e.g. "evening"), "Evening · Tomorrow: showers" instead, so a wait never looks like a
+        mistake. `extra`: (conditions, text) pairs added to a slot's text when they hold ("Morning · Yard day:
+        knock to go out"), checked first. `goals`: (conditions, text) pairs, the furthest goal first; each entry is
+        repeated per goal with " · <goal>" after it, so the chip also says what to do next. `tomorrow_labels`
+        ({day: text}) words the "Tomorrow:" part (default: the day label in lower case)."""
+        tl = {d: self.day_labels[d].lower() for d in self.schedule} | dict(tomorrow_labels or {})
+        later = self.slots[self.slots.index(tomorrow_from):] if tomorrow_from else ()
+        base = []
+        for s in self.slots:
+            for d in self.schedule:
+                when = self.when(s, d)
+                text = (f"{self.labels[s]}{sep}Tomorrow: {tl[self.tomorrow(d)]}"
+                        if s in later else f"{self.labels[s]}{sep}{self.day_labels[d]}")
+                for conds, more in extra:
+                    base.append({"when": when + list(conds), "text": f"{text}: {more}"})
+                base.append({"when": when, "text": text})
+        # extra entries first (more specific), keeping slot order
+        base.sort(key=lambda e: 0 if len(e["when"]) > 2 else 1)
+        out = [{"when": list(g) + e["when"], "text": f"{e['text']}{sep}{t}"} for g, t in goals for e in base]
+        return out + base
+
+def _flat(effects):
+    out = []
+    for e in effects:
+        out.extend(e if isinstance(e, (list, tuple)) else [e])
+    return out
 
 # ── patching (prefer declaring at the object) ────────────────────────────────────────────────────────────────────
 def patch(things, test, fn, min_hits=1, what="patch"):

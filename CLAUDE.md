@@ -101,7 +101,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
@@ -330,7 +330,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
   - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
   - No close-up repeats (short take and thanks cut from existing takes); the drawing item points to the writing on its back.
   - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour); `advkit.refs.true_size(scale_at=)`.
-- **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the shelf-reach and petting poses (true-size references `sprites/raw/ref_shelf_reach.png`, `ref_pet_biscuit.png`), real foley.
+- **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the shelf-reach and petting poses, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.

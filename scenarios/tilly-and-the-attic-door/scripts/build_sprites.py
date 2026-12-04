@@ -99,43 +99,16 @@ for name, out, keep in [('tilly_idle_raw', 'tilly_idle', None), ('tilly_walk_raw
         im = loop
     im.save(f'sprites/{out}.png'); print(out, im.width // W, 'frames', W, 'x', H)
 
-# Talking frames: the mouths from the talk sheet, blended onto idle frame 0
-import cv2
+# Talking frames: the mouths from the talk sheet, blended onto idle frame 0 (advkit.sprites.blend_mouths: each talk
+# frame's face lined up on the idle face's eyes and nose, then only the mouth ellipse copied across)
+import cv2, os, sys  # noqa: E401
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import sprites as S  # noqa: E402
 idle = np.asarray(Image.open('sprites/tilly_idle.png'))[:, :307].astype(float)
 fr, anc = figure_frames('tilly_talk_raw')
-gi = cv2.cvtColor(idle[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-# face template from the idle frame: eyes and nose (no mouth)
-MX, MY = 150, 150
-res = []
-for k, f in enumerate(fr):
-    A = np.asarray(f).astype(float)
-    best = None
-    for s in np.linspace(0.8, 1.25, 46):
-        Ar = cv2.resize(A, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-        g = cv2.cvtColor(Ar[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-        tpl = gi[MY-75:MY-15, MX-60:MX+60]
-        if g.shape[0] < tpl.shape[0] or g.shape[1] < tpl.shape[1]: continue
-        m = cv2.matchTemplate(g[:int(g.shape[0]*0.45)], tpl, cv2.TM_CCOEFF_NORMED)
-        _, v, _, loc = cv2.minMaxLoc(m)
-        if best is None or v > best[0]: best = (v, s, loc)
-    res.append((best, Ar))
-out = []
-H, W = idle.shape[:2]
-yy, xx = np.mgrid[0:H, 0:W]
-for k, f in enumerate(fr):
-    (v, s, loc), _ = res[k]
-    A = cv2.resize(np.asarray(f).astype(float), None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    dx, dy = (MX-60) - loc[0], (MY-75) - loc[1]
-    canvas = np.zeros_like(idle)
-    h, w = A.shape[:2]
-    x0, y0 = max(0, dx), max(0, dy); x1, y1 = min(W, dx+w), min(H, dy+h)
-    canvas[y0:y1, x0:x1] = A[y0-dy:y1-dy, x0-dx:x1-dx]
-    d = ((xx-(MX+2))/42)**2 + ((yy-(MY+3))/24)**2
-    m = np.clip((1.0 - d) / 0.35, 0, 1)[..., None]
-    o = idle.copy(); o[..., :3] = canvas[..., :3]*m + idle[..., :3]*(1-m)
-    out.append(o)
-order = [None, 3, 1, 2]      # closed (the idle frame itself), oo, oh, ah: columns by how open the mouth is
-talk_sheet = np.concatenate([idle if k is None else out[k] for k in order], 1)
+MOUTH = (150, 150)           # her mouth in idle frame 0
+talk, matches = S.blend_mouths(idle, fr, MOUTH, order=[None, 3, 1, 2])   # closed (the idle frame), oo, oh, ah
+talk_sheet = np.concatenate(talk, 1)
 Image.fromarray(talk_sheet.clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/tilly_talk.png'); print('tilly_talk 4 frames')
 
 
@@ -308,37 +281,10 @@ print('tilly_ride', len(order), 'steps', FW, 'x', FH, 'scale', round(960 / IW, 4
 figs = [f for f, _ in components('tilly_sit_raw')]
 loop_sheet(figs, [0, 0, 0, 1, 2, 1, 2, 0, 0, 3, 3], 'tilly_sit', anchor=top_anchor)   # her head stays put; only the legs swing
 
-# ...and talking while she sits: the standing face's four mouths (out[k], lined up on idle frame 0 above) placed on
+# ...and talking while she sits: the standing face's four mouths (talk[k], lined up on idle frame 0 above) placed on
 # her sitting face. The sitting frames are lined up on her head, so one placement fits every column.
 # tilly_sit_talk.png: the same 11 columns, 4 rows (closed, oo, oh, ah); see sprite.talk.
-sit = np.asarray(Image.open('sprites/tilly_sit.png')).astype(float)
-SW = sit.shape[1] // 11; SH = sit.shape[0]
-g0 = cv2.cvtColor(sit[:, :SW, :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-best = None
-for s in np.linspace(0.75, 1.3, 56):                  # where her standing face sits on the sitting face
-    I = cv2.resize(gi, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    tpl = I[int((MY - 75) * s):int((MY - 15) * s), int((MX - 60) * s):int((MX + 60) * s)]
-    m = cv2.matchTemplate(g0[:int(SH * 0.45)], tpl, cv2.TM_CCOEFF_NORMED)
-    _, v, _, loc = cv2.minMaxLoc(m)
-    if best is None or v > best[0]: best = (v, s, loc)
-v, s3, loc3 = best
-dx = loc3[0] - int((MX - 60) * s3); dy = loc3[1] - int((MY - 75) * s3)
-mx, my = MX * s3 + dx, MY * s3 + dy
-yy2, xx2 = np.mgrid[0:SH, 0:SW]
-d = ((xx2 - (mx + 2 * s3)) / (42 * s3)) ** 2 + ((yy2 - (my + 3 * s3)) / (24 * s3)) ** 2
-mask = np.clip((1.0 - d) / 0.35, 0, 1)[..., None]
-rows_out = [sit]
-for k in (3, 1, 2):                                    # oo, oh, ah
-    Mk = cv2.resize(out[k], None, fx=s3, fy=s3, interpolation=cv2.INTER_AREA)
-    canvas = np.zeros((SH, SW, 4))
-    h, w = Mk.shape[:2]
-    x0, y0 = max(0, dx), max(0, dy); x1, y1 = min(SW, dx + w), min(SH, dy + h)
-    canvas[y0:y1, x0:x1] = Mk[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
-    row = sit.copy()
-    for c in range(11):
-        cell = row[:, c * SW:(c + 1) * SW]
-        cell[..., :3] = canvas[..., :3] * mask + cell[..., :3] * (1 - mask)
-    rows_out.append(row)
+rows_out, v, s3 = S.mouths_onto('sprites/tilly_sit.png', 11, idle, talk[1:], MOUTH)
 Image.fromarray(np.concatenate(rows_out, 0).clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/source/tilly_sit_talk.png')
 print('tilly_sit_talk 11 x 4, face match', round(v, 2), 'scale', round(s3, 3))
 

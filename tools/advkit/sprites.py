@@ -13,8 +13,12 @@ The pipeline, in the order a build script uses it:
     8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits;
                   align_edit() lines a re-rendered edit up with the original, state_sprite() cuts what it changed),
                   decal() (a flat thing laid on the floor in the room's perspective: scratches, a rug, a puddle)
-    9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
+    9. talking    blend_mouths(): generated talking frames' mouths lined up and blended onto the idle frame (only the
+                  mouth moves); mouths_onto(): the same mouths on another pose sheet (sitting, riding);
+                  talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
    10. light      room_colour(painting, box) + shade_to(frame, colour): grade a figure toward the shade it sits in
+   11. idle life  pulse(), flicker() (a painted light breathing or stuttering, cut from the painting), drip(),
+                  motes() (drawn a pixel at a time) + idle_sheet(): sheet, sprite block and position in one call
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -37,7 +41,8 @@ __all__ = [
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
     "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
-    "talk_overlay", "room_colour", "shade_to",
+    "talk_overlay", "blend_mouths", "mouths_onto", "mouth_mask", "face_box", "room_colour", "shade_to",
+    "pulse", "flicker", "FLICKER", "drip", "motes", "idle_sheet",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -646,6 +651,273 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
         save(sheet, out)
         spec = {"file": out, **spec}
     return sheet, spec
+
+
+def _float_rgba(src):
+    if isinstance(src, str):
+        return np.asarray(Image.open(src).convert("RGBA")).astype(float)
+    a = np.asarray(src)
+    if a.ndim == 3 and a.shape[2] == 3:
+        a = np.dstack([a, np.full(a.shape[:2], 255, a.dtype)])
+    return a.astype(float)
+
+
+def mouth_mask(shape, centre, radius, feather=0.35):
+    """A soft ellipse (h, w, 1) of weights 0..1: 1 well inside the ellipse of `radius` (rx, ry) around `centre`
+    (x, y), falling to 0 at its edge over the outer `feather` of it. The blend weight blend_mouths() uses."""
+    h, w = shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = ((xx - centre[0]) / radius[0]) ** 2 + ((yy - centre[1]) / radius[1]) ** 2
+    return np.clip((1.0 - d) / feather, 0, 1)[..., None]
+
+
+def face_box(mouth, radius=(42, 24)):
+    """The default face template for blend_mouths(): the eyes and nose band above the mouth, without the mouth
+    (x0, y0, x1, y1): 5 mouth-heights wide, from 3.1 to 0.6 mouth-heights above it."""
+    mx, my = mouth
+    ry = radius[1]
+    return (int(round(mx - 2.5 * ry)), int(round(my - 3.125 * ry)), int(round(mx + 2.5 * ry)),
+            int(round(my - 0.625 * ry)))
+
+
+def _gray(a):
+    import cv2
+    return cv2.cvtColor(np.asarray(a)[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
+
+
+def _paste_shifted(A, shape, dx, dy):
+    """A (h, w, c) on a zero canvas of `shape`, its top-left at (dx, dy) (clipped)."""
+    H, W = shape[:2]
+    canvas = np.zeros((H, W, A.shape[2]))
+    h, w = A.shape[:2]
+    x0, y0 = max(0, dx), max(0, dy)
+    x1, y1 = min(W, dx + w), min(H, dy + h)
+    if x1 > x0 and y1 > y0:
+        canvas[y0:y1, x0:x1] = A[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+    return canvas
+
+
+def blend_mouths(base, talk_frames, mouth, radius=(42, 24), offset=(2, 3), feather=0.35, box=None,
+                 face_frac=0.45, scales=None, order=None):
+    """A talking sheet's frames from one still frame: each talk frame's mouth, blended onto `base`.
+
+    Generated talking frames never line up with the hero's idle frame (the head moves, the size drifts), and a
+    talking sheet made of them makes the whole face swim while the hero speaks. This lines every talk frame's face
+    up with the base face and copies only the mouth across, so only the mouth moves:
+
+      1. the face template is the base's eyes and nose (`box`, x0, y0, x1, y1 in the base; default face_box(mouth,
+         radius): the band above the mouth, the mouth left out so the open mouths still match);
+      2. each talk frame is resized over `scales` (default 0.8 to 1.25 in 46 steps) and the template is searched for
+         in its top `face_frac` (cv2.matchTemplate, normalised correlation); the best scale and place win;
+      3. the frame, so scaled and shifted, is blended into the base inside a soft ellipse of `radius` (rx, ry)
+         around `mouth` + `offset` (mouth_mask, `feather`).
+
+    base: the idle frame (RGBA array or path; RGB gets alpha 255); talk_frames: the talking frames (arrays, PIL
+    images or paths), any size and scale. `mouth` is the mouth's centre (x, y) in the base.
+    order: the output columns, as indices into talk_frames with None for the base itself (e.g. [None, 3, 1, 2]:
+    closed, oo, oh, ah, by how open the mouth is). Default: [None, 0, 1, ...].
+    Returns (frames, matches): float RGBA arrays the size of base, one per `order` entry, and the (score, scale)
+    of every talk frame's face match (a score under about 0.6 means the face wasn't found: check that frame)."""
+    import cv2
+    base = _float_rgba(base)
+    talk = [_float_rgba(f) for f in talk_frames]
+    x0, y0, x1, y1 = box or face_box(mouth, radius)
+    tpl = _gray(base)[y0:y1, x0:x1]
+    scales = np.linspace(0.8, 1.25, 46) if scales is None else scales
+    weights = mouth_mask(base.shape, (mouth[0] + offset[0], mouth[1] + offset[1]), radius, feather)
+    blended, matches = [], []
+    for A in talk:
+        best = None
+        for s in scales:
+            g = _gray(cv2.resize(A, None, fx=s, fy=s, interpolation=cv2.INTER_AREA))
+            if g.shape[0] < tpl.shape[0] or g.shape[1] < tpl.shape[1]:
+                continue
+            m = cv2.matchTemplate(g[:int(g.shape[0] * face_frac)], tpl, cv2.TM_CCOEFF_NORMED)
+            _, v, _, loc = cv2.minMaxLoc(m)
+            if best is None or v > best[0]:
+                best = (v, s, loc)
+        if best is None:
+            raise ValueError("blend_mouths: a talk frame is smaller than the face template at every scale")
+        v, s, loc = best
+        Ar = cv2.resize(A, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        canvas = _paste_shifted(Ar, base.shape, x0 - loc[0], y0 - loc[1])
+        o = base.copy()
+        o[..., :3] = canvas[..., :3] * weights + base[..., :3] * (1 - weights)
+        blended.append(o)
+        matches.append((float(v), float(s)))
+    order = [None] + list(range(len(talk))) if order is None else order
+    return [base if k is None else blended[k] for k in order], matches
+
+
+def mouths_onto(sheet, columns, base, mouth_frames, mouth, radius=(42, 24), offset=(2, 3), feather=0.35, box=None,
+                face_frac=0.45, scales=None):
+    """Talking rows for another sheet of the same hero (sitting, kneeling, riding), from the mouths blend_mouths()
+    lined up on `base`: the base face is found on the sheet's first frame (the base resized over `scales`, default
+    0.75 to 1.3 in 56 steps, its face template searched for in the frame's top `face_frac`), then each mouth frame,
+    resized and placed the same way, is blended into EVERY column inside the scaled ellipse. The sheet's frames must
+    be lined up on the head (one placement fits all columns).
+
+    sheet: the pose sheet (RGBA array or path), `columns` frames in one row. base, mouth, radius, offset, feather,
+    box: as passed to blend_mouths(); mouth_frames: its non-base outputs (e.g. oo, oh, ah).
+    Returns (rows, score, scale): float RGBA rows [the sheet itself, one row per mouth frame], ready to stack
+    with np.concatenate(rows, 0) for a `sprite.talk` sheet (or to cut down with talk_overlay)."""
+    import cv2
+    sh = _float_rgba(sheet)
+    SH, SW = sh.shape[0], sh.shape[1] // columns
+    g0 = _gray(sh[:, :SW])
+    gi = _gray(_float_rgba(base))
+    x0, y0, x1, y1 = box or face_box(mouth, radius)
+    scales = np.linspace(0.75, 1.3, 56) if scales is None else scales
+    best = None
+    for s in scales:
+        I = cv2.resize(gi, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        tpl = I[int(y0 * s):int(y1 * s), int(x0 * s):int(x1 * s)]
+        m = cv2.matchTemplate(g0[:int(SH * face_frac)], tpl, cv2.TM_CCOEFF_NORMED)
+        _, v, _, loc = cv2.minMaxLoc(m)
+        if best is None or v > best[0]:
+            best = (v, s, loc)
+    v, s, loc = best
+    dx, dy = loc[0] - int(x0 * s), loc[1] - int(y0 * s)
+    mx, my = mouth[0] * s + dx, mouth[1] * s + dy
+    weights = mouth_mask((SH, SW), (mx + offset[0] * s, my + offset[1] * s), (radius[0] * s, radius[1] * s), feather)
+    rows = [sh]
+    for f in mouth_frames:
+        canvas = _paste_shifted(cv2.resize(_float_rgba(f), None, fx=s, fy=s, interpolation=cv2.INTER_AREA),
+                                (SH, SW), dx, dy)
+        row = sh.copy()
+        for c in range(columns):
+            cell = row[:, c * SW:(c + 1) * SW]
+            cell[..., :3] = canvas[..., :3] * weights + cell[..., :3] * (1 - weights)
+        rows.append(row)
+    return rows, float(v), float(s)
+
+
+# ── idle life: small loops that keep a still room alive ─────────────────────────────────────────────────────────
+#
+# A room with nothing moving between actions reads as a picture (the validator warns under 2 moving things). These
+# make the usual fixes in one call each, from the painting itself (pulse, flicker) or drawn one pixel at a time
+# (drip, motes), so nothing new has to be painted. Work in the PAINTING's own pixels: a painterly 1920x1080 file as
+# is, a pixel-art room on its game grid (advkit.pixgrid, or arr[k//2::k, k//2::k] for a clean k-times upscale).
+# Each returns a list of RGBA frames; idle_sheet() saves them as one row and gives the sprite block and position.
+# Flat colours stay flat (every pixel of one colour is scaled by the same factor), so pixel art stays pixel art.
+
+def _box_crop(painting, box):
+    p = load_rgb(painting) if isinstance(painting, str) else np.asarray(painting)[..., :3]
+    x0, y0, x1, y1 = [int(v) for v in box]
+    return p[y0:y1, x0:x1].astype(float)
+
+
+def _light_mask(crop, mask, threshold):
+    if mask is not None:
+        return np.asarray(mask, bool)
+    lum = crop @ np.array([0.299, 0.587, 0.114])
+    if threshold is None:                                    # the brighter half of the box's range of light
+        lo, hi = np.percentile(lum, 5), np.percentile(lum, 99.5)
+        threshold = (lo + hi) / 2 if hi > lo else -1
+    return lum >= threshold
+
+
+def _relit(crop, on, factor, tint):
+    f = np.zeros(crop.shape[:2] + (4,), np.uint8)
+    rgb = crop * factor
+    if tint is not None and factor > 1:                     # brightening leans toward the light's colour
+        t = np.array(tint[:3], float)
+        rgb = rgb + (factor - 1) * (t - crop) * 0.5
+    f[on, :3] = np.clip(np.round(rgb[on]), 0, 255).astype(np.uint8)
+    f[on, 3] = 255
+    return f
+
+
+def pulse(painting, box, frames=8, amount=0.25, mask=None, threshold=None, tint=None):
+    """A painted light breathing: the lit pixels inside `box` (x0, y0, x1, y1 in the painting's pixels) brighten and
+    dim on a sine, `amount` either way (0.15-0.3 reads as alive, not as a fault). Frame 0 is the painting exactly,
+    so the loop starts seamless. `mask` (bool, the box's size) picks the pixels; default: those brighter than halfway
+    between the box's dark and its light (or luminance >= `threshold`). `tint` (RGB) pulls the bright beats toward the light's colour. A glowing panel,
+    a furnace mouth, a monitor, embers."""
+    crop = _box_crop(painting, box)
+    on = _light_mask(crop, mask, threshold)
+    return [_relit(crop, on, 1 + amount * np.sin(2 * np.pi * i / frames), tint) for i in range(frames)]
+
+
+FLICKER = "mmnmmommommnonmmonqnmmo"      # the classic fluorescent-tube pattern: a = dark, m = as painted, z = double
+
+def flicker(painting, box, pattern=FLICKER, amount=0.6, mask=None, threshold=None, tint=None):
+    """A painted light that stutters: one frame per letter of `pattern` ('a' dark, 'm' as painted, 'z' twice as
+    bright; FLICKER is a tired tube, "mmamammmmammamamaaamammma" a dying one), each step's deviation from 'm'
+    scaled by `amount`. Same box, mask and tint as pulse(). Run it at frame_rate 8-10."""
+    crop = _box_crop(painting, box)
+    on = _light_mask(crop, mask, threshold)
+    out = []
+    for c in pattern.lower():
+        raw = (ord(c) - ord("a")) / 12.0
+        out.append(_relit(crop, on, 1 + amount * (raw - 1), tint))
+    return out
+
+
+def drip(height, frames=16, colour=(150, 170, 182), highlight=(215, 228, 235), width=9, swell=9, splash=2):
+    """A drop swelling under a pipe joint, falling (faster and faster) and splashing: one-pixel art in a box
+    `width` x `height` whose top-centre is the joint and bottom row the floor. `swell` frames of swelling,
+    `splash` of splash, the rest falling. Sample `colour` from the wet floor or the pipe (room_colour) so it belongs."""
+    def put(f, x, y, rgb):
+        if 0 <= x < width and 0 <= y < height:
+            f[y, x] = (*[int(v) for v in rgb[:3]], 255)
+    fall = max(1, frames - swell - splash)
+    cx = width // 2
+    out = []
+    for i in range(frames):
+        f = np.zeros((height, width, 4), np.uint8)
+        if i < swell:
+            put(f, cx, 2, colour)
+            if i >= swell // 3: put(f, cx, 3, colour)
+            if i >= 2 * swell // 3: put(f, cx, 4, highlight)
+        elif i < swell + fall:
+            k = i - swell
+            y = min(4 + int((k + 1) ** 2 * (height - 8) / fall ** 2), height - 3)
+            put(f, cx, y, highlight); put(f, cx, y - 1, colour)
+        else:
+            k = i - swell - fall
+            put(f, cx - 1 - k, height - 2 - k, highlight); put(f, cx + 1 + k, height - 2 - k, highlight)
+            put(f, cx, height - 1, colour)
+        out.append(f)
+    return out
+
+
+def motes(size, count=7, frames=16, colour=(255, 244, 214), alpha=150, seed=0, orbit=(3, 3)):
+    """Dust turning in a shaft of light (or snow at a window, spores, embers: pick `colour`): `count` single-pixel
+    specks in a box of `size` (w, h), each circling slowly on its own small orbit (up to `orbit` px) and winking out
+    one frame in eight. Seeded, so a rebuild makes the same sheet."""
+    rng = np.random.default_rng(seed)
+    w, h = size
+    specks = [(rng.uniform(orbit[0], w - orbit[0]), rng.uniform(orbit[1], h - orbit[1]), rng.integers(1, orbit[0] + 1),
+               rng.integers(1, orbit[1] + 1), rng.uniform(0, 2 * np.pi), rng.integers(0, 8)) for _ in range(count)]
+    out = []
+    for i in range(frames):
+        f = np.zeros((h, w, 4), np.uint8)
+        t = 2 * np.pi * i / frames
+        for x, y, rx, ry, ph, tw in specks:
+            if (i + tw) % 8 == 0:
+                continue
+            px, py = int(round(x + rx * np.cos(t + ph))), int(round(y + ry * np.sin(t + ph)))
+            if 0 <= px < w and 0 <= py < h:
+                f[py, px] = (*colour[:3], alpha)
+        out.append(f)
+    return out
+
+
+def idle_sheet(frames, out, box, image_size, frame_rate=6, file=None, **kw):
+    """Save idle-life frames as one row at `out` and return (sprite, (x, y)): the object `sprite` block (advkit.scenario
+    .sprite fields: file, frame size, columns, frame_rate, scale = 960 / painting width, so one sheet pixel is one
+    painting pixel) and the object position, the box's bottom-centre in the 960x720 space. `box` is where frame 0
+    goes in the painting (x0, y0 [, x1, y1]); `image_size` the painting's (w, h) in the same pixels. kw goes into
+    the block (e.g. pass_through=True, which an idle loop almost always wants)."""
+    h, w = frames[0].shape[:2]
+    save(np.concatenate(frames, 1), out)
+    W, H = image_size
+    x0, y0 = box[0], box[1]
+    spr = {"file": file or out, "frame_width": int(w), "frame_height": int(h), "columns": len(frames), "rows": 1,
+           "frame_rate": frame_rate, "scale": round(960 / W, 4)}
+    spr.update(kw)
+    return spr, (round((x0 + w / 2) * 960 / W, 1), round((y0 + h) * 720 / H, 1))
 
 
 def decal(flat, quad, nearest=True):

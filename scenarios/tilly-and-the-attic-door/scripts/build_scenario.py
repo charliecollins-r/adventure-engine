@@ -22,8 +22,9 @@ Art numbers (frame sizes, scales, anchors) are what scripts/build_sprites.py, bu
 build_chest_lift.py print. Voice clips are audio/voice/<name>.mp3, recorded in Aspyn (ElevenLabs).
 
 Every helper is advkit's (obj, prop, I, U, item, SEQ/BEAT, play_pose, TRAVERSE, H...): nothing here a builder would
-have to copy. The few local ones are this game's conventions: SAY (a line in her voice, by clip name), art (a sprite
-at the painting's scale) and OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SEQ beats
+have to copy, LINE, THEN, pocket and the score and view checks included. The few local ones are this game's
+conventions: SAY and THEN (LINE and THEN with her voices.json), art (a sprite at the painting's scale) and
+OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SEQ beats
 that wait for the voice (after_voice) or land at a mark inside it (at_voice, audio/voice/marks.json): no delay here is
 timed to a recording.
 """
@@ -36,6 +37,7 @@ sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.scenario import (  # noqa: E402
     M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, SCORE, ANIM, SEQ, BEAT, TRAVERSE, play_pose,
     F, NF, ST, HAS, NHAS, INV, ANY, ALL, I, U, obj, prop, item, combo, H, sprite, light, write_json,
+    LINE, THEN as _THEN, pocket, check_score, check_views,
 )
 from advkit import voice as voicekit  # noqa: E402
 
@@ -61,23 +63,14 @@ def V(name):
     return f"audio/voice/{name}.mp3"
 
 def SAY(text, voice=None, lock=False):
-    """A line Tilly says. voice= the clip name; lock=True keeps clicks off the picture while it plays (a line the
-    player must hear: the opening, the ride, the tug, the catch). Every line is centred at the bottom (the owner)."""
-    d = M(text, voice=V(voice)) if voice else M(text)
-    if lock:
-        d["lock_input"] = True
-    return d
-
-def voiced(line):
-    """Whether a line has a recording (its own voice=, or one voices.json will attach by its exact text)."""
-    return bool(line.get("voice") or line.get("text") in VOICES)
+    """A line Tilly says (advkit LINE: voice= the clip name under audio/voice/; lock=True keeps clicks off the
+    picture while it plays). Every line is centred at the bottom (the owner)."""
+    return LINE(text, voice, lock)
 
 def THEN(line, *effects, gap=0.4):
-    """Her line, then `effects` once it has been said: after its recording ends (plus `gap`), or, unvoiced, after its
-    reading time (advkit.voice.reading_seconds, the engine's own estimate). Never a number timed to a clip."""
-    if voiced(line):
-        return SEQ(BEAT(line), BEAT(*effects, after_voice=True, wait=gap))
-    return SEQ(BEAT(line), BEAT(*effects, wait=round(voicekit.reading_seconds(line["text"]) + gap, 1)))
+    """Her line, then `effects` once it has been said (advkit THEN: after the recording, or its reading time; a line
+    voices.json will voice counts as voiced)."""
+    return _THEN(line, *effects, voices=VOICES, gap=gap)
 
 def art(file, w, h, columns=1, fps=0, scale=0.6977, **kw):
     """A pass-through sprite block. 0.6977 is the painting's scale (1376 px wide drawn at 960)."""
@@ -455,9 +448,7 @@ objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit
 
 
 # ── 4. items, the combination, the colour lock ───────────────────────────────────────────────────────────────────
-def pocket(id, name, desc, icon, look):
-    """advkit's item with its art in items/<id>.png (and a built-in icon as a fallback)."""
-    return item(id, name, desc, look, icon=icon, icon_file=f"items/{id}.png")
+# pocket(): advkit's item with its art in items/<id>.png (and a built-in icon as a fallback)
 
 # Grandpa's note on the back of his drawing: found by looking at the drawing in her items (pinned in the journal);
 # a player who never looks gets it on the win card (WIN_CARD_NOTE)
@@ -849,21 +840,8 @@ scenario = {
 
 
 # ── checks, then write ───────────────────────────────────────────────────────────────────────────────────────────
-def _scores(node, out):
-    if isinstance(node, dict):
-        if node.get("type") == "add_score":
-            out[node["id"]] = node["points"]
-        for v in node.values():
-            _scores(v, out)
-    elif isinstance(node, list):
-        for v in node:
-            _scores(v, out)
-    return out
-
-_total = sum(_scores(scenario, {}).values())
-assert setting["max_score"] == _total, f"max_score {setting['max_score']} != the points on offer, {_total}"
-_ids = [o["id"] for o in objects]
-assert sorted(_ids) == sorted(attic["objects"] + chest_closeup["objects"]), "an object is missing from its view"
+check_score(scenario)      # max_score is exactly the points on offer
+check_views(scenario)      # every object in its view
 
 # Lines recorded after their text was written get their clips by exact text (VOICES, read at the top)
 voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voice")))

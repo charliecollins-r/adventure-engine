@@ -8,12 +8,16 @@
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py scenario         # scenario.json from build_scenario.py
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings) and
                                                                                  # every sound on the loudness table
-    python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, then rebuild scenario.json
-                                                                                 # in a temp dir: exit 1 if it drifted
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, the attic prompt against the
+                                                                                 # lock (painted facts), then rebuild
+                                                                                 # scenario.json in a temp dir: exit 1 if
+                                                                                 # it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py play [dir]       # playthrough, tour, audio, script
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # the adventure package, under 10 MB
-    python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json:
+                                                                                 # masks, references, RUNBOOK.md, an HTML page
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
 The art and sound steps run every script in the order their inputs need (see scripts/README.md for what each reads
@@ -92,11 +96,27 @@ def readme_lists_every_script():
         sys.exit(1)
     print(f'\n  scripts/README.md: names all {len(names)} scripts')
 
+def painted_facts():
+    """The painted facts written back into the prompts (ART_GUIDE -> Painted Facts): the attic's prompt in design.md
+    must describe the colour lock as built (its key count and every colour), or the doc no longer describes the game
+    the next builder copies. Exits 1 on a miss."""
+    import json
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from advkit.scenario import design_prompt, check_painted_keypad
+    scn = json.load(open(os.path.join(SCN, 'scenario.json'), encoding='utf-8'))
+    lock = next(w for w in scn['puzzle_widgets'] if w['id'] == 'color_lock')
+    try:
+        n = check_painted_keypad(design_prompt(os.path.join(SCN, 'design.md'), '### 1.'), lock)
+    except AssertionError as e:
+        sys.exit(f'\n  design.md: {e}')
+    print(f'\n  design.md: the attic prompt paints the lock as built ({n} keys, every colour)')
+
 def check_strict():
-    """The README check, the validator, then scenario.json rebuilt into a temp dir and compared with the committed
-    file. Writes nothing in the repo; exits 1 on drift (someone hand-edited the JSON: move the edit into
-    build_scenario.py)."""
+    """The README check, the painted facts, the validator, then scenario.json rebuilt into a temp dir and compared
+    with the committed file. Writes nothing in the repo; exits 1 on drift (someone hand-edited the JSON: move the
+    edit into build_scenario.py)."""
     readme_lists_every_script()
+    painted_facts()
     check()
     read = lambda f: open(f, encoding='utf-8').read() if os.path.exists(f) else ''
     with tempfile.TemporaryDirectory() as tmp:
@@ -141,8 +161,17 @@ def play(out=None):
 def pack():
     run(['node', 'tools/pack-scenario.mjs', REL])
 
-STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play}
-ALL = ['art', 'audio', 'scenario', 'check', 'prove']
+# The owner's runbook (tools/advkit/runbook.py): every open ask in scripts/runbook.json, its masks and true-size
+# references made fresh, her unvoiced lines gathered into one batch. RUNBOOK.md is committed (pictures by path); the
+# self-contained page and the dashboard cards go to playthrough-out/ (send or publish the page).
+def runbook():
+    out = os.path.join(ROOT, 'playthrough-out', ID)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--md', 'RUNBOOK.md',
+         '--html', os.path.join(out, 'runbook.html'), '--cards', os.path.join(out, 'runbook_cards.json')], cwd=SCN)
+
+STEPS = {'art': art, 'audio': audio, 'repro': repro, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack,
+         'play': play, 'runbook': runbook}
+ALL = ['art', 'audio', 'scenario', 'check', 'prove', 'runbook']
 
 if __name__ == '__main__':
     args = sys.argv[1:]

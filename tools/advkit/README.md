@@ -20,10 +20,11 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json` |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talk overlays (painterly sprites) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`); a day loop (`DayLoop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`pulse`, `flicker`, `drip`, `motes`, `idle_sheet`) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
+| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines into one batch of takes, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
@@ -81,6 +82,45 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
   screen, kept because Isolation's generator uses it.
+
+### Showcase conventions (Tilly's, shared)
+
+```python
+SAY = lambda text, clip=None, lock=False: LINE(text, clip, lock)    # a line by clip name: audio/voice/<clip>.mp3
+THEN(SAY("I did it!", "lock_open", lock=True), SS("door", "open"), voices=VOICES)   # the deed once the line is said
+pocket("magnet", "Horseshoe Magnet", "A red magnet.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
+check_score(scenario); check_views(scenario)                        # max_score == the points; every object in a view
+check_painted_keypad(design_prompt("design.md", "### 1."), lock)    # the room's prompt paints the keypad as built
+```
+
+`THEN` waits for the recording (`after_voice`) when the line is voiced (its own `voice`, or its text in `voices`,
+the voices.json map `voice.attach` will apply), else for its reading time: never a delay timed to a clip.
+`check_painted_keypad` raises unless the prompt names the key count (word or digit) and every key's colour: run it in
+`make.py check --strict` so a painting's facts are written back into its prompt (ART_GUIDE -> Painted Facts).
+
+### A day loop: `DayLoop`
+
+A game that runs on days (Isolation's morning, evening and night, yard days and shower days) declared once:
+
+```python
+day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
+              daily={"went_out": "false"},                           # put back at every wake
+              on_enter={"night": [VIEW("cell_night")]}, on_wake=[VIEW("cell"), SS("tray", "full")],
+              labels={"morning": "Morning", "evening": "Evening", "night": "Night"},
+              day_labels={"yard": "Yard day", "showers": "Shower day"})
+setting["flags"] = {**day.flags(), "other": "false"}                 # morning of a yard day
+I("hand", DLG("Yard?", [CH("Yard.", [*day.to("evening", SF("went_out")), VIEW("yard")])]), day.when("morning", "yard"))
+I("hand", day.sleep(M("Six a.m. The count.")), day.when("night"))   # the bunk: tomorrow, schedule turned
+I("hand", day.next(), day.when(("morning", "evening")))               # a clock that only goes on
+setting["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knock to go out")],
+                                         tomorrow_from="evening", goals=[([F("bribed")], "Signal the pines")])
+```
+
+`when(slot, day)` is the gate (a name or a tuple of names, None = any), `to(slot)` moves the clock within the day,
+`sleep()` ends it (daily flags back, the schedule turned, the first slot's `on_enter` after `on_wake`), `next()`
+does whichever comes next, `cycle()` lists every (slot, day) the loop visits. The soft-lock property it keeps (and its
+test proves): from any point, every slot-and-day gate opens again within one cycle, provided every slot has a way on
+and nothing else writes the two flags.
 
 ### The cue pass: sounds in one table
 
@@ -172,7 +212,15 @@ S.save(sheet, "sprites/hero_walk.png")
 ```
 `S.paste(cell, f, x, y)` alpha-pastes in place.
 
-**9. Talking.** Cut a full talking sheet (the sheet again per mouth shape) down to the mouth patches for a sprite's
+**9. Talking.** Generated talking frames never line up with the idle frame (the head moves, the size drifts), so
+blend only their mouths onto it after lining the faces up (template matching on the eyes and nose):
+```python
+talk, matches = S.blend_mouths(idle_frame, talk_frames, mouth=(150, 150), order=[None, 3, 1, 2])  # closed, oo, oh, ah
+rows, score, scale = S.mouths_onto("sprites/hero_sit.png", 11, idle_frame, talk[1:], (150, 150))  # a pose sheet's rows
+```
+`mouth` is the mouth's centre in the idle frame; `radius=(42, 24)` the ellipse that is copied (feathered), `box` the
+face template (default: the band above the mouth). A match score under about 0.6 means a face wasn't found. Then cut a
+full talking sheet (the sheet again per mouth shape) down to the mouth patches for a sprite's
 `talk_overlay`: `sheet, spec = S.talk_overlay(base_png, talk_png, fw, fh, columns, shapes, out="sprites/x_mouth.png")`;
 `spec` is the JSON (`file`, `frame_width`, `frame_height`, `shapes`, `columns`, `anchor`). One column when every patch
 is the same picture; `threshold=` and `pad=` tune what counts as the mouth.
@@ -182,6 +230,18 @@ Grade it toward the shade it sits in: `shade = S.room_colour("backgrounds/attic.
 colour of a box beside it, 960x720 units), then `S.shade_to(frame, shade, amount=0.18, darken=0.06)` on every frame
 (the hue moves, alpha is kept). Grade every sheet of the creature the same, easing `amount` to 0 where it walks into
 the light (Tilly's Biscuit: `build_sprites.py`, `build_walkout_poses.py`).
+
+**11. Idle life.** A room with nothing moving reads as a picture. Make the usual fixes from the painting itself, in
+its own pixels (a pixel-art room on its game grid, `advkit.pixgrid`):
+```python
+glow = S.pulse(room, (276, 150, 376, 230), frames=8, amount=0.25)       # a painted light breathing (frame 0 = painting)
+tube = S.flicker(room, (224, 4, 258, 30), pattern=S.FLICKER)            # a stuttering tube: one frame per letter
+drop = S.drip(146, colour=S.room_colour(painting, (250, 210, 262, 218)))  # swell, fall, splash: one-pixel art
+dust = S.motes((44, 60), count=7, seed=1)                                # specks turning in a shaft of light
+spr, (x, y) = S.idle_sheet(glow, "sprites/chase_glow.png", (276, 150), room_size, frame_rate=6, pass_through=True)
+```
+`idle_sheet` saves the row and returns the object `sprite` block (scale = 960 / painting width) and its position
+(the box's bottom-centre, 960x720); give the object `prop(id, name, x, y, spr)`.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
