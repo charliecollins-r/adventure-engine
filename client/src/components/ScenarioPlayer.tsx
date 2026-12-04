@@ -752,6 +752,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const scenarioId = scenario.metadata.id;
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
+  // Skipping talk (SCENARIO_SCHEMA → Skipping talk): when the player last started something or a voice last began, so
+  // a click right after (a double-click) never skips the line it has just started; and what his last action was.
+  const lastSayAt = useRef(0);
+  const lastAction = useRef('');
 
   // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
   // back-and-forth stays locked between lines), clicks in the picture are ignored.
@@ -931,6 +935,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         stopVoice();
         voiceRef.current = audio;
         audio.dataset.voiceFile = file;
+        lastSayAt.current = performance.now();
         // timed lines (a delay_then, an event, a patrol warning) wait until this clip has finished
         engineRef.current.voiceStarted(file);
         const locks = isLockVoice(file);
@@ -984,6 +989,51 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const cue = engine.takeScreenCue();
     if (cue) setScreenCue(cue);
   }, [engine, playSound]);
+  /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
+   *  player's last action? */
+  const talkingNow = useCallback(() => {
+    const a = voiceRef.current;
+    return (!!a && !a.paused && !a.ended) || (engine.getMessages().length > 0 && engine.isTalking()) || engine.isChainBusy();
+  }, [engine]);
+  /** Skip the line being said (a click, Esc, Space, Enter): its voice stops, its subtitle clears, and the next line of
+   *  the chain comes. A line the player must hear (lock_input) is skipped too, but its staged sequence carries on.
+   *  `click`: a click within 300 ms of the line starting is taken as a double-click and skips nothing. Returns whether
+   *  anything was being said. */
+  const skipTalk = useCallback((click = false): boolean => {
+    if (!talkingNow()) return false;
+    if (click && performance.now() - lastSayAt.current < 300) return true;
+    const a = voiceRef.current;
+    const file = a?.dataset.voiceFile;
+    if (a) { a.pause(); voiceRef.current = null; }
+    engine.skipLine(file);
+    // the lock lets go at once, as when a line was dismissed before: a staged chain's next lines still come (the
+    // engine never drops them), and its next locked line locks again
+    releaseLock(0);
+    playPendingSounds();
+    bump();
+    return true;
+  }, [engine, talkingNow, releaseLock, playPendingSounds, bump]);
+  /** A new action (a click on a thing or the floor): the line being said stops, and the rest of what the last action
+   *  was saying is dropped (its effects still apply: engine.cutTalk). */
+  const cutTalk = useCallback((action: string) => {
+    stopVoice();
+    engine.cutTalk();
+    lastAction.current = action;
+    lastSayAt.current = performance.now();
+  }, [engine, stopVoice]);
+  // Esc, Space or Enter skips the line being said (before a close-up's own keys, which close it once all is said)
+  const overlayKeysRef = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlayKeysRef.current || engine.isGameOver()) return;
+      const t = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      if (skipTalk()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [engine, skipTalk]);
   // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
   (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
@@ -1422,6 +1472,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      // The same click again while its lines are still being said is "next line", never the whole thing again
+      const action = `${objectId}|${verb}|${itemId ?? ''}`;
+      const a = voiceRef.current;
+      if (action === lastAction.current && (engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
+        skipTalk(true);
+        return;
+      }
+      // Anything else is a new action: the rest of what the last one was saying is dropped (its effects still apply)
+      cutTalk(action);
       // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him.
       const pt = clickPointRef.current;
       if (verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt)) {
@@ -1466,17 +1525,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk],
   );
 
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (!selectedItem) markVerbUsed(activeVerb);
     if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+      cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);
       bump();
       return;
     }
+    // A click on nothing while something is being said only skips to the next line
+    if (skipTalk(true)) return;
+    lastAction.current = '';
     engine.dismissMessages();
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
     // A view's own `fallbacks.self` answers even during a prologue.
@@ -1530,7 +1593,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
+  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk]);
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
@@ -1548,6 +1611,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const handleItemSelect = useCallback(
     (itemId: string) => {
       if (selectedItem && selectedItem !== itemId) {
+        cutTalk(`combine|${selectedItem}|${itemId}`);
         undoRef.current = engine.snapshot();
         const result = engine.combineItems(selectedItem, itemId);
         if (result.success) {
@@ -1571,23 +1635,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         }
       }
     },
-    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent],
+    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent, cutTalk],
   );
 
   const handleItemExamine = useCallback(
     (itemId: string) => {
+      cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
       bump();
     },
-    [engine, bump, playPendingSounds],
+    [engine, bump, playPendingSounds, cutTalk],
   );
 
+  // A click on the subtitle skips the line being said (the next line of the chain comes), else puts it away
   const handleDismiss = useCallback(() => {
+    if (skipTalk(true)) return;
     stopVoice();
     engine.dismissMessages();
     bump();
-  }, [engine, bump, stopVoice]);
+  }, [engine, bump, stopVoice, skipTalk]);
 
   /** Death screen: put the game back to just before the move that killed him. */
   const handleUndo = useCallback(() => {
@@ -1934,12 +2001,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
+  // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
+  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen);
   const ambientText = engine.getCurrentView().ambient_text ?? scenario.setting.ambient_text;
 
+  // A click on a close-up while something is being said skips the line; once all is said it closes the close-up
   const handleCloseupDismiss = useCallback(() => {
+    if (skipTalk(true)) return;
     engine.dismissCloseup();
     bump();
-  }, [engine, bump]);
+  }, [engine, bump, skipTalk]);
 
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
   const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
@@ -2318,6 +2389,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();
+              // a click skips the line being said (only the line: the staged moment carries on, and never the action)
+              if (performance.now() - lastSayAt.current >= 300 && skipTalk(true)) return;
               // a click that can't act yet still gets an answer: a small "listening" ear where the player clicked
               const r = e.currentTarget.getBoundingClientRect();
               setLockPing((p) => ({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, seq: (p?.seq ?? 0) + 1 }));

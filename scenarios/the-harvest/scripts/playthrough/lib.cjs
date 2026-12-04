@@ -148,7 +148,8 @@ async function viewOf(g, c) {
   return g.p.evaluate(([x, y]) => window.__engine.getScenario().views.find((v) => v.map_xy && v.map_xy[0] === x && v.map_xy[1] === 14 - y)?.id, c);
 }
 async function closeups(g) {
-  if (await g.p.evaluate(() => !!window.__engine.getCloseupImage())) {
+  // Escape first skips any line still being said over the close-up (SCENARIO_SCHEMA → Skipping talk), then closes it
+  for (let i = 0; i < 6 && (await g.p.evaluate(() => !!window.__engine.getCloseupImage())); i++) {
     await g.p.keyboard.press('Escape');
     await g.p.waitForTimeout(300);
   }
