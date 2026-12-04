@@ -77,7 +77,43 @@ EFFECTS = {   # file: (recipe, loudness)
     'pickup':       (lambda: sfx.chime(), -18),
     'score':        (lambda: sfx.brass([523.3, 659.3, 784.0, 1046.5], 0.09, 0.5), -18),
     'death':        (lambda: sfx.brass([329.6, 311.1, 293.7, 277.2], 0.32, 1.1, vib=0.012), -16),
+    # dialogue is only what people say (owner, Dec 2026): what the narration around a line used to tell, a sound tells
+    'radio_sax':    (lambda: radio_sax(), -19),       # Shoes's transistor radio playing: a tinny saxophone phrase
+    'cuffs':        (lambda: cuffs(), -19),           # cuffs on at the slot before the walk to the yard
+    'lighter':      (lambda: lighter(), -20),         # Dunleavy lights his cigarette at the yard gate
+    'paper_tear':   (lambda: paper_tear(), -20),      # Ruiz tears the marker out of his notebook
 }
+
+def radio_sax():
+    """A few bars of saxophone out of a cheap transistor speaker: an FM brass line, band-passed thin, with hiss."""
+    line = sfx.brass([392.0, 466.2, 523.3, 587.3, 523.3, 466.2, 392.0, 349.2, 392.0], 0.17, 0.6, vib=0.02)
+    hiss = sfx.noise(len(line) / sfx.SR + 0.01, 2000, 7000)[:len(line)]
+    return sfx.band(line, 500, 3200) + 0.04 * hiss
+
+def cuffs():
+    """Handcuffs: two ratchets clicking shut, a chain jingle between."""
+    n = int(1.0 * sfx.SR); out = sfx.np.zeros(n)
+    for k, at in enumerate((0.05, 0.45)):
+        for j in range(5):   # the ratchet: quick small clicks
+            c = sfx.snap(0.12) * (0.5 + 0.1 * j)
+            s0 = int((at + 0.03 * j) * sfx.SR); out[s0:s0 + len(c)] += c[:n - s0]
+    ch = sfx.tone([3300, 4700, 5900], 0.3, [0.04, 0.03, 0.02]) * 0.25
+    s0 = int(0.28 * sfx.SR); out[s0:s0 + len(ch)] += ch
+    return out
+
+def lighter():
+    """A lighter: the wheel's scrape, a flick, the flame's soft breath."""
+    scrape = sfx.noise(0.12, 2500, 9000) * sfx.decay(0.12, 0.03)
+    flame = sfx.noise(0.9, 200, 1500, 'brown') * sfx.np.clip(sfx.t(0.9) / 0.05, 0, 1) * sfx.decay(0.9, 0.45) * 0.5
+    out = sfx.np.zeros(int(1.1 * sfx.SR)); out[:len(scrape)] += scrape
+    s0 = int(0.1 * sfx.SR); out[s0:s0 + len(flame)] += flame
+    return out
+
+def paper_tear():
+    """A page torn out of a notebook: a rising rip of noise."""
+    secs = 0.7
+    rip = sfx.noise(secs, 900, 7000) * (0.4 + 0.6 * sfx.np.abs(sfx.noise(secs, None, 40)))
+    return rip * sfx.np.clip(sfx.t(secs) / 0.05, 0, 1) * sfx.np.clip((secs - sfx.t(secs)) / 0.15, 0, 1)
 
 def effects():
     for name, (make, lufs) in EFFECTS.items():

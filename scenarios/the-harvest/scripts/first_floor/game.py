@@ -423,12 +423,17 @@ DEV_SKIP += [
     },
 ]
 
-# The pilot. build_intro_v2.py adds the eva sprite sets; wire_footsteps.py may adjust footsteps.
+# The pilot. build_intro_v2.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
 HEAD = sidecar("helmet_wearable.json")["anchors"]
+# The walk is on the standard method (the agent guide, "Walking: the standard method"): six frames a cycle
+# (build_walk_v3.py), a footstep on frame 0 and frame 3 (the two foot plants). Distance per footfall =
+# walk_speed x 3 / frame_rate = 72 x 3 / 8.5 = 25 units: a quarter of his 97-unit height at depth 1, and the art's own
+# step (the planted boot moves back about 70 sheet px, 24.5 units, over a step), so the foot holds still. depth_scale
+# shrinks his speed with his size, so the ratio holds across the floor.
 CHARACTER = {
-    "walk_speed": 125,
+    "walk_speed": 72,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -442,9 +447,9 @@ CHARACTER = {
         "walk": {
             "file": "sprites/character_walk.png",
             "anchors": {"head": HEAD["walk"]},
-            "columns": 8,
+            "columns": 6,
             "rows": 3,
-            "frame_rate": 6,
+            "frame_rate": 8.5,
             "directions": ["right", "down", "up"],
         },
         "standup": {

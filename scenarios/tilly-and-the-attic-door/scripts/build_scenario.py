@@ -152,7 +152,7 @@ round_door = obj(
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
-    walk_to=(285, 530, "left"), interactions=[   # she reaches up to the shelf from the back floor, right of the chest (owner, Dec 2026)
+    walk_to=(160, 648), interactions=[   # she reaches up from the floor in front of the chest, under the shelf
         # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
         I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
            [ST("toy_shelf", "has_magnet")]),

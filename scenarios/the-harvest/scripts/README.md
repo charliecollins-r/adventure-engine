@@ -42,15 +42,15 @@ in place).
 
 ## Art (in `make.py art` order)
 
-The blue- and green-screen keys (`build_walk_v2`, `build_rope_sheet`, `build_hunter_drone`, `build_intro_sprites`,
+The blue- and green-screen keys (`build_walk_v3`, `build_rope_sheet`, `build_hunter_drone`, `build_intro_sprites`,
 `build_intro_v2_sprites`, `build_vent_sprites_v6`) are `advkit.keying.screen_key` with each sheet's own settings, and the
 hub's merged edits (`build_hub_screens`, `build_hub_cover`, `merge_bg_edit`) are `advkit.edits`: the same pixels as the
 scripts' old copies (every output compared byte for byte, Dec 2026).
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_walk_refs_v3.py` | `sprites/character_idle.png`, `sprites/character_walk.png` | `sprites/raw/walk_v3/ref_*.png`: the model, true-size guides and six-pose stick-leg guides for the walk on the Black Marsh method (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp) |
-| `build_walk_v2.py` | `sprites/raw/walk_v2/{side,front,back}.webp` | `sprites/source/character_walk.png` (8 frames x 3 directions) |
+| `build_walk_refs_v3.py` (by hand, done) | `sprites/character_idle.png`, `sprites/character_walk.png` (a back frame: re-running it now takes the v3 back) | `sprites/raw/walk_v3/ref_*.png`: the model, true-size guides and six-pose stick-leg guides for the walk on the Black Marsh method (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp) |
+| `build_walk_v3.py` | `sprites/raw/walk_v3/{side_try2,front_try2,back_try1}.png` (the owner's Gemini sheets, 3 x 2 on blue) | `sprites/source/character_walk.png`: the six-frame walk on the standard method (6 frames x 3 directions, right, down, up; frame 0 and 3 the two foot plants, every frame scaled to the idle's height, head still, feet on the ground row; front frames 2 and 5 tone-matched). Then `clean_player_sprites.py`, `build_talk_sheet.py`, `build_helmet_anchors.py` |
 | `clean_player_sprites.py` | `sprites/source/character_{walk,idle,standup,rope}.png` (never written) | `sprites/character_{walk,idle,standup,rope}.png`: hard edges, no halo, one ground row |
 | `build_helmet_back.py` | `sprites/emergency_helmet.png` | `sprites/emergency_helmet_back.png` |
 | `build_talk_sheet.py` | `sprites/character_idle.png` | `sprites/character_talk.png` (4 mouth shapes x 2 directions) |
@@ -120,4 +120,5 @@ Kept for history; nothing current imports or calls them, and their paths assume 
 | `build_hook_on_rail.py` | cut the rail's pixels out of the carcass hook so the rail looked in front; the morgue's `view.foreground` does it now |
 | `apply_voice_pass.py`, `voice_pass.json` | rewrote ~1,000 lines of the built file by exact match after the maze build; every line it still changed (195 maze lines) is now written in its final words in `vent_story_v6.py`/`build_vent_maze_v6.py` (Dec 2026; the guide part is `voice_guide.md`) |
 | `build_glimpse_feed.py` | baked the Curator glimpse's graded still of the Stasis Hold (`closeups/feed_stasis_hold.webp`, deleted), the CRT overlay and the static; the cutscene's `feed` shows the room live now (Dec 2026). `sprites/feed_overlay.png` and `feed_static.png` stay, committed as made, for the Security Feeds view's `cctv` |
+| `build_walk_v2.py` | the 8-frame walk (`sprites/raw/walk_v2/`), replaced by `build_walk_v3.py`'s six-frame walk on the standard method (Dec 2026) |
 | `wire_death_sounds.py`, `wire_footsteps.py` | patched each death's sound and the Gut's soft steps in after the maze build; the maze generator declares both now (`advkit.wiring`) |

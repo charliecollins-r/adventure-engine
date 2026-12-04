@@ -51,7 +51,7 @@ def run(cmd, cwd):
 # tts_intro_lines.py (ElevenLabs).
 ART = [
     # the player: the walk sheet into sprites/source/, then the cleaned sheets, then what is built from them
-    'build_walk_v2.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_talk_sheet.py', 'build_helmet_anchors.py',
+    'build_walk_v3.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_talk_sheet.py', 'build_helmet_anchors.py',
     # the opening: the pilot, the panel, the cutscene poses (build_intro_v2.py reads their sizes and eva_rail_v3.json)
     'build_eva_v3.py', 'build_eva_tune.py', 'build_intro_v2_sprites.py', 'build_intro_sprites.py', 'gut_panel.py',
     # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow

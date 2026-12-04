@@ -163,17 +163,18 @@ Keyed frames look fine on the sheet and janky in motion. `scenarios/the-harvest/
 - **No specks.** One-pixel whiskers, and any piece not joined to the body, are dropped. The keyed outline had left loose dark fragments around his legs and hair.
 - **Solid cloth.** His grey-blue trousers were partly keyed away, leaving pale, see-through patches. Gaps up to about 5 px below the tunic's hem are closed, and the half-transparent pixels are repainted from the solid cloth around them.
 - **One ground row.** Every standing frame's lowest pixel goes on row 405. One walk frame had both feet 10 px up, so he hopped once a stride. The walk also stood 4 px lower than the idle, so he dipped when he set off.
-- **One facing per row.** The old camera-facing walk row had two side-on frames, so he turned sideways every other step. The 8-frame walk below replaced it.
+- **One facing per row.** The old camera-facing walk row had two side-on frames, so he turned sideways every other step. The six-frame walk below replaced it.
 
 Two more things decide how the walk reads:
 
 - **Smooth scaling when shrunk.** The engine draws character sprites with smooth scaling whenever they are shrunk (scale below 1), and pixel-exact only when they are blown up. At a third of their size, nearest-neighbour drops pixels unevenly and the edges shimmer.
-- **Frame rate matched to the stride.** If the cycle moves him less than `walk_speed` per second, his feet slide. Measure the feet's spread at contact on the side row: a cycle is two steps. The 8-frame walk covers about 52 screen px per cycle, so at `walk_speed` 115 a perfect match would be 14 fps. That looked too fast to be natural. It runs at 6 fps with `walk_speed` 125 and accepts a little slide. The old 4-frame cycle covered only 38 px.
+- **Frame rate matched to the stride.** If the cycle moves him less or more than `walk_speed` per second, his feet slide. Measure how far the planted boot moves back over one step on the side row (two frames from stride to toe-off): his six-frame walk moves it about 70 sheet px, 24.5 units at `scale` 0.35, a quarter of his 97-unit height. So `walk_speed` 72 at 8.5 fps: 72 × 3 / 8.5 = 25 units a footfall (the agent guide, "Walking: the standard method").
 
-**The 8-frame walk came from Gemini, one sheet per direction.** The prompts and reference images are in https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe. Each sheet is a 4 × 2 grid of 8 frames on flat blue, kept in `sprites/raw/walk_v2/{side,front,back}.webp`.
-- `scripts/build_walk_v2.py` keys the blue, finds the 8 figures in reading order and scales each sheet by one factor to the idle's height, so the bob survives.
-- It lines up each frame's head and shoulders with the idle's, so he doesn't jump when he sets off, and puts the planted foot on the ground row.
-- It writes `sprites/source/character_walk.png`: 8 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
+**The six-frame walk came from Gemini, one sheet per direction, on the standard method** (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp; references from `scripts/build_walk_refs_v3.py`). Each sheet is a 3 × 2 grid of six frames on flat blue, kept in `sprites/raw/walk_v3/` (`side_try2.png`, `front_try2.png`, `back_try1.png`).
+- `scripts/build_walk_v3.py` keys the blue (`advkit.keying`), cuts the six figures and scales every frame to the idle's height (276 px side, 281 front and back). Each frame is scaled on its own: Gemini drew each sheet's bottom row with legs about 4% longer than the top row's, and one factor per sheet made his head sink and rise once a cycle.
+- The side frames alternate legs: 0 near-leg stride, 1 pass, 2 far leg reaching, 3 far-leg stride, 4 pass, 5 near leg reaching. Frames 0 and 3 are the plants the footsteps land on. The first whole sheet and the stick-leg swap edit both led with the near leg in every frame; a second whole-sheet run (`side_try2`) alternated them.
+- It lines up each frame's head and shoulders with the idle's, so he doesn't jump when he sets off, and puts the planted foot on the ground row. Front frames 2 and 5 came back with darker trousers; `tone_like()` matches them to the others.
+- It writes `sprites/source/character_walk.png`: 6 × 3, rows right, toward the camera and away. `clean_player_sprites.py` then finishes it.
 - Don't hold a walk frame as a standing pose: every one has a foot lifted, which looks odd when he stands still. The idle keeps its own frames. With no away row it falls back to the side pose, and the engine skips the talking frames when he faces away.
 - Asking for the trousers in "warm grey-brown with no blue tint" kept the keying from eating them.
 - From behind, the helmet's visor and hoses would show through his head. The away rows use a back view instead, `sprites/emergency_helmet_back.png` (`build_helmet_back.py`: a shaded copper dome with patina, a ridge and a neck ring).
