@@ -51,7 +51,7 @@ On any step: `"wait"` (ms after it before the state is read, default 900; poses 
 `"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
 A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
 counted; a death stops the run. If the page reloads mid-run (the dev server hot-reloads when another file in
-`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again.
+`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again. Before every step (the first one too) `play.cjs` waits until a player could act: no line holding the picture with `lock_input`, no timed line waiting its turn, no walk, traverse or cinematic, for 300 ms running (an opening's locked sequence can start a moment after load).
 
 ```json
 [
