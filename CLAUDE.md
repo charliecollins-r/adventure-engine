@@ -397,7 +397,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
   - Keep the cues in the scenario's `voice_cues*.json`.
   - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
-- Loudness: voices -16 LUFS, effects about -18, room beds about -20, radio Control lines -25.5. Use measure → gain → limiter. ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips (`tools/chiptune.py` does it right).
+- Loudness: voices -16 LUFS, effects about -18, room beds about -20 (about -30 under music, so the music leads), radio Control lines -25.5. Use measure → gain → limiter. ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips (`tools/chiptune.py` does it right).
 - Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
 - Never ship a silent game: stand-in music and beds go in with the rooms.
 - `.gitignore` once hid `audio/voice/*.mp3`, so finished clips never reached GitHub. The validator now errors on any used file that git ignores.

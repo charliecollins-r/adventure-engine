@@ -21165,27 +21165,47 @@
                   "label": "\"Here. It plays.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
-                      "voice": "audio/voice/r_ruiz_2.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
-                      "speaker": "Ruiz"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "fixed_radio"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "ruiz_marker"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "marker_given",
-                      "value": "true"
+                      "type": "show_dialogue",
+                      "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+                      "choices": [
+                        {
+                          "label": "Give Ruiz the radio.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                              "voice": "audio/voice/r_ruiz_2.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                              "speaker": "Ruiz"
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "fixed_radio"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "ruiz_marker"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "marker_given",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Not yet. Shoes first, maybe.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I keep the radio in my pocket. Ruiz doesn't even look up."
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ],
                   "when": [
@@ -22180,12 +22200,6 @@
             "frame": 16
           }
         ]
-      },
-      "shadow": {
-        "width": 50,
-        "height": 9,
-        "opacity": 0.45,
-        "offset_y": -2
       }
     },
     {

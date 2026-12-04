@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Rebuild Isolation from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes ~30 min, ~13 GB)
+    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about an hour, ~7 GB)
     python3 scenarios/isolation/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/isolation/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/isolation/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
     python3 scenarios/isolation/scripts/make.py check      # validator, puzzle graph, walkthrough
     python3 scenarios/isolation/scripts/make.py check --strict   # validator, then rebuild scenario.json, puzzle-graph.md
                                                                  # and walkthrough.md in a temp dir: exit 1 if they drifted
-    python3 scenarios/isolation/scripts/make.py prove      # the four soft-lock milestones (exhaustive)
+    python3 scenarios/isolation/scripts/make.py prove      # the soft-lock proof, every dev_skip milestone in one run
     python3 scenarios/isolation/scripts/make.py play [dir] # playthrough + tour + audio facts (dev server must be running)
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
@@ -72,6 +72,26 @@ def _strip_quotes(text):
         out.append(m.group(1) if m else l)
     return '\n'.join(out) + '\n'
 
+def _design_counts():
+    """design.md's own numbers (items, deaths, points) against scenario.json: the package's design doc is what a builder
+    reads first, so it must not describe an older game. Returns the drift lines (empty when they agree)."""
+    import json
+    scn = json.load(open(os.path.join(SCN, 'scenario.json'), encoding='utf-8'))
+    text = json.dumps(scn)
+    deaths = {t for t in re.findall(r'"type": "game_over"[^{}]*?"title": "([^"]+)"', text)}
+    deaths |= {t for t in re.findall(r'"title": "([^"]+)"[^{}]*?"type": "game_over"', text)}
+    wins = {t for t in re.findall(r'"title": "([^"]+)"[^{}]*?"won": true', text)} | {t for t in re.findall(r'"won": true[^{}]*?"title": "([^"]+)"', text)}
+    facts = {'items': len(scn['items']), 'deaths': len(deaths - wins - {'Free'}), 'points': scn['setting'].get('max_score')}
+    design = open(os.path.join(SCN, 'design.md'), encoding='utf-8').read()
+    out = []
+    for what, n in facts.items():
+        said = re.search(rf'^(\d+) {what}\b', design, re.M)
+        said = said or re.search(rf'\b(\d+) {what}\b', design)
+        if not said or int(said.group(1)) != n:
+            out.append(f'design.md says {said.group(1) if said else "nothing"} {what}; scenario.json has {n}')
+    print('  design.md counts: ' + ('match scenario.json' if not out else '; '.join(out)))
+    return out
+
 def check_strict():
     """The validator, then the generated files rebuilt into a temp dir and compared with the committed ones.
     Writes nothing in the repo; exits 1 on drift (rebuild with `make.py scenario check`, or `make.py play` for the
@@ -98,24 +118,17 @@ def check_strict():
             committed = _strip_quotes(committed)
         if _differs('walkthrough.md' + ('' if log else ' (steps only: no PLAY_LOG)'), committed, walk):
             drift.append('walkthrough.md (`make.py play`, or PLAY_LOG=<log.md> make.py check)')
+    drift += _design_counts()
     if drift:
         print('\nDrift: the committed files are not what the scripts make:\n  ' + '\n  '.join(drift))
         sys.exit(1)
     print('\nNo drift: scenario.json, puzzle-graph.md and walkthrough.md match their scripts.')
 
-# The whole game is too big for one exhaustive search (it passes 13 GB), so it is proven in four milestones, each
-# exhaustive, three of them starting from a setting.dev_skip shortcut. A goal needs a value: flag:bribed=true.
-MILESTONES = [
-    ('start to the kite read (chow hall excluded)', ['--exclude', 'chow', '--goal', 'flag:kite_read=true']),
-    ('kite read to the order sent', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'flag:order_sent=true']),
-    ('plan sent to Dunleavy bribed', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:bribed=true']),
-    ('drop day to the win', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'win']),
-]
-
+# The whole game is too big for one search, so it is proven in milestones from the setting.dev_skip shortcuts.
 def prove():
-    for name, args in MILESTONES:
-        print(f'\n## {name}')
-        run(['node', '--max-old-space-size=13000', 'tools/softlock-search.mjs', JSON, '--max', '7000000'] + args, ROOT)
+    # every setting.dev_skip segment in one run (softlock-search --milestones): one shortcut to the state of the next,
+    # the last to the win; one table, exit 1 on a soft-lock or an unreachable goal
+    run(['node', '--max-old-space-size=7000', 'tools/softlock-search.mjs', JSON, '--milestones', '--max', '7000000'], ROOT)
 
 def play(out=None):
     # the shared harness in tools/playthrough/ with this scenario's route.json and tour.json

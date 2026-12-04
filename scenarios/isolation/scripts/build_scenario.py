@@ -1221,7 +1221,10 @@ def ruiz_choices():
         CH("\"Any of the guards on your books?\"", [M("Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""), SF("knows_debt"), SCORE("debt", 2)], [NF("knows_debt")]),
         CH("\"What would it take to clear Dunleavy's marker?\"", [M("\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\""),
                                                                  M("\"What Dunleavy does then is between him and his conscience. And you.\"")], [F("knows_debt"), NF("marker_given")]),
-        CH("\"Here. It plays.\"", ruiz_takes_radio(), [HAS("fixed_radio"), NF("marker_given")]),
+        # the trade costs Shoes his radio (and the stamps' three points): Gus says so before it's done, so it's a choice
+        CH("\"Here. It plays.\"", [DLG("Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?", [
+            CH("Give Ruiz the radio.", ruiz_takes_radio()),
+            CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])], [HAS("fixed_radio"), NF("marker_given")]),
         CH("\"Heard anything about birds over the yard?\"", [M("\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"")]),
         CH("\"Never mind.\"", [M("\"Mm.\" He's already back in his notebook.")]),
     ]
@@ -1408,7 +1411,8 @@ add(obj("shower_guards", "Guards", "Dunleavy and Kroll, outside the bars.", 870,
         sprite=sp("shower_guards", 90, 140)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
-for oid, w in (("preacher_yard", 46), ("dunleavy_smoke", 50), ("chow_guard", 44)):
+# (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
+for oid, w in (("preacher_yard", 46), ("chow_guard", 44)):
     next(o for o in objects if o["id"] == oid)["shadow"] = {"width": w, "height": 9, "opacity": 0.45, "offset_y": -2}
 
 # ── room light: sprites drawn for a room get its light (sprites cut from the paintings carry it already: filter "none") ──

@@ -497,6 +497,10 @@
   "label": "Here. It plays."
  },
  {
+  "do": "choose",
+  "label": "Give Ruiz the radio"
+ },
+ {
   "do": "examine",
   "item": "ruiz_marker"
  },
@@ -788,12 +792,6 @@
   "do": "interact",
   "obj": "chase_dark",
   "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "chase_dark",
-  "verb": "use_item",
-  "item": "penlight"
  },
  {
   "do": "interact",

@@ -403,7 +403,7 @@ flowchart LR
   a84["Ruiz › “'Any of the guards on your books?'”"]:::act
   view_chow_hall --> a84
   a84 --> flag_knows_debt_true
-  a85["Ruiz › “'Here. It plays.'”"]:::act
+  a85["Ruiz › “'Here. It plays.'” › “Give Ruiz the radio.”"]:::act
   view_chow_hall --> a85
   item_fixed_radio --> a85
   a85 --> item_ruiz_marker
