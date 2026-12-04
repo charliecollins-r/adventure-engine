@@ -23,7 +23,13 @@
 //   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
 //   or --hero-match); a miss is a step error, so a stop can't claim a moment its picture doesn't show),
 //   "capture": "on_expect" (shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the
-//   whole `wait`) }
+//   whole `wait`),
+//   "dev_skip": N (stage the state setting.dev_skip N sets up first, then the stop's own effects),
+//   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" (or a list): wait, up to
+//   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
+//   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card) }
+// Every id in expect.pose / expect.visible that has a sprite must also be drawn in the shot: in the page, inside the
+// picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
 // A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
 // say what it expects: without an `expect` it is a warning, and with --strict a step error.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
@@ -36,6 +42,47 @@ const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [t
 const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
 const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
+
+/** Why the element a selector names is not drawn in the picture now ('' if it is): missing, outside the window,
+ *  no size, hidden, or see-through (its opacity, times its parents', under 0.1). */
+async function drawn(page, selector) {
+  return page.evaluate((sel) => {
+    const els = [...document.querySelectorAll(sel)];
+    if (!els.length) return 'not in the page';
+    const reasons = [];
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) { reasons.push('no size'); continue; }
+      if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) { reasons.push('outside the window'); continue; }
+      let op = 1, hidden = false;
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.display === 'none' || cs.visibility === 'hidden') { hidden = true; break; }
+        op *= Number(cs.opacity);
+      }
+      if (hidden) { reasons.push('hidden'); continue; }
+      if (op < 0.1) { reasons.push(`see-through (opacity ${op.toFixed(2)})`); continue; }
+      return '';
+    }
+    return reasons.join(', ');
+  }, selector);
+}
+
+const WAIT_FOR = { widget: '[data-keypad-look], [data-rhythm-stage]', dialogue: '[data-dialogue]', closeup: '[data-closeup-layer]', game_over: '[data-game-over]' };
+/** Wait until a stop's wait_for is drawn; returns why not after `ms` ('' once it is). */
+async function waitDrawn(page, what, ms) {
+  const m = /^sprite:(.+)$/.exec(what);
+  const sel = m ? `[data-frame][data-object-id="${m[1]}"], [data-sprite-object="${m[1]}"]` : WAIT_FOR[what];
+  if (!sel) return `unknown (use sprite:<object>, ${Object.keys(WAIT_FOR).join(', ')})`;
+  const until = Date.now() + ms;
+  let why = '';
+  do {
+    why = await drawn(page, sel);
+    if (!why) return '';
+    await page.waitForTimeout(100);
+  } while (Date.now() < until);
+  return `not drawn within ${ms} ms (${why})`;
+}
 
 async function main(argv) {
   let viewport = { width: 1920, height: 1080 };
@@ -55,7 +102,10 @@ async function main(argv) {
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'tour');
   const tour = JSON.parse(fs.readFileSync(pos[2] || defaultFile(id, 'tour.json'), 'utf8'));
-  const { title } = scenarioInfo(id);
+  const { title, dir } = scenarioInfo(id);
+  const scenario = JSON.parse(fs.readFileSync(path.join(dir, 'scenario.json'), 'utf8'));
+  const skips = [].concat(scenario.setting?.dev_skip || []);
+  const sprited = new Set((scenario.objects || []).filter((o) => o.sprite).map((o) => o.id));
   fs.mkdirSync(out, { recursive: true });
 
   const { chromium } = require('playwright');
@@ -80,6 +130,13 @@ async function main(argv) {
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
     const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
     const before = await subsNow();   // a line already on screen from the load can't count as this stop's
+    let effects = stop.effects;
+    const pre = [];
+    if (stop.dev_skip !== undefined) {
+      const sk = skips[stop.dev_skip];
+      if (!sk) pre.push(`no setting.dev_skip ${stop.dev_skip} (the scenario has ${skips.length})`);
+      else effects = [...(sk.effects || []), ...(effects || [])];
+    }
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -106,7 +163,12 @@ async function main(argv) {
       const over = e.isGameOver() ? e.getGameOverResult() : null;
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return { said, bad };
-    }, stop);
+    }, { ...stop, effects });
+    r.bad.unshift(...pre);
+    for (const w of [].concat(stop.wait_for || [])) {
+      const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000);
+      if (why) r.bad.push(`wait_for ${w}: ${why}`);
+    }
     if (stop.until_end_card) {
       await page.waitForSelector('[data-game-over]', { timeout: 30000 })
         .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
@@ -143,6 +205,10 @@ async function main(argv) {
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });
     if (ex) for (const m of await check()) r.bad.push(`expect: ${m}`);
+    if (ex) for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
+      const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
+      if (why) r.bad.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+    }
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
     index.push(`- **${stop.name}** (${file})${r.said.length ? `: ${r.said.join(' / ')}` : ''}${r.bad.length ? ` STEP ERROR: ${r.bad.join('; ')}` : ''}`);
   }
