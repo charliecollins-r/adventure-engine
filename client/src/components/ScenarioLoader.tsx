@@ -171,6 +171,128 @@ const AI_GUIDES = [
   { title: 'Validator and soft-lock search', text: 'The checks an agent runs before it calls a scenario done.', path: 'tools/validate-scenario.mjs' },
 ];
 
+/**
+ * The splash's reveal, in the manner of a late-80s/early-90s adventure title screen (generic techniques only): the
+ * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the box's gold
+ * double border draws itself round, the title is unveiled left to right behind a glint, the rules grow out and the
+ * gems sparkle, the line under it types out, and "Click anywhere to begin" comes in last. Faint scanlines fade away
+ * over it (the modern touch). About 3.6 s; a click or key finishes it at once (the next one begins). Silent: no
+ * sound may play before the first gesture. prefers-reduced-motion: no reveal at all.
+ */
+export const REVEAL_MS = 3600;
+const TYPE_START_MS = 2350, TYPE_MS_PER_CHAR = 12;
+const SPLASH_CSS = `
+@property --kq-wipe { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
+@keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0) blur(2px); } 45% { filter: brightness(0.22) saturate(0.3) blur(2px); } 100% { filter: brightness(0.45) saturate(0.9) blur(2px); } }
+@keyframes kq-step-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kq-step-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes kq-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kq-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes kq-border-on { from { border-color: rgba(217,181,74,0); } to { border-color: rgba(217,181,74,0.75); } }
+@keyframes kq-wipe { from { --kq-wipe: 0%; } to { --kq-wipe: 104%; } }
+@keyframes kq-glint { 0% { left: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes kq-rule-l { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kq-rule-r { from { transform: scaleX(0); } to { transform: scaleX(-1); } }
+@keyframes kq-gem-spark { 0% { opacity: 0; transform: scale(0) rotate(0deg); } 45% { opacity: 1; transform: scale(2) rotate(90deg); filter: brightness(2.2); } 100% { opacity: 1; transform: scale(1) rotate(180deg); filter: brightness(1); } }
+@keyframes kq-scan-out { 0% { opacity: 1; } 60% { opacity: 0.55; } 100% { opacity: 0; } }
+@keyframes kq-palette-in { 0% { filter: brightness(0) saturate(0); } 40% { filter: brightness(0.35) saturate(0.3); } 100% { filter: brightness(1) saturate(1); } }
+@keyframes kq-palette-out { from { filter: brightness(1) saturate(1); } to { filter: brightness(0) saturate(0); } }
+/* the splash art, title and prompt carry inline animations (breathing, the gold sweep, the blink): the reveal's
+   animations replace them while it plays, hence !important */
+[data-splash-draw], [data-splash-glint], [data-splash-scan], [data-splash-dissolve] { display: none; }
+[data-reveal="playing"] [data-splash-draw], [data-reveal="playing"] [data-splash-glint], [data-reveal="playing"] [data-splash-scan], [data-reveal="playing"] [data-splash-dissolve] { display: block; }
+[data-reveal="playing"] [data-splash-art] { animation: kq-vga-in 1.5s steps(8, end) both, kq-door-breathe 16s ease-in-out infinite !important; }
+[data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.3s steps(4, end) 0.75s both, kq-border-on 0.15s steps(3, end) 1.7s both; }
+[data-splash-draw] { position: absolute; pointer-events: none; border: 0 double #e0bc52; filter: drop-shadow(0 0 3px rgba(240,210,122,0.6)); }
+[data-splash-draw="t"] { top: -3px; left: -3px; right: -3px; height: 0; border-top-width: 3px; transform-origin: left; animation: kq-draw-x 0.2s steps(10, end) 0.95s both, kq-step-out 0.15s 1.8s both; }
+[data-splash-draw="r"] { top: -3px; right: -3px; bottom: -3px; width: 0; border-right-width: 3px; transform-origin: top; animation: kq-draw-y 0.14s steps(6, end) 1.15s both, kq-step-out 0.15s 1.8s both; }
+[data-splash-draw="b"] { bottom: -3px; left: -3px; right: -3px; height: 0; border-bottom-width: 3px; transform-origin: right; animation: kq-draw-x 0.2s steps(10, end) 1.29s both, kq-step-out 0.15s 1.8s both; }
+[data-splash-draw="l"] { top: -3px; left: -3px; bottom: -3px; width: 0; border-left-width: 3px; transform-origin: bottom; animation: kq-draw-y 0.14s steps(6, end) 1.49s both, kq-step-out 0.15s 1.8s both; }
+[data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.8s steps(16, end) 1.65s both, kq-title-sweep 8s ease-in-out infinite !important; }
+[data-splash-glint] { position: absolute; top: -12%; bottom: -12%; width: 3px; margin-left: -1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,220,0), #fffbe6 50%, rgba(255,250,220,0)); box-shadow: 0 0 12px 3px rgba(255,236,170,0.7); mix-blend-mode: screen; animation: kq-glint 0.8s steps(16, end) 1.65s both; }
+[data-reveal="playing"] [data-rule="l"] { transform-origin: right; animation: kq-rule-l 0.3s steps(6, end) 2.2s both; }
+[data-reveal="playing"] [data-rule="r"] { transform-origin: center; animation: kq-rule-r 0.3s steps(6, end) 2.2s both; }
+[data-reveal="playing"] [data-gem] { display: inline-block; animation: kq-gem-spark 0.5s ease-out 2.35s both; }
+[data-reveal="playing"] [data-splash-go] { animation: kq-step-in 0.3s steps(3, end) 3.45s both, kq-splash-blink 2.4s ease-in-out 3.9s infinite !important; }
+[data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
+[data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+[data-splash-cursor] { color: #f0d27a; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
+[data-splash="leaving"] { animation: kq-palette-out 0.3s steps(4, end) both; }
+[data-palette-in] { animation: kq-palette-in 0.45s steps(5, end) backwards; }
+[data-palette-in="late"] { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { [data-splash="leaving"], [data-palette-in] { animation: none !important; } }
+`;
+
+/** The block dissolve: the painting is covered by coarse black blocks that clear in a random order. */
+function SplashDissolve({ ms = 1300, delay = 100, block = 22 }: { ms?: number; delay?: number; block?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return;
+    const cols = Math.max(1, Math.ceil(c.clientWidth / block)), rows = Math.max(1, Math.ceil(c.clientHeight / block));
+    c.width = cols; c.height = rows;
+    ctx.fillStyle = '#050504';
+    ctx.fillRect(0, 0, cols, rows);
+    const order = Array.from({ length: cols * rows }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    let done = 0, raf = 0;
+    const t0 = performance.now() + delay;
+    const tick = (now: number) => {
+      // eased so it starts sparse and floods at the end, the way an old dissolve felt
+      const k = Math.max(0, Math.min(1, (now - t0) / ms));
+      const want = Math.floor(order.length * (k * k * (3 - 2 * k)));
+      for (; done < want; done++) ctx.clearRect(order[done] % cols, Math.floor(order[done] / cols), 1, 1);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ms, delay, block]);
+  return <canvas ref={ref} data-splash-dissolve aria-hidden="true" />;
+}
+
+/** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
+function Splash({ reveal, leaving, art, onClick }: { reveal: 'playing' | 'done'; leaving: boolean; art: string; onClick: () => void }) {
+  // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
+  const [typed, setTyped] = useState(reveal === 'done' ? MENU_SUBTITLE.length : 0);
+  useEffect(() => {
+    if (reveal === 'done') { setTyped(MENU_SUBTITLE.length); return; }
+    setTyped(0);
+    let n = 0, iv = 0;
+    const start = window.setTimeout(() => {
+      iv = window.setInterval(() => { n++; setTyped(n); if (n >= MENU_SUBTITLE.length) clearInterval(iv); }, TYPE_MS_PER_CHAR);
+    }, TYPE_START_MS);
+    return () => { clearTimeout(start); clearInterval(iv); };
+  }, [reveal]);
+  const typing = reveal === 'playing' && typed < MENU_SUBTITLE.length;
+  return (
+    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
+      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }} />
+      {reveal === 'playing' && <SplashDissolve />}
+      <div data-splash-box style={styles.splashBox}>
+        <span data-splash-draw="t" /><span data-splash-draw="r" /><span data-splash-draw="b" /><span data-splash-draw="l" />
+        <div style={styles.titleRow}>
+          <span data-title-rule data-rule="l" style={styles.titleRule} /><span data-title-rule style={styles.titleGem}><span data-gem>✦</span></span>
+          <span style={{ position: 'relative', flex: 'none', display: 'block' }}>
+            <h1 data-title-name style={{ ...styles.title, marginTop: 0, marginBottom: 0, marginLeft: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
+            <span data-splash-glint aria-hidden="true" />
+          </span>
+          <span data-title-rule style={styles.titleGem}><span data-gem>✦</span></span><span data-title-rule data-rule="r" style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
+        </div>
+        <div data-menu-question style={styles.tagline} aria-label={MENU_SUBTITLE}>
+          <span aria-hidden="true">{MENU_SUBTITLE.slice(0, typed)}</span>
+          {typing && typed > 0 && <span data-splash-cursor aria-hidden="true">▌</span>}
+          <span aria-hidden="true" style={{ visibility: 'hidden' }}>{MENU_SUBTITLE.slice(typed)}</span>
+        </div>
+        <div data-splash-go style={styles.splashGo}>Click anywhere to begin</div>
+      </div>
+      <div data-splash-scan aria-hidden="true" />
+    </div>
+  );
+}
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /** Whether the splash has been dismissed in this page load (leaving a game remounts the menu without it). */
 let splashSeen = false;
 
@@ -213,7 +335,7 @@ const styles: Record<string, CSSProperties> = {
   foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '0 max(16px, 4vw) 12px' },
   exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
   // the splash: a King's Quest-style box over the community painting, until the first click or key
-  splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', transition: 'opacity 0.5s ease', padding: '16px', boxSizing: 'border-box' },
+  splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
   splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9) blur(2px)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
   splashBox: {
     position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box', containerType: 'inline-size',
@@ -496,12 +618,27 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
   const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(splashSeen ? 'gone' : 'on');
+  // the reveal plays each time the splash shows (the first load, and after Exit); a click or key during it finishes
+  // it at once, and the next one begins (so a click never lands on a half-drawn screen)
+  const [reveal, setReveal] = useState<'playing' | 'done'>(() => (reducedMotion() ? 'done' : 'playing'));
+  const [doorsIn, setDoorsIn] = useState(false);
+  useEffect(() => {
+    if (splash !== 'on') return;
+    if (reducedMotion()) { setReveal('done'); return; }
+    setReveal('playing');
+    const t = window.setTimeout(() => setReveal('done'), REVEAL_MS);
+    return () => clearTimeout(t);
+  }, [splash]);
   const leaveSplash = () => {
     if (splash !== 'on') return;
-    playUiSound('begin');   // the first click or key: the menu's first sound
+    if (reveal === 'playing') { setReveal('done'); return; }
+    playUiSound('begin');   // the first click or key after the reveal: the menu's first sound
     splashSeen = true;
+    // the splash steps down to black, then the doors step up out of it (a palette fade, both ways)
     setSplash('leaving');
-    setTimeout(() => setSplash('gone'), 500);
+    setDoorsIn(true);
+    setTimeout(() => setSplash('gone'), 300);
+    setTimeout(() => setDoorsIn(false), 900);
   };
   // Exit: a desktop build closes its window here; in a browser tab, leave full screen and go back to the splash
   const exitApp = () => {
@@ -559,6 +696,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     <div style={styles.screen} data-title-screen {...uiHandlers}>
       <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-title-name] { font-size: clamp(18px, 7cqi, 40px) !important; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <style>{ADVENTURE_CARD_CSS}</style>
+      <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
         <div data-package-error role="alert" style={styles.pkgError}>
@@ -571,7 +709,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       )}
 
       {/* Three ways in. Each opens onto as much as it needs. */}
-      <div data-doors style={styles.doors}>
+      <div data-doors data-palette-in={doorsIn ? 'late' : undefined} style={styles.doors}>
         <button data-door="community" style={styles.door} onClick={() => setSection('community')}>
           <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
           <div style={styles.doorShade} />
@@ -610,28 +748,15 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           </div>
         </button>
       </div>
-      <div data-menu-foot style={styles.foot}>
+      <div data-menu-foot data-palette-in={doorsIn ? 'late' : undefined} style={styles.foot}>
         <button data-menu-exit style={styles.exit} onClick={exitApp} title="Leave Adventure Engine">⏻ Exit</button>
         {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
       </div>
 
-      {splash !== 'gone' && (
-        <div data-splash role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={{ ...styles.splash, opacity: splash === 'leaving' ? 0 : 1 }} onClick={leaveSplash}>
-          <div style={{ ...styles.splashArt, backgroundImage: bg(ART.community) }} />
-          <div data-splash-box style={styles.splashBox}>
-            <div style={styles.titleRow}>
-              <span data-title-rule style={styles.titleRule} /><span data-title-rule style={styles.titleGem}>✦</span>
-              <h1 data-title-name style={{ ...styles.title, marginTop: 0, marginBottom: 0, marginLeft: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
-              <span data-title-rule style={styles.titleGem}>✦</span><span data-title-rule style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
-            </div>
-            <div data-menu-question style={styles.tagline}>{MENU_SUBTITLE}</div>
-            <div data-splash-go style={styles.splashGo}>Click anywhere to begin</div>
-          </div>
-        </div>
-      )}
+      {splash !== 'gone' && <Splash reveal={reveal} leaving={splash === 'leaving'} art={bg(ART.community)} onClick={leaveSplash} />}
 
       {section === 'community' && (
-        <div data-menu-page="community" style={styles.page} {...dropHandlers}>
+        <div data-menu-page="community" data-palette-in style={styles.page} {...dropHandlers}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.community) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
             <div style={styles.frameHead}>
@@ -670,7 +795,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
       {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => { playUiSound('select'); play(noticeMeta.id); }} onBack={() => { playUiSound('back'); setNotice(null); }} />}
 
       {section === 'build' && (
-        <div data-menu-page="build" style={styles.page}>
+        <div data-menu-page="build" data-palette-in style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
             <div style={styles.frameHead}>
