@@ -49,6 +49,7 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 
 | Script | Reads | Writes |
 | --- | --- | --- |
+| `build_walk_refs_v3.py` | `sprites/character_idle.png`, `sprites/character_walk.png` | `sprites/raw/walk_v3/ref_*.png`: the model, true-size guides and six-pose stick-leg guides for the walk on the Black Marsh method (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp) |
 | `build_walk_v2.py` | `sprites/raw/walk_v2/{side,front,back}.webp` | `sprites/source/character_walk.png` (8 frames x 3 directions) |
 | `clean_player_sprites.py` | `sprites/source/character_{walk,idle,standup,rope}.png` (never written) | `sprites/character_{walk,idle,standup,rope}.png`: hard edges, no halo, one ground row |
 | `build_helmet_back.py` | `sprites/emergency_helmet.png` | `sprites/emergency_helmet_back.png` |

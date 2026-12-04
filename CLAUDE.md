@@ -450,7 +450,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Immersion Audit: https://claude.ai/artifact/8JSJXC4gkyL7wdMTZT9PCJ
   - Opening evaluations and beat sheet: https://claude.ai/artifact/2XATpinTPuh4rFEWwD5hmh
   - Opening audit and lines: https://claude.ai/artifact/SiEA3DpzQVEwJeC2DDuUkP
-  - Walk-cycle prompts: https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe
+  - Pilot walk runbook (Black Marsh method, current): https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp
+  - Walk-cycle prompts (old): https://claude.ai/artifact/Kef2CWvJ1L8t5NwdNqTrfe
 - Isolation design doc and runbook: https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN
 - Menus and Tilly four-reviewer review: https://claude.ai/artifact/8FT87WBuBvrSASkkXF1rUd
 - Superseded docs are kept in docs/HISTORY.md: the v5 maze, the old intro brief.
