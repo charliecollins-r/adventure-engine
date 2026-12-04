@@ -65,7 +65,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── public/
 │   │   ├── scenarios → ../../scenarios   ← Symlink: Vite serves scenario folders
 │   │   ├── guide/                ← Symlinks to ADVENTURE_BUILDER.md and docs/*.md for the in-app reader
-│   │   ├── menu/                 ← Menu door paintings (community.webp, build.webp)
+│   │   ├── menu/                 ← Menu door paintings (community.webp, build.webp) and UI sounds (sfx/, from tools/make-menu-sfx.py)
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save endpoint
 │   └── package.json
@@ -355,7 +355,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
-- **Menu**: a splash (the title in a King's Quest-style box over the gallery painting; a click or key goes on), then two doors and Exit; the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
+- **Menu**: a splash (the title in a King's Quest-style box over the gallery painting; a click or key goes on), then two doors and Exit; UI sounds on every control (`client/src/uiSound.ts`: a quiet hover tick, a harp pluck to select, a whoosh and arpeggio as a door opens, two falling notes back, a harp run on the splash's first click; made by `tools/make-menu-sfx.py` into `client/public/menu/sfx/`); the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides); in-app guide reader; under-construction notice.
 - **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
 - **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
 - **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`; only on his own lines: another `speaker` or a portrait keeps it still, `character.name`, `message.lip_sync`), poses (`play_pose`, `traverse`, hiding poses), shadows, tether (→ Character Sprite).

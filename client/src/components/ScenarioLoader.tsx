@@ -6,6 +6,7 @@ import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
 import { unloadPackage } from '../engine/assetResolver';
+import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL } from '../uiSound';
 
 interface ScenarioLoaderProps {
   onLoad: (scenario: Scenario) => void;
@@ -178,11 +179,13 @@ const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
   screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'hidden', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
   head: { padding: 'clamp(14px, 3.2vh, 34px) max(16px, 4vw) clamp(8px, 1.6vh, 16px)', display: 'grid', justifyItems: 'center', gap: 'clamp(6px, 1.2vh, 12px)', textAlign: 'center' },
-  titleRow: { display: 'flex', alignItems: 'center', gap: 'clamp(10px, 2vw, 28px)', width: '100%', justifyContent: 'center' },
-  titleRule: { flex: '0 1 clamp(40px, 14vw, 240px)', height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0), rgba(217,181,74,0.75))' },
-  titleGem: { color: '#f0d27a', fontSize: 'clamp(10px, 1vw, 14px)', textShadow: '0 0 10px rgba(240,210,122,0.8)' },
+  // the splash title: sized by the box it sits in (cqi, the splash box is a size container), so the title takes about
+  // two thirds of the box and the rules and gems share the rest evenly at every window size
+  titleRow: { display: 'flex', alignItems: 'center', gap: 'clamp(8px, 1.6cqi, 22px)', width: '100%', justifyContent: 'center' },
+  titleRule: { flex: '1 1 0', minWidth: '24px', maxWidth: '200px', height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0), rgba(217,181,74,0.75))' },
+  titleGem: { flex: 'none', color: '#f0d27a', fontSize: 'clamp(10px, 1.3cqi, 15px)', lineHeight: 1, textShadow: '0 0 10px rgba(240,210,122,0.8)' },
   title: {
-    fontSize: 'clamp(21px, 5vw, 74px)', letterSpacing: '0.16em', marginRight: '-0.16em', textTransform: 'uppercase', lineHeight: 1, whiteSpace: 'nowrap',
+    flex: 'none', fontSize: 'clamp(18px, 5.4cqi, 72px)', letterSpacing: '0.16em', marginRight: '-0.16em', textTransform: 'uppercase', lineHeight: 1, whiteSpace: 'nowrap',
     background: 'linear-gradient(100deg, #9c7a2a 0%, #d9b54a 22%, #f0d27a 38%, #fff4c8 48%, #f0d27a 58%, #d9b54a 76%, #9c7a2a 100%)', backgroundSize: '260% 100%',
     WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent',
     filter: 'drop-shadow(0 2px 18px rgba(0,0,0,0.85)) drop-shadow(0 0 22px rgba(217,181,74,0.22))', animation: 'kq-title-sweep 8s ease-in-out infinite',
@@ -213,7 +216,7 @@ const styles: Record<string, CSSProperties> = {
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', transition: 'opacity 0.5s ease', padding: '16px', boxSizing: 'border-box' },
   splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9) blur(2px)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
   splashBox: {
-    position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box',
+    position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box', containerType: 'inline-size',
     padding: 'clamp(22px, 5vh, 56px) clamp(16px, 4vw, 56px)', background: 'rgba(8,7,5,0.72)', border: '3px double rgba(217,181,74,0.75)', borderRadius: '10px',
     boxShadow: '0 20px 80px rgba(0,0,0,0.7), inset 0 0 60px rgba(217,181,74,0.06)', backdropFilter: 'blur(3px)',
   },
@@ -495,6 +498,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(splashSeen ? 'gone' : 'on');
   const leaveSplash = () => {
     if (splash !== 'on') return;
+    playUiSound('begin');   // the first click or key: the menu's first sound
     splashSeen = true;
     setSplash('leaving');
     setTimeout(() => setSplash('gone'), 500);
@@ -511,21 +515,49 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     const onKey = (e: KeyboardEvent) => {
       if (notice) return;   // the under-construction notice has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
-      if (e.key === 'Escape' && section) { setSection(null); return; }
+      if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
       // Enter opens the adventures; on that page, Enter plays the showcase
       e.preventDefault();
-      if (!section) setSection('community');
-      else if (section === 'community' && featured && !featured.loading && !featured.error && !loadingId) start(featured.id);
+      if (!section) { playUiSound('open'); setSection('community'); }
+      else if (section === 'community' && featured && !featured.loading && !featured.error && !loadingId) { playUiSound('select'); start(featured.id); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // UI sounds (uiSound.ts): a tick on hovering or keyboard-focusing a control, a sound on choosing one. Delegated from
+  // here, so every button, door, card, tab and link in the menu gets them without wiring each one.
+  useEffect(() => { preloadUiSounds(); holdUiHover(500); }, []);
+  const hovered = useRef<Element | null>(null);
+  const lastMove = useRef('');
+  const control = (t: EventTarget | null) => (t instanceof Element ? t.closest(UI_CONTROL) : null);
+  const uiHandlers = {
+    onPointerMove: (e: React.PointerEvent) => { lastMove.current = `${e.clientX},${e.clientY}`; },
+    onPointerOver: (e: React.PointerEvent) => {
+      const el = control(e.target);
+      if (el === hovered.current) return;
+      hovered.current = el;
+      // the browser also sends pointerover when the page changes under a still mouse (a door opened): only a real
+      // move ticks (on a move, pointerover comes at the new spot before that spot's pointermove)
+      const still = `${e.clientX},${e.clientY}` === lastMove.current;
+      if (el && !still && e.pointerType !== 'touch' && !el.matches('[data-splash], [disabled], [aria-disabled="true"]')) playUiHover();
+    },
+    onFocus: (e: React.FocusEvent) => {
+      const el = control(e.target);
+      if (el && el.matches(':focus-visible') && !el.matches('[data-splash]')) playUiHover();   // keyboard focus only
+    },
+    onClickCapture: (e: React.MouseEvent) => {
+      const el = control(e.target);
+      const sound = el && chooseSound((sel) => el.matches(sel));
+      if (sound) playUiSound(sound);
+    },
+  };
+
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
-    <div style={styles.screen} data-title-screen>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
+    <div style={styles.screen} data-title-screen {...uiHandlers}>
+      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 430px; } [data-door]:hover { transform: none; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-title-name] { font-size: clamp(18px, 7cqi, 40px) !important; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
       <style>{ADVENTURE_CARD_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -589,7 +621,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           <div data-splash-box style={styles.splashBox}>
             <div style={styles.titleRow}>
               <span data-title-rule style={styles.titleRule} /><span data-title-rule style={styles.titleGem}>✦</span>
-              <h1 data-title-name style={{ ...styles.title, margin: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
+              <h1 data-title-name style={{ ...styles.title, marginTop: 0, marginBottom: 0, marginLeft: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
               <span data-title-rule style={styles.titleGem}>✦</span><span data-title-rule style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
             </div>
             <div data-menu-question style={styles.tagline}>{MENU_SUBTITLE}</div>
@@ -633,7 +665,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         </div>
       )}
 
-      {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => play(noticeMeta.id)} onBack={() => setNotice(null)} />}
+      {noticeMeta && <ConstructionNotice a={noticeMeta} onPlay={() => { playUiSound('select'); play(noticeMeta.id); }} onBack={() => { playUiSound('back'); setNotice(null); }} />}
 
       {section === 'build' && (
         <div data-menu-page="build" style={styles.page}>
