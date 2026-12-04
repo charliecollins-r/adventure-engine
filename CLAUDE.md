@@ -322,8 +322,8 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 3:** yellow. Four of five ready. Art and Sound waits on two owner pictures: the lid lining and a half-open lid.
-- **Also with the owner:** new voice lines.
+- **Panel round 8 (Dec 2026):** red, average 7.92 (Critic 7.8, Veteran 8.6, Casual 8.1, Builder 8.2, Art and Sound 7.6, AI Agent 7.2). Grandpa's note is read at the door, 0 validator warnings (`metadata.lint.pose_fit` lists the kneeling and climbing poses).
+- **With the owner:** Grandpa's voice, the 49 silent lines (credits), the empty-lid repaint, a half-open lid, the climb sheet. Agent: `message.then`, art helpers into advkit.
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
