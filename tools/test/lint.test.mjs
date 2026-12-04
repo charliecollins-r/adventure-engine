@@ -234,3 +234,23 @@ test('speaker-portraits: a speaker with no portrait, or with one on some lines o
   sc.objects.at(-1).interactions[0].then = [say('Ruiz', false), say('Shoes', false)];
   assert.deepEqual(sp.check(sc), []);
 });
+
+test('the showcase checklist passes what a showcase has and fails what it lacks', async () => {
+  const { checklist, format } = await import('../lint/showcase-checklist.mjs');
+  const room = { views: [{ id: 'attic', objects: ['cat'] }], phases: [{ id: 'p', on_enter: [] }], setting: {}, metadata: {}, character: {},
+    objects: [{ id: 'cat', sprite: { file: 'cat.png', columns: 4 }, interactions: [{ verb: 'hand', then: [{ type: 'message', text: 'Soft.' }] }] }] };
+  const rows = checklist(room, { dir: tmpdir() });
+  const st = (re) => rows.find((r) => re.test(r.item))?.status;
+  assert.equal(st(/Hand on an animated sprite/), 'fail');
+  assert.equal(st(/drops the player into the room/), 'fail');
+  assert.ok(rows.some((r) => r.status === 'manual'));
+  room.objects[0].interactions[0].then.push({ type: 'play_sound', sound: 'purr' });
+  room.setting.wake = { fade_seconds: 2 };
+  room.phases[0].on_enter = [{ type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'Hi', voice: 'a.mp3' }] }, { after_voice: true, effects: [] }] }];
+  const again = checklist(room, { dir: tmpdir() });
+  const st2 = (re) => again.find((r) => re.test(r.item))?.status;
+  assert.equal(st2(/Hand on an animated sprite/), 'pass');
+  assert.equal(st2(/drops the player/), 'pass');
+  assert.equal(st2(/beat by beat/), 'pass');
+  assert.match(format(again)[0], /Showcase checklist .* pass, .* fail, .* to check by eye/);
+});

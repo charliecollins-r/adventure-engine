@@ -40,6 +40,8 @@
  * a voiced, titled win; payoff lines voiced in a voiced game. It also runs two media checks whose failures are
  * ERRORS: tools/check-pixel-art.py (setting.pixel_art: every picture in whole, hard game pixels) and
  * tools/advkit/audio.py --check (every sound on the loudness table, as heard); --no-media skips them.
+ * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
+ * or to check by eye, for every recipe item.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -49,6 +51,7 @@ import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
+import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -755,6 +758,13 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   if (voice.length) warnings.push(`${voice.length} voice clip(s) in audio/voice/ that no line uses (a line whose text changed lost its clip, or a retired take): ${first(voice, 15)}`);
 }
 
+// the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
+if (showcase) {
+  const rows = showcaseChecklist(s, { dir, prefix });
+  console.log(formatChecklist(rows).join('\n') + '\n');
+  const fails = rows.filter((r) => r.status === 'fail');
+  if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
+}
 for (const e of errors) console.log('ERROR   ', e);
 for (const w of warnings) console.log('warning ', w);
 console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix ? ` (objects scoped to views "${prefix}*")` : ''}`);
