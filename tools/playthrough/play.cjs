@@ -183,15 +183,30 @@ async function main(argv) {
       window.__bump && window.__bump();
       return { ok: true, handled: r && r.handled, said: e.getMessages() };
     }, step);
-    await page.waitForTimeout(step.wait ?? 900);
+    // the step's own wait, then (below) as long as a player would have to: every line said meanwhile is collected
+    const heard = [];
+    const listen = () => page.evaluate(() => {
+      const e = window.__engine;
+      return { locked: !!(window.__inputLocked && window.__inputLocked()), queued: e.getQueuedLines ? e.getQueuedLines().length : 0, lines: e.getMessages() };
+    }).then((b) => { for (const m of b.lines) if (!heard.includes(m)) heard.push(m); return b; });
+    for (let t0 = Date.now(); Date.now() - t0 < (step.wait ?? 900);) { await listen(); await page.waitForTimeout(250); }
+    // Wait like a player: while a line the player must hear holds the picture (lock_input) or timed lines are still
+    // waiting their turn, a real player can't act (or would hear them first), so neither does the route. Every line
+    // said meanwhile is collected for the log. (Capped, so a stuck lock is a slow step, not a hung run.)
+    for (let t0 = Date.now(); Date.now() - t0 < (step.maxWait ?? 45000);) {
+      const busy = await listen();
+      if (!busy.locked && !busy.queued) break;
+      await page.waitForTimeout(250);
+    }
     const st = await state();
+    st.heard = heard;
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
       : step.do === 'combine' ? `combine ${step.a} + ${step.b}` : step.do === 'examine' ? `look at ${step.item}`
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     lastLogged = [];
-    for (const m of fresh([...new Set([...(result.said || []), ...st.messages])])) log.push(`> ${m}`);
+    for (const m of fresh([...new Set([...(result.said || []), ...st.heard, ...st.messages])])) log.push(`> ${m}`);
     lastLogged = st.messages.slice();
     if (st.dialogue) log.push(`> *Dialogue:* ${st.dialogue.prompt}`, ...st.dialogue.choices.map((c) => `>   - ${c}`));
     logOver(st);
