@@ -56,7 +56,7 @@ out[p:p + n] += 0.12 * cre / np.abs(cre).max() * np.sin(np.pi * tt / tt[-1])
 # seamless loop: crossfade the last 2 s into the start
 xf = 2 * SR; w = np.linspace(0, 1, xf)
 out[:xf] = out[:xf] * w + out[-xf:] * (1 - w); out = out[:-xf]
-print('wrote audio/attic_rain.mp3', round(audio.master_array(out, SR, 'audio/attic_rain.mp3', -22, limit=0.7), 1), 'LUFS')
+print('wrote audio/attic_rain.mp3', round(audio.master_array(out, SR, 'audio/attic_rain.mp3', -19, limit=0.7), 1), 'LUFS')
 
 # little music-box chimes: picking something up, combining two things, and the door opening (win)
 def bell(freq, dur=0.9, amp=0.5):
