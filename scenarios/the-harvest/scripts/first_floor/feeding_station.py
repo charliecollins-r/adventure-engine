@@ -36,7 +36,7 @@ act1_feeding_station = {
     ],
     "background_key": "act1_feeding_station",
     "background_file": "backgrounds/act1_feeding_station.webp",
-    "room_animation": "flicker",
+    "sprite_filter": "brightness(0.85) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("The feeding station joins the morgue (left), the specimen archive (right) and the corridor. Explore both.",
           nudge="Passages left and right. Something here feeds the prisoners. Something else... doesn't."),
@@ -57,6 +57,7 @@ act1_feeding_station = {
     "character": {"x": 161, "y": 637, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": FEEDING_STATION_LIGHTS,
     "walk_area": {
+        "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
         "floor": [
             [134, 720], [703, 720], [703, 666], [675, 666], [675, 647], [453, 647], [453, 584], [279, 584],
             [279, 474], [134, 486],
@@ -281,7 +282,7 @@ prisoner_cage_scratches = obj("prisoner_cage_scratches", "Scratches in the Empty
     "Fresh scratches on the floor of the open cage.",
     246, 462, 80, 50, visible=False,
     visual={"color": "rgba(200, 180, 120, 0.15)", "label": "Scratches", "animation": "glimmer"},
-    sprite=sprite("sprites/cage_scratches.png", 64, 22, scale=1, fade_in=0.8),
+    sprite=sprite("sprites/cage_scratches.png", 64, 22, scale=1, filter=LIT_BY_ITSELF, fade_in=0.8),
     interactions=[
         I("look", M("Frantic gouges round and round the cage floor, long-fingered. Whatever it scratched, it meant nothing to anyone but itself."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),
         I("hand", M("Just marks. Whatever this was, it wasn't for me."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),

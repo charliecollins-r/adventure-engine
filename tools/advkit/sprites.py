@@ -10,7 +10,8 @@ The pipeline, in the order a build script uses it:
     5. align      anchors (head_x, feet_xy, pole_x, top_xy) + cells()/align() + place_at()
     6. sheet      loop(cells, order) (loops are columns), grid(rows)
     7. colours    palette(imgs, n) one palette per character (painterly sprites). Pixel-art pictures: advkit.pixgrid
-    8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits)
+    8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits),
+                  decal() (a flat thing laid on the floor in the room's perspective: scratches, a rug, a puddle)
     9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
@@ -547,3 +548,32 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
         save(sheet, out)
         spec = {"file": out, **spec}
     return sheet, spec
+
+
+def decal(flat, quad, nearest=True):
+    """Lay a flat, top-down picture on the floor: warp the RGBA array `flat` so its corners land on `quad`, the four
+    floor points [far_left, far_right, near_right, near_left] in the painting's (or the stage's) pixels. Read the
+    quad off the painting where the thing should lie (e.g. the tiles of a cage floor): the far edge is shorter and
+    higher than the near edge, so the decal shrinks with distance exactly like the floor under it.
+
+    Returns (rgba, (left, top)): the warped picture cropped to the quad's bounding box, and where its top-left corner
+    goes. Place the object sprite with its bottom-centre at (left + w / 2, top + h), at scale 1 in the same pixels.
+    nearest=True keeps pixel art hard-edged (no averaging); False smooths painterly decals."""
+    from PIL import Image
+    src = np.asarray(flat)
+    h0, w0 = src.shape[:2]
+    q = np.array(quad, float)
+    left, top = np.floor(q.min(0)).astype(int)
+    right, bottom = np.ceil(q.max(0)).astype(int)
+    dst = q - [left, top]
+    corners = np.array([[0, 0], [w0, 0], [w0, h0], [0, h0]], float)
+    # PIL's PERSPECTIVE maps each output pixel (x, y) to the input: x' = (ax + by + c) / (gx + hy + 1), y' likewise
+    A, b = [], []
+    for (x, y), (u, v) in zip(dst, corners):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); b.append(v)
+    coeffs = np.linalg.solve(np.array(A), np.array(b))
+    img = Image.fromarray(src.astype(np.uint8), 'RGBA' if src.shape[2] == 4 else 'RGB').convert('RGBA')
+    out = img.transform((int(right - left), int(bottom - top)), Image.PERSPECTIVE, tuple(coeffs),
+                        Image.NEAREST if nearest else Image.BICUBIC)
+    return np.asarray(out), (int(left), int(top))

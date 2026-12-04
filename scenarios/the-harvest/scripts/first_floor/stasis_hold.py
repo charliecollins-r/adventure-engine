@@ -43,7 +43,7 @@ act1_stasis_hold = {
     ],
     "background_key": "act1_stasis_hold",
     "background_file": "backgrounds/act1_stasis_hold.webp",
-    "room_animation": "breathe",
+    "sprite_filter": "brightness(0.84) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "character": {"x": 159, "y": 687, "facing": "right", "sprite_set": "idle"},
     "hints": [
         H("The archway leads out to the rest of the deck. Hold Tab (or Space) to see everything you can click in a room.",
@@ -75,6 +75,7 @@ act1_stasis_hold = {
     "ambient_lighting": STASIS_HOLD_LIGHTS,
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
     "walk_area": {
+        "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
         "floor": [
             [133, 683], [141, 669], [201, 658], [247, 627], [223, 505], [222, 482], [231, 451], [239, 530],
             [282, 557], [320, 593], [350, 622], [364, 637], [395, 649], [461, 713], [557, 719], [475, 719],
@@ -87,6 +88,7 @@ act1_stasis_hold = {
         {
             "when": [F("on_far_ledge")],
             "walk_area": {
+                "footsteps": SOFT_STEPS,
                 "floor": [[728, 476], [760, 470], [790, 477], [788, 494], [752, 498], [729, 492]],
                 "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
             },

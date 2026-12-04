@@ -34,7 +34,7 @@ act1_morgue = {
     ],
     "background_key": "act1_morgue",
     "background_file": "backgrounds/act1_morgue.webp",
-    "room_animation": "breathe",
+    "sprite_filter": "brightness(0.82) saturate(0.8)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
           nudge="Nobody wants to search a morgue. Which is why there might be something left in it."),

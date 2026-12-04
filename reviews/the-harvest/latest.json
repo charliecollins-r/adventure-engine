@@ -1,328 +1,202 @@
 {
   "scenario": "the-harvest",
   "title": "The Harvest",
-  "date": "2026-12-03",
-  "commit": "a6ec756",
-  "round": 6,
+  "date": "2026-12-04",
+  "commit": "0ad8f4d",
+  "round": 7,
   "status": "red",
-  "why": "Round 6 (six independent reviewers): Veteran 8.0 and Casual 7.6 say ready; Critic 7.8, Builder 7.6, Art and Sound 7.2 and AI Agent 6.3 hold out. The pilot goes quiet after the Stasis Hold (about 15-20% of first-floor lines voiced), the Keth-Vari's talk can follow him into the next room, the packaged act is 61.8 MB against a 10 MB budget, and the open corridor vent still reads as a flat red rectangle.",
+  "why": "Round 7 (average 7.62): Veteran 8.2 and Casual 7.8 say ready; Critic 7.9, Builder 7.6, Art and Sound 7.4 and AI Agent 6.8 hold out. The pilot is silent after the Stasis Hold, the pixel sprites aren't lit like their rooms, four browser suites drifted red after the last round, and the start-to-gap leg is unproved.",
   "personas": [
     {
       "persona": "critic",
-      "score": 7.8,
+      "score": 7.9,
       "potential": 8.6,
       "ready": false,
-      "verdict": "Yes, I'd point a friend at it: a confident, funny, properly creepy first floor with a real hook (the seven-mark countdown) and a great closing beat. It isn't an 8 yet because the voice disappears after the opening, the Keth-Vari's arc is thin and a few continuity slips (Dana, who named the Choir) pull you out.",
+      "verdict": "Almost an 8: Dana is set up on the spacewalk, the Keth-Vari now reads the Choir's name from his head and welcomes him back, and the title lands with weight; but a voiced opening that falls silent in the corridor still makes the middle of the floor feel like reading.",
       "improvements": [
         {
-          "title": "Voice the story beats of the first floor",
-          "detail": "The opening is almost fully voiced (spacewalk looks, radio, abduction), then the first floor drops to about 20% voiced (111 of 544 unique spoken texts). The beats that carry the story go silent: the third curator_glimpse cutscene line ('It's at my pod. It's... tasting what I left behind.') sits unvoiced between two voiced lines; the curator_in_hold whisper; the Keth-Vari's 'way out' answer (both copies); its ducts follow-up ('And carry the sleep-water...'); 'Kept. Your word, kept.'; 'The door opens. I do not know why...'; the vent-helmet line; the alarm_vent_opens line and the Keth-Vari's 'Small one. Before the dark'; the relay_payoff radio line and the pilot's 'Relay! I'm here! Tell Dana...'; the vent-eye 'Let the walls have it' line. Record these (pilot 'Brian', Keth-Vari's existing telepathic voice, Control's radio voice), one take each, and install with tools/advkit/voice.py or the Harvest installer, linked by exact text. A dozen-plus lines change the feel of the whole floor more than any other single fix.",
-          "gain": 0.3,
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "After a fully voiced opening the hero and the alien fall silent at exactly the moments that matter most: the Curator sighting, the Keth-Vari's promise, the eye at the grate.",
-          "where": "scenario.json: setting.cutscenes.curator_glimpse scene 1 (third line); event curator_in_hold; act1_feeding_station caged_prisoner dialogue; act1_security_hub hub_override_button.hand; events alarm_vent_opens and relay_payoff; act1_ventilation_shaft entry line (the eye); voice_pass.json.",
-          "fix": "- Record these lines with the voices already in use (pilot 'Brian'; the Keth-Vari's telepathic voice; Relay Control's radio voice), one take each, Eleven v4 with the acting cues below.\n- Install with tools/advkit/voice.py (or install_voice_takes.py), attach by exact text, then run make.py scenario and the validator.\n- Lines: 'It's at my pod. It's... tasting what I left behind.' / '(whispering) Don't move. Don't. Move.' / the Keth-Vari's way-out answer and duct follow-up / 'Kept. Your word, kept...' / 'The door opens. I do not know why you did this...' / 'For the bad air, small one...' / 'Small one. Before the dark...' / Relay's star-count line and the pilot's 'Relay! I'm here! Tell Dana I'm...' / 'The grate above goes dark... They've left me to the vents.'",
-          "prompt": "ElevenLabs, Eleven v4, one take per line. Pilot (voice 'Brian'): [hushed, horrified, barely breathing] \"It's at my pod. It's... tasting what I left behind.\" | [a terrified whisper to himself, frozen] \"Don't move. Don't. Move.\" | [shouting at a console, hopeful, then deflating] \"Relay! I'm here! Tell Dana I'm...\" | [quiet, shaken, narrating] \"The grate above goes dark. A vast wet eye fills it, and a voice like a chord says: 'Let the walls have it.' The clicking upstairs stops. They've left me to the vents.\" Keth-Vari (its existing telepathic voice): [slow, ancient, tender] \"Kept. Your word, kept. Few ever have. I will not forget the wet one.\" | [puzzled, grateful] \"The door opens. I do not know why you did this, small one. ...Thank you anyway.\" | [urgent, close] \"Small one. Before the dark. Come to my cage, and look down.\" | [gentle] \"For the bad air, small one. Your kind breathes so much.\" Relay Control (existing radio voice): [flat, polite, faintly worried] \"...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
           "attach": [],
-          "result": "Install the takes with tools/advkit/voice.py (trim, -16 LUFS, link by exact text; radio lines at -25.5), rebuild with make.py scenario, then run voice.py --report to confirm nothing lost its clip."
+          "result": "The agent records, installs and rebuilds; nothing else to do."
         },
         {
-          "title": "Set up Dana before the payoff",
-          "detail": "Dana is named twice: at the archive reader ('Seven marks, and Dana isn't one of them yet') and at the Relay payoff ('Tell Dana I'm...'). Neither the opening nor the first floor ever says who Dana is, so both lines land on nothing. One voiced line in the spacewalk fixes it. Draft for sw_earth.talk (replacing the current 'I say hello to Earth...'): '\"Hold on down there, Dana. Won't be long.\" She'd tell me to stop talking to planets.' Or for sw_outrider.look: 'The Outrider. My ship. Small, old, and paid for. Dana's photo is still taped over the nav screen.' Then the archive line can drop to 'Seven marks, and Dana's on that planet. Let's keep her off the list.'",
+          "title": "Pay off the dead predecessor before the vent",
+          "detail": "One line when he finds the shaft bones with the ring in his pocket, tying Okafor's seven marks to his own count, so the floor ends on the human thread, not only the exit.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The hero twice mentions someone called Dana who has never been introduced, so the emotional payoff at the Relay console falls flat.",
-          "where": "intro_spacewalk: sw_outrider.look or sw_earth.talk (intro build script build_intro_v2.py); act1_specimen_archive reading_device.use_item[specimen_tag]; event relay_payoff.",
-          "fix": "- Add one line in the spacewalk that names Dana and who she is to him (photo on the nav screen, or 'Hold on down there, Dana').\n- Edit it in build_intro_v2.py / voice_pass.json (not the JSON), record it with the 'Brian' voice and re-run make.py opening.\n- Optionally tighten the archive line so it points back to her."
+          "summary": "Okafor's thread (the lab scrawl, the morgue tag, the ring) never closes on the first floor: the pilot doesn't say what it means to him before he goes down.",
+          "where": "act1_ventilation_shaft (vent_old_remains) or the corridor vent_cover_open Look",
+          "fix": "One line when he finds the shaft bones with the ring in his pocket, tying Okafor's seven marks to his own count, so the floor ends on the human thread, not only the exit."
         },
         {
-          "title": "Fix who named the Choir",
-          "detail": "In the corridor the hero coins the name himself: 'Whoever runs this place, that's what I'm calling them. The Choir.' Later the Keth-Vari, who has never heard him say it, answers 'What are they?' with 'The Choir. They are not on the ship. They are the ship.' It reads as a continuity slip. Since it is telepathic, make that the joke and the chill: 'You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.' The existing keth_choir.mp3 then needs a new take (or keep the clip and only prepend a new clip with voice.talk).",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The hero invents the name 'the Choir', then an alien he's never spoken to uses the same name as if it were theirs.",
-          "where": "act1_feeding_station caged_prisoner.talk > \"What are they? The ones who put us here?\" (both copies, keth_choir.mp3); act1_containment_corridor entry line.",
-          "fix": "- Change the Keth-Vari's answer to acknowledge it read the name from his head (draft in the note).\n- Re-record keth_choir with the Keth-Vari's voice and relink it (voice_pass.json voice_relink)."
-        },
-        {
-          "title": "Give the Keth-Vari a scene, not just answers",
-          "detail": "The Keth-Vari is the best character on the floor (the telepathy, 'the wet one', 'I have counted its teeth') but the relationship is a menu of four questions and the payoff is passive: the override opens every cage anyway, and you hear 'Kept. Your word, kept.' over a CCTV feed. Two small additions would turn it into an arc: (1) after it is fed or promised, a short telepathic aside the next time the player enters the Feeding Station ('You came back. Most do not.'), and (2) on the security feed after the override, one visual beat: the empty cage plus the scratched duct map, so the 'promise kept' line and the map in the cage are one moment. Also tidy its muddled way-out answer: 'Right where the walls are scratched. Forward. Down.' should read 'Down, where the walls are scratched. Follow them to where the ship breathes out into the dark: a door onto the stars. I know the way. I cannot walk it.'",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The alien prisoner is the most likeable thing in the game, but your bond with it is a quick question menu and its rescue happens off-screen without you choosing it.",
-          "where": "act1_feeding_station caged_prisoner (talk interactions, a new on-enter event gated on prisoner_fed or promised_freedom); hub_override_button.hand beat 4; the 'Do you know a way out of here?' answer.",
-          "fix": "- Add a one-shot telepathic line on re-entering the Feeding Station once fed or promised.\n- Rewrite the way-out answer (draft in the note) in voice_pass.json and record it.\n- Keep the 'Kept. Your word, kept.' line, but voice it (see the voice card)."
-        },
-        {
-          "title": "Thin out the dead-predecessor beats",
-          "detail": "Within ten minutes the player meets: the dragged-out chair ('Someone was dragged out of here'), new strap holes 'in my size', Okafor's scratched name, Okafor's body in the morgue, a second scaled body in a drawer, and the bones in the shaft ('Another escapee... They just didn't get far'). Okafor's thread is the good one (name in the wall, body in the drawer, the ring) and it gets diluted by the generic ones. Tie the shaft bones to the scratches instead of to 'another escapee': 'Old, dry bones, scraps of pod-stuff, and one finger still worn to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them.' That turns repetition into a small mystery and keeps Okafor unique.",
+          "title": "Let the hunter drone have one line of character",
+          "detail": "Give the drone a Look line with personality (it hums the same three notes) in shared.py, so its death card's joke is set up.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Too many 'someone like me died here' moments in a row blunt the one that has a name and a story (Okafor).",
-          "where": "act1_ventilation_shaft vent_old_remains.look (both lines); act1_security_hub overturned chair look.",
-          "fix": "- Rewrite the shaft bones lines to link them to the wall scratches (draft in the note).\n- Leave Okafor's thread as the only named human predecessor."
-        },
-        {
-          "title": "Give the title card the weight of the cutscene before it",
-          "detail": "The abduction cutscene is strong (the maw, the tentacles round LUMEN-7 and the Outrider, 'Control, something's pulling me in, I can't-'), then the title is plain gold serif text on black (opening-046.png). Hold the title over the last frame of the abduction painting, darkened, with the radio line 'Outrider, respond' under it, or slow the fade so the black lasts a beat longer before the letters. It costs nothing in art and makes the hinge between the prologue and the game feel designed.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "After a striking abduction scene the game's title appears as plain text on a black screen, which feels like a placeholder.",
-          "where": "setting.cutscenes.abduction scene 4 (title card), built by build_intro_v2.py.",
-          "fix": "- Show the title over a darkened hold of the abduction painting (or the Earth limb), and keep the radio crackle running under it.\n- Rebuild with make.py opening and check the timing in the opening capture."
+          "summary": "The drones are only a ticking sound and a death card; one Look line that is funny-creepy would make them a presence.",
+          "where": "hunter_patrol / lab_hunter_drone look",
+          "fix": "Give the drone a Look line with personality (it hums the same three notes) in shared.py, so its death card's joke is set up."
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.0,
-      "potential": 8.8,
+      "score": 8.2,
+      "potential": 8.6,
       "ready": true,
-      "verdict": "Yes: the first floor is a fair, well-clued Sierra chain (shard, scalpel, strap and hook, gap, glyph code, override) with warned deaths, Undo and an anti-soft-lock guard on the red button. What holds it back is one item trap (the archive reader eats the stasis fluid for a payoff that never comes), a one-shot 'nod' that hides the Keth-Vari's duct advice, and a key clue that lives only in a second Look.",
+      "verdict": "Yes: the chain is fair and clued (the reader no longer eats the fluid, the shopping list shows on the first Look, the keypad's first miss points at the tag), deaths warn and Undo; the one rough edge is the post-alarm corridor drone, which kills on the first catch with no hint.",
       "improvements": [
         {
-          "title": "Stop the archive reader eating the stasis fluid for nothing",
-          "detail": "Specimen Archive, reading_device use_item[stasis_fluid_vial]: 'I pour stasis fluid into the reader's reservoir... Now it can decode deeper layers of any crystal I insert.' It runs remove_item stasis_fluid_vial and sets reader_enhanced, and nothing in scenario.json ever reads reader_enhanced (it appears twice: the flag_not guard and the set_flag). So the game promises a payoff that never comes, and it takes the item the Keth-Vari told you to carry ('carry the sleep-water from your pod... it softens what it touches') and the Stasis Hold hint calls important ('The amber fluid in the drainage channel will matter later'). The drainage channel only fills one jar ('mostly drained now'). It is not a hard soft-lock, because the Heart Valve can also be sung open by the Penitent, but a player who follows the reader's promise has thrown away the item the game said to keep. That is the oldest unfairness in the genre.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Pouring the stasis fluid into the archive reader uses it up for a 'deeper layers' payoff that never happens, after the game told you to keep it.",
-          "where": "Specimen Archive, object reading_device (use_item stasis_fluid_vial); flag reader_enhanced",
-          "fix": "Pick one:\n- Refuse it: replace the interaction with a message and no remove_item, e.g. \"The reservoir's full of something clearer. I'm keeping the sleep-water; the Keth-Vari said I'd need it.\"\n- Or make it pay and refill: keep the effect, read reader_enhanced (a second crystal reading with real lore), and let the channel refill once so the vial can be collected again.\nThen run the soft-lock search on the archive-to-valve milestone. Also worth a validator warning for 'flag set but never read' (the twin of 'read but never set')."
-        },
-        {
-          "title": "Let the quiet answer still unlock the duct advice",
-          "detail": "Feeding Station, the Keth-Vari's first dialogue: choices 1-3 set prisoner_bond to empathy, pragmatic or knowledge; '[Say nothing. Just nod]' sets silent. The second-visit question \"Do you know the ducts? Is there a safe way through?\" is gated on any_of(empathy, pragmatic, knowledge), so the nod, which the Keth-Vari itself praises ('The quiet ones last longest here'), permanently hides the only advice about scorched duct mouths and the only in-world reason to carry the stasis fluid. A one-shot choice that silently removes a clue is the kind of thing a veteran notices on a second play and resents.",
+          "title": "Give the alarm drone a first-catch grace and a hint",
+          "detail": "Wrap its on_caught in a once-only grace (like drone_grace) and add a patrol_near hint: 'go down the open vent, now'.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Choosing to nod silently at the Keth-Vari locks you out of its advice about the ducts and the stasis fluid.",
-          "where": "Feeding Station, caged_prisoner talk dialogue (prisoner_bond gate on the ducts question)",
-          "fix": "Add prisoner_bond=silent to the any_of on the \"Do you know the ducts?\" choice (or drop the gate entirely). If you want the nod to feel different, give the silent bond a one-word telepathic lead-in (\"You listen. Good. Then listen to this.\") before the same two beats."
+          "summary": "After the override the corridor drone kills on its first catch, and no hint answers while it ticks near; the other drone lets the first catch go.",
+          "where": "shared.py PATROLS alarm_corridor_drone; containment_corridor.py hints",
+          "fix": "Wrap its on_caught in a once-only grace (like drone_grace) and add a patrol_near hint: 'go down the open vent, now'."
         },
         {
-          "title": "Show the deck map's 'shopping list' on the first Look, as a picture",
-          "detail": "Security Hub, security_console.look: the first Look gives the padlocks; only a SECOND Look (console_map_read) gives the shopping list 'a skull in a cloud, then a spinning fan, then a hatch with the same card-slot symbol'. That list is the only forward clue for why you need the key card, the scalpel and the helmet before the alarm cuts you off. The override's 'My hand hovers' guard saves the player from a soft-lock, but the clue itself should not depend on clicking the same thing twice, and it is described in words only: the painting shows monitors, not a map. In screenshot 25-security-hub-console-map the subtitle talks about a map nobody can see.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The clue for what to bring into the vents only appears if you Look at the console a second time, and the map it describes is never shown.",
-          "where": "Security Hub, object security_console (look interactions; flag console_map_read)",
-          "fix": "- Merge the two looks into one sequence: the padlock beat, then (after_voice) the shopping-list beat, on the first Look.\n- Better: make Look open a show_closeup of the deck map, drawn by a script from data (corridor, five rooms with padlocks, the grate, the shaft with three pictographs: skull in a cloud, fan, card slot). The card-slot glyph should match the key card icon (items/containment_key_card.png) so the link reads at a glance. Pictographs are flat icons, so a generated image is not needed."
-        },
-        {
-          "title": "Fix 'Your word, kept' when no word was given",
-          "detail": "Security Hub, hub_override_button.hand beat 4 plays 'Kept. Your word, kept. Few ever have.' when any_of(promised_freedom, prisoner_fed). In the play log the player only fed it (step 080) and never promised, yet got 'Your word, kept'. Same in the empty cage: 'The Keth-Vari kept its promise' even when the only promise on offer was gated behind the ducts question. Small, but continuity slips like this make a careful player doubt that the game tracks their choices.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The freed alien thanks you for keeping your promise even if you never made one, only fed it.",
-          "where": "Security Hub, hub_override_button hand beat 4; Feeding Station, prisoner_cage_scratches look",
-          "fix": "Split beat 4: promised_freedom gets 'Kept. Your word, kept. Few ever have. I will not forget the wet one.'; prisoner_fed alone gets e.g. 'You fed me, and now you open the door. I will not forget the wet one.' In the cage scratches line use 'The Keth-Vari paid me back.' when the promise flag is false."
-        },
-        {
-          "title": "Make the capture answer the Keth-Vari's dialogue",
-          "detail": "play/log.md steps 082-154: the Keth-Vari's choice box stays up for the rest of the run, across every room, because the harness drives the engine directly and never picks a choice (in the real game the box is modal and the player must answer). So the panel's playthrough never verifies the game's most important conversation, the promise branch, or the second-visit questions, and every later step's text is polluted by the box. A reviewer can't judge whether the promise and bond lines read correctly in play.",
+          "title": "Answer Use of the strap on the gap",
+          "detail": "A specific line: 'A strap alone won't catch on anything. It needs something on the end.'",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The review playthrough never answers the alien's question, so the conversation and its promise go unchecked and the box sits on screen to the end.",
-          "where": "scenarios/the-harvest/scripts/playthrough/route.json and the capture harness (tools/playthrough/play.cjs)",
-          "fix": "- Add explicit choice steps to the route: first visit '\"Do you know a way out of here?\"', second visit the ducts question, then the promise, then '\"I have to go.\"'.\n- Make the harness fail when a dialogue is still open and the route issues a set_view or a click (a real player can't do that)."
-        },
-        {
-          "title": "Give the shaft's hint a real second step",
-          "detail": "Ventilation Shaft hint: first ask 'Those marks on the wall aren't random.', second ask 'The scratches on the walls look deliberate. Examine them more closely.' The second ask just repeats the first. Everywhere else on the floor the second ask names the action (e.g. 'Hand on the line climbs you over'). Here it should name the verb and the payoff.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Asking for a hint twice in the ventilation shaft just repeats the first nudge.",
-          "where": "Ventilation Shaft, view hints",
-          "fix": "Second hint: \"Hand on the scratch marks to memorise the map: right at the junction for the lever, then back west past the skull. Skulls mark ducts that breathe fire.\""
+          "summary": "Using the plain strap (no hook yet) on the railing should say what's missing, not a generic line.",
+          "where": "platform_gap use_item restraint_strap",
+          "fix": "A specific line: 'A strap alone won't catch on anything. It needs something on the end.'"
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 7.6,
-      "potential": 8.5,
+      "score": 7.8,
+      "potential": 8.4,
       "ready": true,
-      "verdict": "Yes, I'd tell a friend to try it: the spacewalk teaches the controls without a manual, every room tells you what it's for, the two-step ? hint unsticks you without spoiling everything, and deaths warn first and offer Undo. What holds it back: after the first room the pilot goes almost silent, so the rest of the floor is a lot of reading, and the Keth-Vari's question box can pop up in a different room.",
+      "verdict": "Yes: the spacewalk teaches the controls, the hint ladder nudges then answers, and the Keth-Vari's box now stays in its room; I'd play on tomorrow, though the silent pilot after the first room makes it feel longer than it is.",
       "improvements": [
         {
-          "title": "Voice the pilot past the Stasis Hold",
-          "detail": "The pilot speaks 52 of 63 lines in the Stasis Hold, then almost nothing: Containment Corridor 0/66, Processing Lab 1/55, Security Hub 1/59, Morgue 1/43, Specimen Archive 1/30, cataloguer close-up 0/21, lab terminal 0/22, Ventilation Shaft 0/20 (script.md). The opening teaches you that this man talks, and by minute five he has gone quiet. A casual player reads three-line subtitles for the rest of the floor and starts skimming, and the skimmed lines are where the clues are (the strap, the hook, 'something thin and stiff could lever it'). Record the main path first, about 60 lines: every hand/use line that gives an item or solves a step, every room's first look at its key object, the arrival lines, and the alarm and door-warning lines. Leave the joke fallbacks for later.",
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
           "gain": 0.4,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "He talks all through the first room, then goes quiet, so the rest of the floor is mostly reading.",
-          "where": "Containment Corridor, Processing Lab, Security Hub, Morgue, Specimen Archive, cataloguer and lab close-ups, Ventilation Shaft (scenario.json lines without a voice; voice_pass.json).",
-          "fix": "- List the main-path lines with no voice: item gets, puzzle solves, arrival lines, the alarm and the 'Not that way' door warnings (about 60).\n- Record them with the ElevenLabs connector in the pilot's existing voice (Brian, Eleven v4, one take each, cues in the scenario's voice_cues file).\n- Install them with tools/advkit/voice.py (trim, -16 LUFS) and attach them through voice_pass.json, so a maze rebuild keeps them.\n- Check with `python3 tools/advkit/voice.py --report scenarios/the-harvest/scenario.json`."
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
         },
         {
-          "title": "Don't let the Keth-Vari's choice box follow you out of the room",
-          "detail": "Talking to (or feeding) the Keth-Vari plays four timed beats before the 'What do I say?' choices appear. In the capture the player left during the beats and the choice box opened in the Morgue (play/shots/082.png), then stayed up over the Morgue, the Archive, the Stasis Hold and the vent shaft. A real player who leaves early will at least see the choices pop up over the dead man in the Morgue with the Keth-Vari nowhere in view, and they'll wonder what they're answering. Either keep input locked through the beats (lock_input on the opening line, so you can't walk off mid-conversation) or cancel or hold a pending show_dialogue when the view changes and offer it again on the next Talk.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "If you walk off while the Keth-Vari is still talking, its question box appears in the next room, away from the creature.",
-          "where": "Feeding Station, caged_prisoner talk and use_item[nutrient_paste] beats (scenarios/the-harvest scenario.json); engine: pending delay_then/show_dialogue on set_view.",
-          "fix": "- Simplest: put lock_input on the beats before the dialogue so the conversation plays through in place.\n- Better, in the engine: drop a delayed show_dialogue when the view changes and reset the conversation flag, so the next Talk starts it again. Add a Vitest case.\n- Re-run the soft-lock search afterwards, because the choices set promised_freedom."
-        },
-        {
-          "title": "Make the four-glyph code easier to carry in your head",
-          "detail": "The chain is long for a first-timer: strap (needs the scalpel) + hook (Morgue) → line → cross the gap → read the cataloguer → keypad in the lab → button in Security. The tag scratching ('I scratch the four characters onto the back of my tag') is a great safety net, but the keypad only shows eight glyphs. Nothing on screen reminds you of the four unless you think to look at the tag item. When the tag is carried and scratched, show its four glyphs as a small 'reference' picture in the keypad (the widget supports a reference picture), or have the first wrong try say 'The tag. I scratched them on the tag.'",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "At the keypad, it's easy to forget you already copied the code onto your tag.",
-          "where": "Processing Lab terminal keypad (widget lab_terminal_lock): fail_text and reference.",
-          "fix": "- With tag_code_scratched set, make the first fail_text 'Wait. The tag: I scratched the four of them on the back.'\n- Or give the widget a conditional reference picture of the scratched tag (the same picture the tag's look already describes)."
-        },
-        {
-          "title": "Say the corridor panel's glyphs are not the code",
-          "detail": "The green status panel in the Containment Corridor shows rows of the same flowing glyphs the keypad uses (tour/24-corridor-door-names.png). The keypad's first hint says 'I've seen this script somewhere on this deck', so a casual player copies the corridor panel, fails, and gets the hunter drone after five tries. Have the panel's Look line rule it out: 'Ship-status glyphs, the same script as everywhere. Not four in a row, though. Not a code.'",
+          "title": "Make the corridor's footsteps tell you where you are",
+          "detail": "Soft footsteps on the organic floors (audio/steps/soft_step_*), metal elsewhere.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The corridor's glowing panel looks like the keypad code, and it isn't.",
-          "where": "Containment Corridor, Emergency Status Panel: look (calm-green state).",
-          "fix": "Add one sentence to the panel's look line saying these glyphs are status readouts, not a four-character code. No art change."
-        },
-        {
-          "title": "Answer a second Talk to the Keth-Vari while it is still talking",
-          "detail": "In the log, three quick Talks to the Keth-Vari gave 'Not with ears, small one. Here.' and then 'Hello? Can you... understand me?' twice (steps 077-079). Clicking again restarts the opener instead of continuing, which feels broken to someone clicking impatiently. Ignore repeat Talks while the beats run (a 'talking' flag), or give a short 'It's still in my head. Let it finish.'",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Clicking Talk again on the Keth-Vari restarts its greeting.",
-          "where": "Feeding Station, caged_prisoner.talk beats.",
-          "fix": "Set a flag at beat 1 and clear it at the dialogue. While it is set, a Talk gives one short line instead of beat 1."
+          "summary": "Every room sounds the same underfoot; soft steps in the living rooms would make the ship feel alive from the first click.",
+          "where": "Stasis Hold and Feeding Station walk_area",
+          "fix": "Soft footsteps on the organic floors (audio/steps/soft_step_*), metal elsewhere."
         }
       ]
     },
     {
       "persona": "builder",
       "score": 7.6,
-      "potential": 8.7,
+      "potential": 8.5,
       "ready": false,
-      "verdict": "As a builder I'd now point people at The Harvest to learn the engine. The first floor is readable advkit source in scripts/first_floor/, make.py check and idempotence both pass, and FEATURES.md maps each moment to its schema field. I wouldn't hold it up as a clean package yet. The act1 zip is 61.8 MB against a 10 MB budget, and 246 unreferenced files (87 MB) sit in the folder. The opening is still timed from ffprobe'd clip lengths. Four visible effects are baked into sprite sheets with numbers copied in by hand. And the start-to-gap leg has never been proved free of soft-locks.",
+      "verdict": "Closer: the opening now stages on sequence beats, make.py check carries the showcase bar, voice coverage and a pack gate, and FEATURES.md maps every moment. Not yet a clean package: four of the eleven browser suites fail after the last round's changes, dead view keys remain, and the start-to-gap leg is still unproved.",
       "improvements": [
         {
-          "title": "Put the package on a diet: prune the folder and pass a real budget",
-          "detail": "`node tools/pack-scenario.mjs scenarios/the-harvest --views act1 --report` packs 367 files into 61.8 MB (66.8 MB unpacked), against the tool's own 10 MB default budget. The biggest files are intro/audio/radio_rock.mp3 (2.26 MB), scenario.json (1.88 MB), audio/ambient_lab.mp3 (1.78 MB) and audio/menu/menu_stargazer.mp3 (1.22 MB). Separately, the folder holds 246 unreferenced files that are not source art (86.9 MB): audio/voice/*_backup (36 files), intro/audio/silas_backup (42 files), walkthrough/ (45), intro/audio/ (21), sprites/ (16), art_refs/ and an untracked 30.6 MB scripts/playthrough/shots/. The validator reports 68 of them as unused. A Workshop subscriber downloads the zip, and a builder copying this folder gets the junk too. Tilly ships with --compact-audio and a budget, so the showcase should as well.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The showcase's package is six times the engine's own size budget, and the folder is full of backups and retired files.",
-          "where": "scenarios/the-harvest/ (audio/voice/*_backup, intro/audio/silas_backup, walkthrough/, art_refs/), make.py's pack step",
-          "fix": "- Move every *_backup/, silas_backup/ and retired take into one audio/source/ or raw/ folder; pack already leaves those out.\n- Add a `make.py pack` step: `node tools/pack-scenario.mjs scenarios/the-harvest --views act1 --compact-audio --budget 40`. Make check fail when the budget is exceeded.\n- Re-encode the long beds and radio_rock to mono 96 kbps.\n- List the keep-or-delete candidates (walkthrough/, art_refs/, sprites/ leftovers) as one owner choice on the dashboard, with thumbnails."
-        },
-        {
-          "title": "Time the opening with sequence after_voice, not ffprobe'd lengths",
-          "detail": "The first floor already stages its moments with the engine's `sequence` effect (8 uses, 0 delay_then). build_intro_v2.py still reads clip lengths with ffprobe (6 LEN references) and keeps a delay_then. That is why `make.py opening` has to master the audio before it builds, an ordering trap CLAUDE.md has to warn about. A builder reading FEATURES.md row 1 can't reproduce timing that is derived from files.",
+          "title": "Bring the browser suites back to green",
+          "detail": "Wait for the set pieces in the tests (a talkChoose helper in lib.cjs that waits for the choice box), update the barrier line the prisoner test reads, and re-run run-all.",
           "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The opening's beats are measured off the audio files at build time, so re-recording any line silently breaks the timing.",
-          "where": "scenarios/the-harvest/scripts/build_intro_v2.py (LEN/later()), scripts/make.py opening()",
-          "fix": "Re-express the radio exchange and the panel beats as `sequence` steps that wait `after_voice`, as the first floor's gap leap does. Delete LEN/ffprobe and the master-before-build rule from make.py, CLAUDE.md and scripts/README.md. Then move the opening into scripts/first_floor/-style modules on advkit so one generator owns everything above the vents."
-        },
-        {
-          "title": "Turn four baked tricks into engine features",
-          "detail": "These are still visible on the first floor and still unreproducible from the docs:\n- The armed override's pulse is a baked 4-frame halo sheet (build_hub_button_glow.py plus hub_button_glow*.json positions).\n- The sagging grappling line is 16 drawn frames whose CROSS_PATH in draw_rigged_line.py must match the traverse path by hand.\n- The carcass hook behind the rail is made by cutting rail pixels out of the sprite (build_hook_on_rail.py, re-run if the hook moves).\n- The helmet is duplicated idle/walk sheets (idle_helmet, walk_helmet).\nENGINE_PURITY_PLAN E5 to E8 already specify glow, lines, foreground masks and wearables. Each one is a trick Tilly and Isolation repeat (pouf_rim_front, S.behind).",
-          "gain": 0.3,
-          "effort": "L",
-          "needs_owner": false,
-          "summary": "The best moments (glowing button, sagging rope, hook behind the rail, helmet on) come from one-off scripts that no other builder could reuse.",
-          "where": "scripts/build_hub_button_glow.py, draw_rigged_line.py, build_hook_on_rail.py, build_helmet_sheets.py; ENGINE_PURITY_PLAN §4.1 E5-E8",
-          "fix": "Implement in this order (schema → types.ts → engine → test → validator), retiring each script as its feature lands:\n- `sprite.glow` (colour, radius, pulse)\n- `object.line` (from/to anchors, sag, following a traverse)\n- `object.foreground_mask` (a mask image drawn over the player)\n- `wearable` that follows a per-frame head point\nMark each FEATURES.md row with its schema field instead of a script."
-        },
-        {
-          "title": "Stop copying scales and filters by hand",
-          "detail": "scripts/first_floor/security_hub.py repeats `scale=0.6977` (960/1376) on three painted cut-outs. It also repeats one CSS filter string three times for the CCTV look: \"grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)\". Frame sizes such as 220x190 and 237x600 are copied from art-script output (ENGINE_PURITY_PLAN T7/T8). Each is a number a builder must recompute when the art changes, which is exactly rule 9's failure mode.",
-          "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Cut-out sprites carry magic numbers (0.6977, frame sizes, a long filter string) that a builder has to recompute by hand.",
-          "where": "scenarios/the-harvest/scripts/first_floor/security_hub.py; tools/advkit/sprites.py",
-          "fix": "- Add `advkit.sprites.painted_cutout(png, background)`. It reads a sidecar JSON that the art script writes (frame size, columns, painted box) and returns `sprite(...)` with scale = 960/bg_width and the bottom-centre anchor. Add a test.\n- Add `CCTV_FILTER` to _kit.py, or better a `cctv.look: \"green\"` preset in the schema."
+          "summary": "alarm, rope, prisoner and features fail: the set pieces and the Keth-Vari's first talk now wait for their lines, and the tests act at once. A builder running run-all sees red on the showcase.",
+          "where": "scripts/playthrough/alarm.cjs, prisoner.cjs, features.cjs, rope.cjs, lib.cjs",
+          "fix": "Wait for the set pieces in the tests (a talkChoose helper in lib.cjs that waits for the choice box), update the barrier line the prisoner test reads, and re-run run-all."
         },
         {
-          "title": "Prove the start-to-gap leg",
-          "detail": "ENGINE_PURITY_PLAN's status says the start-to-gap soft-lock leg 'still does not finish (3.3M states after 30 min)'. The README's own command runs it only capped (--max 8000000). It's the first ten minutes, and the one leg every player plays. A builder told 'run the soft-lock search' sees the showcase skip it.",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The showcase's first leg (wake-up to across the gap) has never been proved free of soft-locks.",
-          "where": "scripts/make.py prove; scripts/first_floor/game.py dev_skip; tools/softlock-search.mjs",
-          "fix": "- Add dev_skip milestones that split the leg: line built, then on the far ledge.\n- Teach softlock-search a `cosmetic_flags` declaration (or infer it: flags that no condition reads) so read-once look flags stop multiplying states.\n- Add the leg to `make.py prove` and record the state count in HISTORY.md."
-        },
-        {
-          "title": "Fix two validator blind spots the pack tool found",
-          "detail": "pack-scenario reports 'referenced but not in the folder: items/choir_access_chip.png', yet the validator says 0 errors. The item stores the path in `icon` (the emoji/key field) with no `icon_file`, and the validator only checks `icon_file`. The InventoryPanel then renders the path as an icon key. It's in a vent room, but it shows the check has a hole. The validator also warns 'cutscene abduction scene #8: no background and no lines (an empty black screen)' for a deliberate black beat that plays heartbeat, glass and crash sounds: a false positive that teaches builders to ignore warnings.",
-          "gain": 0.1,
+          "title": "Prove the start-to-gap leg in pieces",
+          "detail": "Add the three legs (wake-up → scalpel, scalpel → line, line → across the gap) to MILESTONES and record the results.",
+          "gain": 0.2,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The validator misses a missing item picture and cries wolf on a deliberate black cutscene beat.",
-          "where": "tools/validate-scenario.mjs (item asset check near line 323; cutscene scene lint); scenarios/the-harvest item choir_access_chip",
-          "fix": "- Error when an item's `icon` looks like a file path (contains '/' or an image extension): 'use icon_file'.\n- Don't warn about an empty scene that has `sound`/`sounds` or `black: true`.\n- Move choir_access_chip's path to icon_file and supply the icon, or fall back to an emoji key."
+          "summary": "dev_skip 6 and 7 split the leg but make.py prove still doesn't run it, so the first ten minutes have no proof on record.",
+          "where": "scripts/make.py MILESTONES",
+          "fix": "Add the three legs (wake-up → scalpel, scalpel → line, line → across the gap) to MILESTONES and record the results."
         },
         {
-          "title": "FEATURES.md: replace 'by hand' with the module that declares it",
-          "detail": "FEATURES.md's Built-by column says **by hand** for every first-floor row. The intro explains that this means 'declared in scripts/first_floor/<room>.py'. A builder skimming the table reads 'hand-edited JSON', which is the opposite of the truth and undersells the generator.",
+          "title": "Delete the dead room_animation keys",
+          "detail": "Drop the key from the room modules.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false,
-          "summary": "The learner's map labels generated rooms as 'by hand', which hides the best thing about the package.",
-          "where": "scenarios/the-harvest/FEATURES.md, sections 2 onwards",
-          "fix": "Replace 'by hand' with the module path, e.g. `first_floor/stasis_hold.py` or `first_floor/shared.py` (combinations). Add a check-docs rule that fails on 'by hand' in FEATURES.md."
+          "summary": "Nine first-floor views carry room_animation, which nothing reads; the validator warns on every run.",
+          "where": "scripts/first_floor/*.py",
+          "fix": "Drop the key from the room modules."
         },
         {
-          "title": "Paint the open corridor vent (it reads as a red rectangle)",
-          "detail": "After the override, the climactic moment ('the floor grate lurches off its bolts and red light pours up from the shaft') shows a flat red-glowing rectangle and a tilted grate cut-out pasted on the painted floor (tour 04-corridor-alarm-vent-open.png). Next to the painting it looks like a placeholder. The magenta mask already exists at backgrounds/edit_masks/act1_containment_corridor_vent_masked.png (1376x768, the same size as the room). Runbook step: attach the mask picture, then the original painting, then paste the prompt. The result is merged with scripts/merge_bg_edit.py into backgrounds/act1_containment_corridor_vent_open.webp and swapped in with lighting_variants/background_variants when security_locks_overridden is set.",
-          "gain": 0.15,
+          "title": "Name the painted cut-out scale once",
+          "detail": "A PAINTED constant in _kit.py, with a comment saying why.",
+          "gain": 0.05,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "The opened vent, the first floor's exit and climax, looks like a red box pasted on the painting.",
-          "where": "Containment Corridor after the override (act1_containment_corridor, grate object); backgrounds/act1_containment_corridor.webp",
-          "fix": "The owner generates one masked edit. The agent merges it with merge_bg_edit.py, adds it as the corridor's post-override background variant, and deletes the hole sprite from build_vent_open.py.",
-          "prompt": "Edit the first picture. Repaint ONLY the magenta area and keep every other pixel identical to the second picture (the same painting without the mask). In the magenta area, paint an open square floor vent in the corridor's metal grating. The heavy bolted grate has been pried up and lies tilted against the near edge of the opening, its slats catching light. Through the opening, a narrow ribbed metal shaft drops away into darkness, lit from below by a deep red emergency glow. The glow spills up onto the rim of the opening and faintly onto the grating around it. Match the painting exactly: 2D gouache in the style of 1990s Sierra King's Quest V/VI, visible brushstrokes, the same warm amber and teal palette, the same perspective as the floor grating to the left and right. No people, no living creatures, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "The corridor with the vent area masked in magenta",
-              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
-              "role": "attach"
-            },
-            {
-              "label": "The corridor painting (original)",
-              "path": "backgrounds/act1_containment_corridor.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Now: the opened vent in game",
-              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r6/tour/04-corridor-alarm-vent-open.png",
-              "role": "now"
-            }
-          ],
-          "result": "Drop the picture into this chat. The agent merges only the masked area into the original with scripts/merge_bg_edit.py, wires it as the corridor's background once the override is pressed, and re-shoots the tour stop."
+          "needs_owner": false,
+          "summary": "scale=0.6977 (960/1376) is repeated on six cut-outs.",
+          "where": "scripts/first_floor/containment_corridor.py, security_hub.py",
+          "fix": "A PAINTED constant in _kit.py, with a comment saying why."
+        },
+        {
+          "title": "FEATURES.md: name the module, not 'by hand'",
+          "detail": "Replace each 'by hand' with the first_floor module that declares it.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Built-by column says 'by hand' for generated rows.",
+          "where": "scenarios/the-harvest/FEATURES.md",
+          "fix": "Replace each 'by hand' with the first_floor module that declares it."
+        },
+        {
+          "title": "Turn the baked tricks into engine features",
+          "detail": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable.",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "The override's pulse (baked halo sheet), the rope's 16 drawn frames, the hook behind the rail and the duplicated helmet sheets remain unreproducible from the docs.",
+          "where": "ENGINE_PURITY_PLAN E5 to E8",
+          "fix": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable."
+        },
+        {
+          "title": "Shrink the package",
+          "detail": "WebP for the intro stills and the large sprite sheets, mono beds; lower the budget as it shrinks.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "52.5 MB packed; the gate was set just above today's size instead of a diet.",
+          "where": "pack.json, PACK_BUDGET_MB",
+          "fix": "WebP for the intro stills and the large sprite sheets, mono beds; lower the budget as it shrinks."
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 7.2,
-      "potential": 8.6,
+      "score": 7.4,
+      "potential": 8.4,
       "ready": false,
-      "verdict": "The first floor is one handsome, coherent gouache world with sound in every room, but a pasted red vent hole, a pilot who floats beside his rope and falls upright, unlit sprites and a mostly silent hero from the corridor on keep it short of showcase polish.",
+      "verdict": "The rope crossing now holds the line and the Hold's timed beats have sounds, but the pixel sprites are still drawn at full brightness in dim rooms, every floor clanks like metal, and the open vent and the pilot's silence still read as unfinished.",
       "improvements": [
         {
           "title": "Paint the open corridor vent into the floor",
@@ -355,14 +229,24 @@
           "detail": "The open vent is the payoff of the whole floor (the alarm, the drones, the escape) and it is the least finished-looking thing on it: a hard-edged red rectangle and a flat slab, no perspective, no light spill. The mask already exists (made from an earlier version of the painting, but only the magenta area is merged, so it still works)."
         },
         {
-          "title": "Make the rope crossing hold the rope",
-          "gain": 0.25,
+          "title": "Light the sprites like their rooms",
+          "detail": "Set a per-room sprite_filter (brightness 0.8-0.88, a little less saturation, a warm cast in the corridor and shaft) and opt the painted cut-outs and glowing things out with filter 'none'.",
+          "gain": 0.35,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Crossing the gap, the pilot's raised hands hang about 40 px below the grappling line, so he floats beside it instead of hanging from it.",
-          "where": "Stasis Hold, gap_grappling_line traverse; scripts/draw_rigged_line.py CROSS_PATH and the traverse path in the line's interaction.",
-          "fix": "Shift the traverse path (and CROSS_PATH, which must match) up by the offset between the rope sheet's hand point and its anchor, so the hands ride on the drawn line along the whole sag; check three frames (start, middle, end) with screenshots.",
-          "detail": "In 01-stasis-hold-far-ledge.png the line at x=1075 sits at about y=606 (1440 px frame), the hands top out about y=650. One of the best moments of the floor (voiced, tense) loses its contact. CLAUDE.md notes CROSS_PATH must match the traverse effect."
+          "summary": "The hero, the drones, the cat and the Keth-Vari are drawn at full brightness and saturation on paintings that average about 45/255; they look pasted on.",
+          "where": "Every first-floor view: view.sprite_filter",
+          "fix": "Set a per-room sprite_filter (brightness 0.8-0.88, a little less saturation, a warm cast in the corridor and shaft) and opt the painted cut-outs and glowing things out with filter 'none'."
+        },
+        {
+          "title": "Soft footsteps on the organic floors",
+          "detail": "walk_area.footsteps: the soft_step set.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first steps the player hears are metal on a living floor.",
+          "where": "Stasis Hold, Feeding Station",
+          "fix": "walk_area.footsteps: the soft_step set."
         },
         {
           "title": "Stage the gap death with a real leap and fall",
@@ -395,165 +279,89 @@
           "detail": "This is the first death most players will see. It is well written and voiced; only the picture undersells it."
         },
         {
-          "title": "Light the sprites like their rooms",
-          "gain": 0.35,
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "The pilot, hunter drone and Curator keep the same flat colours in the amber hold, the purple archive, the red security hub and the teal morgue, so they read as stickers on the paintings.",
-          "where": "Engine: GameView/CharacterSprite/SpriteObject; schema: a new view field; The Harvest's eight first-floor views.",
-          "fix": "Add a schema field, e.g. view.sprite_light: { \"tint\": [r,g,b], \"amount\": 0-1, \"rim\": [r,g,b] } (and per-object override), rendered as a CSS multiply/colour overlay masked to the sprite; document it in SCENARIO_SCHEMA → Presentation and the ART_GUIDE placement checklist. Then set values per room: purple 0.25 in the archive, teal 0.2 in the morgue, warm amber 0.15 in the hold, red in alarm lighting_variants.",
-          "detail": "The pixel sprites are good and their scale is mostly right now, but light is the remaining tell. Compare 11-alarm-drone-archive-before-catch.png (green drone in a violet room) and 20-stasis-hold-curator-far-ledge-b.png (near-black Curator with a crisp outline in a green glow). A view-level tint is schema-driven and helps every future scenario."
-        },
-        {
-          "title": "Soft footsteps on the organic floors",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Every first-floor room plays metal clanks under the pilot's boots, including the Stasis Hold walkway he describes as 'warm tree bark: grown, not forged'.",
-          "where": "walk_area.footsteps on act1_stasis_hold and act1_feeding_station (audio/steps/soft_step_1-6.mp3 already exist and are used in the vents).",
-          "fix": "Set walk_area.footsteps to the soft_step set in the Stasis Hold and Feeding Station (keep metal in the corridor, lab, hub, archive grating), through wire_footsteps.py so a rebuild keeps it.",
-          "detail": "Small, but it is the first room and the first steps the player hears."
-        },
-        {
-          "title": "Give the Stasis Hold's timed beats a sound",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "'The last of the fluid drains from my pod' and 'A nearby pod rattles' appear as text with no sound and nothing moving.",
-          "where": "events pod_fluid_drains and specimen_stirs.",
-          "fix": "Add a play_sound to each (a drip-and-gurgle for the drain, a glass rattle for the pod; stand-ins from tools/sfx.py until real ones exist) and a small visual_cue shake on the rattle.",
-          "detail": "distant_curator_patrol already pairs its text with curator_steps.mp3 and works; the other two atmosphere beats should match it."
-        },
-        {
-          "title": "Voice the rest of the first floor",
-          "gain": 0.45,
-          "effort": "L",
-          "needs_owner": false,
-          "summary": "Only about 15% of the first floor's lines are spoken (68 of 440); the opening and the Stasis Hold talk, then the pilot mostly goes silent from the corridor on.",
-          "where": "First-floor objects in act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive; voice_pass.json.",
-          "fix": "Batch the remaining look/hand lines of the five rooms through the ElevenLabs connector with the pilot's voice (Brian, Eleven v4, cues in voice_cues*.json), one take per line, test ten first; install with tools/advkit/voice.py (-16 LUFS) and link through voice_pass.json so the maze rebuild keeps them. Prioritise first looks at every hotspot and every puzzle payoff.",
-          "detail": "The switch from a voiced hero in the hold to a silent one in the corridor is the biggest sound inconsistency. Uses credits but needs no owner material."
-        },
-        {
-          "title": "Clean the Keth-Vari sprite and match it to its lines",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The caged Keth-Vari is small with white keying specks at its feet, and the text says 'four hands resting against the static' while the sprite has two.",
-          "where": "sprites/caged_prisoner.png (and _struggle); caged_prisoner dialogue text.",
-          "fix": "Remove the stray white pixels along the bottom of each frame (re-key or alpha-clean), and reword the line to 'long hands' (or keep 'four' and ask the owner for a re-prompt with four arms).",
-          "detail": "It is the one kind face on the floor; it should look as cared-for as its writing."
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
         }
       ]
     },
     {
       "persona": "agent",
-      "score": 6.3,
-      "potential": 7.7,
+      "score": 6.8,
+      "potential": 7.8,
       "ready": false,
-      "verdict": "Not yet. The first floor is now generated with advkit and well mapped in FEATURES.md, but a fresh agent copying this showcase would still learn ffprobe-timed delays from the opening, and would ship talk that follows the hero into the next room. It would also leave words that contradict the painting, a voice check that crashes, and a start leg it can't prove. None of these gets caught.",
+      "verdict": "Better: talk that roams is now a lint, the play harness fails on an open dialogue, the voice report works and make.py check runs the showcase bar. A fresh agent would still miss that its browser suites drifted (nothing runs them in check), would leave first-floor hunt-fairness warnings standing, and could not prove the first ten minutes.",
       "improvements": [
         {
-          "title": "Stop the Keth-Vari's first conversation following him into the Morgue",
-          "summary": "If you walk out while the Keth-Vari is still speaking, its question box opens in the next room. In the capture it stayed on screen across the Morgue, the Archive and the Stasis Hold.",
-          "where": "scripts/first_floor/feeding_station.py (caged_prisoner, first talk SEQ); tools/advkit/scenario.py SEQ(); tools/validate-scenario.mjs check (a)",
-          "fix": "- feeding_station.py: give the first-meeting SEQ in_view=True. Its state changes all sit inside the dialogue choices, so dropping the dialogue is safe: Talk replays it, because prisoner_spoken is still unset.\n- validate-scenario.mjs (a): a show_dialogue in a later beat counts as words. Its choices only run when picked, so leave them out of deepTypes. Today the check would warn on exactly this fix, which pushes authors away from in_view.\n- New validator warning: a sequence WITHOUT in_view whose later beats hold a show_dialogue, a voiced line or lock_input -> 'these beats will play in whatever room he walks into; add in_view: true'.\n- advkit SEQ(): default in_view=True, like advkit.voice.talk already does. Opt out with in_view=False for moments that should follow him.\n- Agent guide, 'Subtitles that stay out of the way': add 'a dialogue in a later beat is words too'.",
-          "detail": "Evidence: play/log.md step 081 'move Left Passage' prints 'Keth-Vari. That is what I am...' in the Morgue. Steps 082-123 show the 'It waits, humming at the back of my skull' choice box in the Morgue, Archive, Feeding Station and Stasis Hold; play/shots/089.png shows it over the Morgue. The talk SEQ in feeding_station.py has no in_view, but the agent guide says every conversation should use one. The Harvest breaks the guide's own rule, and no check notices. The validator walks into dialogue choices (deepTypes -> choices), so adding in_view would raise a false 'state changes lost' warning. A first-try agent hits the same trap, because advkit SEQ defaults to in_view=None.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Make the playthrough harness fail when it acts through an open dialogue",
-          "summary": "The scripted playthrough kept clicking for about 40 steps while a dialogue box was open. No real player can do that, so the review log shows a game nobody can play.",
-          "where": "tools/playthrough/play.cjs and lib.cjs (the action loop); route.json format",
-          "fix": "- Before each action, read the engine's pending dialogue (or the [data-dialogue] overlay). If one is open and the step isn't a 'choose' step, stop with a route error: 'step N: dialogue \"<prompt>\" is open in <view>; answer it first'.\n- Also flag a dialogue or a voiced line that appears in a different view from the action that started it. That is a staging bug, the case in the card above.\n- Add an optional per-route 'answer' map (prompt prefix -> choice label) so routes answer dialogues on purpose.",
-          "detail": "play/log.md: from step 082 to about 123 every action ran under the Keth-Vari's open choice box, because actions go to window.__engine directly. The log still said 'Route errors: 0'. A harness that can't see a modal lets an agent ship a soft-lock-looking state as 'proven playable'. The agent can't see the screenshots well enough to notice, so the harness has to.",
+          "title": "Make conversation waits part of the harness",
+          "detail": "A talkChoose(g, id, text) helper that dismisses and re-asks until the choice box shows the option; use it everywhere.",
           "gain": 0.15,
           "effort": "S",
-          "needs_owner": false
+          "needs_owner": false,
+          "summary": "Four Harvest suites broke the moment conversations started waiting for their lines; the shared harness has no 'talk and choose' helper, so every test hand-rolls a click that races the beats.",
+          "where": "scenarios/the-harvest/scripts/playthrough/lib.cjs; tools/playthrough/common.cjs",
+          "fix": "A talkChoose(g, id, text) helper that dismisses and re-asks until the choice box shows the option; use it everywhere."
         },
         {
-          "title": "Catch words that promise a change the picture doesn't show",
-          "summary": "After the override he says the barriers are down and the cages are dark, but both purple barriers still glow in the painting.",
-          "where": "Feeding Station (energy_barrier_enclosures look after prisoner_freed); tools/validate-scenario.mjs (new --showcase check); scripts/ (a new build_barriers_off.py)",
-          "fix": "- This scenario: cut the two painted barrier areas from backgrounds/act1_feeding_station.webp and dim them to a 'power off' overlay, the same way build_breach_panel.py and build_vent_open.py cut sprites from paintings. Show it when prisoner_freed, so the room matches the line.\n- Validator, --showcase: for each look line gated on flag F in view V, warn when nothing visual in V depends on F: no object visibility, sprite frame_when, lighting_variants or background variant reads F. Print it as 'act1_feeding_station: the words change on prisoner_freed but no picture does'. The agent then checks only the listed lines.\n- Agent guide, Writing the Words: 'every state the words describe as visible must change a picture; the validator lists the rooms where it doesn't'.",
-          "detail": "tour/07-feeding-station-after-override.png: line 'The feeding station is quieter. The barriers are dark and the middle cage stands open', with two lit purple barriers on screen. An agent can't see that contradiction, and nothing checks it. A cheap heuristic narrows hundreds of lines to a handful to check.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "Time the opening by voices, not ffprobe numbers",
-          "summary": "The two-minute opening is still timed by hand-computed delays measured from clip lengths, so every re-recorded line means re-timing it and running the build steps in a fixed order.",
-          "where": "scripts/build_intro_v2.py (later(), LEN, 12 delay_then); ENGINE_PURITY_PLAN.md T1",
-          "fix": "- Port the radio exchange, the board reveal and the cutscene lead-in to SEQ/BEAT with after_voice (the engine's sequence). This removes the ffprobe step and the 'master before build' ordering rule in make.py opening.\n- Move build_intro_v2.py onto tools/advkit like first_floor/ (M, SEQ, VIEW, CUTSCENE), so the opening reads as declarations.\n- After the port, delete the 'make.py opening masters BEFORE build_intro_v2' gotcha from CLAUDE.md.",
-          "detail": "grep: build_intro_v2.py has 6 ffprobe/LEN uses, 12 delay_then/later() calls, 0 sequence uses, and imports no advkit. The agent guide now teaches 'never delay a line by the clip lengths before it', but the flagship's opening does exactly that. An agent copying the showcase learns the wrong method, and CLAUDE.md needs a gotcha just to keep it from breaking.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "Make the voice report work on The Harvest and count coverage",
-          "summary": "The documented voice check crashes with a traceback on The Harvest, and nothing says only 20% of its lines are voiced.",
-          "where": "tools/advkit/voice.py main() (--report); scenarios/the-harvest/audio/voice/ (no voices.json); scripts/apply_voice_pass.py (voice_relink by mtime)",
-          "fix": "- voice.py --report: if audio/voice/voices.json is missing, don't crash. Build the map from the scenario's own voice fields and print coverage (voiced/unique lines, by room and by speaker) plus the unvoiced critical-path lines.\n- The Harvest: write audio/voice/voices.json (exact text -> clip) from the current scenario, so the validator's 'reworded line' error covers it like Isolation. Then retire voice_relink (ENGINE_PURITY_PLAN T13).\n- validate --showcase: print voice coverage, and warn under a threshold set in metadata (e.g. metadata.voice_target: 0.8).",
-          "detail": "`python3 tools/advkit/voice.py --report scenarios/the-harvest/scenario.json` -> FileNotFoundError on audio/voice/voices.json (line 306). CLAUDE.md lists this command as a standard check. script.md: 111 of 544 unique spoken texts are voiced (20%), and voices.md doesn't exist. Without the map, the validator's re-worded-voice error (b) is silently skipped for the flagship, and the history shows several voices lost through rewording (gap_look, keth_way).",
+          "title": "Hold the first floor to the fair-hunt lint",
+          "detail": "Grace and hint for the alarm drone; then the first floor passes the fair-hunt lint clean.",
           "gain": 0.15,
           "effort": "S",
-          "needs_owner": false
+          "needs_owner": false,
+          "summary": "The validator's fair-hunt checks flag the alarm drone (no hint, kills on first catch), and an agent copying this showcase learns to ignore them.",
+          "where": "shared.py, containment_corridor.py",
+          "fix": "Grace and hint for the alarm drone; then the first floor passes the fair-hunt lint clean."
         },
         {
-          "title": "Run the showcase bar in make.py check, scoped to the first floor",
-          "summary": "The stricter showcase checks find rooms with nothing moving and a win with no voice, but the scenario's own check never runs them.",
-          "where": "scripts/make.py (check step); tools/validate-scenario.mjs --showcase",
-          "fix": "- make.py check: also run `validate-scenario.mjs --showcase --views act1 --exclude act1_v6`. Fail on its warnings for first-floor views, or list them as 'showcase gaps' at the end of the output.\n- Fix what it lists: Processing Lab (0 moving things), Morgue (0), Ventilation Shaft (0), Corridor and Feeding Station (1 each). A flicker on a lab screen, a drip into the morgue channel or bubbling vats, dust or a red pulse in the shaft are all sprite or lighting work an agent can do.\n- validate-scenario.mjs: add --exclude, so out-of-scope maze warnings (v6 wardens) don't drown the first floor's.",
-          "detail": "`validate --showcase --views act1` gives 11 warnings, including 'walking room(s) with fewer than two things that move: act1_processing_lab (0), act1_containment_corridor (1), act1_morgue (0), act1_feeding_station (1), act1_ventilation_shaft (0)'. `make.py check` reports 'All steps passed' because it doesn't pass --showcase. An agent trusts the green check.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Prove the first ten minutes: drop cosmetic flags from the soft-lock search",
-          "summary": "The start-to-gap leg, the part every player plays, is still not proven free of soft-locks.",
-          "where": "tools/softlock-search.mjs (state key); make.py prove",
-          "fix": "- Add --abstract (on by default with --goal): before the search, find flags and object states that no gating condition reads. Gating conditions are when on interactions with state effects, events, exits, widget opens and patrols. Flags read only by hints, look-only lines, fallbacks or lighting are left out of the state key, along with score ids. Print what was dropped.\n- Cross-check: --no-abstract on a small scenario (Tilly) gives the same verdict (tools/test/).\n- make.py prove: add the start-to-gap leg once it finishes, and record states/time in docs/HISTORY.md.",
-          "detail": "ENGINE_PURITY_PLAN.md status: 'the start-to-gap leg still does not finish (3.3M states after 30 min)'. Commit 8908ead: 'Docs: the start-to-gap soft-lock leg is still unproven'. The first floor carries many story flags (curator_named, choir_nature_known, prisoner_bond values, hint stages, atmosphere beats) that only change words, and every combination multiplies the state space. Proving solvable is the agent's only stand-in for playtesting, so the most-played leg needs to finish.",
+          "title": "Prove the first ten minutes",
+          "detail": "Run and record 3→6, 6→7, 7→4.",
           "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The leg every player plays has no proof; the dev_skip split exists but isn't wired.",
+          "where": "scripts/make.py MILESTONES",
+          "fix": "Run and record 3→6, 6→7, 7→4."
+        },
+        {
+          "title": "Add a floor-decal helper",
+          "detail": "decal(img, floor_quad) that warps a flat picture onto the floor's perspective, with a test.",
+          "gain": 0.1,
           "effort": "M",
-          "needs_owner": false
+          "needs_owner": false,
+          "summary": "Flat things on the floor (the cage scratches) were redrawn after review to lie in perspective; nothing helps an agent get it right first.",
+          "where": "tools/advkit/sprites.py",
+          "fix": "decal(img, floor_quad) that warps a flat picture onto the floor's perspective, with a test."
         },
         {
-          "title": "Add a floor-decal helper so flat things lie on the floor the first time",
-          "summary": "The Keth-Vari's scratch map first stood up like a sign and had to be redrawn by hand to lie flat on the cage floor.",
-          "where": "tools/advkit/sprites.py (new floor_decal); scripts/build_cage_scratches.py; docs/ART_GUIDE.md (Sizing and placement)",
-          "fix": "- advkit.sprites.floor_decal(img, scenario, view_id, x, y, width_px) -> (png, sprite dict): squash the picture vertically by the floor's foreshortening at y (from walk_area.depth_scale, or a far/near pair), darken it to the floor's mean colour, and return the sprite block with layer 'floor'. Tests in tools/advkit/tests.\n- build_cage_scratches.py uses it.\n- ART_GUIDE: 'marks, puddles and maps on the floor are decals: floor_decal(), never upright art'. preview-hotspots --ghosts already shows them next to the hero.",
-          "detail": "Commit a6ec756 'the cage scratches lie flat on the cage floor': drawn flattened to the floor's perspective after review. No doc line or check records the lesson. An agent can't see perspective, so it needs a helper that gets it right by construction, the way refs.true_size does for poses.",
+          "title": "Document the one-module-per-room generator",
+          "detail": "A short section with the layout and the drift check.",
           "gain": 0.1,
           "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Promote the merge-by-id builder to advkit and document the one-module-per-room layout",
-          "summary": "The first floor's clean generator pattern (one file per room, merged into scenario.json by id) lives only in The Harvest, so the next builder can't reuse it.",
-          "where": "scripts/build_first_floor.py place()/game(); tools/advkit/scenario.py; .claude/skills/scenario-builder/SKILL.md (Build Scripts)",
-          "fix": "- advkit.scenario.merge_declared(scenario, views=[...], objects=[...], items=[...], setting={...}, retired=[...], check=False) -> diff. It places each entry where its id sits, adds new ones at the end, refuses duplicate ids, and with check=True exits 1 on drift. Tests in tools/advkit/tests.\n- build_first_floor.py calls it.\n- Agent guide: one paragraph on the two layouts. Use a single build_scenario.py for a few rooms (Isolation, Tilly), and rooms/<room>.py + game.py + merge_declared for a big game or for adopting an existing hand-written file in parts (The Harvest).",
-          "detail": "build_first_floor.py's place() plus the --check drift test is what finally made The Harvest's first floor generated (the Builder's old blocker). The agent guide never mentions first_floor/ or build_first_floor (grep: 0 hits in SKILL.md, advkit README, ADVENTURE_BUILDER), so an agent adopting or growing a big scenario would invent this again.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
+          "needs_owner": false,
+          "summary": "build_first_floor.py's merge-by-id and --check drift test is what made the first floor generated; the agent guide never mentions it.",
+          "where": "SKILL.md, Build Scripts",
+          "fix": "A short section with the layout and the drift check."
         }
       ]
     }
   ],
   "next": [
-    "Keep the Keth-Vari's conversation in its room (in_view on its sequence, SEQ() default flipped) and make the harness fail when it acts through an open dialogue.",
-    "Voice the first floor's main path in the pilot's voice (about 60 lines), within the credit budget.",
-    "Package diet: move backups and retired takes out of the package, compact audio, and fail the build over budget."
+    "Light the sprites like their rooms (sprite_filter per room)",
+    "Bring the four failing browser suites back to green",
+    "Prove the start-to-gap leg in three pieces"
   ],
   "owner_asks": [
-    "Paint the open corridor vent (it reads as a red rectangle) (Builder). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) The corridor with the vent area masked in magenta [backgrounds/edit_masks/act1_containment_corridor_vent_masked.png]; 2) The corridor painting (original) [backgrounds/act1_containment_corridor.webp].\nEdit the first picture. Repaint ONLY the magenta area and keep every other pixel identical to the second picture (the same painting without the mask). In the magenta area, paint an open square floor vent in the corridor's metal grating. The heavy bolted grate has been pried up and lies tilted against the near edge of the opening, its slats catching light. Through the opening, a narrow ribbed metal shaft drops away into darkness, lit from below by a deep red emergency glow. The glow spills up onto the rim of the opening and faintly onto the grating around it. Match the painting exactly: 2D gouache in the style of 1990s Sierra King's Quest V/VI, visible brushstrokes, the same warm amber and teal palette, the same perspective as the floor grating to the left and right. No people, no living creatures, no text, no numbers or labels.\nThen: Drop the picture into this chat. The agent merges only the masked area into the original with scripts/merge_bg_edit.py, wires it as the corridor's background once the override is pressed, and re-shoots the tour stop.",
-    "Paint the open corridor vent into the floor (Art and Sound). Prompt (Gemini, Nano Banana edit): Attach, in order: 1) The magenta mask (attach this as the picture to edit) [backgrounds/edit_masks/act1_containment_corridor_vent_masked.png]; 2) The current corridor painting, for style [backgrounds/act1_containment_corridor.webp].\nEdit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.\nThen: Drop the result into this chat; the agent merges only the masked area with merge_bg_edit.py, wires it to the vent-open state and removes the pasted red box.",
-    "Stage the gap death with a real leap and fall (Art and Sound). Prompt (Gemini): Attach, in order: 1) The pilot from the side (model sheet) [intro/reference/player_side.png]; 2) His walk sheet (true size and palette) [sprites/character_walk.png].\nVGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.\nThen: Drop the sheet into this chat; the agent keys, trims and wires it as the 'fall' set and re-shoots the death."
+    "Paint the open corridor vent into the floor (Art and Sound): see its card for the pictures and prompt",
+    "Stage the gap death with a real leap and fall (Art and Sound): see its card",
+    "Voice the first floor's main path (owner's go: ElevenLabs credits)"
   ]
 }

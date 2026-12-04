@@ -19,6 +19,14 @@ sys.path.insert(0, _tools())
 from advkit.scenario import *  # noqa: F401,F403  (M, I, obj, H, SEQ, light ... : tools/advkit/scenario.py)
 
 
+# ── cut-outs of a painting: drawn at the painting's own size (backgrounds are 1376 px wide; the stage is 960) ──────
+PAINTED = round(960 / 1376, 4)      # a sprite cut from a 1376-wide room painting sits on it pixel for pixel
+LIT_BY_ITSELF = "none"              # sprite.filter for cut-outs and things that give off light: never darkened by the room
+
+
+SOFT_STEPS = {"sounds": [f"audio/steps/soft_step_{i}.mp3" for i in range(1, 7)], "volume": 0.45}   # organic floors
+
+
 # ── the deck's lighting: one place for "the whole deck goes red" ───────────────────────────────────────────────
 HUNT_PULSE = light(0.5, 0.35, 0.8, [255, 30, 25], 1.1, 0.65, 0.13)   # after the Curator sighting: a slow red breath
 ALARM_STROBE = light(0.5, 0.3, 0.75, [255, 30, 30], 2.2, 0.6, 0.2)    # after the override: the alarm's fast strobe

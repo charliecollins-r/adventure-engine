@@ -27,12 +27,13 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await give(['surgical_probe', 'containment_key_card']);   // no helmet: it comes from the Keth-Vari in the vents
   const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/every lock on this level lets go/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
+  await g.p.waitForTimeout(5000); await L.dismiss(g);   // the set piece holds input while its beats play (they wait for each other's lines)
 
   // 3. Back through the real doors: the grate opens in the corridor
   await L.go(g, 'act1_security_hub'); await L.dismiss(g);
   if (await visible('alarm_hunter_security_hub')) fail('hunter in security before leaving it'); else ok('security hub is still safe until you leave');
   await L.A(g, 'move', 'nav_act1_security_hub_to_act1_containment_corridor');
-  const open = await L.msg(g);
+  const open = await L.waitLine(g, /The vent, now\./);
   if (!/The vent, now\./.test(open || '') || !/side doors/.test(open || '')) fail(`no vent-opening moment: ${open}`); else ok('back in the corridor: the alarm opens the grate and warns off the side doors');
   await L.dismiss(g);
   if (!(await visible('vent_cover_open')) || (await visible('vent_cover'))) fail('grate sprite did not switch to open'); else ok('the open grate replaces the closed one');

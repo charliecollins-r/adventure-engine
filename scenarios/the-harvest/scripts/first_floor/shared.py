@@ -451,7 +451,12 @@ PATROLS = [
                 "nearby_message": "Out in the corridor, a hunter drone ticks past the door. The vent's out there too.",
             },
         ],
-        "on_caught": [DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")],
+        "on_caught": [IF([NF("alarm_drone_grace")], [
+            SF("alarm_drone_grace"),
+            SOUND("patrol"),
+            CUE("red_pulse"),
+            M("Its lens sweeps over me and stalls on the alarm light, confused by the strobe. I get one second, and I won't get two. The vent. Now."),
+        ], [DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")])],
     },
 ]
 

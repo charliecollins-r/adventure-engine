@@ -227,6 +227,8 @@ MILESTONES = [
     ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
     ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+    ('first floor: the scalpel in hand to the line made', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '6', '--goal', 'skip:7']),
+    ('first floor: the line made to across the gap', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '7', '--goal', 'skip:4']),
     ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
     ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
 ]

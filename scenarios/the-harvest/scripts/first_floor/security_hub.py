@@ -39,7 +39,7 @@ act1_security_hub = {
     ],
     "background_key": "act1_security_hub",
     "background_file": "backgrounds/act1_security_hub.webp",
-    "room_animation": "scan",
+    "sprite_filter": "brightness(0.85) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("The deck's security station. The console, the big red button and the drawer unit on the wall are worth a closer look.",
           nudge="A security office. Somebody watched this whole deck from here."),
@@ -226,7 +226,7 @@ hub_cover_open = {
     "position": {"x": 454.9, "y": 453.8},
     "size": {"width": 10, "height": 10},
     "visual": {"color": "transparent", "label": ""},
-    "sprite": sprite("sprites/hub_cover_open.png", 160, 161, scale=0.6977, pass_through=True),
+    "sprite": sprite("sprites/hub_cover_open.png", 160, 161, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     "initial_state": "default",
     "initially_visible": False,
     "interactions": [],
@@ -235,7 +235,7 @@ hub_cover_open = {
 hub_override_lit = obj("hub_override_lit", "Emergency Override",
     "The emergency override on the security console.",
     460.5, 496.9, 52, 76, visible=False, color="transparent", label="Override",
-    sprite=sprite("sprites/hub_button_glow.png", 220, 190, columns=4, frame_rate=4, scale=0.6977, pass_through=True),
+    sprite=sprite("sprites/hub_button_glow.png", 220, 190, columns=4, frame_rate=4, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     interactions=[])
 
 hub_override_lit_closed = obj("hub_override_lit_closed", "Emergency Override",
@@ -247,7 +247,7 @@ hub_override_lit_closed = obj("hub_override_lit_closed", "Emergency Override",
         190,
         columns=4,
         frame_rate=4,
-        scale=0.6977,
+        scale=PAINTED, filter=LIT_BY_ITSELF,
         pass_through=True,
     ),
     interactions=[])

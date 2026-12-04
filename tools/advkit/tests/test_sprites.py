@@ -314,3 +314,16 @@ class TalkOverlay(unittest.TestCase):
         same = np.concatenate([base] * shapes, 0)
         with self.assertRaises(ValueError):
             S.talk_overlay(base, same, fw, fh, cols, shapes)
+
+
+class Decal(unittest.TestCase):
+    def test_lies_in_the_floor_quad(self):
+        flat = np.zeros((20, 40, 4), np.uint8); flat[...] = (200, 180, 120, 255)
+        quad = [(30, 10), (70, 10), (90, 40), (10, 40)]        # far edge 40 px, near edge 80 px
+        out, (left, top) = S.decal(flat, quad)
+        self.assertEqual((left, top), (10, 10))
+        self.assertEqual(out.shape[:2], (30, 80))
+        solid = out[..., 3] > 0
+        far, near = solid[1].sum(), solid[-2].sum()
+        self.assertTrue(abs(far - 40) <= 3 and abs(near - 78) <= 4, (far, near))
+        self.assertEqual(set(np.unique(out[..., 3])) - {0, 255}, set())    # nearest: no averaged alpha

@@ -2755,7 +2755,7 @@
       ],
       "background_key": "act1_stasis_hold",
       "background_file": "backgrounds/act1_stasis_hold.webp",
-      "room_animation": "breathe",
+      "sprite_filter": "brightness(0.84) saturate(0.85)",
       "character": {
         "x": 159,
         "y": 687,
@@ -3070,6 +3070,17 @@
       },
       "ambient_audio": "audio/ambient_stasis_hold.mp3",
       "walk_area": {
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.45
+        },
         "floor": [
           [133, 683],
           [141, 669],
@@ -3107,6 +3118,17 @@
             }
           ],
           "walk_area": {
+            "footsteps": {
+              "sounds": [
+                "audio/steps/soft_step_1.mp3",
+                "audio/steps/soft_step_2.mp3",
+                "audio/steps/soft_step_3.mp3",
+                "audio/steps/soft_step_4.mp3",
+                "audio/steps/soft_step_5.mp3",
+                "audio/steps/soft_step_6.mp3"
+              ],
+              "volume": 0.45
+            },
             "floor": [
               [728, 476],
               [760, 470],
@@ -3373,7 +3395,7 @@
       "ambient_audio": "audio/ambient_lab.mp3",
       "background_key": "act1_processing_lab",
       "background_file": "backgrounds/act1_processing_lab.webp",
-      "room_animation": "flicker",
+      "sprite_filter": "brightness(0.86) saturate(0.85)",
       "hints": [
         {
           "text": "A specimen processing lab. The surgical instruments and data screens are worth investigating.",
@@ -3741,7 +3763,7 @@
       ],
       "background_key": "act1_containment_corridor",
       "background_file": "backgrounds/act1_containment_corridor.webp",
-      "room_animation": "flicker",
+      "sprite_filter": "brightness(0.88) sepia(0.12) saturate(0.9)",
       "hints": [
         {
           "text": "This corridor joins everything: the lab through the left door, Security on the right, the cages down the far end, and the Stasis Hold behind you.",
@@ -3911,6 +3933,15 @@
             {
               "type": "patrol_near",
               "patrol": "hunter_patrol"
+            }
+          ]
+        },
+        {
+          "text": "After the alarm a drone comes down this corridor every half minute. You'll hear it ticking first: go down the open vent, now.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "alarm_corridor_drone"
             }
           ]
         }
@@ -4212,7 +4243,7 @@
       ],
       "background_key": "act1_morgue",
       "background_file": "backgrounds/act1_morgue.webp",
-      "room_animation": "breathe",
+      "sprite_filter": "brightness(0.82) saturate(0.8)",
       "hints": [
         {
           "text": "A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
@@ -4412,7 +4443,7 @@
       ],
       "background_key": "act1_feeding_station",
       "background_file": "backgrounds/act1_feeding_station.webp",
-      "room_animation": "flicker",
+      "sprite_filter": "brightness(0.85) saturate(0.85)",
       "hints": [
         {
           "text": "The feeding station joins the morgue (left), the specimen archive (right) and the corridor. Explore both.",
@@ -4609,6 +4640,17 @@
         "flicker": true
       },
       "walk_area": {
+        "footsteps": {
+          "sounds": [
+            "audio/steps/soft_step_1.mp3",
+            "audio/steps/soft_step_2.mp3",
+            "audio/steps/soft_step_3.mp3",
+            "audio/steps/soft_step_4.mp3",
+            "audio/steps/soft_step_5.mp3",
+            "audio/steps/soft_step_6.mp3"
+          ],
+          "volume": 0.45
+        },
         "floor": [
           [134, 720],
           [703, 720],
@@ -4809,7 +4851,7 @@
       ],
       "background_key": "act1_ventilation_shaft",
       "background_file": "backgrounds/act1_ventilation_shaft.webp",
-      "room_animation": "flicker",
+      "sprite_filter": "brightness(0.8) sepia(0.2)",
       "hints": [
         {
           "text": "The ventilation shaft branches ahead. Someone escaped this way before you.",
@@ -19652,7 +19694,7 @@
       ],
       "background_key": "act1_security_hub",
       "background_file": "backgrounds/act1_security_hub.webp",
-      "room_animation": "scan",
+      "sprite_filter": "brightness(0.85) saturate(0.85)",
       "hints": [
         {
           "text": "The deck's security station. The console, the big red button and the drawer unit on the wall are worth a closer look.",
@@ -20089,7 +20131,7 @@
       ],
       "background_key": "act1_specimen_archive",
       "background_file": "backgrounds/act1_specimen_archive.webp",
-      "room_animation": "breathe",
+      "sprite_filter": "brightness(0.82) saturate(0.85)",
       "hints": [
         {
           "text": "The archive holds the Choir's records of every species they've collected. The data crystals and reading device are worth a look.",
@@ -23913,6 +23955,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       },
       "initial_state": "default",
@@ -23946,6 +23989,7 @@
         "rows": 1,
         "frame_rate": 4,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       }
     },
@@ -23976,6 +24020,7 @@
         "rows": 1,
         "frame_rate": 4,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       }
     },
@@ -24307,7 +24352,8 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.8
+        "scale": 0.8,
+        "filter": "none"
       }
     },
     {
@@ -25321,7 +25367,8 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.4
+        "scale": 0.4,
+        "filter": "none"
       }
     },
     {
@@ -26054,7 +26101,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.14
+        "scale": 0.14,
+        "filter": "none"
       }
     },
     {
@@ -26084,6 +26132,7 @@
         "rows": 1,
         "frame_rate": 1.4,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       }
     },
@@ -26114,6 +26163,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       }
     },
@@ -26144,6 +26194,7 @@
         "rows": 1,
         "frame_rate": 4,
         "scale": 0.6977,
+        "filter": "none",
         "pass_through": true
       }
     },
@@ -26434,7 +26485,8 @@
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.22
+        "scale": 0.22,
+        "filter": "none"
       }
     },
     {
@@ -26613,6 +26665,21 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "wedding_ring"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [],
@@ -28126,7 +28193,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.6977
+        "scale": 0.6977,
+        "filter": "none"
       }
     },
     {
@@ -32585,6 +32653,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 1,
+        "filter": "none",
         "fade_in": 0.8
       }
     },
@@ -32613,7 +32682,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A hunter drone hangs by the terminal, lens sweeping, waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest."
+              "text": "A hunter drone hangs by the terminal, lens sweeping, humming the same three notes over and over like a song it is proud of. Waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest."
             }
           ]
         },
@@ -76543,11 +76612,42 @@
       ],
       "on_caught": [
         {
-          "type": "game_over",
-          "result": "lose",
-          "title": "Caught",
-          "reason": "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.",
-          "sound": "audio/deaths/caught_drone.mp3"
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "alarm_drone_grace",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "alarm_drone_grace",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "patrol"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse"
+            },
+            {
+              "type": "message",
+              "text": "Its lens sweeps over me and stalls on the alarm light, confused by the strobe. I get one second, and I won't get two. The vent. Now."
+            }
+          ],
+          "else": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Caught",
+              "reason": "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.",
+              "sound": "audio/deaths/caught_drone.mp3"
+            }
+          ]
         }
       ]
     },

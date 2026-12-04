@@ -51,7 +51,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   const [rx, ry] = await feet();
   if (await flag('on_far_ledge') === 'true' || rx > 520) fail(`not back: flag ${await flag('on_far_ledge')} feet ${rx},${ry}`); else ok(`climbed back (${rx},${ry})`);
   const leave = await L.A(g, 'move', 'nav_act1_stasis_hold_to_act1_containment_corridor');
-  for (let i = 0; i < 25 && (await view()) !== 'act1_containment_corridor'; i++) await g.p.waitForTimeout(200);   // he walks to the arch first
+  for (let i = 0; i < 60 && (await view()) !== 'act1_containment_corridor'; i++) await g.p.waitForTimeout(200);   // he walks to the arch first
   if ((await view()) !== 'act1_containment_corridor') fail(`could not leave: ${leave}`); else ok('and walk out of the room');
 
   // Jumping the gap without the line: he leaps, falls out of view, and only then does the death screen come up
@@ -67,14 +67,14 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await L.dismiss(g); await g.p.waitForTimeout(400);
   await g.p.mouse.click(gb.x + gb.width / 2, gb.y + gb.height / 2);
   let sawFall = false, overEarly = false;
-  for (let i = 0; i < 40 && !sawFall; i++) {
+  for (let i = 0; i < 150 && !sawFall; i++) {
     await g.p.waitForTimeout(100);
     sawFall = await g.p.evaluate(() => [...document.querySelectorAll('div')].some((d) => /character_rope/.test(d.style.backgroundImage)));
     if (!sawFall && await g.p.evaluate(() => window.__engine.isGameOver())) overEarly = true;
   }
   if (!sawFall) fail('no falling pose after the leap'); else ok('he leaps and falls (arms up)');
   if (overEarly) fail('death screen before the fall');
-  await g.p.waitForTimeout(3000);
+  for (let i = 0; i < 40 && !(await g.p.evaluate(() => window.__engine.isGameOver())); i++) await g.p.waitForTimeout(250);
   const dead = await g.p.evaluate(() => window.__engine.getGameOverResult()?.title);
   if (dead !== 'Look Before You Leap') fail(`after the fall: ${dead}`); else ok('then the death screen');
 

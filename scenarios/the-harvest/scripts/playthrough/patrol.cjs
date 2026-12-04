@@ -16,6 +16,9 @@ async function fresh({ search = true, grace = false } = {}) {
   { const t0 = Date.now(); let c = await g.p.evaluate(() => window.__engine.getClock());
     while (Date.now() - t0 < 25000) { await g.p.waitForTimeout(300); const n = await g.p.evaluate(() => window.__engine.getClock()); if (n > c) break; c = n; } }
   await unheld(g);
+  // the jump to 0:40 fires the Hold's early atmosphere beat (pod_fluid_drains, due at 0:10) late: click it away, as a
+  // player would, or the drone's warning waits behind it (timed lines wait their turn)
+  await L.dismiss(g);
   await g.p.evaluate(() => { window.__plays = []; const orig = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); return orig.call(this).catch(() => {}); }; });
   return g;
 }
@@ -34,7 +37,8 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   const t0 = await clockText(g); await g.p.waitForTimeout(2200); const t1 = await clockText(g);
   if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
   await setClock(g, 54);
-  await g.p.waitForTimeout(1500);
+  // a timed warning waits for the line being said (SCENARIO_SCHEMA: Timed lines wait their turn), so poll for it
+  for (let i = 0; i < 20 && !/hunter drone searching/.test(await page(g)); i++) await g.p.waitForTimeout(400);
   if (!/hunter drone searching/.test(await page(g))) fail('no warning in the Stasis Hold'); else ok('warned before it comes in');
   if (!(await g.p.evaluate(() => window.__plays)).includes('patrol_skitter.mp3')) fail('no skitter sound'); else ok('the skitter sound plays');
   if ((await g.p.evaluate(() => document.querySelector('[data-screen-cue]')?.dataset.screenCue)) !== 'on') fail('no screen jiggle and red pulse with the warning'); else ok('the picture jiggles and pulses red with the warning');
