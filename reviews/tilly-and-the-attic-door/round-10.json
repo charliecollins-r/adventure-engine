@@ -1,0 +1,452 @@
+{
+  "scenario": "tilly-and-the-attic-door",
+  "title": "Tilly and the Attic Door",
+  "date": "2026-12-04",
+  "commit": "efa1608",
+  "round": 10,
+  "status": "red",
+  "why": "Round 10 (six fresh sub-agents) scored it 7.68, up from 7.43. Critic 7.8, Veteran 8.3, Casual 8.1 and Builder 7.9 say ready; Art and Sound (7.4) and the AI Agent (6.6) do not, and the Critic is under 8. Agent work: show the cocoa ending, the drawing's Look that says the balloons, the lock's reference as soon as she holds the drawing, wording and wrong-item lines, wood footsteps, edit alignment and one loudness helper in advkit, a loudness table and check, subtitles that dodge floor poses, a route-voice lint. Owner work: Grandpa's voice and the silent lines, the empty-lid repaint, petting and reach-up poses, a half-open lid.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.8,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Ready for a human: a warm, genuinely funny ten-minute kids' adventure with a lovely payoff painting, held just under 8 because Grandpa, the heart of the story, is never heard and the emotional note is read rather than spoken.",
+      "improvements": [
+        {
+          "title": "Let Grandpa be heard",
+          "detail": "Grandpa is the whole reason for the game (his puzzle, his drawing, his note, his cocoa) but he never speaks out loud: his one line ('Every good puzzle has a treasure chest, Tilly!') hides behind an optional Talk on the door and is unvoiced, and the win card only reports what he 'says'. A second voice from downstairs would turn a solo puzzle into a game of hide-and-seek with someone who loves her. Record Grandpa's off-screen call on the door and add one line from him as the door swings open (e.g. 'I heard that DING! Cocoa's poured, puzzle-solver!'), voiced, before she walks out.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Grandpa is the heart of the story, but the player never hears him: his only line is an optional, silent subtitle.",
+          "where": "Attic, round_door Talk and the color_lock on_solve sequence (scripts/build_scenario.py, the round_door talk and OPEN_LOCK lines).",
+          "fix": "- Record two Grandpa lines in a warm older-man voice (off-screen, calling up the stairs).\n- Attach the first to the existing round_door Talk line.\n- Add the second as a beat in color_lock.on_solve, after Tilly's 'DING!' line and before the walk-out.",
+          "prompt": "ElevenLabs, Eleven v4, one take per line, a warm, gentle grandfather in his seventies with a soft chuckle, calling up a narrow staircase from a kitchen, slightly distant. Line 1: [calling up, playful] \"Every good puzzle has a treasure chest, Tilly!\" Line 2: [delighted, calling up] \"I heard that DING! Cocoa's poured, my best puzzle-solver!\"",
+          "prompt_label": "Prompt (ElevenLabs voice)",
+          "attach": [],
+          "result": "Drop the two takes into this chat; the agent trims and masters them to -16 LUFS with tools/advkit/voice.py and wires them into the generator."
+        },
+        {
+          "title": "Voice the note on the back of the drawing",
+          "detail": "The emotional climax, Grandpa's note ('For my best puzzle-solver. The cocoa's warm. Love, Grandpa.' ...He knew I'd do it!), is unvoiced, while dozens of throwaway gags are voiced. It is the one line a parent will want read aloud for a child who can't read yet. Voice Tilly reading it (or Tilly then Grandpa's voice for the note itself if the Grandpa voice exists).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The most touching line in the game, Grandpa's note on the back of the drawing, is silent text.",
+          "where": "Items, grandpas_drawing examine (BACK_NOTE in scripts/build_scenario.py).",
+          "fix": "Record Tilly's reading of the note with the same Tilly voice and settings as her other lines, install it with tools/advkit/voice.py so it attaches by exact text.",
+          "prompt": "ElevenLabs, Eleven v4, Tilly's existing voice, one take: [surprised, turning paper over] \"I turn the drawing over. There's writing on the back!\" [reading slowly, carefully, like a seven-year-old sounding out words] \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" [quiet, then glowing with pride] \"...He knew I'd do it!\"",
+          "prompt_label": "Prompt (ElevenLabs voice)",
+          "attach": [],
+          "result": "Drop the take into this chat; the agent installs it by exact text and checks the line shows its voice in the playthrough."
+        },
+        {
+          "title": "Show the cocoa, don't report it",
+          "detail": "The win text tells rather than shows: 'Grandpa says I'm the best puzzle-solver in the whole family!' is a summary of a scene we don't get, and it repeats 'best puzzle-solver' from the note right after it. The painting already shows the scene. Rewrite the win card as one moment: 'Cocoa time! Down the twisty stairs I go, Biscuit right behind me. Grandpa's already poured two mugs... and a saucer of milk.' Keep the note appended only for players who never turned the drawing over.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The win card summarises Grandpa's praise instead of letting the warm painting and one specific detail land.",
+          "where": "Win card, WIN_TEXT in scripts/build_scenario.py.",
+          "fix": "Replace WIN_TEXT with: \"Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa has already poured two mugs... and a saucer of milk for Biscuit.\" Leave WIN_CARD_NOTE adding the note for players who never read it."
+        },
+        {
+          "title": "Untangle the colour-lock wording",
+          "detail": "The lock's prompt 'Both yellows are yellow, both blues are blue.' reads like a tongue-twister and exists only to apologise for the panel art having duplicate buttons. In Tilly's voice it could be a joke instead: 'Copy Grandpa's balloons, left to right! (Grandpa painted two yellows and two blues. Either one works.)' or give the explanation to Tilly as a voiced line when the lock first opens.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The keypad's instruction 'Both yellows are yellow, both blues are blue' is clumsy and reads like a bug notice.",
+          "where": "Attic, color_lock widget prompt (scripts/build_scenario.py).",
+          "fix": "Reword the prompt to: \"Copy Grandpa's balloons, from left to right! Grandpa painted two yellows and two blues: either one works.\""
+        },
+        {
+          "title": "Retire the repeated 'Even SHE'",
+          "detail": "'Even SHE is impressed!' (after the key comes up) and 'Even SHE wouldn't eat that.' (after the raisin) use the same punchline construction about Biscuit within a minute of each other, which flattens both. Change the raisin one to something specific: 'Biscuit opens one eye, looks at me, and closes it again. Very slowly.'",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Two Biscuit gags in a row end on the same 'Even SHE...' joke.",
+          "where": "Attic, floor_crack Hand raisin beat 3 (scripts/build_scenario.py line ~201).",
+          "fix": "Replace \"Biscuit opens one eye and gives me a look. Even SHE wouldn't eat that.\" with \"Biscuit opens one eye, looks at me, and closes it again. Very slowly.\" (This line is unvoiced, so no clip is lost.)"
+        },
+        {
+          "title": "Let the magnet-and-yo-yo idea be the player's",
+          "detail": "After trying the yo-yo on the crack, Tilly says 'I need something that grabs metal' and then immediately 'Ooh! What if I tie my magnet to my yo-yo?', so the game's one real 'aha' is spoken for the child within seconds. For a 2/10 kids' game a nudge is right, but the auto line could wait: keep the 'grabs metal' line and leave the explicit idea to the 45 s timer and the hint button.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Tilly solves the only combination puzzle out loud the instant both pieces have been tried, so the child never gets the aha.",
+          "where": "Attic, event combine_idea (scripts/build_scenario.py).",
+          "fix": "Drop the immediate combine_idea event (or delay it by ~15 s after both tries) and rely on combine_idea_late and the hint ladder."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.3,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Ready for a human: a short, airtight chain where every step is clued twice before it is needed, every wrong try points back up the chain, the lock never locks and the hint ladder nudges before it answers; the only wrinkles are a drawing item whose words and picture disagree and a lock that hides the reference you are already holding.",
+      "improvements": [
+        {
+          "title": "Make the drawing's Look show and say the same thing",
+          "detail": "Looking at Grandpa's Drawing in Items shows closeups/grandpas_drawing.webp, the FRONT (four balloons over the door), while the line says 'I turn the drawing over. There's writing on the back!' and reads Grandpa's note. Picture and words disagree. It matters for the puzzle too: the attic hint after the drawing is 'Let me look at Grandpa's drawing again. The balloons go from left to right!', and a child who obeys it by looking at the item hears about the back, not the balloons. Fix in scripts/build_scenario.py (the grandpas_drawing item's examine): make it a two-beat sequence, first (colours unspoken, as everywhere else) 'Four balloons over our round door, all in a row. Left to right, like reading!' with the front close-up, then 'I turn it over. There's writing on the back! ...' (the back note). Or alternate the two on repeated looks.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Looking at the drawing in Items shows the balloons but Tilly talks about the writing on the back, so the hint's 'look at the drawing again' leads to the wrong words.",
+          "where": "Grandpa's Drawing item, examine (scripts/build_scenario.py); close-up closeups/grandpas_drawing.webp.",
+          "fix": "- First line on Look: the front, 'Four balloons over our round door, all in a row. Left to right, like reading!' (colours stay unspoken).\n- Then the turn-over line with Grandpa's note, or alternate the two on repeated looks.\n- Keep the drawing_turned flag on the second beat."
+        },
+        {
+          "title": "Show the drawing on the lock as soon as Tilly has it",
+          "detail": "The keypad's reference picture only appears once Tilly holds the drawing AND either she has missed once (lock_tried) or used the drawing on the door (drawing_held_up). A child who has the drawing in Items and clicks the door gets 'Copy Grandpa's balloons!' with no balloons to copy, and must either remember four colours or think to use the item on the door. The fail line then rescues them, so it is not unfair, but it is a needless first miss in a game for seven-year-olds. Fix: in the color_lock widget's reference.when, drop the any_of and keep only has_item grandpas_drawing (holding it up becomes flavour, the item-on-door line still plays). The puzzle is still the finding of the drawing, not memorising it.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "With the drawing already in her pocket, the lock asks to copy the balloons but doesn't show them until after a wrong try.",
+          "where": "puzzle_widgets color_lock, config.reference.when (scripts/build_scenario.py).",
+          "fix": "Set reference.when to just has_item grandpas_drawing, so the balloons show over the keys the first time she opens the lock while holding it."
+        },
+        {
+          "title": "Answer the last few obvious item tries with their own lines",
+          "detail": "Most item-on-object pairs have a written answer, but a few natural tries still fall to the generic 'My {item} isn't for that': magnet on the round door (its brass rim and knob invite it; only the rod has a line), yo-yo on the round door, magnet or yo-yo on the window, armchair and lantern, little key on Biscuit's pouf, the drawing on the teddy/boat in the chest. For a kid each one is a chance for a joke and a soft pointer. Add one line each in build_scenario.py, e.g. magnet on round_door: 'Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!'; yo-yo on round_door: 'I walk the dog right up to the door. It doesn't open for tricks.'",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A few natural tries (the magnet on the brass door, the yo-yo on the door or window) still get a generic 'not for that'.",
+          "where": "Objects round_door, round_window, armchair, lantern in scripts/build_scenario.py.",
+          "fix": "Add a specific use_item line for magnet and yoyo on round_door, round_window, armchair and lantern, each a small joke that points back at the buttons or the crack."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.1,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes, I'd play this with my 7-year-old tonight: one warm room where everything you need is on screen (the yo-yo on Pepper's ear, the magnet on the shelf, the key glinting in the crack), Tilly talks you through it, the lock can't be failed for long, and it ends on cocoa with Grandpa in about 15 minutes; the only snags are a few unvoiced clue lines a non-reader can't follow and an eight-button lock with look-alike colours.",
+      "improvements": [
+        {
+          "title": "Voice the clue lines a non-reader still has to read",
+          "detail": "Most of the route is voiced, but a handful of lines that carry the next step are text only, so a 7-year-old playing alone stalls on them: toy_shelf.look while the magnet is there (\"...a red horseshoe magnet. Magnets pick up metal things!\"), the attic hint \"The red magnet on the shelf! Magnets pick up metal things... like little keys!\", the hint \"A little key with a star! I'll click it, then click the toy chest. It has a star too.\", the chest close-up hint \"I should look at Grandpa's drawing. I can take it with me, too!\", the hint \"The door is open! I click it to go down for cocoa.\", round_door.use_item[little_key] (\"The door has buttons, not a keyhole...\"), floor_crack.use_item[yoyo] (\"...I need something that grabs metal.\"), and Grandpa's only line, round_door.talk (\"Every good puzzle has a treasure chest, Tilly!\"), which is also the one chance to hear Grandpa. The keypad's own instruction (\"Copy Grandpa's balloons! Press four colors, from left to right...\") is small italic text and unvoiced too.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A child who can't read yet misses the lines that say where the magnet is, what to do with the star key and how the colour lock works.",
+          "where": "Attic: toy shelf look, the magnet / star key / open door hints, round door talk and use-key, crack use-yo-yo; chest close-up hint; the colour lock prompt (scripts/build_scenario.py, audio/voice/voices.json).",
+          "fix": "- Record these lines in Tilly's existing voice (one take each, Eleven v4, same cues file) and attach them by exact text through the generator.\n- Give Grandpa's call-back line a separate older warm voice, from off-screen (downstairs).\n- Speak the colour lock's instruction when the widget opens, as a short Tilly line: \"I copy Grandpa's balloons, left to right!\"\n- Spending credits is the owner's go; the recording and install are agent work."
+        },
+        {
+          "title": "Make the colour lock friendlier for small fingers and eyes",
+          "detail": "The lock shows eight buttons: red, orange, two yellows, green, two blues and purple. The panel explains \"Both yellows are yellow, both blues are blue\" in small italic print, but a young child sees two blues of slightly different position and hesitates or thinks one is 'wrong'. The design is fair (and a wrong try only gets a gentle 'Boop!' plus a voiced nudge), but the duplicates add confusion without adding puzzle. Either make the eight buttons eight distinct colours (pink, white, etc. for the extras) so only one button matches each balloon, or keep the painting but say it out loud.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Two yellow and two blue buttons on the lock make a 7-year-old ask \"which blue?\" even with the drawing right there.",
+          "where": "Colour lock keypad (color_lock widget in scripts/build_scenario.py; the button panel by the round door).",
+          "fix": "Prefer: treat either duplicate as the same key and say so in a voiced line when the lock opens for the first time (\"Any yellow is yellow!\"). If the panel painting is ever redone, give the duplicates their own colours instead."
+        },
+        {
+          "title": "Tell new players where help is",
+          "detail": "The hints are excellent (nudge, then the answer, all in Tilly's voice), but the only way in is the small round ? in the bottom-right corner, next to the room name. A parent new to point-and-click will not notice it in the first minutes. The opening's last line (\"He hid clues all over the attic. Okay, Tilly. Think!\") could end with a voiced pointer, or the ? could pulse once after 60 seconds without progress.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hint button is small and silent, so a stuck family may not know Tilly will help them.",
+          "where": "Attic opening (third intro line) and the ? button (bottom right).",
+          "fix": "- Add one voiced opening beat: \"If I get stuck, I can click the question mark. Grandpa says that's not cheating!\"\n- Or pulse the ? once after about a minute with no new step (the item tab already has a pulse setting; a matching hint-button pulse would be a small schema option)."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.9,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "Ready: the cleanest package in the repo (one generator on advkit, make.py all/check --strict/repro/pack, 0 errors 0 warnings, a 65-step browser win) and a fair showcase of the kid-friendly engine, but its art pipeline is still five one-off scripts a builder would have to copy rather than call, and a third of its lines are silent.",
+      "improvements": [
+        {
+          "title": "Move the edit-to-state-sprite pipeline into advkit",
+          "detail": "scripts/build_paint_edits.py re-implements, with its own ORB + RANSAC homography, feathered rectangle merge and diff-to-sprite cut, what every painterly game needs (a picture with one thing painted out, and that thing as a state sprite). advkit.sprites.merge_edit()/changed_only() exist but only resize the edit, with no alignment, so Tilly does not use them and The Harvest has a third copy (scripts/merge_bg_edit.py). Add advkit.sprites.align_edit(original, edit, keep_out_box) -> aligned RGB (ORB+RANSAC on the unchanged area), give merge_edit a feather=px option, and add state_sprite(original, edit, box, threshold) -> (RGBA, anchor) that returns the trimmed sprite plus its bottom-centre anchor in 960x720 units. Port build_paint_edits.py, build_chest_lift.py's cut and build_lid_lining.py onto them, with tests in tools/advkit/tests/.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "A builder who wants Tilly's 'take the yo-yo off the horse' look has to copy a 100-line OpenCV script, because the kit's helper can't line up a Gemini edit.",
+          "where": "scenarios/tilly-and-the-attic-door/scripts/build_paint_edits.py; tools/advkit/sprites.py (merge_edit, changed_only); scenarios/the-harvest/scripts/merge_bg_edit.py",
+          "fix": "- Add align_edit(), a feather option on merge_edit(), and state_sprite() returning the sprite and its anchor.\n- Rewrite build_paint_edits.py (and the lid lining / chest lift cuts) as calls to them.\n- Point ART_GUIDE's Nano Banana section at the helpers instead of a scenario script."
+        },
+        {
+          "title": "Voice the 48 silent lines, or make silence a deliberate, documented choice",
+          "detail": "audio.md lists 58 clips but 48 unique lines with no voice (round_door.talk, toy_shelf.look/talk, rocking_horse.look, most use_item refusals) plus all fallbacks. In a pre-reader game a spoken line followed by a silent one reads as a bug, and for a builder it hides the rule for what must be voiced. Either record them (an owner voice batch through voice_takes.json, Aspyn on Eleven v4) or add metadata/voice policy: lint in validate-scenario.mjs that, for metadata.audience 'young', warns on any reachable unvoiced line outside fallbacks, and list the gap in the card's made_stats.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "About a third of Tilly's lines are spoken and the rest are silent, with no rule a builder can see for which is which.",
+          "where": "audio.md 'Lines with no voice clip'; scripts/voice_takes.json; tools/validate-scenario.mjs",
+          "fix": "- Agent: add a young-audience voice-coverage warning to the validator and a `python3 tools/advkit/voice.py --report` step in make.py check.\n- Owner: record the remaining lines in one batch in Aspyn's voice; the agent installs them with make.py audio.",
+          "prompt": "ElevenLabs, voice Aspyn, model Eleven v4, one take per line: record each line listed under 'Lines with no voice clip' in the panel's audio.md exactly as written, in the voice of a cheerful, curious six-year-old girl talking to herself in her grandpa's attic, light and playful, small giggles where a line is a joke.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "attach": [],
+          "result": "Drop the downloaded takes into audio/voice/source/ and tell the agent; it adds them to voice_takes.json and runs make.py audio scenario check."
+        },
+        {
+          "title": "Replace the one-pass loudnorm in make_ambience.py",
+          "detail": "make_ambience.py writes audio/wah_wah.mp3 with ffmpeg's one-pass loudnorm (I=-20), the method CLAUDE.md says misses by up to 9 dB on short clips. It happens to land at -20.4 here, but a builder copying the script inherits the trap. Use the measure -> gain -> limiter path that tools/chiptune.py has, ideally exposed as an advkit audio helper (advkit.audio.master(path, lufs, peak)) that make_sfx.py, make_ambience.py and master_audio.py all call.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The sound scripts level clips three different ways, one of them the method the docs warn against.",
+          "where": "scenarios/tilly-and-the-attic-door/scripts/make_ambience.py (wah_wah), master_audio.py, make_sfx.py",
+          "fix": "Add advkit.audio.master() (two-pass measure, gain, limiter) with a test, and call it from all three scripts."
+        },
+        {
+          "title": "Fix the stale 'raisin-death' tour stop and the 2-minute card claim",
+          "detail": "The tour stop scripts/playthrough/tour.json '22-raisin-death' names a death the game does not have (the generator's docstring: 'No deaths; the raisin is a gag'; the validator forbids deaths in a young game). Rename it '22-raisin-gag'. Separately, metadata.made_stats leads with '~2 min for the agent to build it' while the package holds 18 build scripts and ~2,400 lines: a builder reads that as what to expect. Lead with the honest split already in made_note (a first playable in ~2 min; the polish took rounds with a person) so the number sets the right expectation.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The review tour calls a gag a death, and the card's headline number oversells how fast a polished game like this is built.",
+          "where": "scenarios/tilly-and-the-attic-door/scripts/playthrough/tour.json; build_scenario.py metadata.made_stats",
+          "fix": "- Rename the tour stop.\n- Relabel the '~2 min' stat as 'for the first playable draft' and add the review rounds as a stat."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Not yet. One warm, consistent gouache attic with well-fitted poses (ride, chair, tug, fish, raisin, walk-out with Biscuit) and clean, level sound. Three things still look made in code or missing: the patched chest lid after the drawing is taken, the yo-yo and magnet vanishing while Tilly stands with her hands behind her back, and the cat she 'scratches' without touching. Most effects are synthesised stand-ins.",
+      "improvements": [
+        {
+          "title": "Repaint the chest lid where Grandpa's drawing was",
+          "detail": "Close-up after the drawing is taken (play/shots/050.png): the code-built sprites/lid_lining.png reads as a patch. It is a lighter, smoother rectangle with smeared sideways streaks, faint vertical seams at its left and right edges, a star with a notch cut out (top left), and blue smudges along the bottom plank seam. The rest of the lid is chunky brushwork. Players stay on this screen while Tilly says 'The lid has only stars on it now', so they look straight at it. The mask already exists: backgrounds/edit_masks/chest_closeup_drawing_masked.png.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "After Tilly takes the drawing, the empty lid looks smudged and patched, not painted.",
+          "where": "Inside the Toy Chest close-up, sprites/lid_lining.png (made by scripts/build_lid_lining.py)",
+          "fix": "- Owner: one masked Gemini edit (below).\n- Agent: merge only the magenta area into backgrounds/chest_closeup.webp's lid with a mask-merge (like the Harvest's merge_bg_edit.py), cut the result to the lid_lining sprite in place of the synthesised one, and check it in the close-up at full screen.",
+          "prompt": "Repaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. The magenta covers the inside of the toy chest's open lid. Paint what is there: the same pale-blue wooden planks running sideways, with the same dark seams between them, continuing exactly from the planks on both sides, and a few scattered yellow five-pointed stars of the same sizes and spacing as the stars around them. Match the painting's chunky gouache brushwork, soft lantern glow from the top and thin dark outline. No paper, no pins, no drawing, no text, no numbers or labels, no magenta left anywhere.",
+          "prompt_label": "Prompt (Gemini, masked edit)",
+          "attach": [
+            {
+              "label": "The close-up with the drawing masked in magenta",
+              "path": "backgrounds/edit_masks/chest_closeup_drawing_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the code-made lid patch",
+              "path": "sprites/lid_lining.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited picture into this chat as it comes back. The agent merges only the magenta area and installs it as the empty lid."
+        },
+        {
+          "title": "A pose for scratching Biscuit",
+          "detail": "Hand on Biscuit plays 'I scratch Biscuit behind the ears. Purrrrrrr.' with purr.mp3, but Tilly only walks to (738,652), beside the pouf, and stands with her hands behind her back (play/shots/012.png). She never touches the cat. Every other hand action at the furniture (chest, chair, horse, crack) has a pose, so this one stands out, and the cat is the most-clicked thing in a kids' game. One pose fixes it: Tilly kneels at the pouf and scratches Biscuit's head while Biscuit's eyes close. It plays with play_pose and 'also' hiding biscuit_loaf, the same way the ride hides Pepper.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Tilly says she scratches Biscuit, but she stands a step away with her hands behind her back.",
+          "where": "Attic, biscuit_cat hand (build_scenario.py); new sprites/tilly_pet.png",
+          "fix": "- Done by the agent: made sprites/raw/ref_pet_biscuit.png, a true-size reference with the attic's pouf, Biscuit's loaf and Tilly's idle frame pasted at her in-game size at walk_to (738,652) (the same way ref_chest_and_tilly.png was made). Attach it FIRST, before the pictures below.\n- Owner: the prompt below.\n- Agent: key, trim, line up on the pouf, play_pose for about the purr's length with also: [biscuit_loaf], and check pose_fit.",
+          "prompt": "Draw the same cheerful 7-year-old girl as the attached model sheet: small and round-faced, curly auburn hair in two puffy pigtails tied with yellow ribbons, freckles, a red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, kneeling on the floor beside a round, tufted, dusty-pink floor cushion, seen from the front and a little to the left. On the cushion lies the same plump orange tabby cat as the attached cat picture, curled up like a loaf of bread. Tilly reaches out with one hand and scratches the cat behind its ears, smiling with her eyes half closed; the cat leans into her hand with its eyes shut, blissful. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them. Tilly, the cushion and the cat are the same size and in the same place in every frame; only her hand and the cat's head move: frame 1 her hand on top of the cat's head; frame 2 her fingers behind its left ear; frame 3 behind its right ear, the cat's chin lifted; frame 4 back on top, the cat's eyes shut tight. Draw them at exactly the size and place of the attached true-size reference. Use the attached painting ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. No text, no numbers or labels. 16:9.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Tilly beside the pouf at her true size there (attach FIRST)",
+              "path": "sprites/raw/ref_pet_biscuit.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (style)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly's model sheet",
+              "path": "sprites/raw/tilly_idle_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Biscuit on her pouf, as in the game",
+              "path": "sprites/biscuit_loaf.png",
+              "role": "attach"
+            },
+            {
+              "label": "The pouf and Biscuit, the earlier reference",
+              "path": "sprites/raw/ref_pouf_and_biscuit.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the sheet into this chat. The agent keys the blue, lines the frames up on the pouf and wires it to Hand on Biscuit."
+        },
+        {
+          "title": "A reach-up pose for the yo-yo and the shelf",
+          "detail": "Both first pickups happen with no contact. 'I unhook my yo-yo from Pepper's ear' (rocking_horse has no walk_to, so Tilly doesn't even walk over; play/shots/024.png) and 'I take the magnet' (the shelf is about 200 screen px above her head). In both, the item just vanishes while she stands with her hands behind her back. The spin-the-top line has the same problem. One stretching pose covers all three: on tiptoe, one arm up, used at Pepper's head (give rocking_horse a walk_to at its head) and at the shelf. For the shelf, either lower magnet_on_shelf's reach in words ('I climb on the toy chest and...') or accept a big stretch.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The yo-yo and the magnet disappear while Tilly stands still with her hands behind her back.",
+          "where": "Attic, rocking_horse hand and toy_shelf hand (build_scenario.py); new sprites/tilly_reach.png",
+          "fix": "- Done by the agent: made sprites/raw/ref_reach_pepper.png, the attic crop at Pepper's head with Tilly's idle frame pasted at her in-game size under the ear. Attach it FIRST.\n- Owner: the prompt below.\n- Agent: add walk_to at Pepper's head, play_pose for about 1.5 s before hide_object yoyo_on_horse, the same at the shelf, and check pose_fit.",
+          "prompt": "Draw the same cheerful 7-year-old girl as the attached model sheet: small and round-faced, curly auburn hair in two puffy pigtails tied with yellow ribbons, freckles, a red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, seen from the front and turned a little to her left, standing on her tiptoes and stretching one arm high above her head to unhook something, her other hand on her hip for balance, tongue poking out in concentration. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them. Her feet are on the same line and she is the same size in every frame: frame 1 flat feet, looking up, arm starting to rise; frame 2 on tiptoe, arm fully stretched up, fingers open; frame 3 on tiptoe, fingers closed around a small red yo-yo; frame 4 back on flat feet, holding the red yo-yo up proudly and grinning. Draw her at exactly the size of the attached true-size reference. Use the attached painting ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. No text, no numbers or labels. 16:9.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "Tilly under Pepper's ear at her true size there (attach FIRST)",
+              "path": "sprites/raw/ref_reach_pepper.png",
+              "role": "attach"
+            },
+            {
+              "label": "The attic painting (style)",
+              "path": "backgrounds/attic.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly's model sheet",
+              "path": "sprites/raw/tilly_idle_raw.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Tilly at Pepper, true size",
+              "path": "sprites/raw/ref_pepper_and_tilly.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Drop the sheet into this chat. The agent keys it, lines it up on her feet and plays it at Pepper and the shelf. The yo-yo in frame 4 is swapped for the magnet at the shelf by cropping the hand."
+        },
+        {
+          "title": "Real recordings for the synthesised effects, and wooden footsteps",
+          "detail": "From audio.md, every effect except the applause and the footsteps is synthesised by make_sfx.py or make_ambience.py: the rain bed, the rocker creak, purr, clink, sparkle, squeak, top spin, door chime and creak, paw pats, mrrp, the chest open and the pickup and combine chimes. The levels are right (effects -17 to -20.5 LUFS, the bed about -31.6 as played, music about -34.8 as played, voices -15.3 to -17.9), so the mix is clean. But a synthesised purr, creak and rain are what read as placeholder to a listener. The footsteps are 'Rug Doll Footsteps' while Tilly walks almost entirely on bare wooden boards. Swap in CC0/CC BY recordings file by file (freesound: a cat purr, a rocking-horse creak on wood, rain on a roof, a small brass key clink, a child's light steps on wooden floorboards), mastered to the same targets and credited in audio/CREDITS.md and metadata.credits.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The sounds are well balanced, but most are made in code, and the footsteps are on a rug while she walks on wood.",
+          "where": "audio/attic_rain.mp3, audio/sfx/*.mp3, audio/steps/rug_step_*.mp3 (make_sfx.py, make_ambience.py)",
+          "fix": "- Source CC0 or CC BY recordings for the purr, rocker creak, rain bed, clink and squeak first, then the rest.\n- Master them: effects to -18 LUFS, the bed to -20 before its 35% volume.\n- Replace the rug steps with light wooden-board steps (6 variants within 2 dB).\n- Update CREDITS.md and metadata.credits, then re-run audio_facts."
+        },
+        {
+          "title": "A real half-open lid instead of the light puff",
+          "detail": "sprites/chest_lift.png (scripts/build_chest_lift.py) hides the change from the shut lid to the open one under a glowing white puff. It works as kid-friendly magic, but it is a code effect over the painting. One masked edit of the lid halfway up gives a proper 3-frame open (shut, half, open).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "The chest opens in a puff of light instead of the lid swinging up.",
+          "where": "Attic, toy_chest use little_key; sprites/chest_lift.png",
+          "fix": "- Owner: the masked edit below.\n- Agent: merge only the magenta area, cut a half-open frame, and rebuild chest_lift as shut, half, open, with a short sparkle instead of the white puff.",
+          "prompt": "Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. The magenta covers the top of the blue star-painted toy chest and the wall above it. Paint the chest's domed lid lifted only HALFWAY open, tilted up at about 45 degrees, so we see a thin dark gap and a little warm light inside, and the very tip of a teddy bear's ear. Same chest, same blue and gold stars, same brushwork, outline and lantern light as the second attached picture, which shows the same lid fully open. No text, no numbers or labels, no magenta left anywhere.",
+          "prompt_label": "Prompt (Gemini, masked edit)",
+          "attach": [
+            {
+              "label": "The attic with the chest top masked in magenta",
+              "path": "backgrounds/edit_masks/attic_chest_open_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The same chest fully open (the earlier edit)",
+              "path": "backgrounds/edit_raw/attic_chest_open.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the light-puff frames",
+              "path": "sprites/chest_lift.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the edited painting into this chat. The agent merges the lid area and rebuilds the opening."
+        },
+        {
+          "title": "Voice the remaining lines",
+          "detail": "48 unique lines have no voice, among them every look at the shelf, the lantern, the wall lamp, the armchair and the floor crack after the key, both of Biscuit's reactions in the raisin and fishing moments, the drawing's back note (a payoff), and the catch-all fallbacks. Everything else in the game is voiced, so the silent ones jump out to a child who can't read yet. Record them with ElevenLabs in Tilly's voice (Eleven v4, one take each, cues in voice_takes.json) once the owner gives the go, and add Grandpa's muffled line through the door.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "About a third of Tilly's lines are silent in a game whose players may not read yet.",
+          "where": "audio.md 'Lines with no voice clip'; scripts/voice_takes.json",
+          "fix": "- Batch the 48 lines into voice_takes.json (most-seen first: the looks, Biscuit's reactions, the drawing's back note).\n- Record with the ElevenLabs connector after the owner's go.\n- Install with tools/advkit/voice.py and run voice.py --report."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 6.6,
+      "potential": 7.9,
+      "ready": false,
+      "verdict": "A fresh agent would get a winnable, validated, voiced one-room game first try (the scaffold, advkit, validator and soft-lock search are excellent), but this 8-level polish took ~79 commits, 9 review rounds and 24 owner pictures, and the pose/talk-sheet pipeline, loudness and subtitle placement still depend on lessons a cold agent would only learn by failing.",
+      "improvements": [
+        {
+          "title": "One loudness table, and a check that measures it",
+          "detail": "The docs disagree on room-bed level: CLAUDE.md says beds about -20 LUFS; SKILL.md Sound and Voices and tools/sfx.py's save() say about -30 under music; tools/playthrough/audio_facts.py prints 'room beds about -30'. Tilly's own history fixed exactly this (commit 66256b0: rain bed raised to -22 because it was 'too quiet to hear'), and Tilly ships music_volume 0.2 while the guide says about 0.35. A cold agent following the guide would ship a bed nobody hears. Nothing checks it: the validator has no loudness rule and audio_facts only reports. Fix: one target table in SKILL.md (Sound and Voices) that every other doc links to, stated as the level heard (file LUFS + 20*log10(json volume)), with Tilly's numbers as the worked example; then add a --showcase lint that reads audio/levels.json (written by advkit.voice.master / sfx.save) or measures with audio_facts' code and warns when a bed or the music, after its JSON volume, sits more than 4 dB off target relative to the voices.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The guide's sound levels contradict each other, so a new builder's rain or music ends up too quiet, and no tool notices.",
+          "where": ".claude/skills/scenario-builder/SKILL.md (Sound and Voices; Music and Effects From Code), CLAUDE.md Gotchas (Loudness), tools/playthrough/audio_facts.py footer, tools/validate-scenario.mjs --showcase",
+          "fix": "- Write one loudness table (voices -16, effects -18, room bed alone -20, bed under music about -22 to -24 as Tilly shipped, music -20 to -22 at music_volume 0.2 to 0.35) in SKILL.md and point CLAUDE.md and audio_facts.py at it.\n- Have advkit.voice.master and sfx.save record each file's measured LUFS in audio/levels.json.\n- Add a --showcase lint: effective level = measured LUFS + 20*log10(volume in the JSON); warn when a bed or music is more than 4 dB off the table."
+        },
+        {
+          "title": "Subtitles get out of the way of floor-level poses by default",
+          "detail": "tour/12-pose-fish-lowering.png: the fishing line's subtitle sits right over the magnet going down the crack, the game's key moment. SKILL.md tells the builder to give such lines position: 'top', but that is a rule to remember, not a check, and setting.subtitle_avoid (off in Tilly) only tests the hero's feet and patrols (ScenarioPlayer.tsx ~line 2381), not a pose sprite's box. Fix in the engine: make subtitle_avoid default to true and include every visible play_pose / pass_through sprite box shown during the line in bandCovers(). Or, as a cheaper lint: warn when a message in the same beat or interaction as a play_pose whose sprite's bottom is below about 75% of the frame has no position: 'top'.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "When Tilly kneels to fish the key out of the crack, her subtitle covers the magnet and the key.",
+          "where": "client/src/components/ScenarioPlayer.tsx (linesAvoid / bandCovers), docs/SCENARIO_SCHEMA.md subtitle_avoid, tools/lint/",
+          "fix": "- Default setting.subtitle_avoid to true (documented in SCENARIO_SCHEMA and the Build page numbers if they change).\n- Add the boxes of pose sprites currently shown to the points bandCovers() tests, not only the feet.\n- Until then, a lint: a line said during a low play_pose with no position 'top' is a warning."
+        },
+        {
+          "title": "A pose-sheet recipe in advkit, not 800 lines per game",
+          "detail": "The parts that make Tilly charming (ride, sit, climb, tug, fish, raisin, walk-out, mouth patches) live in scripts/build_sprites.py (485 lines), build_walkout_poses.py (172) and build_lid_lining.py (150). advkit.sprites has good primitives (frames, cells, align, loop, place_at, talk_overlay), and SKILL.md's Showcase Recipe lists the Gemini failure modes, but a cold agent still has to compose them by hand per pose: mirror, drop empty frames, area-match sizes, anchor choice, synthesize a missing frame, template-match mouths. That composition is where the first tries went wrong (floating hands on the lid, square-on sitting, a too-tall ride). Fix: add advkit.sprites.pose_sheet(raw_path, *, count, anchor='feet'|'head'|'hands'|(x,y), face='left'|'right', order=[...], target_h=None, min_px=3000) -> (sheet, frame_w, frame_h) and advkit.sprites.mouth_blend(base_frame, mouth_frames, face_box) -> talk sheet, both with tests in tools/advkit/tests, then rewrite Tilly's build_sprites.py as one declaration per pose so the next agent copies data, not code.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "Each of Tilly's poses needed custom image code, so the next builder's poses will float, face the wrong way or jump until it relearns the same tricks.",
+          "where": "tools/advkit/sprites.py, tools/advkit/README.md, scenarios/tilly-and-the-attic-door/scripts/build_sprites.py and build_walkout_poses.py",
+          "fix": "- Add pose_sheet() and mouth_blend() to advkit.sprites with tests on Tilly's raw files.\n- Rewrite Tilly's sprite scripts as a POSES = [...] table calling them.\n- Point SKILL.md's Showcase Recipe at the table instead of describing each step in prose."
+        },
+        {
+          "title": "Generate the art list from the generator",
+          "detail": "The owner made 24 pictures over about eight feedback rounds, and two (the lid lining, a half-open lid) are still pending; the paint-outs (yo-yo, magnet, glint), the chest-lid edit and the door rim occluder were all discovered after a first try. SKILL.md says 'write the whole art list at once' but leaves finding it to judgement. Much of it is mechanical: a pickup whose object is painted in the background needs a paint-out plus a state sprite; every play_pose object needs a sheet; a show_object/hide_object pair with no sprite needs a before/after picture; a door the hero walks through needs a front occluder. Fix: tools/art-list.mjs <scenario.json> that walks the effects and prints one runbook row per missing or required picture, with advkit.refs.true_size() references and magenta masks generated alongside, so the first runbook is complete.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The pictures a room needs were found a few at a time over many rounds, so the owner kept being asked for one more.",
+          "where": "new tools/art-list.mjs; SKILL.md The Art List; tools/advkit/refs.py",
+          "fix": "- Walk every interaction: add_item from a painted object, play_pose, show/hide pairs, set_view through a door.\n- For each, print the needed picture, the reference to attach (made with advkit.refs) and the mask, in runbook order.\n- Have make.py check --showcase warn while any row is still unmet."
+        },
+        {
+          "title": "Flag unvoiced lines on the winning route",
+          "detail": "audio.md: 48 unique lines have no clip, mixed in with voiced ones on the main route (toy_shelf.look where the magnet is found, both round_door.talk lines with Grandpa's clue, the yo-yo-on-crack line that leads to the combination, the raisin follow-ups). In a kids' game with a voiced heroine, a silent line mid-route reads as a bug. advkit/voice.py --report lists lines that lost a voice but not which ones the player is sure to hear. Fix: voice.py --report --route scripts/playthrough/route.json (or the soft-lock search's shortest win) marks route lines, and validate --showcase warns on an unvoiced route line in a game whose hero is voiced; then record the batch through the ElevenLabs connector (agent work, about 100 credits a line).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Tilly talks out loud for most lines but goes silent on some of the ones every player hears, including Grandpa's clue.",
+          "where": "tools/advkit/voice.py (--report), tools/validate-scenario.mjs --showcase, scenarios/tilly-and-the-attic-door/scripts/voice_takes.json",
+          "fix": "- Teach voice.py --report to read route.json and mark lines on the winning route.\n- Warn in --showcase when a voiced hero has unvoiced route lines.\n- Record the missing route lines in one batch and install with make.py audio."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Voice the clue lines a non-reader still has to read (casual, +0.4, agent)",
+    "A pose-sheet recipe in advkit, not 800 lines per game (agent, +0.4, agent)",
+    "Move the edit-to-state-sprite pipeline into advkit (builder, +0.3, agent)"
+  ],
+  "owner_asks": [
+    "Let Grandpa be heard (critic).\nPrompt (ElevenLabs voice): ElevenLabs, Eleven v4, one take per line, a warm, gentle grandfather in his seventies with a soft chuckle, calling up a narrow staircase from a kitchen, slightly distant. Line 1: [calling up, playful] \"Every good puzzle has a treasure chest, Tilly!\" Line 2: [delighted, calling up] \"I heard that DING! Cocoa's poured, my best puzzle-solver!\"\nThen: Drop the two takes into this chat; the agent trims and masters them to -16 LUFS with tools/advkit/voice.py and wires them into the generator.",
+    "Voice the note on the back of the drawing (critic).\nPrompt (ElevenLabs voice): ElevenLabs, Eleven v4, Tilly's existing voice, one take: [surprised, turning paper over] \"I turn the drawing over. There's writing on the back!\" [reading slowly, carefully, like a seven-year-old sounding out words] \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" [quiet, then glowing with pride] \"...He knew I'd do it!\"\nThen: Drop the take into this chat; the agent installs it by exact text and checks the line shows its voice in the playthrough.",
+    "Voice the 48 silent lines, or make silence a deliberate, documented choice (builder).\nPrompt (ElevenLabs): ElevenLabs, voice Aspyn, model Eleven v4, one take per line: record each line listed under 'Lines with no voice clip' in the panel's audio.md exactly as written, in the voice of a cheerful, curious six-year-old girl talking to herself in her grandpa's attic, light and playful, small giggles where a line is a joke.\nThen: Drop the downloaded takes into audio/voice/source/ and tell the agent; it adds them to voice_takes.json and runs make.py audio scenario check.",
+    "Repaint the chest lid where Grandpa's drawing was (art_sound). Attach, in order: 1) The close-up with the drawing masked in magenta [backgrounds/edit_masks/chest_closeup_drawing_masked.png].\nPrompt (Gemini, masked edit): Repaint ONLY the solid magenta rectangle of this painting, and keep every other pixel exactly as it is. The magenta covers the inside of the toy chest's open lid. Paint what is there: the same pale-blue wooden planks running sideways, with the same dark seams between them, continuing exactly from the planks on both sides, and a few scattered yellow five-pointed stars of the same sizes and spacing as the stars around them. Match the painting's chunky gouache brushwork, soft lantern glow from the top and thin dark outline. No paper, no pins, no drawing, no text, no numbers or labels, no magenta left anywhere.\nThen: Drop the edited picture into this chat as it comes back. The agent merges only the magenta area and installs it as the empty lid.",
+    "A pose for scratching Biscuit (art_sound). Attach, in order: 1) Tilly beside the pouf at her true size there (attach FIRST) [sprites/raw/ref_pet_biscuit.png]; 2) The attic painting (style) [backgrounds/attic.webp]; 3) Tilly's model sheet [sprites/raw/tilly_idle_raw.webp]; 4) Biscuit on her pouf, as in the game [sprites/biscuit_loaf.png]; 5) The pouf and Biscuit, the earlier reference [sprites/raw/ref_pouf_and_biscuit.png].\nPrompt (Gemini): Draw the same cheerful 7-year-old girl as the attached model sheet: small and round-faced, curly auburn hair in two puffy pigtails tied with yellow ribbons, freckles, a red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, kneeling on the floor beside a round, tufted, dusty-pink floor cushion, seen from the front and a little to the left. On the cushion lies the same plump orange tabby cat as the attached cat picture, curled up like a loaf of bread. Tilly reaches out with one hand and scratches the cat behind its ears, smiling with her eyes half closed; the cat leans into her hand with its eyes shut, blissful. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them. Tilly, the cushion and the cat are the same size and in the same place in every frame; only her hand and the cat's head move: frame 1 her hand on top of the cat's head; frame 2 her fingers behind its left ear; frame 3 behind its right ear, the cat's chin lifted; frame 4 back on top, the cat's eyes shut tight. Draw them at exactly the size and place of the attached true-size reference. Use the attached painting ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. No text, no numbers or labels. 16:9.\nThen: Drop the sheet into this chat. The agent keys the blue, lines the frames up on the pouf and wires it to Hand on Biscuit.",
+    "A reach-up pose for the yo-yo and the shelf (art_sound). Attach, in order: 1) Tilly under Pepper's ear at her true size there (attach FIRST) [sprites/raw/ref_reach_pepper.png]; 2) The attic painting (style) [backgrounds/attic.webp]; 3) Tilly's model sheet [sprites/raw/tilly_idle_raw.webp]; 4) Tilly at Pepper, true size [sprites/raw/ref_pepper_and_tilly.png].\nPrompt (Gemini): Draw the same cheerful 7-year-old girl as the attached model sheet: small and round-faced, curly auburn hair in two puffy pigtails tied with yellow ribbons, freckles, a red knitted cardigan over a yellow dress, red-and-white striped socks and brown shoes, seen from the front and turned a little to her left, standing on her tiptoes and stretching one arm high above her head to unhook something, her other hand on her hip for balance, tongue poking out in concentration. Exactly 4 frames in ONE row, evenly spaced with clear blue gaps between them. Her feet are on the same line and she is the same size in every frame: frame 1 flat feet, looking up, arm starting to rise; frame 2 on tiptoe, arm fully stretched up, fingers open; frame 3 on tiptoe, fingers closed around a small red yo-yo; frame 4 back on flat feet, holding the red yo-yo up proudly and grinning. Draw her at exactly the size of the attached true-size reference. Use the attached painting ONLY as a style reference: match its loose gouache brushwork, soft painted texture, thin warm-brown ink outline that varies in thickness, warm amber lantern light from the upper left and soft lavender-violet shadows. Do NOT draw the room. NOT vector art, NOT a sticker, NOT a thick even outline, NOT cel-shaded. Background: one solid, flat, pure blue (#0000FF) from edge to edge, like a blue screen, with no gradient, no floor, no ground shadow and no blue anywhere on the subject. No text, no numbers or labels. 16:9.\nThen: Drop the sheet into this chat. The agent keys it, lines it up on her feet and plays it at Pepper and the shelf. The yo-yo in frame 4 is swapped for the magnet at the shelf by cropping the hand.",
+    "A real half-open lid instead of the light puff (art_sound). Attach, in order: 1) The attic with the chest top masked in magenta [backgrounds/edit_masks/attic_chest_open_masked.png]; 2) The same chest fully open (the earlier edit) [backgrounds/edit_raw/attic_chest_open.webp].\nPrompt (Gemini, masked edit): Repaint ONLY the solid magenta area of this painting, and keep every other pixel exactly as it is. The magenta covers the top of the blue star-painted toy chest and the wall above it. Paint the chest's domed lid lifted only HALFWAY open, tilted up at about 45 degrees, so we see a thin dark gap and a little warm light inside, and the very tip of a teddy bear's ear. Same chest, same blue and gold stars, same brushwork, outline and lantern light as the second attached picture, which shows the same lid fully open. No text, no numbers or labels, no magenta left anywhere.\nThen: Drop the edited painting into this chat. The agent merges the lid area and rebuilds the opening.",
+    "Voice the remaining lines (art_sound)"
+  ]
+}

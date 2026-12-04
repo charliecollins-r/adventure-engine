@@ -1,6 +1,8 @@
 """True-size reference pictures for the owner's pose asks (attach them first to the Gemini prompts on the dashboard):
   sprites/raw/ref_door_walkout.png  the open round door with Tilly standing on its threshold at her true size there
   sprites/raw/ref_pouf_to_door.png  Biscuit on her pouf and the open door, both at their true size (she trots across)
+  sprites/raw/ref_pet_biscuit.png   Tilly where she stands to pet Biscuit (walk_to 738,652), beside the pouf, true size
+  sprites/raw/ref_reach_pepper.png  Tilly under Pepper's ear (the yo-yo), true size: the reach-up pose
 Each is a crop of the attic as the game draws it (the open door and chest laid on), Tilly and Biscuit pasted at their
 in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references.py"""
 from PIL import Image
@@ -28,4 +30,14 @@ a.crop((380, 250, 840, 560)).resize((920, 620), Image.LANCZOS).save('sprites/raw
 biscuit = frame('sprites/biscuit_loaf.png', 318, 320)
 b = room.copy(); paste_feet(b, biscuit, 858, 660, 0.22)
 b.crop((420, 250, 1376, 768)).resize((1434, 777), Image.LANCZOS).save('sprites/raw/ref_pouf_to_door.png')
-print('sprites/raw/ref_door_walkout.png sprites/raw/ref_pouf_to_door.png')
+
+# The newer ones read every size from scenario.json (advkit.refs.true_size: frame x scale x the floor's depth there)
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools'))
+from advkit import refs
+refs.true_size('scenario.json', 'attic', at=(738, 652), layers=['biscuit_loaf'],
+               crop=(600, 420, 960, 712)).save('sprites/raw/ref_pet_biscuit.png')
+refs.true_size('scenario.json', 'attic', at=(560, 600), layers=['yoyo_on_horse'],
+               crop=(440, 260, 780, 640)).save('sprites/raw/ref_reach_pepper.png')
+print('sprites/raw/ref_door_walkout.png sprites/raw/ref_pouf_to_door.png sprites/raw/ref_pet_biscuit.png '
+      'sprites/raw/ref_reach_pepper.png')
