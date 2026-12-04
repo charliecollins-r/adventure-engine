@@ -339,7 +339,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; the night after the shower day → drop day (Dunleavy paid, route-neutral) → win is exhaustive, but the four segments from the start to that night hit the 15 M cap: bounded, not proved (the day loop lets the player put each step off for days).
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; every segment is exhaustive since the search's exact reductions (folded first-time flags, inlined dialogues): 6.3 M states in all, the biggest 1.8 M, about two hours on a busy machine (at 7125f92, Dec 4 2026).
 - **Panel round 8 (independent, six separate reviewers):** red, average 7.58 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 6.8; round 7 was self-scored, 7.75).
 - **Round 8 agent fixes (awaiting the panel's re-review):**
   - One hero at a time: every pose names its sprite as the hiding pose (`_one_hero`), so lying on the bunk then talking into the bowl no longer shows him twice; Kroll's torch kneels him in the dark beside the bowl, as the line says.
@@ -423,7 +423,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 15000000`, `--jobs 3` and about 14 GB (`make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are all exhaustive under `--max 3000000` with `--jobs 3` (about 1.5 GB each; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
@@ -537,7 +537,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 #   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
-node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 3000000 --jobs 3
 
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
