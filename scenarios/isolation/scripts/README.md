@@ -50,19 +50,21 @@ Playwright with Chromium.
 
 ## Proving it can be finished
 
-The whole game is too big for one search (time, not memory, is the limit now), so it is proven in four milestones, three of
-them starting from a `setting.dev_skip` shortcut. A goal needs a value (`flag:bribed=true`, not `flag:bribed`).
+The whole game is too big for one search (time, not memory, is the limit now), so it is proven in milestones from the
+`setting.dev_skip` shortcuts, in one command (`make.py prove`):
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
-$N --exclude chow --goal flag:kite_read=true                    # the start to the kite read
-$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true     # "Skip: kite read" to the order sent
-$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true         # "Skip: plan sent" to Dunleavy bribed
-$N --from-dev-skip --dev-skip 0 --goal win                      # "Skip: drop day" to the win
+node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --max 7000000
 ```
 
-If a change of flags breaks a shortcut, fix the shortcut in `build_scenario.py` (`dev_skip`). Remove `dev_skip`
-before release.
+`--milestones` puts the shortcuts in play order (the start → 2: kite read → 1: plan sent → 0: drop day → the win) and
+searches each segment from one shortcut to the state the next one sets (`--goal skip:N`), the last to the win. Each
+segment prints a row: states, soft-locked, exhaustive, shortest route. The first segment (the start → the kite read, the
+whole first day) still hits the 7 million cap: a bounded check with no soft-locks found, not a proof, until a shortcut
+at the first night splits it (agent guide → "A day loop needs more shortcuts").
+
+If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
+(`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.
 
 ## The playthrough (what the review panel reads)
 
