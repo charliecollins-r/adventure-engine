@@ -42,7 +42,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,400 build-script lines written by a person"
+        "label": "of ~2,500 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -1620,6 +1620,10 @@
               "lock_input": true
             },
             {
+              "type": "message",
+              "text": "Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!"
+            },
+            {
               "type": "play_pose",
               "object": "tilly_fish",
               "seconds": 7.2,
@@ -1631,10 +1635,6 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/mrrp.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!"
                     }
                   ]
                 }
@@ -3446,6 +3446,28 @@
           "voice": "audio/voice/door_solved.mp3"
         },
         {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "drawing_turned"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Hey, there's writing on the back of Grandpa's drawing! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+              "journal": true,
+              "lock_input": true
+            },
+            {
+              "type": "set_flag",
+              "flag": "drawing_turned",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "type": "delay_then",
           "seconds": 0.2,
           "effects": [
@@ -3472,22 +3494,6 @@
                   "type": "message",
                   "text": "Left to right, just like reading! Grandpa's going to be so proud.",
                   "voice": "audio/voice/door_proud.mp3"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "drawing_turned"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Hey, there's writing on the back of Grandpa's drawing! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
-                      "journal": true
-                    }
-                  ]
                 }
               ]
             }

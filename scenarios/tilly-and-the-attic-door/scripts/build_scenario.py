@@ -251,8 +251,9 @@ floor_crack = thing(
         use("magnet_on_string", [
             SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
                 "floor_crack_4", lock=True),
-            play_pose("tilly_fish", 7.2, then=[
-                DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3"), SAY("Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!")])]),
+            # queued straight after the catch line, so it can't drift into a later scene
+            SAY("Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!"),
+            play_pose("tilly_fish", 7.2, then=[DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3")])]),
             SS("floor_crack", "empty"), ANIM_OFF("floor_crack"), REM("magnet_on_string"), PTS("key", 3),
             # the key reaches her items at the CLINK, so the items and the hint never wait on the end of the line
             DELAY(4.7, [HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"),
@@ -516,9 +517,11 @@ color_lock = {
     "on_solve": [
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
+        # Grandpa has the last word: a player who never turned his drawing over hears his note now (held, so the
+        # walk-out can't cut it)
+        IF([NOFLAG("drawing_turned")], [{**BACK_NOTE_READ, "lock_input": True}, SF("drawing_turned")]),
         DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")]),
-        DELAY(9.6, [IF([NOFLAG("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud."),
-                                                  IF([NOFLAG("drawing_turned")], [BACK_NOTE_READ])])]),
+        DELAY(9.6, [IF([NOFLAG("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud.")])]),
         PTS("door", 4),
     ],
     # a miss after seeing the drawing turns on the hint that names the colours; the first miss gets a word from her
