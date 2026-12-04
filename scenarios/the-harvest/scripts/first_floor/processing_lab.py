@@ -106,7 +106,7 @@ examination_tables = obj("examination_tables", "Examination Tables",
 
 instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
     "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
-    714, 448, 37, 22, visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
+    630, 452, 37, 22, walk_to=(566, 488, "right"), visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 0.7, "width": 60, "height": 10},
     sprite=sprite("sprites/instrument_rack.png", 1239, 541, scale=0.03, hit_min=44),
     interactions=[

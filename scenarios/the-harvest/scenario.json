@@ -22250,8 +22250,8 @@
       "name": "Surgical Instrument Rack",
       "description": "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
       "position": {
-        "x": 714,
-        "y": 448
+        "x": 630,
+        "y": 452
       },
       "size": {
         "width": 37,
@@ -22329,6 +22329,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 566,
+        "y": 488,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/instrument_rack.png",
         "frame_width": 1239,
