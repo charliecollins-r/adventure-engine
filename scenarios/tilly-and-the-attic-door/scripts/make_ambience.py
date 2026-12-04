@@ -56,7 +56,7 @@ out = out / np.abs(out).max() * 0.6
 pcm = (out * 32767).astype('<i2').tobytes()
 os.makedirs('audio', exist_ok=True)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                '-af', 'loudnorm=I=-26:TP=-3', '-ar', '44100', '-b:a', '128k', 'audio/attic_rain.mp3'], input=pcm, check=True)
+                '-af', 'loudnorm=I=-22:TP=-3', '-ar', '44100', '-b:a', '128k', 'audio/attic_rain.mp3'], input=pcm, check=True)
 print('wrote audio/attic_rain.mp3')
 
 # little music-box chimes: picking something up, combining two things, and the door opening (win)

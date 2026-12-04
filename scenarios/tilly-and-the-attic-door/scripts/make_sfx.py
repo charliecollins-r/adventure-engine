@@ -116,6 +116,6 @@ out(place(0.7, [(0, squeak(0.22, 900, 1500)), (0.3, squeak(0.3, 1350, 950) * 0.8
 def pat():
     return band(rng.standard_normal(int(0.09 * SR)), 70, 700) * decay(0.09, 0.018)
 out(place(2.6, [(0.2 + i * 0.27 + 0.03 * rng.random(), pat() * (0.7 + 0.3 * rng.random())) for i in range(9)]),
-    'paw_pats', lufs=-26)
+    'paw_pats', lufs=-22)
 out(place(2.2, [(0.0, creak(0.55, 150, 115)), (0.7, creak(0.5, 135, 105) * 0.75), (1.4, creak(0.6, 125, 100) * 0.55)]),
-    'stair_creak', lufs=-23)
+    'stair_creak', lufs=-21)
