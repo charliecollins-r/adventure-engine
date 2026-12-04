@@ -76,6 +76,8 @@ steps, and takes one screenshot named after the stop.
 | `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
+| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids] }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture) |
+| `capture` | `"on_expect"`: shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the whole `wait` (a line or pose that comes and goes) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 
 ```json

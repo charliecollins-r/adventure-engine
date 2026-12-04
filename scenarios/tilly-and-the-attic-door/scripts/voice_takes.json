@@ -68,6 +68,25 @@
       "clip": "win_cocoa",
       "end": 5.1,
       "text": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
+    },
+    {
+      "take": "audio/voice/source/drawing_unpin.mp3",
+      "clip": "drawing_unpin_head",
+      "end": 1.95,
+      "text": "I unpin Grandpa's drawing."
+    },
+    {
+      "take": "audio/voice/source/drawing_unpin.mp3",
+      "clip": "drawing_take_along",
+      "start": 5.78,
+      "text": "I'll take it with me."
+    },
+    {
+      "take": "audio/voice/source/drawing_lid_talk.mp3",
+      "clip": "drawing_thanks",
+      "end": 1.6,
+      "text": "\"Thank you, Grandpa!\""
     }
-  ]
+  ],
+  "_note2": "Round 11: drawing_unpin_head, drawing_take_along and drawing_thanks are cut (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid."
 }

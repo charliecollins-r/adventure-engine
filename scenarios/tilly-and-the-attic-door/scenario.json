@@ -43,7 +43,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,400 build-script lines written by a person"
+        "label": "of ~2,500 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -57,7 +57,7 @@
       },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
-        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 38 units to its right",
+        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
         "tilly_climb_down": "the climb in reverse, on the armchair"
       }
@@ -200,7 +200,8 @@
         "biscuit_trot_c",
         "door_rim_front",
         "lantern",
-        "wall_lamp"
+        "wall_lamp",
+        "biscuit_peek"
       ],
       "hints": [
         {
@@ -374,7 +375,7 @@
           "voice": "audio/voice/lock_look_again.mp3"
         },
         {
-          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "text": "The first balloon is red! Then I go right, one balloon at a time.",
           "when": [
             {
               "type": "flag_is",
@@ -388,8 +389,24 @@
             }
           ],
           "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
-          "voice": "audio/voice/hint_colours.mp3",
           "nudge_voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed2",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "round_door",
+              "state": "locked"
+            }
+          ],
+          "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
+          "voice": "audio/voice/hint_colours.mp3"
         },
         {
           "text": "The door is open! I click it to go down for cocoa.",
@@ -585,7 +602,22 @@
           "voice": "audio/voice/lock_look_again.mp3"
         },
         {
-          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grandpas_drawing"
+            },
+            {
+              "type": "flag_not",
+              "flag": "drawing_turned",
+              "value": "true"
+            }
+          ],
+          "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?"
+        },
+        {
+          "text": "The first balloon is red! Then I go right, one balloon at a time.",
           "when": [
             {
               "type": "flag_is",
@@ -594,8 +626,19 @@
             }
           ],
           "nudge": "Let me look at Grandpa's drawing again. The balloons go from left to right!",
-          "voice": "audio/voice/hint_colours.mp3",
           "nudge_voice": "audio/voice/lock_look_again.mp3"
+        },
+        {
+          "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lock_missed2",
+              "value": "true"
+            }
+          ],
+          "nudge": "The first balloon is red! Then I go right, one balloon at a time.",
+          "voice": "audio/voice/hint_colours.mp3"
         }
       ],
       "background_file": "backgrounds/chest_closeup.webp",
@@ -611,6 +654,7 @@
   "flags": {
     "drawing_seen": "false",
     "lock_missed": "false",
+    "lock_missed2": "false",
     "chest_visited": "false",
     "teddy_said_night": "false",
     "walking_out": "false",
@@ -706,7 +750,7 @@
       "id": "grandpas_drawing",
       "name": "Grandpa's Drawing",
       "icon": "scroll",
-      "description": "Four crayon balloons over a little round door.",
+      "description": "Four crayon balloons over a little round door. There's writing on the back!",
       "icon_file": "items/grandpas_drawing.png",
       "examine": [
         {
@@ -1295,7 +1339,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Magnets pick up metal things!"
+              "text": "Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"
             }
           ]
         },
@@ -1388,6 +1432,28 @@
             {
               "type": "message",
               "text": "My yo-yo can't pick up the magnet... but I can! I'll just take it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a key."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
             }
           ]
         }
@@ -1758,19 +1824,7 @@
                     {
                       "type": "play_pose",
                       "object": "tilly_fish",
-                      "seconds": 7.2,
-                      "then": [
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/sfx/mrrp.mp3"
-                            }
-                          ]
-                        }
-                      ]
+                      "seconds": 7.2
                     },
                     {
                       "type": "set_state",
@@ -1807,6 +1861,44 @@
                     {
                       "type": "add_item",
                       "item": "little_key"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "biscuit_loaf"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "biscuit_peek"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.3,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/mrrp.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "biscuit_loaf"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "biscuit_peek"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1877,6 +1969,17 @@
             {
               "type": "message",
               "text": "If I drop Grandpa's drawing down there, the raisins will get it. Nope!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back down the crack? No way! It took me ages to fish it out."
             }
           ]
         }
@@ -2549,6 +2652,28 @@
               "text": "\"Thank you for the light, lantern.\" It flickers. I think that's a yes."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
+            }
+          ]
         }
       ]
     },
@@ -2598,6 +2723,28 @@
             {
               "type": "message",
               "text": "\"Hi, little lamp.\" It just keeps glowing."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!"
             }
           ]
         }
@@ -2650,8 +2797,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Thank you, Grandpa!\" The lid has only stars on it now.",
-              "voice": "audio/voice/drawing_lid_talk.mp3"
+              "text": "\"Thank you, Grandpa!\"",
+              "voice": "audio/voice/drawing_thanks.mp3"
             }
           ]
         },
@@ -2699,6 +2846,72 @@
               "type": "message",
               "text": "I've already got Grandpa's drawing with me. It's in my Items!",
               "voice": "audio/voice/drawing_have.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I unpin Grandpa's drawing.",
+                      "voice": "audio/voice/drawing_unpin_head.mp3"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "grandpas_drawing"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "lid_lining"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "drawing_seen",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "balloon_drawing",
+                      "value": ""
+                    },
+                    {
+                      "type": "set_animation",
+                      "object": "toy_chest",
+                      "value": ""
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "drawing",
+                      "points": 2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'll take it with me.",
+                      "voice": "audio/voice/drawing_take_along.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -2764,6 +2977,17 @@
               "type": "set_animation",
               "object": "toy_chest",
               "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pin it back in the lid? No way! I need it for the door."
             }
           ]
         }
@@ -2852,6 +3076,17 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show Mr. Buttons the balloons. His button eye looks very impressed."
+            }
+          ]
         }
       ]
     },
@@ -2904,6 +3139,17 @@
               "type": "message",
               "text": "\"Ahoy, captain!\" The captain is a sock. The sock says nothing.",
               "voice": "audio/voice/boat_talk.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Balloons on a boat! Full sail! ...Okay, back in my Items it goes."
             }
           ]
         }
@@ -3255,12 +3501,42 @@
       "initial_state": "default",
       "initially_visible": true,
       "shadow": {
-        "width": 60,
-        "height": 10,
-        "opacity": 0.5,
+        "width": 70,
+        "height": 11,
+        "opacity": 0.7,
         "color": "rgba(45,25,30,0.8)",
         "offset_y": -3
       }
+    },
+    {
+      "id": "biscuit_peek",
+      "name": "Biscuit lifting her head to look",
+      "description": "Biscuit lifting her head to look.",
+      "position": {
+        "x": 860.6,
+        "y": 663.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_peek.png",
+        "frame_width": 108,
+        "frame_height": 99,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.5,
+        "pass_through": true,
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "tilly_sit",
@@ -3345,7 +3621,7 @@
       "name": "Tilly fishing in the crack",
       "description": "Tilly fishing in the crack.",
       "position": {
-        "x": 432,
+        "x": 423,
         "y": 627
       },
       "size": {
@@ -3586,7 +3862,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons, from left to right! The door has two yellow buttons and two blue ones: either one of a pair works.",
+        "prompt": "Copy Grandpa's balloons!",
         "keys": [
           {
             "value": "Red",
@@ -3613,6 +3889,12 @@
             "sound": "audio/sfx/boop_yellow.mp3"
           },
           {
+            "value": "Green",
+            "label": "Green",
+            "color": "#6cbd5c",
+            "sound": "audio/sfx/boop_green.mp3"
+          },
+          {
             "value": "Blue",
             "label": "Blue (either one)",
             "color": "#4a90dc",
@@ -3623,12 +3905,6 @@
             "label": "Blue (either one)",
             "color": "#4384d4",
             "sound": "audio/sfx/boop_blue.mp3"
-          },
-          {
-            "value": "Green",
-            "label": "Green",
-            "color": "#6cbd5c",
-            "sound": "audio/sfx/boop_green.mp3"
           },
           {
             "value": "Purple",
@@ -3736,6 +4012,37 @@
               "type": "flag_is",
               "flag": "drawing_seen",
               "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lock_missed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lock_missed2",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "lock_missed2",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "The first balloon is red! Then I go right, one balloon at a time."
+            }
+          ]
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "drawing_seen",
+              "value": "true"
             }
           ],
           "then": [
@@ -3788,7 +4095,7 @@
           ]
         }
       ],
-      "max_attempts": 2,
+      "max_attempts": 3,
       "on_max_fail": [
         {
           "type": "conditional_effect",

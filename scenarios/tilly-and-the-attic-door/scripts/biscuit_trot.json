@@ -37,5 +37,16 @@
    "start": 2.75
   }
  ],
- "seconds": 3.75
+ "seconds": 3.75,
+ "peek": {
+  "file": "sprites/biscuit_peek.png",
+  "frame_width": 108,
+  "frame_height": 99,
+  "columns": 8,
+  "fps": 4,
+  "position": [
+   860.6,
+   663.3
+  ]
+ }
 }

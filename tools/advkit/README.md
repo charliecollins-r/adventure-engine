@@ -173,6 +173,12 @@ S.save(sheet, "sprites/hero_walk.png")
 `spec` is the JSON (`file`, `frame_width`, `frame_height`, `shapes`, `columns`, `anchor`). One column when every patch
 is the same picture; `threshold=` and `pad=` tune what counts as the mouth.
 
+**10. Light.** A generated figure is lit like the hero; one that sits in a shady corner glows on top of the painting.
+Grade it toward the shade it sits in: `shade = S.room_colour("backgrounds/attic.webp", (900, 640, 940, 690))` (the mean
+colour of a box beside it, 960x720 units), then `S.shade_to(frame, shade, amount=0.18, darken=0.06)` on every frame
+(the hue moves, alpha is kept). Grade every sheet of the creature the same, easing `amount` to 0 where it walks into
+the light (Tilly's Biscuit: `build_sprites.py`, `build_walkout_poses.py`).
+
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
 
@@ -328,6 +334,9 @@ img = refs.true_size("scenario.json", "attic", at=(392, 462),       # feet, 960x
                      extras=[("biscuit_loaf", (858, 660))],          # a sprite object moved to a spot
                      crop=(380, 250, 840, 560), zoom=2, guides=True) # head and sole lines for a pose
 img.save("sprites/raw/ref_door_walkout.png")
+# a pose standing ON furniture: feet on its top, sized by the floor in front of it (not by the top's depth)
+refs.true_size("scenario.json", "attic", at=(176, 404), scale_at=(176, 566), layers=["magnet_on_shelf"],
+               crop=(0, 120, 340, 600)).save("sprites/raw/ref_shelf_reach.png")
 refs.hero_height(scenario, "attic", (392, 462))                      # his drawn height there, viewport px
 ```
 

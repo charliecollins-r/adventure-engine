@@ -7,6 +7,9 @@
                         shadow; the route is cut into three sheets shown one after another (one sheet would be
                         tens of thousands of pixels wide). Timings and places go to scripts/biscuit_trot.json, which
                         build_scenario.py reads.
+  biscuit_peek.png      Biscuit lifting her head off the loaf and settling again (8 steps at 4 fps), placed on the pouf
+                        like the trot's first frames: her mid-game peek at the key's CLINK.
+  Every Biscuit frame is graded toward the pouf's shade (advkit.sprites.shade_to), easing off as she trots away.
   tilly_raisin.png      Tilly kneeling at the crack: reaching in, pinching the raisin, sitting back holding it up in
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
 Run from the scenario folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
@@ -133,8 +136,14 @@ for i in range(1, n + 1):
 steps.append((3, *route[-1], 0, 0))                                 # gone
 SHEET_S = 0.5                                                        # sheet px per screen px: 2 (sharp when scaled up)
 TROT_K = 1.3                                                         # trot frames' size to the loaf's (head widths)
-def cat_frame(fr, y, lift, alpha):
+# the pouf's shade grade (build_sprites.py gives the loaf the same), full on the pouf, gone by the middle of the floor
+POUF_SHADE = S.room_colour('backgrounds/attic.webp', (900, 640, 940, 690))
+def shade_k(x):
+    return 0.18 * float(np.clip((x - 565) / (start[0] - 565), 0, 1))
+def cat_frame(fr, y, lift, alpha, x=None):
     f = cats[fr]
+    if x is not None:
+        f = S.shade_to(f, POUF_SHADE, shade_k(x), 0.06 * shade_k(x) / 0.18)
     s = LOAF_S * (POUF_DEPTH if fr < 3 and lift == 0 and y < 680 else depth(y)) / POUF_DEPTH / SHEET_S
     if fr >= 3:   # Gemini drew the trotting cat smaller than the loaf (her head was about 3/4 its size): match them
         s *= TROT_K
@@ -158,7 +167,7 @@ t0 = 0.0
 for name, (a, b) in zip('abc', SEGMENTS):
     frs, anc, tgt = [], [], []
     for fr, x, y, lift, alpha in steps[a:b]:
-        f, cx, fy = cat_frame(fr, y, lift, alpha)
+        f, cx, fy = cat_frame(fr, y, lift, alpha, x)
         frs.append(f); anc.append((cx, fy)); tgt.append((x, y * 0.75))
     sheet, W, H, pos = S.place_at(frs, anc, tgt, SHEET_S)
     S.save(sheet, f'sprites/biscuit_trot_{name}.png')
@@ -169,4 +178,17 @@ for name, (a, b) in zip('abc', SEGMENTS):
           'from', round(t0, 2), 's')
     t0 += (b - a) / FPS
 out['seconds'] = round(t0, 3)
+
+# Biscuit's mid-game peek (round 11): at the CLINK of the key she lifts her head off the loaf, looks, and settles
+# again (the trot's first two frames, on the pouf), with her "mrrp". 4 fps: loaf, head up (held), loaf.
+PEEK = [0, 1, 1, 1, 1, 1, 0, 0]
+frs, anc, tgt = [], [], []
+for fr in PEEK:
+    f, cx, fy = cat_frame(fr, start[1], 0, 1, start[0])
+    frs.append(f); anc.append((cx, fy)); tgt.append((start[0], start[1] * 0.75))
+sheet, W, H, pos = S.place_at(frs, anc, tgt, SHEET_S)
+S.save(sheet, 'sprites/biscuit_peek.png')
+out['peek'] = {'file': 'sprites/biscuit_peek.png', 'frame_width': W, 'frame_height': H, 'columns': len(PEEK),
+               'fps': 4, 'position': [round(pos[0], 1), round(pos[1], 1)]}
+print('biscuit_peek', len(PEEK), 'steps', W, 'x', H, 'position', round(pos[0], 1), round(pos[1], 1))
 json.dump(out, open('scripts/biscuit_trot.json', 'w'), indent=1)

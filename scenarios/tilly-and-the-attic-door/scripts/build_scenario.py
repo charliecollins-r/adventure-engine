@@ -99,6 +99,13 @@ def OPEN_LOCK_AFTER(line):
 # trots after her (biscuit_trot_a/b/c, build_walkout_poses.py), fading past the rim; then the cocoa ending.
 # All of it is two documented effects: traverse (front: the rim as her feet pass it; hide_at_end; then) and play_pose.
 TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
+# Biscuit's mid-game moment (round 11): she lifts her head off the loaf, looks, settles again, with her "mrrp"
+# (biscuit_peek, 8 steps at 4 fps, build_walkout_poses.py). Shown in her loaf's place, then the loaf again.
+PEEK = TROT["peek"]
+PEEK_S = round(PEEK["columns"] / PEEK["fps"], 2)
+def BISCUIT_PEEKS(after=0.0):
+    return [DELAY(after, [HIDE("biscuit_loaf"), SHOW("biscuit_peek"), DELAY(0.3, [SOUND("audio/sfx/mrrp.mp3")]),
+                          DELAY(PEEK_S, [SHOW("biscuit_loaf"), HIDE("biscuit_peek")])])]
 # The card shows the moment in the painting (the cocoa, the cookies, Biscuit on her own chair) instead of summing it
 # up. Her voice says the first sentence (win_cocoa: the head of the win_1 take, scripts/voice_takes.json).
 WIN_SAID = "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
@@ -153,7 +160,8 @@ toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
     walk_to=(160, 648), interactions=[   # she reaches up from the floor in front of the chest, under the shelf
-        I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Magnets pick up metal things!"),
+        # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
+        I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
            [ST("toy_shelf", "has_magnet")]),
         I("look", SAY("Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.")),
         I("hand", [SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1"), ADD("magnet"),
@@ -163,6 +171,11 @@ toy_shelf = obj(
         I("talk", SAY("\"At ease, soldiers.\" They look very relieved.")),
         U("yoyo", SAY("My yo-yo can't pick up the magnet... but I can! I'll just take it."),
             [ST("toy_shelf", "has_magnet")]),
+        # the magnet tried on the metal things in the room (round 11): each answers
+        U("magnet", SAY("I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a "
+                        "key.")),
+        U("magnet_on_string", SAY("I dangle my fishing rod at the soldiers. One leans over to look. At ease, "
+                                  "soldiers!")),
     ])
 
 rocking_horse = obj(
@@ -214,11 +227,11 @@ floor_crack = obj(
         U("magnet_on_string", SEQ(
             BEAT(SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
                      "floor_crack_4", lock=True),
-                 # as she gets up, Biscuit's sleepy "mrrp" (a sound only: every line on the winning route is voiced,
-                 # and her line about it, 'Biscuit gives a sleepy "mrrp!"...', waits for a recording)
-                 play_pose("tilly_fish", 7.2, then=[DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3")])]),
+                 play_pose("tilly_fish", 7.2),
                  SS("floor_crack", "empty"), ANIM("floor_crack"), REM("magnet_on_string"), SCORE("key", 3)),
-            BEAT(HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"),
+            # Biscuit wakes for the CLINK: her head comes up, a sleepy "mrrp", and she settles again (no line: every
+            # line on the winning route is voiced)
+            BEAT(HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"), *BISCUIT_PEEKS(0.4),
                  at_voice=MARK("floor_crack_4", "CLINK")),
             BEAT(SOUND("audio/sfx/sparkle.mp3"), wait=0.25),
             in_view=False), [ST("floor_crack", "key_inside")]),
@@ -229,6 +242,7 @@ floor_crack = obj(
         U("yoyo", [SAY("The string goes down, but the key won't hold on to string. I need something that grabs "
                          "metal."), SF("yoyo_tried_crack")]),
         U("grandpas_drawing", SAY("If I drop Grandpa's drawing down there, the raisins will get it. Nope!")),
+        U("little_key", SAY("Back down the crack? No way! It took me ages to fish it out.")),
     ])
 
 toy_chest = obj(
@@ -319,6 +333,9 @@ lantern = obj(
         I("look", SAY("Grandpa's old lantern. It makes the whole attic glow like honey.")),
         I("hand", SAY("It's way up high. Grandpa says lanterns are for looking at, not for touching.")),
         I("talk", SAY("\"Thank you for the light, lantern.\" It flickers. I think that's a yes.")),
+        U("magnet", SAY("I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!")),
+        U("magnet_on_string", SAY("I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for "
+                                  "looking at. Grandpa's rule.")),
     ])
 
 wall_lamp = obj(
@@ -327,6 +344,8 @@ wall_lamp = obj(
         I("look", SAY("A shiny little brass lamp. It's already on, so the attic stays cosy.")),
         I("hand", SAY("I can't reach it. It's up on the wall, keeping watch.")),
         I("talk", SAY("\"Hi, little lamp.\" It just keeps glowing.")),
+        U("magnet", SAY("A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.")),
+        U("magnet_on_string", SAY("I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!")),
     ])
 
 # The art over the attic painting. The painting has no magnet, yo-yo, key glint or open door: each is a sprite here,
@@ -352,13 +371,17 @@ attic_art = [
     # her size is build_walkout_poses.py's (the trot starts from this loaf frame)
     prop("biscuit_loaf", "Biscuit, lying on her cushion", 858, 660,
          spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"]),
-         shadow={"width": round(70 * TROT["loaf_scale"] / 0.22), "height": 10, "opacity": 0.5,
+         # a firmer contact shadow on the cushion (round 11: she read as a sticker on it)
+         shadow={"width": round(81 * TROT["loaf_scale"] / 0.22), "height": 11, "opacity": 0.7,
                  "color": "rgba(45,25,30,0.8)", "offset_y": -3}),
+    prop("biscuit_peek", "Biscuit lifting her head to look", *PEEK["position"], visible=False,
+         spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
+                 scale=TROT["scale"], loop=False)),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
          spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231)),
-    prop("tilly_fish", "Tilly fishing in the crack", 432, 627, visible=False,
+    prop("tilly_fish", "Tilly fishing in the crack", 423, 627, visible=False,   # the magnet over the dark gap
          spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29)),
     prop("tilly_raisin", "Tilly fishing the raisin out of the crack", 413.9, 576.7, visible=False,
          spr=art("tilly_raisin", 386, 332, 7, 2, scale=0.29, loop=False)),
@@ -382,16 +405,24 @@ balloon_drawing = obj(
     326, 122, 326, 292, color="rgba(255, 255, 220, 0.35)", label="Drawing", animation="glimmer", interactions=[
         # a clue to notice, not the answer: the line points at the balloons, the picture shows the colours
         I("look", SAY("Just stars on the lid now. Grandpa's drawing is in my Items!", "drawing_lid_look"), [HAS("grandpas_drawing")]),
-        I("talk", SAY("\"Thank you, Grandpa!\" The lid has only stars on it now.", "drawing_lid_talk"), [HAS("grandpas_drawing")]),
+        # (round 11: no second "only stars on the lid" after the Look says it; the head of the drawing_lid_talk take)
+        I("talk", SAY("\"Thank you, Grandpa!\"", "drawing_thanks"), [HAS("grandpas_drawing")]),
         I("look", [SAY("Grandpa drew our round door with four balloons floating over it, all in a row. Like the "
                         "buttons on his lock!", "drawing_code"), *SEEN_DRAWING, SCORE("drawing", 2)]),
         I("hand", SAY("I've already got Grandpa's drawing with me. It's in my Items!", "drawing_have"), [HAS("grandpas_drawing")]),
+        # taken after a Look has already said the balloons: just the unpinning (round 11: no near-repeat of the Look;
+        # the head and tail of the drawing_unpin take)
+        I("hand", SEQ(BEAT(SAY("I unpin Grandpa's drawing.", "drawing_unpin_head"),
+                           ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)),
+                      BEAT(SAY("I'll take it with me.", "drawing_take_along"), after_voice=True, wait=0.1)),
+          [F("drawing_seen")]),
         # one smart click lands here, so the pickup carries the clue too; the empty lid (build_lid_lining.py) shows
         I("hand", [SAY("I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll "
                         "take it with me.", "drawing_unpin"),
                     ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)]),
         I("talk", [SAY("I count the balloons out loud. One, two, three, four! Four balloons, four buttons!",
                         "balloon_drawing_2"), *SEEN_DRAWING]),
+        U("grandpas_drawing", SAY("Pin it back in the lid? No way! I need it for the door.")),
     ])
 
 teddy_bear = obj(
@@ -402,6 +433,7 @@ teddy_bear = obj(
                     DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
         I("talk", SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), [F("teddy_said_night")]),
         I("talk", [SAY("\"Night night, Mr. Buttons.\"", "teddy_bear_1"), SF("teddy_said_night")]),
+        U("grandpas_drawing", SAY("I show Mr. Buttons the balloons. His button eye looks very impressed.")),
     ])
 
 toy_boat = obj(
@@ -410,6 +442,7 @@ toy_boat = obj(
         I("look", SAY("A little sailboat. Its sail has red and white stripes, like a candy cane.", "boat_look")),
         I("hand", SAY("I sail it across the chest. Whoosh! It lands safely on a sock.", "boat_hand")),
         I("talk", SAY("\"Ahoy, captain!\" The captain is a sock. The sock says nothing.", "boat_talk")),
+        U("grandpas_drawing", SAY("Balloons on a boat! Full sail! ...Okay, back in my Items it goes.")),
     ])
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
@@ -443,7 +476,9 @@ items = [
            SAY("A tiny key with a star on it. The toy chest has a star on its lock too!", "little_key_1")),
     # the drawing (added later, so its keys sit in another order): Look shows it big
     {"id": "grandpas_drawing", "name": "Grandpa's Drawing", "icon": "scroll",
-     "description": "Four crayon balloons over a little round door.", "icon_file": "items/grandpas_drawing.png",
+     # round 11: a pointer to the back, where his note is (her Look turns it over)
+     "description": "Four crayon balloons over a little round door. There's writing on the back!",
+     "icon_file": "items/grandpas_drawing.png",
      # Look shows the front big and says what it shows (the balloons, the hint's "look again" lands here), then
      # turns it over once that is said: Grandpa's note on the back (pinned in the journal)
      "examine": [I("look", SEQ(BEAT({"type": "show_closeup", "image": "closeups/grandpas_drawing.webp"},
@@ -459,6 +494,8 @@ combinations = [
      "then": [SCORE("rod", 3)]},
 ]
 
+FIRST_RED = "The first balloon is red! Then I go right, one balloon at a time."
+
 def key(colour, hex_colour, note=None, label=None):
     """A colour button on the lock; each colour plays its own note (two yellows and two blues share one)."""
     return {"value": colour, "label": label or colour, "color": hex_colour,
@@ -470,14 +507,15 @@ color_lock = {
     "presentation": "overlay",
     "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons, from left to right! The door has two yellow buttons and two blue ones: "
-                  "either one of a pair works.",
-        # the painted panel's 8 buttons in its 6 colours; the twin yellows and the twin blues sit side by side in
-        # one row each (2 columns), so a pair reads as a pair, and their names say so on hover
+        # round 11: short for a pre-reader; "left to right" is hers to find (her solve line says it), and either
+        # of a pair works (the twin keys' names say so on hover; no recorded line says it yet)
+        "prompt": "Copy Grandpa's balloons!",
+        # the painted panel's 8 buttons in its 6 colours, in the painting's order (round 11): red, orange / yellow,
+        # yellow / green, blue / blue, purple (2 columns, four rows)
         "keys": [key("Red", "#d8474a"), key("Orange", "#ec7f45"),
                  key("Yellow", "#f5c842", label="Yellow (either one)"), key("Yellow", "#f2d05a", label="Yellow (either one)"),
-                 key("Blue", "#4a90dc", label="Blue (either one)"), key("Blue", "#4384d4", label="Blue (either one)"),
-                 key("Green", "#6cbd5c"), key("Purple", "#a46ab2")],
+                 key("Green", "#6cbd5c"), key("Blue", "#4a90dc", label="Blue (either one)"),
+                 key("Blue", "#4384d4", label="Blue (either one)"), key("Purple", "#a46ab2")],
         "solution": ["Red", "Yellow", "Blue", "Green"],
         "fail_text": ["Boop!", "Boop! Boop!"],
         "columns": 2,
@@ -496,15 +534,17 @@ color_lock = {
             BEAT(IF([NF("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud.")]),
                  after_voice=True, wait=0.5)),
     ],
-    # a miss after seeing the drawing turns on the hint that names the colours; the first miss gets a word from her
-    # (the second is on_max_fail's), and from then on the lock shows the drawing
-    "on_fail": [IF([F("drawing_seen")], [SF("lock_missed")]),
+    # A ladder of misses (round 11): the first gets a word from her; the second, once she has seen the drawing, names
+    # the first balloon (FIRST_RED; the hints climb the same rungs: lock_missed, then lock_missed2); the third is
+    # on_max_fail's "look again". Only then does the ? give all four colours.
+    "on_fail": [IF([F("drawing_seen"), F("lock_missed"), NF("lock_missed2")], [SF("lock_missed2"), SAY(FIRST_RED)]),
+                IF([F("drawing_seen")], [SF("lock_missed")]),
                 IF([NF("lock_tried")],
                    [IF([F("drawing_seen")],
                        [SAY("Hmm... I'll go one balloon at a time, starting on the left!")],
                        [SAY("Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!")]),
                     SF("lock_tried")])],
-    "max_attempts": 2,
+    "max_attempts": 3,
     # two misses never lock: she points back up the puzzle chain, wherever the player is in it
     "on_max_fail": [IF([F("drawing_seen")],
                        [SAY("Let me look at Grandpa's drawing again. The balloons go from left to right!")],
@@ -548,7 +588,7 @@ attic = {
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
-                "door_rim_front", "lantern", "wall_lamp"],
+                "door_rim_front", "lantern", "wall_lamp", "biscuit_peek"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     # Every first press points at something concrete, and almost every answer is spoken: a child who can't read
@@ -578,7 +618,9 @@ attic = {
         # the last puzzle stays hers: after the drawing, the hint says how to read it (left to right); the colours
         # themselves only once she has tried the lock and missed
         H(LOOK_AGAIN, [F("drawing_seen"), DOOR_LOCKED], nudge=DREW, nudge_voice=V("drawing_code")),
-        H(COLOURS, [F("lock_missed"), DOOR_LOCKED], nudge=LOOK_AGAIN),
+        # a miss: look again, then the first balloon; a second miss: the first balloon, then all four (round 11)
+        H(FIRST_RED, [F("lock_missed"), DOOR_LOCKED], nudge=LOOK_AGAIN),
+        H(COLOURS, [F("lock_missed2"), DOOR_LOCKED], nudge=FIRST_RED),
         H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")],
           nudge=COCOA, nudge_voice=V("round_door_2")),
     ],
@@ -607,7 +649,12 @@ chest_closeup = {
         H("I should look at Grandpa's drawing. I can take it with me, too!",
           nudge=DREW, nudge_voice=V("drawing_code")),
         H(LOOK_AGAIN, [F("drawing_seen")], nudge=DREW, nudge_voice=V("drawing_code")),
-        H(COLOURS, [F("lock_missed")], nudge=LOOK_AGAIN),
+        # taken but never turned over: point at the back (Grandpa's note), round 11
+        H("I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+          [HAS("grandpas_drawing"), NF("drawing_turned")],
+          nudge="Grandpa's drawing is in my Items now... I wonder what's on the back?"),
+        H(FIRST_RED, [F("lock_missed")], nudge=LOOK_AGAIN),
+        H(COLOURS, [F("lock_missed2")], nudge=FIRST_RED),
     ],
     "background_file": "backgrounds/chest_closeup.webp",
     "on_enter": [SF("chest_visited")],   # for the drawing_missed event below
@@ -671,7 +718,7 @@ metadata = {
     # code only once the drawing has been seen, the way a player must
     "lint": {"clues": {"color_lock": "drawing_seen=true"}, "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
-        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 38 units to its right",
+        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
         "tilly_climb_down": "the climb in reverse, on the armchair",
     }},
@@ -786,7 +833,7 @@ scenario = {
     "metadata": metadata,
     "setting": setting,
     "views": [attic, chest_closeup],
-    "flags": {"drawing_seen": "false", "lock_missed": "false", "chest_visited": "false",
+    "flags": {"drawing_seen": "false", "lock_missed": "false", "lock_missed2": "false", "chest_visited": "false",
               "teddy_said_night": "false", "walking_out": "false", "crack_seen": "false", "lock_tried": "false",
               "magnet_tried_crack": "false", "yoyo_tried_crack": "false", "idea_said": "false",
               "raisin_eaten": "false",

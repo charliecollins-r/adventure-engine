@@ -14,6 +14,7 @@ The pipeline, in the order a build script uses it:
                   align_edit() lines a re-rendered edit up with the original, state_sprite() cuts what it changed),
                   decal() (a flat thing laid on the floor in the room's perspective: scratches, a rug, a puddle)
     9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
+   10. light      room_colour(painting, box) + shade_to(frame, colour): grade a figure toward the shade it sits in
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -36,7 +37,7 @@ __all__ = [
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
     "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
-    "talk_overlay",
+    "talk_overlay", "room_colour", "shade_to",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -186,6 +187,26 @@ def crop_to_content(img):
         return img[:0, :0]
     ys, xs = np.nonzero(al)
     return img[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+def room_colour(painting, box, size=(960, 720)):
+    """The mean RGB of a painting inside `box` (x0, y0, x1, y1 in 960x720 units): the light a figure sits in."""
+    p = load_rgb(painting) if isinstance(painting, str) else np.asarray(painting)[..., :3]
+    kx, ky = p.shape[1] / size[0], p.shape[0] / size[1]
+    x0, y0, x1, y1 = box
+    return tuple(float(v) for v in p[round(y0 * ky):round(y1 * ky), round(x0 * kx):round(x1 * kx)]
+                 .reshape(-1, 3).mean(0))
+
+def shade_to(img, colour, amount=0.18, darken=0.0):
+    """Grade an RGBA figure toward the light of the spot it sits in, so a generated sprite lit like the hero does not
+    glow in a shady corner: its colours are multiplied by `colour` (normalised to its brightest channel, so only the
+    hue moves), mixed in by `amount` (0.15-0.2 is a light grade), then dimmed by `darken` (0.05-0.1). Alpha is kept.
+    Sample `colour` with room_colour() beside the figure (not under it). Grade every sheet of one creature the same,
+    easing `amount` to 0 where it walks into the light."""
+    a = np.asarray(img).astype(float)
+    tint = np.array(colour[:3], float)
+    tint = tint / max(tint.max(), 1.0)
+    a[..., :3] *= (1 - amount + amount * tint) * (1 - darken)
+    return a.clip(0, 255).astype(np.uint8)
 
 def mirror(img):
     """Flip left to right (a figure drawn facing the wrong way)."""

@@ -106,7 +106,11 @@
     "verb": "hand"
    }
   ],
-  "wait": 2500
+  "wait": 2500,
+  "expect": {
+   "pose": "tilly_ride",
+   "line": "Giddy-up, Pepper"
+  }
  },
  {
   "name": "07-pose-ride-later",
@@ -152,7 +156,10 @@
     "verb": "hand"
    }
   ],
-  "wait": 3500
+  "wait": 3500,
+  "expect": {
+   "pose": "tilly_sit"
+  }
  },
  {
   "name": "10-pose-climb-down",
@@ -176,7 +183,11 @@
     "verb": "hand"
    }
   ],
-  "wait": 2500
+  "wait": 2500,
+  "expect": {
+   "pose": "tilly_tug",
+   "line": "I tug the lid"
+  }
  },
  {
   "name": "12-pose-fish-lowering",
@@ -212,7 +223,11 @@
     "item": "magnet_on_string"
    }
   ],
-  "wait": 1800
+  "wait": 1800,
+  "expect": {
+   "pose": "tilly_fish",
+   "line": "I lower the magnet"
+  }
  },
  {
   "name": "13-pose-fish-key-up",
@@ -248,7 +263,13 @@
     "item": "magnet_on_string"
    }
   ],
-  "wait": 5600
+  "wait": 5600,
+  "expect": {
+   "pose": "tilly_fish",
+   "hidden": [
+    "key_glint"
+   ]
+  }
  },
  {
   "name": "14-attic-key-in-hand",
@@ -576,6 +597,41 @@
    {
     "type": "show_object",
     "object": "door_open"
+   },
+   {
+    "type": "add_score",
+    "id": "magnet",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "yoyo",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "rod",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "key",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "chest",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "drawing",
+    "points": 2
+   },
+   {
+    "type": "set_flag",
+    "flag": "drawing_turned",
+    "value": "true"
    }
   ],
   "steps": [
@@ -585,7 +641,8 @@
     "verb": "move"
    }
   ],
-  "wait": 5000
+  "wait": 5000,
+  "until_end_card": true
  },
  {
   "name": "21-raisin-line",
@@ -625,7 +682,12 @@
     "verb": "hand"
    }
   ],
-  "wait": 2500
+  "wait": 2500,
+  "expect": {
+   "pose": "tilly_raisin",
+   "line": "Ooh, a raisin!"
+  },
+  "capture": "on_expect"
  },
  {
   "name": "22-raisin-gag",
@@ -665,6 +727,10 @@
     "verb": "hand"
    }
   ],
-  "wait": 8500
+  "wait": 20000,
+  "expect": {
+   "line": "Biscuit opens one eye"
+  },
+  "capture": "on_expect"
  }
 ]

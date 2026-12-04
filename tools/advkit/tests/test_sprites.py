@@ -54,6 +54,18 @@ class Keying(unittest.TestCase):
             self.assertEqual(m.sum(), 25)
 
 
+class Light(unittest.TestCase):
+    def test_room_colour_and_shade_to(self):
+        room = np.zeros((72, 96, 3), np.uint8); room[:, 48:] = (100, 50, 100)
+        c = S.room_colour(room, (600, 0, 960, 720))
+        self.assertEqual(tuple(round(v) for v in c), (100, 50, 100))
+        fig = np.full((4, 4, 4), 200, np.uint8); fig[0, 0, 3] = 0
+        out = S.shade_to(fig, c, amount=0.2)
+        self.assertEqual(tuple(out[1, 1, :3]), (200, 180, 200))   # green pulled 20% toward the half-green shade
+        self.assertEqual(out[0, 0, 3], 0)                          # alpha untouched
+        self.assertEqual(int(S.shade_to(fig, c, amount=0, darken=0.1)[1, 1, 0]), 180)
+
+
 class Splitting(unittest.TestCase):
     def test_components_reading_order_and_specks(self):
         a = canvas(200, 300)

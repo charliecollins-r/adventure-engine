@@ -360,6 +360,14 @@ def room_tone(im, warm=0.08, desat=0.10, soften=0.6):
     al = np.asarray(Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(soften))).astype(float)
     return Image.fromarray(np.dstack([rgb, np.minimum(al, a[..., 3])]).clip(0, 255).astype(np.uint8), 'RGBA')
 cats = [room_tone(c) for c in cats]
+# ...and graded toward the pouf's cool lavender shade (round 11: she was lit as if under the lantern). The same grade
+# is on her trot sheets (build_walkout_poses.py), easing off as she trots into the light.
+import os, sys  # noqa: E401
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools'))
+from advkit import sprites as S  # noqa: E402
+POUF_SHADE = S.room_colour('backgrounds/attic.webp', (900, 640, 940, 690))    # the pouf's top, right of her
+SHADE_K, SHADE_DARK = 0.18, 0.06
+cats = [Image.fromarray(S.shade_to(np.asarray(c), POUF_SHADE, SHADE_K, SHADE_DARK), 'RGBA') for c in cats]
 # reading order: open (drawn from another angle: unused), eyes shut, half-shut / open (her rest), eyes shut, ear flick, tail up
 loop_sheet(cats, [3, 3, 3, 3, 4, 4, 4, 3, 3, 2, 2, 3, 3, 5, 3, 3, 6, 6, 3, 3], 'biscuit_loaf')
 
