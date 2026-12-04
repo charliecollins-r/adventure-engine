@@ -125,6 +125,8 @@ export class ScenarioEngine {
   private chainEpoch = 0;
   /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
   private voiceWaiters: { voice: string; run: () => void }[] = [];
+  /** sequence beats placed inside a voiced line (`at_voice`): re-timed from the moment its clip starts playing. */
+  private voiceStarters: { voice: string; run: () => void }[] = [];
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
   private lineQueue: { effect: Effect; stale: () => boolean }[] = [];
@@ -1198,6 +1200,10 @@ export class ScenarioEngine {
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
   voiceStarted(voice: string): void {
     this.voicePlaying = { file: voice, at: Date.now() };
+    const due = this.voiceStarters.filter((w) => w.voice === voice);
+    if (!due.length) return;
+    this.voiceStarters = this.voiceStarters.filter((w) => !due.includes(w));
+    for (const w of due) w.run();
   }
 
   /** The UI cut a voice clip off (the player's click started another): nothing is being said by it any more, but a
@@ -1227,6 +1233,37 @@ export class ScenarioEngine {
       const b = beats[i];
       const wait = Math.max(0, b.wait ?? 0);
       const forVoice = !!b.after_voice && !!voice && !this.immediateDelays;
+      if (!this.immediateDelays && b.at_voice != null && i > 0) {
+        // a mark inside the previous beat's voiced line: that many seconds after its clip starts (from now, when the
+        // line was said, re-timed when the clip reports it has started), and at the latest when the clip ends
+        const epoch = this.epoch;
+        // the mark's beat has waited; a later `after_voice` beat still waits for the same line (its clip goes on)
+        const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
+        let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
+        const go = () => {
+          if (done) return;
+          done = true;
+          if (timer) clearTimeout(timer);
+          this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== end);
+          this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
+          if (epoch !== this.epoch) return;
+          if (view && this._currentViewId !== view) return;
+          this.asTimed(view ? () => this._currentViewId !== view : null, () => this.runSequence(rest, i, view, ended ? null : voice, said));
+          this.checkGameEndConditions();
+          this.changeListener?.();
+        };
+        const mark = Math.max(0, b.at_voice) * 1000;
+        const startAt = this.voicePlaying && voice && this.voicePlaying.file === voice ? this.voicePlaying.at : Date.now();
+        const arm = (from: number) => { if (timer) clearTimeout(timer); timer = setTimeout(go, Math.max(0, from + mark - Date.now())); };
+        const restart = () => arm(Date.now());
+        const end = () => { ended = true; go(); };   // the clip ended first: a later after_voice beat need not wait
+        arm(startAt);
+        if (voice) {
+          this.voiceWaiters.push({ voice, run: end });
+          if (!(this.voicePlaying && this.voicePlaying.file === voice)) this.voiceStarters.push({ voice, run: restart });
+        }
+        return out;
+      }
       if (!this.immediateDelays && (wait > 0 || forVoice)) {
         const epoch = this.epoch;
         const rest = beats.map((x, j) => (j === i ? { ...x, wait: 0, after_voice: false } : x));   // beat i has waited
@@ -1252,8 +1289,10 @@ export class ScenarioEngine {
       if (view && this._currentViewId !== view) return out;
       out.push(...this.applyEffects(b.effects ?? []));
       const line = (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
-      voice = line?.voice ?? null;
-      said = line?.text ?? '';
+      if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
+        voice = line?.voice ?? null;
+        said = line?.text ?? '';
+      }
     }
     return out;
   }
@@ -2003,6 +2042,28 @@ export class ScenarioEngine {
             const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
             this._characterPos = end;
             this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end };
+            // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
+            // pass from_y, `hide_at_end` and `then` come when it ends
+            const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
+            const total = lens.reduce((a, b) => a + b, 0);
+            const secs = e.seconds ?? total / (this.scenario.character?.walk_speed ?? 150);
+            if (e.front?.object) {
+              const { object, from_y } = e.front;
+              let run = 0, at = total;
+              for (let i = 0; i < lens.length; i++) {
+                const a = path[i], b = path[i + 1];
+                if ((a.y - from_y) * (b.y - from_y) <= 0 && a.y !== b.y) { at = run + lens[i] * (a.y - from_y) / (a.y - b.y); break; }
+                run += lens[i];
+              }
+              this.later(total ? secs * at / total : 0, () => { this.objectVisibility[object] = true; });
+            }
+            if (e.hide_at_end || e.then?.length) {
+              const then = e.then ?? [], hide = !!e.hide_at_end;
+              this.later(secs, () => {
+                if (hide) this._isHiding = true;
+                this.asTimed(null, () => this.applyEffects(then));
+              });
+            }
           }
           break;
         case 'play_animation':

@@ -636,6 +636,11 @@ export interface SequenceStep {
   wait?: number;
   /** true = wait for the previous beat's voiced line to finish first, so re-recording a line never breaks the timing. */
   after_voice?: boolean;
+  /** A point inside the previous beat's voiced line: run this beat that many seconds after its clip STARTS playing
+   *  (the CLINK in "wiggle, wiggle... CLINK!"), and at the latest when the clip ends, whichever comes first. Without a
+   *  voice clip it counts from when the line is said. The number is a mark in the recording (keep it next to the clip,
+   *  e.g. audio/voice/marks.json), never a guess at the clip's length. Not with `after_voice` or `wait`. */
+  at_voice?: number;
   /** What this beat does. */
   effects: Effect[];
 }
@@ -742,6 +747,12 @@ export interface Effect {
   /** sequence: stop the remaining beats if the player is no longer in this view when one is due. `true` = the view the
    *  sequence started in. Default: the beats always run. */
   in_view?: string | boolean;
+  /** traverse: once his feet first pass `from_y` on the route (going up the screen: a doorway's rim), show `object`, an
+   *  occluder drawn in front of him (a sprite object with layer "front"), so he steps through, not over, the door. */
+  front?: { object: string; from_y: number };
+  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
+   *  him back. Default false. */
+  hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
@@ -765,6 +776,8 @@ export interface Effect {
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
+  /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse: effects when the
+   *  route ends (after its `seconds`). */
   then?: Effect[];
   else?: Effect[];
   sprite_set?: string;
