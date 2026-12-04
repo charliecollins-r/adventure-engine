@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Plays a scenario through the real game in a browser, the way a player would, and records everything:
-// every action, the lines it printed, a dialogue's choices, and a screenshot after each step.
+// every action, the lines it printed, a dialogue's choices, and a screenshot after each step. A step that leaves two
+// heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
 //   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]
@@ -205,6 +206,19 @@ async function main(argv) {
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
+    // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
+    const heroes = await page.evaluate(() => {
+      const e = window.__engine;
+      const poses = e.getHeroPosesShown ? e.getHeroPosesShown() : [];
+      // the character counts when the game draws him: not hiding, and his element is on screen and not faded out
+      let el = document.querySelector('[data-character]'), seen = !!el && !e.isHiding() && el.getBoundingClientRect().width > 0;
+      for (let n = el; seen && n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) seen = false; }
+      return { poses: poses.filter((id) => e.getVisibleObjects().some((o) => o.id === id)), drawn: seen };
+    });
+    if (heroes.poses.length + (heroes.drawn ? 1 : 0) > 1) {
+      failures += 1;
+      log.push(`> ROUTE ERROR: two heroes on screen (${heroes.drawn ? 'the character, ' : ''}${heroes.poses.join(', ')})`);
+    }
     lastLogged = [];
     for (const m of fresh([...new Set([...(result.said || []), ...st.heard, ...st.messages])])) log.push(`> ${m}`);
     lastLogged = st.messages.slice();

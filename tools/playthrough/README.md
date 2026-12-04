@@ -12,7 +12,7 @@ Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Pla
 
 | Tool | Command | Writes |
 | --- | --- | --- |
-| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors |
+| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors (a step that leaves two heroes on screen, the character and a pose of his or two poses, is one) |
 | `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; `--strict`: a death, pose or win stop with no `expect` fails) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
 | `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
 | `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind |

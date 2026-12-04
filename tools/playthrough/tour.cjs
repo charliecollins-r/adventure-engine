@@ -24,7 +24,7 @@
 //   or --hero-match); a miss is a step error, so a stop can't claim a moment its picture doesn't show),
 //   "capture": "on_expect" (shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the
 //   whole `wait`) }
-// A stop named for a death, a pose or the win (death-*, pose-*, win-*, or with "kind": "death" | "pose" | "win") must
+// A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
 // say what it expects: without an `expect` it is a warning, and with --strict a step error.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
@@ -33,7 +33,7 @@ const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
-const kindOf = (stop) => stop.kind || (/^(death|pose|win)\b/.exec(stop.name || '') || [])[1] || null;
+const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
 const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
 
