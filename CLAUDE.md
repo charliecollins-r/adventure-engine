@@ -322,13 +322,14 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 10 (Dec 2026):** red, average 7.68 (Critic 7.8, Veteran 8.3, Casual 8.1, Builder 7.9, Art and Sound 7.4, AI Agent 6.6).
-- **Round 10 agent fixes (awaiting the panel's re-review):**
-  - The win card shows the cocoa scene and is voiced (the head of the take, cut with `end`); the second "Even SHE" joke is gone or varied; the magnet-and-yo-yo idea waits 20 s.
-  - The drawing's Look says the balloons, then turns it over; the lock shows the drawing as soon as Tilly holds it; twin keys sit as named pairs; wrong-item lines for the magnet and yo-yo on the door, window and chair.
-  - Wood footsteps (`sfx.footstep` "wood"); `make_ambience.py` masters with `advkit.audio`; `build_paint_edits.py` runs on `advkit.sprites.align_edit`/`merge_edit`/`state_sprite`.
-  - Shared: `tools/advkit/audio.py --check` (loudness as heard), subtitles avoid floor-level poses, the validator warns on unvoiced winning-route lines in young games (`metadata.lint.clues`).
-- **With the owner:** Grandpa's voice and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the petting and shelf poses (true-size references `sprites/raw/ref_pet_biscuit.png`, `ref_reach_pepper.png`), real foley.
+- **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8).
+- **Round 11 agent fixes (awaiting the panel's re-review):**
+  - The magnet and the fishing rod answer on the lantern, lamp and tin soldiers; the key on the crack and the drawing on the teddy, boat and lid answer too; the shelf Look no longer says "magnets pick up metal".
+  - The lock: keys in the painted layout, prompt "Copy Grandpa's balloons!", a three-rung miss ladder (a word, the first balloon, look again) that the ? climbs too.
+  - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
+  - No close-up repeats (short take and thanks cut from existing takes); the drawing item points to the writing on its back.
+  - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour); `advkit.refs.true_size(scale_at=)`.
+- **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the shelf-reach and petting poses (true-size references `sprites/raw/ref_shelf_reach.png`, `ref_pet_biscuit.png`), real foley.
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.

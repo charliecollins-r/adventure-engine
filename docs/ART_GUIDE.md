@@ -292,7 +292,7 @@ Isolation's `scripts/build_floors.py` is the worked example: seven rooms, the se
 
 ## Painted Facts: Reconcile the Painting With the Script
 
-When a painting arrives, look at it and list every countable or coloured fact the script, a widget or a clue relies on: buttons and their colours, balloons and their order, what sits on each shelf, how many bars, which way a door opens. Then **change the JSON and the lines to match the painting, or re-prompt**, before any line is recorded. Keep the list as a *Painted facts* table in `design.md`. Tilly's prompt asked for six buttons in six colours; the painting came back with eight (two yellows, two blues), and the keypad, the door's line and its recording all had to change after the fact.
+When a painting arrives, look at it and list every countable or coloured fact the script, a widget or a clue relies on: buttons and their colours, balloons and their order, what sits on each shelf, how many bars, which way a door opens. Then **change the JSON and the lines to match the painting, or re-prompt**, before any line is recorded. Keep the list as a *Painted facts* table in `design.md`. Tilly's prompt asked for six buttons in six colours; the painting came back with eight (two yellows, two blues), and the keypad, the door's line and its recording all had to change after the fact. Then **rewrite the prompt in `design.md` to describe what was painted** (and the keypad's keys in the painted layout): the prompt is the next agent's template, and a re-generated room must come back the same.
 
 ---
 
