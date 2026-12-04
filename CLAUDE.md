@@ -310,9 +310,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - About 198 Act 1 views and 123 points. The 40 non-`act1` views are drafts of later acts.
 - **Characters:** the hunter-drone patrol and the Curator; the Keth-Vari is telepathic, and its kindness gives the helmet.
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
-- **Panel round 3:** red. Builder 7.0, Critic 7.6, the rest ready.
+- **Panel round 8:** red, average 7.82 (round 6: 7.42). Critic 8.0, Veteran 8.3 and Casual 7.9 (both ready), Builder 7.9, Art and Sound 7.7, AI Agent 7.1. What holds it back is mostly the owner's: voices after the Stasis Hold, the open-vent painting, a leap-and-fall sheet.
 - **Open work:**
-  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; across the gap → shaft is soft-lock-proven, start → gap still too big to finish (round 6 fixes, docs/HISTORY.md);
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; the scalpel → the shaft is soft-lock-proven in four legs (`make.py prove`), the wake-up → the scalpel leg still too big to finish; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
   - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.
