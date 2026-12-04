@@ -484,9 +484,26 @@ export interface IntroCamera {
 }
 
 /** One shot of the intro cinematic. */
+/** A cutscene scene shown as a security feed: a room of the game, live, through the CCTV look (view.cctv's
+ *  picture: its painting, its visible sprites and any patrol in it now, graded). The scene's own sprites (someone
+ *  walking through the room) are drawn over it, and its lines, sounds and timing work as in any scene. */
+export interface CutsceneFeed {
+  /** The room the camera watches (a view id). */
+  view: string;
+  /** The grade, a CSS filter. Default: the CCTV green (the same as view.cctv). */
+  filter?: string;
+  /** A camera caption in the corner ("CAM 2 · STASIS HOLD"). */
+  label?: string;
+  /** false: the painting only, without the room's own sprites and patrols. Default true. */
+  sprites?: boolean;
+}
+
 export interface IntroScene {
   /** Painted background (any 16:9 size). Omit for black, where lines are shown large and centred. */
   background?: string;
+  /** Instead of a painting: a room of the game, live, through the CCTV look (see CutsceneFeed). Lines show as
+   *  subtitles, as over a background. */
+  feed?: CutsceneFeed;
   camera?: IntroCamera;
   sprites?: IntroSprite[];
   ambient_lighting?: AmbientLighting;

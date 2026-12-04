@@ -278,3 +278,14 @@ test('sprite-light: a bright sprite in a dark room warns until the room lights i
   writeFileSync(file, JSON.stringify(s));
   assert.deepEqual(check(s, { file }), []);
 });
+
+test('a cutscene feed must show a room that exists', () => {
+  const d = mkdtempSync(join(tmpdir(), 'feed-'));
+  const sc = clone(BASE);
+  sc.setting.cutscenes = { glimpse: [{ feed: { view: sc.views[0].id, label: 'CAM 1' }, hold: 2, lines: [{ text: 'Something moves.' }] }],
+    bad: [{ feed: { view: 'no_such_room' }, hold: 2, lines: [{ text: 'Static.' }] }] };
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+cutscene bad scene #1: feed shows unknown view "no_such_room"/);
+  assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
+});

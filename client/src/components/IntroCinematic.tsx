@@ -10,6 +10,8 @@ import { mouthShape, MOUTH_COLOR } from './Mouth';
 import { trackAudioContext } from '../audioBus';
 import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
+import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import { CutsceneFeedEl } from './CctvFeed';
 import { cameraAt, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
@@ -28,6 +30,8 @@ interface Props {
   cursor?: string;
   /** Right-click: the game cycles its verb even during the cinematic. */
   onCycleVerb?: () => void;
+  /** The running game, for scenes that show a room live (`feed`). Without it a feed scene is black. */
+  engine?: ScenarioEngine;
 }
 
 const W = 1920;
@@ -62,8 +66,10 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, embedded, cursor, onCycleVerb }: Props) {
+export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, embedded, cursor, onCycleVerb, engine }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef(engine);
+  engineRef.current = engine;
   const images = useRef(new Map<string, HTMLImageElement>());
   const [sceneIndex, setSceneIndex] = useState(-1);
   const [lineIndex, setLineIndex] = useState(-1);
@@ -317,9 +323,10 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
       const ctx = canvas?.getContext('2d');
       if (ctx) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(0, 0, W, H);
         const scene = scenes[sceneIndex];
+        // a live feed scene shows the room under the canvas: clear it instead of painting black
+        if (scene?.feed && engineRef.current && phase === 'scene') ctx.clearRect(0, 0, W, H);
+        else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
         const t = (now - sceneStart.current) / 1000;
         // mixer: ease the duck toward its target, apply it to music and loops
         const speaking = voice.current && !voice.current.paused ? 1 : 0;
@@ -355,14 +362,15 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
 
   const scene = scenes[sceneIndex];
   const line = scene?.lines?.[lineIndex];
-  const card = !scene?.background || line?.style === 'card';
+  const card = (!scene?.background && !scene?.feed) || line?.style === 'card';
 
   return (
     <div data-intro-cinematic style={{ ...(embedded ? styles.overlayEmbedded : styles.overlay), ...(cursor ? { cursor } : {}) }}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('[data-skip-intro]')) advance(); }}
       onContextMenu={(e) => { e.preventDefault(); onCycleVerb?.(); }}>
       <div style={embedded ? styles.stageEmbedded : styles.stage}>
-        <canvas ref={canvasRef} width={W} height={H} style={styles.canvas} />
+        {phase === 'scene' && scene?.feed && engine && <CutsceneFeedEl engine={engine} feed={scene.feed} />}
+        <canvas ref={canvasRef} width={W} height={H} style={{ ...styles.canvas, position: 'relative' }} />
         {phase === 'title' && title && <div style={styles.title}>{title}</div>}
         {/* a title card scene lands at full strength with its blast (a quick rise), holds for the scene and fades at its end */}
         {phase === 'scene' && scene?.title_card && <div key={`title-${sceneIndex}`} data-title-card style={{ ...styles.title, ...styles.titleCard,

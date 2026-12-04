@@ -529,7 +529,7 @@ App
 ├── ScenarioLoader (main menu: two doors, Play an adventure → Community page of AdventureCards, Build your own → Build page with BuildMatrix; loads packages via packageLoader)
 │   └── DocsViewer (?docs=…, the guides rendered in the app)
 └── ScenarioPlayer (game orchestrator; full-screen layout for players, framed layout under ?dev / ?framed)
-    ├── IntroCinematic (setting.intro_scenes and play_cutscene, drawn inside the picture: `embedded`)
+    ├── IntroCinematic (setting.intro_scenes and play_cutscene, drawn inside the picture: `embedded`; a scene's `feed` mounts CutsceneFeedEl, a live FeedPicture of a room under the canvas, which the frame clears instead of filling black)
     ├── IntroSequence (paged setting.intro_text, when there is no cinematic and no prologue)
     ├── Stage (16:9, scaled to the window; CSS `zoom` instead of a transform for setting.pixel_art)
     │   └── GameView (960x540 picture; enter_camera / camera_drift / camera_zoom transforms around it)

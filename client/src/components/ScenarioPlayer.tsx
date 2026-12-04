@@ -1926,6 +1926,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       title={scenario.setting.intro_title === false ? undefined : scenario.metadata.title}
       onComplete={handleIntroComplete}
       onSkip={skipPrologue}
+      engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
@@ -1937,6 +1938,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       scenarioId={scenario.metadata.id}
       onComplete={handleCutsceneEnd}
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+      engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />

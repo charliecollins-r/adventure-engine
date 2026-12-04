@@ -256,6 +256,11 @@ const cinematics = [['intro', s.setting?.intro_scenes || []], ...Object.entries(
 for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
   const ctx = `${what} scene #${i + 1}`;
   asset(sc.background, ctx); asset(sc.sound, ctx); asset(sc.loop, ctx); if (sc.music) asset(sc.music, ctx);
+  if (sc.feed) {
+    if (!sc.feed.view || !s.views.some((v) => v.id === sc.feed.view)) errors.push(`${ctx}: feed shows unknown view "${sc.feed.view}"`);
+    if (what === 'intro') warnings.push(`${ctx}: a feed in the intro shows the room before the game has started (its sprites as at the start); it is meant for cutscenes`);
+    if (sc.background) warnings.push(`${ctx}: has both a background and a feed: the background covers the feed`);
+  }
   const nLines = (sc.lines || []).length;
   const cueOk = (c, where) => {
     if (c == null || c === 'start' || c === 'end') return;

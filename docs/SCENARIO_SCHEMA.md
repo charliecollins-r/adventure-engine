@@ -2562,6 +2562,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 | Field | Type | Meaning |
 |-------|------|---------|
 | `background` | string | Painting (any 16:9 size, cover-fitted). Omit for a black card: lines are then shown large and centred. |
+| `feed` | `{view, filter?, label?, sprites?}` | Cutscenes: instead of a painting, a room of the game **live** through the CCTV look (see A cutscene on the monitors, under Cutscenes). |
 | `camera` | `{from, to, seconds}` | `zoom` (1 = whole picture) and `x`/`y` offsets in 960x720 units, eased from `from` to `to`. |
 | `sprites` | IntroSprite[] | Animated figures (below). Drawn pixel-crisp. |
 | `ambient_lighting` | AmbientLighting | Same format as views: pulsing glows (veins, beams, lamps). |
@@ -2626,6 +2627,28 @@ A cutscene is a cinematic in the intro's format (scenes with backgrounds, sprite
 ```
 
 A cutscene has no title card (that is only for the intro). Without `wake`, play returns to the game where `then` leaves it.
+
+### A cutscene on the monitors (`feed`)
+
+A scene with `feed` instead of `background` shows a room of the game live, as a security camera sees it: that room's painting, its sprite objects that show now and any patrol walking through it, under the CCTV grade (the same picture as `view.cctv` and `object.screen_feed`). The scene's own `sprites` (someone walking through the room), effects, lights, lines, voices and sounds are drawn and played over it as in any scene, and its lines show as subtitles, not a black card. Because it is the room itself, it stays in step when the room's painting or sprites change: no graded still to keep up to date.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `view` | string | The room the camera watches (a view id; the validator checks it). |
+| `filter` | string | The grade, a CSS filter. Default the CCTV green: `grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)`. |
+| `label` | string | A camera caption in the top-left corner (`"CAM 2 · STASIS HOLD"`). |
+| `sprites` | boolean | `false` shows the painting only, without the room's own sprites and patrols. Default `true`. |
+
+```json
+"cutscenes": { "curator_glimpse": [
+  { "feed": { "view": "act1_stasis_hold", "label": "CAM 2 · STASIS HOLD" }, "hold": 13, "sound": "intro/audio/radio_squelch.mp3",
+    "sprites": [ { "file": "sprites/curator.png", "frame_width": 214, "frame_height": 568, "columns": 13, "frame_rate": 2, "scale": 0.44,
+                   "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "flip": true, "cue": "line:2",
+                   "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)" } ],
+    "lines": [ { "text": "Huh? The monitors just woke up... That's the room I woke up in.", "voice": "audio/voice/glimpse_1.mp3" } ] }
+] }
+```
+Give the scene's own sprites the grade too (their `filter`), so a figure walking through the feed looks filmed with the room. Meant for cutscenes: in the intro the game has not started yet.
 
 ### A playable prologue
 
