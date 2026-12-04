@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Round-3 picture check: plays each new pose in the real game (1440x900) and screenshots it, for the review.
-//   node scenarios/tilly-and-the-attic-door/scripts/playthrough/check_r3.cjs <out-dir> [--base http://localhost:5173]
+// Pose check: plays each pose in the real game (1440x900) and screenshots it, for the review.
+//   node scenarios/tilly-and-the-attic-door/scripts/playthrough/check_poses.cjs <out-dir> [--base http://localhost:5173]
 // Needs the dev server and Playwright. Checks: the opening's unvoiced locked lines hold the picture, the "tie my
 // magnet" idea appears, the ride, the raisin, the walk-out with Biscuit, the cocoa win card with no HUD over it,
 // the colour lock's buttons.
 const fs = require('fs');
 const path = require('path');
-const out = process.argv[2] || 'playthrough-out/tilly-r3';
+const out = process.argv[2] || 'playthrough-out/tilly-poses';
 const bi = process.argv.indexOf('--base');
 const base = bi > 0 ? process.argv[bi + 1] : 'http://localhost:5173';
 fs.mkdirSync(out, { recursive: true });

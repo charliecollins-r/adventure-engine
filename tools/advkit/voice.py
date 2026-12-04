@@ -153,6 +153,27 @@ def say_seconds(text, voices=None, root="."):
     return reading_seconds(text)
 
 
+def marks(voice_dir="audio/voice", file="marks.json"):
+    """Marks inside recorded lines, for a SEQ beat that lands mid-line (BEAT(..., at_voice=...)): the file maps a clip
+    name to {word: seconds into the clip}, e.g. {"floor_crack_4": {"CLINK": 4.7}}, measured by ear from the take and
+    kept next to it, so a new take is re-marked where it lives. Returns a function: mark("floor_crack_4", "CLINK") ->
+    4.7. A mark past the end of its clip (or a missing clip or word) raises, so a shorter re-take can't drift silently.
+    """
+    path = os.path.join(voice_dir, file)
+    with open(path, encoding="utf-8") as f:
+        table = json.load(f)
+
+    def mark(clip, word):
+        if clip not in table or word not in table[clip]:
+            raise KeyError(f"{path}: no mark {word!r} for {clip}")
+        at = float(table[clip][word])
+        audio = os.path.join(voice_dir, f"{clip}.mp3")
+        if os.path.exists(audio) and at >= seconds(audio):
+            raise ValueError(f"{path}: {clip} {word} at {at} s is past the end of the clip ({seconds(audio):.2f} s)")
+        return at
+    return mark
+
+
 # ── lines that wait for each other ────────────────────────────────────────────────────────────────────────────────
 # Effects that only show or sound (dropped harmlessly if the player leaves mid-talk) wait with their line; everything
 # else changes the game and runs when the talk starts.

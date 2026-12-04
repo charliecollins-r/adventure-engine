@@ -214,7 +214,7 @@ j = 1 + int(np.argmax(st2[1:, 4])); sx, sy, sw, sh, _ = st2[j]
 SEAT = (sx + sw / 2, sy)                                                             # top centre of the painted saddle
 print('pepper', xs.min(), xs.max(), ys.min(), ys.max(), 'saddle', sx, sy, sw, sh)
 
-# Tilly for the ride (r2/tilly_ride_raw_v3: four frames seated, hands forward to hold Pepper's handle peg; mouths:
+# Tilly for the ride (tilly_ride_raw: four frames seated, hands forward to hold Pepper's handle peg; mouths:
 # closed smile, oo, oh, a laugh). Frame 0 is the base; each other mouth is blended onto its face (the faces are lined
 # up on the mouth itself: the heads turn a little between frames, so only a small patch around the mouth moves).
 # She is sized by her head to the earlier ride (owner-approved size at Pepper's depth) and placed with her fists on
@@ -227,7 +227,7 @@ def mouth_at(A, guess, r=26):
     m = (Al > 128) & (R < 150) & (R > B + 10) & (0.3 * R + 0.59 * G + 0.11 * B < 105)
     ys, xs = np.nonzero(m)
     return (x0 - r + xs.mean(), y0 - r + ys.mean()) if len(xs) > 8 else (x0, y0)
-ride = [np.asarray(f).astype(float) for f, _ in components('r2/tilly_ride_raw_v3')]
+ride = [np.asarray(f).astype(float) for f, _ in components('tilly_ride_raw')]
 GUESS = [(138, 107), (81, 122), (84, 122), (144, 113)]          # mouths by eye, per frame (refined by mouth_at)
 mouths = [mouth_at(f, g) for f, g in zip(ride, GUESS)]
 base = ride[0]
@@ -305,7 +305,7 @@ print('tilly_ride', len(order), 'steps', FW, 'x', FH, 'scale', round(960 / IW, 4
 
 # Tilly in the armchair, sitting turned a little to the side (the second sheet; the first sat square-on and looked
 # pasted onto the chair): legs together, two swings, eyes closed
-figs = [f for f, _ in components('tilly_sit_raw_b')]
+figs = [f for f, _ in components('tilly_sit_raw')]
 loop_sheet(figs, [0, 0, 0, 1, 2, 1, 2, 0, 0, 3, 3], 'tilly_sit', anchor=top_anchor)   # her head stays put; only the legs swing
 
 # ...and talking while she sits: the standing face's four mouths (out[k], lined up on idle frame 0 above) placed on

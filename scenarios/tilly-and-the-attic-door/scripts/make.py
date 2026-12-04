@@ -35,7 +35,7 @@ def run(cmd, cwd=ROOT):
 
 # The order matters: each script reads what the ones before it write (README.md has the table).
 ART = ['build_paint_edits.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
-       'build_drawing_item.py', 'build_sprites.py', 'build_poses_r2.py', 'draw_window_rain.py',
+       'build_drawing_item.py', 'build_sprites.py', 'build_walkout_poses.py', 'draw_window_rain.py',
        'build_win_cocoa.py', 'build_cover.py']
 AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_win_applause.py']
 
@@ -78,7 +78,7 @@ def check():
     run(['node', 'tools/validate-scenario.mjs', JSON])
 
 def readme_lists_every_script():
-    """scripts/README.md's table must name every script in this folder (playthrough/ and retired/ too) and every
+    """scripts/README.md's table must name every script in this folder (playthrough/ too) and every
     step make.py runs, so a new script can't slip in undocumented. Exits 1 with the missing names."""
     readme = open(os.path.join(SCRIPTS, 'README.md'), encoding='utf-8').read()
     names = {f for d, ds, fs in os.walk(SCRIPTS) for f in fs if f.endswith(('.py', '.cjs', '.mjs'))
@@ -134,7 +134,7 @@ def play(out=None):
 
 # The package players download (packages/<id>.zip). Its options live in the scenario's pack.json, which
 # tools/pack-scenario.mjs reads on every pack, so `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door`
-# by hand makes the same small package (about 8.7 MB, under the 10 MB budget).
+# by hand makes the same small package (about 9.6 MB, under the 10 MB budget: the figure lives in pack.json's note).
 def pack():
     run(['node', 'tools/pack-scenario.mjs', REL])
 

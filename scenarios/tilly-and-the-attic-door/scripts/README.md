@@ -19,7 +19,7 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # pa
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
 ```
 
-`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.7 MB, under the 10 MB budget, from 16.4 MB as
+`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.6 MB, under the 10 MB budget, from about 17 MB as
 the files are. The options are in the scenario's `pack.json`, which the tool reads on every pack, so running
 `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door` by hand makes the same package. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
 '^sprites/(tilly|biscuit)_'`: they are drawn at about a quarter of their size, where it doesn't show), the sprites
@@ -50,20 +50,19 @@ frame size or position they print changed.
 | `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
 | `build_drawing_item.py` | `backgrounds/chest_closeup.webp` | `items/grandpas_drawing.png` and `closeups/grandpas_drawing.webp`, cut to the paper's own outline (pins whole, the lid's stars cut away) with 6 px of transparent margin |
 | `build_sprites.py` | `sprites/raw/*` | Tilly's idle, walk and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf; the ride's and chair's full talk sheets go to `sprites/source/` and are cut down to mouth patches (`*_mouth.png`, spec in `talk_overlays.json`) |
-| `build_poses_r2.py` | `sprites/raw/r2/*`, `sprites/tilly_walk.png`, `sprites/tilly_fish.png` | `sprites/tilly_walk_away.png` (her back, for the walk-out), `sprites/biscuit_trot_a/b/c.png` and `scripts/biscuit_trot.json` (Biscuit following her out: where and when each sheet shows), `sprites/tilly_raisin.png` (the raisin kneel) |
+| `build_walkout_poses.py` | `sprites/raw/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_raisin_raw.webp`, `sprites/tilly_walk.png`, `sprites/tilly_fish.png`, the attic's `depth_scale` from `scenario.json` (`advkit.scenario.depth_at`) | `sprites/tilly_walk_away.png` (her back, for the walk-out), `sprites/biscuit_trot_a/b/c.png` and `scripts/biscuit_trot.json` (Biscuit following her out: where and when each sheet shows, and her size, `loaf_scale`, which `build_scenario.py` also gives her loaf), `sprites/tilly_raisin.png` (the raisin kneel) |
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `build_win_cocoa.py` | `closeups/raw/win_cocoa_raw.webp` (the owner's painting) | `closeups/win_cocoa.webp`: the win card's picture |
 | `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop) |
 | `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops, the walk-out's paw pats and stair creak, and the rest |
-| `voice_takes.json` (read by `tools/advkit/voice.py`, the first step of `make.py audio`) | the raw takes in `audio/voice/source/r6/` | `audio/voice/<clip>.mp3` (silence trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip); `build_scenario.py` puts `voice` (and a hint's `nudge_voice`) on every line whose text matches, so a reworded line simply goes silent. An installed clip is left alone. |
+| `voice_takes.json` (read by `tools/advkit/voice.py`, the first step of `make.py audio`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (silence trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip); `build_scenario.py` puts `voice` (and a hint's `nudge_voice`) on every line whose text matches, so a reworded line simply goes silent. An installed clip is left alone. |
 | `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely) |
 | `make_win_applause.py` | `audio/source/win.mp3` (the bare sting), `audio/source/applause_jppi_stu.flac` (CC BY 4.0) | `audio/win_applause.mp3`: the win sting with applause under it, about -18 LUFS |
-| `build_scenario.py` | the numbers the art scripts print | `scenario.json` (built on `tools/advkit`) |
+| `build_scenario.py` | the numbers the art scripts print, `audio/voice/voices.json` (text -> clip) and `audio/voice/marks.json` (marks inside a clip: the CLINK, the purr) | `scenario.json` (built on `tools/advkit`) |
 | `make.py` | | runs the steps above: `scenario`, `check`, `prove`, `play` |
-| `build_edit_masks_r3.py` (by hand, not in `make.py`) | `backgrounds/chest_closeup.webp` | `backgrounds/edit_masks/chest_closeup_drawing_masked.png`: the magenta mask for the owner's Gemini edit (the lid without the drawing) |
-| `build_references_r2.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures to attach to the owner's Gemini prompts |
-| `retired/build_win_standin.py` | | the old stand-in win picture (no longer used; kept for reference) |
-| `playthrough/` | `route.json`, `tour.json` | thin wrappers over the shared `tools/playthrough/` harness (see its README): `play.cjs`, `tour.cjs` (passes `--settle 20000` for the spoken opening), `audio_facts.py`, `script_dump.py`; `check_r3.cjs` screenshots each pose in the real game at 1440x900 for a review (`node scripts/playthrough/check_r3.cjs <out-dir>`) |
+| `build_edit_masks.py` (by hand, not in `make.py`) | `backgrounds/chest_closeup.webp` | `backgrounds/edit_masks/chest_closeup_drawing_masked.png`: the magenta mask for the owner's Gemini edit (the lid without the drawing) |
+| `build_references.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures to attach to the owner's Gemini prompts |
+| `playthrough/` | `route.json`, `tour.json` | thin wrappers over the shared `tools/playthrough/` harness (see its README): `play.cjs`, `tour.cjs` (passes `--settle 20000` for the spoken opening), `audio_facts.py`, `script_dump.py`; `check_poses.cjs` screenshots each pose in the real game at 1440x900 for a review (`node scripts/playthrough/check_poses.cjs <out-dir>`) |
 
 ## Inside build_scenario.py
 
@@ -72,16 +71,24 @@ sound, pose and walk spot), the art layered over the painting (`prop()`: pass-th
 bottom centre), the chest close-up, then the items, the combination, the colour lock, the two views (hints, lights,
 floor), and the metadata, setting, Tilly's sprite sets, the spoken opening and the two events.
 
-The helpers come from `tools/advkit/scenario.py` (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `ST`, `HAS`, `H`, `sprite`,
-`write_json`...); a few thin local ones (`on`, `use`, `thing`, `prop`, `SAY`, `PTS`) keep the key order the file had
-when it was still edited by hand, so the switch to a generator changed nothing in the game. The script checks that
-`max_score` equals the points on offer and that every object is in a view.
+Every helper comes from `tools/advkit` (`obj`, `prop`, `I`, `U`, `item`, `M`, `SF`, `SHOW`, `SEQ`/`BEAT`, `TRAVERSE`,
+`play_pose`, `H`, `sprite`, `voice.attach`, `voice.marks`...), so a builder copying this file copies calls to the
+tested kit, not private helpers. The only local ones are this game's conventions: `SAY` (a line by clip name), `art`
+(a sprite at the painting's scale), `THEN`/`OPEN_LOCK_AFTER` (her line, then something once it is said) and `pocket`
+(an item with its art in `items/`). The script checks that `max_score` equals the points on offer and that every
+object is in a view.
 
-Every pose is one `play_pose` effect (SCENARIO_SCHEMA → Effect Types; `advkit.scenario.play_pose`): the ride (with
-the empty floor under Pepper as `also`), the tug, fishing (its `then` is Biscuit's "Even SHE is impressed!"), the
-raisin, the chair (three `steps`: climb up, sit and talk, climb down) and Biscuit's trot after her at the end (three
-sheets as `steps` with `hide_player: false`; its `then` is the win card). No `start_hiding`/`delay_then` chains to
-copy by hand: the engine shows each sprite in her place, puts it away and brings her back.
+Every pose is one `play_pose` effect (SCENARIO_SCHEMA → Effect Types): the ride (with the empty floor under Pepper as
+`also`), the tug, fishing (its `then` is Biscuit's "Even SHE is impressed!"), the raisin, the chair (three `steps`:
+climb up, sit and talk, climb down) and Biscuit's trot after her at the end (three sheets as `steps` with
+`hide_player: false`; its `then` is the win card). The walk-out is one `traverse` with `front` (the door's rim drawn in
+front of her once her feet pass it), `hide_at_end` and `then`.
+
+No delay is timed to a recording. A beat that follows a line is a `sequence` beat with `after_voice` (the lock opens,
+the close-up comes, the sad trombone plays once her line is said); a beat inside a line uses `at_voice`, a mark kept
+in `audio/voice/marks.json` (the key comes up at the CLINK, the purr under "Purrrr"); an event's line simply waits its
+turn. The `delay_then`s left time sounds to the art (the lid's puff, the cushion, the paws under the trot) and the
+opening's fade.
 
 The Community card's build-script line count is counted by `build_scenario.py` itself (every `.py` line under
 `scripts/`, rounded to the hundred), so `check --strict` fails if a script changes and `scenario.json` isn't rebuilt.

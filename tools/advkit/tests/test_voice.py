@@ -114,3 +114,19 @@ class Report(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Marks(unittest.TestCase):
+    def test_marks_read_and_checked(self):
+        from advkit import voice as V
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "marks.json"), "w") as f:
+                json.dump({"catch": {"CLINK": 4.7}}, f)
+            mark = V.marks(d)
+            self.assertEqual(mark("catch", "CLINK"), 4.7)       # no clip on disk: not checked against a length
+            with self.assertRaises(KeyError):
+                mark("catch", "BOING")
+            V._SECONDS[os.path.join(".", os.path.join(d, "catch.mp3"))] = 3.0   # a shorter re-take
+            open(os.path.join(d, "catch.mp3"), "wb").close()
+            with self.assertRaises(ValueError):
+                mark("catch", "CLINK")

@@ -1,4 +1,4 @@
-"""The round-3 poses from the owner's Gemini sheets in sprites/raw/r2/ (pure-blue backgrounds):
+"""The walk-out and raisin poses from the owner's Gemini sheets in sprites/raw/ (pure-blue backgrounds):
   tilly_walk_away.png   Tilly from behind, walking away (6 frames), sized like tilly_walk: the character's
                         `walk_away` set, played as she walks up through the round door (directions ["up"])
   biscuit_trot_a/b/c.png Biscuit waking on her pouf (loaf, head up, stretch), hopping down and trotting to the round
@@ -9,7 +9,7 @@
                         build_scenario.py reads.
   tilly_raisin.png      Tilly kneeling at the crack: reaching in, pinching the raisin, sitting back holding it up in
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
-Run from the scenario folder after build_sprites.py: python3 scripts/build_poses_r2.py (Pillow, NumPy, SciPy, OpenCV)."""
+Run from the scenario folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
 import json, os, sys
 import cv2
 import numpy as np
@@ -18,10 +18,11 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit import sprites as S  # noqa: E402
+from advkit.scenario import depth_at  # noqa: E402
 
 def figures(name, row_height=None, min_px=3000):
     """Soft-keyed figures (RGBA uint8) in reading order, blue edge tint warmed, the drawn ground line dropped."""
-    rgb = S.load_rgb(f'sprites/raw/r2/{name}.webp')
+    rgb = S.load_rgb(f'sprites/raw/{name}.webp')
     col, alpha = S.soft_key(rgb)
     col = S.warm_edges(col, alpha)
     hard = S.drop_ground_line(alpha > 0.5)
@@ -88,7 +89,7 @@ print('tilly_raisin', len(order), 'steps', W, 'x', H, 'scale', RS, 'size k', rou
       'position', round(pos[0], 1), round(pos[1], 1))
 
 # ── Biscuit wakes and trots to the door ──────────────────────────────────────────────────────────────────────────
-LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.22, (858, 660)        # biscuit_loaf's frame, scale and place
+LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (858, 660)        # biscuit_loaf's frame, scale and place
 loaf0 = np.asarray(Image.open('sprites/biscuit_loaf.png'))[:, 3 * LOAF_W:4 * LOAF_W]   # her rest frame
 def width(f):
     xs = np.nonzero((f[..., 3] > 128).any(0))[0]; return xs.max() - xs.min() + 1
@@ -100,9 +101,11 @@ def room_tone(f, warm=0.08, desat=0.10):
     rgb = rgb + (lum[..., None] - rgb) * desat
     rgb = rgb * (1 - warm) + rgb * np.array([1.0, 0.86, 0.66]) * warm
     return np.dstack([rgb, f[..., 3]]).clip(0, 255).astype(np.uint8)
-cats = [room_tone(resize(f, k)) for f in cats]                      # now in biscuit_loaf's pixels (drawn at 0.22)
-def depth(y):                                                        # the attic floor's depth_scale (build_scenario.py)
-    return 0.64 + (min(max(y, 440), 712) - 440) / (712 - 440) * 0.36
+cats = [room_tone(resize(f, k)) for f in cats]                      # now in biscuit_loaf's pixels (drawn at LOAF_S)
+with open('scenario.json', encoding='utf-8') as _f:                   # the attic floor's depth_scale, read, not copied
+    _SCN = json.load(_f)
+def depth(y):
+    return depth_at((_SCN, 'attic'), y)
 POUF_DEPTH = depth(700)                                              # the pouf stands at the front of the floor
 loaf_cx = np.nonzero((loaf0[..., 3] > 128).any(0))[0].mean()       # her centre in the loaf frame (not the cell's)
 FPS, SPEED = 8, 210                                                 # steps per second; trot speed in 960x720 px/s
@@ -124,7 +127,7 @@ for i in range(1, n + 1):
     a, b = route[j], route[j + 1]; t = min(1, d / seg[j])
     x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
     # she fades only once her feet are past the rim's bottom (y 462), where door_rim_front hides them: she is seen
-    # stepping over it into the doorway, not fading out on the floor in front of it (round 6)
+    # stepping over it into the doorway, not fading out on the floor in front of it (the panel)
     fade = float(np.clip((462 - y) / (462 - 436), 0, 1))
     steps.append((3 + (i + 3) % 5, x, y, 0, 1 - 0.85 * fade))
 steps.append((3, *route[-1], 0, 0))                                 # gone
@@ -150,7 +153,7 @@ def cat_frame(fr, y, lift, alpha):
     cell[..., 3] *= alpha
     return cell.clip(0, 255).astype(np.uint8), cx, h + pad - 3          # the frame, its feet point
 SEGMENTS = [(0, 11), (11, 22), (22, len(steps))]
-out = {'fps': FPS, 'scale': SHEET_S, 'segments': []}
+out = {'fps': FPS, 'scale': SHEET_S, 'loaf_scale': LOAF_S, 'segments': []}
 t0 = 0.0
 for name, (a, b) in zip('abc', SEGMENTS):
     frs, anc, tgt = [], [], []

@@ -23,13 +23,20 @@ names the step.
 2. **Star key, star chest.** Use the key on the star-painted toy chest: it opens, and the close-up shows what's inside.
 3. **Balloon code.** Grandpa's crayon drawing is pinned inside the lid: the round door with four balloons over it, red,
    yellow, blue, green from left to right. The line points at the balloons; it never reads the colours out. Taking the
-   drawing puts it in her items.
+   drawing puts it in her items, and looking at it there turns it over: Grandpa's note on the back ("For my best
+   puzzle-solver. The cocoa's warm. Love, Grandpa."). A player who never looks reads the note on the win card. The hint
+   after the drawing says how to read it (left to right); it names the colours only after a miss at the lock.
 4. **The colour lock.** The door's panel has eight round buttons in six colours (two yellows and two blues, which count
    the same). Press red, yellow, blue, green. The first try is from memory; after it (or once she holds the drawing up
    to the door) the lock shows the drawing above the keys. Wrong tries boop and reset; two misses point back up the
    chain, wherever she is in it. The lock never locks.
-5. **Out.** Click the open door: she walks up through it, Biscuit trots after her, and the cocoa painting ends the game
-   (20 of 20 stars).
+5. **Out.** Click the open door: she walks up through it (one `traverse`: the door's rim is drawn in front of her as
+   her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game (20 of 20 stars).
+
+The game is `metadata.audience: "young"`: no deaths (the validator holds it to that), every hint is a nudge before its
+answer, and a click on the shelf or on Biscuit walks her there first. No delay is timed to a recording: lines follow
+lines with `sequence` beats (`after_voice`), and the two moments inside a line (the CLINK as the key comes up, the purr)
+are marks in `audio/voice/marks.json` (`at_voice`).
 
 Objects: round door, toy shelf, rocking horse (Pepper), floor crack, toy chest, Biscuit, round window, Grandpa's
 armchair; close-up: the drawing, the teddy (Mr. Buttons), the toy boat. Every physical action has a pose: the tug on
@@ -68,7 +75,8 @@ unvoiced line, counted from scenario.json, so it never drifts). New takes go in 
 installed by `make.py audio` (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`), and
 `build_scenario.py` attaches each clip to the line whose text matches exactly. Still to record, most important first:
 1. Grandpa through the door: a second voice, muffled as if from downstairs (the owner's call on the voice).
-2. The drawing's back note, the drawing held up to the lock, the item tip, the magnet hint's answer.
+2. The drawing's back note, Biscuit's "Even SHE is impressed!" and her look after the raisin, the drawing held up to
+   the lock, the item tip, the magnet hint's answer.
 3. The lantern and wall lamp lines, the item replies and her catch-all lines.
 
 ## Every picture in the game and where its prompt is
@@ -83,10 +91,10 @@ installed by `make.py audio` (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio
 | `backgrounds/edit_raw/attic_no_pepper.webp` | `pepper_gone` (the floor under Pepper during the ride) | the Pass 2 mask edit: "Repaint ONLY the magenta area" with the rocking horse masked, painting the floor and wall behind it |
 | `sprites/raw/tilly_idle_raw.webp`, `tilly_walk_raw.webp` | `tilly_idle.png`, `tilly_walk.png` (`build_sprites.py`) | "Bringing the Attic to Life" prompts 2 and 3 |
 | `sprites/raw/tilly_talk_raw.webp` | the talk mouths | "Pass 2 art" step 3 |
-| `sprites/raw/biscuit_raw.webp`, `biscuit_loaf_raw.webp` | the old peek (retired), `biscuit_loaf.png` | prompt 1 above; the loaf: the same cat lying in a loaf on the pouf, attached `ref_pouf_and_biscuit.png` |
-| `sprites/raw/tilly_tug_raw.webp`, `tilly_sit_raw*.webp`, `tilly_climb_raw.webp`, `tilly_fish_raw.webp`, `tilly_ride_raw*.webp`, `tilly_ride_talk_raw.webp` | the poses (`build_sprites.py`) | the shared sprite ending in "Bringing the Attic to Life" plus the pose, with its true-size reference attached first (`ref_chest_and_tilly.png`, `ref_chair_and_tilly.png`, `ref_climb_chair.png`, `ref_crack_and_tilly.png`, `ref_pepper_and_tilly_v2.png`, `ref_ride_in_saddle.png`); the full texts of the later ones are in `reviews/tilly-and-the-attic-door/round-1.json` (tug) and `round-2.json` (ride) |
-| `sprites/raw/r2/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_ride_raw_v3.webp`, `tilly_raisin_raw.webp` | `build_poses_r2.py` | `reviews/tilly-and-the-attic-door/round-1.json` (walk-away) and `round-2.json` (Biscuit's trot, the ride), attached `ref_door_walkout.png`, `ref_pouf_to_door.png` |
-| `closeups/raw/win_cocoa_raw.webp` | `closeups/win_cocoa.webp` | `reviews/tilly-and-the-attic-door/round-2.json` (the cocoa kitchen) |
+| `sprites/raw/biscuit_loaf_raw.webp` | `biscuit_loaf.png` | the same cat lying in a loaf on the pouf, attached `ref_pouf_and_biscuit.png` |
+| `sprites/raw/tilly_tug_raw.webp`, `tilly_sit_raw.webp`, `tilly_climb_raw.webp`, `tilly_fish_raw.webp`, `tilly_ride_raw.webp` | the poses (`build_sprites.py`) | the shared sprite ending in "Bringing the Attic to Life" plus the pose, with its true-size reference attached first: `ref_chest_and_tilly.png` (the tug at the chest), `ref_chair_and_tilly.png` and `ref_climb_chair.png` (the chair), `ref_crack_and_tilly.png` (kneeling at the crack), `ref_pepper_and_tilly.png` and `ref_ride_in_saddle.png` (the ride); the full prompts are in the review files under `reviews/tilly-and-the-attic-door/` |
+| `sprites/raw/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_raisin_raw.webp` | `build_walkout_poses.py` | her back as she walks away, Biscuit waking and trotting, the raisin kneel; attached `ref_door_walkout.png` (her true size in the doorway) and `ref_pouf_to_door.png` (Biscuit's pouf and the door); the full prompts are in the review files |
+| `closeups/raw/win_cocoa_raw.webp` | `closeups/win_cocoa.webp` | the cocoa kitchen with Grandpa, Tilly and Biscuit (the prompt is in the review files) |
 
 The prompts not quoted here were written in chat with the owner before they were kept in the repo; from now on every
 new prompt goes in this table with its text.

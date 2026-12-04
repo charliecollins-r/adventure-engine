@@ -46,6 +46,8 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)` |
 | `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
+| `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
+| `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
 
 ```python
 door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
@@ -67,6 +69,11 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
   `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+- `BEAT(..., at_voice=voice.marks()("floor_crack_4", "CLINK"))` fires a beat at a mark inside the previous beat's
+  clip (or when it ends, if sooner): a clink on the word CLINK, a purr on Purr. `voice.marks()` reads
+  `audio/voice/marks.json` (`{"clip": {"WORD": seconds}}`) and refuses a missing mark or one past the clip's end.
+- `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
+  `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
   screen, kept because Isolation's generator uses it.
 
@@ -155,6 +162,7 @@ smooth painting down to blocks) refuses to run unless you pass `allow_average=Tr
 cell = S.behind(cell, room_region, gate_mask, mesh=S.lattice(cell.shape[:2], 7))  # behind a painted gate and fence
 room = S.merge_edit("backgrounds/raw/hall.webp", "backgrounds/edits/hall_edit.webp", (300, 548, 390, 592))
 after = S.changed_only(before_rgb, edit_rgb, threshold=60, ignore=[(180, 640, 440, 740)])
+rug, (left, top) = S.decal(flat_rug, [(410, 600), (530, 600), (560, 660), (380, 660)])  # lies flat in the floor's perspective
 S.save(sheet, "sprites/hero_walk.png")
 ```
 `S.paste(cell, f, x, y)` alpha-pastes in place.

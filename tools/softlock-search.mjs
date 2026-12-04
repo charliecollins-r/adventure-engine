@@ -240,6 +240,7 @@ function effRW(es, r, w) {
       }
     }
     condReads(e.when, r); effRW(e.then, r, w); effRW(e.else, r, w); effRW(e.effects, r, w);
+    for (const b of e.beats || []) effRW(b.effects, r, w);   // a sequence's beats
     for (const ch of e.choices || []) { condReads(ch.when, r); effRW(ch.then, r, w); }
   }
 }
@@ -268,7 +269,7 @@ for (const c of scenario.combinations || []) {
 // Items that can actually be obtained within scope; groups that need anything else can never fire.
 const obtainable = new Set();
 {
-  const grants = es => { const out = []; for (const e of es || []) { if (e.type === 'add_item') out.push(e.item); if (e.type === 'transform_item') out.push(e.into); out.push(...grants(e.then), ...grants(e.else), ...grants(e.effects)); for (const ch of e.choices || []) out.push(...grants(ch.then)); } return out; };
+  const grants = es => { const out = []; for (const e of es || []) { if (e.type === 'add_item') out.push(e.item); if (e.type === 'transform_item') out.push(e.into); out.push(...grants(e.then), ...grants(e.else), ...grants(e.effects)); for (const b of e.beats || []) out.push(...grants(b.effects)); for (const ch of e.choices || []) out.push(...grants(ch.then)); } return out; };
   const sources = [];
   for (const o of scenario.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) sources.push([it.item, grants(it.then)]);
   for (const it of scenario.items) for (const x of it.examine || []) sources.push([it.id, grants(x.then)]);
@@ -306,7 +307,7 @@ const coneStates = [...cone].filter(x => x.startsWith('state:')).map(x => x.slic
 const coneItems = new Set([...cone].filter(x => x.startsWith('item:')).map(x => x.slice(5)));
 // only visibilities something can change are state (the rest are constant)
 const visWritten = new Set(); for (const [, g] of groups) for (const x of g.w) if (x.startsWith('vis:')) visWritten.add(x);
-{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const ch of e.choices || []) scan(ch.then); } };
+{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
   for (const ev of scenario.events || []) scan(ev.effects); for (const m of scenario.meters || []) scan(m.on_empty); for (const v of scenario.views) scan(v.on_enter); }
 const coneVis = [...cone].filter(x => x.startsWith('vis:') && visWritten.has(x)).map(x => x.slice(4));
 if (verbose) console.log('cone:', [...cone].sort().join(' '), '\nobtainable items:', [...obtainable].sort().join(' '));

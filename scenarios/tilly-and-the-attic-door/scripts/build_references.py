@@ -1,8 +1,8 @@
-"""True-size reference pictures for the round-2 owner art asks (attach them to the Gemini prompts in owner_art.md):
+"""True-size reference pictures for the owner's pose asks (attach them first to the Gemini prompts on the dashboard):
   sprites/raw/ref_door_walkout.png  the open round door with Tilly standing on its threshold at her true size there
   sprites/raw/ref_pouf_to_door.png  Biscuit on her pouf and the open door, both at their true size (she trots across)
 Each is a crop of the attic as the game draws it (the open door and chest laid on), Tilly and Biscuit pasted at their
-in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references_r2.py"""
+in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references.py"""
 from PIL import Image
 
 room = Image.open('backgrounds/attic.webp').convert('RGBA')

@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "same_as", "obj", "item", "combo", "H", "sprite", "light",
+    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
     "EFFECT_TYPES", "CONDITION_TYPES",
@@ -130,16 +130,22 @@ def SEQ(*beats, in_view=True):
         d["in_view"] = in_view   # false is written too: it says "this follows him on purpose" (tools/lint/roaming-talk)
     return d
 
-def BEAT(*effects, wait=None, after_voice=False):
+def BEAT(*effects, wait=None, after_voice=False, at_voice=None):
     """One beat of a SEQ: its effects (one per argument, or one list). after_voice=True waits for the previous beat's
-    voiced line to finish (so a re-recorded line never breaks the timing), then wait= more seconds."""
+    voiced line to finish (so a re-recorded line never breaks the timing), then wait= more seconds. at_voice=N runs
+    it N seconds into the previous beat's clip instead (a mark in the recording, from advkit.voice.marks(): the CLINK
+    as the key comes up), at the latest when the clip ends."""
     if len(effects) == 1 and isinstance(effects[0], (list, tuple)):
         effects = effects[0]
+    if at_voice is not None and (wait or after_voice):
+        raise ValueError("BEAT: at_voice goes alone (not with wait or after_voice)")
     d = {}
     if wait:
         d["wait"] = wait
     if after_voice:
         d["after_voice"] = True
+    if at_voice is not None:
+        d["at_voice"] = at_voice
     d["effects"] = list(effects)
     return d
 
@@ -344,25 +350,44 @@ def same_as(interaction, *verbs):
 NAV_COLOR = "rgba(100,150,255,0.30)"
 
 def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=True, color="rgba(180,160,120,0.35)",
-        label=None, walk_to=None, sprite=None, **extra):
+        label=None, walk_to=None, sprite=None, animation=None, **extra):
     """A world object. x, y, w, h are the hotspot's TOP-LEFT corner and size in the 960x720 space.
 
     A sprite object's `position` is instead its BOTTOM-CENTRE anchor (pass sprite= and give x, y as that anchor).
     walk_to=(x, y, facing) or a dict is where the player stands to use it. color/label draw the box when the room has
-    no painting yet, so a scenario is playable before the art. Anything else (layer=, hiding_spot=, screen_feed=...)
-    passes through.
+    no painting yet, so a scenario is playable before the art. animation="glimmer" makes the hotspot sparkle until an
+    ANIM(id) stops it. Anything else (layer=, hiding_spot=, screen_feed=...) passes through.
     """
     if sprite is None and not (x >= 0 and y >= 0 and x + w <= 960 and y + h <= 720):
         raise ValueError(f"{id}: hotspot ({x}, {y}, {w}x{h}) runs off the 960x720 canvas")
     d = {"id": id, "name": name, "description": desc, "position": {"x": x, "y": y},
          "size": {"width": w, "height": h}, "visual": {"color": color, "label": label or name},
          "initial_state": state, "initially_visible": visible, "interactions": list(interactions)}
+    if animation:
+        d["visual"]["animation"] = animation
     if walk_to is not None:
         if isinstance(walk_to, (tuple, list)):
             walk_to = {"x": walk_to[0], "y": walk_to[1], **({"facing": walk_to[2]} if len(walk_to) > 2 else {})}
         d["walk_to"] = walk_to
     if sprite is not None:
         d["sprite"] = sprite
+    d.update(extra)
+    return d
+
+def U(item_id, then, when=None, **kw):
+    """Using an inventory item on the object: I("use_item", ..., item=item_id). `item_id` is the ITEM id, never the
+    world object that gave it."""
+    return I("use_item", then, when, item=item_id, **kw)
+
+def prop(id, name, x, y, spr, visible=True, desc=None, **extra):
+    """Art layered over the painting: an object with a pass-through sprite (sprite(..., pass_through=True)) anchored
+    at its BOTTOM-CENTRE x, y and no interactions of its own (the hotspot under it answers the clicks): a state sprite
+    (the yo-yo on the horse's ear, the open door), a pose for play_pose, a cat for a pose's steps. extra: layer="floor"
+    (under the hero) or "front" (over him), shadow={...}, walk_to=..."""
+    d = {"id": id, "name": name, "description": desc or f"{name}.",
+         "position": {"x": x, "y": y}, "size": {"width": 10, "height": 10},
+         "visual": {"color": "transparent", "label": ""}, "sprite": spr,
+         "initial_state": "default", "initially_visible": visible}
     d.update(extra)
     return d
 
@@ -407,6 +432,33 @@ def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, sca
          "frame_rate": frame_rate, "scale": scale}
     d.update(kw)
     return d
+
+def depth_at(area, y, x=0.0):
+    """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's
+    `walk_area`, both depth_scale forms ({far_y, far, near_y, near} or {far_at, far, near_at, near}) and walk_area
+    `scale`. `area` is a walk_area dict, a view dict, or (scenario, view_id). Art scripts size things that stand on the
+    floor (a pet's trot, a kneeling pose) with it, read from the scenario, instead of copying the numbers."""
+    if isinstance(area, tuple):
+        scn, view_id = area
+        area = next(v for v in scn["views"] if v["id"] == view_id)
+    if "walk_area" in area:
+        area = area["walk_area"]
+    k = area.get("scale", 1)
+    ds = area.get("depth_scale")
+    if not ds:
+        return k
+    if ds.get("far_at") and ds.get("near_at"):
+        (fx, fy), (nx, ny) = ds["far_at"], ds["near_at"]
+        dx, dy = nx - fx, ny - fy
+        if not dx * dx + dy * dy:
+            return k
+        t = ((x - fx) * dx + (y - fy) * dy) / (dx * dx + dy * dy)
+    else:
+        if ds.get("far_y") is None or ds.get("near_y") is None or ds["near_y"] == ds["far_y"]:
+            return k
+        t = (y - ds["far_y"]) / (ds["near_y"] - ds["far_y"])
+    t = max(0.0, min(1.0, t))
+    return k * (ds["far"] + t * (ds["near"] - ds["far"]))
 
 def light(x, y, radius, color, speed=0.3, amount=0.2, alpha=0.2, phase=None, **kw):
     """One ambient light (view.ambient_lighting.lights): x, y and radius as fractions of the picture, color [r, g, b],
