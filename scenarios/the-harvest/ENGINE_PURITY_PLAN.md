@@ -5,6 +5,12 @@
 > (act1_vent_junction ... act1_earth_closeup, patched by vent_story_v6.py). Staged moments use the engine's `sequence`
 > effect instead of hand-timed `delay_then` chains with `view_is` guards. From across the gap to the shaft the first floor is
 > proven exhaustively by `make.py prove`; the start-to-gap leg still does not finish (3.3M states after 30 min). The sections below are the original audit.
+>
+> **4 Dec 2026: E5-E8 are built (T2-T5 gone).** `sprite.glow` (the override button), `object.line` + `traverse.along`
+> (the grappling line: no baked sag frames, no copied `CROSS_PATH`), `view.foreground` (the morgue rail in front of the
+> hook; `build_hook_on_rail.py` retired) and wearables that follow `anchors.head` (the helmet: `idle_helmet`,
+> `walk_helmet` and `build_helmet_sheets.py` gone; advkit `anchors.head_points`, K9). The scripts that remain write only
+> pictures and a sidecar JSON the generator reads (`hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`).
 
 Read-only audit, 2 Dec 2026. Nothing in the repo was edited. Generators were run only on copies under
 `scratchpad/purity/` (`the-harvest/` = one full rebuild, `probe/` = an ownership probe, explained in §2).
@@ -174,10 +180,10 @@ marker is owned by no script. Results (full lists in the probe output; the impor
 | # | What the player sees | How it is done today | Why it isn't "pure engine" |
 | --- | --- | --- | --- |
 | T1 | The opening's timing (radio exchange, P4 → C2, the star count) and the sighting's beats (1.3/2.2/2.9/4.6 s) | `delay_then` seconds computed from **ffprobe'd clip lengths** (`later()`, `LEN`) and hand-tuned delays | a builder can't derive them; every re-recording forces a re-time (the "9.17 s instead of 7.19" note) |
-| T2 | The armed override pulses red | 2 baked 4-frame halo sheets + json position copied by hand | a pulse is a rendering property, not art |
-| T3 | The grappling line sags and bounces as he climbs | 16 baked frames + `CROSS_PATH` copied into `traverse.path` | the engine already draws sagging lines (`tether`, cutscene `rope`) |
-| T4 | The carcass hook hangs behind the rail | pixels of the rail cut out of the hook sprite (re-run when the hook moves) | a priority/foreground mask; Tilly (`pouf_rim_front.png`) and Isolation (`S.behind`) repeat the same trick |
-| T5 | The helmet on his head while he walks and idles | 2 duplicated sheets with the helmet pasted per frame; `set_character` swaps to `idle_helmet`; `walk: walk_helmet` | the engine's `wearable` overlay exists but can't follow the head per frame |
+| T2 (done, E5) | The armed override pulses red | 2 baked 4-frame halo sheets + json position copied by hand | a pulse is a rendering property, not art |
+| T3 (done, E6) | The grappling line sags and bounces as he climbs | 16 baked frames + `CROSS_PATH` copied into `traverse.path` | the engine already draws sagging lines (`tether`, cutscene `rope`) |
+| T4 (done, E7) | The carcass hook hangs behind the rail | pixels of the rail cut out of the hook sprite (re-run when the hook moves) | a priority/foreground mask; Tilly (`pouf_rim_front.png`) and Isolation (`S.behind`) repeat the same trick |
+| T5 (done, E8) | The helmet on his head while he walks and idles | 2 duplicated sheets with the helmet pasted per frame; `set_character` swaps to `idle_helmet`; `walk: walk_helmet` | the engine's `wearable` overlay exists but can't follow the head per frame |
 | T6 | The Curator on the CCTV feed (cutscene) | a baked green-graded still + overlay and static sprites + a CSS filter string copied from the cctv look | `view.cctv` / `screen_feed` already render a room live with a filter |
 | T7 | Sprites cut from paintings (breach panels, open vent, hub cover, glow, door, hook) placed exactly | scripts print `scale 960/W` and an anchor, copied by hand | coordinate conversion a builder would have to redo by hand (rule 9) |
 | T8 | Frame sizes for ~10 sheets | printed, copied by hand (`SPR` in the maze build; first-floor objects) | same |

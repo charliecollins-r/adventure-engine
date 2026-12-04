@@ -38,7 +38,7 @@ act1_processing_lab = {
     "ambient_audio": "audio/ambient_lab.mp3",
     "background_key": "act1_processing_lab",
     "background_file": "backgrounds/act1_processing_lab.webp",
-    "room_animation": "flicker",
+    "sprite_filter": "brightness(0.86) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("A specimen processing lab. The surgical instruments and data screens are worth investigating.",
           nudge="A lab. Tools, screens, jars. Somebody's workshop."),
@@ -202,7 +202,7 @@ restraint_straps = obj("restraint_straps", "Restraint Straps",
 corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
     "Deep scratches and dark stains on the lab floor. Something was dragged across here recently.",
     520, 544, 170, 116, visible=False, color="#3a1a1a", label="Marks",
-    sprite=sprite("sprites/drag_marks.png", 1214, 624, scale=0.14),
+    sprite=sprite("sprites/drag_marks.png", 1214, 624, scale=0.14, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("Claw gouges leading to the examination tables, dark stains beside them. They weren't here before. Something was processed while I was out.")),
         I("hand", M("Five parallel grooves under my fingers. Claws, or fingers, and whoever made them didn't want to go.")),
@@ -212,7 +212,7 @@ corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
 corridor_organic_growth = obj("corridor_organic_growth", "Organic Wall Growth",
     "A patch of glowing growth that has spread across the lab wall since I was last here.",
     377, 542, 75, 161, visible=False, color="#1a3a1a", label="Growth",
-    sprite=sprite("sprites/organic_growth.png", 339, 548, columns=4, frame_rate=2, scale=0.22),
+    sprite=sprite("sprites/organic_growth.png", 339, 548, columns=4, frame_rate=2, scale=0.22, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("Glowing growth spreads where the wall was damaged. The ship is healing itself. I'm not in a ship so much as inside something.")),
         I("hand", M("Warm and damp. It flinches at my touch, glows brighter, then settles. Disgusting, and I can't stop poking it."), when=[NHAS("pod_glass_shard")]),
@@ -254,7 +254,7 @@ lab_hunter_drone = obj("lab_hunter_drone", "Hunter Drone",
     shadow={"width": 46, "height": 10, "opacity": 0.4, "offset_y": 18, "color": "rgba(4,22,20,0.95)"},
     sprite=sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.25),
     interactions=[
-        I("look", M("A hunter drone hangs by the terminal, lens sweeping, waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest.")),
+        I("look", M("A hunter drone hangs by the terminal, lens sweeping, humming the same three notes over and over like a song it is proud of. Waiting for whoever tripped the alarm. Touch nothing near it. Leave the lab and let it lose interest.")),
         I("hand", [
             M("I reach for the drone. It is much faster than I am."),
             DIE("Caught", "The hunter drone pins you to the floor in a blink and hums until whatever owns it arrives. Next time, leave the lab and let it lose interest.", sound="audio/deaths/caught_drone.mp3"),

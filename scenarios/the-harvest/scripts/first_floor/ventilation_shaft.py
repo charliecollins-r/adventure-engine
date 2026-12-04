@@ -22,7 +22,7 @@ act1_ventilation_shaft = {
     ],
     "background_key": "act1_ventilation_shaft",
     "background_file": "backgrounds/act1_ventilation_shaft.webp",
-    "room_animation": "flicker",
+    "sprite_filter": "brightness(0.8) sepia(0.2)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("The ventilation shaft branches ahead. Someone escaped this way before you.",
           nudge="Someone came through here before me. In a hurry."),
@@ -73,6 +73,7 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.7, "width": 60, "height": 10},
     sprite=sprite("sprites/vent_old_remains.png", 690, 423, scale=0.16),
     interactions=[
+        I("look", M("Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here."), when=[HAS("wedding_ring")]),
         I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them.")),
         I("talk", M("\"I'll make it,\" I tell the bones. They're polite enough not to mention how many have said that.")),
     ])
@@ -134,7 +135,7 @@ nav_act1_vent_entry_to_act1_vent_junction = {
                     SF("keth_gave_helmet"),
                     SF("emergency_helmet_taken"),
                     SCORE("emergency_helmet_taken", 2),
-                    SET_CHAR(sprite_set="idle_helmet"),
+                    {"type": "equip_item", "item": "emergency_suit_helmet"},
                 ]),
                 CHECKPOINT("outer", text="the vent junction", no_undo=True),
             ],

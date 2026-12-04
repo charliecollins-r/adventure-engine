@@ -31,7 +31,8 @@
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
  *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot
- *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge
+ *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
+ *     route of a voiced game (the soft-lock search's shortest win, replayed)
  *
  * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
  * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
@@ -166,7 +167,9 @@ function effs(es, ctx) {
       (e.beats || []).forEach((b, i) => {
         if (!Array.isArray(b.effects)) errors.push(`${ctx}: sequence beat #${i + 1} has no "effects" list`);
         if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
-        if (b.after_voice && i > 0 && !(e.beats[i - 1].effects || []).some((d) => d.type === 'message' && d.voice))
+        // (a line said inside a conditional_effect branch counts, as in the engine)
+        const voiced = (es) => (es || []).some((d) => (d.type === 'message' && d.voice) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
+        if (b.after_voice && i > 0 && !voiced(e.beats[i - 1].effects))
           warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${i} has no voiced line, so it runs at once`);
       });
       if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
@@ -271,7 +274,7 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
     for (const k of ['x', 'y', 'radius', 'pulse_speed', 'pulse_amount', 'alpha']) if (typeof l[k] !== 'number') errors.push(`${ctx}: ambient light #${j + 1} missing numeric "${k}"`);
   });
-  if (!sc.background && !(sc.lines || []).length && !sc.title_card && !sc.black) warnings.push(`${ctx}: no background and no lines (an empty black screen)`);
+  if (!sc.background && !(sc.lines || []).length && !sc.title_card && !sc.black && !sc.sound && !(sc.sounds || []).length) warnings.push(`${ctx}: no background and no lines (an empty, silent black screen; mark a deliberate pause with "black": true)`);
 });
 
 if (!viewIds.has(s.setting?.initial_view)) errors.push(`setting.initial_view "${s.setting?.initial_view}" is not a view`);
@@ -467,9 +470,11 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     for (const [t, c] of Object.entries(vmap)) { if (!byClip.has(c)) byClip.set(c, []); byClip.get(c).push(t); }
     const norm = (t) => String(t).replace(/[“”"]/g, '"').replace(/\s+/g, ' ').trim();
     const reworded = [], attachable = [];
-    const line = (text, clip, ctx) => {
+    // a game_over card may say more than its voice: the clip reads the card's opening words, the rest is read on screen
+    const line = (text, clip, ctx, head = false) => {
       if (typeof text !== 'string') return;
-      if (clip && byClip.has(clip) && !byClip.get(clip).some((t) => norm(t) === norm(text))) reworded.push(`${ctx}: "${text.slice(0, 60)}" plays ${clip}, recorded as "${byClip.get(clip)[0].slice(0, 50)}"`);
+      const same = (t) => norm(t) === norm(text) || (head && norm(text).startsWith(norm(t) + ' '));
+      if (clip && byClip.has(clip) && !byClip.get(clip).some(same)) reworded.push(`${ctx}: "${text.slice(0, 60)}" plays ${clip}, recorded as "${byClip.get(clip)[0].slice(0, 50)}"`);
       if (!clip && vmap[text]) attachable.push(text);
     };
     (function walk(x, ctx) {
@@ -477,7 +482,7 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
-      else if (x.type === 'game_over') line(x.reason, x.voice, c);
+      else if (x.type === 'game_over') line(x.reason, x.voice, c, true);
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
       for (const v of Object.values(x)) walk(v, c);
     })(s, '');
@@ -578,6 +583,23 @@ if (s.metadata?.audience === 'young') {
   if (!s.setting?.simple_verbs) warnings.push('audience "young": turn on setting.simple_verbs (one smart click) and set verb_nudge: false');
   const bare = s.views.flatMap((v) => (v.hints || []).filter((h) => h.when?.length && !h.nudge).map(() => v.id));
   if (bare.length) warnings.push(`audience "young": ${bare.length} conditional hint(s) with no "nudge" (a gentle first press before the answer), in ${[...new Set(bare)].slice(0, 4).join(', ')}`);
+  // in a voiced game, every line on the winning route is voiced: a child who can't read follows the voice, and a
+  // silent line between spoken ones reads as a bug. The route is the soft-lock search's shortest win with fair keypads
+  // (codes only after their clue: metadata.lint.clues), replayed in the real engine (--hint-trail).
+  const said = deepTypes(effectLists.map(([l]) => l).flat()).filter((e) => e.type === 'message');
+  if (!prefix && said.length && said.filter((m) => m.voice).length / said.length > 0.2) {
+    const { mkdtempSync } = await import('fs');
+    const { tmpdir } = await import('os');
+    const tmp = mkdtempSync(join(tmpdir(), 'route-'));
+    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', join(dirname(new URL(import.meta.url).pathname), 'softlock-search.mjs'), file,
+      '--goal', 'win', '--hint-trail', join(tmp, 'trail.md'), '--summary-json', join(tmp, 'sum.json'), '--max', '2000000'],
+      { encoding: 'utf8', timeout: 120000 });
+    let sum = null;
+    try { sum = JSON.parse(readFileSync(join(tmp, 'sum.json'), 'utf8')); } catch { /* the search did not finish: no route to check */ }
+    const unv = sum?.routeUnvoiced || [];
+    if (unv.length) warnings.push(`audience "young": ${unv.length} line(s) on the winning route have no voice (a child who can't read follows the voice; record them or reword to a recorded line): ${unv.slice(0, 3).map((t) => `"${String(t).slice(0, 50)}"`).join('; ')}${unv.length > 3 ? '; …' : ''} (all: node tools/softlock-search.mjs ${file} --goal win --hint-trail)`);
+    else if (!sum && r.status !== 0) warnings.push('audience "young": could not replay the winning route to check its voices (the soft-lock search did not finish)');
+  }
 }
 // (g) --showcase: the bar every showcase meets (warnings; each names the rule)
 if (showcase) {

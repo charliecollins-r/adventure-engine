@@ -54,6 +54,18 @@ class Keying(unittest.TestCase):
             self.assertEqual(m.sum(), 25)
 
 
+class Light(unittest.TestCase):
+    def test_room_colour_and_shade_to(self):
+        room = np.zeros((72, 96, 3), np.uint8); room[:, 48:] = (100, 50, 100)
+        c = S.room_colour(room, (600, 0, 960, 720))
+        self.assertEqual(tuple(round(v) for v in c), (100, 50, 100))
+        fig = np.full((4, 4, 4), 200, np.uint8); fig[0, 0, 3] = 0
+        out = S.shade_to(fig, c, amount=0.2)
+        self.assertEqual(tuple(out[1, 1, :3]), (200, 180, 200))   # green pulled 20% toward the half-green shade
+        self.assertEqual(out[0, 0, 3], 0)                          # alpha untouched
+        self.assertEqual(int(S.shade_to(fig, c, amount=0, darken=0.1)[1, 1, 0]), 180)
+
+
 class Splitting(unittest.TestCase):
     def test_components_reading_order_and_specks(self):
         a = canvas(200, 300)
@@ -252,6 +264,32 @@ class Compositing(unittest.TestCase):
         spr = S.changed_only(orig, e2, ignore=[(45, 25, 60, 40)])
         self.assertEqual(int((spr[..., 3] > 0).sum()), 9)
 
+    def test_align_edit_lines_up_a_shifted_rescaled_edit(self):
+        import cv2
+        rng = np.random.default_rng(3)
+        orig = np.full((240, 320, 3), 90, np.uint8)
+        for _ in range(120):                                              # a busy "painting": random boxes to match on
+            x, y = int(rng.integers(0, 300)), int(rng.integers(0, 220))
+            w, h = int(rng.integers(6, 30)), int(rng.integers(6, 30))
+            orig[y:y + h, x:x + w] = rng.integers(0, 255, 3)
+        box = (140, 100, 190, 150)
+        painted = orig.copy(); painted[box[1]:box[3], box[0]:box[2]] = (250, 20, 200)   # the edit paints the box
+        # the generator hands it back 3% bigger and shifted by (6, 4)
+        M = np.float32([[1.03, 0, 6], [0, 1.03, 4]])
+        edit = cv2.warpAffine(painted, M, (330, 250), borderMode=cv2.BORDER_REPLICATE)
+        al = S.align_edit(orig, edit, keep_out=box)
+        self.assertEqual(al.shape, orig.shape)
+        outside = np.ones(orig.shape[:2], bool); outside[90:160, 130:200] = False
+        err = np.abs(al.astype(int) - orig.astype(int)).max(2)[outside]
+        self.assertLess(float(np.median(err)), 3)                         # lined up on the unchanged parts
+        out = S.merge_edit(orig, edit, box, align=True, feather=3)
+        self.assertTrue((np.abs(out[125, 165].astype(int) - (250, 20, 200)) < 30).all())   # the box is the edit's
+        self.assertTrue((out[:80] == orig[:80]).all())                    # far outside is the original, untouched
+        spr, sbox = S.state_sprite(out, orig, (130, 90, 200, 160), feather=2)
+        self.assertEqual(spr.shape[2], 4)
+        self.assertTrue(130 <= sbox[0] <= 142 and 188 <= sbox[2] <= 200)  # trimmed to what changed
+        self.assertGreater(int(spr[spr.shape[0] // 2, spr.shape[1] // 2, 3]), 200)
+
     def test_outline_and_mirror(self):
         f = np.zeros((3, 4, 4), np.uint8); f[1, 0] = 255
         self.assertEqual(S.mirror(f)[1, 3, 3], 255)
@@ -314,3 +352,16 @@ class TalkOverlay(unittest.TestCase):
         same = np.concatenate([base] * shapes, 0)
         with self.assertRaises(ValueError):
             S.talk_overlay(base, same, fw, fh, cols, shapes)
+
+
+class Decal(unittest.TestCase):
+    def test_lies_in_the_floor_quad(self):
+        flat = np.zeros((20, 40, 4), np.uint8); flat[...] = (200, 180, 120, 255)
+        quad = [(30, 10), (70, 10), (90, 40), (10, 40)]        # far edge 40 px, near edge 80 px
+        out, (left, top) = S.decal(flat, quad)
+        self.assertEqual((left, top), (10, 10))
+        self.assertEqual(out.shape[:2], (30, 80))
+        solid = out[..., 3] > 0
+        far, near = solid[1].sum(), solid[-2].sum()
+        self.assertTrue(abs(far - 40) <= 3 and abs(near - 78) <= 4, (far, near))
+        self.assertEqual(set(np.unique(out[..., 3])) - {0, 255}, set())    # nearest: no averaged alpha

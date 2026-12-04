@@ -32,8 +32,6 @@ act1_stasis_hold = {
         "occupied_pods",
         "platform_gap",
         "gap_grappling_line",
-        "gap_line_bounce_back",
-        "gap_line_bounce",
         "cataloguer_robot",
         "specimen_tag_hook",
         "walkway_railing",
@@ -43,7 +41,7 @@ act1_stasis_hold = {
     ],
     "background_key": "act1_stasis_hold",
     "background_file": "backgrounds/act1_stasis_hold.webp",
-    "room_animation": "breathe",
+    "sprite_filter": "brightness(0.84) saturate(0.85)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "character": {"x": 159, "y": 687, "facing": "right", "sprite_set": "idle"},
     "hints": [
         H("The archway leads out to the rest of the deck. Hold Tab (or Space) to see everything you can click in a room.",
@@ -75,6 +73,7 @@ act1_stasis_hold = {
     "ambient_lighting": STASIS_HOLD_LIGHTS,
     "ambient_audio": "audio/ambient_stasis_hold.mp3",
     "walk_area": {
+        "footsteps": SOFT_STEPS,   # the organic floor: soft, wet steps (metal elsewhere)
         "floor": [
             [133, 683], [141, 669], [201, 658], [247, 627], [223, 505], [222, 482], [231, 451], [239, 530],
             [282, 557], [320, 593], [350, 622], [364, 637], [395, 649], [461, 713], [557, 719], [475, 719],
@@ -87,6 +86,7 @@ act1_stasis_hold = {
         {
             "when": [F("on_far_ledge")],
             "walk_area": {
+                "footsteps": SOFT_STEPS,
                 "floor": [[728, 476], [760, 470], [790, 477], [788, 494], [752, 498], [729, 492]],
                 "depth_scale": {"far_y": 470, "far": 0.62, "near_y": 627, "near": 1},
             },
@@ -206,24 +206,23 @@ platform_gap = obj("platform_gap", "Torn Railing",
         I("talk", M("\"Any tips?\" I ask the pit. It has none, which is honest of it.", voice="audio/voice/gap_talk.mp3")),
     ])
 
+# The line: the engine draws the strap (object.line, ends and colours from scripts/draw_line_ends.py's sidecar) and
+# sinks it under him while traverse.along carries him over (the rope pose hangs from its frame top, `grip` above the
+# line, so his fists ride on it); the sprite is only the two ends: the knot on this side, the hook on the far railing.
+_LINE = sidecar("grappling_line.json")
+_SP = _LINE["sprite"]
+CLIMB = dict(seconds=4.2, sprite_set="rope", grip=24)
 gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
     "My grappling line, hooked onto the far railing and spanning the gap.",
-    664, 592, 256, 171, visible=False, color="#6a5a3a", label="Line", walk_to=(500, 717, "right"),
-    sprite=sprite("sprites/grappling_line_rigged.png", 512, 256, scale=0.5),
+    _SP["x"], _SP["y"], 256, 171, visible=False, color="#6a5a3a", label="Line", walk_to=(500, 717, "right"),
+    sprite=sprite("sprites/grappling_line_ends.png", _SP["frame_width"], _SP["frame_height"], scale=_SP["scale"]),
+    line={k: _LINE[k] for k in ("from", "to", "sag", "width", "color", "twist", "outline")} | {"dip": 29},
     interactions=[
         I("look", M("My line, hooked on the far railing and lashed on this side. Hand over hand, I could climb across.", voice="audio/voice/line_look.mp3")),
         I("hand", [
             M("Legs over the line, hand over hand above the pit. It creaks and dips. Don't look down. I look down. Then there's metal under my boots.", voice="audio/voice/line_climb_across.mp3"),
-            HIDE("gap_grappling_line"),
-            PLAY_ANIM("gap_line_bounce"),
-            # the path is his hands' line (the rope sheet hangs from its top): 24 above the drawn strap's resting
-            # line so his fists ride on it through the dip (scripts/draw_rigged_line.py CROSS_PATH is the same route)
-            TRAVERSE([
-                [500, 525], [553, 532], [565, 555], [590, 552], [616, 547], [641, 541], [667, 533], [692, 523],
-                [718, 511], [743, 498], [761, 436],
-            ], 4.2, "rope", at={"x": 742, "y": 486, "facing": "right"}),
+            TRAVERSE_ALONG("gap_grappling_line", get_on=[(500, 525)], get_off=[(761, 436)], at={"x": 742, "y": 486, "facing": "right"}, **CLIMB),
             SF("on_far_ledge"),
-            DELAY(4.2, [HIDE("gap_line_bounce"), SHOW("gap_grappling_line")]),
             SCORE("rope_crossed", 2),
             DELAY(4.6, [
                 IF([F("curator_seen_in_hold"), NF("ledge_warm_seen")], [
@@ -234,37 +233,11 @@ gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
         ], when=[NF("on_far_ledge")]),
         I("hand", [
             M("Back over the pit, hand over hand. No easier, but at least I know the line holds.", voice="audio/voice/line_climb_back.mp3"),
-            HIDE("gap_grappling_line"),
-            PLAY_ANIM("gap_line_bounce_back"),
-            TRAVERSE([
-                [761, 436], [743, 498], [718, 511], [692, 523], [667, 533], [641, 541], [616, 547], [590, 552],
-                [565, 555], [553, 532], [500, 525],
-            ], 4.2, "rope", at={"x": 500, "y": 717, "facing": "left"}),
+            TRAVERSE_ALONG("gap_grappling_line", get_on=[(761, 436)], get_off=[(500, 525)], at={"x": 500, "y": 717, "facing": "left"}, **CLIMB),
             SF("on_far_ledge", "false"),
-            DELAY(4.2, [HIDE("gap_line_bounce_back"), SHOW("gap_grappling_line")]),
         ], when=[F("on_far_ledge")]),
         I("talk", M("\"Good hook,\" I tell it. It's the nicest thing anyone's said on this ship.", voice="audio/voice/line_talk.mp3")),
     ])
-
-gap_line_bounce_back = obj("gap_line_bounce_back", "Grappling Line",
-    "My grappling line, taking my weight.",
-    664, 592, 256, 171, visible=False, color="rgba(0,0,0,0)", label="Grappling line", walk_to=False,
-    sprite=sprite(
-        "sprites/grappling_line_bounce_back.png",
-        512,
-        256,
-        columns=16,
-        frame_rate=3.81,
-        scale=0.5,
-        loop=False,
-    ),
-    interactions=[])
-
-gap_line_bounce = obj("gap_line_bounce", "Grappling Line",
-    "My grappling line, taking my weight.",
-    664, 592, 256, 171, visible=False, color="rgba(0,0,0,0)", label="Grappling line", walk_to=False,
-    sprite=sprite("sprites/grappling_line_bounce.png", 512, 256, columns=16, frame_rate=3.81, scale=0.5, loop=False),
-    interactions=[])
 
 cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
     "A spider-legged machine among the pods, cataloguing specimens.",
@@ -453,8 +426,6 @@ OBJECTS = [
     occupied_pods,
     platform_gap,
     gap_grappling_line,
-    gap_line_bounce_back,
-    gap_line_bounce,
     cataloguer_robot,
     specimen_tag_hook,
     walkway_railing,

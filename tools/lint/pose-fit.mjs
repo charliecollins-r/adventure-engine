@@ -3,6 +3,8 @@
 // at the interaction's walk_to). Otherwise he visibly grows, shrinks or jumps as the pose starts and ends. Poses
 // with hide_player: false are someone else (the cat trotting after her) and are skipped; the middle steps of a
 // sequence may play elsewhere (sitting up in the chair), so only the first and last are held to the walk_to.
+// A pose that truly differs (kneeling, climbing onto a chair, a sheet anchored where the action is) is listed in
+// metadata.lint.pose_fit, pose id -> why it is right, and skipped.
 // Compare the two side by side with: node tools/preview-hotspots.mjs <scenario.json> <view> --pose <pose ids>
 import { deep } from './util.mjs';
 
@@ -32,6 +34,7 @@ export function check(s, ctx = {}, { tolerance = 0.2, maxOffset = 30 } = {}) {
   const objOf = Object.fromEntries((s.objects || []).map((o) => [o.id, o]));
   const sized = [], moved = [];
   const seen = new Set();
+  const accepted = s.metadata?.lint?.pose_fit || {};
   for (const v of s.views || []) {
     if (prefix && !v.id.startsWith(prefix)) continue;
     const setName = v.character?.sprite_set && ch.sprite_sets?.[v.character.sprite_set] ? v.character.sprite_set : ch.sprite_sets?.idle ? 'idle' : Object.keys(ch.sprite_sets || {})[0];
@@ -48,7 +51,7 @@ export function check(s, ctx = {}, { tolerance = 0.2, maxOffset = 30 } = {}) {
         poses.forEach((pid, i) => {
           const ends = i === 0 || i === poses.length - 1;   // a middle step may play elsewhere (sitting up in the chair)
           const p = objOf[pid];
-          if (!p?.sprite || seen.has(`${v.id}:${id}:${pid}`)) return;
+          if (!p?.sprite || seen.has(`${v.id}:${id}:${pid}`) || accepted[pid]) return;
           seen.add(`${v.id}:${id}:${pid}`);
           const hero = heroFh * heroScale * (v.walk_area ? depthScaleAt(v.walk_area, w.y, w.x) : 1);
           const pose = p.sprite.frame_height * (p.sprite.scale ?? 1);
@@ -62,7 +65,7 @@ export function check(s, ctx = {}, { tolerance = 0.2, maxOffset = 30 } = {}) {
     }
   }
   const out = [];
-  if (sized.length) out.push(`pose fit: ${sized.length} pose(s) drawn more than ${Math.round(tolerance * 100)}% off the hero's height where they play (frame_height x scale against the hero's frame_height x scale x the floor's depth at walk_to): the hero grows or shrinks as the pose starts. Set the pose's scale so they match, unless the pose truly is shorter (lying, crouching) and its frame is cropped to the figure: ${sized.slice(0, 5).join('; ')}${sized.length > 5 ? `; … ${sized.length - 5} more` : ''}`);
-  if (moved.length) out.push(`pose fit: ${moved.length} pose(s) whose bottom-centre anchor is more than ${maxOffset} units from where the hero stands to play them (the object's walk_to): the hero jumps as it starts. Move the pose's position to the walk_to, or the walk_to to the pose: ${moved.slice(0, 5).join('; ')}${moved.length > 5 ? `; … ${moved.length - 5} more` : ''}`);
+  if (sized.length) out.push(`pose fit: ${sized.length} pose(s) drawn more than ${Math.round(tolerance * 100)}% off the hero's height where they play (frame_height x scale against the hero's frame_height x scale x the floor's depth at walk_to): the hero grows or shrinks as the pose starts. Set the pose's scale so they match, unless the pose truly is shorter (lying, crouching) and its frame is cropped to the figure (then list it in metadata.lint.pose_fit with why): ${sized.slice(0, 5).join('; ')}${sized.length > 5 ? `; … ${sized.length - 5} more` : ''}`);
+  if (moved.length) out.push(`pose fit: ${moved.length} pose(s) whose bottom-centre anchor is more than ${maxOffset} units from where the hero stands to play them (the object's walk_to): the hero jumps as it starts. Move the pose's position to the walk_to, or the walk_to to the pose (or, when the anchor is right, list it in metadata.lint.pose_fit with why): ${moved.slice(0, 5).join('; ')}${moved.length > 5 ? `; … ${moved.length - 5} more` : ''}`);
   return out;
 }

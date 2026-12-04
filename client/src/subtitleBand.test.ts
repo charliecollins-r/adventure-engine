@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -16,5 +16,15 @@ describe('subtitle band', () => {
     expect(bandCovers([{ x: 480, y: 400 }], top)).toBe(false);    // standing higher up
     expect(bandCovers([{ x: 930, y: 700 }], top)).toBe(false);    // beside the band (right edge)
     expect(bandCovers([], top)).toBe(false);
+  });
+  it('keeps clear of pose figures by default, of the hero and patrols only when asked', () => {
+    const top = bandTopFraction(1, 16, 540);
+    const fish = [{ x: 432, y: 627 }], hero = { x: 480, y: 700 }, patrol = [{ x: 300, y: 690 }];
+    expect(bandAvoids(undefined, top, fish, hero, patrol)).toBe(true);          // kneeling at the crack
+    expect(bandAvoids(undefined, top, [{ x: 812, y: 510 }], hero)).toBe(false); // sitting up in the chair
+    expect(bandAvoids(undefined, top, [], hero, patrol)).toBe(false);           // just walking: only when asked
+    expect(bandAvoids(true, top, [], hero)).toBe(true);
+    expect(bandAvoids(true, top, [], null, patrol)).toBe(true);
+    expect(bandAvoids(false, top, fish, hero, patrol)).toBe(false);
   });
 });

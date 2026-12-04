@@ -23,6 +23,11 @@ at another server. `--settle` is how long the game runs after loading before the
 (play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
 The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
 
+`common.cjs` exports `idle(page, {maxMs, lines, still})`: it waits until the game is at rest (`window.__engine.isBusy()`:
+no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBusy()`: no walk, no locked input, no
+cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said. The Harvest's suites use it
+through `lib.cjs` → `L.idle(g, maxMs)`.
+
 ## route.json: the winning route
 
 A JSON list of steps, played in order through the real engine (`window.__engine`), exactly as a player's clicks would
@@ -73,8 +78,11 @@ steps, and takes one screenshot named after the stop.
 | `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
 | `advance` | seconds to run the game clock first |
 | `patrols` | `true` loads with patrols on |
+| `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
+| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids] }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture) |
+| `capture` | `"on_expect"`: shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the whole `wait` (a line or pose that comes and goes) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 
 ```json

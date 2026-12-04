@@ -9,7 +9,9 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
 
   await L.go(g, 'act1_feeding_station'); await L.dismiss(g);
   await L.A(g, 'talk', 'caged_prisoner');
-  const first = await choices(); if (first.length !== 4) fail(`first talk shows ${first.length} choices`); else ok('first talk: 4 choices');
+  // the first meeting is a sequence: its beats wait for each other's lines before the choice box opens
+  const waitChoices = async () => { for (let i = 0; i < 40; i++) { const c = await choices(); if (c.length) return c; await L.dismiss(g); await g.p.waitForTimeout(500); } return []; };
+  const first = await waitChoices(); if (first.length !== 4) fail(`first talk shows ${first.length} choices`); else ok('first talk: 4 choices');
   await choose("We're both prisoners here"); await L.dismiss(g);
   await L.A(g, 'talk', 'caged_prisoner');
   const later = await choices();
@@ -39,7 +41,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   if (!(await visible('prisoner_cage_scratches'))) fail('no scratches left for a kept promise'); else ok('scratches left in the cage');
   const look = await L.A(g, 'look', 'prisoner_cage_scratches'); await L.dismiss(g); if (!/kept its promise/.test(look || '')) fail('scratches look text');
   const take = await L.A(g, 'hand', 'prisoner_cage_scratches'); await L.dismiss(g); if (!/know the way through the ducts/.test(take || '')) fail('copying the route'); else ok('copied the route onto the map');
-  const enc = await L.A(g, 'look', 'energy_barrier_enclosures'); await L.dismiss(g); if (!/barriers are down/.test(enc || '')) fail('enclosure look after escape'); else ok('enclosures describe the escape');
+  const enc = await L.A(g, 'look', 'energy_barrier_enclosures'); await L.dismiss(g); if (!/cage stands empty/.test(enc || '')) fail('enclosure look after escape'); else ok('enclosures describe the escape');
 
   // Duct hints now give directions
   await L.go(g, 'act1_v6_8_0'); await L.dismiss(g); const h = await L.hint(g, 'v6 8,0');

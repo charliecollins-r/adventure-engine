@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { useGridSnap } from '../pixelArt';
 import { talkSignal } from '../talkSignal';
-import type { ObjectSprite, CharacterShadow } from '../engine/types';
+import type { ObjectSprite, CharacterShadow, SpriteGlow } from '../engine/types';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
@@ -35,6 +35,23 @@ interface SpriteObjectProps {
   roomFilter?: string;
   /** Seconds: the object was just hidden and this is its last look, fading out (sprite.fade_out). Takes no clicks. */
   fadingOut?: number;
+  /** sprite.glow, when its `when` holds (the engine decides): a halo and brightening that swell and fade. */
+  glow?: SpriteGlow;
+}
+
+/** sprite.glow as CSS: keyframes between the dim and the bright look, on top of the sprite's own filter. */
+export function glowCss(glow: SpriteGlow, baseFilter: string | undefined, scale: number): { name: string; css: string; period: number } {
+  const [r, g, b] = glow.color ?? [255, 60, 40];
+  const radius = (glow.radius ?? 12) * scale, bright = glow.brightness ?? 1.5, low = Math.max(0, Math.min(1, glow.low ?? 0.35));
+  const period = glow.period ?? 1.2;
+  // a bright rim and a soft halo: three stacked drop-shadows (each spreads the last), swelling with k
+  const look = (k: number) => {
+    const rad = radius * (0.4 + 0.6 * k), alpha = (0.4 + 0.6 * k).toFixed(2);
+    const shadow = (f: number) => `drop-shadow(0 0 ${(rad * f).toFixed(1)}px rgba(${r},${g},${b},${alpha}))`;
+    return `${baseFilter ? baseFilter + ' ' : ''}brightness(${(1 + (bright - 1) * k).toFixed(3)}) ${shadow(0.2)} ${shadow(0.45)} ${shadow(1)}`;
+  };
+  const name = `ae-glow-${[r, g, b, radius.toFixed(1), bright, low, baseFilter ?? ''].join('-').replace(/[^a-zA-Z0-9-]/g, '_')}`;
+  return { name, period, css: `@keyframes ${name} { 0%, 100% { filter: ${look(low)}; } 50% { filter: ${look(1)}; } }` };
 }
 
 // When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
@@ -61,6 +78,7 @@ export function SpriteObject({
   patrolId,
   fixedFrame,
   fadingOut,
+  glow,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
@@ -103,6 +121,8 @@ export function SpriteObject({
   const sheetW = columns * fw * scale;
   const sheetH = rows * fh * scale;
 
+  const baseFilter = (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined;
+  const glowLook = glow ? glowCss(glow, baseFilter, scaleX) : null;
   const style: CSSProperties = {
     position: 'absolute',
     left: `${snap(screenX - (renderW / 2))}px`,
@@ -117,8 +137,11 @@ export function SpriteObject({
     imageRendering: 'auto',
     pointerEvents: passThrough || fadingOut ? 'none' : 'auto',
     opacity: opacity ?? 1,
-    filter: (sprite.filter ?? roomFilter) && (sprite.filter ?? roomFilter) !== 'none' ? (sprite.filter ?? roomFilter) : undefined,
-    animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined,
+    filter: baseFilter,
+    animation: [
+      fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : '',
+      glowLook ? `${glowLook.name} ${glowLook.period}s ease-in-out infinite` : '',
+    ].filter(Boolean).join(', ') || undefined,
     zIndex: layerZ ?? 4,
     cursor,
     outline: 'none',
@@ -154,14 +177,15 @@ export function SpriteObject({
     <>
       {sprite.fade_in ? <style>{'@keyframes ae-sprite-in { from { opacity: 0; } to { opacity: 1; } }'}</style> : null}
       {fadingOut ? <style>{'@keyframes ae-sprite-out { to { opacity: 0; } }'}</style> : null}
+      {glowLook ? <style>{glowLook.css}</style> : null}
       {shadowStyle && <div style={shadowStyle} />}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />
       )}
       {passThrough
-        ? <div data-patrol={patrolId} data-sprite-object={objectId} data-frame={shownFrame} style={style}>{mouthLayer}</div>
-        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} style={style} onClick={handleClick}>{mouthLayer}</div>}
+        ? <div data-patrol={patrolId} data-sprite-object={objectId} data-frame={shownFrame} data-glowing={glow ? 'true' : undefined} style={style}>{mouthLayer}</div>
+        : <div data-object-hotspot data-object-id={objectId} data-frame={shownFrame} data-glowing={glow ? 'true' : undefined} style={style} onClick={handleClick}>{mouthLayer}</div>}
       {/* sprite.hit_min: a small pickup gets an invisible click pad at least this big (960x720 units), centred on it */}
       {!passThrough && sprite.hit_min && (() => {
         const w = Math.max(renderW, sprite.hit_min * scaleX), h = Math.max(renderH, sprite.hit_min * scaleY);

@@ -103,6 +103,8 @@ ITEMS = [
         "Made for a Choir skull, so it sits on me like a fishbowl, but the visor seals and the air system works. Good against vacuum and toxic air.",
         icon="helmet",
         icon_file="items/emergency_suit_helmet.png",
+        # worn: one picture drawn on his head's point in every frame (scripts/build_helmet_anchors.py)
+        wearable=sidecar("helmet_wearable.json")["wearable"],
     ),
     item("ventilation_map", "Ventilation Map", "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.", [
         CLOSEUP("closeups/vent_map_v6.webp", layers=[
@@ -451,7 +453,12 @@ PATROLS = [
                 "nearby_message": "Out in the corridor, a hunter drone ticks past the door. The vent's out there too.",
             },
         ],
-        "on_caught": [DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")],
+        "on_caught": [IF([NF("alarm_drone_grace")], [
+            SF("alarm_drone_grace"),
+            SOUND("patrol"),
+            CUE("red_pulse"),
+            M("Its lens sweeps over me and stalls on the alarm light, confused by the strobe. I get one second, and I won't get two. The vent. Now."),
+        ], [DIE("Caught", "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")])],
     },
 ]
 
@@ -492,7 +499,6 @@ PUZZLE_WIDGETS = [
             SF("terminal_unlocked"),
             SCORE("terminal_unlocked", 5),
             ANIM("lab_terminal_keypad"),
-            IF([F("hub_cover_open")], [SHOW("hub_override_lit")], [SHOW("hub_override_lit_closed")]),
         ],
         "on_fail": [],
         "max_attempts": 6,

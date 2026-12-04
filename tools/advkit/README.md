@@ -24,7 +24,8 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
-| `advkit/voice.py` | Install voice takes (trim, -16 LUFS), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
 | `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
@@ -46,6 +47,8 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)` |
 | `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
+| `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
+| `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
 
 ```python
 door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
@@ -67,6 +70,11 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
   `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+- `BEAT(..., at_voice=voice.marks()("floor_crack_4", "CLINK"))` fires a beat at a mark inside the previous beat's
+  clip (or when it ends, if sooner): a clink on the word CLINK, a purr on Purr. `voice.marks()` reads
+  `audio/voice/marks.json` (`{"clip": {"WORD": seconds}}`) and refuses a missing mark or one past the clip's end.
+- `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
+  `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
   screen, kept because Isolation's generator uses it.
 
@@ -155,6 +163,7 @@ smooth painting down to blocks) refuses to run unless you pass `allow_average=Tr
 cell = S.behind(cell, room_region, gate_mask, mesh=S.lattice(cell.shape[:2], 7))  # behind a painted gate and fence
 room = S.merge_edit("backgrounds/raw/hall.webp", "backgrounds/edits/hall_edit.webp", (300, 548, 390, 592))
 after = S.changed_only(before_rgb, edit_rgb, threshold=60, ignore=[(180, 640, 440, 740)])
+rug, (left, top) = S.decal(flat_rug, [(410, 600), (530, 600), (560, 660), (380, 660)])  # lies flat in the floor's perspective
 S.save(sheet, "sprites/hero_walk.png")
 ```
 `S.paste(cell, f, x, y)` alpha-pastes in place.
@@ -163,6 +172,12 @@ S.save(sheet, "sprites/hero_walk.png")
 `talk_overlay`: `sheet, spec = S.talk_overlay(base_png, talk_png, fw, fh, columns, shapes, out="sprites/x_mouth.png")`;
 `spec` is the JSON (`file`, `frame_width`, `frame_height`, `shapes`, `columns`, `anchor`). One column when every patch
 is the same picture; `threshold=` and `pad=` tune what counts as the mouth.
+
+**10. Light.** A generated figure is lit like the hero; one that sits in a shady corner glows on top of the painting.
+Grade it toward the shade it sits in: `shade = S.room_colour("backgrounds/attic.webp", (900, 640, 940, 690))` (the mean
+colour of a box beside it, 960x720 units), then `S.shade_to(frame, shade, amount=0.18, darken=0.06)` on every frame
+(the hue moves, alpha is kept). Grade every sheet of the creature the same, easing `amount` to 0 where it walks into
+the light (Tilly's Biscuit: `build_sprites.py`, `build_walkout_poses.py`).
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
@@ -294,6 +309,18 @@ first panel round, payoffs first (opening, combination, solve, win), the rest in
 `advkit.sfx` is `tools/sfx.py` and `advkit.chiptune` is `tools/chiptune.py`. See their docstrings and the
 scenario-builder skill's "Music and Effects From Code".
 
+`advkit.audio` masters a file or NumPy samples to a loudness the one right way (measure, gain, limiter, measure again):
+`audio.master("raw/rain.wav", "audio/rain.mp3", -22)`, `audio.master_array(samples, 44100, "audio/pickup.mp3", -20)`.
+Its `TARGETS` is the project's loudness table, as heard (the file's LUFS plus 20 log10 of the volume the player plays
+it at: voices 0.9, effects 0.5, beds 0.35, music `music_volume`, footsteps their `volume`). Put
+`python3 tools/advkit/audio.py --check scenario.json` in the scenario's `make.py check`: it measures every sound the
+game plays and exits 1 when one is off the table (Tilly's does).
+
+`advkit.sprites.merge_edit(original, edit, box, align=True, feather=6)` takes only the edited box from a Gemini edit,
+lined up first on the unchanged parts (`align_edit`: ORB + RANSAC, for edits that come back shifted, rescaled or as
+screenshots); `state_sprite(src, base, box)` cuts what the edit changed as a trimmed sprite with its box (Tilly's
+`build_paint_edits.py` is the example).
+
 ## True-size references: `advkit.refs`
 
 Gemini draws a figure at the size the reference shows, so every pose or object prompt the hero stands next to gets a
@@ -307,6 +334,9 @@ img = refs.true_size("scenario.json", "attic", at=(392, 462),       # feet, 960x
                      extras=[("biscuit_loaf", (858, 660))],          # a sprite object moved to a spot
                      crop=(380, 250, 840, 560), zoom=2, guides=True) # head and sole lines for a pose
 img.save("sprites/raw/ref_door_walkout.png")
+# a pose standing ON furniture: feet on its top, sized by the floor in front of it (not by the top's depth)
+refs.true_size("scenario.json", "attic", at=(176, 404), scale_at=(176, 566), layers=["magnet_on_shelf"],
+               crop=(0, 120, 340, 600)).save("sprites/raw/ref_shelf_reach.png")
 refs.hero_height(scenario, "attic", (392, 462))                      # his drawn height there, viewport px
 ```
 

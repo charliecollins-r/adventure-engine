@@ -54,7 +54,8 @@ def game(s):
     st.setdefault('sounds', {}).update(G.SOUNDS)
     st.setdefault('cutscenes', {}).update(G.CUTSCENES)
     st['dev_skip'] = G.DEV_SKIP
-    eva = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items() if k not in G.CHARACTER['sprite_sets']}
+    eva = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items()
+           if k not in G.CHARACTER['sprite_sets'] and k not in getattr(G, 'RETIRED_SPRITE_SETS', ())}
     s['character'] = {**G.CHARACTER, 'sprite_sets': {**G.CHARACTER['sprite_sets'], **eva}}
     s['flags'] = G.FLAGS
     s['phases'] = G.PHASES

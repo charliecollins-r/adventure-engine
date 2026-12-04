@@ -91,21 +91,24 @@ AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the
 # ═════════════════════════════════════════════════════════════════════════
 # ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
 SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
-_MORNING_LINES = [
-    # the step-down approval happens at once, before the lines: a deed inside a later line of this chain waited for
-    # the clips before it (22 s), and a player out of the door by then went to the chow hall's door unapproved
-    SF("slip_day", "old"), IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), SF("slip_day", "new")]),
-    M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."),
-    IF([F("sched", "showers")],
-       [M("Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.")],
-       [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")]),
-    IF([F("slip_day", "new")], [M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
-    # the morning after the mirror goes missing from the showers, Kroll tosses the cell (warned at lights out)
-    IF([F("mirror_taken"), NF("shakedown_done")], [
-        M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
-        M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does."),
-        SF("shakedown_done"), SCORE("shakedown", 1)]),
-]
+def _morning_lines(shakedown):
+    """The morning's lines, one flat talk. `shakedown`: the morning after the mirror goes missing from the showers,
+    Kroll tosses the cell (warned at lights out); its score and flag go first, with the step-down approval (a deed
+    in a later line once waited for the lines before it, and a player out of the door by then went to the chow
+    hall's door unapproved)."""
+    return [
+        SF("slip_day", "old"), IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), SF("slip_day", "new")]),
+        *([SF("shakedown_done"), SCORE("shakedown", 1)] if shakedown else []),
+        M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in."),
+        IF([F("sched", "showers")],
+           [M("Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.")],
+           [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")]),
+        IF([F("slip_day", "new")], [M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
+        *([M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
+           M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.")]
+          if shakedown else []),
+    ]
+_MORNING_LINES = [IF([F("mirror_taken"), NF("shakedown_done")], _morning_lines(True), _morning_lines(False))]
 # Lying in the bunk: the lying pose in his place, hidden from the count, standing beside the bunk so a click to walk
 # gets him up from there (start_hiding's object and at: the pose goes away by itself when he gets up)
 INTRO_LIGHTS = "They say after a week you stop hearing the lights hum. I've been in here three hours."
@@ -130,8 +133,13 @@ WAKE = [
        [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
        _MORNING_LINES),
 ]
+# When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
+# matter in the morning are put back, so a day's leftovers never split the rest of it in two (the soft-lock proof
+# counts every combination of flags; this halves it more than once). ate_chow likewise only matters in the evening,
+# and at lights out the door is done for the day whether he went out or not (went_out).
+MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old")]
 LIGHTS_OUT = [
-    SF("time", "night"), HIDE("tray"), HIDE("shoes_face"),
+    SF("time", "night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
     VIEW("cell_night"), LIE,   # the room comes up with him already lying there
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
     IF([F("mirror_taken"), NF("shakedown_done")], [
@@ -141,6 +149,7 @@ LIGHTS_OUT = [
 # Going to sleep: he lies down with his eyes open, shuts them a second later, the picture fades to black, the next
 # part of the day happens in the dark, and the picture comes back with him still lying there; his eyes open after.
 # (gus_lie_back's second frame is his eyes shut, picked by the eyes_shut flag: frame_when)
+BEAT_ = kit.BEAT   # a sequence beat (advkit); BEAT() below marks a live-dialogue pause on a line
 def BEAT(m, seconds, sound=None):
     """Live dialogue: a real pause before this (voiced) line, with `sound` in it (a cough down the pipe)."""
     m["_beat"], m["_beat_sound"] = seconds, sound
@@ -149,38 +158,30 @@ FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.
 def fall_asleep(then):
     return [*IN_BED, SF("eyes_shut", "false"), DELAY(SIT_SECONDS + 1.2, [SF("eyes_shut")]), DELAY(SIT_SECONDS + 2.0, [FADE]),
             DELAY(SIT_SECONDS + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
-TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face")]
+TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
-TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), VIEW("yard", **DOOR)]
-
-def _secs(clip, default):
-    """A voice clip's length, for staging (the default when it isn't recorded)."""
-    import subprocess
-    try:
-        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio", "voice", clip)],
-                                    capture_output=True, text=True).stdout)
-    except (OSError, ValueError):
-        return default
+TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, VIEW("yard", **DOOR)]
 
 def forced_shower(start):
     """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
     to the bunk just "sent me to the shower"). Staged so the player sees and hears why: the slot bangs, Kroll's face
     fills the window and he calls it, the door clunks open and Gus walks to it, and the picture fades while Kroll marches
     him off. Input stays locked from the bang to the showers. `start`: where Gus stands when it begins (the clicked
-    thing's walk_to spot), so the walk to the door starts from there."""
-    bang, call = round(_secs("shower_call_1.mp3", 1.0) + 0.3, 2), round(_secs("shower_call_2.mp3", 2.4) + 0.4, 2)
-    march = round(_secs("shower_call_3.mp3", 3.0) + 0.3, 2)     # the showers come up after his line, in the dark
+    thing's walk_to spot), so the walk to the door starts from there. One sequence: each beat waits for the line before
+    it, and it follows him (in_view false) because its last beat is the walk to the showers."""
     walk = 1.4 if abs(start[0] - AT_DOOR[0]) > 60 else 0.5
-    return [SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
-            HIDE("shoes_face"), SHOW("kroll_day_face"),
-            M("The door bangs.", sfx="slot_clank", lock_input=True),
-            DELAY(bang, [M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, portrait={"image": "portraits/kroll.png", "name": "Sgt. Kroll"}),
-                DELAY(call, [HIDE("kroll_day_face"), SOUND("door_clunk"),
-                    {"type": "traverse", "path": [list(start[:2]), list(AT_DOOR[:2])], "seconds": walk, "sprite_set": "walk", "facing": "right"},
-                    DELAY(round(walk + 0.2, 2), [M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True),
-                        {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": round(march - 1.2 + 0.6, 2), "fade_back": 1.2},
-                        DELAY(march, [HIDE("tray"), VIEW("showers", **DOOR)])])])])]
+    return [SEQ(
+        BEAT_(SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
+              HIDE("shoes_face"), SHOW("kroll_day_face"), M("The door bangs.", sfx="slot_clank", lock_input=True)),
+        BEAT_(M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, portrait={"image": "portraits/kroll.png", "name": "Sgt. Kroll"}),
+              after_voice=True, wait=0.3),
+        BEAT_(HIDE("kroll_day_face"), SOUND("door_clunk"),
+              {"type": "traverse", "path": [list(start[:2]), list(AT_DOOR[:2])], "seconds": walk, "sprite_set": "walk", "facing": "right"},
+              after_voice=True, wait=0.4),
+        BEAT_(M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True), wait=round(walk + 0.2, 2)),
+        BEAT_({"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": 0.8, "fade_back": 1.2}, after_voice=True, wait=0.2),
+        BEAT_(HIDE("tray"), *MORNING_OVER, VIEW("showers", **DOOR), wait=1.4),   # the showers come up out of the black
+        in_view=False)]
 
 # ── Gus at the door: guards' faces fill the window while they talk ──
 def at_window(face, prompt, choices):
@@ -345,9 +346,11 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("talk", [M("\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\"", sfx="slot_clank"), SF("shoes_bye")],
       [MORNING, F("sock_got"), NF("shoes_bye")]),
     I("look", M("Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tyre rubber.")),
+    # the pencil and the radio are offered once Gus has a reason to want them (Preacher's kite, read): asked for when they
+    # mean something, and the first day's proof stays small (no chow hall before the plan exists)
     I("talk", [DLG("\"Morning, D-14! Oatmeal, coffee-flavoured water, and the finest butter in the county. No music, though. My radio died. What you need?\"", [
-        CH("Got a pencil?", [M("\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given")]),
-        CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given")]),
+        CH("Got a pencil?", [M("\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given"), F("kite_read")]),
+        CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given"), F("kite_read")]),
         CH("Here's your radio. Fixed.", shoes_return(), [HAS("fixed_radio")]),
         CH("Any news on the tier?", [RANDOM(
             "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
@@ -668,10 +671,15 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
                     BEAT(M("\"Go on.\""), 1.2),
                     M("\"Tell the river I said hello.\"", sfx="flush")]),
             ])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
-        CH("Cover me tonight. I'm cutting the grille.", [M("\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""),
-            IF([NHAS("white_king")], [M("\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\"")]),
-            IF([NHAS("white_king")], [M("I pocket it."), ADD("white_king")]),
-            M("\"Go on.\"", sfx="flush"), SF("cover"), SCORE("cover", 1)],
+        CH("Cover me tonight. I'm cutting the grille.", [IF([NHAS("white_king")], [   # the first time, the white king too
+            ADD("white_king"), SF("cover"), SCORE("cover", 1),
+            M("\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""),
+            M("\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\""),
+            M("I pocket it."),
+            M("\"Go on.\"", sfx="flush")], [
+            SF("cover"), SCORE("cover", 1),
+            M("\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\""),
+            M("\"Go on.\"", sfx="flush")])],
            [INV("cell_night"), NF("cover"), SAWING, ANY(HAS("wrapped_blade"), HAS("hacksaw_blade"))]),
         CH("What's the plan?", [IF([NF("kite_received")], [M("\"A line, son. A long thread, a weight. Under your door. Then wait.\"")],
             [IF([NF("kite_read")], [M("\"Read my kite against the Good Book. Chapter, verse, word. You got time.\"")],
@@ -990,22 +998,28 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("look", M("A floor drain, and caught in its grate, a big clump of dark hair from a hundred men's showers. Disgusting. Also exactly the colour of mine."), [NF("hair_taken")]),
     I("look", M("A drain. Clean, now. You're welcome, Blackmarsh.")),
+    # before Preacher's answer Gus has no plan, so he leaves the shower block's makings where they are (it keeps the
+    # start → plan sent proof in reach: no head, dummy or mirror shakedown before there is a reason for them)
+    I("hand", M("A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."), [NF("reply_read")]),
     I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."), ADD("hair_clump"), SF("hair_taken")], [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
 ], color=ITEMC))
 
+NO_PLAN_SOAP = M("Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.")
 def take_soap():
     return [M("I take the soap. Shoes stocks these by the case. Nobody will miss one, and one is all a head needs."), ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken")]
 
 add(obj("soap_on_dish", "Soap", "A fresh bar of white soap in the dish.", 595, 340, 30, 30, [
     I("look", M("A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.")),
+    I("hand", NO_PLAN_SOAP, [NF("reply_read")]),
     I("hand", take_soap()),
     I("talk", M("\"Don't drop the... no. Not doing that joke.\"")),
 ], color=ITEMC, sprite=sp("dish_soap", 12, 9)))
 
 add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, [
     I("look", M("A steel soap dish, and in it a fresh bar of soap."), [NF("soap_taken")]),
+    I("hand", NO_PLAN_SOAP, [NF("soap_taken"), NF("reply_read")]),
     I("hand", take_soap(), [NF("soap_taken")]),
     I("look", M("An empty soap dish. Shoes will fill it again on Thursday.")),
     I("hand", M("Empty. Even the soap got out.")),
@@ -1017,6 +1031,8 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
     I("talk", M("\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.")),
     I("use_item", M("The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver."), item="spork"),
+    *[I("use_item", M("That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."),
+        [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
                      M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
                      ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)], item=x)
@@ -1097,7 +1113,8 @@ add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
 
 add(obj("chase_hole", "Way Back", "The hole back into my cell.", 60, 430, 85, 155, [
     I("look", M("The square of my cell, behind me, striped by the floodlight. I'm not going back. Probably.")),
-    *same_as(I("move", [M("I wriggle back through the wall into D-14. The dummy doesn't look up."), VIEW("cell_night")]), "hand"),
+    I("move", [M("I wriggle back through the wall into D-14. The dummy doesn't look up."), VIEW("cell_night")]),
+    I("hand", M("I put a hand on the brick lip. My cell's on the other side, a short crawl back if I walk into it. Not yet.")),   # Move is the door verb
     I("talk", M("\"Preacher?\" Faint, through the pipes: a flush. A thumbs-up, in plumbing.")),
     I("use_item", light_up(), [NF("chase_lit")], item="penlight"),
 ], color=NAV, label="← Cell"))
@@ -1221,7 +1238,10 @@ def ruiz_choices():
         CH("\"Any of the guards on your books?\"", [M("Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\""), SF("knows_debt"), SCORE("debt", 2)], [NF("knows_debt")]),
         CH("\"What would it take to clear Dunleavy's marker?\"", [M("\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\""),
                                                                  M("\"What Dunleavy does then is between him and his conscience. And you.\"")], [F("knows_debt"), NF("marker_given")]),
-        CH("\"Here. It plays.\"", ruiz_takes_radio(), [HAS("fixed_radio"), NF("marker_given")]),
+        # the trade costs Shoes his radio (and the stamps' three points): Gus says so before it's done, so it's a choice
+        CH("\"Here. It plays.\"", [DLG("Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?", [
+            CH("Give Ruiz the radio.", ruiz_takes_radio()),
+            CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])], [HAS("fixed_radio"), NF("marker_given")]),
         CH("\"Heard anything about birds over the yard?\"", [M("\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"")]),
         CH("\"Never mind.\"", [M("\"Mm.\" He's already back in his notebook.")]),
     ]
@@ -1408,7 +1428,8 @@ add(obj("shower_guards", "Guards", "Dunleavy and Kroll, outside the bars.", 870,
         sprite=sp("shower_guards", 90, 140)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
-for oid, w in (("preacher_yard", 46), ("dunleavy_smoke", 50), ("chow_guard", 44)):
+# (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
+for oid, w in (("preacher_yard", 46), ("chow_guard", 44)):
     next(o for o in objects if o["id"] == oid)["shadow"] = {"width": w, "height": 9, "opacity": 0.45, "offset_y": -2}
 
 # ── room light: sprites drawn for a room get its light (sprites cut from the paintings carry it already: filter "none") ──
@@ -1526,14 +1547,16 @@ scenario = {
         # the owner's talk box: a Sierra-style translucent box with a double rule, naming who speaks (message.speaker)
         "subtitle_style": "box",
         # a slow start: a beat of black, then the cell fades up over 4 s (the owner found the quick fade abrupt);
-        # Gus's first line waits until the room is mostly up (the opening's delay_then below)
+        # Gus's first line waits until the room is mostly up (the opening's sequence, below)
         "wake": {"hold_seconds": 1.2, "fade_seconds": 4.0},
         # TEMPORARY testing shortcuts (remove before release); the soft-lock proof starts from them
-        "dev_skip": [{"label": "Skip: drop day", "effects": [
-            *[ADD(i) for i in ("styrofoam_cup", "hook_line", "pencil_stub", "stamp_book", "steel_mirror", "dummy_head", "sheet_strip")],
-            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "radio_returned",
+        # drop day with Dunleavy already paid: the stamps (the radio back to Shoes) and Ruiz's marker (the radio to Ruiz) both
+        # end in "bribed", so the milestone holds on either route (a shortcut holding the stamps made every Ruiz state look stuck)
+        "dev_skip": [{"label": "Skip: drop day, Dunleavy paid", "effects": [
+            *[ADD(i) for i in ("styrofoam_cup", "hook_line", "pencil_stub", "steel_mirror", "dummy_head", "sheet_strip")],
+            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "bribed",
                               "knows_debt", "tray_kept", "thread_taken", "pawn_taken", "strip_taken", "hair_taken", "soap_taken", "mirror_taken",
-                              "reply_read", "grille_known", "tunnels_known", "shakedown_done")],
+                              "reply_read", "grille_known", "tunnels_known", "shakedown_done", "dummy_made")],
             SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")],
             VIEW("cell")]}, {"label": "Skip: plan sent", "effects": [
@@ -1550,7 +1573,23 @@ scenario = {
             VIEW("cell")]},
             # the start itself, for the soft-lock proof: --from-dev-skip --dev-skip 3 --then '<the warned flags set>' lets the search
             # treat the four one-time warnings as already seen (they only print a line and set their own flag), which halves the states
-            {"label": "Skip: none (the start, for proofs)", "effects": []}],
+            {"label": "Skip: none (the start, for proofs)", "effects": []},
+            # the first day's first half, a milestone for the proof (the day loop makes start → kite read too big for one
+            # search): breakfast kept, the bowl bailed, Preacher met on the pipe, still the first (yard-day) morning
+            {"label": "Skip: met Preacher", "effects": [
+            *[ADD(i) for i in ("styrofoam_cup", "spork", "butter_foil")],
+            *[SF(f) for f in ("met_preacher", "tray_kept")],
+            SF("time", "morning"), SF("sched", "yard"), SF("went_out", "false"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
+            VIEW("cell")]},
+            # between plan sent and drop day, a milestone for the proof: lights out after the shower day, the radio fixed, the
+            # dummy made and the mirror still down his jumpsuit (the shakedown comes at breakfast)
+            {"label": "Skip: shower-day night", "effects": [
+            *[ADD(i) for i in ("styrofoam_cup", "bent_spork", "fishing_line", "pencil_stub", "fixed_radio", "dummy_head", "steel_mirror")],
+            *[SF(f) for f in ("met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given", "radio_given", "tray_kept", "thread_taken", "pawn_taken",
+                              "reply_read", "grille_known", "tunnels_known", "knows_debt", "soap_taken", "hair_taken", "mirror_taken", "dummy_made")],
+            SF("time", "night"), SF("sched", "showers"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
+            *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
+            VIEW("cell_night")]}],
         "fallbacks": {
             "look": ["In here, even that's interesting. For about a minute."],
             "hand": ["I give it a try. It gives me nothing back. Very prison of it.", "Nothing doing. It's as stuck as I am."],
@@ -1596,10 +1635,10 @@ scenario = {
     # The first morning, if he hasn't gone out yet: Dunleavy stops at the door and says the door is how you leave.
     # 70 s in, so a new player has time to look around and take the tray first; Shoes takes the tray when Dunleavy comes
     # (a new tray comes every morning, so nothing is lost for good)
-    # (only while nothing else is being said: no pipe talk, no line waiting in a chain)
+    # (not while he's kneeling or lying down; a line still being said finishes first: lines wait their turn)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
         {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
-        {"type": "not_hiding"}, F("say", "none")),
+        {"type": "not_hiding"}),
         "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank")]),
                     HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
                     M("Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
@@ -1754,88 +1793,107 @@ def _voice(node):
     elif isinstance(node, list):
         for v in node: _voice(v)
 _voice(scenario)
-# One clip plays at a time (a new voice stops the last), so where one click says several voiced lines, the second and
-# later lines (each with the sounds and unvoiced lines right after it) wait in a delay_then chain for the clip before
-# them; all but the last lock input so the exchange is heard. The opening waits 1 s (the game starts on that frame).
-def _clip_seconds(path):
-    import subprocess
-    try:
-        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", path)],
-                                    capture_output=True, text=True).stdout)
-    except (OSError, ValueError):
-        return 8.0
+# One clip plays at a time (a new voice stops the last), so where one click says several voiced lines, they become one
+# `sequence` (SCENARIO_SCHEMA → sequence): the first line in the first beat, and each later voiced line (with the sounds
+# and unvoiced lines right after it) in a beat that waits for the line before it to finish (`after_voice`), so a
+# re-recorded take re-times itself. Every voiced line but the last locks input, so the exchange is heard. in_view: leaving
+# the room drops the words still to come; everything that changes the game (flags, items, states, a branch's deeds) runs
+# in the first beat, so nothing is lost. A BEAT() line gets a real silence before it, with a sound in it (a cough).
+GAP = 0.5   # breath between one speaker and the next
 def _voiced(e):   # the voiced lines an effect says now: a message, or a conditional line's branches
     if not isinstance(e, dict): return []
     if e.get("type") == "message": return [e] if e.get("voice") else []
     if e.get("type") == "conditional_effect":
         return [x for x in e.get("then", []) + e.get("else", []) if x.get("type") == "message" and x.get("voice")]
     return []
-# Each chain carries a token (flag `say`): its later lines only play while the token is still its own, and any change
-# of room (every set_view clears it) or a newer chain cancels them. Without it, a line said at the pipe at night turned
-# up in the showers the next morning. The last line puts the token back to "none", so the soft-lock search, which runs
-# delays at once, never sees it change.
-_chains = [0]
 def _beat_of(e):
     """A line marked with BEAT(): (seconds of silence before it, the sound in that silence). Build-only keys, popped."""
     if isinstance(e, dict) and e.get("type") == "message" and "_beat" in e:
         return e.pop("_beat"), e.pop("_beat_sound", None)
     return None
+WORDS = {"message", "play_sound"}
+def _split(e):
+    """(words, deeds) of one effect after the first line: a conditional_effect is split into a words-only and a
+    deeds-only copy (deeds run when the talk starts, words wait their turn)."""
+    if e.get("type") in WORDS: return e, None
+    if e.get("type") == "conditional_effect":
+        def part(keep):
+            d = {**e, "then": [x for x in e.get("then", []) if keep(x)], "else": [x for x in e.get("else", []) if keep(x)]}
+            if not d["else"]: d.pop("else")
+            return d if d["then"] or d.get("else") else None
+        return part(lambda x: x.get("type") in WORDS), part(lambda x: x.get("type") not in WORDS)
+    return None, e
+def _reads(n, out):   # the flags, items and states the conditions under n read
+    if isinstance(n, dict):
+        if n.get("type") in ("flag_is", "flag_not"): out.add(("flag", n["flag"]))
+        if n.get("type") in ("has_item", "not_has_item"): out.add(("item", n["item"]))
+        if n.get("type") == "object_state": out.add(("state", n["object"]))
+        for v in n.values(): _reads(v, out)
+    elif isinstance(n, list):
+        for v in n: _reads(v, out)
+    return out
+def _writes(n, out):
+    if isinstance(n, dict):
+        t = n.get("type")
+        if t == "set_flag": out.add(("flag", n["flag"]))
+        if t in ("add_item", "remove_item"): out.add(("item", n["item"]))
+        if t == "set_state": out.add(("state", n["object"]))
+        for v in n.values(): _writes(v, out)
+    elif isinstance(n, list):
+        for v in n: _writes(v, out)
+    return out
+def _is_pose_end(e):
+    return e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", []))
 def _chain(effects):
     voiced = [i for i, e in enumerate(effects) if _voiced(e)]
     if len(voiced) < 2:
         b = _beat_of(effects[voiced[0]]) if voiced else None
         if b:   # a lone line after a beat: the cough, the silence, then the line and what came with it
-            i = voiced[0]
-            return effects[:i] + ([SOUND(b[1])] if b[1] else []) + [DELAY(b[0], effects[i:])]
+            i = voiced[0]   # (what changes the game runs at once; the line, its sounds and any dialogue after it wait)
+            stay = lambda e: e.get("type") in WORDS or e.get("type") == "show_dialogue"
+            return [SEQ(BEAT_(effects[:i] + [e for e in effects[i + 1:] if not stay(e)] + ([SOUND(b[1])] if b[1] else [])),
+                        BEAT_([effects[i]] + [e for e in effects[i + 1:] if stay(e)], wait=b[0]))]
         return effects
-    _chains[0] += 1
-    token = f"c{_chains[0]}"
-    said = lambda e: e.get("type") in ("message", "play_sound") or (e.get("type") == "conditional_effect" and all(
-        x.get("type") == "message" for x in e.get("then", []) + e.get("else", [])))   # a line that depends on something
-    steps, keep = [], []
+    now, later, deeds, pose_end = [], [], [], []   # now: up to the second voiced line; later: one list per later line
     for i, e in enumerate(effects):
-        if i in voiced: steps.append([e])
-        elif steps and said(e): steps[-1].append(e)
-        else: keep.append((len(steps), e))
-    def split(step):
-        """A cancelled chain only drops its words: what a later line's branch changes (a flag, an item) still happens.
-        Without this, leaving the cell during the morning's lines lost the step-down slip (chow_privilege stayed pending)."""
-        words, deeds = [], []
-        for e in step:
-            if e.get("type") == "conditional_effect" and any(x.get("type") != "message" for x in e.get("then", []) + e.get("else", [])):
-                said_ = lambda xs: [x for x in xs if x.get("type") == "message"]
-                done_ = lambda xs: [x for x in xs if x.get("type") != "message"]
-                words.append({**e, "then": said_(e.get("then", [])), "else": said_(e.get("else", []))})
-                deeds.append({**e, "then": done_(e.get("then", [])), "else": done_(e.get("else", []))})
-            else:
-                words.append(e)
-        return words, deeds
-    out, total = None, 0.0
-    for k in range(len(steps) - 1, 0, -1):
-        for m in _voiced(steps[k - 1][0]): m["lock_input"] = True
-        wait = round(max(_clip_seconds(m["voice"]) for m in _voiced(steps[k - 1][0])) + 0.5, 2)
-        total += wait
-        beat = _beat_of(steps[k][0])
-        words, deeds = split(steps[k])
-        if not out:
-            words.append(SF("say", "none"))
-        # the words run first (their branch reads the state before the deed changes it), then the deeds and the rest of
-        # the chain, always (later deeds must not be lost either)
-        rest = [IF([F("say", token)], words)] + deeds + ([out] if out else [])
-        if beat:   # live dialogue: a real silence (and a cough down the pipe) before the next speaker, nobody narrating it
-            total += beat[0]
-            rest = ([IF([F("say", token)], [SOUND(beat[1])])] if beat[1] else []) + [DELAY(beat[0], rest)]
-        out = {"type": "delay_then", "seconds": wait, "effects": rest}
-    for _, e in keep:   # a pose held for the talk (kneeling at the pipe) lasts until the last line has started
-        if e.get("type") == "delay_then" and any(x.get("type") == "stop_hiding" for x in e.get("effects", [])):
-            e["seconds"] = max(e["seconds"], round(total + 4, 2))
-    before = [e for n, e in keep if n == 0]
-    after = [e for n, e in keep if n > 0]
-    b0 = _beat_of(steps[0][0])
+        if _is_pose_end(e):
+            pose_end.append(e)
+        elif i < voiced[1]:
+            now.append(e)
+        else:
+            if i in voiced: later.append([])
+            w, d = _split(e)
+            if d is not None: deeds.append(d)
+            if w is not None: later[-1].append(w)
+    # a deed now runs when the talk starts, so it may not change what a later line's branch reads: such a talk is
+    # written as two talks, one per branch, in its source
+    for e in effects:   # a branch says one voiced line at most: two would talk over each other (write two talks instead)
+        if e.get("type") == "conditional_effect":
+            for br in (e.get("then", []), e.get("else", [])):
+                assert sum(bool(_voiced(x)) for x in br) < 2, \
+                    f"a branch with several voiced lines inside a talk: {[x.get('text', '')[:40] for x in br]}"
+    clash = _writes(deeds, set()) & _reads(later, set())
+    assert not clash, f"a deed in this talk changes what a later line reads: {clash}: {[m['text'][:40] for m in _voiced(effects[voiced[0]])]}"
+    for e in [effects[i] for i in voiced[:-1]]:
+        for m in _voiced(e): m["lock_input"] = True
+    first = now.index(effects[voiced[0]])
+    b0 = _beat_of(effects[voiced[0]])
     if b0:
-        return [SF("say", token)] + before + ([SOUND(b0[1])] if b0[1] else []) + [DELAY(b0[0], steps[0] + after + [out])]
-    return [SF("say", token)] + before + steps[0] + after + [out]
+        beats = [BEAT_(now[:first] + deeds + ([SOUND(b0[1])] if b0[1] else [])), BEAT_(now[first:], wait=b0[0])]
+    else:
+        beats = [BEAT_(now[:first] + deeds + now[first:])]
+    for step in later:
+        line = next(x for x in step if _voiced(x))
+        b = _beat_of(line) if line.get("type") == "message" else None
+        if b and b[1]:   # live dialogue: a real silence (and a cough down the pipe) before the next speaker
+            beats += [BEAT_([SOUND(b[1])], after_voice=True, wait=GAP), BEAT_(step, wait=b[0])]
+        else:
+            beats.append(BEAT_(step, after_voice=True, wait=round(GAP + (b[0] if b else 0), 2)))
+    if pose_end:   # a pose held for the talk (kneeling at the pipe) ends once the last line has been said, not on a clock;
+        # it must end even if he walks out during the last line (every line before it locks input), so this talk follows him
+        beats.append(BEAT_([x for d in pose_end for x in d["effects"]], after_voice=True))
+        return [SEQ(*beats, in_view=False)]
+    return [SEQ(*beats)]
 def _chain_all(node):
     if isinstance(node, dict):
         for k, v in node.items():
@@ -1844,6 +1902,8 @@ def _chain_all(node):
             _chain_all(node[k])
     elif isinstance(node, list):
         for v in node: _chain_all(v)
+_OPENING = scenario["phases"][0]["on_enter"]
+scenario["phases"][0]["on_enter"] = []   # the opening is staged by hand below
 _chain_all(scenario)
 def _no_beats(n):
     if isinstance(n, dict):
@@ -1852,37 +1912,25 @@ def _no_beats(n):
     elif isinstance(n, list):
         for v in n: _no_beats(v)
 _no_beats(scenario)
-def _clear_on_view(node, in_chain=False):
-    """Every change of room cancels the lines still waiting in a chain (see _chain)."""
-    if isinstance(node, dict):
-        for v in node.values(): _clear_on_view(v)
-    elif isinstance(node, list):
-        i = 0
-        while i < len(node):
-            e = node[i]
-            if isinstance(e, dict) and e.get("type") == "set_view" and not (i and node[i - 1] == SF("say", "none")):
-                node.insert(i, SF("say", "none")); i += 1
-            _clear_on_view(node[i]); i += 1
-_clear_on_view(scenario)
-flags["say"] = "none"
 # OPENING: he lies on the bunk staring at the light (the lying pose; start_hiding's object and at) through the first
 # two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
-# through the wall, on its own. Line lengths: the recorded clip, or about 2.6 words a second until one exists.
-def _say_seconds(text):
-    return _clip_seconds(VOICES[text]) if text in VOICES else round(len(text.split()) / 2.6, 2)
-_start = 3.5
-_up = round(_start + _say_seconds(INTRO_LIGHTS) + 0.5 + _say_seconds(INTRO_DANNY) + 0.1, 2)
-_end = round(_up + 0.4 + _say_seconds(INTRO_DAY), 2)
+# through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).
 # (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
 # getting up goes back through sitting on the edge, then he stands and walks off
 GETUP = [IF([{"type": "is_hiding"}], [{**SIT, "at": {"x": 372, "y": 612, "facing": "right"}}, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [dict(STOP_HIDING),
          {"type": "traverse", "path": [[372, 612], [440, 640], [510, 660]], "seconds": 1.6, "sprite_set": "walk", "facing": "right"}])])])]
 _cough = M(INTRO_COUGH)
 if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
-scenario["phases"][0]["on_enter"] = [{"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}},
-                                     {"type": "delay_then", "seconds": _start, "effects": scenario["phases"][0]["on_enter"]},
-                                     {"type": "delay_then", "seconds": _up, "effects": GETUP},
-                                     {"type": "delay_then", "seconds": round(_end + 10, 2), "effects": [IF([INV("cell"), F("say", "none")], [_cough])]}]
+_lights, _danny, *_day = _OPENING
+assert _lights["text"] == INTRO_LIGHTS and _danny["text"] == INTRO_DANNY and _day[0]["text"] == INTRO_DAY
+for _m in (_lights, _danny): _m["lock_input"] = True
+scenario["phases"][0]["on_enter"] = [SEQ(
+    BEAT_({"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}}),
+    BEAT_(_lights, wait=3.5),                        # the room is mostly up by now (setting.wake)
+    BEAT_(_danny, after_voice=True, wait=GAP),
+    BEAT_(GETUP, after_voice=True, wait=0.1),        # up off the bunk as the third line comes
+    BEAT_(_day, wait=0.4),
+    BEAT_(IF([INV("cell")], [_cough]), after_voice=True, wait=10))]
 scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson"
                                     " (Eleven v4, ElevenLabs paid plan).")
 
@@ -1945,24 +1993,6 @@ def _scores(node, out):
     return out
 _total = sum(_scores(scenario, {}).values())
 assert scenario["setting"]["max_score"] == _total, f"max_score {scenario['setting']['max_score']} != the points on offer, {_total}"
-# A chain gated on the `say` token only drops words when it is cancelled: nothing that changes the game may sit inside
-# the gate (a lost flag or item soft-locks the run, as the step-down slip once did). Only lines and the token itself.
-def _gate_bad(node, inside=False, out=None):
-    out = [] if out is None else out
-    if isinstance(node, dict):
-        if node.get("type") == "conditional_effect" and any(c.get("type") == "flag_is" and c.get("flag") == "say" for c in node.get("when", [])):
-            inside = True
-        if inside and node.get("type") in ("add_item", "remove_item", "set_state", "show_object", "hide_object", "add_score", "set_view") \
-                or inside and node.get("type") == "set_flag" and node.get("flag") != "say":
-            out.append(f'{node.get("type")} {node.get("flag") or node.get("item") or node.get("object") or node.get("id") or node.get("view")}')
-        for k, v in node.items():
-            _gate_bad(v, inside and k != "else" or inside, out)
-    elif isinstance(node, list):
-        for v in node:
-            _gate_bad(v, inside, out)
-    return out
-_bad = _gate_bad(scenario)
-assert not _bad, f"state changes inside a say-gated chain (they'd be lost if the chain is cancelled): {sorted(set(_bad))}"
 # Who's talking, for the talk box (message.speaker). Narration (Gus telling it, first person) is left unnamed.
 # A line with a face beside it (the door window, the pipe) is named by the face's frame. Otherwise: 1) a recorded line
 # spoken by one person alone: that person (Gus only when the whole line is a quote of his); 2) the people in the chow

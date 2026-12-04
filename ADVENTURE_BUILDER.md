@@ -834,7 +834,7 @@ Effects change the game world. They execute in order within a `then` array.
 |------|--------|-------------|
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
-| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "idle_helmet"}`. |
+| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
 | `show_dialogue` | `prompt`, `choices` | Open a branching dialogue. See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
@@ -846,13 +846,13 @@ Effects change the game world. They execute in order within a `then` array.
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: SCENARIO_SCHEMA → Timed lines wait their turn |
-| `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, effects}` runs after the one before, once its voiced line has ended (`after_voice`) and then `wait` more seconds. `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
+| `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, at_voice?, effects}` runs after the one before, once its voiced line has ended (`after_voice`) and then `wait` more seconds; `at_voice: N` runs it N seconds into the previous beat's clip (a mark in the recording: the CLINK as the key comes up). `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
 | `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`). `"fade_to_black"` fades the picture out over `seconds` (default 1.5), holds black for `hold` (0.8) and fades back over `fade_back` (1.2): going to sleep, time passing |
 | `camera_zoom` | `focus` ([x, y]), `zoom`, `seconds`? | Push the room's camera in on a point and hold (`zoom: 1` eases back out). Leads the eye before a reveal |
-| `traverse` | `path`, `seconds`, `sprite_set`?, `facing`?, `at`? | Carry the hero along a fixed route, ignoring the floor: a rope, a ladder, a jump, walking out through a door |
+| `traverse` | `path`, `seconds`, `sprite_set`?, `facing`?, `at`?, `then`?, `hide_at_end`?, `front`? | Carry the hero along a fixed route, ignoring the floor: a rope, a ladder, a jump, walking out through a door (`front: {object, from_y}` shows the doorway's rim in front of him as he passes it, `hide_at_end` makes him gone, `then` runs when he arrives) |
 | `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount` (or `value: "max"`), `to` | Spend, refill or pour a meter (breath, a lung-sac) |
 | `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo`? | Save a zone start: the death screen offers **Restart from…** |
 | `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Send a pursuer away, or back to its start |
@@ -1387,7 +1387,7 @@ The player character is an optional root-level `character` block of named sprite
 - `frame_rate: 0` shows a static frame (pick it with `"frame": n` in the placement); `"loop": false` plays once and holds the last frame.
 - Leave `character` off close-up views; they show no player.
 - **Intro stand-up:** a set named exactly `standup` plays once during the opening fade-in, then the engine switches to the set named `idle`. Use those two names if you want this.
-- Change the sprite during play with `set_character` (The Harvest switches to `idle_helmet` when the player takes the emergency helmet).
+- Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: SCENARIO_SCHEMA → Character Sprite → Wearables).
 
 Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheets](#creating-sprite-sheets) and [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
@@ -1412,7 +1412,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
 - **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
 - **Walking in through doors**: `"walk_in": true` on `character` makes him enter each walking room by the door he came through and take a few steps toward the middle of the floor (shorter at the far end of a perspective floor), instead of appearing standing still. Needs arrival spots (`set_view.at`, filled by `tools/arrival-spots.mjs`). `"walk_in": false` on a `set_view` keeps him still for that entrance.
-- **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
+- **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_sitting": { ..., "walk": "walk_limp" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).
@@ -1454,7 +1454,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
-| `subtitle_avoid` | `false` | Move the subtitles to the top while the hero or a patrol stands under them (The Harvest) |
+| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Isolation's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `false` turns it off |
 | `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |

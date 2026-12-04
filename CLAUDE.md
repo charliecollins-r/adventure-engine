@@ -188,8 +188,8 @@ No verb buttons. Right-click cycles **look → move → hand → talk** (default
 
 ### Effects (43 types in the engine)
 - **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
-- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices), `trigger_event` (**no-op**).
-- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
+- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices, or fire `at_voice` seconds into one), `trigger_event` (**no-op**).
+- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
 - **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
 
 SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share one); 41 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
@@ -310,9 +310,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - About 198 Act 1 views and 123 points. The 40 non-`act1` views are drafts of later acts.
 - **Characters:** the hunter-drone patrol and the Curator; the Keth-Vari is telepathic, and its kindness gives the helmet.
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
-- **Panel round 3:** red. Builder 7.0, Critic 7.6, the rest ready.
+- **Panel round 8:** red, average 7.82 (round 6: 7.42). Critic 8.0, Veteran 8.3 and Casual 7.9 (both ready), Builder 7.9, Art and Sound 7.7, AI Agent 7.1. What holds it back is mostly the owner's: voices after the Stasis Hold, the open-vent painting, a leap-and-fall sheet.
 - **Open work:**
-  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; across the gap → shaft is soft-lock-proven, start → gap still too big to finish (round 6 fixes, docs/HISTORY.md);
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; the scalpel → the shaft is soft-lock-proven in four legs (`make.py prove`), the wake-up → the scalpel leg still too big to finish; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
   - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.
@@ -322,8 +322,14 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 3:** yellow. Four of five ready. Art and Sound waits on two owner pictures: the lid lining and a half-open lid.
-- **Also with the owner:** new voice lines.
+- **Panel round 11 (Dec 2026):** red, average 7.78 (Critic 7.8, Veteran 8.1, Casual 8.3, Builder 7.9, Art and Sound 7.8, AI Agent 6.8).
+- **Round 11 agent fixes (awaiting the panel's re-review):**
+  - The magnet and the fishing rod answer on the lantern, lamp and tin soldiers; the key on the crack and the drawing on the teddy, boat and lid answer too; the shelf Look no longer says "magnets pick up metal".
+  - The lock: keys in the painted layout, prompt "Copy Grandpa's balloons!", a three-rung miss ladder (a word, the first balloon, look again) that the ? climbs too.
+  - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
+  - No close-up repeats (short take and thanks cut from existing takes); the drawing item points to the writing on its back.
+  - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour); `advkit.refs.true_size(scale_at=)`.
+- **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the shelf-reach and petting poses (true-size references `sprites/raw/ref_shelf_reach.png`, `ref_pet_biscuit.png`), real foley.
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
@@ -332,9 +338,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** soft-lock-proved in `dev_skip` milestones.
-- **Panel round 3:** red. Builder 7.6 and Art and Sound 7.1 hold out.
-- **Open work:** owner asks for the marsh ending, Dunleavy smoking, the guards from behind, re-prompts, and voices for the other guards.
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; the night after the shower day → drop day (Dunleavy paid, route-neutral) → win is exhaustive, but the four segments from the start to that night hit the 15 M cap: bounded, not proved (the day loop lets the player put each step off for days).
+- **Panel round 7:** red, average 7.75 (self-scored: Critic 8.0, Veteran 8.0, Casual 8.0, Builder 7.8, Art and Sound 7.7, AI Agent 7.0).
+- **Open work:** agent: a search that doesn't multiply free day-loop branches (the shortcuts alone can't finish the first four segments); owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
 
 ### Waiting on the owner's go (Dec 2026)
 - **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
@@ -397,7 +403,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
   - Keep the cues in the scenario's `voice_cues*.json`.
   - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
-- Loudness: voices -16 LUFS, effects about -18, room beds about -20, radio Control lines -25.5. Use measure → gain → limiter. ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips (`tools/chiptune.py` does it right).
+- Loudness: one table, `tools/advkit/audio.py` `TARGETS` (the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds about -20 alone (about -30 under music, so the music leads), footsteps -24, radio Control lines -25.5, each checked as heard (file LUFS + the player's playback volume) by `python3 tools/advkit/audio.py --check scenario.json`. Master with `advkit.audio.master` (measure → gain → limiter). ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips.
 - Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
 - Never ship a silent game: stand-in music and beds go in with the rooms.
 - `.gitignore` once hid `audio/voice/*.mp3`, so finished clips never reached GitHub. The validator now errors on any used file that git ignores.
@@ -411,7 +417,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Delays apply at once.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 7000000` and a big heap (`make.py prove`).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation needs `--max 15000000`, `--jobs 3` and about 14 GB (`make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
@@ -526,7 +532,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 #   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
-node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --max 7000000   # --order start,2,1,0  --jobs 2
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
 
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones

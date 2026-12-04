@@ -38,6 +38,10 @@ describe('The Harvest: the helmet is the Keth-Vari\'s gift', () => {
     const e = intoVents(true);
     expect(e.getInventoryIds().includes(HELMET)).toBe(true);
     expect(e.getFlags().keth_gave_helmet).toBe('true');
+    // worn: the item's wearable, drawn on each frame's head anchor (no duplicate helmet sheets)
+    const worn = e.getEquippedOverlays().find((o) => o.itemId === HELMET);
+    expect(worn?.overlay.anchor).toBe('head');
+    for (const set of ['idle', 'walk', 'talk']) expect(scenario.character!.sprite_sets[set].anchors?.head?.length).toBeGreaterThan(0);
     toGasChamber(e);
     e.interact(GAS_WEST, 'move');
     expect(e.isGameOver()).toBe(false);
@@ -47,6 +51,7 @@ describe('The Harvest: the helmet is the Keth-Vari\'s gift', () => {
     expect(e.currentViewId).toBe('act1_v6_warren_ledge');
     expect(e.getInventoryIds().includes(HELMET)).toBe(false);
     expect(e.getFlags().helmet_torn).toBe('true');
+    expect(e.getEquippedOverlays()).toHaveLength(0);
   });
 
   it('an unkind player crosses the gas in a lull', () => {

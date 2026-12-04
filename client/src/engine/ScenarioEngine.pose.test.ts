@@ -57,6 +57,18 @@ describe('play_pose', () => {
     expect(e.getFlags().sat).toBe('true');
   });
 
+  it('getPoseFeet: where the pose figures being shown stand (the subtitles keep clear of them)', () => {
+    const e = new ScenarioEngine(scenario());
+    expect(e.getPoseFeet()).toEqual([]);
+    e.interact('horse', 'hand');
+    expect(e.getPoseFeet()).toEqual([{ x: 0, y: 0 }]);          // the ride only, not its `also` scenery
+    vi.advanceTimersByTime(6000);
+    expect(e.getPoseFeet()).toEqual([]);
+    e.interact('chair', 'hand');
+    vi.advanceTimersByTime(800);
+    expect(e.getPoseFeet().length).toBe(1);                     // one step at a time
+  });
+
   it('a single pose with also: both show, both go', () => {
     const e = new ScenarioEngine(scenario());
     e.interact('horse', 'hand');

@@ -29,8 +29,8 @@
  },
  {
   "do": "closewidget",
-  "within": 5000,
-  "text": "Look on the locked door opens the colour lock 3 s later: she steps away"
+  "within": 9000,
+  "text": "Look on the locked door opens the colour lock once her line is said: she steps away"
  },
  {
   "do": "interact",

@@ -89,15 +89,19 @@ off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today
 
 ## Items, deaths, score
 
-32 items and 7 combinations: thread + pawn, line + bent spork, radio + toothpaste, cleaned radio + foil, wet paper +
-soap, blank head + hair, blades + sheet strip.
+34 items and 7 real combinations: thread + pawn, line + bent spork, radio + toothpaste, cleaned radio + foil, wet paper +
+soap, blank head + hair, blades + sheet strip (four more pairings only answer with a line, such as toilet paper + soap:
+"wet it first").
 
-8 deaths, each warned first and each undone with Undo: Beep Beep (kitchen steel through the detector), Count Off (an
-empty bunk at the 2 a.m. count), Extended Stay (telling Kroll what you think of him), Food Fight (Tank's cornbread),
-Lights Out, Permanently (a spork near the live light), Lights, Camera, Lockdown (flashing the mirror while the camera
-watches), Ring of Steel (sawing with nobody covering the noise), Steam Bath (the right-hand tunnel). The win is "Free".
+10 deaths, each warned first and each undone with Undo: Bed Check (on your feet when Kroll's night light comes round), Count Off (an empty bunk at
+the 2 a.m. count), Beep Beep (kitchen steel through the detector), Extended Stay (telling Kroll what you think of him),
+Food Fight (Tank's cornbread), Lights Out, Permanently (a spork near the live light), Lights, Camera, Lockdown (flashing
+the mirror while the camera watches), Ring of Steel (sawing with nobody covering the noise), Shakedown (the shower
+mirror down your jumpsuit the morning after it goes missing), Steam Bath (the right-hand tunnel). The win is "Free".
 
-Score: 30 points for the main steps and a few extra kindnesses.
+Score: 34 points for the main steps and a few extra kindnesses. The shortest honest route scores 31: giving Shoes's radio
+to Ruiz instead of back to Shoes costs the stamps' three points, Gus says so before he hands it over, and the win card
+names the missed points.
 
 ## Look and sound
 
@@ -109,7 +113,7 @@ Pictures still needed, from the review panel (steps with prompts and every refer
 https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"; the true-size references are in
 `art_refs/`, made by `scripts/make_art_refs.py`):
 
-- **P1. The ending:** the outfall at dawn, a new last room (`outfall`) so the win shows Gus out, not the dark chase.
+- **P1. The ending:** done. The owner's marsh at dawn is the last room (`marsh`) and the win card's picture.
 - **P2. Gus at the end:** crawling out, standing up, holding the bread king up for the drone (5 frames).
 - **P3. Caught:** one death-screen picture, Kroll's flashlight on Gus in the night cell, for every capture death.
 - **P4. The showers:** Dunleavy and Kroll seen from behind, talking money behind the bars (replaces `shower_guards`).
@@ -119,33 +123,34 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
 FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesised by `scripts/make_audio.py` with
 `tools/sfx.py`. The music is five cues written as song files in `audio/songs/` and played by AdLib-style FM voices
-(`tools/chiptune.py`). No voices yet: the script audit and the recording plan come first.
+(`tools/chiptune.py`).
+
+Voices (Eleven v4, one take per line, cues in `scripts/voice_cues.json`, installed by `scripts/install_voice.py`): Gus is
+"Jerry B.", Preacher speaks up the pipe with a pipe treatment. 297 clips at -16 LUFS cover the cell by day and night
+almost entirely; the yard, showers, chow hall and tunnel are still mostly unvoiced (532 of 831 lines, 64%:
+`python3 tools/advkit/voice.py --report scenarios/isolation/scenario.json` lists them). Six more takes (the win line
+and five payoff lines) are recorded and wait for the owner's go.
 
 ## Proof
 
-- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 1 warning (the `dev_skip` testing
-  shortcuts, which come out before release).
-- The whole game is too big for one soft-lock search, so it is proven in four milestones (commands in
-  `scripts/README.md`, or `python3 scripts/make.py prove`). Since the day loop, the chow hall and the panel rounds
-  grew the game, the first two milestones no longer finish: they stop at their state cap with 0 soft-locked among the
-  states whose whole future was explored (a lower bound, not a proof). Splitting each of them at a mid-point
-  `dev_skip` would make them exhaustive again.
-
-  | Milestone | States | Soft-locked | Shortest |
-  | --- | --- | --- | --- |
-  | The start to the kite read (chow hall excluded) | 30,000,003 (capped) | 0 | 9 actions |
-  | "Skip: kite read" to the order sent | 7,000,001 (capped) | 0 | 6 actions |
-  | "Skip: plan sent" to Dunleavy bribed | 3,421,728 (exhaustive) | 0 | 10 actions |
-  | "Skip: drop day" to the win | 1,019,473 (exhaustive) | 0 | 19 actions |
-
-- The playthrough (`python3 scripts/make.py play`) plays a 159-step route from the first line to the win through the
-  real game with no route errors.
+- `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.
+- The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
+  shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
+  from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
+  "Proving it can be finished". The last two segments (the night after the shower day to drop day, drop day to the
+  win) are exhaustive with 0 soft-locked. The first four stop at the 15 M cap with 0 soft-locked among the states whose
+  whole future was explored: a lower bound, not a proof. Before Preacher's answer the shower block's makings stay put
+  (the soap, the hair and the mirror: "no use for one. Yet."), which keeps those segments smaller and the plan clearer.
+- The playthrough (`python3 scripts/make.py play`) plays the whole route from the first line to the win through the
+  real game with no route errors, waiting through every line the player must hear.
 
 ## Status
 
-All the art is in. The script has been through a three-lens audit (story, every line, text against logic) and the
-first round of the five-persona review panel. Open: the panel's round-one fixes, voices, real recordings for the
-synthesised effects. Remove `setting.dev_skip` before release.
+All the art is in, the marsh ending included. The script has had a three-lens audit (story, every line, text against
+logic) and five rounds of the six-persona review panel (results in `reviews/isolation/`, live on the Adventure Progress
+dashboard). Open, all with the owner: voices for the rooms outside the cell, the shower guards and Dunleavy seen from
+behind, real recordings for the synthesised effects. `setting.dev_skip` stays for the proof; `pack-scenario.mjs` leaves
+it out of the package.
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:
 https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN (history; this package doesn't need it).

@@ -1,6 +1,9 @@
 {
   "Left to right, just like reading! Grandpa's going to be so proud.": "audio/voice/door_proud.mp3",
   "Wait! There was a drawing in the chest lid. I should look at it!": "audio/voice/drawing_missed.mp3",
+  "I'll take it with me.": "audio/voice/drawing_take_along.mp3",
+  "\"Thank you, Grandpa!\"": "audio/voice/drawing_thanks.mp3",
+  "I unpin Grandpa's drawing.": "audio/voice/drawing_unpin_head.mp3",
   "Red... yellow... blue... green! I press the door's buttons in that order.": "audio/voice/hint_colours.mp3",
   "I click my magnet in my Items, then my yo-yo. I can tie them together!": "audio/voice/hint_combine.mp3",
   "I click my fishing rod, then the crack. Time to go fishing!": "audio/voice/hint_fish.mp3",
@@ -10,5 +13,6 @@
   "Guessing is tricky. The star chest is locked... maybe the shiny thing in the crack is its key!": "audio/voice/lock_guess_shut.mp3",
   "Let me look at Grandpa's drawing again. The balloons go from left to right!": "audio/voice/lock_look_again.mp3",
   "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!": "audio/voice/lock_no_clue.mp3",
-  "Hmm... I'll go one balloon at a time, starting on the left!": "audio/voice/lock_one_at_a_time.mp3"
+  "Hmm... I'll go one balloon at a time, starting on the left!": "audio/voice/lock_one_at_a_time.mp3",
+  "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.": "audio/voice/win_cocoa.mp3"
 }

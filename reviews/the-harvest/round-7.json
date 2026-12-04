@@ -1,0 +1,367 @@
+{
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-04",
+  "commit": "0ad8f4d",
+  "round": 7,
+  "status": "red",
+  "why": "Round 7 (average 7.62): Veteran 8.2 and Casual 7.8 say ready; Critic 7.9, Builder 7.6, Art and Sound 7.4 and AI Agent 6.8 hold out. The pilot is silent after the Stasis Hold, the pixel sprites aren't lit like their rooms, four browser suites drifted red after the last round, and the start-to-gap leg is unproved.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.9,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Almost an 8: Dana is set up on the spacewalk, the Keth-Vari now reads the Choir's name from his head and welcomes him back, and the title lands with weight; but a voiced opening that falls silent in the corridor still makes the middle of the floor feel like reading.",
+      "improvements": [
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        },
+        {
+          "title": "Pay off the dead predecessor before the vent",
+          "detail": "One line when he finds the shaft bones with the ring in his pocket, tying Okafor's seven marks to his own count, so the floor ends on the human thread, not only the exit.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Okafor's thread (the lab scrawl, the morgue tag, the ring) never closes on the first floor: the pilot doesn't say what it means to him before he goes down.",
+          "where": "act1_ventilation_shaft (vent_old_remains) or the corridor vent_cover_open Look",
+          "fix": "One line when he finds the shaft bones with the ring in his pocket, tying Okafor's seven marks to his own count, so the floor ends on the human thread, not only the exit."
+        },
+        {
+          "title": "Let the hunter drone have one line of character",
+          "detail": "Give the drone a Look line with personality (it hums the same three notes) in shared.py, so its death card's joke is set up.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The drones are only a ticking sound and a death card; one Look line that is funny-creepy would make them a presence.",
+          "where": "hunter_patrol / lab_hunter_drone look",
+          "fix": "Give the drone a Look line with personality (it hums the same three notes) in shared.py, so its death card's joke is set up."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.2,
+      "potential": 8.6,
+      "ready": true,
+      "verdict": "Yes: the chain is fair and clued (the reader no longer eats the fluid, the shopping list shows on the first Look, the keypad's first miss points at the tag), deaths warn and Undo; the one rough edge is the post-alarm corridor drone, which kills on the first catch with no hint.",
+      "improvements": [
+        {
+          "title": "Give the alarm drone a first-catch grace and a hint",
+          "detail": "Wrap its on_caught in a once-only grace (like drone_grace) and add a patrol_near hint: 'go down the open vent, now'.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "After the override the corridor drone kills on its first catch, and no hint answers while it ticks near; the other drone lets the first catch go.",
+          "where": "shared.py PATROLS alarm_corridor_drone; containment_corridor.py hints",
+          "fix": "Wrap its on_caught in a once-only grace (like drone_grace) and add a patrol_near hint: 'go down the open vent, now'."
+        },
+        {
+          "title": "Answer Use of the strap on the gap",
+          "detail": "A specific line: 'A strap alone won't catch on anything. It needs something on the end.'",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Using the plain strap (no hook yet) on the railing should say what's missing, not a generic line.",
+          "where": "platform_gap use_item restraint_strap",
+          "fix": "A specific line: 'A strap alone won't catch on anything. It needs something on the end.'"
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.8,
+      "potential": 8.4,
+      "ready": true,
+      "verdict": "Yes: the spacewalk teaches the controls, the hint ladder nudges then answers, and the Keth-Vari's box now stays in its room; I'd play on tomorrow, though the silent pilot after the first room makes it feel longer than it is.",
+      "improvements": [
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        },
+        {
+          "title": "Make the corridor's footsteps tell you where you are",
+          "detail": "Soft footsteps on the organic floors (audio/steps/soft_step_*), metal elsewhere.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Every room sounds the same underfoot; soft steps in the living rooms would make the ship feel alive from the first click.",
+          "where": "Stasis Hold and Feeding Station walk_area",
+          "fix": "Soft footsteps on the organic floors (audio/steps/soft_step_*), metal elsewhere."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 7.6,
+      "potential": 8.5,
+      "ready": false,
+      "verdict": "Closer: the opening now stages on sequence beats, make.py check carries the showcase bar, voice coverage and a pack gate, and FEATURES.md maps every moment. Not yet a clean package: four of the eleven browser suites fail after the last round's changes, dead view keys remain, and the start-to-gap leg is still unproved.",
+      "improvements": [
+        {
+          "title": "Bring the browser suites back to green",
+          "detail": "Wait for the set pieces in the tests (a talkChoose helper in lib.cjs that waits for the choice box), update the barrier line the prisoner test reads, and re-run run-all.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "alarm, rope, prisoner and features fail: the set pieces and the Keth-Vari's first talk now wait for their lines, and the tests act at once. A builder running run-all sees red on the showcase.",
+          "where": "scripts/playthrough/alarm.cjs, prisoner.cjs, features.cjs, rope.cjs, lib.cjs",
+          "fix": "Wait for the set pieces in the tests (a talkChoose helper in lib.cjs that waits for the choice box), update the barrier line the prisoner test reads, and re-run run-all."
+        },
+        {
+          "title": "Prove the start-to-gap leg in pieces",
+          "detail": "Add the three legs (wake-up → scalpel, scalpel → line, line → across the gap) to MILESTONES and record the results.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "dev_skip 6 and 7 split the leg but make.py prove still doesn't run it, so the first ten minutes have no proof on record.",
+          "where": "scripts/make.py MILESTONES",
+          "fix": "Add the three legs (wake-up → scalpel, scalpel → line, line → across the gap) to MILESTONES and record the results."
+        },
+        {
+          "title": "Delete the dead room_animation keys",
+          "detail": "Drop the key from the room modules.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nine first-floor views carry room_animation, which nothing reads; the validator warns on every run.",
+          "where": "scripts/first_floor/*.py",
+          "fix": "Drop the key from the room modules."
+        },
+        {
+          "title": "Name the painted cut-out scale once",
+          "detail": "A PAINTED constant in _kit.py, with a comment saying why.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "scale=0.6977 (960/1376) is repeated on six cut-outs.",
+          "where": "scripts/first_floor/containment_corridor.py, security_hub.py",
+          "fix": "A PAINTED constant in _kit.py, with a comment saying why."
+        },
+        {
+          "title": "FEATURES.md: name the module, not 'by hand'",
+          "detail": "Replace each 'by hand' with the first_floor module that declares it.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The Built-by column says 'by hand' for generated rows.",
+          "where": "scenarios/the-harvest/FEATURES.md",
+          "fix": "Replace each 'by hand' with the first_floor module that declares it."
+        },
+        {
+          "title": "Turn the baked tricks into engine features",
+          "detail": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable.",
+          "gain": 0.3,
+          "effort": "L",
+          "needs_owner": false,
+          "summary": "The override's pulse (baked halo sheet), the rope's 16 drawn frames, the hook behind the rail and the duplicated helmet sheets remain unreproducible from the docs.",
+          "where": "ENGINE_PURITY_PLAN E5 to E8",
+          "fix": "Engine features for a sprite pulse, a drawn line, an occluding foreground mask and a head-following wearable."
+        },
+        {
+          "title": "Shrink the package",
+          "detail": "WebP for the intro stills and the large sprite sheets, mono beds; lower the budget as it shrinks.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "52.5 MB packed; the gate was set just above today's size instead of a diet.",
+          "where": "pack.json, PACK_BUDGET_MB",
+          "fix": "WebP for the intro stills and the large sprite sheets, mono beds; lower the budget as it shrinks."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "The rope crossing now holds the line and the Hold's timed beats have sounds, but the pixel sprites are still drawn at full brightness in dim rooms, every floor clanks like metal, and the open vent and the pilot's silence still read as unfinished.",
+      "improvements": [
+        {
+          "title": "Paint the open corridor vent into the floor",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": true,
+          "summary": "When the alarm opens the corridor vent, the hole is a flat red rectangle with a grey slab pasted beside it; it looks like a placeholder in an otherwise rich painting.",
+          "where": "Containment Corridor, alarm state (vent_cover_open.png plus the red glow box over backgrounds/act1_containment_corridor.webp).",
+          "fix": "- Owner: one masked Nano Banana edit of the corridor painting (prompt below).\n- Agent: merge only the magenta area into the original with scripts/merge_bg_edit.py, install it as a lighting/background variant for the vent-open state, delete the red box and the slab sprite, and screenshot the alarm state next to the hero.",
+          "prompt": "Edit the attached corridor painting. Repaint ONLY the magenta area; keep every other pixel exactly as it is, same gouache brushwork, same palette, same lighting. In the magenta area paint an open floor vent: the riveted grate has been wrenched off its bolts and lies tilted against the left edge of the hole, half on the floor grating; the square shaft drops steeply away into darkness, its ribbed organic-metal walls lit from below by a deep red emergency glow that spills up onto the lip and the nearest floor grating. The hole is drawn in the same perspective as the floor around it, its far edge narrower than its near edge. No people, no living creatures, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
+          "attach": [
+            {
+              "label": "The magenta mask (attach this as the picture to edit)",
+              "path": "backgrounds/edit_masks/act1_containment_corridor_vent_masked.png",
+              "role": "attach"
+            },
+            {
+              "label": "The current corridor painting, for style",
+              "path": "backgrounds/act1_containment_corridor.webp",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the alarm state",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r6/tour/04-corridor-alarm-vent-open.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the result into this chat; the agent merges only the masked area with merge_bg_edit.py, wires it to the vent-open state and removes the pasted red box.",
+          "detail": "The open vent is the payoff of the whole floor (the alarm, the drones, the escape) and it is the least finished-looking thing on it: a hard-edged red rectangle and a flat slab, no perspective, no light spill. The mask already exists (made from an earlier version of the painting, but only the magenta area is merged, so it still works)."
+        },
+        {
+          "title": "Light the sprites like their rooms",
+          "detail": "Set a per-room sprite_filter (brightness 0.8-0.88, a little less saturation, a warm cast in the corridor and shaft) and opt the painted cut-outs and glowing things out with filter 'none'.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hero, the drones, the cat and the Keth-Vari are drawn at full brightness and saturation on paintings that average about 45/255; they look pasted on.",
+          "where": "Every first-floor view: view.sprite_filter",
+          "fix": "Set a per-room sprite_filter (brightness 0.8-0.88, a little less saturation, a warm cast in the corridor and shaft) and opt the painted cut-outs and glowing things out with filter 'none'."
+        },
+        {
+          "title": "Soft footsteps on the organic floors",
+          "detail": "walk_area.footsteps: the soft_step set.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The first steps the player hears are metal on a living floor.",
+          "where": "Stasis Hold, Feeding Station",
+          "fix": "walk_area.footsteps: the soft_step set."
+        },
+        {
+          "title": "Stage the gap death with a real leap and fall",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "Jumping the gap, the pilot glides on his walk frame and then sinks upright on the rope frame; mid-fall he looks like he is standing in the pit.",
+          "where": "Stasis Hold, platform_gap 'hand' death sequence (traverse with sprite_set walk, then rope).",
+          "fix": "- Owner: one leap-and-fall pose sheet (prompt below).\n- Agent: key it (process-chromakey-sprite.mjs, --padding 0 --threshold 110), add sprite set 'fall' with the same frame height as idle, and use play_pose / traverse with sprite_set 'fall' for both beats; add a short visual_cue shake on the drop sound.",
+          "prompt": "VGA pixel-art sprite sheet, 1990s Sierra King's Quest V style, of the exact man in the attached reference sheets: same face, beard, hair, olive work shirt with the red shoulder patch, grey trousers, brown boots, same pixel size and palette as the attached walk sheet. Four frames in one row, evenly spaced, each the same height as one frame of the walk sheet, seen from the side facing right: 1) crouched, about to leap; 2) mid-leap, body stretched forward, arms reaching ahead; 3) falling, arms flung up, legs bent, mouth open; 4) falling further, tumbling backwards, arms and legs splayed. Pure #0000FF background, no blue anywhere on the man, no cast shadow, no ground line, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini)",
+          "attach": [
+            {
+              "label": "The pilot from the side (model sheet)",
+              "path": "intro/reference/player_side.png",
+              "role": "attach"
+            },
+            {
+              "label": "His walk sheet (true size and palette)",
+              "path": "sprites/character_walk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: mid-fall",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/panel/harvest-r6/tour/03-death-gap-jump-midfall.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the sheet into this chat; the agent keys, trims and wires it as the 'fall' set and re-shoots the death.",
+          "detail": "This is the first death most players will see. It is well written and voiced; only the picture undersells it."
+        },
+        {
+          "title": "Voice the first floor's main path (owner's go: ElevenLabs credits)",
+          "detail": "advkit voice --report: the corridor 0/82, the lab 1/66, the hub 1/66, the morgue 1/47, the archive 1/41, the shaft 0/25, against the Stasis Hold's 50/81. After a voiced opening and first room the pilot goes silent for the rest of the floor. The 15 recorded takes wait for the owner's go; the main-path lines (each room's first Look, the puzzle payoffs, the hint nudges) are the next batch.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "From the corridor on, the pilot who talked all through the opening goes silent: it becomes a game you read.",
+          "where": "act1_containment_corridor, act1_processing_lab, act1_security_hub, act1_morgue, act1_specimen_archive, act1_ventilation_shaft",
+          "fix": "- Owner: say go for the 15 recorded takes and for one batch of about 60 main-path lines in 'Brian' (Eleven v4, one take per line, cues in scripts/voice_cues_upstairs.json).\n- Agent: installs them with scripts/install_voice_takes.py and advkit voice, rebuilds, and checks coverage with make.py check.",
+          "prompt": "Go ahead: install the 15 recorded takes, and record the first floor's main-path lines in Brian (one take per line, Eleven v4, cues from voice_cues_upstairs.json).",
+          "prompt_label": "Your go-ahead (say this in chat)",
+          "attach": [],
+          "result": "The agent records, installs and rebuilds; nothing else to do."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 6.8,
+      "potential": 7.8,
+      "ready": false,
+      "verdict": "Better: talk that roams is now a lint, the play harness fails on an open dialogue, the voice report works and make.py check runs the showcase bar. A fresh agent would still miss that its browser suites drifted (nothing runs them in check), would leave first-floor hunt-fairness warnings standing, and could not prove the first ten minutes.",
+      "improvements": [
+        {
+          "title": "Make conversation waits part of the harness",
+          "detail": "A talkChoose(g, id, text) helper that dismisses and re-asks until the choice box shows the option; use it everywhere.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Four Harvest suites broke the moment conversations started waiting for their lines; the shared harness has no 'talk and choose' helper, so every test hand-rolls a click that races the beats.",
+          "where": "scenarios/the-harvest/scripts/playthrough/lib.cjs; tools/playthrough/common.cjs",
+          "fix": "A talkChoose(g, id, text) helper that dismisses and re-asks until the choice box shows the option; use it everywhere."
+        },
+        {
+          "title": "Hold the first floor to the fair-hunt lint",
+          "detail": "Grace and hint for the alarm drone; then the first floor passes the fair-hunt lint clean.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The validator's fair-hunt checks flag the alarm drone (no hint, kills on first catch), and an agent copying this showcase learns to ignore them.",
+          "where": "shared.py, containment_corridor.py",
+          "fix": "Grace and hint for the alarm drone; then the first floor passes the fair-hunt lint clean."
+        },
+        {
+          "title": "Prove the first ten minutes",
+          "detail": "Run and record 3→6, 6→7, 7→4.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The leg every player plays has no proof; the dev_skip split exists but isn't wired.",
+          "where": "scripts/make.py MILESTONES",
+          "fix": "Run and record 3→6, 6→7, 7→4."
+        },
+        {
+          "title": "Add a floor-decal helper",
+          "detail": "decal(img, floor_quad) that warps a flat picture onto the floor's perspective, with a test.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Flat things on the floor (the cage scratches) were redrawn after review to lie in perspective; nothing helps an agent get it right first.",
+          "where": "tools/advkit/sprites.py",
+          "fix": "decal(img, floor_quad) that warps a flat picture onto the floor's perspective, with a test."
+        },
+        {
+          "title": "Document the one-module-per-room generator",
+          "detail": "A short section with the layout and the drift check.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "build_first_floor.py's merge-by-id and --check drift test is what made the first floor generated; the agent guide never mentions it.",
+          "where": "SKILL.md, Build Scripts",
+          "fix": "A short section with the layout and the drift check."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Light the sprites like their rooms (sprite_filter per room)",
+    "Bring the four failing browser suites back to green",
+    "Prove the start-to-gap leg in three pieces"
+  ],
+  "owner_asks": [
+    "Paint the open corridor vent into the floor (Art and Sound): see its card for the pictures and prompt",
+    "Stage the gap death with a real leap and fall (Art and Sound): see its card",
+    "Voice the first floor's main path (owner's go: ElevenLabs credits)"
+  ]
+}

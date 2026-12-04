@@ -79,8 +79,8 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
     if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the drawer's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
     console.log('ok   Hand walks to the drawer, then the key card message'); await L.dismiss(g); }
   // the helmet (the Keth-Vari's gift in the vents) worn here only to test its sprite sets
-  await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'set_character', sprite_set: 'idle_helmet' }]));
-  await g.p.waitForTimeout(200);
+  await L.dismiss(g); await g.p.waitForTimeout(600); await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'set_character', sprite_set: 'idle_helmet' }]));
+  await L.dismiss(g); await g.p.waitForTimeout(800);
   { const f = await feet(); if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite with the helmet on is ${f.set}`); else console.log('ok   helmet sprite on'); }
 
   // 2. Helmet walk cycle

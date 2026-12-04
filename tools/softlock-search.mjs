@@ -24,7 +24,11 @@
  *   --no-layers        Don't search layer by layer (see "Memory" below; same result, more memory)
  *   --progress <n>     Report progress on stderr every n expanded states (default 1,000,000)
  *   --goal skip:N      The state setting.dev_skip N sets up: its flags, object states and items, in its view (the goal
- *                      of one milestone segment; facts no effect in the game can ever set are left out, with a note)
+ *                      of one milestone segment; facts no effect in the game can ever set are left out, with a note).
+ *                      An item fact also holds while the player has what the item turns into (a combination's
+ *                      result, or an item an effect list adds where it removes this one: the fixed radio for the
+ *                      broken one, the stamp book it was traded for) or has spent it (a flag set where it is
+ *                      removed, as a bribe sets "bribed"): the order a player makes things in is not a milestone
  *   --milestones       Prove the game in milestones with one command: the setting.dev_skip shortcuts in order (see
  *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
  *                      last one to --goal (default win). Every segment is its own child process with this one's heap
@@ -39,7 +43,9 @@
  *                      where the hint names none of the things the route does next in that view ("off-route"), or
  *                      keeps pointing at work just done although the step changed the state ("stale"). Markdown, to the
  *                      file if one is given. With --milestones: one trail per segment.
- *   --summary-json <f> Also write the result as JSON (used by --milestones)
+ *                      In a voiced game it also lists the lines said on the route that have no voice ("Unvoiced lines on
+ *                      the route"; the validator warns on them for metadata.audience "young").
+ *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -135,11 +141,54 @@ function skipFacts(i) {
   return { facts, dropped, engine: e };
 }
 function factKey(f) { return f.kind === 'item' ? `item:${f.name}` : f.kind === 'view' ? `view:${f.name}` : `${f.kind}:${f.name}=${f.value}`; }
+/** What each item turns into (combinations; effect lists that remove it and add another, or transform it) and the
+ *  flags that say it was spent (set in an effect list that removes it), transitively: a milestone's item fact holds
+ *  while any of them does, so making the hook line before the shortcut's moment doesn't count as missing the line. */
+const LATER = (() => {
+  const next = new Map(), spent = new Map();
+  const link = (m, a, b) => { if (a === b) return; (m.get(a) || m.set(a, new Set()).get(a)).add(b); };
+  for (const c of scenario.combinations || []) if (c.consumes !== false) for (const i of c.items || []) link(next, i, c.result);
+  const walk = (x) => {
+    if (Array.isArray(x)) {
+      const rem = x.filter((e) => e && e.type === 'remove_item').map((e) => e.item);
+      for (const e of x) {
+        if (!e || typeof e !== 'object') continue;
+        if (e.type === 'transform_item' && e.item && e.into) link(next, e.item, e.into);
+        for (const r of rem) {
+          if (e.type === 'add_item') link(next, r, e.item);
+          if (e.type === 'set_flag' && e.flag) link(spent, r, `${e.flag}=${e.value ?? 'true'}`);
+        }
+      }
+      x.forEach(walk); return;
+    }
+    if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') walk(y);
+  };
+  walk(scenario);
+  const out = new Map();
+  const close = (item) => {
+    if (out.has(item)) return out.get(item);
+    const r = { items: new Set([item]), flags: new Set() };
+    out.set(item, r);
+    const todo = [item];
+    while (todo.length) {
+      const it = todo.pop();
+      for (const f of spent.get(it) || []) r.flags.add(f);
+      for (const n of next.get(it) || []) if (!r.items.has(n)) { r.items.add(n); todo.push(n); }
+    }
+    return r;
+  };
+  return close;
+})();
 function factHolds(f, e) {
   switch (f.kind) {
     case 'flag': return e.flags[f.name] === f.value;
     case 'state': return e.objectStates[f.name] === f.value;
-    case 'item': return e.inventory.includes(f.name);
+    case 'item': {
+      const later = LATER(f.name);
+      for (const it of later.items) if (e.inventory.includes(it)) return true;
+      for (const fv of later.flags) { const k = fv.indexOf('='); if (e.flags[fv.slice(0, k)] === fv.slice(k + 1)) return true; }
+      return false;
+    }
     default: return e._currentViewId === f.name;
   }
 }
@@ -168,9 +217,13 @@ else if (gKind === 'skip' || gKind === 'milestone') {
   const { facts, dropped } = skipFacts(i);
   goalFacts = facts;
   goal = e => facts.every(f => factHolds(f, e));
-  goalVars = facts.filter(f => f.kind !== 'view').map(f => (f.kind === 'item' ? 'item:' : f.kind + ':') + f.name);
+  goalVars = facts.filter(f => f.kind !== 'view').flatMap(f => (f.kind !== 'item' ? [f.kind + ':' + f.name]
+    : [...[...LATER(f.name).items].map((it) => 'item:' + it), ...[...LATER(f.name).flags].map((fv) => 'flag:' + fv.slice(0, fv.indexOf('=')))]));
   console.log(`goal: the state of setting.dev_skip ${i} "${DEV_SKIPS[i].label || ''}": ${facts.length} facts (${facts.map(factKey).join(', ')})`);
   if (dropped.length) console.log(`  left out of the goal (no effect in the game ever sets them, so only the shortcut can): ${dropped.map(factKey).join(', ')}`);
+  const later = facts.filter((f) => f.kind === 'item' && (LATER(f.name).items.size > 1 || LATER(f.name).flags.size))
+    .map((f) => `${f.name} (or ${[...[...LATER(f.name).items].slice(1), ...LATER(f.name).flags].join(', ')})`);
+  if (later.length) console.log(`  item facts also met by what they turn into or are spent on: ${later.join('; ')}`);
 }
 else if (gKind === 'view') { goal = e => e.currentViewId.startsWith(gRest); goalVars = []; }
 else if (gKind === 'item') { goal = e => e.inventory.includes(gRest); goalVars = ['item:' + gRest]; }
@@ -186,7 +239,7 @@ const WIDGETS = Object.fromEntries((scenario.puzzle_widgets || []).map(w => [w.i
 const openWidgetSeen = new Set();
 const widgetSolution = w => { const s = w.config?.solution; return typeof s === 'string' ? s.split('') : (s || []).map(String); };
 // --fair-keypads (on with --hint-trail unless --guess-codes): the right code is tried only once its clue flag holds, so the
-// route finds the clue the way a player must. The clue is --clue <widget>=<flag>=<value>[,…] or the best guess
+// route finds the clue the way a player must. The clue is --clue <widget>=<flag>=<value>[,…], metadata.lint.clues, or the best guess
 // (clueCandidates: a flag set where the code's keys are named, or named like a clue).
 const fairKeypads = (args.includes('--fair-keypads') || (hintTrail && !args.includes('--guess-codes'))) && !milestonesMode;
 const CLUE = new Map();   // widget id -> [flag, value]
@@ -196,6 +249,10 @@ if (fairKeypads) {
     const [f, v = 'true'] = rest.replace(/^flag:/, '').split('=');
     if (!WIDGETS[wid]) { console.error(`--clue: no puzzle widget ${wid}`); process.exit(1); }
     CLUE.set(wid, [f, v]);
+  }
+  for (const [wid, fv] of Object.entries(scenario.metadata?.lint?.clues || {})) if (!CLUE.has(wid) && WIDGETS[wid]) {
+    const [f, v = 'true'] = String(fv).replace(/^flag:/, '').split('=');
+    CLUE.set(wid, [f, v]);   // metadata.lint.clues: the scenario names its own clue flags
   }
   for (const wid of Object.keys(WIDGETS)) if (!CLUE.has(wid) && widgetSolution(WIDGETS[wid]).length) {
     const best = clueCandidates(wid)[0];
@@ -240,6 +297,7 @@ function effRW(es, r, w) {
       }
     }
     condReads(e.when, r); effRW(e.then, r, w); effRW(e.else, r, w); effRW(e.effects, r, w);
+    for (const b of e.beats || []) effRW(b.effects, r, w);   // a sequence's beats
     for (const ch of e.choices || []) { condReads(ch.when, r); effRW(ch.then, r, w); }
   }
 }
@@ -268,7 +326,7 @@ for (const c of scenario.combinations || []) {
 // Items that can actually be obtained within scope; groups that need anything else can never fire.
 const obtainable = new Set();
 {
-  const grants = es => { const out = []; for (const e of es || []) { if (e.type === 'add_item') out.push(e.item); if (e.type === 'transform_item') out.push(e.into); out.push(...grants(e.then), ...grants(e.else), ...grants(e.effects)); for (const ch of e.choices || []) out.push(...grants(ch.then)); } return out; };
+  const grants = es => { const out = []; for (const e of es || []) { if (e.type === 'add_item') out.push(e.item); if (e.type === 'transform_item') out.push(e.into); out.push(...grants(e.then), ...grants(e.else), ...grants(e.effects)); for (const b of e.beats || []) out.push(...grants(b.effects)); for (const ch of e.choices || []) out.push(...grants(ch.then)); } return out; };
   const sources = [];
   for (const o of scenario.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) sources.push([it.item, grants(it.then)]);
   for (const it of scenario.items) for (const x of it.examine || []) sources.push([it.id, grants(x.then)]);
@@ -306,7 +364,7 @@ const coneStates = [...cone].filter(x => x.startsWith('state:')).map(x => x.slic
 const coneItems = new Set([...cone].filter(x => x.startsWith('item:')).map(x => x.slice(5)));
 // only visibilities something can change are state (the rest are constant)
 const visWritten = new Set(); for (const [, g] of groups) for (const x of g.w) if (x.startsWith('vis:')) visWritten.add(x);
-{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const ch of e.choices || []) scan(ch.then); } };
+{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
   for (const ev of scenario.events || []) scan(ev.effects); for (const m of scenario.meters || []) scan(m.on_empty); for (const v of scenario.views) scan(v.on_enter); }
 const coneVis = [...cone].filter(x => x.startsWith('vis:') && visWritten.has(x)).map(x => x.slice(4));
 if (verbose) console.log('cone:', [...cone].sort().join(' '), '\nobtainable items:', [...obtainable].sort().join(' '));
@@ -738,6 +796,7 @@ console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleStri
   (mbPerMillion !== null ? ` (${mbPerMillion.toFixed(0)} MB per million states above the ${(rss0 / 2 ** 20).toFixed(0)} MB start)` : ''));
 
 // ---- the hint trail along the shortest win ------------------------------------------
+const VOICED = voicedTexts(scenario);
 let trail = null;
 if (hintTrail) {
   trail = winPath ? hintTrailOf(winPath) : { markdown: '_No route reaches the goal, so there is no hint trail._\n', warnings: [], counts: {} };
@@ -750,6 +809,7 @@ if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   dooming: [...doom.keys()], deaths: deaths.size,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
+  routeUnvoiced: trail ? trail.unvoiced : null,
 }));
 
 /**
@@ -790,14 +850,16 @@ function hintTrailOf(labels) {
     const before = snap(e);
     e._messages = [];
     try { act[1](e); } catch (err) { diverged = `${label} (the engine threw: ${err.message})`; break; }
-    const said = (e.getMessages ? e.getMessages() : []).join(' ').replace(/\s+/g, ' ');
+    const lines = e.getMessages ? e.getMessages() : [];
+    const said = lines.join(' ').replace(/\s+/g, ' ');
     const after = e._currentViewId;
     // what the hint should be pointing at: the object and item(s) of the step, and the room a step leaves for
     const m = label.match(/^(?:LOOK|MOVE|HAND|TALK) (.+)$/), u = label.match(/^USE (\S+) ON (\S+)$/), c = label.match(/^COMBINE (\S+) \+ (\S+)$/), x = label.match(/^EXAMINE (\S+)$/);
     const objs = m ? [m[1]] : u ? [u[2]] : [], items = u ? [u[1]] : c ? [c[1], c[2]] : x ? [x[1]] : [];
     const words = wordsOf(...objs.flatMap((o) => [OBJ.get(o)?.name, o]), ...items.flatMap((i) => [ITEM.get(i)?.name, i]),
       ...(after !== view && !e._gameOver ? [VIEW.get(after)?.name] : []));
-    steps.push({ view, busy, hint, label, words, changed: snap(e) !== before, said, left: after !== view || !!e._gameOver });
+    steps.push({ view, busy, hint, label, words, changed: snap(e) !== before, said, left: after !== view || !!e._gameOver,
+      unvoiced: lines.filter((t) => !VOICED.has(norm(t))) });
   }
   // warnings, once per room and hint
   const warnings = [], once = new Set();
@@ -822,9 +884,27 @@ function hintTrailOf(labels) {
     md += `| ${i + 1} | ${cell(s.view)} | ${cell(s.busy ? '(in a dialogue or keypad)' : h)} | ${cell(s.label)} | ${s.changed ? 'yes' : ''} | ${cell(s.warn || '')} |\n`;
   });
   if (diverged) md += `\n**The replay stopped:** the route's next step "${diverged}" is not possible in the replayed game.\n`;
+  const unvoiced = [...new Set(steps.flatMap((x) => x.unvoiced))];
+  if (VOICED.size) md += `\n**Unvoiced lines on the route: ${unvoiced.length}**${unvoiced.length ? '\n' + unvoiced.map((t) => `- "${cell(short(t, 140))}"`).join('\n') : ''}\n`;
   md += `\n**Hint warnings: ${warnings.length}**${warnings.length ? ' (' + Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}\n`;
   for (const w of warnings) md += `- **${w.kind}**, step ${w.step}, \`${w.view}\`: ${cell(w.msg)}\n`;
-  return { markdown: md, warnings, counts, steps: steps.length, diverged };
+  return { markdown: md, warnings, counts, steps: steps.length, diverged, unvoiced: VOICED.size ? unvoiced : [] };
+}
+/** Every line text the scenario gives a voice somewhere (a message's, a hint's voice or nudge_voice, a combination's),
+ *  normalised. */
+function norm(t) { return String(t ?? '').replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(); }
+function voicedTexts(root) {
+  const out = new Set();
+  (function walk(x) {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'message' && x.voice && x.text) out.add(norm(x.text));
+    if (!x.type && typeof x.text === 'string' && x.voice) out.add(norm(x.text));
+    if (!x.type && typeof x.nudge === 'string' && x.nudge_voice) out.add(norm(x.nudge));
+    if (Array.isArray(x.items) && typeof x.message === 'string' && x.voice) out.add(norm(x.message));   // a combination
+    for (const v of Object.values(x)) walk(v);
+  })(root);
+  return out;
 }
 function short(t, n) { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 

@@ -27,42 +27,43 @@ Playwright with Chromium.
 
 | Step | Script | Reads | Writes |
 | --- | --- | --- | --- |
-| `build_lie_bunk.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_lie_bunk_raw.webp`, `gus_lie_bunk_closed_raw.webp` | `sprites/gus_lie_back.png` (lying along the bunk; frame 1 eyes shut). Run after `build_gus.py` |
-| `build_bunk_sit.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_bunk_getup_raw.webp` (the owner's get-up edit; only its bottom-left panel is used) | `sprites/gus_sit_edge.png`: Gus sitting on the bunk's edge, lined up on the painting by SIFT (scale + shift), read on the room's grid; the pose between lying and standing |
-| `build_bunk_refs.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `sprites/gus_lie_back.png`, `sprites/gus_idle.png` | `sprites/raw/ref_bunk_getup_{day,night}.png`: true-size 2x2 references for the owner's getting-up pose edit (lying and standing pasted at game size) |
-| `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
-| `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
-| `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | art | `build_backgrounds.py` | `backgrounds/raw/*_raw.webp`, `backgrounds/edits/` | `backgrounds/<room>.webp`: 480x270 game pixels read on the painting's own grid (`advkit.pixgrid`), drawn 4x; `MERGES` takes a box from a mask edit, `ERASE` paints out what a sprite replaces. The owner's marsh ending (`ending_marsh_raw.webp`, a coarser 384x214-cell painting) keeps its own grid via `GRID`: 384x216 drawn 5x → `backgrounds/ending_marsh.webp`, which the generator then uses for the `marsh` ending view and the win card. The slit window's close-up (`window_{day,night}_raw.webp`, 2.69 px cells, `PERIOD`) and the door window's (`door_window_{day,night}_raw.webp`, when they come) are cut to the middle 480x270 cells → `backgrounds/window_*.webp`, `door_window_*.webp`: the generator shows them on Look |
 | art | `build_floors.py` | `backgrounds/<room>.webp` (each walking room, on its 4x grid) | `backgrounds/floor_masks/<view>.png` (the open floor in magenta, flood-filled from seeds by `advkit.floors.floor_mask_from_painting`; furniture cut out by box; the night cell and the dark chase reuse the lit rooms' masks) and `scripts/floors.json` (each view's `walk_area` floor, 40 units in sideways and 14 front and back, for the generator). `--check`: exit 1 on drift or a stand point off a floor; `--compare`: against the floors in scenario.json. Run after `build_backgrounds.py` |
 | art | `build_state_sprites.py` | the rooms' raw pictures and `backgrounds/edits/` | `sprites/<state>.png`: the after-state of each mask edit (an open grille, the dummy, the open gate) |
 | art | `build_gus.py` | `sprites/raw/gus_*` | Gus's sheets: idle, walk, talk and every pose |
+| art | `build_lie_bunk.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_lie_bunk_raw.webp`, `gus_lie_bunk_closed_raw.webp` | `sprites/gus_lie_back.png` (lying along the bunk; frame 1 eyes shut). Run after `build_gus.py` |
+| art | `build_bunk_sit.py` | `backgrounds/raw/cell_day_raw.webp`, `sprites/raw/gus_bunk_getup_raw.webp` (the owner's get-up edit; only its bottom-left panel is used) | `sprites/gus_sit_edge.png`: Gus sitting on the bunk's edge, lined up on the painting by SIFT (scale + shift), read on the room's grid; the pose between lying and standing |
 | art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
 | art | `build_props.py` | `sprites/raw/*` (props, people, icons) | Dunleavy behind the gate, the camera, drone, sock, tray, shower fan and drips, shelf items, the chow hall people, `items/*.png` icons |
+| art | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
+| art | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | (kept, not built) | none | `backgrounds/raw/window_day_try1.webp` and `window_day_try2.webp` (the owner's first two window close-ups: a wide barred window, then an outline drawn over it; kept as the record of what didn't work), `backgrounds/raw/ref_slit_window_in_cell.png` and `ref_door_window_in_cell.png` (the real slit and door window cropped from `cell_day`, for the prompts) | Not read by any script and not in the game: only `*_raw.webp` names are built. |
 | (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
+| (refs) | `build_bunk_refs.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `sprites/gus_lie_back.png`, `sprites/gus_idle.png` | `sprites/raw/ref_bunk_getup_{day,night}.png`: true-size 2x2 references for the owner's getting-up pose edit (lying and standing pasted at game size) |
 | audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects and music (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
+| audio | `make_win_applause.py` | `audio/source/` (the win sting, jppi_Stu's CC BY applause) | `audio/win_applause.mp3` |
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
-| prove | `tools/softlock-search.mjs` | `scenario.json` | the four milestones below, 0 soft-locked (the first two currently stop at the state cap; see `design.md` → Proof) |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, 0 soft-locked (the first four stop at the 15 M cap; see `design.md` → Proof) |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
 ## Proving it can be finished
 
-The whole game is too big for one search (time, not memory, is the limit now), so it is proven in four milestones, three of
-them starting from a `setting.dev_skip` shortcut. A goal needs a value (`flag:bribed=true`, not `flag:bribed`).
+The whole game is too big for one search (time, not memory, is the limit now), so it is proven in milestones from the
+`setting.dev_skip` shortcuts, in one command (`make.py prove`):
 
 ```bash
-N="node --max-old-space-size=13000 tools/softlock-search.mjs scenarios/isolation/scenario.json --max 7000000"
-$N --exclude chow --goal flag:kite_read=true                    # the start to the kite read
-$N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true     # "Skip: kite read" to the order sent
-$N --from-dev-skip --dev-skip 1 --goal flag:bribed=true         # "Skip: plan sent" to Dunleavy bribed
-$N --from-dev-skip --dev-skip 0 --goal win                      # "Skip: drop day" to the win
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
 ```
 
-If a change of flags breaks a shortcut, fix the shortcut in `build_scenario.py` (`dev_skip`). Remove `dev_skip`
-before release.
+The segments run in play order (the start → 4: met Preacher → 2: kite read → 1: plan sent → 5: shower-day night → 0: drop
+day, Dunleavy paid → the win), each from one shortcut to the state the next one sets (`--goal skip:N`), the last to the
+win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
+after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026), 15 M cap: 0 soft-locked states in every segment. Exhaustive: shower-day night → drop day (2.5 M states) and drop day → the win (0.77 M states, 19 steps). Bounded, not proved (capped at 15 M with the goal reached): the start → met Preacher, met Preacher → kite read, kite read → plan sent, plan sent → shower-day night. The day loop keeps them open: a segment holds every state in which its goal is not yet met, and the player can put the next step off for days while doing everything else (agent guide → "A day loop needs more than shortcuts").
+
+If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
+(`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.
 
 ## The playthrough (what the review panel reads)
 

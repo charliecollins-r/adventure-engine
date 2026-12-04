@@ -15,7 +15,8 @@ A takes file (JSON) lists what to install:
 
 `text` is the line exactly as the game shows it (no performance tags such as [puzzled]); `clip` is the file name
 under audio/voice/ without .mp3; optional `start` (seconds) cuts the head of a take (a tag the voice read
-out), optional `fx` adds ffmpeg filters (a muffled voice through a door). An installed clip is left alone unless `force=True`, so running it again is a
+out), optional `end` (seconds into the take) keeps only what comes before it (the first sentences of a longer take,
+cut in a pause), optional `fx` adds ffmpeg filters (a muffled voice through a door). An installed clip is left alone unless `force=True`, so running it again is a
 no-op (a scenario's `make.py audio` can call it every time).
 
 Lines that follow each other (`talk`, `queue_lines`): one clip plays at a time, so where one click says several voiced
@@ -57,15 +58,15 @@ def lufs(path):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1])
 
 
-def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0):
-    """Skip the first `start` seconds (a spoken performance cue to cut), trim (optional), apply extra ffmpeg filters `fx` (optional), and level `src` to `target` LUFS with a
+def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0, end=None):
+    """Skip the first `start` seconds (a spoken performance cue to cut), stop at `end` seconds into `src` (optional), trim (optional), apply extra ffmpeg filters `fx` (optional), and level `src` to `target` LUFS with a
     -1.5 dBTP-ish limiter, mono 44.1 kHz, written to `dst`. Returns the measured loudness of `dst`."""
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "a.wav")
         chain = [TRIM] if trim else []
         if fx:
             chain.append(fx)
-        _ff(*(["-ss", f"{start:.3f}"] if start else []), "-i", src, *(["-af", ",".join(chain)] if chain else []), "-ar", "44100", "-ac", "1", wav)
+        _ff(*(["-ss", f"{start:.3f}"] if start else []), *(["-to", f"{end:.3f}"] if end else []), "-i", src, *(["-af", ",".join(chain)] if chain else []), "-ar", "44100", "-ac", "1", wav)
         gain = target - lufs(wav)
         for _ in range(3):   # the limiter shaves a little loudness: measure again and make up for it
             _ff("-i", wav, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=false", "-ar", "44100",
@@ -78,7 +79,7 @@ def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0
 
 
 def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file="voices.json", log=print):
-    """Install each take ({take, clip, text, fx?, start?}) as voice_dir/<clip>.mp3 and merge text -> clip path into
+    """Install each take ({take, clip, text, fx?, start?, end?}) as voice_dir/<clip>.mp3 and merge text -> clip path into
     voice_dir/<map_file>. Missing takes are reported and skipped. Returns the {text: path} map."""
     os.makedirs(voice_dir, exist_ok=True)
     map_path = os.path.join(voice_dir, map_file)
@@ -92,7 +93,8 @@ def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file=
             log(f"{t['clip']}: no take at {t['take']}, skipped")
             continue
         if force or not os.path.exists(clip):
-            got = master(t["take"], clip, target, fx=t.get("fx"), start=t.get("start", 0.0))
+            got = master(t["take"], clip, target, fx=t.get("fx"), start=t.get("start", 0.0),
+                         end=t.get("end"))
             log(f"{t['clip']}: installed, {got:.1f} LUFS")
         voices[t["text"]] = clip.replace(os.sep, "/")
     with open(map_path, "w", encoding="utf-8") as f:
@@ -151,6 +153,27 @@ def say_seconds(text, voices=None, root="."):
     if voices and text in voices:
         return seconds(voices[text], root)
     return reading_seconds(text)
+
+
+def marks(voice_dir="audio/voice", file="marks.json"):
+    """Marks inside recorded lines, for a SEQ beat that lands mid-line (BEAT(..., at_voice=...)): the file maps a clip
+    name to {word: seconds into the clip}, e.g. {"floor_crack_4": {"CLINK": 4.7}}, measured by ear from the take and
+    kept next to it, so a new take is re-marked where it lives. Returns a function: mark("floor_crack_4", "CLINK") ->
+    4.7. A mark past the end of its clip (or a missing clip or word) raises, so a shorter re-take can't drift silently.
+    """
+    path = os.path.join(voice_dir, file)
+    with open(path, encoding="utf-8") as f:
+        table = json.load(f)
+
+    def mark(clip, word):
+        if clip not in table or word not in table[clip]:
+            raise KeyError(f"{path}: no mark {word!r} for {clip}")
+        at = float(table[clip][word])
+        audio = os.path.join(voice_dir, f"{clip}.mp3")
+        if os.path.exists(audio) and at >= seconds(audio):
+            raise ValueError(f"{path}: {clip} {word} at {at} s is past the end of the clip ({seconds(audio):.2f} s)")
+        return at
+    return mark
 
 
 # ── lines that wait for each other ────────────────────────────────────────────────────────────────────────────────

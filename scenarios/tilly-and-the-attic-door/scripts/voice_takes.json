@@ -1,67 +1,92 @@
 {
-  "_note": "Round 6 takes (Dec 2026): Aspyn (ElevenLabs voice qrcHUXM58k6UZG4mHyR0), Eleven v4, one take each, recorded with a short performance tag before the text ([curious], [thinking], [puzzled], [patient], [thoughtful], [slowly, carefully], [proud], [excited], [remembering], [helpful]); 954 credits. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_scenario.py attaches each clip to every line with exactly this text (audio/voice/voices.json).",
+  "_note": "The hint and lock takes (Dec 2026): Aspyn (ElevenLabs voice qrcHUXM58k6UZG4mHyR0), Eleven v4, one take each, recorded with a short performance tag before the text ([curious], [thinking], [puzzled], [patient], [thoughtful], [slowly, carefully], [proud], [excited], [remembering], [helpful]); 954 credits. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_scenario.py attaches each clip to every line with exactly this text (audio/voice/voices.json).",
   "target_lufs": -16,
   "takes": [
     {
-      "take": "audio/voice/source/r6/hint_sparkle.mp3",
+      "take": "audio/voice/source/hint_sparkle.mp3",
       "clip": "hint_sparkle",
       "text": "Something is sparkling down in that crack in the floor... I should look!"
     },
     {
-      "take": "audio/voice/source/r6/lock_one_at_a_time.mp3",
+      "take": "audio/voice/source/lock_one_at_a_time.mp3",
       "clip": "lock_one_at_a_time",
       "text": "Hmm... I'll go one balloon at a time, starting on the left!"
     },
     {
-      "take": "audio/voice/source/r6/lock_no_clue.mp3",
+      "take": "audio/voice/source/lock_no_clue.mp3",
       "clip": "lock_no_clue",
       "text": "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!"
     },
     {
-      "take": "audio/voice/source/r6/lock_look_again.mp3",
+      "take": "audio/voice/source/lock_look_again.mp3",
       "clip": "lock_look_again",
       "text": "Let me look at Grandpa's drawing again. The balloons go from left to right!"
     },
     {
-      "take": "audio/voice/source/r6/lock_guess_open.mp3",
+      "take": "audio/voice/source/lock_guess_open.mp3",
       "clip": "lock_guess_open",
       "text": "Guessing is tricky. The toy chest is open now... maybe there's something inside!"
     },
     {
-      "take": "audio/voice/source/r6/lock_guess_shut.mp3",
+      "take": "audio/voice/source/lock_guess_shut.mp3",
       "clip": "lock_guess_shut",
       "text": "Guessing is tricky. The star chest is locked... maybe the shiny thing in the crack is its key!"
     },
     {
-      "take": "audio/voice/source/r6/hint_colours.mp3",
+      "take": "audio/voice/source/hint_colours.mp3",
       "clip": "hint_colours",
       "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
       "start": 1.2
     },
     {
-      "take": "audio/voice/source/r6/door_proud.mp3",
+      "take": "audio/voice/source/door_proud.mp3",
       "clip": "door_proud",
       "text": "Left to right, just like reading! Grandpa's going to be so proud."
     },
     {
-      "take": "audio/voice/source/r6/idea_tie.mp3",
+      "take": "audio/voice/source/idea_tie.mp3",
       "clip": "idea_tie",
       "text": "Ooh! What if I tie my magnet to my yo-yo?"
     },
     {
-      "take": "audio/voice/source/r6/drawing_missed.mp3",
+      "take": "audio/voice/source/drawing_missed.mp3",
       "clip": "drawing_missed",
       "text": "Wait! There was a drawing in the chest lid. I should look at it!"
     },
     {
-      "take": "audio/voice/source/r6/hint_combine.mp3",
+      "take": "audio/voice/source/hint_combine.mp3",
       "clip": "hint_combine",
       "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!"
     },
     {
-      "take": "audio/voice/source/r6/hint_fish.mp3",
+      "take": "audio/voice/source/hint_fish.mp3",
       "clip": "hint_fish",
       "text": "I click my fishing rod, then the crack. Time to go fishing!"
+    },
+    {
+      "take": "audio/voice/source/win_1.mp3",
+      "clip": "win_cocoa",
+      "end": 5.1,
+      "text": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
+    },
+    {
+      "take": "audio/voice/source/drawing_unpin.mp3",
+      "clip": "drawing_unpin_head",
+      "end": 1.95,
+      "text": "I unpin Grandpa's drawing."
+    },
+    {
+      "take": "audio/voice/source/drawing_unpin.mp3",
+      "clip": "drawing_take_along",
+      "start": 5.78,
+      "text": "I'll take it with me."
+    },
+    {
+      "take": "audio/voice/source/drawing_lid_talk.mp3",
+      "clip": "drawing_thanks",
+      "end": 1.6,
+      "text": "\"Thank you, Grandpa!\""
     }
-  ]
+  ],
+  "_note2": "Round 11: drawing_unpin_head, drawing_take_along and drawing_thanks are cut (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid."
 }

@@ -49,8 +49,12 @@ export interface Metadata {
    *  "Much of Act 1 is playable; more acts are coming." */
   status_note?: string;
   /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
-   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}. */
-  lint?: { reveals?: Record<string, string> };
+   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}.
+   *  `pose_fit`: a play_pose sprite id → why its size or anchor is right as it is (tools/lint/pose-fit.mjs skips it).
+   *  `clues`: a keypad widget id → the "flag=value" that means its clue has been seen, e.g. {"color_lock":
+   *  "drawing_seen=true"}: the soft-lock search's fair keypads and hint trail (and the validator's route checks) enter
+   *  the code only after it, the way a player must. */
+  lint?: { reveals?: Record<string, string>; pose_fit?: Record<string, string>; clues?: Record<string, string> };
 }
 
 export interface RoomStyle {
@@ -189,8 +193,10 @@ export interface Setting {
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;
-  /** Full screen: while the player character's feet or a patrol unit stand in the bottom of the picture under the
-   *  subtitle band, the band moves to the top, so a line never covers what is about to catch him. Default false. */
+  /** Full screen: the subtitle band moves to the top while a figure stands in the bottom of the picture under it.
+   *  Unset (the default): play_pose figures only (kneeling, riding, fishing: the moment stays in view). true: also
+   *  the player character's feet and patrol units, so a line never covers what is about to catch him. false: the
+   *  band never moves (a line's `position` still can). */
   subtitle_avoid?: boolean;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
@@ -579,6 +585,8 @@ export interface View {
   ambient_lighting?: AmbientLighting;
   /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
   lighting_variants?: { when: Condition[]; lighting: AmbientLighting }[];
+  /** Parts of the painting drawn again in front of sprites and the hero (a rail a hook hangs behind). */
+  foreground?: ForegroundMask[];
   ambient_audio?: string | string[];
   /** Music for this view (overrides setting.music; null = no music here). The same track carries on across rooms. */
   music?: string | null;
@@ -635,6 +643,11 @@ export interface SequenceStep {
   wait?: number;
   /** true = wait for the previous beat's voiced line to finish first, so re-recording a line never breaks the timing. */
   after_voice?: boolean;
+  /** A point inside the previous beat's voiced line: run this beat that many seconds after its clip STARTS playing
+   *  (the CLINK in "wiggle, wiggle... CLINK!"), and at the latest when the clip ends, whichever comes first. Without a
+   *  voice clip it counts from when the line is said. The number is a mark in the recording (keep it next to the clip,
+   *  e.g. audio/voice/marks.json), never a guess at the clip's length. Not with `after_voice` or `wait`. */
+  at_voice?: number;
   /** What this beat does. */
   effects: Effect[];
 }
@@ -741,6 +754,22 @@ export interface Effect {
   /** sequence: stop the remaining beats if the player is no longer in this view when one is due. `true` = the view the
    *  sequence started in. Default: the beats always run. */
   in_view?: string | boolean;
+  /** traverse: once his feet first pass `from_y` on the route (going up the screen: a doorway's rim), show `object`, an
+   *  occluder drawn in front of him (a sprite object with layer "front"), so he steps through, not over, the door. */
+  front?: { object: string; from_y: number };
+  /** traverse: instead of `path`, carry him along a line object (object.line) from its nearer end to the other, the
+   *  line sinking under him as he goes. */
+  along?: string;
+  /** traverse with `along`: the route runs this many 960x720 pixels above the line (a hanging pose's frame top above
+   *  its fists). Default 0. */
+  grip?: number;
+  /** traverse with `along`: points before getting on and after getting off the line (climbing up to it, stepping
+   *  onto the far ledge). */
+  get_on?: PointXY[];
+  get_off?: PointXY[];
+  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
+   *  him back. Default false. */
+  hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
@@ -764,6 +793,8 @@ export interface Effect {
   messages?: string[];
   visible?: boolean;
   when?: Condition[];
+  /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse: effects when the
+   *  route ends (after its `seconds`). */
   then?: Effect[];
   else?: Effect[];
   sprite_set?: string;
@@ -901,6 +932,58 @@ export interface ObjectSprite {
   fade_out?: number;
   /** A CSS filter for this sprite, overriding its view's sprite_filter ("none" = drawn as painted). */
   filter?: string;
+  /** A light that swells and fades around the sprite (an armed button, a charged crystal), drawn by the engine. */
+  glow?: SpriteGlow;
+}
+
+/** sprite.glow: a pulsing halo and brightening around the sprite's own pixels. */
+export interface SpriteGlow {
+  /** [r, g, b] of the halo. Default [255, 60, 40] (warning red). */
+  color?: [number, number, number];
+  /** The halo's reach at its brightest, in 960x720 pixels. Default 12. */
+  radius?: number;
+  /** Seconds for one swell and fade. Default 1.2. */
+  period?: number;
+  /** How bright the sprite itself gets at the peak (1 = as drawn). Default 1.5. */
+  brightness?: number;
+  /** How much of the glow stays at its dimmest, 0-1. Default 0.35. */
+  low?: number;
+  /** Only while these hold (e.g. once it is armed). Default: always. */
+  when?: Condition[];
+}
+
+/** object.line: a rope, cable or strap drawn by the engine between two points, sagging, and dipping under the hero
+ *  while a traverse carries him along it (traverse.along). */
+export interface ObjectLine {
+  /** The two ends, in 960x720 coordinates. */
+  from: [number, number];
+  to: [number, number];
+  /** How far the middle hangs below a straight line, in 960x720 pixels. Default 20. */
+  sag?: number;
+  /** Line width in 960x720 pixels. Default 3. */
+  width?: number;
+  /** [r, g, b]. Default a leather strap [134, 62, 42]. */
+  color?: [number, number, number];
+  /** A second colour in short bands along the line (a twisted strap, a striped cable). Default none. */
+  twist?: [number, number, number];
+  /** Length of each twist band, in 960x720 pixels. Default 6. */
+  twist_length?: number;
+  /** [r, g, b] of a 1-pixel outline, or null for none. Default a dark brown [22, 14, 10]. */
+  outline?: [number, number, number] | null;
+  /** How far the middle sinks under the hero's weight while he is on it, in 960x720 pixels. Default 18. */
+  dip?: number;
+}
+
+/** view.foreground: part of the painting that stands in front of sprites and the hero (a rail, a pillar, a table
+ *  edge). The background's own pixels inside the polygon are drawn again on top. */
+export interface ForegroundMask {
+  /** The outline, in 960x720 coordinates: [[x, y], ...] (3 or more points). */
+  polygon: [number, number][];
+  /** Walking views: only sprites and the hero whose base (feet) is above this y (farther from the camera) go behind
+   *  it; nearer ones stay in front. Default: in front of everything except objects with layer "front". */
+  baseline?: number;
+  /** Only while these hold (a door that swings shut). Default: always. */
+  when?: Condition[];
 }
 
 export interface ScenarioObject {
@@ -922,6 +1005,8 @@ export interface ScenarioObject {
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
   screen_feed?: ScreenFeed;
+  /** A rope, cable or strap the engine draws (with or without a sprite): see ObjectLine. */
+  line?: ObjectLine;
   /** setting.hotspot_reveal: false keeps this thing out of the "show me what I can click" markers (a secret the player
    *  should find by looking). Default true. */
   reveal?: boolean;
@@ -954,10 +1039,20 @@ export interface WearableOverlay {
   sprite_file: string;
   frame_width: number;
   frame_height: number;
-  offset_x: number;
-  offset_y: number;
+  /** Fixed offset of the overlay's top-left from the character frame's top-left (frame pixels). Used when the current
+   *  sprite set has no `anchors` entry named by `anchor`. */
+  offset_x?: number;
+  offset_y?: number;
   scale?: number;
   auto_equip?: boolean;
+  /** Follow the body: the name of a point every sprite set can give per frame (sprite set `anchors`, e.g. "head").
+   *  In a set that has it, `pivot` is drawn on that frame's point, so the overlay moves with the walk and the breath.
+   *  In a set without it, the fixed offset is used, or (with no offset) the overlay is not drawn. */
+  anchor?: string;
+  /** The overlay picture's own point (its pixels) that sits on the anchor. Default its centre. */
+  pivot?: [number, number];
+  /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
+  back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
 }
 
 export interface Item {
@@ -1154,6 +1249,9 @@ export interface SpriteSet {
   scale?: number;
   /** Bob gently up and down while this set is shown (floating in space, treading water): pixels and seconds per bob. */
   bob?: { amount: number; period: number };
+  /** Named points on the body, per frame (frame pixels): `{ "head": [[ [x, y] per column ] per row] }`. A wearable
+   *  with `anchor: "head"` is drawn on this frame's point. One row is enough for a set whose rows share points. */
+  anchors?: Record<string, [number, number][][]>;
 }
 
 export interface CharacterShadow {

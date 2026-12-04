@@ -33,7 +33,8 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
   const PARENT = { act1_lab_terminal_closeup: 'act1_processing_lab', act1_cataloguer_closeup: 'act1_stasis_hold' };
 
   const lookAll = async (v) => { for (const oid of V[v].objects) { if (oid.startsWith('nav_') || O[oid].initially_visible === false || SKIP.has(oid)) continue; await A('look', oid); } };
-  const keypad = async (seq) => { await A('hand', 'lab_terminal_keypad'); await g.p.waitForTimeout(300); for (const k of seq) { await g.p.click(`button[data-key="${k}"]`); await g.p.waitForTimeout(90); } await g.p.waitForTimeout(700); };
+  const keypad = async (seq) => { await A('hand', 'lab_terminal_keypad'); await g.p.waitForTimeout(300); for (const k of seq) { await g.p.click(`button[data-key="${k}"]`); await g.p.waitForTimeout(90); } await g.p.waitForTimeout(700);
+    const away = await g.p.$('[data-keypad-close]'); if (away) { await away.click(); await g.p.waitForTimeout(300); } };   // a keypad left open blocks every click after it
   try {
     await g.p.click('button:text-is("Debug ON")');
     // 1. Stasis Hold
@@ -53,17 +54,22 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     rec('keypad', 'wrong', await g.p.evaluate(() => [...document.querySelectorAll('div')].map(d => d.innerText).find(t => /buzz|Red again/.test(t || ''))?.split('\n').find(l => /buzz|Red/.test(l))));
     await g.p.keyboard.press('Escape'); await g.p.waitForTimeout(300); await L.hint(g, 'terminal no code');
     // 4. Security Hub
-    await go('act1_security_hub'); await shot('06_security_hub'); await lookAll(view);
-    await A('hand', 'key_card_drawer'); await shot('07_security_hub_card');
+    await go('act1_security_hub');
+    // the first visit wakes the console: he turns, the camera pushes in (beats that wait for their lines), then the
+    // Curator's CCTV cutscene plays: wait for it and skip it before looking around
+    for (let i = 0; i < 60 && !(await g.p.$('[data-intro-cinematic]')); i++) await g.p.waitForTimeout(250);
+    if (await L.clearCutaways(g)) rec('cutaway', 'curator glimpse', 'watched');
+    await g.p.waitForTimeout(4500); await L.dismiss(g); await shot('06_security_hub');   // his beats after the cutscene await lookAll(view);
+    await A('hand', 'key_card_drawer'); await U('surgical_probe', 'key_card_drawer'); await shot('07_security_hub_card');   // jammed: pried with the scalpel
     await A('look', 'security_console'); await shot('08_security_override_dark'); await A('look', 'hub_override_button');
     await A('hand', 'hub_override_button'); await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');   // the cover, then the dead button
     await go('act1_containment_corridor'); await shot('09a_corridor_cat'); await A('look', 'black_cat'); await A('hand', 'black_cat');
     // 5. Feeding Station
     await go('act1_feeding_station'); await shot('09_feeding_station'); await lookAll(view);
     await A('hand', 'nutrient_dispenser');
-    await L.A(g, 'talk', 'caged_prisoner'); await g.p.waitForTimeout(400);
+    await L.A(g, 'talk', 'caged_prisoner');
     const lbl = '"Do you know a way out of here?"';
-    const ok = await g.p.$('button:has-text("Do you know a way out")'); if (ok) { await g.p.screenshot({ path: 'shots/10_dialogue.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } }); await ok.click(); await g.p.waitForTimeout(500); rec('dialogue', lbl, await L.msg(g)); }
+    rec('dialogue', lbl, await L.talkChoose(g, 'caged_prisoner', 'Do you know a way out'));
     await L.dismiss(g); await U('nutrient_paste_tube', 'caged_prisoner');   // kindness: the Keth-Vari's helmet waits at the vent junction
     await L.dismiss(g); await L.hint(g, 'feeding');
     // 6. Morgue
@@ -75,8 +81,11 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     // 8. Combine + the gap
     await L.combine(g, 'Restraint Strap', 'Carcass Hook'); rec('combine', 'strap+hook', await L.msg(g)); await L.dismiss(g);
     await L.openInv(g); await g.p.screenshot({ path: 'shots/13_inventory.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } });
-    await go('act1_stasis_hold'); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
-    await A('hand', 'gap_grappling_line'); await g.p.waitForTimeout(6000); await shot('14b_stasis_ledge');
+    await go('act1_stasis_hold');
+    // the Curator may be in the Hold now ("Don't move"): his beat holds input until its lines are said
+    await L.idle(g, 16000);   // every line said and every beat played
+    await L.dismiss(g); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
+    await A('hand', 'gap_grappling_line'); await L.idle(g, 10000, { lines: false }); await shot('14b_stasis_ledge');
     await A('look', 'cataloguer_robot'); view = 'act1_cataloguer_closeup'; await shot('15_cataloguer_closeup'); await lookAll(view);
     // 9. Terminal + override
     await go('act1_processing_lab'); await shot('15a_lab_drag_marks'); await go('act1_containment_corridor'); await go('act1_processing_lab'); await shot('15b_lab_growth');
@@ -84,8 +93,9 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await A('look', 'lab_startup_display'); view = 'act1_lab_terminal_closeup'; await keypad(['fern', 'curl', 'sprout', 'sprout']); rec('keypad', 'correct', await L.msg(g)); await L.dismiss(g);
     await A('look', 'lab_terminal_screen');
     await go('act1_security_hub'); await shot('16_security_override_armed'); await A('look', 'hub_override_button'); await A('hand', 'hub_override_button');
+    await L.idle(g, 12000); await L.dismiss(g);   // the override's set piece holds input while its beats play
     // 10. Vents
-    await go('act1_containment_corridor'); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
+    await go('act1_containment_corridor'); await g.p.waitForTimeout(1500); await L.dismiss(g); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await g.p.waitForTimeout(4000); await L.dismiss(g);   // the drop into the shaft plays first await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');
     await A('move', 'nav_act1_vent_entry_to_act1_vent_junction'); view = 'act1_vent_junction'; await shot('18_vent_junction'); await lookAll(view); await L.hint(g, 'junction');
     // the vent maze v6: the shortest route from scripts/vent_maze_v6_grid.json, with the story a player meets on it

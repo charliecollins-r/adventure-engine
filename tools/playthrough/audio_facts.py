@@ -113,11 +113,12 @@ def main(argv):
     credits = os.path.join(S, 'audio', 'CREDITS.md')
     rows.append('Credits: see audio/CREDITS.md.' if os.path.exists(credits) else 'No audio/CREDITS.md: every recording that is not made by a script needs one.')
     rows.append('LUFS needs 0.4 s of sound, so very short clips (a footstep) show only their peak. Volumes set in the JSON play on top of these levels.')
-    rows.append('Targets used across the project: voices -16 LUFS, room beds about -30, effects -18, stings -16, music -20 to -26.')
+    rows.append('Targets: the loudness table in tools/advkit/audio.py (TARGETS; the agent guide, Sound and Voices), stated as heard '
+                '(file LUFS + 20 log10 of the playback volume). `python3 tools/advkit/audio.py --check scenario.json` measures every sound against it.')
     mv = st.get('music_volume', 0.3)
     rows.append(f'The LUFS above are the files. The player plays room beds at 35% volume (-9.1 dB) and music at music_volume '
                 f'({mv}: {20 * math.log10(mv) if mv > 0 else float("-inf"):.1f} dB); cutscenes also duck them under a voice. A bed file '
-                f'at -20 LUFS is heard at about -29, 13 dB under a -16 voice. Voices and effects play at full volume.')
+                f'at -20 LUFS is heard at about -29, 12 dB under a -16 voice (heard -17). Voices play at 90%, effects at 50%.')
     open(argv[1], 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
     print(f'{len(where)} sounds, {len(voices)} voice clips, {len(uniq_unvoiced)} unvoiced lines -> {argv[1]}')
 

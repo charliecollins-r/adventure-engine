@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import { capLines, bandCovers, bandTopFraction } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -749,6 +749,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => { if (!inputLocked) setLockPing(null); }, [inputLocked]);
   const inputLockedRef = useRef(false);
   inputLockedRef.current = inputLocked;
+  // for the playthrough harness: it waits, like a player must, while a lock_input line holds the picture
+  (window as unknown as Record<string, unknown>).__inputLocked = () => inputLockedRef.current;
   const lockTimer = useRef(0);
   const lockVoices = useRef<Set<string> | null>(null);
   const isLockVoice = useCallback((file: string) => {
@@ -1174,6 +1176,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }
   const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
   const walkRef = useRef<WalkJob | null>(null);
+  // for the playthrough harness's idle(): the player is still animating something (a walk, a traverse, a lock_input
+  // line, a cinematic); with engine.isBusy() it says when the game has come to rest
+  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || inputLockedRef.current || cinematicUp;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -2233,7 +2238,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
               : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
@@ -2376,17 +2381,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   if (fullscreen) {
     const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
-    // setting.subtitle_avoid: the band moves to the top while he (or a patrol unit) stands under it
-    const linesAvoid = hasLine && !activeWidget && !!scenario.setting.subtitle_avoid && (() => {
-      const feet: { x: number; y: number }[] = [];
-      if (!engine.isHiding()) {
+    // the band moves to the top while a play_pose figure stands under it (by default), and with
+    // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
+    const avoid = scenario.setting.subtitle_avoid;
+    const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+      let hero: { x: number; y: number } | null = null;
+      if (avoid && !engine.isHiding()) {
         const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
-        if (at) feet.push({ x: at.x, y: at.y });
+        if (at) hero = { x: at.x, y: at.y };
       }
-      for (const p of engine.getPatrolSightings()) feet.push({ x: p.x, y: p.y });
+      const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
       // the box style's speaker name adds most of a line on top
       const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-      return bandCovers(feet, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale));
+      return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
     })();
     const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (

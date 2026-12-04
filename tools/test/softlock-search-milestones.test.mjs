@@ -86,3 +86,24 @@ test('a scenario without shortcuts says so', () => {
   assert.equal(r.code, 1);
   assert.match(r.err, /no setting\.dev_skip/);
 });
+
+test('--goal skip:N: an item fact holds while the player has what the item turns into, or has spent it', () => {
+  // hall: a rope and a hook make a grapple (a combination); the grapple is swapped for a pass at the guard, which the
+  // gate takes (setting "through"). The shortcut holds the rope: making the grapple first, or trading it, or using
+  // the pass, is the same progress, not a missed milestone.
+  const sc = scenario({
+    views: [{ id: 'hall', objects: ['rope', 'hook', 'guard', 'gate'] }, { id: 'yard', objects: ['exit'] }],
+    items: ['rope_coil', 'iron_hook', 'grapple', 'pass'],
+    combinations: [{ items: ['rope_coil', 'iron_hook'], result: 'grapple', consumes: true }],
+    objects: [
+      pickup('rope', 'rope_coil'), pickup('hook', 'iron_hook'),
+      obj('guard', [{ verb: 'use_item', item: 'grapple', then: [removeItem('grapple'), addItem('pass')] }]),
+      obj('gate', [{ verb: 'use_item', item: 'pass', then: [removeItem('pass'), setFlag('through'), go('yard')] }]),
+      obj('exit', [{ verb: 'hand', when: [flagIs('through')], then: [win] }]),
+    ],
+    devSkip: [{ label: 'Skip: rope', effects: [addItem('rope_coil'), hide('rope'), go('hall')] }],
+  });
+  const r = run(sc, '--goal', 'skip:0');
+  assert.match(r.out, /item facts also met by what they turn into or are spent on: rope_coil \(or grapple, pass, through=true\)/);
+  assert.match(r.out, /SOFT-LOCKED states: 0/);
+});

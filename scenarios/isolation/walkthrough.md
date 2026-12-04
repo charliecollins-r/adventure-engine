@@ -18,7 +18,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use your hand on the **Floor Grille**. *Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting.*
 - Use the **Styrofoam Cup** on the **Toilet**. *I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door:…*
 - Talk to the **Toilet**. *I put my head down to the dry bowl. "Hello? Anybody down there?"*
-- Talk to the **Toilet**. *Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. "Yard's open, D-14. You get an hour outside today, but only…*
+- Talk to the **Toilet**.
 - Say: *"Tell me about this cell"* *"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot."*
 - Use your hand on the **Wool Blanket**. *I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch.*
 - Use your hand on the **Bread Chess Set**. *I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.*
@@ -72,7 +72,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"Didn't think so." The light moves on.*
 - Talk to the **Toilet**.
@@ -112,7 +112,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Talk to **Ruiz**.
 - Say: *"What would it take"* *"Clear it? Ha." He taps the notebook. "My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out."*
 - Talk to **Ruiz**.
-- Say: *"Here. It plays."* *I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.*
+- Say: *"Here. It plays."*
+- Say: *"Give Ruiz the radio"* *I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.*
 - Look at the **Dunleavy's Marker** in your items. *A notebook page: DUNLEAVY, $300, crossed out twice and marked PAID in Ruiz's tidy hand. Worth more than stamps to the right man.*
 - Look at the **Metal Detector**. *A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.*
 - Use your hand on the **Metal Detector**.
@@ -121,7 +122,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a grey sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -159,7 +160,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, night: the escape
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep till lights out"* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
+- Say: *"Sleep till lights out"* *I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.*
 - Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
 - Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
 - Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me.*
@@ -170,7 +171,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Use the **Wrapped Blade** on the **Floor Grille**. *Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.*
 - Look at the **Floor Grille**. *The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door.*
 - Talk to the **Toilet**.
-- Say: *"Grille's off"*
+- Say: *"Grille's off"* *"Then what are you still doing talking to a toilet, son?"*
 - Say: *"Thank you, Preacher"* *"Abel. Name's Abel. Thirty-one years, and nobody's called me it."*
 - Use your hand on the **Floor Grille**. *I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.*
 - Use the **Pencil Stub** on the **Request Form**.
@@ -181,7 +182,6 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## The pipe chase
 
 - Look at the **Darkness**. *Black. I can't see my own hand. Good thing that sock had a light in it.*
-- Use the **Penlight** on the **Darkness**. *Click. The penlight's beam swings round a brick tunnel. Sweating pipes. To the left, an old iron gate with a padlock, and beyond it a cold draught and, very…*
 - Look at the **Right Passage**. *Heat, hiss and an orange glow. On Birdie's map: a little fire, and NO, underlined twice.*
 - Use the **Tunnel Map** on the **Iron Gate**. *Left: the river, and a little sun. Right: a fire, and NO, underlined twice. Left it is.*
 - Use the **Wrapped Blade** on the **Iron Gate**. *The blade bites into rust. Ten minutes, and the padlock's shackle drops into the dark with a clank. The gate groans open.*

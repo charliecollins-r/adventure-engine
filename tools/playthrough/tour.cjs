@@ -12,9 +12,14 @@
 //   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
-//   "patrols": true (load with patrols on), "advance": seconds to run the game clock first,
+//   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
+//   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
-//   it back until the last line has been read) }
+//   it back until the last line has been read),
+//   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids] } (checked at the moment
+//   of the shot: the line on screen in the subtitles, the objects shown or not; a miss is a step error, so a stop
+//   can't claim a moment its picture doesn't show), "capture": "on_expect" (shoot as soon as `expect` holds,
+//   polling every 100 ms up to `wait`, instead of after the whole `wait`) }
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
@@ -46,6 +51,11 @@ async function main(argv) {
   page.on('pageerror', (e) => errors.push(String(e)));
   const index = [`# ${title} tour`, ''];
   for (const stop of tour) {
+    // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
+    // unless the stop asks for them ("tips": true)
+    if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
+    await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
+      [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
@@ -78,9 +88,24 @@ async function main(argv) {
       await page.waitForSelector('[data-game-over]', { timeout: 30000 })
         .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
     }
-    await page.waitForTimeout(stop.wait ?? 1500);
+    const ex = stop.expect;
+    const check = () => page.evaluate((x) => {
+      const e = window.__engine;
+      const shown = new Set(e.getVisibleObjects().map((o) => o.id));
+      const subs = [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ');
+      const miss = [];
+      if (x.line && !subs.includes(x.line)) miss.push(`line "${x.line}" not on screen${subs ? ` (showing "${subs.slice(0, 60)}")` : ''}`);
+      for (const id of [x.pose, ...(x.visible || [])].filter(Boolean)) if (!shown.has(id)) miss.push(`${id} not shown`);
+      for (const id of x.hidden || []) if (shown.has(id)) miss.push(`${id} still shown`);
+      return miss;
+    }, ex);
+    if (ex && stop.capture === 'on_expect') {
+      const until = Date.now() + (stop.wait ?? 1500);
+      while (Date.now() < until && (await check()).length) await page.waitForTimeout(100);
+    } else await page.waitForTimeout(stop.wait ?? 1500);
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });
+    if (ex) for (const m of await check()) r.bad.push(`expect: ${m}`);
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
     index.push(`- **${stop.name}** (${file})${r.said.length ? `: ${r.said.join(' / ')}` : ''}${r.bad.length ? ` STEP ERROR: ${r.bad.join('; ')}` : ''}`);
   }

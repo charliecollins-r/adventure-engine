@@ -14,7 +14,9 @@ and crops and enlarges the result for the prompt.
     img.save("sprites/raw/ref_door_walkout.png")
 
 Positions are 960x720 units (feet = bottom centre). `crop` is a box in 960x720 units. `guides=True` draws thin
-lines at the hero's head and soles across the crop (for a pose that must line up with him). Pixel-art games
+lines at the hero's head and soles across the crop (for a pose that must line up with him). `scale_at=(x, y)` sizes
+the hero by the floor at another spot: for a pose standing ON furniture, put `at` on its top and `scale_at` on the
+floor in front of it. Pixel-art games
 (`setting.pixel_art`) are scaled with nearest-neighbour and whole factors. Needs Pillow.
 """
 import json
@@ -64,8 +66,10 @@ def _frame(path, fw, fh, col=0, row=0):
 
 
 def true_size(scenario, view_id, at=None, sprite_set=None, col=0, row=0, layers=(), extras=(), crop=None, zoom=2,
-              guides=False, root=None):
+              guides=False, root=None, scale_at=None):
     """The room as the game draws it, the hero pasted at his in-game size with his feet at `at` (None: no hero),
+    sized by the floor's depth at `scale_at` (default `at`; give the floor spot in front of a chest or chair when the
+    feet stand on top of it, so he keeps the size he has standing beside it),
     `layers` (object ids) drawn at their anchors, `extras` [(object id, (x, y))] drawn moved to (x, y), cropped to
     `crop` (960x720 box) and enlarged `zoom` times. Returns an RGB PIL image."""
     if isinstance(scenario, str):
@@ -105,7 +109,7 @@ def true_size(scenario, view_id, at=None, sprite_set=None, col=0, row=0, layers=
     if at is not None:
         ss, fw, fh, sc = _set(scenario, sprite_set or (view.get("character") or {}).get("sprite_set"))
         fig = _frame(os.path.join(root, ss["file"]), fw, fh, col, row)
-        h = paste(room, fig, at[0], at[1], sc * depth_at(view.get("walk_area"), *at))
+        h = paste(room, fig, at[0], at[1], sc * depth_at(view.get("walk_area"), *(scale_at or at)))
         sole = at[1] * uy
         head = sole - h
     img = room.convert("RGB")

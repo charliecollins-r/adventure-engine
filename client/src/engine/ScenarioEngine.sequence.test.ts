@@ -98,4 +98,19 @@ describe('sequence', () => {
     expect(e.isExit('exit_seq')).toBe(true);
     expect(e.exitHint('exit_seq')).toBe('hall');
   });
+
+  it('after_voice follows a voiced line said inside a conditional_effect branch', () => {
+    const s = scenario();
+    (s.objects as unknown as { id: string; interactions: unknown[] }[]).push(obj('radio', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'conditional_effect', when: [{ type: 'flag_not', flag: 'never' }], then: [{ type: 'message', text: 'Static, then a voice.', voice: 'audio/voice/c.mp3' }] }] },
+      { after_voice: true, effects: [flag('heard')] },
+    ] }] }]) as never);
+    s.views[0].objects.push('radio');
+    const e = new ScenarioEngine(s);
+    e.interact('radio', 'look');
+    vi.advanceTimersByTime(500);
+    expect(f(e, 'heard')).toBe(false);        // held for the branch's clip
+    e.voiceEnded('audio/voice/c.mp3');
+    expect(f(e, 'heard')).toBe(true);
+  });
 });

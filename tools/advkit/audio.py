@@ -1,0 +1,190 @@
+"""advkit.audio: master a sound to an exact loudness, the one way every scenario does it.
+
+ffmpeg's one-pass `loudnorm` misses its target by up to 9 dB on short clips (CLAUDE.md, Sound and voice), so this
+measures, applies the gain, limits the peaks, and measures again until the file lands within `tol` LUFS:
+
+    from advkit import audio
+    audio.master("raw/rain.wav", "audio/attic_rain.mp3", lufs=-22)           # a file
+    audio.master_array(samples, 44100, "audio/pickup.mp3", lufs=-20)         # NumPy float samples (-1..1), mono
+
+Loudness targets (the table in the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds
+about -20 alone (about -30 under music), footsteps about -24. A clip under about 0.4 s is measured looped
+(`lufs(short=True)` does it automatically), so a 0.2 s footstep gets its level while it plays, not -inf.
+
+CLI: python3 tools/advkit/audio.py <file>...                prints each file's loudness (LUFS) and true peak (dBTP)
+     python3 tools/advkit/audio.py --check <scenario.json>   measures every sound the scenario plays against the
+                                                             loudness table (TARGETS), as heard; exit 1 if any is off
+Needs ffmpeg (and NumPy for master_array).
+
+The loudness table (the one every doc points to: the agent guide, Sound and Voices). "Heard" is the file's loudness
+plus the gain the player plays it at, 20 x log10(volume): voices at 0.9, effects at 0.5, room beds at 0.35, music at
+setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4).
+
+    role        master the file to           plays at         heard (checked)
+    voice       -16 LUFS                     0.9              -18 to -15.5
+    radio line  -25.5 (style radio/comms)    0.9              -28 to -24
+    effect      about -18 (-23 to -15)       0.5              -29 to -21
+    room bed    -20 alone, -30 under music   0.35             -40 to -28
+    music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Isolation about -33)
+    footsteps   -24 (sfx.save_short)         volume 0.35-0.5  -36 to -27
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "sounds_by_role", "check"]
+
+# heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
+TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
+           "music": (-38.0, -28.0), "footsteps": (-36.0, -27.0)}
+GAIN = {"voice": 0.9, "radio": 0.9, "effect": 0.5, "bed": 0.35}
+
+
+def _probe(path):
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null",
+                          "-"], capture_output=True, text=True).stderr
+    i = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", out)
+    p = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", out)
+    return (float(i[-1]) if i else float("-inf")), (float(p[-1]) if p else float("-inf"))
+
+
+def _seconds(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout.strip()
+    return float(out or 0)
+
+
+def lufs(path, short=None, min_secs=1.2):
+    """Integrated loudness in LUFS. A clip shorter than 0.4 s (or with short=True) is looped to `min_secs` first."""
+    if short is None:
+        short = _seconds(path) < 0.4
+    if not short:
+        return _probe(path)[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "loop.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", path, "-t", str(min_secs),
+                        wav], check=True)
+        return _probe(wav)[0]
+
+
+def peak(path):
+    """True peak in dBTP."""
+    return _probe(path)[1]
+
+
+def master(src, dst, lufs_target=-18.0, limit=0.84, channels=1, bitrate="128k", tol=0.4, tries=4, short=None):
+    """Level `src` to `lufs_target` LUFS under a limiter (`limit` is linear: 0.84 is about -1.5 dBTP), written to `dst`
+    (format by extension; 44.1 kHz, `channels`). Measures, gains, limits and measures again (the limiter shaves a
+    little) until within `tol`. Returns the measured loudness of `dst`."""
+    is_short = short if short is not None else _seconds(src) < 0.4
+    gain = lufs_target - lufs(src, is_short)
+    got = None
+    for _ in range(tries):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                        f"volume={gain:.2f}dB,alimiter=limit={limit}:level=false", "-ar", "44100", "-ac",
+                        str(channels), *(["-b:a", bitrate] if dst.endswith(".mp3") else []), dst], check=True)
+        got = lufs(dst, is_short)
+        if abs(got - lufs_target) <= tol:
+            break
+        gain += lufs_target - got
+    return got
+
+
+def master_array(samples, sr, dst, lufs_target=-18.0, **kw):
+    """master() for NumPy samples (float, mono, about -1..1): written to a temporary WAV, then mastered to `dst`."""
+    import numpy as np
+    x = np.asarray(samples, dtype=np.float64)
+    x = x / max(1e-9, float(np.abs(x).max())) * 0.7
+    os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "x.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                        wav], input=(x * 32767).astype("<i2").tobytes(), check=True)
+        return master(wav, dst, lufs_target, **kw)
+
+
+def sounds_by_role(scn):
+    """{path: (role, playback volume)} for every sound a scenario plays (a path in two roles keeps the first)."""
+    out = {}
+    st = scn.get("setting") or {}
+
+    def add(path, role, vol=None):
+        for p in ([path] if isinstance(path, str) else path or []):
+            if isinstance(p, str) and p and p not in out:
+                out[p] = (role, GAIN.get(role, 1.0) if vol is None else vol)
+
+    def walk(x):
+        if isinstance(x, list):
+            for v in x:
+                walk(v)
+            return
+        if not isinstance(x, dict):
+            return
+        t = x.get("type")
+        if t == "message" and x.get("voice"):
+            add(x["voice"], "radio" if x.get("style") in ("radio", "comms") else "voice")
+        elif t == "game_over":
+            add(x.get("voice"), "voice"); add(x.get("sound"), "effect")
+        elif t == "play_sound":
+            add(x.get("sound"), "effect")
+        elif not t and isinstance(x.get("text"), str):            # a hint
+            add(x.get("voice"), "voice"); add(x.get("nudge_voice"), "voice")
+        if isinstance(x.get("items"), list) and x.get("voice"):  # a combination
+            add(x["voice"], "voice")
+        for k in ("sound", "fail_sound", "enter_sound"):
+            if t is None and isinstance(x.get(k), str) and x.get(k).startswith("audio/"):
+                add(x[k], "effect")
+        for v in x.values():
+            walk(v)
+
+    for v in (st.get("sounds") or {}).values():
+        add(v, "effect")
+    if st.get("music"):
+        add(st["music"], "music", st.get("music_volume", 0.3))
+    add(st.get("ambient_audio"), "bed")
+    fs = (scn.get("character") or {}).get("footsteps")
+    if isinstance(fs, dict):
+        add(fs.get("sounds"), "footsteps", fs.get("volume", 0.4))
+    for v in scn.get("views", []):
+        add(v.get("ambient_audio"), "bed")
+        if v.get("music"):
+            add(v["music"], "music", v.get("music_volume", st.get("music_volume", 0.3)))
+        wfs = (v.get("walk_area") or {}).get("footsteps")
+        if isinstance(wfs, dict):
+            add(wfs.get("sounds"), "footsteps", wfs.get("volume", 0.4))
+    walk(scn)
+    return out
+
+
+def check(scenario_path, log=print):
+    """Measure every sound the scenario plays against TARGETS, as heard. Returns the list of problems (empty: all in)."""
+    import json
+    import math
+    root = os.path.dirname(os.path.abspath(scenario_path))
+    with open(scenario_path, encoding="utf-8") as f:
+        scn = json.load(f)
+    bad = []
+    rows = sorted(sounds_by_role(scn).items(), key=lambda kv: (kv[1][0], kv[0]))
+    for path, (role, vol) in rows:
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            continue                                   # the validator reports missing files
+        file_l = lufs(full)
+        heard = file_l + 20 * math.log10(max(vol, 1e-6))
+        lo, hi = TARGETS[role]
+        ok = lo <= heard <= hi
+        log(f"{'  ' if ok else '!!'} {role:9} {heard:6.1f} heard ({file_l:6.1f} LUFS at {vol:g})  {path}")
+        if not ok:
+            bad.append(f"{path}: {role} heard at {heard:.1f}, outside {lo} to {hi} (file {file_l:.1f} LUFS, played at {vol:g})")
+    return bad
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--check"]:
+        problems = check(sys.argv[2])
+        print(f"\n{len(problems)} sound(s) off the loudness table" + ("" if not problems else ":\n  " + "\n  ".join(problems)))
+        sys.exit(1 if problems else 0)
+    for f in sys.argv[1:]:
+        print(f"{f}: {lufs(f):.1f} LUFS, peak {peak(f):.1f} dBTP")

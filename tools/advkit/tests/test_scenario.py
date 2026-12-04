@@ -158,6 +158,8 @@ def test_seq_and_beat():
 def test_small_effect_helpers():
     assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
     assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
+    assert TRAVERSE_ALONG("rope", 4, "climb", grip=24, get_on=[(1, 2)]) == {
+        "type": "traverse", "along": "rope", "seconds": 4, "sprite_set": "climb", "grip": 24, "get_on": [[1, 2]]}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
     assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
     assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
@@ -170,3 +172,37 @@ def test_small_effect_helpers():
     assert AFTER(5) == {"type": "time_after", "seconds": 5} and BEFORE(5)["type"] == "time_before"
     assert light(0.5, 0.1, 0.3, (1, 2, 3), 0.2, 0.1, 0.2, 0) == {"x": 0.5, "y": 0.1, "radius": 0.3, "color": [1, 2, 3],
                                                               "pulse_speed": 0.2, "pulse_amount": 0.1, "alpha": 0.2, "phase": 0}
+
+
+class StagingHelpers(unittest.TestCase):
+    def test_beat_at_voice(self):
+        self.assertEqual(BEAT(SF("clink"), at_voice=4.7), {"at_voice": 4.7, "effects": [SF("clink")]})
+        with self.assertRaises(ValueError):
+            BEAT(SF("x"), at_voice=1, after_voice=True)
+
+    def test_prop_and_use_and_animation(self):
+        p = prop("door_open", "The door, open", 422, 478, sprite("sprites/door_open.png", 308, 225, pass_through=True),
+                 visible=False, layer="floor")
+        self.assertEqual(p["position"], {"x": 422, "y": 478})
+        self.assertFalse(p["initially_visible"])
+        self.assertEqual(p["layer"], "floor")
+        self.assertNotIn("interactions", p)
+        self.assertEqual(U("key", M("Click!"))["item"], "key")
+        self.assertEqual(U("key", M("Click!"))["verb"], "use_item")
+        o = obj("crack", "Crack", "A gap.", 1, 2, 3, 4, animation="glimmer")
+        self.assertEqual(o["visual"]["animation"], "glimmer")
+        self.assertNotIn("animation", obj("crack", "Crack", "A gap.", 1, 2, 3, 4)["visual"])
+
+
+class DepthAt(unittest.TestCase):
+    def test_both_forms_like_the_engine(self):
+        vert = {"walk_area": {"depth_scale": {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1}}}
+        self.assertAlmostEqual(depth_at(vert, 440), 0.64)
+        self.assertAlmostEqual(depth_at(vert, 576), 0.82)
+        self.assertAlmostEqual(depth_at(vert, 900), 1.0)            # held beyond near_y
+        line = {"depth_scale": {"far_at": [520, 380], "near_at": [80, 560], "far": 0.75, "near": 1.337}, "scale": 2}
+        self.assertAlmostEqual(depth_at(line, 380, 520), 1.5)
+        self.assertAlmostEqual(depth_at(line, 560, 80), 2.674)
+        scn = {"views": [{"id": "attic", **vert}]}
+        self.assertAlmostEqual(depth_at((scn, "attic"), 700), 0.64 + 260 / 272 * 0.36)
+        self.assertEqual(depth_at({"walk_area": {}}, 500), 1)

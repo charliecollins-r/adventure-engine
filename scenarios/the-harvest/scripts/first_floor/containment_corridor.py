@@ -40,7 +40,7 @@ act1_containment_corridor = {
     ],
     "background_key": "act1_containment_corridor",
     "background_file": "backgrounds/act1_containment_corridor.webp",
-    "room_animation": "flicker",
+    "sprite_filter": "brightness(0.88) sepia(0.12) saturate(0.9)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
     "hints": [
         H("This corridor joins everything: the lab through the left door, Security on the right, the cages down the far end, and the Stasis Hold behind you.",
           nudge="Doors left, right and ahead. Somebody built this place to be walked."),
@@ -65,6 +65,7 @@ act1_containment_corridor = {
         H("The grate is open and the hunters are out behind the side doors. If the Keth-Vari owed you, look in its cage first. Then go down the vent.", when=[F("alarm_hunters_out")],
           nudge="Time to go. Down. But I might owe somebody a look first."),
         H("The drone is coming through here! Duck into a side room, the lab or Security, until it has passed.", when=[NEAR("hunter_patrol")]),
+        H("After the alarm a drone comes down this corridor every half minute. You'll hear it ticking first: go down the open vent, now.", when=[NEAR("alarm_corridor_drone")]),
     ],
     "character": {"x": 330, "y": 563, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": CONTAINMENT_CORRIDOR_LIGHTS,
@@ -122,7 +123,7 @@ breach_panel_alarm = obj("breach_panel_alarm", "Status Panel",
         130,
         columns=2,
         frame_rate=1.4,
-        scale=0.6977,
+        scale=PAINTED, filter=LIT_BY_ITSELF,
         pass_through=True,
     ),
     interactions=[])
@@ -130,7 +131,7 @@ breach_panel_alarm = obj("breach_panel_alarm", "Status Panel",
 breach_panel_green = obj("breach_panel_green", "Status Panel",
     "A status panel glowing a calm green, rows of alien symbols ticking over.",
     889, 442, 93, 91, color="transparent",
-    sprite=sprite("sprites/breach_panel_green.png", 134, 130, scale=0.6977, pass_through=True),
+    sprite=sprite("sprites/breach_panel_green.png", 134, 130, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     interactions=[])
 
 breach_panel_override = obj("breach_panel_override", "Status Panel",
@@ -142,7 +143,7 @@ breach_panel_override = obj("breach_panel_override", "Status Panel",
         130,
         columns=2,
         frame_rate=4,
-        scale=0.6977,
+        scale=PAINTED, filter=LIT_BY_ITSELF,
         pass_through=True,
     ),
     interactions=[])
@@ -295,7 +296,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
 vent_cover_open = obj("vent_cover_open", "Open Vent",
     "The grate lies askew beside a square hole. Red light and warm air pour up from the shaft.",
     442, 585, 110, 73, state="open", visible=False, color="rgba(160, 40, 30, 0.3)", label="Open vent",
-    sprite=sprite("sprites/vent_cover_open.png", 294, 86, scale=0.6977),
+    sprite=sprite("sprites/vent_cover_open.png", 294, 86, scale=PAINTED, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.")),
         I("move", [

@@ -83,15 +83,15 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
 
   // Promise the prisoner freedom, press the override: alarm lights and the Keth-Vari waves from the junction
   await L.go(g, 'act1_feeding_station'); await L.dismiss(g);
-  await L.A(g, 'talk', 'caged_prisoner'); await g.p.click('button:has-text("We\'re both prisoners here")'); await g.p.waitForTimeout(400); await L.dismiss(g);
-  await L.A(g, 'talk', 'caged_prisoner'); await g.p.click('button:has-text("I\'ll find a way")'); await g.p.waitForTimeout(400); await L.dismiss(g);
+  await L.A(g, 'talk', 'caged_prisoner'); await L.talkChoose(g, 'caged_prisoner', "We're both prisoners here"); await L.dismiss(g);
+  await L.A(g, 'talk', 'caged_prisoner'); await L.talkChoose(g, 'caged_prisoner', "I'll find a way"); await L.dismiss(g);
   await L.go(g, 'act1_lab_terminal_closeup'); await L.A(g, 'hand', 'lab_terminal_keypad'); await g.p.waitForTimeout(300);
   for (const k of ['fern', 'curl', 'sprout', 'sprout']) { await g.p.click(`button[data-key="${k}"]`); await g.p.waitForTimeout(80); }
   await g.p.waitForTimeout(700); await L.dismiss(g);
   // the override waits until you carry what the ducts and the airlock demand
   await g.p.evaluate(() => window.__engine.applyEffects(['surgical_probe', 'containment_key_card'].map((item) => ({ type: 'add_item', item }))));
-  await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); }); await L.go(g, 'act1_security_hub'); await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
-  if (!/Four arms\. A blur\. Gone\./.test(press || '')) fail('override: no prisoner on the feed'); else ok('override: the prisoner escapes on the security feed');
+  await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); }); await L.go(g, 'act1_security_hub'); await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const press0 = await L.A(g, 'hand', 'hub_override_button'); const press = press0 + '\n' + await L.waitLine(g, /A blur\. Gone\./); await L.dismiss(g);
+  if (!/Long limbs\. A blur\. Gone\./.test(press || '')) fail('override: no prisoner on the feed'); else ok('override: the prisoner escapes on the security feed');
   // v6: a kind player's Keth-Vari waits in the Warren's dwellings and scratches the torn half onto the map
   await g.p.evaluate(() => window.__engine.applyEffects([{ type: 'set_flag', flag: 'keth_path', value: 'ally' }, { type: 'set_flag', flag: 'in_thin_air', value: 'true' }]));
   await L.go(g, 'act1_v6_warren_dwellings'); await L.dismiss(g); await L.A(g, 'look', 'v6_workers'); await L.dismiss(g);

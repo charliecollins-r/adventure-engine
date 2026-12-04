@@ -16,6 +16,9 @@ async function fresh({ search = true, grace = false } = {}) {
   { const t0 = Date.now(); let c = await g.p.evaluate(() => window.__engine.getClock());
     while (Date.now() - t0 < 25000) { await g.p.waitForTimeout(300); const n = await g.p.evaluate(() => window.__engine.getClock()); if (n > c) break; c = n; } }
   await unheld(g);
+  // the jump to 0:40 fires the Hold's early atmosphere beat (pod_fluid_drains, due at 0:10) late: click it away, as a
+  // player would, or the drone's warning waits behind it (timed lines wait their turn)
+  await L.dismiss(g);
   await g.p.evaluate(() => { window.__plays = []; const orig = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); return orig.call(this).catch(() => {}); }; });
   return g;
 }
@@ -34,17 +37,19 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   const t0 = await clockText(g); await g.p.waitForTimeout(2200); const t1 = await clockText(g);
   if (!/^Time \d:\d\d$/.test(t0 || '') || t0 === t1) fail(`clock not running: ${t0} -> ${t1}`); else ok(`clock runs in the title bar (${t0} -> ${t1})`);
   await setClock(g, 54);
-  await g.p.waitForTimeout(1500);
-  if (!/hunter drone searching/.test(await page(g))) fail('no warning in the Stasis Hold'); else ok('warned before it comes in');
+  // a timed warning waits for the line being said (SCENARIO_SCHEMA: Timed lines wait their turn), so poll for it
+  for (let i = 0; i < 20 && !/hunter drone,? searching/.test(await page(g)); i++) await g.p.waitForTimeout(400);
+  if (!/hunter drone,? searching/.test(await page(g))) fail('no warning in the Stasis Hold'); else ok('warned before it comes in');
   if (!(await g.p.evaluate(() => window.__plays)).includes('patrol_skitter.mp3')) fail('no skitter sound'); else ok('the skitter sound plays');
   if ((await g.p.evaluate(() => document.querySelector('[data-screen-cue]')?.dataset.screenCue)) !== 'on') fail('no screen jiggle and red pulse with the warning'); else ok('the picture jiggles and pulses red with the warning');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_warning`);
-  if (await bot(g)) fail('bot drawn before it arrives');
+  { const c = await g.p.evaluate(() => window.__engine.getClock()); if (c < 59.9 && await bot(g)) fail(`bot drawn before it arrives (clock ${c})`); }
   await unheld(g); await setClock(g, 60.2); await g.p.waitForTimeout(500);
   if (!(await bot(g))) fail('bot not drawn in the Stasis Hold'); else ok('the hunter drone walks through the Stasis Hold');
   if (SHOTS) await L.shot(g, `${SHOTS}/patrol_stasis`);
-  await g.p.waitForTimeout(700);   // it notices you in half a second
-  if (await over(g) || !/leaking specimen/.test(await page(g))) fail('the first catch was not the grace'); else ok('the first time it finds him, it lets him go');
+  await g.p.waitForTimeout(700);   // it notices you in half a second; its line waits for the warning being said
+  const graceLine = await L.waitLine(g, /leaking specimen/);
+  if (await over(g) || !/leaking specimen/.test(graceLine)) fail('the first catch was not the grace'); else ok('the first time it finds him, it lets him go');
   await g.p.waitForTimeout(3000);
   if (await over(g)) fail('caught again on the same visit'); else ok('and it does not catch him again on that visit');
   await setClock(g, 105.5); await g.p.waitForTimeout(800);   // the next sweep comes in at 1:45

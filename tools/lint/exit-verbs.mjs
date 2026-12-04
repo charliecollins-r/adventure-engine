@@ -7,6 +7,7 @@ import { reachesView, deep, list } from './util.mjs';
 
 const VERBS = ['move', 'hand'];   // the verbs that walk through doors (a Talk that ends in a move is a conversation)
 const STORY = new Set(['set_flag', 'add_item', 'remove_item', 'transform_item', 'add_score', 'advance_phase', 'set_checkpoint']);
+const POSE = new Set(['start_hiding', 'play_pose']);
 const NEG = { flag_is: 'flag_not', flag_not: 'flag_is', has_item: 'not_has_item', not_has_item: 'has_item', is_hiding: 'not_hiding', not_hiding: 'is_hiding' };
 const sig = (c) => `${c.flag || c.item || ''}=${c.value ?? 'true'}`;
 
@@ -59,8 +60,8 @@ export function check(s, ctx = {}) {
       if (!(reachesView(it.then) && deep(it.then).some((e) => e.type === 'set_view' && isRoom(e.view) && e.view !== vid))) continue;
       // Move into another room is a way out by definition (the engine's isExit). Hand only when it is plainly a door:
       // a Hand that asks first (show_dialogue) or changes the story (sleeping in a bunk, a guard taking you out) is
-      // an action that happens to move you, not a door.
-      if (it.verb === 'hand' && deep(it.then).some((e) => e.type === 'show_dialogue' || STORY.has(e.type))) continue;
+      // an action that happens to move you, not a door. So is a Hand played as a pose (crawling into a hole).
+      if (it.verb === 'hand' && deep(it.then).some((e) => e.type === 'show_dialogue' || STORY.has(e.type) || POSE.has(e.type))) continue;
       verbs.add(it.verb);
     }
     if (verbs.size) exits.push({ id: o.id, view: vid, verbs: VERBS.filter((v) => verbs.has(v)).join('+'), always: verbs.has('move') ? moveAlways(o, s, statesOf) : null });

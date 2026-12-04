@@ -1,4 +1,5 @@
 import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
+import { lineRoute } from './lines';
 import type {
   Facing,
   PoseStep,
@@ -8,6 +9,7 @@ import type {
   Scenario,
   View,
   ScenarioObject,
+  ForegroundMask,
   Item,
   Condition,
   Effect,
@@ -101,6 +103,8 @@ export class ScenarioEngine {
   private _isHiding: boolean;
   /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
   private _hidePose: string | null = null;
+  /** The play_pose step objects being shown right now (getPoseFeet: the subtitles keep clear of them). */
+  private _posing = new Set<string>();
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -125,9 +129,13 @@ export class ScenarioEngine {
   private chainEpoch = 0;
   /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
   private voiceWaiters: { voice: string; run: () => void }[] = [];
+  /** sequence beats placed inside a voiced line (`at_voice`): re-timed from the moment its clip starts playing. */
+  private voiceStarters: { voice: string; run: () => void }[] = [];
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
   private lineQueue: { effect: Effect; stale: () => boolean }[] = [];
+  /** The voiced line a sequence beat said (or queued), wherever it sat: a conditional_effect branch counts too. */
+  private beatSaid: { voice: string; text: string } | null = null;
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -146,7 +154,8 @@ export class ScenarioEngine {
   private _transitionSound: string | null | undefined = undefined;
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
-  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
+  private _lineRider: string | null = null;
+  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
   private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
@@ -464,6 +473,19 @@ export class ScenarioEngine {
 
   getEquippedItems(): Map<string, string> {
     return new Map(this.equippedItems);
+  }
+
+  /** traverse.along: the line object he is on right now (it sinks under him), or null. */
+  getLineRider(): string | null { return this._lineRider; }
+
+  /** sprite.glow: whether this object's glow is on now (its `when` holds). */
+  isGlowing(obj: ScenarioObject): boolean {
+    return !!obj.sprite?.glow && this.conditionsHold(obj.sprite.glow.when);
+  }
+
+  /** view.foreground: the masks drawn in front right now (their `when` holds). */
+  getForeground(view: View = this.getCurrentView()): ForegroundMask[] {
+    return (view.foreground ?? []).filter((m) => m.polygon?.length >= 3 && this.conditionsHold(m.when));
   }
 
   getEquippedOverlays(): { itemId: string; overlay: import('./types').WearableOverlay }[] {
@@ -1187,7 +1209,7 @@ export class ScenarioEngine {
   private later(seconds: number, fn: () => void): void {
     if (this.immediateDelays) { fn(); return; }
     const epoch = this.epoch;
-    setTimeout(() => {
+    this.timer(() => {
       if (epoch !== this.epoch) return;
       fn();
       this.checkGameEndConditions();
@@ -1195,9 +1217,33 @@ export class ScenarioEngine {
     }, seconds * 1000);
   }
 
+  /** Timed work the engine has scheduled and not yet run (delays, sequence beats, traverse ends): isBusy() counts it. */
+  private pendingWork = 0;
+  /** setTimeout that isBusy() knows about. */
+  private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
+    this.pendingWork++;
+    return setTimeout(() => { this.pendingWork--; fn(); }, ms);
+  }
+
+  /**
+   * Is the game still playing out something the player didn't just click: a line being said or waiting its turn, a
+   * delay, a sequence beat, a cutscene or traverse the UI hasn't started, a hero on a line? Automated playtests wait
+   * for false (with the UI's own window.__uiBusy) instead of sleeping a fixed time. Clock-driven things (patrols,
+   * cycles, clock events) don't count: they never end. `lines: false` leaves out the words (a line being said, lines
+   * waiting their turn, beats waiting for a voice), so a test can read a line while it is still on screen.
+   */
+  isBusy(opts: { lines?: boolean } = {}): boolean {
+    const words = opts.lines !== false && (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0);
+    return words || this.pendingWork > 0 || !!this._pendingCutscene || !!this._traverse || !!this._walkIn || this._lineRider !== null;
+  }
+
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
   voiceStarted(voice: string): void {
     this.voicePlaying = { file: voice, at: Date.now() };
+    const due = this.voiceStarters.filter((w) => w.voice === voice);
+    if (!due.length) return;
+    this.voiceStarters = this.voiceStarters.filter((w) => !due.includes(w));
+    for (const w of due) w.run();
   }
 
   /** The UI cut a voice clip off (the player's click started another): nothing is being said by it any more, but a
@@ -1227,6 +1273,39 @@ export class ScenarioEngine {
       const b = beats[i];
       const wait = Math.max(0, b.wait ?? 0);
       const forVoice = !!b.after_voice && !!voice && !this.immediateDelays;
+      if (!this.immediateDelays && b.at_voice != null && i > 0) {
+        // a mark inside the previous beat's voiced line: that many seconds after its clip starts (from now, when the
+        // line was said, re-timed when the clip reports it has started), and at the latest when the clip ends
+        const epoch = this.epoch;
+        // the mark's beat has waited; a later `after_voice` beat still waits for the same line (its clip goes on)
+        const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
+        let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
+        this.pendingWork++;
+        const go = () => {
+          if (done) return;
+          done = true;
+          this.pendingWork--;
+          if (timer) clearTimeout(timer);
+          this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== end);
+          this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
+          if (epoch !== this.epoch) return;
+          if (view && this._currentViewId !== view) return;
+          this.asTimed(view ? () => this._currentViewId !== view : null, () => this.runSequence(rest, i, view, ended ? null : voice, said));
+          this.checkGameEndConditions();
+          this.changeListener?.();
+        };
+        const mark = Math.max(0, b.at_voice) * 1000;
+        const startAt = this.voicePlaying && voice && this.voicePlaying.file === voice ? this.voicePlaying.at : Date.now();
+        const arm = (from: number) => { if (timer) clearTimeout(timer); timer = setTimeout(go, Math.max(0, from + mark - Date.now())); };
+        const restart = () => arm(Date.now());
+        const end = () => { ended = true; go(); };   // the clip ended first: a later after_voice beat need not wait
+        arm(startAt);
+        if (voice) {
+          this.voiceWaiters.push({ voice, run: end });
+          if (!(this.voicePlaying && this.voicePlaying.file === voice)) this.voiceStarters.push({ voice, run: restart });
+        }
+        return out;
+      }
       if (!this.immediateDelays && (wait > 0 || forVoice)) {
         const epoch = this.epoch;
         const rest = beats.map((x, j) => (j === i ? { ...x, wait: 0, after_voice: false } : x));   // beat i has waited
@@ -1238,11 +1317,12 @@ export class ScenarioEngine {
           this.checkGameEndConditions();
           this.changeListener?.();
         };
-        const afterWait = () => (wait > 0 ? setTimeout(go, wait * 1000) : go());
+        const afterWait = () => (wait > 0 ? this.timer(go, wait * 1000) : go());
         if (forVoice) {
           // never stuck: if the clip never reports back (muted, blocked, missing), carry on after its reading time
           let done = false;
-          const once = () => { if (!done) { done = true; afterWait(); } };
+          this.pendingWork++;
+          const once = () => { if (!done) { done = true; this.pendingWork--; afterWait(); } };
           this.voiceWaiters.push({ voice: voice!, run: once });
           const readSeconds = lineReadingSeconds(said);
           setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
@@ -1250,10 +1330,14 @@ export class ScenarioEngine {
         return out;
       }
       if (view && this._currentViewId !== view) return out;
+      this.beatSaid = null;
       out.push(...this.applyEffects(b.effects ?? []));
-      const line = (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
-      voice = line?.voice ?? null;
-      said = line?.text ?? '';
+      // the voiced line this beat said: a top-level message, or one inside a conditional_effect's branch
+      const line = this.beatSaid ?? (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
+      if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
+        voice = line?.voice ?? null;
+        said = line?.text ?? '';
+      }
     }
     return out;
   }
@@ -1269,11 +1353,13 @@ export class ScenarioEngine {
         this._isHiding = true; this._hidePose = o;
       }
       this.objectVisibility[o] = true;
+      this._posing.add(o);
     };
     const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
     const out: string[] = [];
     const finish = (last: string) => {
       this.objectVisibility[last] = false;
+      this._posing.delete(last);
       for (const o of run.also) this.objectVisibility[o] = false;
       if (run.hero && this._hidePose === last) this.endHiding();
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
@@ -1284,6 +1370,7 @@ export class ScenarioEngine {
       this.later(run.steps[i].seconds, () => {
         if (i + 1 < run.steps.length && still(cur)) {
           this.objectVisibility[cur] = false;
+          this._posing.delete(cur);
           show(run.steps[i + 1].object);
           step(i + 1);
         } else finish(cur);
@@ -1291,6 +1378,19 @@ export class ScenarioEngine {
     };
     show(run.steps[0].object);
     step(0);
+    return out;
+  }
+
+  /** Where the play_pose figures being shown in this room stand: each step sprite's anchor (its feet, bottom
+   *  centre) in 960x720 units. The full-screen subtitles move to the top while one stands under them. */
+  getPoseFeet(): { x: number; y: number }[] {
+    const here = new Set(this.getCurrentView().objects ?? []);
+    const out: { x: number; y: number }[] = [];
+    for (const id of this._posing) {
+      const o = this.objectIndex.get(id);
+      if (!o || !here.has(id) || !this.objectVisibility[id]) continue;
+      out.push({ x: o.position.x, y: o.position.y });
+    }
     return out;
   }
 
@@ -1525,7 +1625,7 @@ export class ScenarioEngine {
     this._walkIn = { path, end };
   }
 
-  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null {
+  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string } | null {
     const t = this._traverse; this._traverse = null; return t;
   }
 
@@ -1898,6 +1998,7 @@ export class ScenarioEngine {
       switch (e.type) {
         case 'message':
           if (e.text) {
+            if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
             // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
             // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
             if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
@@ -1993,18 +2094,51 @@ export class ScenarioEngine {
           this._score += e.points ?? 0;
           break;
 
-        case 'traverse':
+        case 'traverse': {
           // Carry the character along a fixed route (a rope, a ladder, a ledge), ignoring the floor.
           // State moves to the end at once; the UI animates the route from takeTraverse().
-          if (e.path && e.path.length) {
-            const path = e.path.map(([x, y]) => ({ x, y }));
+          // `along`: the route is a line object's curve (object.line), from its nearer end, sinking under him.
+          const alongLine = e.along ? this.scenario.objects.find((o) => o.id === e.along)?.line : undefined;
+          const routePts = alongLine
+            ? [...(e.get_on ?? []), ...lineRoute(alongLine, this.getCharacterPlacement() ?? null, e.grip ?? 0), ...(e.get_off ?? [])]
+            : e.path;
+          if (routePts && routePts.length) {
+            const path = routePts.map(([x, y]) => ({ x, y }));
             // `at` is where his feet end up when the route is drawn from another point (hands on a rope)
             const last = path[path.length - 1];
             const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
             this._characterPos = end;
-            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end };
+            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}) };
+            // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
+            // pass from_y, `hide_at_end` and `then` come when it ends
+            const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
+            const total = lens.reduce((a, b) => a + b, 0);
+            const secs = e.seconds ?? total / (this.scenario.character?.walk_speed ?? 150);
+            if (alongLine) {
+              const rider = e.along!;
+              this._lineRider = rider;
+              this.later(secs, () => { if (this._lineRider === rider) this._lineRider = null; });
+            }
+            if (e.front?.object) {
+              const { object, from_y } = e.front;
+              let run = 0, at = total;
+              for (let i = 0; i < lens.length; i++) {
+                const a = path[i], b = path[i + 1];
+                if ((a.y - from_y) * (b.y - from_y) <= 0 && a.y !== b.y) { at = run + lens[i] * (a.y - from_y) / (a.y - b.y); break; }
+                run += lens[i];
+              }
+              this.later(total ? secs * at / total : 0, () => { this.objectVisibility[object] = true; });
+            }
+            if (e.hide_at_end || e.then?.length) {
+              const then = e.then ?? [], hide = !!e.hide_at_end;
+              this.later(secs, () => {
+                if (hide) this._isHiding = true;
+                this.asTimed(null, () => this.applyEffects(then));
+              });
+            }
           }
           break;
+        }
         case 'play_animation':
           if (e.object) {
             this.objectVisibility[e.object] = true;
@@ -2095,7 +2229,7 @@ export class ScenarioEngine {
             const delayedEffects = e.effects;
             const epoch = this.epoch;
             const chain = e.chain ? ++this.chainEpoch : null;   // a newer chain supersedes this one's later lines
-            setTimeout(() => {
+            this.timer(() => {
               if (epoch !== this.epoch) return;
               if (chain !== null && chain !== this.chainEpoch) return;
               // Its lines wait for the line being said (a chained one is dropped if a newer chain or room supersedes

@@ -89,7 +89,11 @@ async function go(g, viewId) {
 }
 async function shot(g, name) { await g.p.screenshot({ path: name + '.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } }); }
 async function shotFull(g, name) { await g.p.screenshot({ path: name + '.png' }); }
-module.exports = { start, settle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
+/** Wait until the game has come to rest (tools/playthrough/common.cjs idle(): nothing scheduled in the engine, nothing
+ *  animating in the player) instead of a fixed sleep. `lines: false` doesn't wait for the words to be said. */
+const { idle: idlePage } = require('../../../../tools/playthrough/common.cjs');
+async function idle(g, maxMs = 15000, opts = {}) { return idlePage(g.p, { maxMs, ...opts }); }
+module.exports = { start, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
 module.exports.hint = async (g, label) => {
   await module.exports.dismiss(g);
   await g.p.click('button:text-is("?")');
@@ -216,3 +220,27 @@ function v6path(from, to) {
 }
 async function v6walk(g, from, to) { for (const c of v6path(from, to)) { if (!(await goTo(g, await viewOf(g, c)))) return false; } return true; }
 module.exports.v6 = { grid: V6GRID, viewOf, cur, flag, closeups, goTo, answerQueen, choose, path: v6path, walk: v6walk };
+// Talk to someone and pick a choice: a conversation's beats wait for each other's lines (and a second Talk while it is
+// still talking gets "not yet"), so keep dismissing and re-asking until the choice box shows the option.
+module.exports.talkChoose = async (g, id, text, tries = 30) => {
+  for (let i = 0; i < tries; i++) {
+    const b = await g.p.$(`button:has-text(${JSON.stringify(text)})`);
+    if (b) { await b.click(); await g.p.waitForTimeout(400); return module.exports.msg(g); }
+    await module.exports.dismiss(g); await g.p.waitForTimeout(600);
+    if (i % 5 === 4 && !(await g.p.$('button:has-text("I have to go")'))) await module.exports.A(g, 'talk', id);
+  }
+  throw new Error(`no choice "${text}" talking to ${id}`);
+};
+// Wait for a line that may be queued behind the one being said (timed and sequence lines wait their turn): read the
+// message, and if it isn't the one, wait and look again (dismissing moves the queue on). Returns every line seen.
+module.exports.waitLine = async (g, re, tries = 16) => {
+  const seen = [];
+  for (let i = 0; i < tries; i++) {
+    const t = await module.exports.msg(g);
+    if (t && !seen.includes(t)) seen.push(t);
+    if (re.test(t || '')) return seen.join('\n');
+    if (i % 2) await module.exports.dismiss(g);
+    await g.p.waitForTimeout(500);
+  }
+  return seen.join('\n');
+};
