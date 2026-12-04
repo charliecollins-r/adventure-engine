@@ -135,7 +135,7 @@ nav_act1_vent_entry_to_act1_vent_junction = {
                     SF("keth_gave_helmet"),
                     SF("emergency_helmet_taken"),
                     SCORE("emergency_helmet_taken", 2),
-                    SET_CHAR(sprite_set="idle_helmet"),
+                    {"type": "equip_item", "item": "emergency_suit_helmet"},
                 ]),
                 CHECKPOINT("outer", text="the vent junction", no_undo=True),
             ],

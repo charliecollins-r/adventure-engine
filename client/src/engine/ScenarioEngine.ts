@@ -1,4 +1,5 @@
 import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
+import { lineRoute } from './lines';
 import type {
   Facing,
   PoseStep,
@@ -8,6 +9,7 @@ import type {
   Scenario,
   View,
   ScenarioObject,
+  ForegroundMask,
   Item,
   Condition,
   Effect,
@@ -152,7 +154,8 @@ export class ScenarioEngine {
   private _transitionSound: string | null | undefined = undefined;
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
-  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null = null;
+  private _lineRider: string | null = null;
+  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
   private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
@@ -470,6 +473,19 @@ export class ScenarioEngine {
 
   getEquippedItems(): Map<string, string> {
     return new Map(this.equippedItems);
+  }
+
+  /** traverse.along: the line object he is on right now (it sinks under him), or null. */
+  getLineRider(): string | null { return this._lineRider; }
+
+  /** sprite.glow: whether this object's glow is on now (its `when` holds). */
+  isGlowing(obj: ScenarioObject): boolean {
+    return !!obj.sprite?.glow && this.conditionsHold(obj.sprite.glow.when);
+  }
+
+  /** view.foreground: the masks drawn in front right now (their `when` holds). */
+  getForeground(view: View = this.getCurrentView()): ForegroundMask[] {
+    return (view.foreground ?? []).filter((m) => m.polygon?.length >= 3 && this.conditionsHold(m.when));
   }
 
   getEquippedOverlays(): { itemId: string; overlay: import('./types').WearableOverlay }[] {
@@ -1193,12 +1209,32 @@ export class ScenarioEngine {
   private later(seconds: number, fn: () => void): void {
     if (this.immediateDelays) { fn(); return; }
     const epoch = this.epoch;
-    setTimeout(() => {
+    this.timer(() => {
       if (epoch !== this.epoch) return;
       fn();
       this.checkGameEndConditions();
       this.changeListener?.();
     }, seconds * 1000);
+  }
+
+  /** Timed work the engine has scheduled and not yet run (delays, sequence beats, traverse ends): isBusy() counts it. */
+  private pendingWork = 0;
+  /** setTimeout that isBusy() knows about. */
+  private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
+    this.pendingWork++;
+    return setTimeout(() => { this.pendingWork--; fn(); }, ms);
+  }
+
+  /**
+   * Is the game still playing out something the player didn't just click: a line being said or waiting its turn, a
+   * delay, a sequence beat, a cutscene or traverse the UI hasn't started, a hero on a line? Automated playtests wait
+   * for false (with the UI's own window.__uiBusy) instead of sleeping a fixed time. Clock-driven things (patrols,
+   * cycles, clock events) don't count: they never end. `lines: false` leaves out the words (a line being said, lines
+   * waiting their turn, beats waiting for a voice), so a test can read a line while it is still on screen.
+   */
+  isBusy(opts: { lines?: boolean } = {}): boolean {
+    const words = opts.lines !== false && (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0);
+    return words || this.pendingWork > 0 || !!this._pendingCutscene || !!this._traverse || !!this._walkIn || this._lineRider !== null;
   }
 
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
@@ -1244,9 +1280,11 @@ export class ScenarioEngine {
         // the mark's beat has waited; a later `after_voice` beat still waits for the same line (its clip goes on)
         const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
+        this.pendingWork++;
         const go = () => {
           if (done) return;
           done = true;
+          this.pendingWork--;
           if (timer) clearTimeout(timer);
           this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== end);
           this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
@@ -1279,11 +1317,12 @@ export class ScenarioEngine {
           this.checkGameEndConditions();
           this.changeListener?.();
         };
-        const afterWait = () => (wait > 0 ? setTimeout(go, wait * 1000) : go());
+        const afterWait = () => (wait > 0 ? this.timer(go, wait * 1000) : go());
         if (forVoice) {
           // never stuck: if the clip never reports back (muted, blocked, missing), carry on after its reading time
           let done = false;
-          const once = () => { if (!done) { done = true; afterWait(); } };
+          this.pendingWork++;
+          const once = () => { if (!done) { done = true; this.pendingWork--; afterWait(); } };
           this.voiceWaiters.push({ voice: voice!, run: once });
           const readSeconds = lineReadingSeconds(said);
           setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
@@ -1586,7 +1625,7 @@ export class ScenarioEngine {
     this._walkIn = { path, end };
   }
 
-  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint } | null {
+  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string } | null {
     const t = this._traverse; this._traverse = null; return t;
   }
 
@@ -2055,21 +2094,31 @@ export class ScenarioEngine {
           this._score += e.points ?? 0;
           break;
 
-        case 'traverse':
+        case 'traverse': {
           // Carry the character along a fixed route (a rope, a ladder, a ledge), ignoring the floor.
           // State moves to the end at once; the UI animates the route from takeTraverse().
-          if (e.path && e.path.length) {
-            const path = e.path.map(([x, y]) => ({ x, y }));
+          // `along`: the route is a line object's curve (object.line), from its nearer end, sinking under him.
+          const alongLine = e.along ? this.scenario.objects.find((o) => o.id === e.along)?.line : undefined;
+          const routePts = alongLine
+            ? [...(e.get_on ?? []), ...lineRoute(alongLine, this.getCharacterPlacement() ?? null, e.grip ?? 0), ...(e.get_off ?? [])]
+            : e.path;
+          if (routePts && routePts.length) {
+            const path = routePts.map(([x, y]) => ({ x, y }));
             // `at` is where his feet end up when the route is drawn from another point (hands on a rope)
             const last = path[path.length - 1];
             const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
             this._characterPos = end;
-            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end };
+            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}) };
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
             const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
             const total = lens.reduce((a, b) => a + b, 0);
             const secs = e.seconds ?? total / (this.scenario.character?.walk_speed ?? 150);
+            if (alongLine) {
+              const rider = e.along!;
+              this._lineRider = rider;
+              this.later(secs, () => { if (this._lineRider === rider) this._lineRider = null; });
+            }
             if (e.front?.object) {
               const { object, from_y } = e.front;
               let run = 0, at = total;
@@ -2089,6 +2138,7 @@ export class ScenarioEngine {
             }
           }
           break;
+        }
         case 'play_animation':
           if (e.object) {
             this.objectVisibility[e.object] = true;
@@ -2179,7 +2229,7 @@ export class ScenarioEngine {
             const delayedEffects = e.effects;
             const epoch = this.epoch;
             const chain = e.chain ? ++this.chainEpoch : null;   // a newer chain supersedes this one's later lines
-            setTimeout(() => {
+            this.timer(() => {
               if (epoch !== this.epoch) return;
               if (chain !== null && chain !== this.chainEpoch) return;
               // Its lines wait for the line being said (a chained one is dropped if a newer chain or room supersedes

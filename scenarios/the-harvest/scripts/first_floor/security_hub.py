@@ -29,7 +29,6 @@ act1_security_hub = {
         "hub_screen_middle",
         "hub_cover_open",
         "hub_override_lit",
-        "hub_override_lit_closed",
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
@@ -232,24 +231,16 @@ hub_cover_open = {
     "interactions": [],
 }
 
+# The override's red cap, cut from the painting (scripts/build_hub_override_cap.py: frame 0 under the shut cover, frame 1
+# with it open; position from its sidecar), lit by the engine: sprite.glow pulses red while the override is armed.
+_CAP = sidecar("hub_override_cap.json")
 hub_override_lit = obj("hub_override_lit", "Emergency Override",
     "The emergency override on the security console.",
-    460.5, 496.9, 52, 76, visible=False, color="transparent", label="Override",
-    sprite=sprite("sprites/hub_button_glow.png", 220, 190, columns=4, frame_rate=4, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
-    interactions=[])
-
-hub_override_lit_closed = obj("hub_override_lit_closed", "Emergency Override",
-    "The emergency override glowing under its closed cover.",
-    460.5, 496.9, 52, 76, visible=False, color="transparent", label="Override",
-    sprite=sprite(
-        "sprites/hub_button_glow_closed.png",
-        220,
-        190,
-        columns=4,
-        frame_rate=4,
-        scale=PAINTED, filter=LIT_BY_ITSELF,
-        pass_through=True,
-    ),
+    _CAP["x"], _CAP["y"], 52, 76, color="transparent", label="Override",
+    sprite=sprite("sprites/hub_override_cap.png", _CAP["frame_width"], _CAP["frame_height"], columns=2, scale=_CAP["scale"],
+                  filter=LIT_BY_ITSELF, pass_through=True, frame_when=[{"when": [F("hub_cover_open")], "frame": 1}, {"when": [], "frame": 0}],
+                  glow={"color": [255, 40, 30], "radius": 16, "period": 1.0, "brightness": 1.8, "low": 0.3,
+                        "when": [F("terminal_unlocked"), NF("security_locks_overridden")]}),
     interactions=[])
 
 hub_override_button = obj("hub_override_button", "Emergency Override",
@@ -265,10 +256,6 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
             M("I flip up the clear cover. Click. Nothing between me and the big red button now. That's never good."),
             SF("hub_cover_open"),
             SHOW("hub_cover_open"),
-            IF([F("terminal_unlocked"), NF("security_locks_overridden")], [
-                HIDE("hub_override_lit_closed"),
-                SHOW("hub_override_lit"),
-            ]),
         ], when=[NF("hub_cover_open")]),
         I("hand", M("I press it. It sinks limply and springs back. It has to be armed from some other system on this deck."), when=[NF("terminal_unlocked")]),
         I("hand", [
@@ -278,8 +265,6 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
             SF("security_locks_overridden"),
             SCORE("security_locks_overridden", 5),
             SF("prisoner_freed"),
-            HIDE("hub_override_lit"),
-            HIDE("hub_override_lit_closed"),
             SEQ(
                 BEAT(M("I press it. A wet click, then heavy thunks across the deck: every lock on this level lets go. Whatever patrols here will notice."),
                      ZOOM([620, 236], 1.9, 1.2)),
@@ -401,7 +386,6 @@ OBJECTS = [
     hub_screen_middle,
     hub_cover_open,
     hub_override_lit,
-    hub_override_lit_closed,
     hub_override_button,
     key_card_drawer,
     overturned_chair,

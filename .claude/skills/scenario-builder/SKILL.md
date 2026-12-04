@@ -676,7 +676,7 @@ convert right_row.png down_row.png -append full_sheet.png
 }
 ```
 
-(These are The Harvest's real values; it also has `idle_helmet` and `walk_helmet` sets that a `set_character` effect switches to.)
+(These are The Harvest's real values. Its helmet is not another set: it is a `wearable` on the item that follows a `head` point in each set's `anchors`, so one picture covers idle, walk and talk.)
 
 **Sprite set names that mean something:** if a set is named exactly `standup`, the game plays it once (`"loop": false` holds the last frame) during the opening fade-in and then switches to the set named `idle`. Name them that way if you want the intro stand-up; any other names are free.
 

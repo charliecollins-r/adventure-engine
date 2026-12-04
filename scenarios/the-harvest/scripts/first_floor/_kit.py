@@ -49,6 +49,14 @@ def deck_lighting(lighting, alarm=True, alarm_extra=()):
 _SCN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 
+def sidecar(name):
+    """A json an art script wrote next to its picture (scripts/<name>): where a cut-out sits, a line's ends, a wearable's
+    anchors. Read at build time, so moving the art never means copying numbers by hand."""
+    import json
+    with open(os.path.join(_SCN, 'scripts', name)) as f:
+        return json.load(f)
+
+
 def VO(clip):
     """A line's clip, audio/voice/<clip>.mp3, once it is installed (scripts/install_voice_takes.py); None until then,
     so the line plays as a subtitle and picks up its voice on the next build."""

@@ -169,6 +169,8 @@ All state is exposed through read-only getter methods. The engine never hands ou
 | `getDialogue` / `selectDialogueChoice` / `dismissDialogue` | | Branching dialogue opened by `show_dialogue` |
 | `getActiveWidget` / `pressWidgetKey` / `submitWidget` / `closeWidget` / `isWidgetSolved` | | Puzzle widget overlay opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)) |
 | `getPendingSounds` / `clearPendingSounds` | | Sounds queued by `play_sound`, played by `ScenarioPlayer` |
+| `isGlowing` / `getForeground` / `getLineRider` | `(obj) → boolean`, `(viewId?) → ForegroundMask[]`, `() → string \| null` | Engine-drawn art: whether a sprite's `glow.when` holds; the view's `foreground` masks whose `when` holds; the `line` object the hero is travelling (`traverse.along`) until the route's `seconds` end |
+| `isBusy` | `({lines?}) → boolean` | The game is not at rest: a pending `delay_then`/`later()` timer or `sequence` beat (`pendingWork`), a cutscene, a traverse or walk-in not yet taken, a hero on a line, and (unless `lines: false`) a line being said or queued. The browser harness's `idle()` waits on it plus `window.__uiBusy()` (a walk in progress, input locked, a cinematic up) instead of fixed sleeps |
 
 ---
 
@@ -271,7 +273,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | `show_object` | `object` | Make an object visible in its view | Implemented |
 | `hide_object` | `object` | Make an object invisible | Implemented |
 | `transform_item` | `item`, `into` | Replace one inventory item with another in-place | Implemented |
-| `equip_item` / `unequip_item` | `item` | Put a held item with a `wearable` definition into (or take it out of) its slot; `CharacterSprite` draws equipped overlays. `add_item` auto-equips when `wearable.auto_equip` is set, and `remove_item` unequips. Not used by The Harvest, which swaps whole sprite sets with `set_character` instead | Implemented |
+| `equip_item` / `unequip_item` | `item` | Put a held item with a `wearable` definition into (or take it out of) its slot; `CharacterSprite` draws equipped overlays through `engine/wearables.ts` → `placeWearable()`: with `anchor` the overlay's `pivot` goes on the sprite set's `anchors[name][row][column]` point for the current frame (mirrored with him; `back` facing up; no point and no offset = not drawn), otherwise the fixed offset. `add_item` auto-equips when `wearable.auto_equip` is set, and `remove_item` unequips. The Harvest's helmet. Tests: `ScenarioEngine.engineart.test.ts`, `ScenarioEngine.helmet.test.ts` | Implemented |
 
 **Navigation:**
 
@@ -308,7 +310,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | `camera_zoom` | `focus`, `zoom`, `seconds` | Push the room's camera in on a point (`takeCameraZoom()`; ScenarioPlayer's `fxCam`, `data-camera-zoom`) | Implemented |
 | `visual_cue` | `cue` (`shake`, `red_pulse`, `flash`, `flicker`, `dim`, `fade_to_black`), `shake`, `color`, `seconds`, `hold`, `fade_back` | Sets the same screen cue as a patrol's `warn_cue` (`takeScreenCue()`); `fade_to_black` carries a `fade` {down, hold, up} | Implemented |
 | `play_cutscene` | `cutscene`, `wake`, `then` | Queue a `setting.cutscenes` cinematic (`getCutscene()`, `finishCutscene()`) | Implemented |
-| `traverse` | `path`, `seconds`, `sprite_set`, `facing`, `at`, `then`, `hide_at_end`, `front` | Move the character to the route's end and queue the route (`takeTraverse()`). The route is drawn at a steady speed, so the engine times the rest itself on `later()`: `front.object` is shown at the fraction of the route's length where the feet first cross `front.from_y`, and `hide_at_end` + `then` run after `seconds` (or length / `walk_speed`). Tests: `ScenarioEngine.cuepoints.test.ts` | Implemented |
+| `traverse` | `path` or `along` (+ `grip`, `get_on`, `get_off`), `seconds`, `sprite_set`, `facing`, `at`, `then`, `hide_at_end`, `front` | Move the character to the route's end and queue the route (`takeTraverse()`). With `along`, the route is built by `engine/lines.ts` → `lineRoute()` from the object's `line` (from the end nearer `getCharacterPlacement()`, `grip` above the loaded curve), wrapped in `get_on`/`get_off`; `getLineRider()` names the line until `seconds` pass, and `GameView` draws it sinking under him (`fractionAtX`, `linePath` with `load`). The route is drawn at a steady speed, so the engine times the rest itself on `later()`: `front.object` is shown at the fraction of the route's length where the feet first cross `front.from_y`, and `hide_at_end` + `then` run after `seconds` (or length / `walk_speed`). Tests: `ScenarioEngine.cuepoints.test.ts` | Implemented |
 | `show_dialogue` | `prompt`, `choices[]` | Open a branching dialogue | Implemented |
 | `open_widget` | `widget` | Open a puzzle widget overlay (`keypad` and `rhythm` are rendered) | Implemented |
 | `play_sound` | `sound` | Queue a sound: a key of `setting.sounds`, or a path in the scenario folder | Implemented |
@@ -792,6 +794,8 @@ Room ambience and music fade (`fadeAudio()`, a smoothstep volume ramp on a 40 ms
 
 **Switching sets without a flicker.** `CharacterSprite` keeps its animation frame tagged with the set and timing it was counted for. When the set changes (walk to idle), the new set starts at frame 0 in that same render, and the first frame is held for a whole interval. Before this, the idle showed the old count for one render (one of its glance frames), then jumped. Every character sheet is decoded up front (`preloadSheets`), so a switch never waits on a decode.
 
+**Engine-drawn art (glow, lines, foreground).** `SpriteObject` takes a `glow` while `engine.isGlowing(obj)`: a keyframed CSS filter (brightness plus three stacked `drop-shadow`s of the glow colour, from `low` to full over `period`; `glowCss()`), combined with any fade animation. `GameView` draws each visible object's `line` (`ObjectLineEl`) one z step behind its sprite in layered views, and each `engine.getForeground()` mask as a copy of the background `<img>` clipped to the polygon (`clip-path: polygon(...)` in percent of 960x720), at `depthZ(baseline) + 1` when it has a baseline (sorted with the sprites) or `FOREGROUND_Z` (1550, over the character, under front objects) without one.
+
 **Sprite scaling.** `CharacterSprite` draws the sheet (and wearable overlays) with `image-rendering: pixelated` only when its scale (set scale × placement scale × depth) is 1 or more. When the sheet is shrunk it uses `auto`, because nearest-neighbour downsampling drops source pixels unevenly, which gives ragged edges that shimmer between walk frames.
 
 A patrol's `warn_cue` is queued by the engine with its warning (`takeScreenCue()`, drained with the pending sounds): `ScenarioPlayer` jiggles the picture's wrapper (`data-screen-cue`) and lays a pulsing coloured vignette over it for `seconds`. Tethers are drawn by `TetherLine.tsx`, an SVG quadratic from the fixed point to a fraction of the figure's frame (its width, and its outline, scale by `0.4 + 0.6 × depth` with the figure's `depth_scale`, so it thins as he drifts away), used by `CharacterSprite` (placement `tether`) and `SpriteObject` (`sprite.tether`); a bobbing figure's end follows the bob with an SVG `<animate>` of the same period.
@@ -1122,6 +1126,8 @@ cd server && mvn spring-boot:run
 | `client/src/components/CctvFeed.tsx` | `view.cctv` security feeds and `object.screen_feed` monitors (`ScreenFeedEl`, sharing `FeedPicture`) |
 | `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
 | `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
+| `client/src/components/ObjectLineEl.tsx` | `object.line`: an engine-drawn rope (SVG, crisp edges; outline, colour, twist bands), loaded while he travels it |
+| `client/src/engine/lines.ts`, `wearables.ts` | Line geometry (rest curve, loaded dip, routes) and wearable placement on a sprite set's anchors; pure, tested in `ScenarioEngine.engineart.test.ts` |
 | `client/src/components/Mouth.tsx`, `TalkOverlayPatch.tsx` | Lip movement: the drawn oval mouth (`mouth`) and mouth patches (`talk_overlay`) |
 | `client/src/components/VerbNudge.tsx` | The right-click badge (`setting.verb_nudge`, tutorial style `"nudge"`) |
 | `client/src/components/DocsViewer.tsx` | The guides read in the app (`?docs=builder\|schema\|art\|hotspots`), rendered with `marked` |

@@ -103,6 +103,8 @@ ITEMS = [
         "Made for a Choir skull, so it sits on me like a fishbowl, but the visor seals and the air system works. Good against vacuum and toxic air.",
         icon="helmet",
         icon_file="items/emergency_suit_helmet.png",
+        # worn: one picture drawn on his head's point in every frame (scripts/build_helmet_anchors.py)
+        wearable=sidecar("helmet_wearable.json")["wearable"],
     ),
     item("ventilation_map", "Ventilation Map", "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.", [
         CLOSEUP("closeups/vent_map_v6.webp", layers=[
@@ -497,7 +499,6 @@ PUZZLE_WIDGETS = [
             SF("terminal_unlocked"),
             SCORE("terminal_unlocked", 5),
             ANIM("lab_terminal_keypad"),
-            IF([F("hub_cover_open")], [SHOW("hub_override_lit")], [SHOW("hub_override_lit_closed")]),
         ],
         "on_fail": [],
         "max_attempts": 6,

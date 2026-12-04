@@ -408,12 +408,6 @@ DEV_SKIP = [
             {"type": "set_flag", "flag": "terminal_unlocked", "value": "true"},
             {"type": "add_score", "points": 5, "id": "terminal_unlocked"},
             ANIM("lab_terminal_keypad"),
-            {
-                "type": "conditional_effect",
-                "when": [{"type": "flag_is", "flag": "hub_cover_open", "value": "true"}],
-                "then": [{"type": "show_object", "object": "hub_override_lit"}],
-                "else": [{"type": "show_object", "object": "hub_override_lit_closed"}],
-            },
             {"type": "add_item", "item": "containment_key_card"},
             {"type": "set_flag", "flag": "containment_key_obtained", "value": "true"},
             {"type": "add_score", "points": 2, "id": "containment_key_obtained"},
@@ -422,18 +416,6 @@ DEV_SKIP = [
             {"type": "set_flag", "flag": "security_hub_accessed", "value": "true"},
             {"type": "set_flag", "flag": "hub_cover_open", "value": "true"},
             {"type": "show_object", "object": "hub_cover_open"},
-            {
-                "type": "conditional_effect",
-                "when": [
-                    {"type": "flag_is", "flag": "terminal_unlocked", "value": "true"},
-                    {"type": "flag_not", "flag": "security_locks_overridden", "value": "true"},
-                ],
-                "then": [
-                    {"type": "hide_object", "object": "hub_override_lit_closed"},
-                    {"type": "show_object", "object": "hub_override_lit"},
-                ],
-                "else": [],
-            },
             {
                 "type": "conditional_effect",
                 "when": [{"type": "flag_is", "flag": "feeding_station_visited", "value": "true"}],
@@ -445,8 +427,6 @@ DEV_SKIP = [
             {"type": "set_flag", "flag": "prisoner_freed", "value": "true"},
             {"type": "hide_object", "object": "caged_prisoner"},
             {"type": "show_object", "object": "prisoner_cage_scratches"},
-            {"type": "hide_object", "object": "hub_override_lit"},
-            {"type": "hide_object", "object": "hub_override_lit_closed"},
             {"type": "set_view", "view": "act1_security_hub"},
             {
                 "type": "message",
@@ -477,11 +457,15 @@ DEV_SKIP += [
 ]
 
 # The pilot. build_intro_v2.py adds the eva sprite sets; wire_footsteps.py may adjust footsteps.
+# The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
+# in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
+HEAD = sidecar("helmet_wearable.json")["anchors"]
 CHARACTER = {
     "walk_speed": 125,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
+            "anchors": {"head": HEAD["idle"]},
             "columns": 12,
             "rows": 2,
             "frame_rate": 2,
@@ -490,6 +474,7 @@ CHARACTER = {
         },
         "walk": {
             "file": "sprites/character_walk.png",
+            "anchors": {"head": HEAD["walk"]},
             "columns": 8,
             "rows": 3,
             "frame_rate": 6,
@@ -503,21 +488,6 @@ CHARACTER = {
             "directions": ["right"],
             "loop": False,
         },
-        "idle_helmet": {
-            "file": "sprites/character_idle_helmet.png",
-            "columns": 12,
-            "rows": 2,
-            "frame_rate": 2,
-            "directions": ["right", "down"],
-            "walk": "walk_helmet",
-        },
-        "walk_helmet": {
-            "file": "sprites/character_walk_helmet.png",
-            "columns": 8,
-            "rows": 3,
-            "frame_rate": 6,
-            "directions": ["right", "down", "up"],
-        },
         "rope": {
             "file": "sprites/character_rope.png",
             "columns": 4,
@@ -528,6 +498,7 @@ CHARACTER = {
         },
         "talk": {
             "file": "sprites/character_talk.png",
+            "anchors": {"head": HEAD["talk"]},
             "columns": 4,
             "rows": 2,
             "frame_rate": 0,
@@ -637,4 +608,6 @@ PHASES = [
 # Retired whole-game keys build_first_floor.py removes: the paged intro (the playable prologue replaced it), the
 # planned killer AI stub (patrols and the Curator cover the danger) and empty lists.
 RETIRED_SETTING = ['intro_text']
+# the helmeted duplicate sheets: the helmet is the item's wearable now (it follows the head's anchors)
+RETIRED_SPRITE_SETS = ['idle_helmet', 'walk_helmet']
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']

@@ -22,7 +22,7 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
@@ -162,6 +162,21 @@ def TRAVERSE(path, seconds=None, sprite_set=None, **kw):
         d["seconds"] = seconds
     if sprite_set:
         d["sprite_set"] = sprite_set
+    d.update(kw)
+    return d
+
+def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=None, get_off=None, **kw):
+    """traverse along a line object (its `line`): from the line's end nearer the hero to the other, sinking under him;
+    `grip` = how far above the line the route runs (a hanging pose's frame top over its fists), `get_on`/`get_off` =
+    points before and after the line."""
+    d = {"type": "traverse", "along": line_obj}
+    for k, v in (("seconds", seconds), ("sprite_set", sprite_set), ("grip", grip)):
+        if v is not None:
+            d[k] = v
+    if get_on:
+        d["get_on"] = [list(p) for p in get_on]
+    if get_off:
+        d["get_off"] = [list(p) for p in get_off]
     d.update(kw)
     return d
 

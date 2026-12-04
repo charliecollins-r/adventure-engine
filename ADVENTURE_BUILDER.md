@@ -834,7 +834,7 @@ Effects change the game world. They execute in order within a `then` array.
 |------|--------|-------------|
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
-| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "idle_helmet"}`. |
+| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
 | `show_dialogue` | `prompt`, `choices` | Open a branching dialogue. See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
@@ -1387,7 +1387,7 @@ The player character is an optional root-level `character` block of named sprite
 - `frame_rate: 0` shows a static frame (pick it with `"frame": n` in the placement); `"loop": false` plays once and holds the last frame.
 - Leave `character` off close-up views; they show no player.
 - **Intro stand-up:** a set named exactly `standup` plays once during the opening fade-in, then the engine switches to the set named `idle`. Use those two names if you want this.
-- Change the sprite during play with `set_character` (The Harvest switches to `idle_helmet` when the player takes the emergency helmet).
+- Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: SCENARIO_SCHEMA → Character Sprite → Wearables).
 
 Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheets](#creating-sprite-sheets) and [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
@@ -1412,7 +1412,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
 - **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
 - **Walking in through doors**: `"walk_in": true` on `character` makes him enter each walking room by the door he came through and take a few steps toward the middle of the floor (shorter at the far end of a perspective floor), instead of appearing standing still. Needs arrival spots (`set_view.at`, filled by `tools/arrival-spots.mjs`). `"walk_in": false` on a `set_view` keeps him still for that entrance.
-- **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_helmet": { ..., "walk": "walk_helmet" }`). `character.walk_speed` sets the speed (default 150).
+- **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_sitting": { ..., "walk": "walk_limp" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
 Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). Design notes: [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md).

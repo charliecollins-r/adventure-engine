@@ -83,9 +83,9 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await L.openInv(g); await g.p.screenshot({ path: 'shots/13_inventory.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } });
     await go('act1_stasis_hold');
     // the Curator may be in the Hold now ("Don't move"): his beat holds input until its lines are said
-    await g.p.waitForTimeout(1200); for (let i = 0; i < 50 && await g.p.evaluate(() => window.__engine.isTalking()); i++) await g.p.waitForTimeout(300);
+    await L.idle(g, 16000);   // every line said and every beat played
     await L.dismiss(g); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
-    await A('hand', 'gap_grappling_line'); await g.p.waitForTimeout(6000); await shot('14b_stasis_ledge');
+    await A('hand', 'gap_grappling_line'); await L.idle(g, 10000, { lines: false }); await shot('14b_stasis_ledge');
     await A('look', 'cataloguer_robot'); view = 'act1_cataloguer_closeup'; await shot('15_cataloguer_closeup'); await lookAll(view);
     // 9. Terminal + override
     await go('act1_processing_lab'); await shot('15a_lab_drag_marks'); await go('act1_containment_corridor'); await go('act1_processing_lab'); await shot('15b_lab_growth');
@@ -93,7 +93,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await A('look', 'lab_startup_display'); view = 'act1_lab_terminal_closeup'; await keypad(['fern', 'curl', 'sprout', 'sprout']); rec('keypad', 'correct', await L.msg(g)); await L.dismiss(g);
     await A('look', 'lab_terminal_screen');
     await go('act1_security_hub'); await shot('16_security_override_armed'); await A('look', 'hub_override_button'); await A('hand', 'hub_override_button');
-    await g.p.waitForTimeout(6000); await L.dismiss(g);   // the override's set piece holds input while its beats play
+    await L.idle(g, 12000); await L.dismiss(g);   // the override's set piece holds input while its beats play
     // 10. Vents
     await go('act1_containment_corridor'); await g.p.waitForTimeout(1500); await L.dismiss(g); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await g.p.waitForTimeout(4000); await L.dismiss(g);   // the drop into the shaft plays first await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');

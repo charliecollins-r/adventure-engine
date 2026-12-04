@@ -1176,6 +1176,9 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   }
   const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
   const walkRef = useRef<WalkJob | null>(null);
+  // for the playthrough harness's idle(): the player is still animating something (a walk, a traverse, a lock_input
+  // line, a cinematic); with engine.isBusy() it says when the game has come to rest
+  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || inputLockedRef.current || cinematicUp;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
 

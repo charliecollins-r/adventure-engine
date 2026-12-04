@@ -23,6 +23,11 @@ at another server. `--settle` is how long the game runs after loading before the
 (play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
 The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
 
+`common.cjs` exports `idle(page, {maxMs, lines, still})`: it waits until the game is at rest (`window.__engine.isBusy()`:
+no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBusy()`: no walk, no locked input, no
+cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said. The Harvest's suites use it
+through `lib.cjs` → `L.idle(g, maxMs)`.
+
 ## route.json: the winning route
 
 A JSON list of steps, played in order through the real engine (`window.__engine`), exactly as a player's clicks would

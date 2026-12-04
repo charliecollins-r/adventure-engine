@@ -35,6 +35,14 @@ act1_morgue = {
     "background_key": "act1_morgue",
     "background_file": "backgrounds/act1_morgue.webp",
     "sprite_filter": "brightness(0.82) saturate(0.8)",   # the hero and the pixel sprites lit like the room (cut-outs: LIT_BY_ITSELF)
+    # the painted rail stands in front of the carcass hook's ring: the painting's own rail pixels are drawn again over
+    # anything hung behind it (outline traced from the rail's warm pixels around the ring; the hero never goes behind)
+    "foreground": [{
+        "polygon": [[353.7, 163.1], [356.5, 162.2], [359.3, 160.3], [362.1, 161.2], [364.9, 162.2], [367.7, 164.1],
+                    [370.5, 166.9], [371.9, 166.9], [372.6, 178.1], [371.2, 178.1], [368.4, 178.1], [365.6, 177.2],
+                    [362.8, 177.2], [360.0, 176.2], [357.2, 176.2], [354.4, 176.2]],
+        "baseline": 300,
+    }],
     "hints": [
         H("A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
           nudge="Nobody wants to search a morgue. Which is why there might be something left in it."),

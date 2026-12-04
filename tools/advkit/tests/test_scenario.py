@@ -158,6 +158,8 @@ def test_seq_and_beat():
 def test_small_effect_helpers():
     assert ZOOM((10, 20), 1.6, 2) == {"type": "camera_zoom", "focus": [10, 20], "zoom": 1.6, "seconds": 2}
     assert TRAVERSE([(1, 2), (3, 4)], 1.5, "walk") == {"type": "traverse", "path": [[1, 2], [3, 4]], "seconds": 1.5, "sprite_set": "walk"}
+    assert TRAVERSE_ALONG("rope", 4, "climb", grip=24, get_on=[(1, 2)]) == {
+        "type": "traverse", "along": "rope", "seconds": 4, "sprite_set": "climb", "grip": 24, "get_on": [[1, 2]]}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
     assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
     assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}

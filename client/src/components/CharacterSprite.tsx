@@ -7,6 +7,7 @@ import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
+import { placeWearable } from '../engine/wearables';
 
 interface EquippedOverlay {
   itemId: string;
@@ -180,28 +181,32 @@ export function CharacterSprite({
     zIndex: layerZ !== undefined ? (shadowZ ?? 1) : 4,
   } : null;
 
+  const frameLeft = screenX - renderW / 2, frameTop = hanging ? screenY : screenY - renderH;
+  const mirrored = flipH || mirrorFacing;
   const overlayElements = (equippedOverlays ?? []).map(({ itemId, overlay }) => {
-    const oScale = (overlay.scale ?? 1) * scale;
-    const oW = overlay.frame_width * oScale;
-    const oH = overlay.frame_height * oScale;
-    const oLeft = screenX - (renderW / 2) + (overlay.offset_x * scale);
-    const oTop = screenY - renderH + (overlay.offset_y * scale);
+    // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
+    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
+    if (!box) return null;
     const overlayStyle: CSSProperties = {
       position: 'absolute',
-      left: `${oLeft}px`,
-      top: `${oTop}px`,
-      width: `${oW}px`,
-      height: `${oH}px`,
-      backgroundImage: `url(${resolveAsset(scenarioId, overlay.sprite_file)})`,
-      backgroundSize: `${oW}px ${oH}px`,
+      left: `${box.left}px`,
+      top: `${box.top}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+      backgroundImage: `url(${resolveAsset(scenarioId, box.file)})`,
+      backgroundSize: `${box.width}px ${box.height}px`,
       backgroundRepeat: 'no-repeat',
       imageRendering: rendering,
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
-      transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
+      transform: mirrored ? 'scaleX(-1)' : undefined,
       filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
+      ...(spriteSet.bob ? {
+        ['--kq-bob' as string]: `${-spriteSet.bob.amount * scaleY}px`,
+        animation: `kq-char-bob ${spriteSet.bob.period}s ease-in-out infinite`,
+      } : {}),
     };
-    return <div key={itemId} style={overlayStyle} />;
+    return <div key={itemId} data-wearable={itemId} style={overlayStyle} />;
   });
 
   return (

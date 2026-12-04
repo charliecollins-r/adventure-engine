@@ -82,10 +82,10 @@ The authoring burden is kept low by tools, not by the format: the visual editor 
 "character": {
   "walk_speed": 150,
   "sprite_sets": {
-    "idle":        { "file": "sprites/character_idle.png",        "walk": "walk" },
-    "idle_helmet": { "file": "sprites/character_idle_helmet.png", "walk": "walk_helmet" },
+    "idle":        { "file": "sprites/character_idle.png",  "walk": "walk" },
+    "idle_limp":   { "file": "sprites/character_limp.png",  "walk": "walk_limp" },
     "walk":        { "file": "sprites/character_walk.png", "frame_rate": 6 },
-    "walk_helmet": { "file": "sprites/character_walk_helmet.png", "frame_rate": 6 }
+    "walk_limp":   { "file": "sprites/character_walk_limp.png", "frame_rate": 6 }
   }
 }
 ```

@@ -885,28 +885,6 @@
             "value": ""
           },
           {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "hub_cover_open",
-                "value": "true"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "hub_override_lit"
-              }
-            ],
-            "else": [
-              {
-                "type": "show_object",
-                "object": "hub_override_lit_closed"
-              }
-            ]
-          },
-          {
             "type": "add_item",
             "item": "containment_key_card"
           },
@@ -949,32 +927,6 @@
             "when": [
               {
                 "type": "flag_is",
-                "flag": "terminal_unlocked",
-                "value": "true"
-              },
-              {
-                "type": "flag_not",
-                "flag": "security_locks_overridden",
-                "value": "true"
-              }
-            ],
-            "then": [
-              {
-                "type": "hide_object",
-                "object": "hub_override_lit_closed"
-              },
-              {
-                "type": "show_object",
-                "object": "hub_override_lit"
-              }
-            ],
-            "else": []
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "flag_is",
                 "flag": "feeding_station_visited",
                 "value": "true"
               }
@@ -1004,14 +956,6 @@
           {
             "type": "show_object",
             "object": "prisoner_cage_scratches"
-          },
-          {
-            "type": "hide_object",
-            "object": "hub_override_lit"
-          },
-          {
-            "type": "hide_object",
-            "object": "hub_override_lit_closed"
           },
           {
             "type": "set_view",
@@ -1599,8 +1543,8 @@
             },
             {
               "file": "intro/audio/rumble_deep.mp3",
-              "volume": 1.0,
-              "delay": 1.0
+              "volume": 1,
+              "delay": 1
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -1715,7 +1659,7 @@
                 "amount": 4,
                 "period": 4
               },
-              "delay": 7.0,
+              "delay": 7,
               "fade": 0.15
             }
           ],
@@ -1982,7 +1926,7 @@
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
-              "volume": 1.0
+              "volume": 1
             },
             {
               "file": "intro/audio/radio_squelch.mp3",
@@ -2154,7 +2098,7 @@
           "sounds": [
             {
               "file": "intro/audio/blast.mp3",
-              "volume": 1.0
+              "volume": 1
             },
             {
               "file": "intro/audio/rumble_hold.mp3",
@@ -2263,7 +2207,7 @@
           "lines": [
             {
               "text": "Outrider, respond. Outrider, come back.",
-              "pause": 1.0,
+              "pause": 1,
               "voice": "intro/audio/v2/c4.mp3",
               "style": "radio",
               "static": 0.55
@@ -2569,6 +2513,38 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
+        "anchors": {
+          "head": [
+            [
+              [170.5, 129],
+              [170.5, 129],
+              [170.2, 127],
+              [170.5, 129],
+              [170.5, 129],
+              [170.2, 127],
+              [170.5, 129],
+              [165.5, 129],
+              [165.5, 129],
+              [165.5, 129],
+              [170.5, 129],
+              [170.2, 127]
+            ],
+            [
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125]
+            ]
+          ]
+        },
         "columns": 12,
         "rows": 2,
         "frame_rate": 2,
@@ -2580,6 +2556,40 @@
       },
       "walk": {
         "file": "sprites/character_walk.png",
+        "anchors": {
+          "head": [
+            [
+              [171, 134],
+              [171, 137],
+              [170.5, 126],
+              [170.5, 128],
+              [170, 132],
+              [170.5, 132],
+              [171, 126],
+              [170.8, 126]
+            ],
+            [
+              [161, 125],
+              [160.8, 130],
+              [160.8, 128],
+              [161, 122],
+              [161.2, 122],
+              [162.8, 125],
+              [162, 123],
+              [162.5, 120]
+            ],
+            [
+              [159.5, 129],
+              [159.5, 127],
+              [158.5, 125],
+              [158.5, 121],
+              [158.8, 125],
+              [157.8, 123],
+              [159, 123],
+              [158.5, 120]
+            ]
+          ]
+        },
         "columns": 8,
         "rows": 3,
         "frame_rate": 6,
@@ -2599,28 +2609,6 @@
         ],
         "loop": false
       },
-      "idle_helmet": {
-        "file": "sprites/character_idle_helmet.png",
-        "columns": 12,
-        "rows": 2,
-        "frame_rate": 2,
-        "directions": [
-          "right",
-          "down"
-        ],
-        "walk": "walk_helmet"
-      },
-      "walk_helmet": {
-        "file": "sprites/character_walk_helmet.png",
-        "columns": 8,
-        "rows": 3,
-        "frame_rate": 6,
-        "directions": [
-          "right",
-          "down",
-          "up"
-        ]
-      },
       "rope": {
         "file": "sprites/character_rope.png",
         "columns": 4,
@@ -2633,6 +2621,22 @@
       },
       "talk": {
         "file": "sprites/character_talk.png",
+        "anchors": {
+          "head": [
+            [
+              [170.5, 129],
+              [170.5, 129],
+              [170.5, 129],
+              [170.5, 129]
+            ],
+            [
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125]
+            ]
+          ]
+        },
         "columns": 4,
         "rows": 2,
         "frame_rate": 0,
@@ -2744,8 +2748,6 @@
         "occupied_pods",
         "platform_gap",
         "gap_grappling_line",
-        "gap_line_bounce_back",
-        "gap_line_bounce",
         "cataloguer_robot",
         "specimen_tag_hook",
         "walkway_railing",
@@ -4244,6 +4246,29 @@
       "background_key": "act1_morgue",
       "background_file": "backgrounds/act1_morgue.webp",
       "sprite_filter": "brightness(0.82) saturate(0.8)",
+      "foreground": [
+        {
+          "polygon": [
+            [353.7, 163.1],
+            [356.5, 162.2],
+            [359.3, 160.3],
+            [362.1, 161.2],
+            [364.9, 162.2],
+            [367.7, 164.1],
+            [370.5, 166.9],
+            [371.9, 166.9],
+            [372.6, 178.1],
+            [371.2, 178.1],
+            [368.4, 178.1],
+            [365.6, 177.2],
+            [362.8, 177.2],
+            [360, 176.2],
+            [357.2, 176.2],
+            [354.4, 176.2]
+          ],
+          "baseline": 300
+        }
+      ],
       "hints": [
         {
           "text": "A grim place where the crew dispose of failed specimens. Search it: there may be something useful.",
@@ -19684,7 +19709,6 @@
         "hub_screen_middle",
         "hub_cover_open",
         "hub_override_lit",
-        "hub_override_lit_closed",
         "hub_override_button",
         "key_card_drawer",
         "overturned_chair",
@@ -21219,7 +21243,21 @@
             }
           ]
         }
-      ]
+      ],
+      "wearable": {
+        "slot": "head",
+        "sprite_file": "sprites/helmet_worn.png",
+        "frame_width": 90,
+        "frame_height": 102,
+        "anchor": "head",
+        "pivot": [42.3, 13.3],
+        "back": {
+          "sprite_file": "sprites/helmet_worn_back.png",
+          "frame_width": 86,
+          "frame_height": 76,
+          "pivot": [43, 4.2]
+        }
+      }
     },
     {
       "id": "ventilation_map",
@@ -23968,7 +24006,7 @@
       "description": "The emergency override on the security console.",
       "position": {
         "x": 460.5,
-        "y": 496.9
+        "y": 459.4
       },
       "size": {
         "width": 52,
@@ -23979,49 +24017,57 @@
         "label": "Override"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [],
       "sprite": {
-        "file": "sprites/hub_button_glow.png",
-        "frame_width": 220,
-        "frame_height": 190,
-        "columns": 4,
+        "file": "sprites/hub_override_cap.png",
+        "frame_width": 140,
+        "frame_height": 110,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 0,
         "scale": 0.6977,
         "filter": "none",
-        "pass_through": true
-      }
-    },
-    {
-      "id": "hub_override_lit_closed",
-      "name": "Emergency Override",
-      "description": "The emergency override glowing under its closed cover.",
-      "position": {
-        "x": 460.5,
-        "y": 496.9
-      },
-      "size": {
-        "width": 52,
-        "height": 76
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Override"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [],
-      "sprite": {
-        "file": "sprites/hub_button_glow_closed.png",
-        "frame_width": 220,
-        "frame_height": 190,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 0.6977,
-        "filter": "none",
-        "pass_through": true
+        "pass_through": true,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "hub_cover_open",
+                "value": "true"
+              }
+            ],
+            "frame": 1
+          },
+          {
+            "when": [],
+            "frame": 0
+          }
+        ],
+        "glow": {
+          "color": [
+            255,
+            40,
+            30
+          ],
+          "radius": 16,
+          "period": 1,
+          "brightness": 1.8,
+          "low": 0.3,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "terminal_unlocked",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "security_locks_overridden",
+              "value": "true"
+            }
+          ]
+        }
       }
     },
     {
@@ -30200,8 +30246,8 @@
                   "points": 2
                 },
                 {
-                  "type": "set_character",
-                  "sprite_set": "idle_helmet"
+                  "type": "equip_item",
+                  "item": "emergency_suit_helmet"
                 }
               ]
             },
@@ -32226,30 +32272,17 @@
               "voice": "audio/voice/line_climb_across.mp3"
             },
             {
-              "type": "hide_object",
-              "object": "gap_grappling_line"
-            },
-            {
-              "type": "play_animation",
-              "object": "gap_line_bounce"
-            },
-            {
               "type": "traverse",
-              "path": [
-                [500, 525],
-                [553, 532],
-                [565, 555],
-                [590, 552],
-                [616, 547],
-                [641, 541],
-                [667, 533],
-                [692, 523],
-                [718, 511],
-                [743, 498],
-                [761, 436]
-              ],
+              "along": "gap_grappling_line",
               "seconds": 4.2,
               "sprite_set": "rope",
+              "grip": 24,
+              "get_on": [
+                [500, 525]
+              ],
+              "get_off": [
+                [761, 436]
+              ],
               "at": {
                 "x": 742,
                 "y": 486,
@@ -32260,20 +32293,6 @@
               "type": "set_flag",
               "flag": "on_far_ledge",
               "value": "true"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 4.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "gap_line_bounce"
-                },
-                {
-                  "type": "show_object",
-                  "object": "gap_grappling_line"
-                }
-              ]
             },
             {
               "type": "add_score",
@@ -32330,30 +32349,17 @@
               "voice": "audio/voice/line_climb_back.mp3"
             },
             {
-              "type": "hide_object",
-              "object": "gap_grappling_line"
-            },
-            {
-              "type": "play_animation",
-              "object": "gap_line_bounce_back"
-            },
-            {
               "type": "traverse",
-              "path": [
-                [761, 436],
-                [743, 498],
-                [718, 511],
-                [692, 523],
-                [667, 533],
-                [641, 541],
-                [616, 547],
-                [590, 552],
-                [565, 555],
-                [553, 532],
-                [500, 525]
-              ],
+              "along": "gap_grappling_line",
               "seconds": 4.2,
               "sprite_set": "rope",
+              "grip": 24,
+              "get_on": [
+                [761, 436]
+              ],
+              "get_off": [
+                [500, 525]
+              ],
               "at": {
                 "x": 500,
                 "y": 717,
@@ -32364,20 +32370,6 @@
               "type": "set_flag",
               "flag": "on_far_ledge",
               "value": "false"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 4.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "gap_line_bounce_back"
-                },
-                {
-                  "type": "show_object",
-                  "object": "gap_grappling_line"
-                }
-              ]
             }
           ]
         },
@@ -32399,13 +32391,35 @@
         "facing": "right"
       },
       "sprite": {
-        "file": "sprites/grappling_line_rigged.png",
+        "file": "sprites/grappling_line_ends.png",
         "frame_width": 512,
         "frame_height": 256,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.5
+      },
+      "line": {
+        "from": [553, 550.7],
+        "to": [755, 486],
+        "sag": 13.3,
+        "width": 2,
+        "color": [
+          152,
+          113,
+          76
+        ],
+        "twist": [
+          86,
+          63,
+          45
+        ],
+        "outline": [
+          26,
+          30,
+          21
+        ],
+        "dip": 29
       }
     },
     {
@@ -33204,68 +33218,6 @@
       }
     },
     {
-      "id": "gap_line_bounce",
-      "name": "Grappling Line",
-      "description": "My grappling line, taking my weight.",
-      "position": {
-        "x": 664,
-        "y": 592
-      },
-      "size": {
-        "width": 256,
-        "height": 171
-      },
-      "visual": {
-        "color": "rgba(0,0,0,0)",
-        "label": "Grappling line"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [],
-      "walk_to": false,
-      "sprite": {
-        "file": "sprites/grappling_line_bounce.png",
-        "frame_width": 512,
-        "frame_height": 256,
-        "columns": 16,
-        "rows": 1,
-        "frame_rate": 3.81,
-        "scale": 0.5,
-        "loop": false
-      }
-    },
-    {
-      "id": "gap_line_bounce_back",
-      "name": "Grappling Line",
-      "description": "My grappling line, taking my weight.",
-      "position": {
-        "x": 664,
-        "y": 592
-      },
-      "size": {
-        "width": 256,
-        "height": 171
-      },
-      "visual": {
-        "color": "rgba(0,0,0,0)",
-        "label": "Grappling line"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [],
-      "walk_to": false,
-      "sprite": {
-        "file": "sprites/grappling_line_bounce_back.png",
-        "frame_width": 512,
-        "frame_height": 256,
-        "columns": 16,
-        "rows": 1,
-        "frame_rate": 3.81,
-        "scale": 0.5,
-        "loop": false
-      }
-    },
-    {
       "id": "airlock_shutters",
       "name": "Window Shutters",
       "description": "Armoured shutters closed over the great window.",
@@ -33847,31 +33799,6 @@
             {
               "type": "show_object",
               "object": "hub_cover_open"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "terminal_unlocked",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "security_locks_overridden",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "hub_override_lit_closed"
-                },
-                {
-                  "type": "show_object",
-                  "object": "hub_override_lit"
-                }
-              ]
             }
           ]
         },
@@ -33932,14 +33859,6 @@
               "type": "set_flag",
               "flag": "prisoner_freed",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "hub_override_lit"
-            },
-            {
-              "type": "hide_object",
-              "object": "hub_override_lit_closed"
             },
             {
               "type": "sequence",
@@ -34469,6 +34388,938 @@
             {
               "type": "message",
               "text": "\"I'll tell someone you were here.\" It's the one promise on this ship I can keep."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sw_space",
+      "name": "Open Space",
+      "description": "Stars, and a very long way down.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 960,
+        "height": 720
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Open Space"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Stars. Billions of them, and not one is going to fix this relay."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "I grab a fistful of nothing. Space is generous like that."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I hum along with the radio. Morale."
+            }
+          ]
+        }
+      ],
+      "walk_to": false
+    },
+    {
+      "id": "sw_lumen_body",
+      "name": "LUMEN-7",
+      "description": "LUMEN-7, a relay satellite.",
+      "position": {
+        "x": 525,
+        "y": 222
+      },
+      "size": {
+        "width": 165,
+        "height": 232
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "LUMEN-7"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side.",
+              "voice": "intro/audio/v2/voice/s01.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "sw_panel_open",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "sw_panel_open",
+                  "value": "true"
+                },
+                {
+                  "type": "set_view",
+                  "view": "intro_panel_closeup"
+                },
+                {
+                  "type": "sequence",
+                  "in_view": false,
+                  "beats": [
+                    {
+                      "effects": []
+                    },
+                    {
+                      "wait": 1.5,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "“Panel's open. ...Huh.”",
+                          "voice": "intro/audio/v2/p3.mp3",
+                          "style": "comms"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "intro_panel_closeup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "“Anybody home?” …It's a satellite. What did I expect?",
+              "voice": "intro/audio/v2/voice/s02.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 482,
+        "y": 505,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "sw_outrider",
+      "name": "The Outrider",
+      "description": "Your ship, docked at LUMEN-7's service port.",
+      "position": {
+        "x": 700,
+        "y": 382
+      },
+      "size": {
+        "width": 135,
+        "height": 168
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "The Outrider"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "sequence",
+              "in_view": true,
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The Outrider. My ship. Small, old, and paid for.",
+                      "voice": "intro/audio/v2/voice/s03.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Dana's photo is still taped over the nav screen. Home by the weekend, I told her."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "The airlock's right there. But the job's not done.",
+              "voice": "intro/audio/v2/voice/s04.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "“Back soon,” I tell her. Ships like to hear it.",
+              "voice": "intro/audio/v2/voice/s05.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 690,
+        "y": 500,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "sw_dish",
+      "name": "Main Dish",
+      "description": "LUMEN-7's main dish.",
+      "position": {
+        "x": 482,
+        "y": 105
+      },
+      "size": {
+        "width": 135,
+        "height": 135
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Main Dish"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "The main dish. Still pointed at Earth. Still saying nothing.",
+              "voice": "intro/audio/v2/voice/s06.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Hands off the dish. Control would never let me hear the end of it.",
+              "voice": "intro/audio/v2/voice/s07.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "“Testing.” Somewhere, probably, nobody hears it.",
+              "voice": "intro/audio/v2/voice/s08.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 250,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "sw_solar_wing",
+      "name": "Solar Wing",
+      "description": "LUMEN-7's solar wings.",
+      "position": {
+        "x": 318,
+        "y": 300
+      },
+      "size": {
+        "width": 205,
+        "height": 140
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Solar Wing"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Solar wings, clean and soaking up the sun. The power's fine. That makes the silence worse.",
+              "voice": "intro/audio/v2/voice/s09.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Not a mark on these cells. Not a smudge. Nobody's been out here but me.",
+              "voice": "intro/audio/v2/voice/s10.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing to say to a solar panel. I've tried.",
+              "voice": "intro/audio/v2/voice/s11.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 330,
+        "y": 450,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "sw_earth",
+      "name": "Earth",
+      "description": "Home.",
+      "position": {
+        "x": 0,
+        "y": 500
+      },
+      "size": {
+        "width": 700,
+        "height": 220
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Earth"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "sequence",
+              "in_view": true,
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Home. All of it, every city light still on. Every time. You'd think I'd get used to it.",
+                      "voice": "intro/audio/v2/voice/s12.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Somewhere down there, Dana's telling the cat I'll be late again."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "It's a long way down. I'll admire it from here.",
+              "voice": "intro/audio/v2/voice/s13.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
+              "voice": "intro/audio/v2/voice/s14.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": false
+    },
+    {
+      "id": "pn_space",
+      "name": "Open Space",
+      "description": "Space, around LUMEN-7's panel.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 960,
+        "height": 720
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Open Space"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Panel, rivets, and my own breath on the visor."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing out there but vacuum, and I'm keeping my glove out of it."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I hum along with the radio. Morale."
+            }
+          ]
+        }
+      ],
+      "walk_to": false
+    },
+    {
+      "id": "pn_door_swing",
+      "name": "Panel Door",
+      "description": "The service panel's door.",
+      "position": {
+        "x": 716,
+        "y": 664
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Panel Door"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "sprite": {
+        "file": "intro/sprites/panel_door.png",
+        "frame_width": 626,
+        "frame_height": 605,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.7031,
+        "loop": false,
+        "pass_through": true,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "sw_door_swung",
+                "value": "true"
+              }
+            ],
+            "frame": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "pn_pilot_open",
+      "name": "You",
+      "description": "",
+      "position": {
+        "x": 415,
+        "y": 900
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "You"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "sprite": {
+        "file": "intro/sprites/eva_rail_v3.png",
+        "frame_width": 349,
+        "frame_height": 699,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2.4,
+        "scale": 0.92,
+        "loop": false,
+        "pass_through": true,
+        "tether": {
+          "from": [585, 650],
+          "attach": [0.66, 0.6],
+          "sag": 26,
+          "color": [
+            225,
+            205,
+            150
+          ],
+          "width": 4
+        },
+        "mouth": {
+          "points": [
+            [185, 136],
+            [196, 135],
+            [181, 133],
+            [227, 151]
+          ],
+          "width": 22
+        },
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "sw_door_swung",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "pn_pilot_turn",
+      "name": "You",
+      "description": "",
+      "position": {
+        "x": 415,
+        "y": 900
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "You"
+      },
+      "initial_state": "default",
+      "interactions": [],
+      "walk_to": false,
+      "initially_visible": false,
+      "sprite": {
+        "file": "intro/sprites/eva_turn_v3.png",
+        "frame_width": 349,
+        "frame_height": 699,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 1.4,
+        "scale": 0.92,
+        "loop": false,
+        "pass_through": true,
+        "tether": {
+          "from": [585, 650],
+          "attach": [0.66, 0.6],
+          "sag": 26,
+          "color": [
+            225,
+            205,
+            150
+          ],
+          "width": 4
+        },
+        "mouth": {
+          "points": [
+            [181, 138],
+            [195, 137],
+            [182, 141],
+            [191, 135]
+          ],
+          "width": 24
+        }
+      }
+    },
+    {
+      "id": "pn_boards",
+      "name": "Inside the Panel",
+      "description": "The inside of LUMEN-7's service panel.",
+      "position": {
+        "x": 598,
+        "y": 195
+      },
+      "size": {
+        "width": 186,
+        "height": 265
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Inside the Panel"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "sw_boards_seen",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "sw_boards_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "pn_pilot_open"
+                },
+                {
+                  "type": "show_object",
+                  "object": "pn_pilot_turn"
+                },
+                {
+                  "type": "sequence",
+                  "in_view": false,
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
+                          "lock_input": true,
+                          "voice": "intro/audio/v2/p4.mp3",
+                          "style": "comms"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "abduction",
+                          "wake": true,
+                          "then": [
+                            {
+                              "type": "set_view",
+                              "view": "act1_stasis_hold",
+                              "sound": null
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
+                  "voice": "intro/audio/v2/voice/s16.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "sw_boards_seen",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "sw_boards_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "pn_pilot_open"
+                },
+                {
+                  "type": "show_object",
+                  "object": "pn_pilot_turn"
+                },
+                {
+                  "type": "sequence",
+                  "in_view": false,
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
+                          "lock_input": true,
+                          "voice": "intro/audio/v2/p4.mp3",
+                          "style": "comms"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "abduction",
+                          "wake": true,
+                          "then": [
+                            {
+                              "type": "set_view",
+                              "view": "act1_stasis_hold",
+                              "sound": null
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
+                  "voice": "intro/audio/v2/voice/s16.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "“Control, you're going to want to see this.”",
+              "voice": "intro/audio/v2/voice/s15.mp3",
+              "style": "comms"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pn_door",
+      "name": "Panel Door",
+      "description": "The service panel's door, hanging open.",
+      "position": {
+        "x": 785,
+        "y": 125
+      },
+      "size": {
+        "width": 135,
+        "height": 520
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Panel Door"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one.",
+              "voice": "intro/audio/v2/voice/s17.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Not a speck of grit in the hinges. Like somebody oiled them yesterday.",
+              "voice": "intro/audio/v2/voice/s18.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing to say to a door. Not out loud, anyway.",
+              "voice": "intro/audio/v2/voice/s19.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pn_handrail",
+      "name": "Handrail",
+      "description": "A yellow and black handrail.",
+      "position": {
+        "x": 525,
+        "y": 485
+      },
+      "size": {
+        "width": 300,
+        "height": 110
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Handrail"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "A handrail, bolted under the panel. Something to grab if things go wrong.",
+              "voice": "intro/audio/v2/voice/s20.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Solid. If anything out here goes wrong, that's what I grab first.",
+              "voice": "intro/audio/v2/voice/s21.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "I thank the handrail. Most reliable thing up here.",
+              "voice": "intro/audio/v2/voice/s22.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pn_earth",
+      "name": "Earth",
+      "description": "Earth, over your shoulder.",
+      "position": {
+        "x": 0,
+        "y": 430
+      },
+      "size": {
+        "width": 380,
+        "height": 290
+      },
+      "visual": {
+        "color": "transparent",
+        "label": "Earth"
+      },
+      "initial_state": "default",
+      "interactions": [
+        {
+          "verb": "look",
+          "then": [
+            {
+              "type": "message",
+              "text": "Earth, over my shoulder. Still there. Good.",
+              "voice": "intro/audio/v2/voice/s23.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "Earth's a long way past my glove. Back to the panel.",
+              "voice": "intro/audio/v2/voice/s24.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "then": [
+            {
+              "type": "message",
+              "text": "“Hold on down there. Won't be long.”",
+              "voice": "intro/audio/v2/voice/s25.mp3"
             }
           ]
         }
@@ -74006,938 +74857,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "sw_space",
-      "name": "Open Space",
-      "description": "Stars, and a very long way down.",
-      "position": {
-        "x": 0,
-        "y": 0
-      },
-      "size": {
-        "width": 960,
-        "height": 720
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Open Space"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "Stars. Billions of them, and not one is going to fix this relay."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "I grab a fistful of nothing. Space is generous like that."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "I hum along with the radio. Morale."
-            }
-          ]
-        }
-      ],
-      "walk_to": false
-    },
-    {
-      "id": "sw_lumen_body",
-      "name": "LUMEN-7",
-      "description": "LUMEN-7, a relay satellite.",
-      "position": {
-        "x": 525,
-        "y": 222
-      },
-      "size": {
-        "width": 165,
-        "height": 232
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "LUMEN-7"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "LUMEN-7. A relay the size of a delivery van, wrapped in gold foil. Nine days of silence, and not a scratch on her. The service panel's on this side.",
-              "voice": "intro/audio/v2/voice/s01.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sw_panel_open",
-                  "value": "true"
-                },
-                {
-                  "type": "set_view",
-                  "view": "intro_panel_closeup"
-                },
-                {
-                  "type": "sequence",
-                  "in_view": false,
-                  "beats": [
-                    {
-                      "effects": []
-                    },
-                    {
-                      "wait": 1.5,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "“Panel's open. ...Huh.”",
-                          "voice": "intro/audio/v2/p3.mp3",
-                          "style": "comms"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_view",
-                  "view": "intro_panel_closeup"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "“Anybody home?” …It's a satellite. What did I expect?",
-              "voice": "intro/audio/v2/voice/s02.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 482,
-        "y": 505,
-        "facing": "right"
-      }
-    },
-    {
-      "id": "sw_outrider",
-      "name": "The Outrider",
-      "description": "Your ship, docked at LUMEN-7's service port.",
-      "position": {
-        "x": 700,
-        "y": 382
-      },
-      "size": {
-        "width": 135,
-        "height": 168
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "The Outrider"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "sequence",
-              "in_view": true,
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "The Outrider. My ship. Small, old, and paid for.",
-                      "voice": "intro/audio/v2/voice/s03.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Dana's photo is still taped over the nav screen. Home by the weekend, I told her."
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "The airlock's right there. But the job's not done.",
-              "voice": "intro/audio/v2/voice/s04.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "“Back soon,” I tell her. Ships like to hear it.",
-              "voice": "intro/audio/v2/voice/s05.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 690,
-        "y": 500,
-        "facing": "right"
-      }
-    },
-    {
-      "id": "sw_dish",
-      "name": "Main Dish",
-      "description": "LUMEN-7's main dish.",
-      "position": {
-        "x": 482,
-        "y": 105
-      },
-      "size": {
-        "width": 135,
-        "height": 135
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Main Dish"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "The main dish. Still pointed at Earth. Still saying nothing.",
-              "voice": "intro/audio/v2/voice/s06.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Hands off the dish. Control would never let me hear the end of it.",
-              "voice": "intro/audio/v2/voice/s07.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "“Testing.” Somewhere, probably, nobody hears it.",
-              "voice": "intro/audio/v2/voice/s08.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 470,
-        "y": 250,
-        "facing": "right"
-      }
-    },
-    {
-      "id": "sw_solar_wing",
-      "name": "Solar Wing",
-      "description": "LUMEN-7's solar wings.",
-      "position": {
-        "x": 318,
-        "y": 300
-      },
-      "size": {
-        "width": 205,
-        "height": 140
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Solar Wing"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "Solar wings, clean and soaking up the sun. The power's fine. That makes the silence worse.",
-              "voice": "intro/audio/v2/voice/s09.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Not a mark on these cells. Not a smudge. Nobody's been out here but me.",
-              "voice": "intro/audio/v2/voice/s10.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing to say to a solar panel. I've tried.",
-              "voice": "intro/audio/v2/voice/s11.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 330,
-        "y": 450,
-        "facing": "right"
-      }
-    },
-    {
-      "id": "sw_earth",
-      "name": "Earth",
-      "description": "Home.",
-      "position": {
-        "x": 0,
-        "y": 500
-      },
-      "size": {
-        "width": 700,
-        "height": 220
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Earth"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "sequence",
-              "in_view": true,
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Home. All of it, every city light still on. Every time. You'd think I'd get used to it.",
-                      "voice": "intro/audio/v2/voice/s12.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Somewhere down there, Dana's telling the cat I'll be late again."
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "It's a long way down. I'll admire it from here.",
-              "voice": "intro/audio/v2/voice/s13.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "I say hello to Earth. It doesn't answer. Best conversation I've had all week.",
-              "voice": "intro/audio/v2/voice/s14.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": false
-    },
-    {
-      "id": "pn_space",
-      "name": "Open Space",
-      "description": "Space, around LUMEN-7's panel.",
-      "position": {
-        "x": 0,
-        "y": 0
-      },
-      "size": {
-        "width": 960,
-        "height": 720
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Open Space"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "Panel, rivets, and my own breath on the visor."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing out there but vacuum, and I'm keeping my glove out of it."
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "I hum along with the radio. Morale."
-            }
-          ]
-        }
-      ],
-      "walk_to": false
-    },
-    {
-      "id": "pn_door_swing",
-      "name": "Panel Door",
-      "description": "The service panel's door.",
-      "position": {
-        "x": 716,
-        "y": 664
-      },
-      "size": {
-        "width": 1,
-        "height": 1
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Panel Door"
-      },
-      "initial_state": "default",
-      "interactions": [],
-      "walk_to": false,
-      "sprite": {
-        "file": "intro/sprites/panel_door.png",
-        "frame_width": 626,
-        "frame_height": 605,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 9,
-        "scale": 0.7031,
-        "loop": false,
-        "pass_through": true,
-        "frame_when": [
-          {
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "sw_door_swung",
-                "value": "true"
-              }
-            ],
-            "frame": 7
-          }
-        ]
-      }
-    },
-    {
-      "id": "pn_pilot_open",
-      "name": "You",
-      "description": "",
-      "position": {
-        "x": 415,
-        "y": 900
-      },
-      "size": {
-        "width": 1,
-        "height": 1
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "You"
-      },
-      "initial_state": "default",
-      "interactions": [],
-      "walk_to": false,
-      "sprite": {
-        "file": "intro/sprites/eva_rail_v3.png",
-        "frame_width": 349,
-        "frame_height": 699,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 2.4,
-        "scale": 0.92,
-        "loop": false,
-        "pass_through": true,
-        "tether": {
-          "from": [585, 650],
-          "attach": [0.66, 0.6],
-          "sag": 26,
-          "color": [
-            225,
-            205,
-            150
-          ],
-          "width": 4
-        },
-        "mouth": {
-          "points": [
-            [185, 136],
-            [196, 135],
-            [181, 133],
-            [227, 151]
-          ],
-          "width": 22
-        },
-        "frame_when": [
-          {
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "sw_door_swung",
-                "value": "true"
-              }
-            ],
-            "frame": 3
-          }
-        ]
-      }
-    },
-    {
-      "id": "pn_pilot_turn",
-      "name": "You",
-      "description": "",
-      "position": {
-        "x": 415,
-        "y": 900
-      },
-      "size": {
-        "width": 1,
-        "height": 1
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "You"
-      },
-      "initial_state": "default",
-      "interactions": [],
-      "walk_to": false,
-      "initially_visible": false,
-      "sprite": {
-        "file": "intro/sprites/eva_turn_v3.png",
-        "frame_width": 349,
-        "frame_height": 699,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 1.4,
-        "scale": 0.92,
-        "loop": false,
-        "pass_through": true,
-        "tether": {
-          "from": [585, 650],
-          "attach": [0.66, 0.6],
-          "sag": 26,
-          "color": [
-            225,
-            205,
-            150
-          ],
-          "width": 4
-        },
-        "mouth": {
-          "points": [
-            [181, 138],
-            [195, 137],
-            [182, 141],
-            [191, 135]
-          ],
-          "width": 24
-        }
-      }
-    },
-    {
-      "id": "pn_boards",
-      "name": "Inside the Panel",
-      "description": "The inside of LUMEN-7's service panel.",
-      "position": {
-        "x": 598,
-        "y": 195
-      },
-      "size": {
-        "width": 186,
-        "height": 265
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Inside the Panel"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "sw_boards_seen",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sw_boards_seen",
-                  "value": "true"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "pn_pilot_open"
-                },
-                {
-                  "type": "show_object",
-                  "object": "pn_pilot_turn"
-                },
-                {
-                  "type": "sequence",
-                  "in_view": false,
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
-                          "lock_input": true,
-                          "voice": "intro/audio/v2/p4.mp3",
-                          "style": "comms"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "play_cutscene",
-                          "cutscene": "abduction",
-                          "wake": true,
-                          "then": [
-                            {
-                              "type": "set_view",
-                              "view": "act1_stasis_hold",
-                              "sound": null
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
-                  "voice": "intro/audio/v2/voice/s16.mp3"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "sw_boards_seen",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "sw_boards_seen",
-                  "value": "true"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "pn_pilot_open"
-                },
-                {
-                  "type": "show_object",
-                  "object": "pn_pilot_turn"
-                },
-                {
-                  "type": "sequence",
-                  "in_view": false,
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "“Control, the boards are gone. All of them. Nothing's unplugged, nothing's burnt. It's like they just… evaporated.”",
-                          "lock_input": true,
-                          "voice": "intro/audio/v2/p4.mp3",
-                          "style": "comms"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "play_cutscene",
-                          "cutscene": "abduction",
-                          "wake": true,
-                          "then": [
-                            {
-                              "type": "set_view",
-                              "view": "act1_stasis_hold",
-                              "sound": null
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Rows of empty sockets. Not a scratch on them. The boards didn't come out… they just stopped being here.",
-                  "voice": "intro/audio/v2/voice/s16.mp3"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "“Control, you're going to want to see this.”",
-              "voice": "intro/audio/v2/voice/s15.mp3",
-              "style": "comms"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pn_door",
-      "name": "Panel Door",
-      "description": "The service panel's door, hanging open.",
-      "position": {
-        "x": 785,
-        "y": 125
-      },
-      "size": {
-        "width": 135,
-        "height": 520
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Panel Door"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "The panel door. The latches weren't forced. Somebody had the key. Or didn't need one.",
-              "voice": "intro/audio/v2/voice/s17.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Not a speck of grit in the hinges. Like somebody oiled them yesterday.",
-              "voice": "intro/audio/v2/voice/s18.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing to say to a door. Not out loud, anyway.",
-              "voice": "intro/audio/v2/voice/s19.mp3"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pn_handrail",
-      "name": "Handrail",
-      "description": "A yellow and black handrail.",
-      "position": {
-        "x": 525,
-        "y": 485
-      },
-      "size": {
-        "width": 300,
-        "height": 110
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Handrail"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "A handrail, bolted under the panel. Something to grab if things go wrong.",
-              "voice": "intro/audio/v2/voice/s20.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Solid. If anything out here goes wrong, that's what I grab first.",
-              "voice": "intro/audio/v2/voice/s21.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "I thank the handrail. Most reliable thing up here.",
-              "voice": "intro/audio/v2/voice/s22.mp3"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pn_earth",
-      "name": "Earth",
-      "description": "Earth, over your shoulder.",
-      "position": {
-        "x": 0,
-        "y": 430
-      },
-      "size": {
-        "width": 380,
-        "height": 290
-      },
-      "visual": {
-        "color": "transparent",
-        "label": "Earth"
-      },
-      "initial_state": "default",
-      "interactions": [
-        {
-          "verb": "look",
-          "then": [
-            {
-              "type": "message",
-              "text": "Earth, over my shoulder. Still there. Good.",
-              "voice": "intro/audio/v2/voice/s23.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "then": [
-            {
-              "type": "message",
-              "text": "Earth's a long way past my glove. Back to the panel.",
-              "voice": "intro/audio/v2/voice/s24.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "then": [
-            {
-              "type": "message",
-              "text": "“Hold on down there. Won't be long.”",
-              "voice": "intro/audio/v2/voice/s25.mp3"
-            }
-          ]
-        }
-      ]
     }
   ],
   "puzzle_widgets": [
@@ -75030,28 +74949,6 @@
           "type": "set_animation",
           "object": "lab_terminal_keypad",
           "value": ""
-        },
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "hub_cover_open",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "show_object",
-              "object": "hub_override_lit"
-            }
-          ],
-          "else": [
-            {
-              "type": "show_object",
-              "object": "hub_override_lit_closed"
-            }
-          ]
         }
       ],
       "on_fail": [],
@@ -75981,6 +75878,108 @@
       ]
     },
     {
+      "id": "keth_talk_dropped",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "not_in_view",
+            "view": "act1_feeding_station"
+          },
+          {
+            "type": "flag_is",
+            "flag": "keth_talking",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": false,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "keth_talking",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "keth_missed",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "not_in_view",
+            "view": "act1_feeding_station"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "flag_is",
+                "flag": "prisoner_fed",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "promised_freedom",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "prisoner_freed",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "keth_missed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "keth_welcome_back",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "act1_feeding_station"
+          },
+          {
+            "type": "flag_is",
+            "flag": "keth_missed",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "prisoner_freed",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "message",
+              "text": "You came back. Most do not.",
+              "style": "telepathic"
+            }
+          ],
+          "chain": true
+        }
+      ]
+    },
+    {
       "id": "v6_choir_eye",
       "one_shot": true,
       "trigger": {
@@ -76282,108 +76281,6 @@
         {
           "type": "show_object",
           "object": "v6_warren_cat"
-        }
-      ]
-    },
-    {
-      "id": "keth_talk_dropped",
-      "trigger": {
-        "type": "all_of",
-        "conditions": [
-          {
-            "type": "not_in_view",
-            "view": "act1_feeding_station"
-          },
-          {
-            "type": "flag_is",
-            "flag": "keth_talking",
-            "value": "true"
-          }
-        ]
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "set_flag",
-          "flag": "keth_talking",
-          "value": "false"
-        }
-      ]
-    },
-    {
-      "id": "keth_missed",
-      "trigger": {
-        "type": "all_of",
-        "conditions": [
-          {
-            "type": "not_in_view",
-            "view": "act1_feeding_station"
-          },
-          {
-            "type": "any_of",
-            "conditions": [
-              {
-                "type": "flag_is",
-                "flag": "prisoner_fed",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "promised_freedom",
-                "value": "true"
-              }
-            ]
-          },
-          {
-            "type": "flag_not",
-            "flag": "prisoner_freed",
-            "value": "true"
-          }
-        ]
-      },
-      "one_shot": true,
-      "effects": [
-        {
-          "type": "set_flag",
-          "flag": "keth_missed",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "id": "keth_welcome_back",
-      "trigger": {
-        "type": "all_of",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "act1_feeding_station"
-          },
-          {
-            "type": "flag_is",
-            "flag": "keth_missed",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "prisoner_freed",
-            "value": "true"
-          }
-        ]
-      },
-      "one_shot": true,
-      "effects": [
-        {
-          "type": "delay_then",
-          "seconds": 1.2,
-          "effects": [
-            {
-              "type": "message",
-              "text": "You came back. Most do not.",
-              "style": "telepathic"
-            }
-          ],
-          "chain": true
         }
       ]
     }

@@ -36,4 +36,26 @@ async function load(page, base, id, patrols, settle) {
   await page.addStyleTag({ content: '[data-nudge-calls]{display:none!important}' });   // the right-click badge covers the top of the picture
 }
 
-module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load };
+/**
+ * Wait until the game has come to rest instead of sleeping a fixed time: the engine has nothing scheduled
+ * (engine.isBusy(): lines being said or waiting, delays, sequence beats, a cutscene or traverse to start) and the
+ * player is animating nothing (window.__uiBusy(): a walk, a traverse, a lock_input line, a cinematic).
+ * `lines: false` doesn't wait for the words (read a line while it is still on screen). Resolves true once it has been
+ * at rest for `still` ms, false if `maxMs` passes first (a looping delay, a long cutscene): the caller decides.
+ */
+async function idle(page, { maxMs = 15000, lines = true, still = 200 } = {}) {
+  const t0 = Date.now(); let restSince = 0;
+  while (Date.now() - t0 < maxMs) {
+    const busy = await page.evaluate((lines) => {
+      const e = window.__engine;
+      return !e || e.isBusy({ lines }) || !!(window.__uiBusy && window.__uiBusy());
+    }, lines);
+    if (busy) restSince = 0;
+    else if (!restSince) restSince = Date.now();
+    else if (Date.now() - restSince >= still) return true;
+    await page.waitForTimeout(50);
+  }
+  return false;
+}
+
+module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle };

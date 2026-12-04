@@ -23,17 +23,22 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await L.setVerb(g, 'hand');
   const [lx, ly] = [664, 592 - 40];
   const pt = L.sp(g, lx, ly); await g.p.mouse.click(pt.x, pt.y);
-  const samples = [];
-  for (let i = 0; i < 16; i++) { await g.p.waitForTimeout(400); samples.push(await feet()); if (OUT && i === 7) await L.shot(g, `${OUT}/rope_mid`); }
+  const samples = []; let loaded = false;
+  for (let i = 0; i < 16; i++) {
+    await g.p.waitForTimeout(400); samples.push(await feet()); if (OUT && i === 7) await L.shot(g, `${OUT}/rope_mid`);
+    loaded = loaded || await g.p.evaluate(() => !!document.querySelector('[data-line="gap_grappling_line"][data-line-loaded="true"]'));
+  }
   console.log('     feet along the way:', JSON.stringify(samples));
-  await g.p.waitForTimeout(800); await L.dismiss(g);
+  if (!loaded) fail('the line never sank under him (object.line, traverse.along)'); else ok('the engine-drawn line sinks under him as he climbs');
+  await L.idle(g, 8000, { lines: false }); await L.dismiss(g);
   const [fx, fy] = await feet();
   if (await flag('on_far_ledge') !== 'true' || fx < 690 || fy > 500) fail(`not on the ledge: flag ${await flag('on_far_ledge')} feet ${fx},${fy}`); else ok(`climbed across onto the ledge (${fx},${fy})`);
-  if (!(await visible('gap_grappling_line')) || (await visible('gap_line_bounce'))) fail('the resting line did not come back'); else ok('the line settles back after the crossing');
+  const resting = await g.p.evaluate(() => !!document.querySelector('[data-line="gap_grappling_line"]:not([data-line-loaded])'));
+  if (!(await visible('gap_grappling_line')) || !resting) fail('the resting line did not come back'); else ok('the line settles back after the crossing');
   if (OUT) await L.shot(g, `${OUT}/rope_ledge`);
 
   // Clicks on the ledge stay on the ledge
-  const far = L.sp(g, 300, 690); await L.setVerb(g, 'move'); await g.p.mouse.click(far.x, far.y); await g.p.waitForTimeout(1500);
+  const far = L.sp(g, 300, 690); await L.setVerb(g, 'move'); await g.p.mouse.click(far.x, far.y); await L.idle(g, 5000, { lines: false });
   const [mx, my] = await feet();
   if (mx < 690) fail(`walked off the ledge to ${mx},${my}`); else ok('clicking the far floor keeps him on the ledge');
   const exit = await L.A(g, 'move', 'nav_act1_stasis_hold_to_act1_containment_corridor'); await L.dismiss(g);
@@ -47,7 +52,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
 
   // And back again
   await L.setVerb(g, 'hand'); const pt2 = L.sp(g, lx, ly); await g.p.mouse.click(pt2.x, pt2.y);
-  await g.p.waitForTimeout(6500); await L.dismiss(g);
+  await g.p.waitForTimeout(300); await L.idle(g, 10000, { lines: false }); await L.dismiss(g);
   const [rx, ry] = await feet();
   if (await flag('on_far_ledge') === 'true' || rx > 520) fail(`not back: flag ${await flag('on_far_ledge')} feet ${rx},${ry}`); else ok(`climbed back (${rx},${ry})`);
   const leave = await L.A(g, 'move', 'nav_act1_stasis_hold_to_act1_containment_corridor');

@@ -62,10 +62,10 @@ const GROUPS: Group[] = [
     { name: 'Traps and distractions', eg: 'Drop the tray, and the guard goes to look.', patterns: [13, 17], genres: 'TPHXD' },
   ] },
   { title: 'A living world', color: '#7fd67f', glyph: '❀', blocks: [
-    { name: 'Rooms, exits and walking', eg: 'Click the floor and he walks there, round the table.', effects: ['set_view', 'traverse', 'set_character'], conditions: ['view_is', 'not_in_view'], json: ['walk_area'], genres: ALL },
+    { name: 'Rooms, exits and walking', eg: 'Click the floor and he walks there, round the table.', effects: ['set_view', 'traverse', 'set_character'], conditions: ['view_is', 'not_in_view'], json: ['walk_area', 'line', 'foreground'], genres: ALL },
     { name: 'A world that changes', eg: 'After the alarm, every light in the ship turns red.', effects: ['advance_phase', 'show_object', 'hide_object', 'set_animation', 'play_animation', 'trigger_event', 'visual_cue'], conditions: ['phase_is'], patterns: [4, 5, 29], json: ['events', 'lighting_variants'], genres: 'GMHFLZCA' },
     { name: 'Rhythms and cycles', eg: 'Leave on the in-breath, or the duct blows you back.', conditions: ['cycle_is'], json: ['cycles'], genres: 'MHLZ' },
-    { name: 'Sound, music and light', eg: 'Footsteps on metal, a hum that fades from room to room.', effects: ['play_sound', 'random_message', 'delay_then', 'sequence'], json: ['ambient_audio', 'ambient_lighting'], genres: ALL },
+    { name: 'Sound, music and light', eg: 'Footsteps on metal, a hum that fades from room to room.', effects: ['play_sound', 'random_message', 'delay_then', 'sequence'], json: ['ambient_audio', 'ambient_lighting', 'glow'], genres: ALL },
   ] },
   { title: 'Help, built in', color: '#f0c95a', glyph: '✧', blocks: [
     { name: 'Hints that sharpen', eg: 'A nudge first; the answer only if you ask again.', json: ['view.hints'], genres: ALL },

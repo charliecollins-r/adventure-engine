@@ -8,6 +8,8 @@ import { AmbientCanvas } from './AmbientCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject, markViewEntered } from './SpriteObject';
+import { ObjectLineEl } from './ObjectLineEl';
+import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS } from '../cursors';
 import { useItemCursor } from '../itemCursor';
@@ -64,6 +66,8 @@ const depthZ = (baseY720: number) => 10 + 2 * Math.round(Math.max(0, Math.min(72
 /** Above every sorted sprite (depthZ tops out near 1090), below objects with layer "front". */
 const CHAR_FRONT_Z = 1500;
 const OBJ_FRONT_Z = 1600;
+/** view.foreground masks without a baseline: in front of the hero (even draw_order "front"), behind layer "front" objects. */
+const FOREGROUND_Z = 1550;
 
 const VIEW_WIDTH = 960;
 const VIEW_HEIGHT = 540;
@@ -317,8 +321,25 @@ export function GameView({
       roomFilter={roomFilter}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
+      glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
     />
   );
+
+  // object.line: ropes and straps the engine draws; the one he is on (traverse.along) sinks under him
+  const rider = engine.getLineRider();
+  const lineEls = objects.filter((o) => o.line).map((o) => (
+    <ObjectLineEl key={`line:${o.id}`} objectId={o.id} line={o.line!} scaleX={SCALE_X} scaleY={SCALE_Y} filter={roomFilter}
+      zIndex={layered ? (o.layer === 'floor' ? 2 : o.layer === 'front' ? OBJ_FRONT_Z : depthZ(o.position.y)) - (o.sprite ? 1 : 0) : 3}
+      load={rider === o.id && characterPose && placement ? fractionAtX(o.line!, placement.x) : undefined} />
+  ));
+
+  // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
+  const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
+    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(scenarioId, bgFile)} alt="" aria-hidden
+      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
+        pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
+        zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
+  )) : [];
 
   // Patrol units walking through this room (scenario.patrols), scaled by the floor's depth like the character.
   const patrolEls = engine.getPatrolSightings().filter((p) => p.sprite).map((p) => (
@@ -391,16 +412,20 @@ export function GameView({
       <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
+      {!layered && lineEls}
       {!layered && !engine.isHiding() && characterEl}
       {!layered && patrolEls}
+      {!layered && foregroundEls}
 
       {/* Walking views: sprite objects + character, sorted by base. The layer itself takes no clicks. */}
       {layered && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
           {objects.filter((o) => o.sprite).map((o) => spriteEl(o))}
           {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
+          {lineEls}
           {!engine.isHiding() && characterEl}
           {patrolEls}
+          {foregroundEls}
         </div>
       )}
 

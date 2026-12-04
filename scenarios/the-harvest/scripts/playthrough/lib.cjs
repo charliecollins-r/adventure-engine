@@ -89,7 +89,11 @@ async function go(g, viewId) {
 }
 async function shot(g, name) { await g.p.screenshot({ path: name + '.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } }); }
 async function shotFull(g, name) { await g.p.screenshot({ path: name + '.png' }); }
-module.exports = { start, settle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
+/** Wait until the game has come to rest (tools/playthrough/common.cjs idle(): nothing scheduled in the engine, nothing
+ *  animating in the player) instead of a fixed sleep. `lines: false` doesn't wait for the words to be said. */
+const { idle: idlePage } = require('../../../../tools/playthrough/common.cjs');
+async function idle(g, maxMs = 15000, opts = {}) { return idlePage(g.p, { maxMs, ...opts }); }
+module.exports = { start, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
 module.exports.hint = async (g, label) => {
   await module.exports.dismiss(g);
   await g.p.click('button:text-is("?")');

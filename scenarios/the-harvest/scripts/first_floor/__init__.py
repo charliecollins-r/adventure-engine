@@ -13,4 +13,7 @@ ITEMS, COMBINATIONS, EVENTS, PATROLS, PUZZLE_WIDGETS = (shared.ITEMS, shared.COM
                                                         shared.PATROLS, shared.PUZZLE_WIDGETS)
 
 # Ids the first floor used to declare (renamed or retired): build_first_floor.py removes them from scenario.json.
-RETIRED = ['dead_goblin']
+RETIRED = ['dead_goblin',
+           # baked art replaced by engine features: the override's glow sheet (sprite.glow) and the line's sag frames
+           # (object.line + traverse.along)
+           'hub_override_lit_closed', 'gap_line_bounce', 'gap_line_bounce_back']

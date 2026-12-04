@@ -50,8 +50,8 @@ in place).
 | `build_walk_v2.py` | `sprites/raw/walk_v2/{side,front,back}.webp` | `sprites/source/character_walk.png` (8 frames x 3 directions) |
 | `clean_player_sprites.py` | `sprites/source/character_{walk,idle,standup,rope}.png` (never written) | `sprites/character_{walk,idle,standup,rope}.png`: hard edges, no halo, one ground row |
 | `build_helmet_back.py` | `sprites/emergency_helmet.png` | `sprites/emergency_helmet_back.png` |
-| `build_helmet_sheets.py` | the cleaned idle and walk sheets, both helmets | `sprites/character_idle_helmet.png`, `character_walk_helmet.png` |
 | `build_talk_sheet.py` | `sprites/character_idle.png` | `sprites/character_talk.png` (4 mouth shapes x 2 directions) |
+| `build_helmet_anchors.py` | the cleaned idle, walk and talk sheets, both helmets | `sprites/helmet_worn.png`, `helmet_worn_back.png`, `scripts/helmet_wearable.json` (the head point per frame and the helmet's `wearable`, read by `first_floor/`) |
 | `build_eva_v3.py` | `intro/sprites/raw/v3/*.webp` | `intro/sprites/eva_{float,rail,turn,cutscene}_v3.png`, `eva_rail_v3.json` |
 | `build_eva_tune.py` | `intro/sprites/raw/eva_tune_raw.webp` | `intro/sprites/eva_tune.png` |
 | `build_intro_v2_sprites.py` | `intro/sprites/raw/*.webp`, `intro/backgrounds/intro_panel{,_empty}.webp` | `intro/sprites/eva_drift.png`, `eva_panel_*.png`, `harvester_edge.png`, `panel_door.png` |
@@ -63,8 +63,8 @@ in place).
 | `build_glimpse_feed.py` | the Stasis Hold painting | `closeups/feed_stasis_hold.webp`, `sprites/feed_overlay.png`, `feed_static.png` |
 | `build_hub_screens.py` | `backgrounds/edit_raw/act1_security_hub_before_screens.webp`, the edit and its mask | `backgrounds/act1_security_hub.webp`, `hub_screens.json` (the glass boxes) |
 | `build_hub_cover.py` | `backgrounds/edit_raw/act1_security_hub_cover_*`, its mask | `backgrounds/act1_security_hub.webp` (cover shut), `sprites/hub_cover_open.png` |
-| `build_hub_button_glow.py` | the hub painting, the open-cover painting | `sprites/hub_button_glow{,_closed}.png`, `hub_button_glow{,_closed}.json` |
-| `build_hook_on_rail.py` | `sprites/source/carcass_hook.png`, the morgue painting, the hook's placement in scenario.json | `sprites/carcass_hook.png` (the rail in front of its ring) |
+| `build_hub_override_cap.py` | the hub painting, the open-cover painting | `sprites/hub_override_cap.png` (the button's cap, cover shut and open), `scripts/hub_override_cap.json` (its place); the engine adds the glow |
+| `draw_line_ends.py` | `sprites/source/carcass_hook.png`, the Stasis Hold painting | `sprites/grappling_line_ends.png` (the knot and the hook), `scripts/grappling_line.json` (the line's ends, sag and colours); the engine draws the line |
 | `build_hunter_drone.py` | `sprites/raw/hunter_drone_strip.webp` | `sprites/hunter_drone.png` |
 | `build_curator_sheet.py` | `sprites/raw/curator_*.webp` | `sprites/curator.png` |
 | `build_vent_sprites_v6.py` | the vents runbook's raw pictures (`sprites/raw/`, `items/raw/`) | the maze's sprite sheets and item icons |
@@ -76,7 +76,6 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | --- | --- |
 | `build_player_idle.py <gemini look frame>` | the idle loop (breathing plus a glance) from the base frame and a Gemini edit |
 | `build_rope_sheet.py` | `sprites/raw/rope_hang_*.png` → `sprites/character_rope.png`; copy it to `sprites/source/` before `clean_player_sprites.py` |
-| `draw_rigged_line.py <hook> <out> <bg> <preview>` | the grappling line's sag frames over the gap; prints the crossing path for the `traverse` effect |
 | `merge_bg_edit.py` | merges one Nano Banana edit into its original painting, only the edited area (aligned by ORB + RANSAC) |
 | `build_walkthrough_images.py <shots> walkthrough` | the walkthrough's screenshots, deck map and (v3) maze diagram from `vent_maze_grid.json` |
 
@@ -97,7 +96,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 
 `vent_maze_v6_grid.json` (the maze layout; read by the maze build, the map and the footsteps), `vent_maze_grid.json`
 (the retired v3 layout; still read by `build_walkthrough_images.py`), `voice_pass.json`, `voice_cues_intro.json`,
-`voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_button_glow*.json`.
+`voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`.
 
 ## Experiments and tests
 
@@ -115,4 +114,5 @@ Kept for history; nothing current imports or calls them, and their paths assume 
 | `design_vent_maze_v4.py`, `draw_vent_map_v4.py`, `vent_maze_v4_grid.json` | the v4 proposal, never built |
 | `design_vent_maze_v5.py`, `draw_vent_map_v5.py`, `vent_maze_v5_grid.json` | the v5 proposal, superseded by v6 |
 | `compose_security_closeup.py` | the security close-up, retired (everything happens in the Security Hub) |
-| `build_hub_override_button.py`, `build_override_glow.py` | the pasted override button and its glow (the button is painted now; `build_hub_button_glow.py`) |
+| `build_hub_override_button.py`, `build_override_glow.py` | the pasted override button and its glow (the button is painted now; the engine's `sprite.glow` on `hub_override_lit`) |
+| `build_hook_on_rail.py` | cut the rail's pixels out of the carcass hook so the rail looked in front; the morgue's `view.foreground` does it now |
