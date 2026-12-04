@@ -49,6 +49,15 @@ class TrueSize(unittest.TestCase):
             self.assertEqual(img.size, (640, 600))
             self.assertTrue((np.asarray(img)[..., 1] > 200).any())
 
+    def test_scale_at_keeps_the_floor_size_on_furniture(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            # feet on a table top at y = 400 (depth 0.5) but sized by the floor at y = 550 (depth 0.75): 225 px tall
+            img = np.asarray(refs.true_size(s, "room", at=(480, 400), scale_at=(480, 550), zoom=1, root=d))
+            red = np.argwhere((img[..., 0] > 200) & (img[..., 1] < 50))
+            self.assertAlmostEqual(red[:, 0].max() - red[:, 0].min() + 1, 225, delta=2)
+            self.assertAlmostEqual(red[:, 0].max() + 1, 400 * 1.5, delta=2)
+
 
 if __name__ == "__main__":
     unittest.main()
