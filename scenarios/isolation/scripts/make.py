@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild Isolation from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about two hours, ~14 GB)
+    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about 45 minutes, under 4.5 GB)
     python3 scenarios/isolation/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/isolation/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/isolation/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
@@ -9,6 +9,8 @@
     python3 scenarios/isolation/scripts/make.py check --strict   # validator, then rebuild scenario.json, puzzle-graph.md
                                                                  # and walkthrough.md in a temp dir: exit 1 if they drifted
     python3 scenarios/isolation/scripts/make.py prove      # the soft-lock proof, every dev_skip milestone in one run
+    python3 scenarios/isolation/scripts/make.py pack       # packages/isolation.zip (validator-gated; voices mono 64 kbps,
+                                                           # music 128 kbps; fails over a 24 MB budget; about 21 MB)
     python3 scenarios/isolation/scripts/make.py play [dir] # playthrough + tour + audio facts (dev server must be running)
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
@@ -30,7 +32,7 @@ def run(cmd, cwd):
 
 def art():
     # order matters: state sprites read the rebuilt backgrounds; props composite onto the state sprites
-    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_cover.py'):
+    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_idle_life.py', 'build_cover.py'):
         run([sys.executable, f'scripts/{script}'], SCN)
 
 def audio():
@@ -129,9 +131,20 @@ def prove():
     # every setting.dev_skip segment in one run (softlock-search --milestones): one shortcut to the state of the next,
     # the last to the win; one table, exit 1 on a soft-lock or an unreachable goal
     # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), three
-    # segments at a time (about 4.5 GB each, about two hours in all)
+    # segments at a time; every segment is exhaustive under 2 M states (peak 1.5 GB each under a 4.5 GB heap; 45 minutes in all),
+    # so the 3 M cap only catches a change that blows the search up
     run(['node', '--max-old-space-size=4500', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,4,2,1,5,0',
-         '--max', '15000000', '--jobs', '3'], ROOT)
+         '--max', '3000000', '--jobs', '3'], ROOT)
+
+PACK_BUDGET_MB = 24   # the packed zip is about 21 MB with compacted audio (was 41.8 MB with the sounds as recorded)
+
+def pack():
+    # the shareable package: the validator gates it, the dev_skip shortcuts are left out, PNGs are shrunk losslessly
+    # and the sounds re-encoded (voices mono 64 kbps, music 128 kbps); over the budget it fails
+    run(['node', 'tools/pack-scenario.mjs', REL, '--compact-audio', '--budget', str(PACK_BUDGET_MB)], ROOT)
+    size = os.path.getsize(os.path.join(ROOT, 'packages', 'isolation.zip')) / 1e6
+    if size > PACK_BUDGET_MB:
+        sys.exit(f'packages/isolation.zip is {size:.1f} MB, over the {PACK_BUDGET_MB} MB budget')
 
 def play(out=None):
     # the shared harness in tools/playthrough/ with this scenario's route.json and tour.json
@@ -143,7 +156,7 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', 'isolation', os.path.join(out, 'script.md')], ROOT)
     run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', os.path.join(out, 'play', 'log.md')], ROOT)
 
-STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'play': play}
+STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play}
 ALL = ['art', 'audio', 'scenario', 'check', 'prove']
 
 if __name__ == '__main__':

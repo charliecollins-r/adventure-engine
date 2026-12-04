@@ -30,14 +30,19 @@
  *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
- *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot
+ *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot, and (once a
+ *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
  *     route of a voiced game (the soft-lock search's shortest win, replayed)
  *
  * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
  * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
  * and two moving things per walking room; a hint ladder; max_score equal to the points on offer; the card fields;
- * a voiced, titled win; payoff lines voiced in a voiced game.
+ * a voiced, titled win; payoff lines voiced in a voiced game. It also runs two media checks whose failures are
+ * ERRORS: tools/check-pixel-art.py (setting.pixel_art: every picture in whole, hard game pixels) and
+ * tools/advkit/audio.py --check (every sound on the loudness table, as heard); --no-media skips them.
+ * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
+ * or to check by eye, for every recipe item.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -47,10 +52,11 @@ import { dirname, join } from 'path';
 import { spawnSync } from 'child_process';
 import { unusedAssets } from './scenario-files.mjs';
 import { lint } from './lint/index.mjs';
+import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase [--no-media]]'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
 const showcase = args.includes('--showcase');
@@ -235,6 +241,7 @@ for (const v of s.views) {
     if (o?.screen_feed) {
       if (!viewIds.has(o.screen_feed.view)) errors.push(`object ${id}: screen_feed on unknown view "${o.screen_feed.view}"`);
       conds(o.screen_feed.when, `object ${id} screen_feed`);
+      asset(o.screen_feed.power_on?.static?.file, `object ${id} screen_feed power_on static`);
     }
     if (o?.sprite?.sync_cycle && !cycleIds.has(o.sprite.sync_cycle)) errors.push(`object ${id}: sprite.sync_cycle on unknown cycle "${o.sprite.sync_cycle}"`);
     for (const f of o?.sprite?.frame_when || []) { conds(f.when, `object ${id} frame_when`); if (f.frame >= (o.sprite.columns || 1)) errors.push(`object ${id}: frame_when frame ${f.frame} is past the sheet's last column`); }
@@ -251,6 +258,11 @@ const cinematics = [['intro', s.setting?.intro_scenes || []], ...Object.entries(
 for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
   const ctx = `${what} scene #${i + 1}`;
   asset(sc.background, ctx); asset(sc.sound, ctx); asset(sc.loop, ctx); if (sc.music) asset(sc.music, ctx);
+  if (sc.feed) {
+    if (!sc.feed.view || !s.views.some((v) => v.id === sc.feed.view)) errors.push(`${ctx}: feed shows unknown view "${sc.feed.view}"`);
+    if (what === 'intro') warnings.push(`${ctx}: a feed in the intro shows the room before the game has started (its sprites as at the start); it is meant for cutscenes`);
+    if (sc.background) warnings.push(`${ctx}: has both a background and a feed: the background covers the feed`);
+  }
   const nLines = (sc.lines || []).length;
   const cueOk = (c, where) => {
     if (c == null || c === 'start' || c === 'end') return;
@@ -571,8 +583,8 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
 }
 // (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
 // exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
-// don't fit where they play
-for (const w of lint(s, { prefix })) warnings.push(w);
+// don't fit where they play, look ranges (small details without one, big things with one)
+for (const w of lint(s, { prefix, file })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {
@@ -642,6 +654,21 @@ if (showcase) {
     for (const [list, ctx] of effectLists) if (list.some((e) => e.type === 'add_score')) for (const m of list) if (m.type === 'message' && !m.voice) unv.push(`${ctx}: "${String(m.text).slice(0, 40)}"`);
     for (const ph of (s.phases || []).slice(0, 1)) for (const m of deepTypes(ph.on_enter)) if (m.type === 'message' && !m.voice) unv.push(`opening: "${String(m.text).slice(0, 40)}"`);
     if (unv.length) warnings.push(`showcase: ${unv.length} payoff line(s) unvoiced in a voiced game (where points are scored, the opening): ${unv.slice(0, 3).join('; ')}${unv.length > 3 ? '; …' : ''}`);
+  }
+  // The two checks a screenshot can't make, run as part of the gate (errors, so a green showcase means they pass):
+  // every picture of a pixel-art game in whole, hard game pixels, and every sound on the loudness table as heard.
+  // --no-media skips them (they need Python with Pillow and NumPy, and ffmpeg; the loudness pass takes a minute).
+  if (!args.includes('--no-media')) {
+    const tools = dirname(new URL(import.meta.url).pathname);
+    const py = (script, ...a) => spawnSync('python3', [join(tools, script), ...a], { encoding: 'utf8', maxBuffer: 64 * 2 ** 20 });
+    if (st.pixel_art) {
+      const r = py('check-pixel-art.py', file, '--quiet');
+      if (r.status === null || r.error || (r.status !== 0 && !/FAIL/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/check-pixel-art.py (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
+      else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('FAIL')) errors.push(`showcase: pixel art not crisp: ${l.slice(4).trim()} (re-read it on its own grid with tools/advkit/pixgrid.py, or re-prompt it; python3 tools/check-pixel-art.py ${file})`);
+    }
+    const r = py('advkit/audio.py', '--check', file);
+    if (r.status === null || r.error || (r.status !== 0 && !/off the loudness table/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/advkit/audio.py --check (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
+    else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('!!')) errors.push(`showcase: sound off the loudness table: ${l.slice(2).trim().replace(/\s+/g, ' ')} (master it with advkit.audio.master; python3 tools/advkit/audio.py --check ${file})`);
   }
 }
 
@@ -738,6 +765,13 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   if (voice.length) warnings.push(`${voice.length} voice clip(s) in audio/voice/ that no line uses (a line whose text changed lost its clip, or a retired take): ${first(voice, 15)}`);
 }
 
+// the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
+if (showcase) {
+  const rows = showcaseChecklist(s, { dir, prefix });
+  console.log(formatChecklist(rows).join('\n') + '\n');
+  const fails = rows.filter((r) => r.status === 'fail');
+  if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
+}
 for (const e of errors) console.log('ERROR   ', e);
 for (const w of warnings) console.log('warning ', w);
 console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)${prefix ? ` (objects scoped to views "${prefix}*")` : ''}`);

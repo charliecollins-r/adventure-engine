@@ -8,6 +8,7 @@
     from advkit import pixgrid as P               # pixel-art games: read a picture on its own grid, never average
     from advkit import refs                       # true-size reference pictures read from scenario.json
     from advkit import anchors as A               # body points per frame (a helmet that follows the head)
+    from advkit import runbook                    # the owner's art and voice runbook from one declaration
 
 See tools/advkit/README.md.
 """
@@ -15,7 +16,7 @@ import importlib
 import os
 import sys
 
-__all__ = ["scenario", "sprites", "anchors", "voice", "pixgrid", "refs", "cover", "sfx", "chiptune"]
+__all__ = ["scenario", "sprites", "anchors", "voice", "pixgrid", "refs", "cover", "runbook", "sfx", "chiptune"]
 
 _TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,7 +29,7 @@ def __getattr__(name):
         mod = importlib.import_module(name)
         globals()[name] = mod
         return mod
-    if name in ("scenario", "sprites", "anchors", "voice", "pixgrid", "refs", "cover"):
+    if name in ("scenario", "sprites", "anchors", "voice", "pixgrid", "refs", "cover", "runbook"):
         mod = importlib.import_module(f"{__name__}.{name}")
         globals()[name] = mod
         return mod

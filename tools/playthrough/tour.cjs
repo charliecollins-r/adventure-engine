@@ -16,16 +16,75 @@
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
 //   it back until the last line has been read),
-//   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids] } (checked at the moment
-//   of the shot: the line on screen in the subtitles, the objects shown or not; a miss is a step error, so a stop
-//   can't claim a moment its picture doesn't show), "capture": "on_expect" (shoot as soon as `expect` holds,
-//   polling every 100 ms up to `wait`, instead of after the whole `wait`) }
+//   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
+//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
+//   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
+//   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
+//   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
+//   or --hero-match); a miss is a step error, so a stop can't claim a moment its picture doesn't show),
+//   "capture": "on_expect" (shoot as soon as `expect` holds, instead of after the whole `wait`: the paused game is
+//   stepped 100 ms at a time and checked after each step, up to `wait` of game time),
+//   "dev_skip": N (stage the state setting.dev_skip N sets up first, then the stop's own effects),
+//   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" (or a list): wait, up to
+//   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
+//   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card) }
+// Every id in expect.pose / expect.visible that has a sprite must also be drawn in the shot: in the page, inside the
+// picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
+// A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
+// say what it expects: without an `expect` it is a warning, and with --strict a step error.
+// The game's clock is paused for every shot, so the expect, the picture and the drawn check see one moment.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
 const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base http://localhost:5173]';
+/** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
+const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
+/** The checks a stop of that kind should carry. */
+const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
+
+/** Why the element a selector names is not drawn in the picture now ('' if it is): missing, outside the window,
+ *  no size, hidden, or see-through (its opacity, times its parents', under 0.1). */
+async function drawn(page, selector) {
+  return page.evaluate((sel) => {
+    const els = [...document.querySelectorAll(sel)];
+    if (!els.length) return 'not in the page';
+    const reasons = [];
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) { reasons.push('no size'); continue; }
+      if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) { reasons.push('outside the window'); continue; }
+      let op = 1, hidden = false;
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.display === 'none' || cs.visibility === 'hidden') { hidden = true; break; }
+        op *= Number(cs.opacity);
+      }
+      if (hidden) { reasons.push('hidden'); continue; }
+      if (op < 0.1) { reasons.push(`see-through (opacity ${op.toFixed(2)})`); continue; }
+      return '';
+    }
+    return reasons.join(', ');
+  }, selector);
+}
+
+const WAIT_FOR = { widget: '[data-keypad-look], [data-rhythm-stage]', dialogue: '[data-dialogue]', closeup: '[data-closeup-layer]', game_over: '[data-game-over]' };
+/** Wait until a stop's wait_for is drawn; returns why not after `ms` ('' once it is). */
+async function waitDrawn(page, what, ms, paused) {
+  const m = /^sprite:(.+)$/.exec(what);
+  const sel = m ? `[data-frame][data-object-id="${m[1]}"], [data-sprite-object="${m[1]}"]` : WAIT_FOR[what];
+  if (!sel) return `unknown (use sprite:<object>, ${Object.keys(WAIT_FOR).join(', ')})`;
+  const until = Date.now() + ms;
+  let why = '';
+  do {
+    why = await drawn(page, sel);
+    if (!why) return '';
+    if (paused) await page.clock.runFor(100);   // the game's clock is held for the stop: step it on
+    await page.waitForTimeout(100);
+  } while (Date.now() < until);
+  return `not drawn within ${ms} ms (${why})`;
+}
 
 async function main(argv) {
   let viewport = { width: 1920, height: 1080 };
@@ -36,27 +95,69 @@ async function main(argv) {
     viewport = { width: Number(m[1]), height: Number(m[2]) };
     argv = argv.slice(0, vi).concat(argv.slice(vi + 2));
   }
+  const strict = argv.includes('--strict');
+  argv = argv.filter((a) => a !== '--strict');
+  const hm = argv.indexOf('--hero-match');
+  const heroMatch = hm >= 0 ? argv[hm + 1] : '';
+  if (hm >= 0) argv = argv.slice(0, hm).concat(argv.slice(hm + 2));
   const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 2500 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'tour');
   const tour = JSON.parse(fs.readFileSync(pos[2] || defaultFile(id, 'tour.json'), 'utf8'));
-  const { title } = scenarioInfo(id);
+  const { title, dir } = scenarioInfo(id);
+  const scenario = JSON.parse(fs.readFileSync(path.join(dir, 'scenario.json'), 'utf8'));
+  const skips = [].concat(scenario.setting?.dev_skip || []);
+  const sprited = new Set((scenario.objects || []).filter((o) => o.sprite).map((o) => o.id));
   fs.mkdirSync(out, { recursive: true });
 
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport });
+  // The game's clock (timers, frames, Date) is Playwright's, running at real speed, so the tour can stop it for the
+  // shot: a screenshot takes half a second or more on a busy machine, longer than a pose step lasts (Tilly climbs
+  // into the armchair in 0.75 s), so a picture taken while the game runs can't be checked against the state.
+  await page.clock.install();
   const errors = [];
   const stepErrors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const index = [`# ${title} tour`, ''];
+  const warnings = [];
   for (const stop of tour) {
+    const kind = kindOf(stop);
+    if (kind && !stop.expect) {
+      const m = `${stop.name}: a ${kind} stop with no "expect" (add ${NEEDS[kind]}), so nothing proves the picture shows it`;
+      if (strict) stepErrors.push(m); else warnings.push(m);
+    }
     // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
     // unless the stop asks for them ("tips": true)
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
+    const before = await subsNow();   // a line already on screen from the load can't count as this stop's
+    let effects = stop.effects;
+    const pre = [];
+    if (stop.dev_skip !== undefined) {
+      const sk = skips[stop.dev_skip];
+      if (!sk) pre.push(`no setting.dev_skip ${stop.dev_skip} (the scenario has ${skips.length})`);
+      else effects = [...(sk.effects || []), ...(effects || [])];
+    }
+    // The game is held still (its clock paused, the page left 100 ms to draw what it already holds) while the
+    // expect is checked, the picture taken and the sprites looked for, so all three see the same moment.
+    const freeze = async () => {
+      // pauseAt takes a moment still to come: the page's now plus a little (more if the clock got there first)
+      for (const ahead of [20, 100, 400]) {
+        try { await page.clock.pauseAt((await page.evaluate(() => Date.now())) + ahead); break; } catch (err) {
+          if (ahead === 400 || !/past/.test(String(err))) throw err;
+        }
+      }
+      await page.waitForTimeout(100);
+    };
+    // a stop that shoots the moment its expect holds is paused from before its steps: the pose or line they start
+    // can't come and go while the tour is still getting to its first check (a slow evaluate on a busy machine)
+    const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card);   // the end card needs the game running
+    if (stepped) await freeze();
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -78,40 +179,86 @@ async function main(argv) {
           } else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
         } catch (err) { bad.push(String(err)); }
       }
+      window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
       window.__bump && window.__bump();
       said.push(...e.getMessages());
       const over = e.isGameOver() ? e.getGameOverResult() : null;
       if (over) said.push(`GAME OVER (${over.won ? 'win' : 'lose'}): ${over.title || ''} ${over.text || ''}`);
       return { said, bad };
-    }, stop);
+    }, { ...stop, effects });
+    r.bad.unshift(...pre);
+    for (const w of [].concat(stop.wait_for || [])) {
+      const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
+      if (why) r.bad.push(`wait_for ${w}: ${why}`);
+    }
     if (stop.until_end_card) {
       await page.waitForSelector('[data-game-over]', { timeout: 30000 })
         .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
     }
     const ex = stop.expect;
-    const check = () => page.evaluate((x) => {
+    const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
       const e = window.__engine;
       const shown = new Set(e.getVisibleObjects().map((o) => o.id));
       const subs = [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ');
       const miss = [];
       if (x.line && !subs.includes(x.line)) miss.push(`line "${x.line}" not on screen${subs ? ` (showing "${subs.slice(0, 60)}")` : ''}`);
+      else if (x.line && before.includes(x.line) && !said.some((l) => l.includes(x.line))) miss.push(`line "${x.line}" was already on screen before the stop (left over from the load), not said by it`);
       for (const id of [x.pose, ...(x.visible || [])].filter(Boolean)) if (!shown.has(id)) miss.push(`${id} not shown`);
       for (const id of x.hidden || []) if (shown.has(id)) miss.push(`${id} still shown`);
+      if (x.game_over !== undefined && x.game_over !== false) {
+        const over = e.isGameOver() ? e.getGameOverResult() : null;
+        if (!over) miss.push(`no game over (expected ${x.game_over === true ? 'one' : `a ${x.game_over}`})`);
+        else if (x.game_over === 'win' && !over.won) miss.push(`a death, not the win: ${over.title || ''} ${String(over.text || '').slice(0, 60)}`);
+        else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
+        else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
+      }
+      if (x.heroes !== undefined) {
+        const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;
+        const poses = new Set([...(e.getHeroPosesShown ? e.getHeroPosesShown() : []), ...[...shown].filter((id) => re && re.test(id))].filter((id) => shown.has(id)));
+        const n = (e.isHiding() ? 0 : 1) + poses.size;
+        if (n !== x.heroes) miss.push(`${n} heroes drawn, expected ${x.heroes} (${e.isHiding() ? '' : 'the character, '}${[...poses].join(', ') || 'no poses'})`);
+      }
       return miss;
-    }, ex);
-    if (ex && stop.capture === 'on_expect') {
-      const until = Date.now() + (stop.wait ?? 1500);
-      while (Date.now() < until && (await check()).length) await page.waitForTimeout(100);
-    } else await page.waitForTimeout(stop.wait ?? 1500);
+    }, { x: ex, before, said: r.said, heroMatch });
+    const missed = async () => {
+      if (!ex) return [];
+      const miss = (await check()).map((m) => `expect: ${m}`);
+      for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
+        const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
+        if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+      }
+      return miss;
+    };
+    let miss;
+    if (stepped) {
+      // step the paused game (paused before the steps) 100 ms at a time (up to `wait` of game time) and check after each step, so a moment
+      // no shorter than a step can't slip between two checks however slow the machine is (polling a running game
+      // could: one check took longer than Tilly's 0.8 s climb down on a busy machine)
+      const now = () => page.evaluate(() => Date.now());
+      const until = (await now()) + (stop.wait ?? 1500);
+      for (;;) {
+        miss = await missed();
+        if (!miss.length || (await now()) >= until) break;
+        await page.clock.runFor(100);
+        await page.waitForTimeout(30);   // the page draws what the step changed (React renders off the clock)
+      }
+    } else {
+      await page.waitForTimeout(stop.wait ?? 1500);
+      await freeze();
+      miss = await missed();
+    }
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });
-    if (ex) for (const m of await check()) r.bad.push(`expect: ${m}`);
+    await page.clock.resume();
+    r.bad.push(...miss);
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
     index.push(`- **${stop.name}** (${file})${r.said.length ? `: ${r.said.join(' / ')}` : ''}${r.bad.length ? ` STEP ERROR: ${r.bad.join('; ')}` : ''}`);
   }
-  index.push('', `Page errors: ${errors.length ? errors.join(' | ') : 'none'}. Step errors: ${stepErrors.length}.`);
+  for (const w of warnings) console.log(`warning: ${w}`);
+  index.push('', `Page errors: ${errors.length ? errors.join(' | ') : 'none'}. Step errors: ${stepErrors.length}.${warnings.length ? ` Warnings: ${warnings.join('; ')}.` : ''}`);
   fs.writeFileSync(path.join(out, 'index.md'), index.join('\n') + '\n');
-  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}`);
+  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}${warnings.length ? `, ${warnings.length} warning(s) (stops with no expect; --strict makes them errors)` : ''}`);
+  for (const m of stepErrors) console.log(`  step error: ${m}`);
   await browser.close();
   return { pageErrors: errors.length, stepErrors: stepErrors.length };
 }

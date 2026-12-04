@@ -1,12 +1,11 @@
 """True-size reference pictures for the owner's pose asks (attach them first to the Gemini prompts on the dashboard):
   sprites/raw/ref_door_walkout.png  the open round door with Tilly standing on its threshold at her true size there
   sprites/raw/ref_pouf_to_door.png  Biscuit on her pouf and the open door, both at their true size (she trots across)
-  sprites/raw/ref_pet_biscuit.png   Tilly where she stands to pet Biscuit (walk_to 738,652), beside the pouf, true size
   sprites/raw/ref_reach_pepper.png  Tilly under Pepper's ear (the yo-yo), true size: the reach-up pose
-  sprites/raw/ref_shelf_reach.png   Tilly standing ON the closed toy chest under the shelf and the magnet, sized as she is
-                                    on the floor in front of the chest (refs.true_size scale_at): the shelf-reach pose
 Each is a crop of the attic as the game draws it (the open door and chest laid on), Tilly and Biscuit pasted at their
-in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references.py"""
+in-game size, blown up 2x so Gemini sees the detail. Run from the scenario folder: python3 scripts/build_references.py
+The references for asks still open (the petting and shelf-reach poses) are declared in scripts/runbook.json instead:
+`make.py runbook` makes them with the runbook, so an ask and its pictures live in one place."""
 from PIL import Image
 
 room = Image.open('backgrounds/attic.webp').convert('RGBA')
@@ -37,11 +36,6 @@ b.crop((420, 250, 1376, 768)).resize((1434, 777), Image.LANCZOS).save('sprites/r
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools'))
 from advkit import refs
-refs.true_size('scenario.json', 'attic', at=(738, 652), layers=['biscuit_loaf'],
-               crop=(600, 420, 960, 712)).save('sprites/raw/ref_pet_biscuit.png')
 refs.true_size('scenario.json', 'attic', at=(560, 600), layers=['yoyo_on_horse'],
                crop=(440, 260, 780, 640)).save('sprites/raw/ref_reach_pepper.png')
-refs.true_size('scenario.json', 'attic', at=(176, 404), scale_at=(176, 566), layers=['magnet_on_shelf'],
-               crop=(0, 120, 340, 600)).save('sprites/raw/ref_shelf_reach.png')
-print('sprites/raw/ref_door_walkout.png sprites/raw/ref_pouf_to_door.png sprites/raw/ref_pet_biscuit.png '
-      'sprites/raw/ref_reach_pepper.png sprites/raw/ref_shelf_reach.png')
+print('sprites/raw/ref_door_walkout.png sprites/raw/ref_pouf_to_door.png sprites/raw/ref_reach_pepper.png')

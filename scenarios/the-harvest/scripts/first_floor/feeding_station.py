@@ -83,7 +83,7 @@ nutrient_dispenser = obj("nutrient_dispenser", "Nutrient Dispenser",
         I("move", M("I push the dispenser. It squelches. I stop pushing the dispenser.")),
         I("talk", M("Pale green fluid still cycles through the tubes. Something here is still being fed.")),
         I("use_item", M("I hold the jar under the spout. Nothing comes out. Probably for the best."), item="empty_sample_jar"),
-    ])
+    ], look_range=180)
 
 feeding_troughs = obj("feeding_troughs", "Feeding Troughs",
     "Long troughs of grey nutrient paste for living specimens.",
@@ -94,7 +94,7 @@ feeding_troughs = obj("feeding_troughs", "Feeding Troughs",
         I("move", M("They're dips in the floor. I can't move a dip. I'd look silly trying.")),
         I("talk", M("\"What did they feed in here?\" Something bigger than me, and the scrape marks say it didn't come willingly.")),
         I("use_item", M("Scoop up a sample of the trough? I'm not that hungry. Yet."), item="empty_sample_jar"),
-    ])
+    ], look_range=180)
 
 energy_barrier_enclosures = obj("energy_barrier_enclosures", "Specimen Enclosures",
     "Small enclosures behind shimmering energy barriers, holding living specimens.",
@@ -223,7 +223,7 @@ enclosure_monitors = obj("enclosure_monitors", "Enclosure Monitors",
     interactions=[
         I("look", M("Alien script, but tally marks are tally marks: some of these creatures have been here for decades. Its cage's screen has three times as many notes as the rest.")),
         I("hand", M("Little pictures flick past: a heart, a scale, a bared tooth. Beside the nearest cage, a mouth and an open hand. It talks, and it's tame. Or it fooled them.")),
-    ])
+    ], look_range=160)
 
 nav_act1_feeding_station_to_act1_morgue = obj("nav_act1_feeding_station_to_act1_morgue", "Left Passage",
     "A dark passage on the left side of the feeding station, leading deeper into the ship.",
@@ -301,7 +301,7 @@ prisoner_cage_scratches = obj("prisoner_cage_scratches", "Scratches in the Empty
             F("vent_route_known"),
         ]),
         I("talk", M("\"Thank you,\" I tell the empty cage. Somewhere above, something long-limbed is moving fast.")),
-    ])
+    ], look_range=130)
 
 VIEWS = [act1_feeding_station]
 OBJECTS = [

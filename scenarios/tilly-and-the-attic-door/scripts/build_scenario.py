@@ -22,8 +22,9 @@ Art numbers (frame sizes, scales, anchors) are what scripts/build_sprites.py, bu
 build_chest_lift.py print. Voice clips are audio/voice/<name>.mp3, recorded in Aspyn (ElevenLabs).
 
 Every helper is advkit's (obj, prop, I, U, item, SEQ/BEAT, play_pose, TRAVERSE, H...): nothing here a builder would
-have to copy. The few local ones are this game's conventions: SAY (a line in her voice, by clip name), art (a sprite
-at the painting's scale) and OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SEQ beats
+have to copy, LINE, THEN, pocket and the score and view checks included. The few local ones are this game's
+conventions: SAY and THEN (LINE and THEN with her voices.json), art (a sprite at the painting's scale) and
+OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SEQ beats
 that wait for the voice (after_voice) or land at a mark inside it (at_voice, audio/voice/marks.json): no delay here is
 timed to a recording.
 """
@@ -36,6 +37,7 @@ sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.scenario import (  # noqa: E402
     M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, SCORE, ANIM, SEQ, BEAT, TRAVERSE, play_pose,
     F, NF, ST, HAS, NHAS, INV, ANY, ALL, I, U, obj, prop, item, combo, H, sprite, light, write_json,
+    LINE, THEN as _THEN, pocket, check_score, check_views,
 )
 from advkit import voice as voicekit  # noqa: E402
 
@@ -61,23 +63,14 @@ def V(name):
     return f"audio/voice/{name}.mp3"
 
 def SAY(text, voice=None, lock=False):
-    """A line Tilly says. voice= the clip name; lock=True keeps clicks off the picture while it plays (a line the
-    player must hear: the opening, the ride, the tug, the catch). Every line is centred at the bottom (the owner)."""
-    d = M(text, voice=V(voice)) if voice else M(text)
-    if lock:
-        d["lock_input"] = True
-    return d
-
-def voiced(line):
-    """Whether a line has a recording (its own voice=, or one voices.json will attach by its exact text)."""
-    return bool(line.get("voice") or line.get("text") in VOICES)
+    """A line Tilly says (advkit LINE: voice= the clip name under audio/voice/; lock=True keeps clicks off the
+    picture while it plays). Every line is centred at the bottom (the owner)."""
+    return LINE(text, voice, lock)
 
 def THEN(line, *effects, gap=0.4):
-    """Her line, then `effects` once it has been said: after its recording ends (plus `gap`), or, unvoiced, after its
-    reading time (advkit.voice.reading_seconds, the engine's own estimate). Never a number timed to a clip."""
-    if voiced(line):
-        return SEQ(BEAT(line), BEAT(*effects, after_voice=True, wait=gap))
-    return SEQ(BEAT(line), BEAT(*effects, wait=round(voicekit.reading_seconds(line["text"]) + gap, 1)))
+    """Her line, then `effects` once it has been said (advkit THEN: after the recording, or its reading time; a line
+    voices.json will voice counts as voiced)."""
+    return _THEN(line, *effects, voices=VOICES, gap=gap)
 
 def art(file, w, h, columns=1, fps=0, scale=0.6977, **kw):
     """A pass-through sprite block. 0.6977 is the painting's scale (1376 px wide drawn at 960)."""
@@ -159,7 +152,7 @@ round_door = obj(
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
-    walk_to=(160, 648), interactions=[   # she reaches up from the floor in front of the chest, under the shelf
+    walk_to=(285, 530, "left"), look_range=160, interactions=[   # she reaches up to the shelf from the back floor, right of the chest (owner, Dec 2026)
         # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
         I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
            [ST("toy_shelf", "has_magnet")]),
@@ -204,19 +197,22 @@ rocking_horse = obj(
 floor_crack = obj(
     "floor_crack", "Crack in the Floor", "A gap between two floorboards. Something shiny is down there.",
     330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=(470, 627), animation="glimmer",
-    interactions=[
+    look_range=110, interactions=[
         I("look", [SAY("Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, "
                         "though.", "floor_crack_1"), SF("crack_seen")], [ST("floor_crack", "key_inside")]),
         I("look", SAY("Just a crack now. And a few very old, very wrinkly raisins. Hmm...")),
         I("hand", [SAY("My fingers are too big! I need something long to reach that key with.", "floor_crack_2"),
                     SF("crack_seen")], [ST("floor_crack", "key_inside")]),
         # the raisin gag (the kids' game has no deaths): she kneels at the crack, fishes it out and holds it up in
-        # disgust (tilly_raisin, 7 steps at 2 fps); the sad trombone when her line ends, then Biscuit's verdict
+        # disgust (tilly_raisin, 7 steps at 2 fps); the sad trombone when her line ends, then Biscuit's verdict, which
+        # the picture shows: she lifts her head off the loaf, looks and settles again (biscuit_peek). The sequence
+        # follows her (in_view False), like the fishing: the peek always puts the loaf back
         I("hand", SEQ(BEAT(SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
                                "raisin_1", lock=True),
                            play_pose("tilly_raisin", 7.0), SF("raisin_eaten")),
                       BEAT(SOUND("audio/wah_wah.mp3"), after_voice=True),
-                      BEAT(SAY("Biscuit opens one eye, looks at me, and closes it again. Very slowly."), wait=1.2)),
+                      BEAT([SAY("Biscuit opens one eye, looks at me, and closes it again. Very slowly.")]
+                           + BISCUIT_PEEKS(), wait=1.2), in_view=False),
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),
@@ -247,7 +243,7 @@ floor_crack = obj(
 
 toy_chest = obj(
     "toy_chest", "Toy Chest", "A blue toy chest painted with stars. Its lock has a star on it.",
-    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(275, 566), interactions=[
+    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(275, 566), look_range=100, interactions=[
         I("look", SAY("Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's "
                        "locked.", "toy_chest_1"), [ST("toy_chest", "locked")]),
         I("look", VIEW("chest_closeup")),
@@ -309,7 +305,7 @@ round_window = obj(
 
 armchair = obj(
     "armchair", "Grandpa's Armchair", "A squashy green armchair with a knitted blanket.",
-    740, 245, 218, 300, color="rgba(90, 160, 90, 0.3)", label="Armchair", walk_to=(732, 598), interactions=[
+    740, 245, 218, 300, color="rgba(90, 160, 90, 0.3)", label="Armchair", walk_to=(732, 598), look_range=200, interactions=[
         I("look", SAY("Grandpa's reading chair. It smells like peppermints and old books.")),
         I("move", SAY("I could sit in it... but the door is the way out!")),
         # climb up (tilly_climb, 0.75 s), sit and talk (tilly_sit, her mouth follows the line), climb down
@@ -455,9 +451,7 @@ objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit
 
 
 # ── 4. items, the combination, the colour lock ───────────────────────────────────────────────────────────────────
-def pocket(id, name, desc, icon, look):
-    """advkit's item with its art in items/<id>.png (and a built-in icon as a fallback)."""
-    return item(id, name, desc, look, icon=icon, icon_file=f"items/{id}.png")
+# pocket(): advkit's item with its art in items/<id>.png (and a built-in icon as a fallback)
 
 # Grandpa's note on the back of his drawing: found by looking at the drawing in her items (pinned in the journal);
 # a player who never looks gets it on the win card (WIN_CARD_NOTE)
@@ -774,7 +768,10 @@ character = {
     "sprite_sets": {
         "idle": {"file": "sprites/tilly_idle.png", "columns": 16, "rows": 1, "frame_rate": 2, "directions": ["down"],
                  **TILLY, "talk": "talk"},
-        "walk": {"file": "sprites/tilly_walk.png", "columns": 5, "rows": 1, "frame_rate": 7, "directions": ["right"],
+        # six frames, feet planting on 0 and 3 where the engine plays her steps (build_sprites.py, the agent guide's
+        # "Walking: the standard method"). Footfall = walk_speed x 3 / frame_rate = 130 x 3 / 7.5 = 52 units, her art's
+        # own stride (132 raw px x 0.39), so the planted foot holds still on the boards; 2.5 steps a second, a child's pace
+        "walk": {"file": "sprites/tilly_walk.png", "columns": 6, "rows": 1, "frame_rate": 7.5, "directions": ["right"],
                  "frame_width": 223, "frame_height": 411, "scale": 0.39},
         # from behind, walking away (the walk-out through the round door)
         "walk_away": {"file": "sprites/tilly_walk_away.png", "columns": 6, "rows": 1, "frame_rate": 7,
@@ -784,7 +781,7 @@ character = {
     },
     **TILLY,
     "shadow": {"width": 52, "height": 11, "color": "rgba(45,25,30,0.75)", "opacity": 0.85, "offset_y": -4},
-    "walk_speed": 140,
+    "walk_speed": 130,   # set first, for the room (about 6 s across the floor); then frame_rate for the feet
     "lip_sync": "always",
     # her shoes on the bare floorboards (make_sfx.py, tools/sfx.py footstep surface "wood")
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},
@@ -849,21 +846,8 @@ scenario = {
 
 
 # ── checks, then write ───────────────────────────────────────────────────────────────────────────────────────────
-def _scores(node, out):
-    if isinstance(node, dict):
-        if node.get("type") == "add_score":
-            out[node["id"]] = node["points"]
-        for v in node.values():
-            _scores(v, out)
-    elif isinstance(node, list):
-        for v in node:
-            _scores(v, out)
-    return out
-
-_total = sum(_scores(scenario, {}).values())
-assert setting["max_score"] == _total, f"max_score {setting['max_score']} != the points on offer, {_total}"
-_ids = [o["id"] for o in objects]
-assert sorted(_ids) == sorted(attic["objects"] + chest_closeup["objects"]), "an object is missing from its view"
+check_score(scenario)      # max_score is exactly the points on offer
+check_views(scenario)      # every object in its view
 
 # Lines recorded after their text was written get their clips by exact text (VOICES, read at the top)
 voicekit.attach(scenario, VOICES, keys=(("text", "voice"), ("nudge", "nudge_voice")))

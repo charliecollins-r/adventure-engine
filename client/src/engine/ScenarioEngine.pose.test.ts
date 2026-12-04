@@ -130,3 +130,59 @@ describe('play_pose', () => {
     expect(e.getGameOverResult()?.won).toBe(true);
   });
 });
+
+/** A night cell: lying on the bunk (a hiding pose), then talking into the pipe (start_hiding with no pose plus a
+ *  show_object of the kneel, as Isolation's generator writes it), or playing a kneel pose, or a dialogue in between. */
+function nightCell(): Scenario {
+  return {
+    schema_version: '1.0', metadata: { id: 'one-hero', title: 'One hero' }, setting: { initial_view: 'cell' },
+    flags: {}, items: [],
+    views: [{ id: 'cell', background_key: 'cell', objects: ['bunk', 'lie', 'pipe', 'kneel', 'saw', 'sawing', 'bars', 'lamp'],
+      character: { x: 500, y: 650, facing: 'down', sprite_set: 'idle' } }],
+    objects: [
+      obj('bunk', [{ verb: 'hand', when: [], then: [{ type: 'start_hiding', object: 'lie' }] }]),
+      obj('lie', [], false), obj('kneel', [], false), obj('sawing', [], false), obj('lamp', [], false),
+      obj('pipe', [{ verb: 'talk', when: [], then: [{ type: 'start_hiding' }, { type: 'show_object', object: 'kneel' },
+        { type: 'show_dialogue', prompt: 'Go on, son.', choices: [{ label: 'Bye.', then: [{ type: 'hide_object', object: 'kneel' }, { type: 'stop_hiding' }] }] }] }]),
+      obj('saw', [{ verb: 'talk', when: [], then: [{ type: 'play_pose', object: 'sawing', seconds: 2, also: ['lamp'] }] }]),
+      obj('bars', [{ verb: 'talk', when: [], then: [{ type: 'play_pose', hide_player: false, object: 'lamp', seconds: 1 }] }]),
+    ],
+  } as unknown as Scenario;
+}
+
+describe('one hero on screen at a time', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a new start_hiding (no pose, then a show_object of the kneel) puts the lying pose away (the double Gus)', () => {
+    const e = new ScenarioEngine(nightCell());
+    e.interact('bunk', 'hand');
+    expect(e.getHeroPosesShown()).toEqual(['lie']);
+    e.interact('pipe', 'talk');                      // talking does not get him up; the kneel replaces the lie
+    expect(e.getHeroPosesShown()).toEqual([]);
+    expect(visible(e, 'lie')).toBe(false);
+    expect(visible(e, 'kneel')).toBe(true);
+    expect(e.isHiding()).toBe(true);
+    e.selectDialogueChoice(0);
+    expect(visible(e, 'kneel')).toBe(false);
+    expect(e.isHiding()).toBe(false);
+  });
+
+  it('a play_pose from the lying pose shows only the pose, and he comes back standing after it', () => {
+    const e = new ScenarioEngine(nightCell());
+    e.interact('bunk', 'hand');
+    e.interact('saw', 'talk');
+    expect(e.getHeroPosesShown()).toEqual(['sawing']);
+    expect(visible(e, 'lamp')).toBe(true);             // `also` scenery is not a hero pose
+    vi.advanceTimersByTime(2000);
+    expect(e.getHeroPosesShown()).toEqual([]);
+    expect(e.isHiding()).toBe(false);
+  });
+
+  it('a pose that keeps the hero drawn (hide_player: false) is not one of his poses', () => {
+    const e = new ScenarioEngine(nightCell());
+    e.interact('bunk', 'hand');
+    e.interact('bars', 'talk');
+    expect(e.getHeroPosesShown()).toEqual(['lie']);
+  });
+});

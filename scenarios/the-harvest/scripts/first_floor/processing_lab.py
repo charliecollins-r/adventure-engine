@@ -106,7 +106,7 @@ examination_tables = obj("examination_tables", "Examination Tables",
 
 instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
     "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
-    714, 448, 37, 22, visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
+    714, 448, 37, 22, walk_to=(566, 488, "right"), visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 0.7, "width": 60, "height": 10},
     sprite=sprite("sprites/instrument_rack.png", 1239, 541, scale=0.03, hit_min=44),
     interactions=[
@@ -120,7 +120,7 @@ instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
         ], when=[NHAS("surgical_probe")]),
         I("move", M("I give the rack a tug. It tugs back. I stop.")),
         I("talk", M("None of these tools match any surgery I know, which is not reassuring.")),
-    ])
+    ], look_range=100)
 
 sample_jars = obj("sample_jars", "Sample Jars",
     "Shelves of preserved biological samples in sealed jars.",
@@ -137,7 +137,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
         I("move", M("The jars are grown into their recesses. Also, I'd really rather not hold one.")),
         I("talk", M("I whisper to the nearest jar. The pale thing inside twitches. I stop whispering.")),
         I("use_item", M("One more jar of amber goo on a shelf full of them. Mine stays with me."), item="stasis_fluid_vial"),
-    ])
+    ], look_range=180)
 
 lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
     "Screens cycling through biological data and procedures.",
@@ -160,7 +160,7 @@ lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
         ]),
         I("move", M("I'd sooner try to move a patch of skin. Which, to be fair, is roughly what this is.")),
         I("talk", M("\"Hello?\" A symbol flickers politely. I feel like I've just tried French on a fax machine.")),
-    ])
+    ], look_range=160)
 
 anatomy_display = obj("anatomy_display", "Anatomy Display",
     "A large holographic screen showing anatomical cross-sections.",
@@ -169,7 +169,7 @@ anatomy_display = obj("anatomy_display", "Anatomy Display",
         I("look", M("Cross-sections of... me. A human nervous system in green lines, the pain receptors picked out in red. Thorough.")),
         I("look", M("Dozens more species, each mapped in detail. My entry carries the same symbol as the pod labels. Catalogued.")),
         I("talk", M("\"I'm not just a number.\" The hologram flips to a little drawing of a man talking to a box, filed under something with a lot of red ticks. Noted.")),
-    ])
+    ], look_range=160)
 
 restraint_straps = obj("restraint_straps", "Restraint Straps",
     "Leather-like straps on the examination table, worn smooth by struggling.",
@@ -197,7 +197,7 @@ restraint_straps = obj("restraint_straps", "Restraint Straps",
         ),
         I("talk", M("\"Who did they keep here?\" The straps don't say. The holes punched in my size say plenty. Somebody my size was strapped here before me.")),
         I("move", M("The straps are bolted to the table. I'd have to cut one free.")),
-    ])
+    ], look_range=170)
 
 corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
     "Deep scratches and dark stains on the lab floor. Something was dragged across here recently.",
@@ -219,7 +219,7 @@ corridor_organic_growth = obj("corridor_organic_growth", "Organic Wall Growth",
         I("hand", M("It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."), when=[HAS("pod_glass_shard")]),
         I("talk", M("I murmur to the growth. It pulses back, or it was going to pulse anyway. Hard to tell with a living ship.")),
         I("use_item", [
-            M("I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.", journal=True),
+            M("I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.", journal=True, voice=VO("okafor_scrawl")),
             SF("scrawl_read"),
             SF("growth_cut_open"),
             SCORE("growth_cut_open", 3),

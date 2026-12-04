@@ -8,6 +8,12 @@
  * which keeps the past on purpose), every .claude/skills/<name>/SKILL.md and every README.md under tools/.
  *
  * Whoever retires a fact adds a row to RETIRED: the pattern, and what replaced it.
+ *
+ * It also keeps the three references in step (schemaDrift): tools/schema-keys.json (built from types.ts) is the truth.
+ * Every effect type has a row in SCENARIO_SCHEMA's Effect Types table and in ADVENTURE_BUILDER's Effects Reference;
+ * every field a SCENARIO_SCHEMA row names is named in the builder's guide row too (or that row says "see
+ * SCENARIO_SCHEMA"); every effect field is named in some SCENARIO_SCHEMA row; and every view, object and sprite key
+ * appears in SCENARIO_SCHEMA. So a new field can't land in types.ts and one guide and miss the other.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -50,9 +56,57 @@ export function findRetired() {
   return hits;
 }
 
+/** The rows of the first markdown table after a heading matching `start` (up to a heading matching `stop`):
+ *  type -> { line, fields (backticked names in the Fields cell), names (backticked names anywhere in the row), see }. */
+export function effectRows(md, start, stop) {
+  const lines = md.split('\n');
+  const at = lines.findIndex((l) => start.test(l));
+  const rows = new Map();
+  if (at < 0) return rows;
+  const named = (text) => new Set([...text.matchAll(/`([a-z_]+)\b/g)].map((m) => m[1]));
+  for (let j = at + 1; j < lines.length && !stop.test(lines[j]); j++) {
+    if (!lines[j].startsWith('|')) continue;
+    const cells = lines[j].split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+    const types = [...cells[0].matchAll(/`([a-z_]+)`/g)].map((m) => m[1]);
+    if (cells.length < 2 || !types.length) continue;
+    const row = { line: j + 1, fields: named(cells[1]), names: named(cells.slice(1).join(' ')), see: /SCENARIO_SCHEMA/.test(cells.slice(1).join(' ')) };
+    for (const t of types) rows.set(t, row);
+  }
+  return rows;
+}
+
+/** Where SCENARIO_SCHEMA, ADVENTURE_BUILDER and tools/schema-keys.json disagree (empty: in step). */
+export function schemaDrift({ keys, schema, builder } = {}) {
+  keys ??= JSON.parse(readFileSync(join(ROOT, 'tools/schema-keys.json'), 'utf8')).kinds;
+  schema ??= readFileSync(join(ROOT, 'docs/SCENARIO_SCHEMA.md'), 'utf8');
+  builder ??= readFileSync(join(ROOT, 'ADVENTURE_BUILDER.md'), 'utf8');
+  const out = [];
+  const fieldKeys = new Set(keys.effect.keys.filter((k) => k !== 'type'));
+  const sch = effectRows(schema, /^### Effect Types/, /^#{2,3} /);
+  const ab = effectRows(builder, /^## Effects Reference/, /^## /);
+  for (const t of keys.effect.types) {
+    const s = sch.get(t), a = ab.get(t);
+    if (!s) out.push(`docs/SCENARIO_SCHEMA.md (Effect Types): no row for the effect \`${t}\``);
+    if (!a) out.push(`ADVENTURE_BUILDER.md (Effects Reference): no row for the effect \`${t}\``);
+    if (!s || !a || a.see) continue;
+    const missing = [...s.fields].filter((k) => fieldKeys.has(k) && !a.names.has(k));
+    if (missing.length) out.push(`ADVENTURE_BUILDER.md:${a.line}: the \`${t}\` row doesn't name ${missing.map((k) => `\`${k}\``).join(', ')} (SCENARIO_SCHEMA.md:${s.line} does)`);
+  }
+  const anywhere = new Set([...sch.values()].flatMap((r) => [...r.names]));
+  const unnamed = [...fieldKeys].filter((k) => !anywhere.has(k));
+  if (unnamed.length) out.push(`docs/SCENARIO_SCHEMA.md (Effect Types): no row names the effect field(s) ${unnamed.map((k) => `\`${k}\``).join(', ')}`);
+  for (const kind of ['view', 'object', 'sprite']) {
+    const missing = (keys[kind]?.keys || []).filter((k) => !new RegExp(`[\`.]${k}\\b`).test(schema));
+    if (missing.length) out.push(`docs/SCENARIO_SCHEMA.md: the ${kind} key(s) ${missing.map((k) => `\`${k}\``).join(', ')} are not described anywhere`);
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired();
+  const hits = findRetired(), drift = schemaDrift();
   for (const h of hits) console.log(h);
+  for (const d of drift) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
-  process.exit(hits.length ? 1 : 0);
+  console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
+  process.exit(hits.length || drift.length ? 1 : 0);
 }

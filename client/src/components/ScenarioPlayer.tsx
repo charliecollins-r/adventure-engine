@@ -28,7 +28,7 @@ import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { EndScreen } from './EndScreen';
-import { isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
+import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
@@ -643,6 +643,17 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => clearTimeout(t);
   }, [eyeOpen, wake, voiceDelayMs, scenario]);
   const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
+  // The wake-up's black hold (wake.hold_seconds) is the game's first beat: only sound (the music, the room bed). Nothing
+  // shows on the picture or around it (no status line, ☰, items, verb nudge, tips) and clicks do nothing, until the
+  // room starts to fade up.
+  const [wakeHoldDone, setWakeHoldDone] = useState(false);
+  useEffect(() => {
+    if (!eyeOpen) { setWakeHoldDone(false); return; }
+    const t = window.setTimeout(() => setWakeHoldDone(true), (wake?.hold_seconds ?? 0.2) * 1000);
+    return () => clearTimeout(t);
+  }, [eyeOpen, wake]);
+  const wakeBlack = wakeArmed && !skipEyeTransition && !stagedIntro && !wakeHoldDone;
+  (window as unknown as Record<string, unknown>).__wakeBlack = wakeBlack;
 
   // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
   const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
@@ -741,6 +752,10 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const scenarioId = scenario.metadata.id;
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
+  // Skipping talk (SCENARIO_SCHEMA → Skipping talk): when the player last started something or a voice last began, so
+  // a click right after (a double-click) never skips the line it has just started; and what his last action was.
+  const lastSayAt = useRef(0);
+  const lastAction = useRef('');
 
   // Lines the player must hear (message lock_input): while one's voice plays, and a moment after (so a
   // back-and-forth stays locked between lines), clicks in the picture are ignored.
@@ -872,7 +887,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     talkStop.current = startMouth(audio, read);
   }, []);
   useEffect(() => () => { talkStop.current?.(); }, []);
-  /** voice clip -> said out loud? (message `spoken`, else a quotation mark in its text) */
+  /** voice clip -> does his mouth move on it? (heroMouthMoves: his own lines only, said out loud or lip_sync
+   *  "always"; never a line someone else says.) A clip used by several lines moves it only if every one is his. */
   const spokenVoices = useRef<Map<string, boolean> | null>(null);
   const isSpokenVoice = useCallback((file: string) => {
     if (!spokenVoices.current) {
@@ -881,16 +897,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         if (Array.isArray(x)) { x.forEach(walk); return; }
         if (x && typeof x === 'object') {
           const o = x as Record<string, unknown>;
-          if (typeof o.voice === 'string' && typeof o.text === 'string') map.set(o.voice, isSpoken(o.text, o.spoken as boolean | undefined));
+          if (typeof o.voice === 'string' && typeof o.text === 'string') {
+            const moves = heroMouthMoves(o as MouthLine, scenario.character);
+            map.set(o.voice, (map.get(o.voice) ?? true) && moves);
+          }
           Object.values(o).forEach(walk);
         }
       };
       walk(scenario);
       spokenVoices.current = map;
     }
-    // lip_sync "always": every voiced line moves the mouth (radio and telepathic lines are excluded by the caller)
-    if (scenario.character?.lip_sync === 'always') return true;
-    return spokenVoices.current.get(file) ?? false;
+    const known = spokenVoices.current.get(file);
+    if (known !== undefined) return known;
+    // a clip no line names (sounds.intro_voice): lip_sync "always" moves the mouth on it
+    return scenario.character?.lip_sync === 'always';
   }, [scenario]);
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
@@ -915,6 +935,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         stopVoice();
         voiceRef.current = audio;
         audio.dataset.voiceFile = file;
+        lastSayAt.current = performance.now();
         // timed lines (a delay_then, an event, a patrol warning) wait until this clip has finished
         engineRef.current.voiceStarted(file);
         const locks = isLockVoice(file);
@@ -968,6 +989,53 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const cue = engine.takeScreenCue();
     if (cue) setScreenCue(cue);
   }, [engine, playSound]);
+  /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
+   *  player's last action? */
+  const talkingNow = useCallback(() => {
+    const a = voiceRef.current;
+    return (!!a && !a.paused && !a.ended) || (engine.getMessages().length > 0 && engine.isTalking()) || engine.isChainBusy();
+  }, [engine]);
+  /** Skip the line being said (a click, Esc, Space, Enter): its voice stops, its subtitle clears, and the next line of
+   *  the chain comes. A line the player must hear (lock_input) is skipped too, but its staged sequence carries on.
+   *  `click`: a click within 300 ms of the line starting is taken as a double-click and skips nothing. Returns whether
+   *  anything was being said. */
+  const skipTalk = useCallback((click = false): boolean => {
+    if (!talkingNow()) return false;
+    if (click && performance.now() - lastSayAt.current < 300) return true;
+    const a = voiceRef.current;
+    const file = a?.dataset.voiceFile;
+    if (a) { a.pause(); voiceRef.current = null; }
+    engine.skipLine(file);
+    // the lock lets go at once, as when a line was dismissed before: a staged chain's next lines still come (the
+    // engine never drops them), and its next locked line locks again
+    releaseLock(0);
+    playPendingSounds();
+    bump();
+    return true;
+  }, [engine, talkingNow, releaseLock, playPendingSounds, bump]);
+  /** A new action (a click on a thing or the floor): the line being said stops, and the rest of what the last action
+   *  was saying is dropped (its effects still apply: engine.cutTalk). */
+  const cutTalk = useCallback((action: string) => {
+    stopVoice();
+    engine.cutTalk();
+    lastAction.current = action;
+    lastSayAt.current = performance.now();
+  }, [engine, stopVoice]);
+  // Esc, Space or Enter skips the line being said (before a close-up's own keys, which close it once all is said)
+  const overlayKeysRef = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlayKeysRef.current || engine.isGameOver()) return;
+      const t = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+      if (skipTalk()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [engine, skipTalk]);
+  // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
+  (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
   // ── Game clock (setting.clock) and patrols (scenario.patrols) ─────────────
   // The clock runs only while the player is in control: not during the intro or the wake-up, and it
@@ -1063,11 +1131,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   useEffect(() => {
     if (nudgeMode) {
-      if (showIntro || (standupSet && !standingUp) || nudgeReady) return;
+      if (showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
       const t = setTimeout(() => setNudgeReady(true), 2500);
       return () => clearTimeout(t);
     }
-    if (showIntro || !tutorialSteps.length) return;
+    if (showIntro || wakeBlack || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
     if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
@@ -1079,7 +1147,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const t = setTimeout(() => setTutIndex((i) => (i === null ? first : i)), standupSet && !prologueActive ? standupAnimMs + 1200 : 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showIntro, standingUp]);
+  }, [showIntro, standingUp, wakeBlack]);
   useEffect(() => { if (inventoryOpen) tutorialEvent('items_opened'); }, [inventoryOpen, tutIndex, tutorialEvent]);
 
   // A loud action is heard: play setting.sounds.noise when the noise level jumps by 3 or more.
@@ -1404,6 +1472,15 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      // The same click again while its lines are still being said is "next line", never the whole thing again
+      const action = `${objectId}|${verb}|${itemId ?? ''}`;
+      const a = voiceRef.current;
+      if (action === lastAction.current && (engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
+        skipTalk(true);
+        return;
+      }
+      // Anything else is a new action: the rest of what the last one was saying is dropped (its effects still apply)
+      cutTalk(action);
       // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him.
       const pt = clickPointRef.current;
       if (verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt)) {
@@ -1421,6 +1498,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
       if (prologueActive && verb === 'move' && !walkableNow() && !engine.isExit(objectId)) { engine.dismissMessages(); bump(); return; }
       if (!walkableNow()) { runInteraction(objectId, verb, itemId); return; }
+      if (verb === 'look') {
+        // A look range (SCENARIO_SCHEMA → Look range): too far to make it out, so he walks until he can, then looks.
+        // Planned from where he is drawn now (mid-walk too); a click on the way replaces it like any walk.
+        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const stop = engine.getLookApproach(objectId, from);
+        if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
+      }
       if (verb === 'look' || verb === 'talk') {
         faceToward(objectId);
         runInteraction(objectId, verb, itemId);
@@ -1441,17 +1525,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk],
   );
 
 
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
     if (!selectedItem) markVerbUsed(activeVerb);
     if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+      cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);
       bump();
       return;
     }
+    // A click on nothing while something is being said only skips to the next line
+    if (skipTalk(true)) return;
+    lastAction.current = '';
     engine.dismissMessages();
     // A click on the player character (clicks pass through him to whatever is behind): the scenario's "self" lines.
     // A view's own `fallbacks.self` answers even during a prologue.
@@ -1505,7 +1593,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter]);
+  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk]);
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
@@ -1523,6 +1611,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const handleItemSelect = useCallback(
     (itemId: string) => {
       if (selectedItem && selectedItem !== itemId) {
+        cutTalk(`combine|${selectedItem}|${itemId}`);
         undoRef.current = engine.snapshot();
         const result = engine.combineItems(selectedItem, itemId);
         if (result.success) {
@@ -1546,23 +1635,26 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         }
       }
     },
-    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent],
+    [engine, selectedItem, bump, playPendingSounds, playSound, scenario, tutorialEvent, cutTalk],
   );
 
   const handleItemExamine = useCallback(
     (itemId: string) => {
+      cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
       bump();
     },
-    [engine, bump, playPendingSounds],
+    [engine, bump, playPendingSounds, cutTalk],
   );
 
+  // A click on the subtitle skips the line being said (the next line of the chain comes), else puts it away
   const handleDismiss = useCallback(() => {
+    if (skipTalk(true)) return;
     stopVoice();
     engine.dismissMessages();
     bump();
-  }, [engine, bump, stopVoice]);
+  }, [engine, bump, stopVoice, skipTalk]);
 
   /** Death screen: put the game back to just before the move that killed him. */
   const handleUndo = useCallback(() => {
@@ -1909,12 +2001,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
+  // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
+  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen);
   const ambientText = engine.getCurrentView().ambient_text ?? scenario.setting.ambient_text;
 
+  // A click on a close-up while something is being said skips the line; once all is said it closes the close-up
   const handleCloseupDismiss = useCallback(() => {
+    if (skipTalk(true)) return;
     engine.dismissCloseup();
     bump();
-  }, [engine, bump]);
+  }, [engine, bump, skipTalk]);
 
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
   const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
@@ -1926,6 +2022,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       title={scenario.setting.intro_title === false ? undefined : scenario.metadata.title}
       onComplete={handleIntroComplete}
       onSkip={skipPrologue}
+      engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
@@ -1937,6 +2034,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       scenarioId={scenario.metadata.id}
       onComplete={handleCutsceneEnd}
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+      engine={engine}
       cursor={VERB_CURSORS[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
@@ -2045,7 +2143,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           {(scenario.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{scenario.setting.max_score ? ` of ${scenario.setting.max_score}` : ''}</span>
           )}
-          {statusLine && !prologueActive && !cinematicUp && (
+          {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
             <span data-status-line style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }) }}>{statusLine}</span>
           )}
           {scenario.setting.clock?.show && !prologueActive && (
@@ -2234,11 +2332,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               filter: 'drop-shadow(0 0 6px rgba(240,200,90,0.7)) drop-shadow(0 2px 3px #000)', animation: 'ae-verb-flash 1s ease-out forwards' }} />, document.body,
         )}
         {verbFlash && <style>{'@keyframes ae-verb-flash { 0% { opacity: 0; transform: scale(0.6); } 15% { opacity: 1; transform: scale(1.08); } 30% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }'}</style>}
-        {tipVisible && tutIndex !== null && (
+        {tipVisible && tutIndex !== null && !wakeBlack && (
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !inputLocked && !cinematicUp && !engine.isGameOver() && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
               : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
@@ -2278,12 +2376,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           </div>
         </div>
 
+        {/* The wake-up's black hold: clicks do nothing yet (a click there used to queue a room description ahead of the opening) */}
+        {wakeBlack && (
+          <div data-wake-hold aria-hidden style={{ ...styles.inputLock, cursor: 'default' }}
+            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+        )}
         {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
           <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();
+              // a click skips the line being said (only the line: the staged moment carries on, and never the action)
+              if (performance.now() - lastSayAt.current >= 300 && skipTalk(true)) return;
               // a click that can't act yet still gets an answer: a small "listening" ear where the player clicked
               const r = e.currentTarget.getBoundingClientRect();
               setLockPing((p) => ({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, seq: (p?.seq ?? 0) + 1 }));
@@ -2412,7 +2519,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
             {viewport}
           </div>
           {/* Top: what matters in play stays visible (noise, meters, time, actions); the rest is behind ☰ */}
-          <div data-hud-fade style={styles.fsTop}>
+          <div data-hud-fade style={wakeBlack ? { ...styles.fsTop, visibility: 'hidden' } : styles.fsTop}>
             {/* in a close-up the back button sits top left: the time and meters go just below it, not over it */}
             <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
@@ -2455,7 +2562,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
-          {inventory.length > 0 && !endCardUp && !cinematicUp && (
+          {inventory.length > 0 && !endCardUp && !cinematicUp && !wakeBlack && (
             <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={itemsOpen ? styles.fsItems : styles.fsItemsClosed} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">

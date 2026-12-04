@@ -102,7 +102,8 @@ SOUNDS = {
 # The Curator on the hub monitors (curator_glimpse in shared.py plays it).
 CUTSCENES = {"curator_glimpse": [
         {
-            "background": "closeups/feed_stasis_hold.webp",
+            # the Stasis Hold live through the CCTV look (cutscene feed): its painting and sprites as they are now
+            "feed": {"view": "act1_stasis_hold", "label": "CAM 1 · STASIS HOLD"},
             "fade_in": 0.25,
             "hold": 13,
             "tail": 1.1,
@@ -128,42 +129,8 @@ CUTSCENES = {"curator_glimpse": [
                     "flip": True,
                     "cue": "line:2",
                     "fade": 0.8,
-                    "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)",
-                },
-                {
-                    "file": "sprites/feed_static.png",
-                    "frame_width": 480,
-                    "frame_height": 270,
-                    "columns": 4,
-                    "frame_rate": 14,
-                    "scale": 2,
-                    "at": [480, 720],
-                    "until": 0.9,
-                    "fade": 0.35,
-                    "opacity": 0.85,
-                },
-                {
-                    "file": "sprites/feed_static.png",
-                    "frame_width": 480,
-                    "frame_height": 270,
-                    "columns": 4,
-                    "frame_rate": 14,
-                    "scale": 2,
-                    "at": [480, 720],
-                    "cue": "end",
-                    "delay": 0.3,
-                    "fade": 0.12,
-                    "opacity": 0.9,
-                },
-                {
-                    "file": "sprites/feed_overlay.png",
-                    "frame_width": 1920,
-                    "frame_height": 1080,
-                    "columns": 1,
-                    "frame_rate": 0,
-                    "scale": 0.5,
-                    "at": [480, 720],
-                    "fade": 0.01,
+                    # the feed's own CCTV grade, so he looks filmed with the room
+                    "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)",
                 },
             ],
             "lines": [
@@ -413,6 +380,7 @@ DEV_SKIP = [
             {"type": "add_score", "points": 2, "id": "containment_key_obtained"},
             ANIM("key_card_drawer"),
             {"type": "set_flag", "flag": "curator_glimpsed", "value": "true"},
+            {"type": "set_flag", "flag": "hub_screens_on", "value": "true"},
             {"type": "set_flag", "flag": "security_hub_accessed", "value": "true"},
             {"type": "set_flag", "flag": "hub_cover_open", "value": "true"},
             {"type": "show_object", "object": "hub_cover_open"},
@@ -456,12 +424,18 @@ DEV_SKIP += [
     },
 ]
 
-# The pilot. build_intro_v2.py adds the eva sprite sets; wire_footsteps.py may adjust footsteps.
+# The pilot. build_intro_v2.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
 HEAD = sidecar("helmet_wearable.json")["anchors"]
+# The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
+# cycle (stride, pass, stride, pass; Gemini's side sheet has no clean reach frames, see SHEETS there), a footstep on
+# frame 0 and frame 2 (the two foot plants). Each pose holds 0.2 s (5 fps; at 8.5 fps, 0.12 s, the owner found the
+# legs too quick; Gus holds 0.15 s), 2.5 steps a second. The planted boot moves back 10.7 units a frame as drawn, so
+# walk_speed = 10.7 x 5 = 54 and the foot holds still: 54 x 2 / 5 = 22 units a footfall, a fifth of his 97-unit
+# height at depth 1. depth_scale shrinks his speed with his size, so the ratio holds across the floor.
 CHARACTER = {
-    "walk_speed": 125,
+    "walk_speed": 54,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -475,9 +449,9 @@ CHARACTER = {
         "walk": {
             "file": "sprites/character_walk.png",
             "anchors": {"head": HEAD["walk"]},
-            "columns": 8,
+            "columns": 4,
             "rows": 3,
-            "frame_rate": 6,
+            "frame_rate": 5,
             "directions": ["right", "down", "up"],
         },
         "standup": {
@@ -554,6 +528,7 @@ FLAGS = {
     "prisoner_absence_seen": "false",
     "hunter_in_lab": "false",
     "curator_glimpsed": "false",
+    "hub_screens_on": "false",
     "earth_revealed": "false",
     "earth_seen": "false",
     "ring_taken": "false",

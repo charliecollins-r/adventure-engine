@@ -7,19 +7,20 @@ The frames are aligned on the hands: the hands sit at the top centre of every ce
 set's `anchor: "top"` puts on the rope. They're scaled so his body (head to boots) matches the standing sprite,
 so `scale` stays the player's 0.35. Sheet order: hang, reach, hang, swing (a hand-over-hand loop).
 """
+import os
+import sys
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
 
 NAMES = ['base', 'reach', 'swing']
 ORDER = ['base', 'reach', 'base', 'swing']
 STANDING_BODY = 288          # head-to-boots of the standing sprite, in frame pixels (character_idle.png front row)
 
 def key(path):
-    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    alpha = np.clip((150 - (b - np.maximum(r, g))) / 70, 0, 1)
-    out = a.copy(); out[..., 2] = np.minimum(b, np.maximum(r, g) + 12)
-    return np.dstack([out, alpha * 255]).clip(0, 255).astype(np.uint8)
+    return keying.key_file(path, soft=(150, 70), despill=12)
 
 frames = {n: key(f'sprites/raw/rope_hang_{n}.png') for n in NAMES}
 hands_x = []

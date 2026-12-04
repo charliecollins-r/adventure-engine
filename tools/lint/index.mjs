@@ -1,5 +1,5 @@
 // The validator's lint checks (warnings only), one module each. Each exports check(scenario, ctx) -> warnings[],
-// where ctx = { prefix } (the validator's --views scope). Tests: node --test tools/test/lint.test.mjs
+// where ctx = { prefix, file } (the validator's --views scope and the scenario's path, for checks that read pictures). Tests: node --test tools/test/lint.test.mjs
 import * as unknownKeys from './unknown-keys.mjs';
 import * as exitVerbs from './exit-verbs.mjs';
 import * as fairHunt from './fair-hunt.mjs';
@@ -7,8 +7,11 @@ import * as reveals from './reveals.mjs';
 import * as poseFit from './pose-fit.mjs';
 import * as roamingTalk from './roaming-talk.mjs';
 import * as itemIconPath from './item-icon-path.mjs';
+import * as speakerPortraits from './speaker-portraits.mjs';
+import * as spriteLight from './sprite-light.mjs';
+import * as lookRange from './look-range.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange };
 
 export function lint(s, ctx = {}) {
   const out = [];

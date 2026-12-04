@@ -910,6 +910,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "hub_screens_on",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "security_hub_accessed",
             "value": "true"
           },
@@ -2317,7 +2322,10 @@
       ],
       "curator_glimpse": [
         {
-          "background": "closeups/feed_stasis_hold.webp",
+          "feed": {
+            "view": "act1_stasis_hold",
+            "label": "CAM 1 · STASIS HOLD"
+          },
           "fade_in": 0.25,
           "hold": 13,
           "tail": 1.1,
@@ -2359,42 +2367,7 @@
               "flip": true,
               "cue": "line:2",
               "fade": 0.8,
-              "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)"
-            },
-            {
-              "file": "sprites/feed_static.png",
-              "frame_width": 480,
-              "frame_height": 270,
-              "columns": 4,
-              "frame_rate": 14,
-              "scale": 2,
-              "at": [480, 720],
-              "until": 0.9,
-              "fade": 0.35,
-              "opacity": 0.85
-            },
-            {
-              "file": "sprites/feed_static.png",
-              "frame_width": 480,
-              "frame_height": 270,
-              "columns": 4,
-              "frame_rate": 14,
-              "scale": 2,
-              "at": [480, 720],
-              "cue": "end",
-              "delay": 0.3,
-              "fade": 0.12,
-              "opacity": 0.9
-            },
-            {
-              "file": "sprites/feed_overlay.png",
-              "frame_width": 1920,
-              "frame_height": 1080,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 0.5,
-              "at": [480, 720],
-              "fade": 0.01
+              "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)"
             }
           ],
           "lines": [
@@ -2509,7 +2482,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 125,
+    "walk_speed": 54,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2559,40 +2532,28 @@
         "anchors": {
           "head": [
             [
-              [171, 134],
-              [171, 137],
-              [170.5, 126],
-              [170.5, 128],
-              [170, 132],
-              [170.5, 132],
-              [171, 126],
-              [170.8, 126]
+              [159, 131],
+              [173.5, 130],
+              [167, 131],
+              [182, 130]
             ],
             [
-              [161, 125],
-              [160.8, 130],
-              [160.8, 128],
-              [161, 122],
-              [161.2, 122],
-              [162.8, 125],
-              [162, 123],
-              [162.5, 120]
+              [159.5, 126],
+              [159, 125],
+              [160, 127],
+              [159.5, 126]
             ],
             [
-              [159.5, 129],
-              [159.5, 127],
-              [158.5, 125],
-              [158.5, 121],
-              [158.8, 125],
-              [157.8, 123],
-              [159, 123],
-              [158.5, 120]
+              [158, 125],
+              [159, 126],
+              [158.2, 125],
+              [158.2, 125]
             ]
           ]
         },
-        "columns": 8,
+        "columns": 4,
         "rows": 3,
-        "frame_rate": 6,
+        "frame_rate": 5,
         "directions": [
           "right",
           "down",
@@ -20589,6 +20550,7 @@
           ]
         }
       },
+      "look_range": false,
       "background_key": "intro_spacewalk",
       "background_file": "intro/backgrounds/intro_orbit.webp",
       "objects": [
@@ -20928,6 +20890,7 @@
     "prisoner_absence_seen": "false",
     "hunter_in_lab": "false",
     "curator_glimpsed": "false",
+    "hub_screens_on": "false",
     "earth_revealed": "false",
     "earth_seen": "false",
     "ring_taken": "false",
@@ -21247,15 +21210,15 @@
       "wearable": {
         "slot": "head",
         "sprite_file": "sprites/helmet_worn.png",
-        "frame_width": 90,
-        "frame_height": 102,
+        "frame_width": 91,
+        "frame_height": 103,
         "anchor": "head",
-        "pivot": [42.3, 13.3],
+        "pivot": [42.8, 13.4],
         "back": {
           "sprite_file": "sprites/helmet_worn_back.png",
-          "frame_width": 86,
-          "frame_height": 76,
-          "pivot": [43, 4.2]
+          "frame_width": 87,
+          "frame_height": 77,
+          "pivot": [43.5, 4.2]
         }
       }
     },
@@ -21745,7 +21708,8 @@
         "opacity": 1,
         "width": 60,
         "height": 8
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "broken_pod",
@@ -22192,7 +22156,8 @@
         "frame_rate": 1.5,
         "scale": 0.05,
         "hit_min": 44
-      }
+      },
+      "look_range": 135
     },
     {
       "id": "examination_tables",
@@ -22361,6 +22326,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 566,
+        "y": 488,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/instrument_rack.png",
         "frame_width": 1239,
@@ -22377,7 +22347,8 @@
         "opacity": 0.7,
         "width": 60,
         "height": 10
-      }
+      },
+      "look_range": 100
     },
     {
       "id": "sample_jars",
@@ -22499,7 +22470,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "lab_startup_display",
@@ -22618,7 +22590,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "lab_terminal_screen",
@@ -23486,7 +23459,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.12
-      }
+      },
+      "look_range": 180
     },
     {
       "id": "feeding_troughs",
@@ -23558,7 +23532,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "energy_barrier_enclosures",
@@ -23736,7 +23711,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 130
     },
     {
       "id": "security_console",
@@ -23967,7 +23943,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 180
     },
     {
       "id": "hub_cover_open",
@@ -24240,7 +24217,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "crystal_rack",
@@ -24400,7 +24378,8 @@
         "frame_rate": 2,
         "scale": 0.8,
         "filter": "none"
-      }
+      },
+      "look_range": 140
     },
     {
       "id": "reading_device",
@@ -24847,7 +24826,8 @@
         "opacity": 1,
         "width": 86,
         "height": 23
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "specimen_tank_left",
@@ -26406,7 +26386,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "corridor_organic_growth",
@@ -26495,7 +26476,8 @@
             {
               "type": "message",
               "text": "I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.",
-              "journal": true
+              "journal": true,
+              "voice": "audio/voice/okafor_scrawl.mp3"
             },
             {
               "type": "set_flag",
@@ -26628,7 +26610,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 120
     },
     {
       "id": "morgue_drain_channel",
@@ -26690,7 +26673,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "vent_old_remains",
@@ -26722,7 +26706,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here."
+              "text": "Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here.",
+              "voice": "audio/voice/shaft_bones_okafor.mp3"
             }
           ]
         },
@@ -26762,7 +26747,8 @@
         "opacity": 0.7,
         "width": 60,
         "height": 10
-      }
+      },
+      "look_range": 150
     },
     {
       "id": "vent_maintenance_hatch",
@@ -26834,7 +26820,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 0.22
-      }
+      },
+      "look_range": 150
     },
     {
       "id": "nav_act1_stasis_hold_to_act1_containment_corridor",
@@ -27757,8 +27744,26 @@
               }
             },
             {
-              "type": "message",
-              "text": "The panels part with a wet hiss. Monitors light a small control room."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "hub_screens_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The panels part with a wet hiss. The control room, its three big screens still watching."
+                }
+              ]
             },
             {
               "type": "set_flag",
@@ -29063,7 +29068,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "restraint_straps",
@@ -29259,7 +29265,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 170
     },
     {
       "id": "overturned_chair",
@@ -29443,7 +29450,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "caged_prisoner",
@@ -32669,7 +32677,8 @@
         "scale": 1,
         "filter": "none",
         "fade_in": 0.8
-      }
+      },
+      "look_range": 130
     },
     {
       "id": "lab_hunter_drone",
@@ -33271,7 +33280,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33292,7 +33301,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33376,10 +33385,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -33406,7 +33422,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33427,7 +33443,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33511,10 +33527,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -33541,7 +33564,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33562,7 +33585,7 @@
           "when": [
             {
               "type": "flag_not",
-              "flag": "curator_glimpsed",
+              "flag": "hub_screens_on",
               "value": "true"
             },
             {
@@ -33681,10 +33704,17 @@
         "when": [
           {
             "type": "flag_is",
-            "flag": "curator_glimpsed",
+            "flag": "hub_screens_on",
             "value": "true"
           }
-        ]
+        ],
+        "power_on": {
+          "seconds": 1.4,
+          "static": {
+            "file": "sprites/feed_static.png",
+            "columns": 4
+          }
+        }
       }
     },
     {
@@ -34093,7 +34123,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 220
     },
     {
       "id": "stasis_curator",
@@ -34238,7 +34269,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Okafor. The name in the lab wall. Day three was as far as he got. His left hand is still curled shut around something."
+              "text": "Okafor. The name in the lab wall. Day three was as far as he got. His left hand is still curled shut around something.",
+              "voice": "audio/voice/okafor_morgue_hand.mp3"
             }
           ]
         },
@@ -34259,7 +34291,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Okafor. The name in the lab wall. Day three was as far as he got. I'll get further. For both of us."
+              "text": "Okafor. The name in the lab wall. Day three was as far as he got. I'll get further. For both of us.",
+              "voice": "audio/voice/okafor_morgue_further.mp3"
             }
           ]
         },
@@ -34391,7 +34424,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 175
     },
     {
       "id": "sw_space",
@@ -72404,7 +72438,8 @@
             "frame": 0
           }
         ]
-      }
+      },
+      "look_range": false
     },
     {
       "id": "v6_keth",
@@ -72548,7 +72583,8 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.09
-      }
+      },
+      "look_range": false
     },
     {
       "id": "v6_vera",
@@ -74856,7 +74892,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": false
     }
   ],
   "puzzle_widgets": [
@@ -75288,6 +75325,17 @@
           "value": "true"
         },
         {
+          "type": "delay_then",
+          "seconds": 2.2,
+          "effects": [
+            {
+              "type": "set_flag",
+              "flag": "hub_screens_on",
+              "value": "true"
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -75305,11 +75353,15 @@
                 {
                   "type": "set_character",
                   "facing": "left"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/crt_power_on.mp3"
                 }
               ]
             },
             {
-              "wait": 0.7,
+              "wait": 1.6,
               "effects": [
                 {
                   "type": "camera_zoom",
@@ -76343,6 +76395,7 @@
             [255, 482]
           ],
           "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. Out of its way, or back into my pod.",
+          "warn_voice": "audio/voice/patrol_warn_stasis_v2.mp3",
           "safe_when": [
             {
               "type": "flag_is",

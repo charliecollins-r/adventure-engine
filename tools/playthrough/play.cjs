@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Plays a scenario through the real game in a browser, the way a player would, and records everything:
-// every action, the lines it printed, a dialogue's choices, and a screenshot after each step.
+// every action, the lines it printed, a dialogue's choices, and a screenshot after each step. A step that leaves two
+// heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
 //   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]
@@ -25,6 +26,25 @@
 const fs = require('fs');
 const path = require('path');
 const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
+
+/** Wait until the player could act: no line holding the picture (lock_input), no timed line waiting its turn, no walk,
+ *  traverse or cinematic, for 300 ms running (a lock that starts a moment after load is caught). Returns false if
+ *  `maxMs` passes first. Unlike common.idle it ignores pending delays (a looping event would never let it rest). */
+async function inputFree(page, maxMs) {
+  const t0 = Date.now(); let freeSince = 0;
+  while (Date.now() - t0 < maxMs) {
+    const busy = await page.evaluate(() => {
+      const e = window.__engine;
+      return !e || !!(window.__inputLocked && window.__inputLocked()) || (e.getQueuedLines ? e.getQueuedLines().length > 0 : false)
+        || !!(window.__uiBusy && window.__uiBusy());
+    });
+    if (busy) freeSince = 0;
+    else if (!freeSince) freeSince = Date.now();
+    else if (Date.now() - freeSince >= 300) return true;
+    await page.waitForTimeout(50);
+  }
+  return false;
+}
 
 const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173]';
 
@@ -73,6 +93,10 @@ async function main(argv) {
     n += 1;
     const sid = String(n).padStart(3, '0');
     if (step.do === 'answers') { answers = { ...answers, ...(step.map || {}) }; n -= 1; continue; }
+    // Never act before the player could: the opening (or the step before) may still hold the picture with a line
+    // that locks input, have timed lines waiting, or be walking. Wait until the game is at rest before every step
+    // (the first one too: an opening's lock_input sequence can start a moment after load).
+    if (!(await inputFree(page, step.maxWait ?? 45000))) log.push(`*(still busy after ${Math.round((step.maxWait ?? 45000) / 1000)} s: input locked or lines waiting; acting anyway)*`, '');
     // A real player can't act while a dialogue is open (it is modal): answer it from the map, else the step is a
     // route error, so a conversation that opened in the wrong room, or was never answered, can't pass unnoticed.
     if (ACTS.has(step.do) || step.do === 'keypad') {
@@ -205,6 +229,19 @@ async function main(argv) {
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
+    // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
+    const heroes = await page.evaluate(() => {
+      const e = window.__engine;
+      const poses = e.getHeroPosesShown ? e.getHeroPosesShown() : [];
+      // the character counts when the game draws him: not hiding, and his element is on screen and not faded out
+      let el = document.querySelector('[data-character]'), seen = !!el && !e.isHiding() && el.getBoundingClientRect().width > 0;
+      for (let n = el; seen && n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) seen = false; }
+      return { poses: poses.filter((id) => e.getVisibleObjects().some((o) => o.id === id)), drawn: seen };
+    });
+    if (heroes.poses.length + (heroes.drawn ? 1 : 0) > 1) {
+      failures += 1;
+      log.push(`> ROUTE ERROR: two heroes on screen (${heroes.drawn ? 'the character, ' : ''}${heroes.poses.join(', ')})`);
+    }
     lastLogged = [];
     for (const m of fresh([...new Set([...(result.said || []), ...st.heard, ...st.messages])])) log.push(`> ${m}`);
     lastLogged = st.messages.slice();

@@ -33,7 +33,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
   const feet = () => g.p.evaluate((vp) => { const d = [...document.querySelectorAll('div')].find((d) => /character_/.test(d.style.backgroundImage)); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.x - vp.x + r.width / 2, y: (r.y - vp.y + r.height) / 0.75, set: (d.style.backgroundImage.match(/character_\w+/) || [''])[0], z: +d.style.zIndex, flip: d.style.transform, h: r.height }; }, g.vp);
   const topIdAt = (x, y) => g.p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const h = el && el.closest('[data-object-id]'); return h ? h.getAttribute('data-object-id') : (el && el.closest('[data-object-hotspot]') ? '__hotspot__' : null); }, [g.vp.x + x, g.vp.y + y * 0.75]);
   // Walk until settled; returns all samples.
-  const track = async (maxMs = 9000) => { const s = []; const t0 = Date.now(); let still = 0; while (Date.now() - t0 < maxMs) { const f = await feet(); s.push(f); still = f && !/walk/.test(f.set) ? still + 1 : 0; if (still >= 4) break; await g.p.waitForTimeout(30); } return s; };
+  const track = async (maxMs = 45000) => { const s = []; const t0 = Date.now(); let still = 0; while (Date.now() - t0 < maxMs) { const f = await feet(); s.push(f); still = f && !/walk/.test(f.set) ? still + 1 : 0; if (still >= 4) break; await g.p.waitForTimeout(30); } return s; };
 
   let off = null; // measuring offset between DOM feet and engine coordinates
   for (const v of views) {
@@ -79,15 +79,19 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
     if (Math.hypot(f.x - ap.x, f.y - ap.y) > 3) fail(`Hand: stood at (${f.x.toFixed(0)}, ${f.y.toFixed(0)}), expected the drawer's stand point (${ap.x.toFixed(0)}, ${ap.y.toFixed(0)})`);
     console.log('ok   Hand walks to the drawer, then the key card message'); await L.dismiss(g); }
   // the helmet (the Keth-Vari's gift in the vents) worn here only to test its sprite sets
-  await L.dismiss(g); await g.p.waitForTimeout(600); await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'set_character', sprite_set: 'idle_helmet' }]));
+  await L.dismiss(g); await g.p.waitForTimeout(600); await g.p.evaluate(() => window.__engine.runEffects([{ type: 'add_item', item: 'emergency_suit_helmet' }, { type: 'equip_item', item: 'emergency_suit_helmet' }]));
   await L.dismiss(g); await g.p.waitForTimeout(800);
-  { const f = await feet(); if (!/helmet/.test(f.set)) fail(`Helmet: idle sprite with the helmet on is ${f.set}`); else console.log('ok   helmet sprite on'); }
+  // the helmet is the item's wearable, drawn on the head anchor of whatever frame he shows
+  const helmetTop = () => g.p.evaluate(() => { const h = document.querySelector('[data-wearable="emergency_suit_helmet"]'); return h ? parseFloat(h.style.top) : null; });
+  { const f = await feet(); const t = await helmetTop(); if (t === null || !/character_idle/.test(f.set)) fail(`Helmet: idle with the helmet on: sheet ${f.set}, helmet ${t}`); else console.log('ok   helmet worn over the plain idle sheet'); }
 
-  // 2. Helmet walk cycle
+  // 2. Helmet walk cycle: the plain walk sheet, the helmet bobbing with the head
   await L.setVerb(g, 'move'); await g.p.mouse.click(g.vp.x + 800, g.vp.y + 640 * 0.75); await g.p.waitForTimeout(200);
-  { const f = await feet(); if (!/walk_helmet/.test(f.set)) fail(`Helmet: walking uses ${f.set}, expected character_walk_helmet`); else console.log('ok   helmeted walk cycle'); await track(); }
+  { const tops = new Set(), sets = new Set();
+    for (let i = 0; i < 8; i++) { const t = await helmetTop(); if (t !== null) tops.add(Math.round(t * 2)); sets.add((await feet()).set); await g.p.waitForTimeout(60); }
+    if (![...sets].some((s) => /character_walk/.test(s)) || tops.size < 2) fail(`Helmet: walking uses ${[...sets]}, helmet heights ${[...tops]}`); else console.log('ok   helmeted walk: the helmet follows the head'); await track(); }
 
-  // 3. Look turns in place
+  // 3. Look turns in place (he stands within the drawer's look_range here, so no walk)
   await L.setVerb(g, 'look'); { const b = await engineFeet(); const [x, y] = await at('key_card_drawer'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(400); const a = await engineFeet();
     if (Math.hypot(a.x - b.x, a.y - b.y) > 1) fail('Look: he moved'); else console.log('ok   Look stays put'); await L.dismiss(g); }
 

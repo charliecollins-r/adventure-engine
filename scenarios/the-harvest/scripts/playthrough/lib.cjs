@@ -148,7 +148,8 @@ async function viewOf(g, c) {
   return g.p.evaluate(([x, y]) => window.__engine.getScenario().views.find((v) => v.map_xy && v.map_xy[0] === x && v.map_xy[1] === 14 - y)?.id, c);
 }
 async function closeups(g) {
-  if (await g.p.evaluate(() => !!window.__engine.getCloseupImage())) {
+  // Escape first skips any line still being said over the close-up (SCENARIO_SCHEMA → Skipping talk), then closes it
+  for (let i = 0; i < 6 && (await g.p.evaluate(() => !!window.__engine.getCloseupImage())); i++) {
     await g.p.keyboard.press('Escape');
     await g.p.waitForTimeout(300);
   }
@@ -243,4 +244,14 @@ module.exports.waitLine = async (g, re, tries = 16) => {
     await g.p.waitForTimeout(500);
   }
   return seen.join('\n');
+};
+/** Past the menu's splash: its first click (or key) finishes the title reveal, the next one begins (ScenarioLoader's
+ *  Splash), and the splash steps out over 0.3 s, so click until it is gone. URLs with ?play= or ?dev skip the menu. */
+module.exports.passSplash = async (p, tries = 4) => {
+  for (let i = 0; i < tries && (await p.$('[data-splash]')); i++) {
+    await p.click('[data-splash]', { force: true }).catch(() => {});
+    await p.waitForTimeout(500);
+  }
+  await p.waitForSelector('[data-splash]', { state: 'detached', timeout: 3000 }).catch(() => {});
+  return !(await p.$('[data-splash]'));
 };

@@ -22,6 +22,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import vent_story_v6 as story
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(ROOT, '..', '..', 'tools'))   # make.py sets it for a copy
+from advkit import wiring
+
+# each death's own sound (audio/deaths/), declared at the death; a clip not recorded yet keeps the generic sting
+DEATH_SOUNDS = {'Toxic Death': 'gas.mp3', 'Sliced': 'fan.mp3', 'Purged': 'purged.mp3', 'Scalded': 'scalded.mp3',
+                'Bitten': 'bitten.mp3', 'Eaten by the Mimic': 'mimic.mp3', 'Unwise': 'queen.mp3', 'A long way down': 'drop.mp3',
+                'Taken by a Warden': 'warden.mp3', 'Seen': 'seen.mp3', 'Out of air': 'out_of_air.mp3', 'Recovered': 'recovered.mp3'}
+# the Gut (zone 2, slimy floor under green growth) walks on soft steps ("Rug Doll Footsteps" by IENBA, CC0, as in
+# Tilly); the metal Outer Ducts, the Purge Core and the ship keep character.footsteps
+GUT_STEPS = wiring.step_set('audio/steps/soft_step_{}.mp3', 6, volume=0.5)
 
 P = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'scenario.json')
 s = json.load(open(P))
@@ -107,7 +117,7 @@ def msg(t): return {'type': 'message', 'text': t}
 def flag(f, v='true'): return {'type': 'set_flag', 'flag': f, 'value': v}
 def is_(f, v='true'): return {'type': 'flag_is', 'flag': f, 'value': v}
 def not_(f, v='true'): return {'type': 'flag_not', 'flag': f, 'value': v}
-def over(title, reason): return {'type': 'game_over', 'result': 'lose', 'title': title, 'reason': reason}
+def over(title, reason): return wiring.with_death_sound({'type': 'game_over', 'result': 'lose', 'title': title, 'reason': reason}, DEATH_SOUNDS, root=ROOT)
 def obj(oid, name, desc, box, interactions, label=None, nav=False, visible=True, **extra):
     x, y, w, h = box
     o = {'id': oid, 'name': name, 'description': desc, 'position': {'x': x, 'y': y}, 'size': {'width': w, 'height': h},
@@ -253,19 +263,21 @@ for i, c in enumerate(sorted(BREATH_CORE)):
 # ── meters ──────────────────────────────────────────────────────────────────────────────────────────────
 s['meters'] += [
     {'id': 'breath', 'label': 'Breath', 'max': 9, 'cost_per_move': 1, 'active_when': [is_('in_thin_air')], 'color': '#9ad0e0',
-     'warnings': [{'at': 3, 'message': 'Your chest is starting to burn. Find air soon: a cold fold, a room with air, or a breathing duct on its in-breath.', 'sound': 'cough'},
-                  {'at': 1, 'message': 'Your heartbeat is pounding in your ears. One breath left.', 'sound': 'heartbeat'}],
+     'warnings': [{'at': 3, 'message': "Your chest is burning. Find air soon: a cold fold, a room with air, or a breathing duct on its in-breath.", 'sound': 'cough'},
+                  {'at': 1, 'message': "Your heart is pounding in your ears. One breath left.", 'sound': 'heartbeat'}],
      'on_empty': [msg('The edges of the duct go grey, then black.'),
-                  over('Out of air', "You blacked out. The Gut's air is thin because the colony breathes most of it; every screen costs a breath. "
-                       "Plan from fold to fold, LISTEN for cold air (it costs a breath but tells you where), and take breathing ducts on their in-breath.")]},
+                  over('Out of air', "You blacked out. The colony breathes most of the Gut's air, so every screen costs a breath. Plan "
+                       "fold to fold, LISTEN for cold air (one breath, but it tells you where), and take breathing ducts on "
+                       "the in-breath.")]},
     {'id': 'lungsac', 'label': 'Lung-sac', 'max': 4, 'initial': 0, 'color': '#f0a640', 'visible_when': [{'type': 'has_item', 'item': 'lung_sac'}]},
     {'id': 'callstone', 'label': 'Call-stone', 'max': 2, 'initial': 0, 'color': '#c8a0ff', 'visible_when': [{'type': 'has_item', 'item': 'call_stone'}]},
     {'id': 'race', 'label': 'The Curator', 'max': 9, 'initial': 9, 'style': 'bar', 'color': '#ff6a2a', 'cost_per_move': 1,
      'active_when': [is_('heart_race'), not_('purge_stopped')],
-     'warnings': [{'at': 2, 'message': 'The hum behind the walls is very loud now, and the heat seams are white. Two more moves.', 'sound': 'curator_hum'}],
+     'warnings': [{'at': 2, 'message': "The hum behind the walls is very loud and the heat seams are white. Two more moves.", 'sound': 'curator_hum'}],
      'on_empty': [msg('Every seam in the Core goes white at once.'),
-                  over('Purged', "The Curator reached the controls first and fired the purge. The race starts the same way every time: "
-                       "from where it changes course, take the shortest way to the Purge Heart (count it on your map), and jam it with the probe or the Choir multitool.")]},
+                  over('Purged', "The Curator reached the controls first and fired the purge. The race always starts the same: from "
+                       "where it turns, take the shortest way to the Purge Heart (count it on your map) and jam it with the "
+                       "scalpel or the Choir multitool.")]},
 ]
 REFILL = [{'type': 'meter_set', 'meter': 'breath', 'value': 'max'}, {'type': 'meter_set', 'meter': 'lungsac', 'value': 'max'}]
 
@@ -273,16 +285,16 @@ REFILL = [{'type': 'meter_set', 'meter': 'breath', 'value': 'max'}, {'type': 'me
 DUCT_PATH = [[250, 712], [480, 590], [720, 712]]
 def warden_patrol(pid, loop, name, period, when):
     stops = [{'views': [vid(c)], 'enter': i * 4, 'leave': i * 4 + 4, 'path': DUCT_PATH if i % 2 == 0 else DUCT_PATH[::-1], 'flip': i % 2 == 1,
-              'nearby_message': 'Somewhere close, through the flesh of the wall: a dry clicking, moving along the ducts.'} for i, c in enumerate(loop)]
+              'nearby_message': "Close by, through the wall: a dry clicking, moving along the ducts."} for i, c in enumerate(loop)]
     return {'id': pid, 'name': name, 'when': when, 'period': period, 'first_at': 20 + period // 3, 'warn_seconds': 5,
-            'warn_message': 'Clicking, getting closer, and the air moves the wrong way. A Warden is coming down this duct. Get into a cold fold, or out of its way.',
+            'warn_message': "Clicking, closer, and the air moves the wrong way: a Warden is coming down this duct. Get into a cold fold, or out of its way.",
             'warn_sound': 'warden_click', 'enter_sound': 'warden_click', 'nearby_sound': 'warden_click_far', 'notice_seconds': 0.6,
             'warn_cue': {'shake': 1.5, 'color': [255, 30, 20]},
             'sprite': SPR['warden'], 'shadow': {'width': 120, 'height': 12, 'opacity': 0.45, 'offset_y': -2}, 'stops': stops,
-            'on_caught': [msg('It stops. Its head swings toward you, slits flaring, tasting your breath.'),
-                          over('Taken by a Warden', "The Wardens hunt anything the colony doesn't know, and they see by moving air. "
-                               "They sweep their loops on a rhythm, and you hear them coming: get into a cold fold (HAND it) or out of their way. "
-                               "Once the Queen accepts you, they'll let you pass.")]}
+            'on_caught': [msg("It stops. Its head swings my way, slits flaring, tasting my breath."),
+                          over('Taken by a Warden', "Wardens see by moving air and hunt anything the colony doesn't know. They loop on a rhythm and you "
+                               "hear them coming: get into a cold fold (HAND it) or out of their way. Once the Queen accepts you, "
+                               "they'll let you pass.")]}
 GUT_WHEN = [is_('in_thin_air'), not_('vesk_allied')]
 s['patrols'] += [warden_patrol('v6_warden_w1', WARDEN['w'], 'Warden W1', 60, GUT_WHEN), warden_patrol('v6_warden_w2', WARDEN['e'], 'Warden W2', 100, GUT_WHEN)]
 sg = G['surge']
@@ -290,12 +302,13 @@ s['patrols'].append({
     'id': 'v6_surge', 'name': 'The purge surge', 'when': [is_('in_thin_air'), not_('purge_stopped')], 'period': sg['period'], 'first_at': sg['first_at'],
     'warn_seconds': sg['warn_seconds'], 'warn_sound': 'surge_roar', 'nearby_sound': 'surge_far', 'notice_seconds': 0.6,
     'warn_cue': {'shake': 2.5, 'color': [255, 90, 30]},
-    'warn_message': 'A deep roar from the north, and every duct around you breathes out at once. The Vesk are scrambling for the folds. A purge surge is coming: get into a cold fold, or out of the north ducts, now.',
+    'warn_message': "A deep roar from the north, every duct breathes out, and the Vesk scramble for the folds. A purge surge is coming: into a cold fold, or out of the north ducts, now.",
     'stops': [{'views': [vid(c) for c in leg], 'enter': i * sg['leg_seconds'], 'leave': (i + 1) * sg['leg_seconds'],
                'nearby_message': 'A hot wind roars along the ducts to the north. The surge is passing.'} for i, leg in enumerate(SURGE_LEGS)],
-    'on_caught': [msg('The hot wind arrives. It is not wind.'),
-                  over('Scalded', "The Purge Core's surge overflows the border every few minutes and rolls along the Gut's north ducts. "
-                       "You get six seconds of warning (the roar, and the Vesk running for the folds). Hide in a cold fold, or get south out of the north rows.")]})
+    'on_caught': [msg("The hot wind arrives. It isn't wind."),
+                  over('Scalded', "Every few minutes the Purge Core's surge spills over the border along the Gut's north ducts. You get "
+                       "six seconds of warning: the roar, and the Vesk running for folds. Hide in a cold fold, or get south "
+                       "of the north rows.")]})
 HIDE_FROM = [{'type': 'any_of', 'conditions': [{'type': 'patrol_near', 'patrol': p} for p in ('v6_warden_w1', 'v6_warden_w2', 'v6_surge')]}]
 
 # ── the Curator behind the walls ────────────────────────────────────────────────────────────────────────
@@ -304,8 +317,8 @@ s['pursuers'].append({
     'id': 'v6_curator', 'name': 'The Curator', 'when': [is_('in_core'), not_('heart_race'), not_('purge_stopped')],
     'zone': CORE_VIEWS, 'strike_views': [vid(c) for c in sorted(GRATES)], 'start_distance': 5, 'reset_distance': 4, 'strike_seconds': 6,
     'silent_flag': 'held_breath', 'hum_sound': 'curator_hum',
-    'hum_message': 'A low hum, right behind the grate. Something very large has stopped on the other side of it. Leave, or hold your breath, NOW.',
-    'lost_message': 'Behind you a long grey hand gropes through the grate into an empty duct, and withdraws. The hum moves off down the wall.',
+    'hum_message': "A low hum, right behind the grate. Something very large has stopped on the other side. Leave, or hold your breath, NOW.",
+    'lost_message': "A long grey hand gropes through the grate into an empty duct and withdraws. The hum moves off down the wall.",
     'on_strike': [msg('A long grey hand comes through the grate, faster than anything that size should move.'),
                   over('Recovered', "The Curator files you under 'recovered'. It can only reach you at a grate, and it hums one move before it can: "
                        "leave the screen, hold your breath (LISTEN) so it loses you, or tap the call-stone on the grate to send it the wrong way.")]})
@@ -316,13 +329,22 @@ LIGHTS = {1: [{'x': 0.5, 'y': 0.12, 'radius': 0.45, 'color': [200, 50, 50], 'pul
           3: [{'x': 0.5, 'y': 0.15, 'radius': 0.5, 'color': [255, 110, 30], 'pulse_speed': 0.5, 'pulse_amount': 0.2, 'alpha': 0.13}]}
 MUSIC = {1: 'audio/music_ducts.mp3', 2: 'audio/music_gut.mp3', 3: 'audio/music_core.mp3'}
 LOOK_EXIT = {
-    1: {'N': 'The duct runs on ahead, ribbed and red.', 'W': 'A side duct opens in the left wall.', 'E': 'A side duct opens in the right wall.', 'S': 'The way you came.'},
-    2: {'N': 'The duct runs on ahead, wet and breathing.', 'W': 'A soft opening in the left wall, rimmed with veins.', 'E': 'A soft opening in the right wall, rimmed with veins.', 'S': 'The way you came. The walls close in a little behind you, then relax.'},
-    3: {'N': 'The duct runs on ahead, soot-black, its seams glowing orange.', 'W': 'A side duct in the left wall, hot to look at.', 'E': 'A side duct in the right wall, hot to look at.', 'S': 'The way you came.'},
+    1: {'N': 'The duct runs on ahead, ribbed and red.', 'W': 'A side duct opens in the left wall.', 'E': 'A side duct opens in the right wall.', 'S': "The way I came."},
+    2: {'N': 'The duct runs on ahead, wet and breathing.', 'W': 'A soft opening in the left wall, rimmed with veins.', 'E': 'A soft opening in the right wall, rimmed with veins.', 'S': "The way I came. The walls squeeze in behind me, then relax."},
+    3: {'N': "The duct runs on, soot-black, its seams glowing orange.", 'W': "A side duct in the left wall, too hot to like.", 'E': "A side duct in the right wall, too hot to like.", 'S': "The way I came."},
 }
-PURGE_LOOK = 'Scalding air gusts out of this duct in slow pulses and the walls around its mouth are scorched black. Something vents through here, hard.'
-PURGE_DEATH = "The duct breathes out. Unfortunately, you're in it. Purge ducts are scorched black, glow with heat and are marked with small skulls on the map: LOOK before you crawl."
-HAND_EXIT = {1: 'Cold ribbed metal, slick with condensation.', 2: 'Warm, wet and faintly pulsing, like the inside of a cheek.', 3: 'Hot. You snatch your hand back.'}
+# a breathing duct's LOOK (the Gut's blow you back, the Core's scald): when to go, in the pilot's words
+BREATH_LOOK = {
+    2: {'N': "The duct runs on. Its mouth is a ring of muscle: in-breath pulls me through, out-breath blows me back. Go when it opens.",
+        'W': "A soft, veined opening on the left. A ring of muscle: in-breath pulls me through, out-breath blows me back. Go when it opens.",
+        'E': "A soft, veined opening on the right. A ring of muscle: in-breath pulls me through, out-breath blows me back. Go when it opens."},
+    3: {'N': "Soot-black, seams glowing. Its mouth is a ring of muscle: in-breath pulls me through, out-breath vents scalding air. Go when it opens.",
+        'W': "A hot side duct on the left. Its throat: in-breath pulls me through, out-breath vents scalding air. Go when it opens.",
+        'E': "A hot side duct on the right. Its throat: in-breath pulls me through, out-breath vents scalding air. Go when it opens."},
+}
+PURGE_LOOK = "Scalding air gusts out in slow pulses; the mouth is scorched black. Something vents hard through here."
+PURGE_DEATH = "The duct breathed out. You were in it. Purge ducts are scorched, glow with heat and have small skulls on the map: LOOK before you crawl."
+HAND_EXIT = {1: 'Cold ribbed metal, slick with condensation.', 2: 'Warm, wet and faintly pulsing, like the inside of a cheek.', 3: "Hot. I snatch my hand back."}
 
 new_views, new_objs, events = [], [], []
 
@@ -331,11 +353,11 @@ def move_effects(c, n, d):
     """What happens when the player goes from c through exit d into n."""
     z = zone(n)
     if n in PURGE:
-        return [msg('You crawl into the scorched duct. Halfway in, the metal starts to tick and shudder.'), over('Purged', PURGE_DEATH)]
+        return [msg("I crawl into the scorched duct. Halfway in, the metal starts to tick and shudder."), over('Purged', PURGE_DEATH)]
     if n == MIMIC:
-        return [msg('"Outrider, respond. Outrider..." The voice is so close now. The duct ends. Something unfolds out of the dark where the voice was.'),
-                over('Eaten by the Mimic', "The voice repeated itself exactly, every time, and LOOK told you the duct ends. Mission Control is a long way from here. "
-                     "The colony has its monsters too; once the Queen accepts you, her guard deals with it.")]
+        return [msg('"Outrider, respond. Outrider..." So close now. The duct ends, and something unfolds out of the dark where the voice was.'),
+                over('Eaten by the Mimic', "The voice never changed, and LOOK said the duct ends. Mission Control is far away. Once the Queen "
+                     "accepts you, her guard deals with this thing.")]
     return [{'type': 'set_view', 'view': vid(n)}]
 
 
@@ -345,31 +367,31 @@ def exit_obj(c, d, box=None):
     oid = f'nav_v6_{c[0]}_{c[1]}_{WORD[d]}'
     look = PURGE_LOOK if n in PURGE else LOOK_EXIT[z][d]
     if n == MIMIC:
-        look = 'The duct ends a few yards in; you can see the back wall. And from the back wall, a voice: "Outrider, respond. Outrider, respond." The same words, the same breath, every time.'
+        look = 'The duct ends a few yards in. From the back wall, a voice: "Outrider, respond. Outrider, respond." Same words, same breath, every time.'
     inter = [it('look', [msg(look)])]
     moves = []
     # breathing ducts: leave on the in-breath (+3); the out-breath blows you back (Gut) or scalds you (Core)
     if c in BREATH_GUT and n not in PURGE:
-        moves.append(it('move', [msg('The duct breathes out as you go, and the gust shoves you back where you started.'), {'type': 'meter_add', 'meter': 'breath', 'amount': -1}],
+        moves.append(it('move', [msg("It breathes out as I go, and the gust shoves me back where I started."), {'type': 'meter_add', 'meter': 'breath', 'amount': -1}],
                         when=[{'type': 'cycle_is', 'cycle': 'v6_gut_breath', 'phase': 'out'}]))
-        moves.append(it('move', [{'type': 'meter_add', 'meter': 'breath', 'amount': 3}, msg('The duct breathes in and pulls you through with it. Air! (+3)')] + move_effects(c, n, d),
+        moves.append(it('move', [{'type': 'meter_add', 'meter': 'breath', 'amount': 3}, msg("The duct breathes in and pulls me through. Air! (+3)")] + move_effects(c, n, d),
                         when=[{'type': 'cycle_is', 'cycle': 'v6_gut_breath', 'phase': 'in'}]))
     if c in BREATH_CORE and n not in PURGE:
-        moves.append(it('move', [msg('The vent fires as you go.'), over('Scalded', "Purge vents fire fast and out of step. Leave on the in-breath (the throat opens and gulps), "
-                                                                       "never on the out-breath. Watch one cycle before you go; the cat, if it's with you, always goes on the in-breath.")],
+        moves.append(it('move', [msg("The vent fires as I go."), over('Scalded', "Purge vents fire fast and out of step. Go on the in-breath, when the throat gulps, never the "
+                                                                       "out-breath. Watch one cycle first; the cat, if it's with you, always goes on the in-breath.")],
                         when=[{'type': 'cycle_is', 'cycle': CORE_CYCLE[c], 'phase': 'out'}]))
-        moves.append(it('move', [{'type': 'meter_add', 'meter': 'breath', 'amount': 3}, msg('The vent gulps and pulls you through on a breath of hot air. (+3)')] + move_effects(c, n, d),
+        moves.append(it('move', [{'type': 'meter_add', 'meter': 'breath', 'amount': 3}, msg("The vent gulps and pulls me through on hot air. (+3)")] + move_effects(c, n, d),
                         when=[{'type': 'cycle_is', 'cycle': CORE_CYCLE[c], 'phase': 'in'}]))
     # surge membranes: clenched shut while a surge is under way, before the alliance
     pair = tuple(sorted((c, n)))
     if pair in MEMBRANES:
-        moves.insert(0, it('move', [msg('The membrane is clenched shut, hard as a fist. It will relax when the surge has passed.')],
+        moves.insert(0, it('move', [msg("The membrane is clenched shut like a fist. It'll relax once the surge has passed.")],
                            when=[{'type': 'patrol_active', 'patrol': 'v6_surge'}, not_('vesk_allied')]))
     if not any(not any(w.get('type') == 'patrol_active' for w in m['when']) for m in moves):
         moves.append(it('move', move_effects(c, n, d)))
     inter += moves
     inter.append(it('hand', [msg(HAND_EXIT[z])]))
-    inter.append(it('talk', [msg('Your whisper runs away down the duct and comes back as a dozen whispers.')]))
+    inter.append(it('talk', [msg("My whisper runs off down the duct and comes back as a dozen.")]))
     extra = {}
     bx = box or BOX[d]
     if (c in BREATH_GUT or c in BREATH_CORE) and n not in PURGE:
@@ -379,8 +401,7 @@ def exit_obj(c, d, box=None):
             sp = SPR['throat_n'](cyc) if d == 'N' else SPR['throat_side'](cyc)
             extra['sprite'] = dict(sp, scale=round(min(bx[2] / 420, bx[3] * 0.75 / 562), 3))
             extra['layer'] = 'floor'
-            inter[0] = it('look', [msg(look + ' Its mouth is a ring of muscle that opens and closes with the breath: on the in-breath it would pull you through; on the out-breath, '
-                                       + ('it would blow you back.' if c in BREATH_GUT else 'it vents scalding air.') + ' Go the moment it opens.')])
+            inter[0] = it('look', [msg(BREATH_LOOK[z][d])])
     if pair in MEMBRANES and d != 'S' and 'sprite' not in extra:
         extra['sprite'] = dict(SPR['membrane']([{'when': [{'type': 'patrol_active', 'patrol': 'v6_surge'}, not_('vesk_allied')], 'frame': 1}, {'when': [], 'frame': 0}]),
                                scale=round(min(bx[2] / 438, bx[3] * 0.75 / 455), 3))
@@ -404,8 +425,8 @@ def duct_view(c):
         objs.append(exit_obj(c, 'S'))
     else:
         lw, lh = LIPS[z]
-        objs.append(deco(c, f'v6_lip_{c[0]}_{c[1]}', 'Sealed lip', 'The duct behind you is sealed.', (0, 720 - lh, 960, lh),
-                         dict(SPR['lip'](z), frame_width=lw, frame_height=lh), [it('look', [msg('Behind you the duct is sealed with a ridged lip. No way back that way.')])],
+        objs.append(deco(c, f'v6_lip_{c[0]}_{c[1]}', 'Sealed lip', "The duct behind me is sealed.", (0, 720 - lh, 960, lh),
+                         dict(SPR['lip'](z), frame_width=lw, frame_height=lh), [it('look', [msg("A ridged lip seals the duct behind me. No way back.")])],
                          layer='floor'))
     closed = [d for d in 'WEN' if d not in open_dirs]
     wall = closed[0] if closed else None
@@ -415,10 +436,10 @@ def duct_view(c):
         sc = 0.21 if wall in ('W', 'E') else 0.15 if wall == 'N' else 0.09
         objs.append(deco(c, f'v6_fold_{c[0]}_{c[1]}', 'Cold fold', 'A tall crease in the flesh of the wall, rimmed with frost.', (pos[0] - 68, pos[1] - 212, 136, 212),
                          dict(SPR['fold'], scale=sc),
-                         [it('hand', [msg("You press yourself into the cold fold. The flesh closes over you, frost on your lips, and you keep very still."), {'type': 'start_hiding'}] + REFILL, when=HIDE_FROM),
-                          it('hand', [msg('You put your face to the fold and breathe the cold air seeping in from the hull. Your head clears.')] + REFILL),
-                          it('look', [msg('A crease in the wall where the hull\'s cold seeps in. Frost on its lips, mist curling out. Air, and a place to hide: HAND it to press into it.')]),
-                          it('talk', [msg('Your breath fogs in the cold air. Somewhere far behind the fold, the hull ticks.')])],
+                         [it('hand', [msg("I press into the cold fold. The flesh closes over me and I keep very still."), {'type': 'start_hiding'}] + REFILL, when=HIDE_FROM),
+                          it('hand', [msg("I put my face to the fold and breathe the cold hull air. My head clears.")] + REFILL),
+                          it('look', [msg("A frosted crease where hull cold seeps in. Air, and a hiding place: HAND it to press in.")]),
+                          it('talk', [msg("My breath fogs. Somewhere behind the fold, the hull ticks.")])],
                          walk_to={'x': 345 if pos[0] < 480 else 615, 'y': 640}))
     # Core grates: cut from the grate painting, set into a closed wall (or the floor at a crossroads)
     if c in GRATES:
@@ -427,31 +448,31 @@ def duct_view(c):
         elif wall == 'E': g = ('sprites/core_grate_r.png', 815, 470, 0.7)
         elif wall == 'N': g = ('sprites/core_grate.png', 480, 440, 0.45)
         else: g = ('sprites/core_grate.png', 175, 620, 0.4)
-        objs.append(deco(c, f'v6_grate_{c[0]}_{c[1]}', 'Grate', 'A thin grate onto a Choir hall, its light falling through in stripes.',
+        objs.append(deco(c, f'v6_grate_{c[0]}_{c[1]}', 'Grate', "A thin grate onto a Choir hall, light falling through in stripes.",
                          (g[1] - round(GW * g[3] / 2), g[2] - round(GH * g[3] / 0.75), round(GW * g[3]), round(GH * g[3] / 0.75)), sheet(g[0], GW, GH, 1, 0, g[3]),
-                         [it('look', [msg('Through the grate: a Choir hall, too tall to see the top of, lit cold and blue. Something very large could reach in here. Only here.')]),
-                          it('hand', [msg('You touch the grate and pull your hand back at once. On the other side, something heard that.')]),
+                         [it('look', [msg("Through the grate, a vast Choir hall lit cold blue. Something very large could reach in here. Only here.")]),
+                          it('hand', [msg("I touch the grate and pull back. On the other side, something heard that.")]),
                           it('use_item', [{'type': 'meter_add', 'meter': 'callstone', 'amount': -1}, {'type': 'pursuer_divert', 'pursuer': 'v6_curator', 'amount': 4},
                                           {'type': 'play_sound', 'sound': 'colony_knock'},
-                                          msg('You tap the call-stone on the grate. For a moment nothing. Then, far off across the ship, the colony answers: knocking in the walls, '
-                                              'hundreds of soft knocks. The hum behind the grate turns and goes the wrong way.')],
+                                          msg("I tap the call-stone on the grate. Far off, the colony knocks back, hundreds of soft knocks. The hum "
+                                              "behind the grate turns and goes the wrong way.")],
                              when=[{'type': 'meter_above', 'meter': 'callstone', 'threshold': 0}], item='call_stone'),
-                          it('use_item', [msg('You tap the stone on the grate. Nothing answers: it\'s spent until you start the Core again.')], item='call_stone')],
+                          it('use_item', [msg("I tap the stone on the grate. Nothing answers: it's spent until I start the Core again.")], item='call_stone')],
                          layer='floor'))
     # Vesk life: sick in some dead ends of the Gut, larvae nests in others (bite before the alliance), workers patching seals
     if frame(c)[0] == 'deadend' and c not in FOLDS and c not in ROOMS:
         if zone(c) == 2 and (c[0] + c[1]) % 2 == 0:
             objs.append(deco(c, f'v6_sick_{c[0]}_{c[1]}', 'Gassed Vesk', 'A worker lying on its side, its skin blotched yellow-green.', (380, 470, 230, 100), SPR['sick'],
-                             [it('look', [msg('A worker lies curled on its side, skin greyed and blotched where the gas got it. Its breathing slits open and close in wet, broken rhythm. Every breath sounds like it costs something.')]),
-                              it('hand', [msg('You lay a hand on its side. It flinches, then goes still under your palm. It has nothing left to fight with.')]),
+                             [it('look', [msg("A worker lies curled, blotched grey where the gas got it, slits opening in a wet, broken rhythm.")]),
+                              it('hand', [msg("I lay a hand on its side. It flinches, then goes still. Nothing left to fight with.")]),
                               it('talk', [msg('"Hey. It\'s all right." Its slits flutter: long, short. Maybe it\'s trying to answer.')])]))
         elif zone(c) in (1, 2):
             objs.append(deco(c, f'v6_larvae_{c[0]}_{c[1]}', 'Nest', 'A heap of pale grubs in a nest of shed skins.', (350, 560, 260, 100), SPR['larvae'],
-                             [it('look', [msg('A nest of shed skins and egg crust, and in it a heap of thumb-sized pale grubs, wriggling. Their mouths are mostly teeth. Best not to reach in.')]),
-                              it('hand', [msg('The grubs scatter from your hand like you\'re one of them. The colony knows you now.')], when=[is_('vesk_allied')]),
-                              it('hand', [msg('You reach into the nest. Every grub turns toward your hand at once.'),
-                                          over('Bitten', 'Larvae nests sit in dead ends: skins, egg crust and wriggling. LOOK first, and leave them be. (After the Queen accepts you, they scatter from you instead.)')]),
-                              it('talk', [msg('The heap goes quiet, listening. Then wriggles again.')])]))
+                             [it('look', [msg("Thumb-sized pale grubs wriggle in a nest of shed skins and egg crust. Their mouths are mostly teeth. Best not to reach in.")]),
+                              it('hand', [msg("The grubs scatter from my hand like I'm one of them. The colony knows me now.")], when=[is_('vesk_allied')]),
+                              it('hand', [msg("I reach into the nest. Every grub turns toward my hand at once."),
+                                          over('Bitten', "Larvae nests sit in dead ends. LOOK first and leave them be. (Once the Queen accepts you, they scatter instead.)")]),
+                              it('talk', [msg("The heap goes quiet, listening. Then it wriggles again.")])]))
     # alliance tunnels: a shut membrane in a wall that opens after the Audience
     for pair in TUNNELS:
         if c in pair:
@@ -462,17 +483,17 @@ def duct_view(c):
                 continue
             x, y, w, h = box if d != 'S' else (380, 560, 200, 120)
             objs.append(obj(f'v6_tunnel_{c[0]}_{c[1]}', 'Colony tunnel', 'A knot of membrane in the wall.', (x, y, w, h),
-                            [it('look', [msg('A tight knot of membrane, grown over a hole in the wall. The colony keeps it shut.')], when=[not_('vesk_allied')]),
-                             it('look', [msg('The knot of membrane has relaxed into an open ring: a tunnel the colony opened for you.')]),
-                             it('move', [msg('The knot of membrane doesn\'t open for you.')], when=[not_('vesk_allied')]),
-                             it('move', [msg('You squeeze through the colony\'s tunnel.'), {'type': 'set_view', 'view': vid(other)}])],
+                            [it('look', [msg("A tight knot of membrane grown over a hole in the wall. The colony keeps it shut.")], when=[not_('vesk_allied')]),
+                             it('look', [msg("The knot has relaxed into an open ring: a tunnel the colony opened for me.")]),
+                             it('move', [msg("The knot of membrane doesn't open for me.")], when=[not_('vesk_allied')]),
+                             it('move', [msg("I squeeze through the colony's tunnel."), {'type': 'set_view', 'view': vid(other)}])],
                             label=LABEL.get(d, 'Tunnel'), nav=True,
                             sprite=dict(SPR['membrane']([{'when': [not_('vesk_allied')], 'frame': 1}, {'when': [], 'frame': 0}]), scale=round(min(w / 438, h / 455), 3)),
                             layer='floor'))
     # hints
-    hints = [{'text': {1: 'These ducts all look alike. Count your turns on the map: the camera always faces north, so ahead is north, left west, right east.',
-                       2: 'Every screen here costs a breath. Plan from air to air: cold folds, rooms with air, breathing ducts on the in-breath. LISTEN costs a breath but tells you where air is.',
-                       3: 'No folds in the Core. Purge vents give air on their in-breath and kill on the out-breath. The Curator can only reach you at a grate, and hums one move before it can.'}[z], 'when': []}]
+    hints = [{'text': {1: "These ducts all look alike. The camera always faces north: ahead is north, left west, right east. Count your turns on the map.",
+                       2: "Every screen here costs a breath. Plan from air to air: cold folds, air rooms, breathing ducts on the in-breath. LISTEN spends a breath to find air.",
+                       3: "No folds in the Core. Purge vents give air on the in-breath and kill on the out-breath. The Curator only reaches you at a grate, and hums a move before."}[z], 'when': []}]
     if z == 1:
         # the Keth-Vari's scratched route (copied from its cage upstairs): the way to the lever, then to the gas door
         for goal_dist, cond, what in ((TO_LEVER, [not_('lever_pulled')], 'the lever'), (TO_GASDOOR, [is_('lever_pulled')], 'the gas door')):
@@ -546,8 +567,14 @@ def scores(x, out):
     return out
 s['setting']['max_score'] = sum(scores(s, {}).values())
 
+# soft steps on every Gut screen (grid rows of zone 2; map_xy counts rows from the top)
+y0, y1 = G['zones']['2']
+gut = [v['id'] for v in s['views'] if v['id'].startswith('act1_v6') and v.get('map_xy') and y0 <= 14 - v['map_xy'][1] <= y1]
+n_soft = wiring.set_footsteps(s, gut, GUT_STEPS)
+
 # canonical format: indent=2, [x, y] number pairs on one line
 out = json.dumps(s, indent=2, ensure_ascii=False)
 out = re.sub(r'\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]', r'[\1, \2]', out)
 open(P, 'w').write(out + '\n')
-print(f'v6 maze: {len(new_views)} views, {len(new_objs)} objects; {len(s["patrols"])} patrols, {len(s["cycles"])} cycles, {len(s["meters"])} meters')
+print(f'v6 maze: {len(new_views)} views, {len(new_objs)} objects; {len(s["patrols"])} patrols, {len(s["cycles"])} cycles, {len(s["meters"])} meters; '
+      f'soft steps on {n_soft} Gut views')

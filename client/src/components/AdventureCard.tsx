@@ -307,11 +307,16 @@ export const ADVENTURE_CARD_CSS = `
 [data-adventure-card]:hover [data-card-art], [data-adventure-card][data-card-live] [data-card-art] { filter: brightness(1.06) saturate(1.08) !important; animation: kq-card-push 8s ease-in-out infinite; }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.18) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
 [data-adventure-card]:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
+/* a pixel glint on hover: a four-point star drawn in 2px squares, flashing once in steps (an old title-screen sparkle) */
+@keyframes kq-pixel-glint { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+[data-card-cover]::after { content: ''; position: absolute; z-index: 1; top: 16%; right: 18%; width: 2px; height: 2px; background: #fffbe6; pointer-events: none; opacity: 0;
+  box-shadow: 0 -2px #fff4c8, 0 2px #fff4c8, -2px 0 #fff4c8, 2px 0 #fff4c8, 0 -4px #f0d27a, 0 4px #f0d27a, -4px 0 #f0d27a, 4px 0 #f0d27a, 0 -6px rgba(240,210,122,0.6), 0 6px rgba(240,210,122,0.6), -6px 0 rgba(240,210,122,0.6), 6px 0 rgba(240,210,122,0.6); }
+[data-adventure-card]:hover [data-card-cover]::after, [data-adventure-card]:focus-within [data-card-cover]::after { animation: kq-pixel-glint 0.7s steps(5, end) 0.25s 1 both; }
 [data-adventure-card] [data-play-community]:hover:not(:disabled), [data-adventure-card] [data-play-community]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-made-toggle]:hover:not(:disabled), [data-made-toggle]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.1); box-shadow: 0 0 22px rgba(240,210,122,0.55) !important; outline: none; }
 [data-construction-back]:hover, [data-construction-back]:focus-visible { color: ${GOLD} !important; border-color: ${GOLD} !important; outline: none; }
-@media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen] { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } [data-card-video] { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { [data-adventure-card], [data-card-art], [data-card-sheen], [data-card-cover]::after { animation: none !important; transition: none !important; } [data-adventure-card]:hover { transform: none; } [data-card-video] { display: none !important; } }
 `;
 
 const s: Record<string, CSSProperties> = {

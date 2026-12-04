@@ -132,7 +132,11 @@
     "verb": "hand"
    }
   ],
-  "wait": 4500
+  "wait": 4500,
+  "expect": {
+   "pose": "tilly_ride",
+   "heroes": 1
+  }
  },
  {
   "name": "08-pose-climb",
@@ -144,7 +148,12 @@
     "verb": "hand"
    }
   ],
-  "wait": 400
+  "wait": 2000,
+  "expect": {
+   "pose": "tilly_climb",
+   "heroes": 1
+  },
+  "capture": "on_expect"
  },
  {
   "name": "09-pose-sit",
@@ -171,7 +180,12 @@
     "verb": "hand"
    }
   ],
-  "wait": 7900
+  "wait": 10000,
+  "expect": {
+   "pose": "tilly_climb_down",
+   "heroes": 1
+  },
+  "capture": "on_expect"
  },
  {
   "name": "11-pose-tug",
@@ -629,6 +643,11 @@
     "points": 2
    },
    {
+    "type": "add_score",
+    "id": "door",
+    "points": 4
+   },
+   {
     "type": "set_flag",
     "flag": "drawing_turned",
     "value": "true"
@@ -642,7 +661,10 @@
    }
   ],
   "wait": 5000,
-  "until_end_card": true
+  "until_end_card": true,
+  "expect": {
+   "game_over": "win"
+  }
  },
  {
   "name": "21-raisin-line",
@@ -684,8 +706,9 @@
   ],
   "wait": 2500,
   "expect": {
+   "line": "Ooh, a raisin!",
    "pose": "tilly_raisin",
-   "line": "Ooh, a raisin!"
+   "heroes": 1
   },
   "capture": "on_expect"
  },
@@ -729,7 +752,8 @@
   ],
   "wait": 20000,
   "expect": {
-   "line": "Biscuit opens one eye"
+   "line": "Biscuit opens one eye",
+   "pose": "biscuit_peek"
   },
   "capture": "on_expect"
  }

@@ -142,14 +142,9 @@
       ]
     },
     "wall_knock": {
-      "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\"",
+      "text": "\"Use the phone, son. Bail your bowl.\"",
       "file": "audio/voice/wall_knock.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "wall_knock_1",
-          "prompt": "[quiet] I knock three times. Three knocks come back. [surprised, low] Then a muffled voice:"
-        },
         {
           "voice": "preacher",
           "take": "wall_knock_2",
@@ -455,34 +450,24 @@
       ]
     },
     "c_cell_door_8": {
-      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
+      "text": "\"Hands through the slot.\"",
       "file": "audio/voice/c_cell_door_8.mp3",
       "parts": [
         {
           "voice": "dunleavy",
           "take": "c_cell_door_8_1",
           "prompt": "[weary, low] Hands through the slot."
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_8_2",
-          "prompt": "[low, dry] Cuffs, a walk up two flights of stairs, and then: sky."
         }
       ]
     },
     "c_cell_door_9": {
-      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
+      "text": "\"Suit yourself.\"",
       "file": "audio/voice/c_cell_door_9.mp3",
       "parts": [
         {
           "voice": "dunleavy",
           "take": "c_cell_door_9_1",
           "prompt": "[weary, low] Suit yourself."
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_9_2",
-          "prompt": "[low, dry] His keys jingle off down the tier."
         }
       ]
     },
@@ -509,18 +494,13 @@
       ]
     },
     "c_cell_door_12": {
-      "text": "\"Didn't think so.\" The light moves on.",
+      "text": "\"Didn't think so.\"",
       "file": "audio/voice/c_cell_door_12.mp3",
       "parts": [
         {
           "voice": "kroll",
           "take": "c_cell_door_12_1",
           "prompt": "[cold, smug] Didn't think so."
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_12_2",
-          "prompt": "[hushed] The light moves on."
         }
       ]
     },
@@ -580,55 +560,35 @@
       ]
     },
     "c_cell_door_18": {
-      "text": "I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names.",
+      "text": "\"Bribing an officer, Mulvaney? Put that away before I write it down.\"",
       "file": "audio/voice/c_cell_door_18.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_18_1",
-          "prompt": "[low, dry] I hold the stamps up to the glass. Kroll's mirrored glasses look back."
-        },
         {
           "voice": "kroll",
           "take": "c_cell_door_18_2",
           "prompt": "[hard, clipped, sarcastic] Bribing an officer, Mulvaney? Put that away before I write it down."
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_18_3",
-          "prompt": "[low, dry] Kroll doesn't take stamps. Kroll takes names."
         }
       ]
     },
     "c_cell_door_19": {
-      "text": "I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\"",
+      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
       "file": "audio/voice/c_cell_door_19.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "c_cell_door_19",
-          "prompt": "[low, careful] I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. [whispering] \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\""
+          "take": "c_cell_door_19_v2",
+          "prompt": "[whispering, careful] Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday."
         }
       ]
     },
     "c_cell_door_20": {
-      "text": "They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
+      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
       "file": "audio/voice/c_cell_door_20.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_20_1",
-          "prompt": "[low, dry] They vanish."
-        },
         {
           "voice": "dunleavy",
           "take": "c_cell_door_20_2",
           "prompt": "[muttering, low] Yard's in ten minutes,"
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_20_3",
-          "prompt": "[low] he mutters."
         },
         {
           "voice": "dunleavy",
@@ -638,49 +598,13 @@
       ]
     },
     "c_cell_door_21": {
-      "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say.",
+      "text": "\"Ruiz... cleared it?\"",
       "file": "audio/voice/c_cell_door_21.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_21_1",
-          "prompt": "[low, dry] I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink."
-        },
         {
           "voice": "dunleavy",
           "take": "c_cell_door_21_2",
           "prompt": "[stunned, quiet] Ruiz... cleared it?"
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_21_3",
-          "prompt": "[dry, a little smug] \"Courtesy of D-14,\" I say."
-        }
-      ]
-    },
-    "c_cell_door_22": {
-      "text": "He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
-      "file": "audio/voice/c_cell_door_22.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "c_cell_door_22_1",
-          "prompt": "[low, dry] He folds it into his shirt pocket like a love letter."
-        },
-        {
-          "voice": "dunleavy",
-          "take": "c_cell_door_22_2",
-          "prompt": "[muttering, low] Yard's in ten minutes,"
-        },
-        {
-          "voice": "gus",
-          "take": "c_cell_door_22_3",
-          "prompt": "[low] he mutters."
-        },
-        {
-          "voice": "dunleavy",
-          "take": "c_cell_door_22_4",
-          "prompt": "[muttering, low] I take a smoke. Twenty minutes. I smoke slow."
         }
       ]
     },
@@ -740,18 +664,13 @@
       ]
     },
     "c_door_window_1": {
-      "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, D-14!\"",
+      "text": "Through the wired glass: Shoes, grinning, with his cart.",
       "file": "audio/voice/c_door_window_1.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_door_window_1_1",
           "prompt": "[low, dry] Through the wired glass: Shoes, grinning, with his cart."
-        },
-        {
-          "voice": "shoes",
-          "take": "c_door_window_1_2",
-          "prompt": "[warm, easygoing] Morning, D-14!"
         }
       ]
     },
@@ -833,14 +752,9 @@
       ]
     },
     "c_food_slot_4": {
-      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
+      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
       "file": "audio/voice/c_food_slot_4.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_food_slot_4_1",
-          "prompt": "[low, dry] He clicks it on. A tinny saxophone fills the tier."
-        },
         {
           "voice": "shoes",
           "take": "c_food_slot_4_2",
@@ -849,14 +763,9 @@
       ]
     },
     "c_food_slot_5": {
-      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
+      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
       "file": "audio/voice/c_food_slot_5.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_food_slot_5_1",
-          "prompt": "[low, dry] A book of stamps comes through the slot."
-        },
         {
           "voice": "shoes",
           "take": "c_food_slot_5_2",
@@ -909,14 +818,9 @@
       ]
     },
     "c_shoes_face_1": {
-      "text": "Shoes slides the tray in without a word. Not even \"morning\". Then, flat: \"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
+      "text": "\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
       "file": "audio/voice/c_shoes_face_1.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_1_1",
-          "prompt": "[low] Shoes slides the tray in without a word. Not even \"morning\". Then, flat:"
-        },
         {
           "voice": "shoes",
           "take": "c_shoes_face_1_2",
@@ -925,39 +829,24 @@
       ]
     },
     "c_shoes_face_2": {
-      "text": "\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning.",
+      "text": "\"I owe you a saxophone, Shoes.\"",
       "file": "audio/voice/c_shoes_face_2.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_shoes_face_2_1",
           "prompt": "[quiet, sheepish] \"I owe you a saxophone, Shoes.\""
-        },
-        {
-          "voice": "shoes",
-          "take": "c_shoes_face_2_2",
-          "prompt": "[mock-grumpy, warm] You owe me a whole band, D-14."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_2_3",
-          "prompt": "[low, dry] But he's grinning."
         }
       ]
     },
     "c_shoes_face_3": {
-      "text": "\"Extra butter today, D-14. Don't ask.\" A second butter pat comes through the slot. He's not quite smiling. \"For the road. Whatever road.\"",
+      "text": "\"Extra butter today, D-14. Don't ask. For the road. Whatever road.\"",
       "file": "audio/voice/c_shoes_face_3.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_3_1",
           "prompt": "[low, knowing] Extra butter today, D-14. Don't ask."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_3_2",
-          "prompt": "[low, dry] A second butter pat comes through the slot. He's not quite smiling."
         },
         {
           "voice": "shoes",
@@ -967,18 +856,13 @@
       ]
     },
     "c_shoes_face_4": {
-      "text": "\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\"",
+      "text": "\"You look like a man with weekend plans, D-14. For the road. Whatever road.\"",
       "file": "audio/voice/c_shoes_face_4.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_4_1",
           "prompt": "[amused, knowing] You look like a man with weekend plans, D-14."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_4_2",
-          "prompt": "[low, dry] An extra butter pat comes through the slot."
         },
         {
           "voice": "shoes",
@@ -999,18 +883,13 @@
       ]
     },
     "c_shoes_face_6": {
-      "text": "\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"",
+      "text": "\"For you? Writing your mama? Bring it back when you're famous.\"",
       "file": "audio/voice/c_shoes_face_6.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_6_1",
           "prompt": "[warm, easygoing] For you? Writing your mama?"
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_6_2",
-          "prompt": "[low, dry] A stub of pencil, sharpened with a fingernail, comes through the slot."
         },
         {
           "voice": "shoes",
@@ -1020,18 +899,13 @@
       ]
     },
     "c_shoes_face_7": {
-      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"",
+      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"",
       "file": "audio/voice/c_shoes_face_7.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_7_1",
           "prompt": "[warm, easygoing] Died on me Tuesday. Night shift without music, man, it's just me and the moths."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_7_2",
-          "prompt": "[low, dry] He passes a little transistor radio through the slot."
         },
         {
           "voice": "shoes",
@@ -1052,34 +926,24 @@
       ]
     },
     "c_shoes_face_9": {
-      "text": "\"Still dead, man. Them contacts are green as a frog.\" He hands it back.",
+      "text": "\"Still dead, man. Them contacts are green as a frog.\"",
       "file": "audio/voice/c_shoes_face_9.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_9_1",
           "prompt": "[warm, easygoing] Still dead, man. Them contacts are green as a frog."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_9_2",
-          "prompt": "[low, dry] He hands it back."
         }
       ]
     },
     "c_shoes_face_10": {
-      "text": "\"Getting there? It still don't play.\" He hands it back. That snapped tab, then.",
+      "text": "\"Getting there? It still don't play.\"",
       "file": "audio/voice/c_shoes_face_10.mp3",
       "parts": [
         {
           "voice": "shoes",
           "take": "c_shoes_face_10_1",
           "prompt": "[warm, easygoing] Getting there? It still don't play."
-        },
-        {
-          "voice": "gus",
-          "take": "c_shoes_face_10_2",
-          "prompt": "[low, dry] He hands it back. That snapped tab, then."
         }
       ]
     },
@@ -1227,14 +1091,9 @@
       ]
     },
     "c_door_gap_13": {
-      "text": "I tie Danny's letter to the line and flick it toward D-13. Three tugs. Then, through the wall: \"I'll see it into the mail sack myself, son.\"",
+      "text": "\"I'll see it into the mail sack myself, son.\"",
       "file": "audio/voice/c_door_gap_13.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_door_gap_13_1",
-          "prompt": "[quiet] I tie Danny's letter to the line and flick it toward D-13. Three tugs. Then, through the wall:"
-        },
         {
           "voice": "preacher",
           "take": "c_door_gap_13_2",
@@ -1419,23 +1278,13 @@
       ]
     },
     "c_bunk_16": {
-      "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
+      "text": "\"Showers today, D-Block. That's not a question.\"",
       "file": "audio/voice/c_bunk_16.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_bunk_16_1",
-          "prompt": "[low, dry] Kroll's voice rolls down the tier:"
-        },
         {
           "voice": "kroll",
           "take": "c_bunk_16_2",
           "prompt": "[loud, hard, clipped] Showers today, D-Block. That's not a question."
-        },
-        {
-          "voice": "gus",
-          "take": "c_bunk_16_3",
-          "prompt": "[low, dry] He'll come for me when I knock."
         }
       ]
     },
@@ -1473,18 +1322,13 @@
       ]
     },
     "c_bunk_20": {
-      "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
+      "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
       "file": "audio/voice/c_bunk_20.mp3",
       "parts": [
         {
           "voice": "kroll",
           "take": "c_bunk_20_1",
           "prompt": "[hard, clipped, sarcastic] Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet."
-        },
-        {
-          "voice": "gus",
-          "take": "c_bunk_20_2",
-          "prompt": "[low, dry] He never looks behind the bowl. Nobody does."
         }
       ]
     },
@@ -1896,23 +1740,14 @@
       ]
     },
     "c_chess_set_5": {
-      "text": "\"Pawn to king four.\" Through the wall, muffled: \"...knight... bishop three...\" Whoever's over there always opens like that.",
+      "text": "\"Pawn to king four.\"",
       "file": "audio/voice/c_chess_set_5.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_chess_set_5_1",
-          "prompt": "[quiet, dry] \"Pawn to king four.\" Through the wall, muffled:"
-        },
-        {
-          "voice": "preacher",
-          "take": "c_chess_set_5_2",
-          "prompt": "[slow, muffled] ...knight... bishop three..."
-        },
-        {
-          "voice": "gus",
-          "take": "c_chess_set_5_3",
-          "prompt": "[low, dry] Whoever's over there always opens like that."
+          "prompt": "[quiet, dry] \"Pawn to king four.\" Through the wall, muffled:",
+          "end": 1.5
         }
       ]
     },
@@ -2368,23 +2203,13 @@
       ]
     },
     "c_vent_grille_23": {
-      "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
+      "text": "\"Sleep tight, Mulvaney.\"",
       "file": "audio/voice/c_vent_grille_23.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_vent_grille_23_1",
-          "prompt": "[low, dry] Kroll grunts."
-        },
         {
           "voice": "kroll",
           "take": "c_vent_grille_23_2",
           "prompt": "[hard, clipped, sarcastic] Sleep tight, Mulvaney."
-        },
-        {
-          "voice": "gus",
-          "take": "c_vent_grille_23_3",
-          "prompt": "[low, dry] The light moves on."
         }
       ]
     },
@@ -3038,23 +2863,14 @@
       ]
     },
     "c_left_wall_2": {
-      "text": "\"Hello?\" Through a foot of 1911 concrete: \"...bowl...\" Then nothing.",
+      "text": "\"Hello?\"",
       "file": "audio/voice/c_left_wall_2.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_left_wall_2_1",
-          "prompt": "[quiet] \"Hello?\" Through a foot of 1911 concrete:"
-        },
-        {
-          "voice": "preacher",
-          "take": "c_left_wall_2_2",
-          "prompt": "[muffled, distant] ...bowl..."
-        },
-        {
-          "voice": "gus",
-          "take": "c_left_wall_2_3",
-          "prompt": "[low, dry] Then nothing."
+          "prompt": "[quiet] \"Hello?\" Through a foot of 1911 concrete:",
+          "end": 0.7
         }
       ]
     },
@@ -3103,23 +2919,13 @@
       ]
     },
     "c_yard_call_1": {
-      "text": "Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
+      "text": "\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
       "file": "audio/voice/c_yard_call_1.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "take": "c_yard_call_1_1",
-          "prompt": "[hushed, tense] Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window."
-        },
         {
           "voice": "dunleavy",
           "take": "c_yard_call_1_2",
           "prompt": "[weary, low] Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it."
-        },
-        {
-          "voice": "gus",
-          "take": "c_yard_call_1_3",
-          "prompt": "[low, dry] Then his keys jingle off down the tier."
         }
       ]
     },
@@ -3190,14 +2996,9 @@
       ]
     },
     "r_preacher_yard_2": {
-      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\"",
+      "text": "\"In there. Patient boy. Gets it from his uncle.\"",
       "file": "audio/voice/r_preacher_yard_2.mp3",
       "parts": [
-        {
-          "voice": "gus",
-          "prompt": "[low] He points at the pines with his eyes.",
-          "take": "r_preacher_yard_2_1"
-        },
         {
           "voice": "preacher_yard",
           "prompt": "[quiet, warm] In there. Patient boy. Gets it from his uncle.",
@@ -3511,6 +3312,206 @@
           "voice": "gus",
           "take": "c_cell_door_7_3",
           "prompt": "[low, dry] Cuffs on, and Kroll walks me down the tier himself."
+        }
+      ]
+    },
+    "c_cell_door_18b": {
+      "text": "Kroll doesn't take stamps. Kroll takes names.",
+      "file": "audio/voice/c_cell_door_18b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_18_3",
+          "prompt": "[low, dry] Kroll doesn't take stamps. Kroll takes names."
+        }
+      ]
+    },
+    "c_cell_door_21b": {
+      "text": "\"Courtesy of D-14.\"",
+      "file": "audio/voice/c_cell_door_21b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_21_3",
+          "prompt": "[dry, a little smug] \"Courtesy of D-14,\" I say.",
+          "end": 1.65
+        }
+      ]
+    },
+    "c_door_window_1b": {
+      "text": "\"Morning, D-14!\"",
+      "file": "audio/voice/c_door_window_1b.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "c_door_window_1_2",
+          "prompt": "[warm, easygoing] Morning, D-14!"
+        }
+      ]
+    },
+    "c_shoes_face_2b": {
+      "text": "\"You owe me a whole band, D-14.\"",
+      "file": "audio/voice/c_shoes_face_2b.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "c_shoes_face_2_2",
+          "prompt": "[mock-grumpy, warm] You owe me a whole band, D-14."
+        }
+      ]
+    },
+    "c_shoes_face_10b": {
+      "text": "That snapped tab, then.",
+      "file": "audio/voice/c_shoes_face_10b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_shoes_face_10_2",
+          "prompt": "[low, dry] He hands it back. That snapped tab, then.",
+          "start": 1.45
+        }
+      ]
+    },
+    "c_bunk_20b": {
+      "text": "He never looks behind the bowl. Nobody does.",
+      "file": "audio/voice/c_bunk_20b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bunk_20_2",
+          "prompt": "[low, dry] He never looks behind the bowl. Nobody does."
+        }
+      ]
+    },
+    "c_bunk_16b": {
+      "text": "He'll come for me when I knock.",
+      "file": "audio/voice/c_bunk_16b.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bunk_16_3",
+          "prompt": "[low, dry] He'll come for me when I knock."
+        }
+      ]
+    },
+    "c_chess_set_5b": {
+      "text": "\"...knight... bishop three...\"",
+      "file": "audio/voice/c_chess_set_5b.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "c_chess_set_5_2",
+          "prompt": "[slow, muffled] ...knight... bishop three..."
+        }
+      ]
+    },
+    "c_left_wall_2b": {
+      "text": "\"...bowl...\"",
+      "file": "audio/voice/c_left_wall_2b.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "c_left_wall_2_2",
+          "prompt": "[muffled, distant] ...bowl..."
+        }
+      ]
+    },
+    "c_cell_door_28": {
+      "text": "\"Nothing, Sergeant.\"",
+      "file": "audio/voice/c_cell_door_28.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_28",
+          "prompt": "[quiet, flat, careful] Nothing, Sergeant."
+        }
+      ]
+    },
+    "c_cell_door_29": {
+      "text": "\"That's what I thought.\"",
+      "file": "audio/voice/c_cell_door_29.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "c_cell_door_29",
+          "prompt": "[hard, clipped, smug] That's what I thought."
+        }
+      ]
+    },
+    "c_shoes_face_12": {
+      "text": "\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"",
+      "file": "audio/voice/c_shoes_face_12.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "c_shoes_face_12",
+          "prompt": "[easygoing, friendly, conspiratorial] Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. [chuckles] Nobody on this tier ever asks, so nobody ever says no."
+        }
+      ]
+    },
+    "c_bible_14": {
+      "text": "God's the second word. Even He comes before seven. Again.",
+      "file": "audio/voice/c_bible_14.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_14",
+          "prompt": "[low, dry] God's the second word. [wry] Even He comes before seven. Again."
+        }
+      ]
+    },
+    "c_bible_15": {
+      "text": "Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" Seventh word: planted. PLANTED WATCHES EVERY YARD DAY? No. And no pencil line under it.",
+      "file": "audio/voice/c_bible_15.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_15",
+          "prompt": "[low, reading slowly] Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" [counting] Seventh word: planted. [puzzled, muttering] Planted watches every yard day? [dry] No. And no pencil line under it."
+        }
+      ]
+    },
+    "c_bible_16": {
+      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.",
+      "file": "audio/voice/c_bible_16.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_16",
+          "prompt": "[low, thoughtful] Genesis. Where else would a preacher start? [noticing] Chapter one, verse three has his faint pencil line under it. [quiet] I'll read the verse, then count."
+        }
+      ]
+    },
+    "c_bible_17": {
+      "text": "Revelation 1:3: \"Blessed is he that readeth.\" Seventh word: readeth. Blessed is he that readeth... no line under it. Preacher starts at the beginning.",
+      "file": "audio/voice/c_bible_17.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_17",
+          "prompt": "[low, reading slowly] Revelation 1:3: \"Blessed is he that readeth.\" [counting] Seventh word: readeth. [muttering] Blessed is he that readeth... [dry] no line under it. Preacher starts at the beginning."
+        }
+      ]
+    },
+    "c_bible_18": {
+      "text": "I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+      "file": "audio/voice/c_bible_18.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_18",
+          "prompt": "[low, quiet] I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: [reading slowly] \"And God said, Let there be light: and there was light.\""
+        }
+      ]
+    },
+    "c_bible_19": {
+      "text": "Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+      "file": "audio/voice/c_bible_19.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_19",
+          "prompt": "[low, dry] Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: [reading slowly] \"And God said, Let there be light: and there was light.\""
         }
       ]
     }

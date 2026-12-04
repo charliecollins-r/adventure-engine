@@ -212,6 +212,21 @@
  },
  {
   "do": "choose",
+  "label": "Genesis"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "bible",
+  "verb": "use_item",
+  "item": "reply_kite"
+ },
+ {
+  "do": "choose",
   "label": "\"light\""
  },
  {
@@ -803,6 +818,11 @@
   "obj": "left_gate",
   "verb": "use_item",
   "item": "tunnel_map"
+ },
+ {
+  "do": "interact",
+  "obj": "valve_wheel",
+  "verb": "hand"
  },
  {
   "do": "interact",

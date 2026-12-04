@@ -1,9 +1,11 @@
 # The Harvest: build scripts
 
-`scenario.json` is part hand-written and part generated: the scripts marked **writes scenario.json** patch it in place,
-and their order matters (the maze build brings back the old wording, the generic death sting and the metal footsteps,
-so the passes that fix those always run after it). Paths below are relative to `scenarios/the-harvest/`; run the
-scripts from there unless the line says otherwise.
+`scenario.json` is generated: the scripts marked **writes scenario.json** each own their part of it (by id) and patch
+it in place, in `make.py scenario` order. Each generator holds its lines in their final words (how the pilot talks:
+`voice_guide.md`) and declares its death sounds and footsteps (`tools/advkit/wiring.py`), so nothing runs after them to
+fix their output. Paths below are relative to `scenarios/the-harvest/`; run the scripts from there unless the line
+says otherwise. Reusable steps live in `tools/advkit` (keying: `keying.py`, mask edits: `edits.py`, sounds wired to
+moments: `wiring.py`, wearable anchors: `anchors.py`); these scripts call them.
 
 ## One command
 
@@ -11,15 +13,14 @@ scripts from there unless the line says otherwise.
 python3 scenarios/the-harvest/scripts/make.py scenario      # every step that writes scenario.json, in the right order
 python3 scenarios/the-harvest/scripts/make.py check         # the validator
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, two first-floor legs)
+python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, three first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
 python3 scenarios/the-harvest/scripts/make.py first_floor   # scripts/first_floor/ (every upstairs room) into scenario.json
 python3 scenarios/the-harvest/scripts/make.py all           # art, audio, first_floor, opening, maze, check, prove
 ```
 
-Steps: `art`, `audio`, `opening` (master_intro_audio, then build_intro_v2, which measures the mastered clips), `maze` (build_vent_maze_v6 → arrival-spots →
-apply_voice_pass → wire_death_sounds → wire_footsteps), `scenario` (both, without mastering), `check`, `idempotence`,
-`prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
+Steps: `art`, `audio`, `first_floor`, `opening` (build_intro_v2), `maze` (build_vent_maze_v6 → arrival-spots),
+`scenario` (first_floor → opening → maze), `check`, `idempotence`, `prove`, `play`. `idempotence` copies the whole folder to a temp dir, never touches the real file, and also lists
 **drift**: values in the committed scenario.json that a rebuild would change (a hand edit the scripts will undo).
 Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright for `play`.
 
@@ -28,16 +29,12 @@ Needs Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright f
 | Script | Reads | Writes |
 | --- | --- | --- |
 | `build_tag_code.py` | `ui/glyph_*.png`, the specimen tag icon | `closeups/tag_code.webp` (the code scratched on the tag) and `ui/code_reference.webp` (the keypad's reference) |
-| `test_merge_bg_edit.py` | a synthetic painting and edit | nothing: tests `merge_bg_edit.py` (`python3 scripts/test_merge_bg_edit.py`) |
 | `build_cover.py` | `intro/backgrounds/intro_orbit.webp`, `backgrounds/act1_stasis_hold.webp`, `backgrounds/act1_specimen_archive.webp`, `sprites/character_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | `build_cage_scratches.py` | nothing | `sprites/cage_scratches.png`: the Keth-Vari's scratched route on its cage floor (shown when the override opens the cage) |
 | `build_first_floor.py` (+ `first_floor/`, imported) | `first_floor/<room>.py` (each room's views and objects) `first_floor/shared.py` (the first floor's items, the grappling-line combination, its events, the hunter and alarm patrols, the lab keypad) and `first_floor/game.py` (the whole-game parts: setting's room sound, music, clock, wake, fallbacks, first-floor sound names, the sighting cutscene and dev skips; the character; the declared flags; the phases), all on `tools/advkit` | **writes scenario.json**: each declared entry replaces the one with the same id where it sits (new ones are added at the end); game.py's setting keys are merged in place, the character keeps the opening's eva sprite sets, and retired ids and keys (`RETIRED`, `intro_text`, the killer stub, empty lists) are removed; `--check` exits 1 if scenario.json differs (a hand edit). Edit the first floor here, never in scenario.json |
 | `build_intro_v2.py` | its own line table, `intro/audio/**` clip lengths (ffprobe), `intro/sprites/eva_rail_v3.json` and sprite sizes | **writes scenario.json**: the opening (views `intro_*`, `setting.prologue`, `setting.cutscenes`, tutorial, wake timing) |
-| `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items; also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png` |
+| `build_vent_maze_v6.py` (+ `vent_story_v6.py`, imported) | `vent_maze_v6_grid.json`, maze backgrounds, `audio/deaths/` (which death clips exist) | **writes scenario.json** (path as argument; run from the repo root): every `act1_v6_*` view, `v6_*` object, the maze's patrols, cycles, meters, pursuers, events and items, and the seven maze-era rooms' lines; each death's own sound once its clip exists (`DEATH_SOUNDS`, `advkit.wiring`) and soft steps on the Gut's 98 screens (`GUT_STEPS`); also mirrored maze frames and `sprites/core_grate*.png`, `maze_back_sealed_*.png`. Its words are final: edit them here |
 | `tools/arrival-spots.mjs` (repo tool) | scenario.json | **writes scenario.json**: `set_view.at` for every door into a walking view |
-| `apply_voice_pass.py` | `voice_pass.json` (old line → new line, `voice_relink`), `audio/voice/` | **writes scenario.json** (the first-person Act 1 lines) and `voice_pass.json` (`voice_relink`) |
-| `wire_death_sounds.py` | `audio/deaths/*.mp3` | **writes scenario.json**: `sound` on every losing `game_over`, by death title |
-| `wire_footsteps.py` | `vent_maze_v6_grid.json` (zone 2) | **writes scenario.json**: soft `walk_area.footsteps` on the Gut's views |
 
 Run once before `build_vent_maze_v6.py`, only after a new layout: `design_vent_maze_v6.py` (seeded layout search →
 `vent_maze_v6_grid.json`), then `augment_vent_maze_v6.py` (adds breath 9, the surge, membranes and tunnels to that grid,
@@ -45,9 +42,15 @@ in place).
 
 ## Art (in `make.py art` order)
 
+The blue- and green-screen keys (`build_walk_v3`, `build_rope_sheet`, `build_hunter_drone`, `build_intro_sprites`,
+`build_intro_v2_sprites`, `build_vent_sprites_v6`) are `advkit.keying.screen_key` with each sheet's own settings, and the
+hub's merged edits (`build_hub_screens`, `build_hub_cover`, `merge_bg_edit`) are `advkit.edits`: the same pixels as the
+scripts' old copies (every output compared byte for byte, Dec 2026).
+
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_walk_v2.py` | `sprites/raw/walk_v2/{side,front,back}.webp` | `sprites/source/character_walk.png` (8 frames x 3 directions) |
+| `build_walk_refs_v3.py` (by hand, done) | `sprites/character_idle.png`, `sprites/character_walk.png` (a back frame: re-running it now takes the v3 back) | `sprites/raw/walk_v3/ref_*.png`: the model, true-size guides and six-pose stick-leg guides for the walk on the Black Marsh method (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp) |
+| `build_walk_v3.py` | `sprites/raw/walk_v3/{side_try2,front_try2,back_try1}.png` (the owner's Gemini sheets, 3 x 2 on blue) | `sprites/source/character_walk.png`: the walk on the standard method, 4 frames x 3 directions (right, down, up): frames 0, 1, 3, 4 of each sheet (stride, pass, stride, pass; Gemini's frames 2 and 5 are second strides, not reaches), columns 0 and 2 the foot plants, every frame scaled to the idle's height, feet on the ground row, the side frames shifted so the planted boot holds still (`SIDE_SHIFT`); front frames 2 and 5 tone-matched. Then `clean_player_sprites.py`, `build_talk_sheet.py`, `build_helmet_anchors.py` |
 | `clean_player_sprites.py` | `sprites/source/character_{walk,idle,standup,rope}.png` (never written) | `sprites/character_{walk,idle,standup,rope}.png`: hard edges, no halo, one ground row |
 | `build_helmet_back.py` | `sprites/emergency_helmet.png` | `sprites/emergency_helmet_back.png` |
 | `build_talk_sheet.py` | `sprites/character_idle.png` | `sprites/character_talk.png` (4 mouth shapes x 2 directions) |
@@ -60,7 +63,6 @@ in place).
 | `extract_glyphs.py` | `closeups/cataloguer_specimens.webp` | `ui/glyph_*.png` (keypad keys: the code traced from the painting, decoys drawn) |
 | `build_breach_panel.py` | the corridor painting, `ui/glyph_*.png` (decoys only) | `sprites/breach_panel_{green,alarm,override}.png` |
 | `build_vent_open.py` | the corridor painting | `sprites/vent_cover_open.png` |
-| `build_glimpse_feed.py` | the Stasis Hold painting | `closeups/feed_stasis_hold.webp`, `sprites/feed_overlay.png`, `feed_static.png` |
 | `build_hub_screens.py` | `backgrounds/edit_raw/act1_security_hub_before_screens.webp`, the edit and its mask | `backgrounds/act1_security_hub.webp`, `hub_screens.json` (the glass boxes) |
 | `build_hub_cover.py` | `backgrounds/edit_raw/act1_security_hub_cover_*`, its mask | `backgrounds/act1_security_hub.webp` (cover shut), `sprites/hub_cover_open.png` |
 | `build_hub_override_cap.py` | the hub painting, the open-cover painting | `sprites/hub_override_cap.png` (the button's cap, cover shut and open), `scripts/hub_override_cap.json` (its place); the engine adds the glow |
@@ -76,7 +78,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | --- | --- |
 | `build_player_idle.py <gemini look frame>` | the idle loop (breathing plus a glance) from the base frame and a Gemini edit |
 | `build_rope_sheet.py` | `sprites/raw/rope_hang_*.png` → `sprites/character_rope.png`; copy it to `sprites/source/` before `clean_player_sprites.py` |
-| `merge_bg_edit.py` | merges one Nano Banana edit into its original painting, only the edited area (aligned by ORB + RANSAC) |
+| `merge_bg_edit.py` | merges one Nano Banana edit into its original painting, only the edited area (aligned by ORB + RANSAC): the command line of `tools/advkit/edits.py` (tests in `tools/advkit/tests/test_edits.py`) |
 | `build_walkthrough_images.py <shots> walkthrough` | the walkthrough's screenshots, deck map and (v3) maze diagram from `vent_maze_grid.json` |
 
 ## Audio and voices
@@ -87,6 +89,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_intro_placeholders.py` | nothing | the opening's stand-in effects (`intro/audio/*`) where no real clip exists |
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
 | `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` stand-ins (never overwrites; `--force`) |
+| `make_crt_power_on.py` | nothing (`tools/sfx.py`) | `audio/crt_power_on.mp3`: the hub's monitors warming up (stand-in; never overwrites; `--force`) |
 | `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting) |
 | `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip: intro, voices (-16 LUFS), deaths, menu beds |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
@@ -95,7 +98,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 ## Data files
 
 `vent_maze_v6_grid.json` (the maze layout; read by the maze build, the map and the footsteps), `vent_maze_grid.json`
-(the retired v3 layout; still read by `build_walkthrough_images.py`), `voice_pass.json`, `voice_cues_intro.json`,
+(the retired v3 layout; still read by `build_walkthrough_images.py`), `voice_guide.md` (how the pilot talks: length, tone, what to keep), `voice_cues_intro.json`,
 `voice_cues_upstairs.json` (ElevenLabs acting cues), `hub_screens.json`, `hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`.
 
 ## Experiments and tests
@@ -116,3 +119,7 @@ Kept for history; nothing current imports or calls them, and their paths assume 
 | `compose_security_closeup.py` | the security close-up, retired (everything happens in the Security Hub) |
 | `build_hub_override_button.py`, `build_override_glow.py` | the pasted override button and its glow (the button is painted now; the engine's `sprite.glow` on `hub_override_lit`) |
 | `build_hook_on_rail.py` | cut the rail's pixels out of the carcass hook so the rail looked in front; the morgue's `view.foreground` does it now |
+| `apply_voice_pass.py`, `voice_pass.json` | rewrote ~1,000 lines of the built file by exact match after the maze build; every line it still changed (195 maze lines) is now written in its final words in `vent_story_v6.py`/`build_vent_maze_v6.py` (Dec 2026; the guide part is `voice_guide.md`) |
+| `build_glimpse_feed.py` | baked the Curator glimpse's graded still of the Stasis Hold (`closeups/feed_stasis_hold.webp`, deleted), the CRT overlay and the static; the cutscene's `feed` shows the room live now (Dec 2026). `sprites/feed_overlay.png` and `feed_static.png` stay, committed as made, for the Security Feeds view's `cctv` |
+| `build_walk_v2.py` | the 8-frame walk (`sprites/raw/walk_v2/`), replaced by `build_walk_v3.py`'s six-frame walk on the standard method (Dec 2026) |
+| `wire_death_sounds.py`, `wire_footsteps.py` | patched each death's sound and the Gut's soft steps in after the maze build; the maze generator declares both now (`advkit.wiring`) |

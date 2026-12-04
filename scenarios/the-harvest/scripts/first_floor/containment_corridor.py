@@ -161,7 +161,7 @@ corridor_emergency_panel = obj("corridor_emergency_panel", "Emergency Status Pan
         I("hand", M("It chirps and cycles screens of alien text. Without the security systems I can't read it, but the flashing sections show which parts of the deck are breached.")),
         I("talk", M("\"Status report?\" The panel chirps once, which I decide means \"bad\".")),
         I("use_item", M("No slot. The panel only tells me things. It doesn't take things."), item="containment_key_card"),
-    ])
+    ], look_range=160)
 
 black_cat = obj("black_cat", "Shadow Cat",
     "A small black cat with glowing purple-amber eyes. Nothing like it belongs on an alien harvester.",
@@ -181,7 +181,7 @@ black_cat = obj("black_cat", "Shadow Cat",
         I("hand", M("The cat is gone. Cats are like that."), when=[F("cat_petted")]),
         I("move", M("I grab for the cat. Better men have tried. It's gone before my hand arrives.")),
         I("use_item", M("It sniffs the paste and gives me a look of pure contempt. Fair."), item="nutrient_paste_tube"),
-    ])
+    ], look_range=160)
 
 nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_corridor_to_act1_stasis_hold", "Stasis Hold",
     "A passage leading to Stasis Hold.",
@@ -266,7 +266,9 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         I("look", M("A door with translucent panels on the right wall. Screens glow faintly beyond it.")),
         I("move", [
             VIEW("act1_security_hub", at={"x": 495, "y": 633, "facing": "down"}),
-            M("The panels part with a wet hiss. Monitors light a small control room."),
+            # the first time, the three big screens are dark: the Curator sighting wakes them (shared.py curator_glimpse)
+            IF([NF("hub_screens_on")], [M("The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console.")],
+               [M("The panels part with a wet hiss. The control room, its three big screens still watching.")]),
             SF("hub_visited"),
         ]),
         I("hand", M("Faint grooves beside the door. Alien signage, maybe, worn smooth.")),

@@ -13,8 +13,8 @@ sprites/character_*.png. Per frame:
   4. pixels that were half see-through (the trousers were keyed pale) are repainted from the solid cloth around them;
   5. every standing frame's lowest pixel goes on one ground row (one walk frame had both feet 10 px up, so he
      hopped once a stride, and the walk stood 4 px lower than the idle, so he dipped when he set off);
-The walk sheet (sprites/source/character_walk.png) is built by build_walk_v2.py from the owner's 8-frame Gemini
-cycles: 8 columns x 3 rows (right, toward the camera, away). The idle keeps its own standing frames (right and
+The walk sheet (sprites/source/character_walk.png) is built by build_walk_v3.py from the owner's 6-frame Gemini
+cycles: 6 columns x 3 rows (right, toward the camera, away); the column count is read from the sheet. The idle keeps its own standing frames (right and
 the camera); the walk frames are only for walking, since every one of them has a foot lifted.
 """
 import numpy as np
@@ -105,7 +105,8 @@ def save(grid, name):
     print(OUT + name, sheet.size)
 
 
-walk = [[ground(clean(f)) for f in row] for row in cells(Image.open(SRC + 'character_walk.png'), 8, 3)]
+_walk = Image.open(SRC + 'character_walk.png')
+walk = [[ground(clean(f)) for f in row] for row in cells(_walk, _walk.width // FW, _walk.height // FH)]
 save(walk, 'character_walk.png')
 
 

@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
-import type { CctvFeed as CctvFeedDef, ScreenFeed as ScreenFeedDef } from '../engine/types';
+import type { CctvFeed as CctvFeedDef, CutsceneFeed as CutsceneFeedDef, ScreenFeed as ScreenFeedDef } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { resolveAsset } from '../engine/assetResolver';
 import { SpriteObject } from './SpriteObject';
+import { powerOnLook } from '../screenPower';
 
 /**
  * A security feed (view.cctv): another room, live, as its camera sees it. Draws that room's painting, its visible
@@ -15,13 +16,13 @@ const depthZ = (y: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, y)) 
 const DEFAULT_FILTER = 'grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)';
 
 /** One room's live picture at 960x540: its painting, visible sprites and any patrol walking through it now. */
-export function FeedPicture({ engine, viewId, filter }: { engine: ScenarioEngine; viewId: string; filter?: string }) {
+export function FeedPicture({ engine, viewId, filter, noSprites }: { engine: ScenarioEngine; viewId: string; filter?: string; noSprites?: boolean }) {
   const scenarioId = engine.getScenario().metadata.id;
   const view = engine.getScenario().views.find((v) => v.id === viewId);
   if (!view) return null;
   const area = engine.getWalkArea(viewId);
-  const objects = engine.getVisibleObjects(viewId).filter((o) => o.sprite);
-  const patrols = engine.getPatrolSightings(viewId).filter((p) => p.sprite);
+  const objects = noSprites ? [] : engine.getVisibleObjects(viewId).filter((o) => o.sprite);
+  const patrols = noSprites ? [] : engine.getPatrolSightings(viewId).filter((p) => p.sprite);
   return (
     <div style={{ ...styles.picture, filter: filter ?? DEFAULT_FILTER }}>
       {view.background_file && <img src={resolveAsset(scenarioId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
@@ -53,20 +54,73 @@ function useTicker(ms = 0) {
 /**
  * object.screen_feed: a small live feed fitted into a painted monitor (the object's hotspot box). The room's
  * 16:9 picture covers the box, centred on `focus`, with soft scanlines and a glass sheen. Never takes clicks.
+ * It shows while its `when` holds. With `power_on`, a screen that comes on while the room is on screen warms up (a
+ * line, static, then the picture: screenPower.ts); one already on when the room is entered just shows.
  */
 export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; feed: ScreenFeedDef; box: { x: number; y: number; w: number; h: number } }) {
-  useTicker(66);
+  const on = engine.conditionsHold(feed.when);
+  useTicker(on ? 66 : 120);
+  const wasOn = useRef(on);
+  const poweredAt = useRef<number | null>(null);
+  if (on && !wasOn.current && feed.power_on) poweredAt.current = performance.now();
+  wasOn.current = on;
+  if (!on) {
+    poweredAt.current = null;
+    return null;
+  }
+  const warm = poweredAt.current != null ? powerOnLook((performance.now() - poweredAt.current) / 1000, feed.power_on?.seconds) : null;
+  if (!warm) poweredAt.current = null;
   const s = Math.max(box.w / 960, box.h / 540);
   const fx = feed.focus?.x ?? 0.5, fy = feed.focus?.y ?? 0.5;
   const left = Math.min(0, Math.max(box.w - 960 * s, box.w / 2 - fx * 960 * s));
   const top = Math.min(0, Math.max(box.h - 540 * s, box.h / 2 - fy * 540 * s));
+  const snow = feed.power_on?.static;
+  const cols = Math.max(1, snow?.columns ?? 1);
+  const frame = Math.floor(performance.now() / 70) % cols;
+  const band: CSSProperties | null = warm && warm.staticOpacity > 0 ? {
+    position: 'absolute', left: `${50 - warm.bandX * 50}%`, top: `${50 - warm.bandY * 50}%`, width: `${warm.bandX * 100}%`, height: `${warm.bandY * 100}%`,
+    opacity: warm.staticOpacity, boxShadow: '0 0 10px 3px rgba(200,255,230,0.6)',
+    ...(warm.bandY < 0.2 ? { background: '#e8fff4' }   // the bright line before it opens
+      : snow ? { backgroundImage: `url(${resolveAsset(engine.getScenario().metadata.id, snow.file)})`, backgroundSize: `${cols * 100}% 100%`,
+          backgroundPosition: `${(frame / Math.max(1, cols - 1)) * 100}% 0`, filter: feed.filter ?? DEFAULT_FILTER }
+      : { background: 'repeating-linear-gradient(0deg, #9a9a9a 0px, #d8d8d8 1px, #6a6a6a 2px, #c0c0c0 3px)', filter: feed.filter ?? DEFAULT_FILTER }),
+  } : null;
   return (
-    <div data-screen-feed={feed.view} style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden',
-      borderRadius: feed.radius ?? '14%', opacity: feed.opacity ?? 0.92, pointerEvents: 'none', zIndex: 1, background: '#020806' }}>
-      <div style={{ position: 'absolute', left, top, width: 960, height: 540, transform: `scale(${s})`, transformOrigin: '0 0' }}>
+    <div data-screen-feed={feed.view} data-screen-warming={warm ? '1' : undefined} style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden',
+      borderRadius: feed.radius ?? '14%', opacity: feed.opacity ?? 0.92, pointerEvents: 'none', zIndex: 1, background: warm ? 'transparent' : '#020806' }}>
+      <div style={{ position: 'absolute', left, top, width: 960, height: 540, transform: `scale(${s})`, transformOrigin: '0 0', opacity: warm ? warm.picture : 1 }}>
         <FeedPicture engine={engine} viewId={feed.view} filter={feed.filter} />
       </div>
+      {band && <div style={band} />}
       <div style={styles.miniGlass} />
+    </div>
+  );
+}
+
+/**
+ * A cutscene scene's `feed` (IntroScene.feed): a room live through the CCTV look, filling the cinematic's stage under
+ * its canvas (the scene's own sprites, fades and lines are drawn over it). Scaled from 960x540 to the stage's size.
+ */
+export function CutsceneFeedEl({ engine, feed }: { engine: ScenarioEngine; feed: CutsceneFeedDef }) {
+  useTicker(66);
+  const [scale, setScale] = useState(1);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / 960 || 1);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} data-cutscene-feed={feed.view} style={{ ...styles.root, zIndex: 0 }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 960, height: 540, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+        <FeedPicture engine={engine} viewId={feed.view} filter={feed.filter} noSprites={feed.sprites === false} />
+      </div>
+      <div style={styles.glass} />
+      {feed.label && <div data-cutscene-feed-label style={styles.caption}>{feed.label}</div>}
     </div>
   );
 }
@@ -139,5 +193,9 @@ const styles: Record<string, CSSProperties> = {
   btn: { background: 'transparent', border: 'none', color: '#a8ffc8', fontSize: 18, cursor: 'pointer', padding: '2px 6px' },
   miniGlass: { position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 3000, boxShadow: 'inset 0 0 10px 3px rgba(0,0,0,0.7)',
     background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at 30% 20%, rgba(220,255,240,0.16), transparent 55%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)' },
+  glass: { position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: 'inset 0 0 60px 12px rgba(0,0,0,0.7)',
+    background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.5) 100%)' },
+  caption: { position: 'absolute', left: '3%', top: '4%', color: '#a8ffc8', fontFamily: 'ui-monospace, Menlo, monospace',
+    fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.12em', textShadow: '0 0 6px rgba(120,255,180,0.6)', pointerEvents: 'none' },
   label: { color: '#a8ffc8', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 14, minWidth: 18, textAlign: 'center' },
 };

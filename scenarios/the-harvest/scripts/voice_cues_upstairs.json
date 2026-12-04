@@ -68,5 +68,10 @@
   "keth_choir_named": "[calm, ancient, breathy, faintly amused] You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
   "keth_kept": "[calm, ancient, breathy, moved] Kept. Your word, kept. Few ever have. I will not forget the wet one.",
   "keth_fed_door": "[calm, ancient, breathy, warm] You fed me, and now you open the door. I will not forget the wet one.",
-  "keth_welcome": "[calm, ancient, breathy] You came back. Most do not."
+  "keth_welcome": "[calm, ancient, breathy] You came back. Most do not.",
+  "okafor_scrawl": "[quiet, focused] I slice the growth with the shard. [hushed, reading slowly] Beneath, scratched in a shaking human hand: \"M. Okafor. Relay crew. Day three. The tall one watches the monitors.\" [low] The growth closes over it again. [softly] Somebody else was here. Somebody with a name.",
+  "okafor_morgue_hand": "[low, sober] Okafor. The name in the lab wall. Day three was as far as he got. [quiet, noticing] His left hand is still curled shut around something.",
+  "okafor_morgue_further": "[low, sober] Okafor. The name in the lab wall. Day three was as far as he got. [quiet, resolute] I'll get further. For both of us.",
+  "shaft_bones_okafor": "[quiet, somber] Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. [low] Not Okafor: he never got this far. Somebody before him, then, and somebody before them. [softly] I turn his ring over in my pocket. [quiet, resolute] Day seven is mine, and I'm not stopping here.",
+  "patrol_warn_stasis_v2": "[urgent, low] A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. [tense whisper] Out of its way, or back into my pod."
 }

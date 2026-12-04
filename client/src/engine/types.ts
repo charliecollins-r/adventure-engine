@@ -236,6 +236,11 @@ export interface Setting {
    *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
    *  look, move, hand and talk (and back to auto). Default false. See SCENARIO_SCHEMA → Setting. */
   simple_verbs?: boolean;
+  /** Walking views: the default look range for every object (game units, 960x720, at the hero's full size). A Look
+   *  on a thing farther than this from his feet walks him toward it until he is in range, then the look runs.
+   *  Absent or false = off (look from anywhere). A view's `look_range` and an object's own win over it. Exits,
+   *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See SCENARIO_SCHEMA → Look range. */
+  look_range?: number | false;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -484,9 +489,26 @@ export interface IntroCamera {
 }
 
 /** One shot of the intro cinematic. */
+/** A cutscene scene shown as a security feed: a room of the game, live, through the CCTV look (view.cctv's
+ *  picture: its painting, its visible sprites and any patrol in it now, graded). The scene's own sprites (someone
+ *  walking through the room) are drawn over it, and its lines, sounds and timing work as in any scene. */
+export interface CutsceneFeed {
+  /** The room the camera watches (a view id). */
+  view: string;
+  /** The grade, a CSS filter. Default: the CCTV green (the same as view.cctv). */
+  filter?: string;
+  /** A camera caption in the corner ("CAM 2 · STASIS HOLD"). */
+  label?: string;
+  /** false: the painting only, without the room's own sprites and patrols. Default true. */
+  sprites?: boolean;
+}
+
 export interface IntroScene {
   /** Painted background (any 16:9 size). Omit for black, where lines are shown large and centred. */
   background?: string;
+  /** Instead of a painting: a room of the game, live, through the CCTV look (see CutsceneFeed). Lines show as
+   *  subtitles, as over a background. */
+  feed?: CutsceneFeed;
   camera?: IntroCamera;
   sprites?: IntroSprite[];
   ambient_lighting?: AmbientLighting;
@@ -553,6 +575,8 @@ export interface View {
    *  Each pool here wins over the scenario's for clicks in this view. A view with `self` lines also answers a click
    *  on the player character there, even when a hotspot sits behind him (and during a prologue). */
   fallbacks?: Fallbacks;
+  /** This view's default look range (game units), over setting.look_range; false = look from anywhere here. */
+  look_range?: number | false;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -791,7 +815,6 @@ export interface Effect {
   /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
   celebrate?: boolean;
   messages?: string[];
-  visible?: boolean;
   when?: Condition[];
   /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse: effects when the
    *  route ends (after its `seconds`). */
@@ -856,8 +879,13 @@ export interface Effect {
    *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
   interrupt?: boolean;
   /** message: who says the line. The "box" subtitle style names them at the top left of the talk box (a portrait's
-   *  `name` is used when this is unset). */
+   *  `name` is used when this is unset). A line with a `speaker` (or a `portrait`) other than `character.name` is
+   *  someone else's: the player's mouth stays still on it. */
   speaker?: string;
+  /** message with a voice: whether the player's mouth moves while it plays, overriding the rule (true: it moves;
+   *  false: it stays still, e.g. a clip where he narrates and someone else speaks). Default: it moves when the line is
+   *  his (no `speaker` or `portrait` naming someone else) and said out loud (`spoken`, or `character.lip_sync: "always"`). */
+  lip_sync?: boolean;
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
@@ -1001,6 +1029,10 @@ export interface ScenarioObject {
   interactions: Interaction[];
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
+  /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
+   *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
+   *  over view.look_range and setting.look_range. See SCENARIO_SCHEMA → Look range. */
+  look_range?: number | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */
@@ -1026,6 +1058,17 @@ export interface ScreenFeed {
   opacity?: number;
   /** Only while these hold (e.g. once the cameras are powered). Default: always. */
   when?: Condition[];
+  /** How the screen comes on when `when` starts to hold while the player is in the room: a bright line opens into
+   *  static, then the picture fades in. A screen already on when he walks in just shows. Default: it simply appears. */
+  power_on?: ScreenPowerOn;
+}
+
+/** screen_feed.power_on: a dark screen warming up, like an old CRT. */
+export interface ScreenPowerOn {
+  /** The whole warm-up, line to picture, in seconds. Default 1.4. */
+  seconds?: number;
+  /** A sprite sheet of static (frames across one row), e.g. the cctv `static`. Default: a plain grey snow. */
+  static?: { file: string; columns?: number };
 }
 
 export interface ItemExamine {
@@ -1266,6 +1309,9 @@ export interface CharacterShadow {
 
 export interface CharacterConfig {
   sprite_sets: Record<string, SpriteSet>;
+  /** The player character's name, as `message.speaker` (or a portrait's `name`) gives it on his own lines. Lines
+   *  whose speaker is anyone else never move his mouth. */
+  name?: string;
   frame_width: number;
   frame_height: number;
   scale?: number;
@@ -1295,7 +1341,8 @@ export interface CharacterConfig {
   walk_pulse?: number;
   /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
    *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
-   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. */
+   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a
+   *  line someone else says (a `speaker` or `portrait` that isn't `name`) never moves it; `message.lip_sync` overrides. */
   lip_sync?: 'spoken' | 'always';
 }
 

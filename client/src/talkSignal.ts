@@ -27,6 +27,34 @@ export function isSpoken(text: string | undefined, spoken?: boolean): boolean {
   return !!text && /["“”]/.test(text);
 }
 
+/** A voiced line, as far as lip movement cares (a message effect, or any {text, voice} line). */
+export interface MouthLine {
+  text?: string;
+  spoken?: boolean;
+  speaker?: string;
+  portrait?: string | { name?: string };
+  style?: string;
+  lip_sync?: boolean;
+}
+
+/**
+ * Does the player character's mouth move while this line's voice plays? Only for his own lines:
+ * - `lip_sync: true/false` on the line decides outright;
+ * - radio and telepathic lines never move it;
+ * - a line someone else says (a `speaker`, else a `portrait`, that isn't the hero's `name`) never moves it;
+ * - otherwise `lip_sync: "always"` moves it on every line, and the default ("spoken") only on lines said out loud.
+ */
+export function heroMouthMoves(line: MouthLine, character?: { name?: string; lip_sync?: 'spoken' | 'always' }): boolean {
+  if (typeof line.lip_sync === 'boolean') return line.lip_sync;
+  if (line.style === 'radio' || line.style === 'telepathic') return false;
+  const hero = character?.name?.trim().toLowerCase();
+  const portrait = line.portrait;
+  const who = line.speaker ?? (portrait === undefined ? undefined : typeof portrait === 'string' ? '' : portrait.name ?? '');
+  if (who !== undefined && (!hero || who.trim().toLowerCase() !== hero)) return false;
+  if (character?.lip_sync === 'always') return true;
+  return isSpoken(line.text, line.spoken);
+}
+
 let stopCurrent: (() => void) | null = null;
 
 /**

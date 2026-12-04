@@ -65,7 +65,7 @@ wall_scratches = obj("wall_scratches", "Scratch Marks",
         ], when=[NHAS("ventilation_map")]),
         I("talk", M("\"Thanks,\" I tell whoever made these. They're too deep for fingernails, which raises questions.")),
         I("move", M("The scratches are cut into the wall itself. Whoever made them is long gone.")),
-    ])
+    ], look_range=130)
 
 vent_old_remains = obj("vent_old_remains", "Old Bones",
     "The scattered bones of someone who didn't make it through the shaft.",
@@ -73,10 +73,10 @@ vent_old_remains = obj("vent_old_remains", "Old Bones",
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.7, "width": 60, "height": 10},
     sprite=sprite("sprites/vent_old_remains.png", 690, 423, scale=0.16),
     interactions=[
-        I("look", M("Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here."), when=[HAS("wedding_ring")]),
+        I("look", M("Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here.", voice=VO("shaft_bones_okafor")), when=[HAS("wedding_ring")]),
         I("look", M("Old, dry bones, scraps of pod-stuff, and one finger worn down to the knuckle. Whoever drew the map on these walls, I think I'm sitting next to them.")),
         I("talk", M("\"I'll make it,\" I tell the bones. They're polite enough not to mention how many have said that.")),
-    ])
+    ], look_range=150)
 
 vent_maintenance_hatch = obj("vent_maintenance_hatch", "Maintenance Hatch",
     "A sealed maintenance panel in the shaft wall.",
@@ -86,7 +86,7 @@ vent_maintenance_hatch = obj("vent_maintenance_hatch", "Maintenance Hatch",
         I("look", M("A maintenance hatch, its organic rivets calcified shut. Through its little window: a tangle of pumping veins and nerve-like fibres."), when=[ST("vent_maintenance_hatch", "sealed")]),
         I("hand", M("The rivets flex but hold; they've fused over time. I'd need something sharp to pry them loose."), when=[ST("vent_maintenance_hatch", "sealed")]),
         I("talk", M("I knock. A hollow echo: there's space behind it.")),
-    ])
+    ], look_range=150)
 
 nav_act1_ventilation_shaft_to_act1_containment_corridor = obj("nav_act1_ventilation_shaft_to_act1_containment_corridor", "Back to Corridor",
     "The shaft opening leads back up to the containment corridor.",

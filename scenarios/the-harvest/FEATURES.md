@@ -55,7 +55,7 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | --- | --- | --- | --- |
 | On the first visit he turns, the monitors wake, the camera pushes in | event `curator_glimpse` (`set_flag curator_glimpsed`, then a `sequence` with `in_view`: `set_character facing`, `camera_zoom`, `play_cutscene`) | Events; Effects → Effect Types (`sequence`, `camera_zoom`) | `first_floor/shared.py` |
 | Back from the feeds, Relay Control breaks through, still counting stars, one short | event `relay_payoff` (`sequence`: the squelch, a `radio` line, his reply) | Events; Effects → Effect Types (`message` `style`) | `first_floor/shared.py` |
-| The CCTV cutscene of the Curator at his empty pod | `setting.cutscenes.curator_glimpse` (played by the same event) | Cutscenes and a playable prologue | `first_floor/game.py`; feed art `build_glimpse_feed.py`, Curator `build_curator_sheet.py` |
+| The CCTV cutscene of the Curator at his empty pod | `setting.cutscenes.curator_glimpse` (played by the same event) | Cutscenes and a playable prologue | `first_floor/game.py`: the scene's `feed` shows `act1_stasis_hold` live through the CCTV look (no baked still), the Curator sprite walks over it in the same grade; Curator `build_curator_sheet.py` |
 | The three wall screens show their rooms live | objects `hub_screen_right`, `hub_screen_center`, `hub_screen_middle` → `screen_feed` (`view`, `focus`, `radius`, `filter`, `when`) | Security feeds (view.cctv) → `object.screen_feed` | `first_floor/security_hub.py`; glass boxes `build_hub_screens.py` (`hub_screens.json`) |
 | Hand on the console opens two/three live cameras with the drone crossing | view `act1_security_cctv` → `cctv` (`cameras`, `overlay`, `static`, `camera_flag`) | Security feeds (view.cctv) | `first_floor/security_hub.py` |
 | Every upstairs room pulses red while the hunt is on | `lighting_variants` on the first-floor views (`when` `curator_glimpsed` and not overridden; the override's strobe after) | Setting & Views → Views (`lighting_variants`) | `first_floor/security_hub.py` |
@@ -81,8 +81,9 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | His mouth follows his voice on the first floor | sprite set `idle` → `"talk": "talk"` (sheet `sprites/character_talk.png`) | Character Sprite | `build_talk_sheet.py` |
-| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | `apply_voice_pass.py` (text), `install_voice_takes.py` (clips) |
-| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | `wire_death_sounds.py` |
+| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `build_intro_v2.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
+| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` on the first floor, `DEATH_SOUNDS` in `build_vent_maze_v6.py` (`advkit.wiring.with_death_sound`: only a recorded clip, else the generic sting) |
+| Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `GUT_STEPS` in `build_vent_maze_v6.py` (`advkit.wiring.set_footsteps`), `SOFT_STEPS` in `first_floor/_kit.py` |
 | Every line kept in a journal (☰ → Journal, J) | `setting.journal` (default on) | Journal | engine |
 
 Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` and `vent_story_v6.py`; design in

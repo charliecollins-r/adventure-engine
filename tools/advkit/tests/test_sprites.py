@@ -1,6 +1,7 @@
 """Synthetic sheets (NumPy-drawn figures on #0000FF) through the sprite pipeline."""
 import os, tempfile, unittest
 import numpy as np
+from PIL import Image
 try:
     from . import _path  # noqa: F401
 except ImportError:
@@ -365,3 +366,104 @@ class Decal(unittest.TestCase):
         far, near = solid[1].sum(), solid[-2].sum()
         self.assertTrue(abs(far - 40) <= 3 and abs(near - 78) <= 4, (far, near))
         self.assertEqual(set(np.unique(out[..., 3])) - {0, 255}, set())    # nearest: no averaged alpha
+
+
+def face(h, w, cx, cy, s=1.0, mouth_open=0):
+    """A drawn face (RGBA float): skin oval, two eyes, a nose and a mouth that opens by `mouth_open` px."""
+    a = np.zeros((h, w, 4)); a[..., 3] = 255; a[..., :3] = (40, 60, 90)
+    yy, xx = np.mgrid[0:h, 0:w]
+    a[((xx - cx) / (50 * s)) ** 2 + ((yy - cy) / (70 * s)) ** 2 <= 1, :3] = (230, 190, 160)
+    for ex in (-18, 18):
+        a[((xx - cx - ex * s) / (7 * s)) ** 2 + ((yy - cy + 25 * s) / (5 * s)) ** 2 <= 1, :3] = (30, 20, 20)
+    a[(abs(xx - cx) <= 3 * s) & (yy >= cy - 15 * s) & (yy <= cy - 2 * s), :3] = (190, 140, 120)
+    a[(abs(xx - cx) <= 12 * s) & (yy >= cy + 18 * s) & (yy <= cy + 20 * s + mouth_open * s), :3] = (120, 30, 40)
+    return a
+
+
+class MouthBlending(unittest.TestCase):
+    def setUp(self):
+        self.base = face(200, 160, 80, 90)
+        # generated talking frames: a slightly bigger head, shifted, each with a different mouth
+        self.talk = [face(230, 190, 100, 110, s=1.1, mouth_open=k) for k in (8, 3, 5)]
+        self.mouth = (80, 109)
+
+    def test_only_the_mouth_moves(self):
+        frames, matches = S.blend_mouths(self.base, self.talk, self.mouth, radius=(20, 12), offset=(0, 0),
+                                         box=(40, 50, 120, 85), order=[None, 1, 2, 0])
+        self.assertEqual(len(frames), 4)
+        np.testing.assert_array_equal(frames[0], self.base)        # None: the base itself
+        for v, s in matches:
+            self.assertGreater(v, 0.9); self.assertAlmostEqual(s, 1 / 1.1, delta=0.05)
+        far = np.ones(self.base.shape[:2], bool); far[85:135, 50:110] = False
+        dark = lambda f: (f[100:135, 70:90, 0] < 160).sum()        # open mouth: more dark-red pixels
+        self.assertGreater(dark(frames[3]), dark(frames[1]))      # mouth_open 8 > 3
+        self.assertGreater(dark(frames[2]), dark(frames[1]))      # 5 > 3
+        for f in frames[1:]:
+            np.testing.assert_array_equal(f[far], self.base[far])  # the eyes, the outline: untouched
+
+    def test_onto_another_pose_sheet(self):
+        frames, _ = S.blend_mouths(self.base, self.talk, self.mouth, radius=(20, 12), offset=(0, 0),
+                                   box=(40, 50, 120, 85))
+        # a sitting sheet: the same face drawn smaller in 3 columns
+        cell = face(160, 130, 60, 70, s=0.9)
+        sheet = np.concatenate([cell] * 3, 1)
+        rows, score, scale = S.mouths_onto(sheet, 3, self.base, frames[1:], self.mouth, radius=(20, 12),
+                                           offset=(0, 0), box=(40, 50, 120, 85))
+        self.assertEqual(len(rows), 4)
+        self.assertGreater(score, 0.9); self.assertAlmostEqual(scale, 0.9, delta=0.03)
+        np.testing.assert_array_equal(rows[0], sheet)
+        for c in range(3):                                        # the open mouth lands in every column
+            w = 130
+            self.assertGreater((rows[1][82:100, c * w + 50:c * w + 70, 0] < 160).sum(),
+                               (sheet[82:100, c * w + 50:c * w + 70, 0] < 160).sum())
+
+    def test_face_box_and_mask(self):
+        self.assertEqual(S.face_box((150, 150)), (90, 75, 210, 135))
+        m = S.mouth_mask((40, 60), (30, 20), (10, 5))
+        self.assertEqual(m.shape, (40, 60, 1))
+        self.assertEqual(m[20, 30, 0], 1.0); self.assertEqual(m[0, 0, 0], 0.0)
+
+
+class IdleLife(unittest.TestCase):
+    def painting(self):
+        p = np.zeros((60, 80, 3), np.uint8); p[...] = (30, 30, 40)
+        p[10:20, 10:30] = (200, 160, 60)              # a lamp
+        return p
+
+    def test_pulse_starts_seamless_and_breathes(self):
+        fr = S.pulse(self.painting(), (5, 5, 35, 25), frames=8, amount=0.2)
+        self.assertEqual(len(fr), 8)
+        lamp = fr[0][5:15, 5:25]
+        self.assertTrue((lamp[..., :3] == (200, 160, 60)).all() and (lamp[..., 3] == 255).all())
+        self.assertEqual(fr[0][0, 0, 3], 0)           # the dark wall is left to the painting
+        self.assertGreater(fr[2][10, 10, 0], 200); self.assertLess(fr[6][10, 10, 0], 200)
+        self.assertEqual(len(np.unique(fr[2][5:15, 5:25, :3].reshape(-1, 3), axis=0)), 1)   # flat stays flat
+
+    def test_flicker_follows_the_pattern(self):
+        fr = S.flicker(self.painting(), (5, 5, 35, 25), pattern="maz", amount=1.0)
+        self.assertEqual(len(fr), 3)
+        self.assertEqual(tuple(fr[0][10, 10, :3]), (200, 160, 60))
+        self.assertEqual(tuple(fr[1][10, 10, :3]), (0, 0, 0))
+        self.assertEqual(fr[2][10, 10, 0], 255)
+
+    def test_drip_and_motes(self):
+        fr = S.drip(40, frames=16)
+        self.assertEqual(len(fr), 16); self.assertEqual(fr[0].shape, (40, 9, 4))
+        ys = [np.nonzero(f[..., 3])[0].max() for f in fr[9:14]]
+        self.assertEqual(ys, sorted(ys))                # falling down
+        self.assertTrue(fr[-1][-1, 4, 3])               # the splash on the floor row
+        m1, m2 = S.motes((30, 40), seed=3), S.motes((30, 40), seed=3)
+        self.assertTrue(all(np.array_equal(a, b) for a, b in zip(m1, m2)))
+        self.assertTrue(all(0 < (f[..., 3] > 0).sum() <= 7 for f in m1))
+
+    def test_idle_sheet(self):
+        fr = S.drip(40, frames=4)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "drip.png")
+            spr, pos = S.idle_sheet(fr, out, (100, 50), (480, 270), frame_rate=8, file="sprites/drip.png",
+                                    pass_through=True)
+            self.assertEqual(Image.open(out).size, (36, 40))
+        self.assertEqual(spr["file"], "sprites/drip.png"); self.assertEqual(spr["scale"], 2.0)
+        self.assertEqual((spr["columns"], spr["frame_width"], spr["frame_height"]), (4, 9, 40))
+        self.assertTrue(spr["pass_through"])
+        self.assertEqual(pos, (209.0, 240.0))           # (100 + 4.5) * 2, (50 + 40) * 720 / 270

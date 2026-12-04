@@ -43,7 +43,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,500 build-script lines written by a person"
+        "label": "of ~2,400 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -1459,9 +1459,11 @@
         }
       ],
       "walk_to": {
-        "x": 160,
-        "y": 648
-      }
+        "x": 285,
+        "y": 530,
+        "facing": "left"
+      },
+      "look_range": 160
     },
     {
       "id": "rocking_horse",
@@ -1770,11 +1772,49 @@
                     {
                       "type": "message",
                       "text": "Biscuit opens one eye, looks at me, and closes it again. Very slowly."
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.0,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "biscuit_loaf"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "biscuit_peek"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.3,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/mrrp.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "biscuit_loaf"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "biscuit_peek"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -1987,7 +2027,8 @@
       "walk_to": {
         "x": 470,
         "y": 627
-      }
+      },
+      "look_range": 110
     },
     {
       "id": "toy_chest",
@@ -2236,7 +2277,8 @@
       "walk_to": {
         "x": 275,
         "y": 566
-      }
+      },
+      "look_range": 100
     },
     {
       "id": "biscuit_cat",
@@ -2602,7 +2644,8 @@
       "walk_to": {
         "x": 732,
         "y": 598
-      }
+      },
+      "look_range": 200
     },
     {
       "id": "lantern",
@@ -4160,9 +4203,9 @@
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
-        "columns": 5,
+        "columns": 6,
         "rows": 1,
-        "frame_rate": 7,
+        "frame_rate": 7.5,
         "directions": [
           "right"
         ],
@@ -4205,7 +4248,7 @@
       "opacity": 0.85,
       "offset_y": -4
     },
-    "walk_speed": 140,
+    "walk_speed": 130,
     "lip_sync": "always",
     "footsteps": {
       "sounds": [

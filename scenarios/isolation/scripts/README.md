@@ -19,7 +19,7 @@ file and exits 1. The fix is to change the script and rebuild (`make.py scenario
 walkthrough), never to hand-edit the generated file. Without a play log the walkthrough is compared step by step
 (the quoted lines come from a playthrough); with `PLAY_LOG=<play>/log.md` it is compared exactly.
 
-Steps (run in this order whatever order you name them): `art`, `audio`, `scenario`, `check`, `prove`, `play [dir]`.
+Steps (run in this order whatever order you name them): `art`, `audio`, `scenario`, `check`, `prove`, `pack`, `play [dir]`.
 Install first: `pip install -r scenarios/isolation/requirements.txt`, plus ffmpeg, Node 20+ and (for `play`)
 Playwright with Chromium.
 
@@ -36,6 +36,7 @@ Playwright with Chromium.
 | art | `build_people.py` | `sprites/raw/preacher_raw`, `faces_raw` | Preacher in the yard, the faces at the door window |
 | art | `build_props.py` | `sprites/raw/*` (props, people, icons) | Dunleavy behind the gate, the camera, drone, sock, tray, shower fan and drips, shelf items, the chow hall people, `items/*.png` icons |
 | art | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
+| art | `build_idle_life.py` | `backgrounds/cell_night.webp` (the door gap's own pixels) | idle life drawn by code from the rooms' colours, one sprite pixel per game pixel: `sprites/cell_dust.png` (dust in the window light), `cell_moth.png` (a moth at the bulb, by day), `door_gap.png` (the line under the door at night, darkened by boots going past), `chase_steam.png`, `chase_drip.png`, `chase_glow.png` (the tunnel's steam, a drip, the boiler glow in the dark); prints each anchor |
 | art | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
 | (kept, not built) | none | `backgrounds/raw/window_day_try1.webp` and `window_day_try2.webp` (the owner's first two window close-ups: a wide barred window, then an outline drawn over it; kept as the record of what didn't work), `backgrounds/raw/ref_slit_window_in_cell.png` and `ref_door_window_in_cell.png` (the real slit and door window cropped from `cell_day`, for the prompts) | Not read by any script and not in the game: only `*_raw.webp` names are built. |
 | (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
@@ -45,7 +46,8 @@ Playwright with Chromium.
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
-| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, 0 soft-locked (the first four stop at the 15 M cap; see `design.md` → Proof) |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
+| pack | `tools/pack-scenario.mjs --compact-audio --budget 24` | the scenario folder | `packages/isolation.zip` (about 21 MB: voices re-encoded mono 64 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
 ## Proving it can be finished
@@ -54,13 +56,13 @@ The whole game is too big for one search (time, not memory, is the limit now), s
 `setting.dev_skip` shortcuts, in one command (`make.py prove`):
 
 ```bash
-node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 3000000 --jobs 3
 ```
 
 The segments run in play order (the start → 4: met Preacher → 2: kite read → 1: plan sent → 5: shower-day night → 0: drop
 day, Dunleavy paid → the win), each from one shortcut to the state the next one sets (`--goal skip:N`), the last to the
 win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
-after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026), 15 M cap: 0 soft-locked states in every segment. Exhaustive: shower-day night → drop day (2.5 M states) and drop day → the win (0.77 M states, 19 steps). Bounded, not proved (capped at 15 M with the goal reached): the start → met Preacher, met Preacher → kite read, kite read → plan sent, plan sent → shower-day night. The day loop keeps them open: a segment holds every state in which its goal is not yet met, and the player can put the next step off for days while doing everything else (agent guide → "A day loop needs more than shortcuts").
+after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026, 3 M cap, 45 minutes with three at a time): every segment exhaustive, 0 soft-locked: the start → met Preacher 1.81 M states, → kite read 1.82 M, → plan sent 1.72 M, → shower-day night 0.82 M, → drop day 65 k, → the win 37.5 k (6.26 M states and 7,134 s of search in all; the biggest segment peaked at 1.48 GB). The search's exact reductions (folded first-time flags and first lines, inlined dialogues) keep the day loop's free branches from multiplying, so the 3 M cap only catches a change that blows the search up.
 
 If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.

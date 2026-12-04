@@ -83,7 +83,7 @@ personal_log_crystal = obj("personal_log_crystal", "Misplaced Data Crystal",
         ], when=[NHAS("data_crystal_personal_log")]),
         I("talk", M("\"Someone was here before me.\" The crystal pulses faintly, as if eager to talk.")),
         I("move", M("It's small enough to carry, if I can get it out of its slot.")),
-    ])
+    ], look_range=140)
 
 reading_device = obj("reading_device", "Crystal Reading Device",
     "A pedestal reader for data crystals that projects them as holograms.",

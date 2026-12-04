@@ -2,7 +2,8 @@
 //   node --test tools/test/lint.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -187,4 +188,134 @@ test('the validator runs the lint checks and still passes a clean fixture', () =
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /unknown key "walkarea" on view.*did you mean "walk_area"/);
   assert.match(r.stdout, /exit\(s\) take you through on hand only/);
+});
+
+// --showcase runs the media checks as part of the gate: a pixel-art painting that is not drawn in whole game pixels
+// is an error (it once shipped past a green validator: Isolation's ending marsh, 64% flat blocks)
+test('--showcase: a soft pixel-art painting is an error', () => {
+  const d = mkdtempSync(join(tmpdir(), 'showcase-'));
+  // a 32x24 painting for a 16x12 game: a smooth gradient (soft) fails, hard 2x2 blocks pass
+  const mk = (name, soft) => spawnSync('python3', ['-c', `
+from PIL import Image
+im = Image.new('RGB', (32, 24))
+for y in range(24):
+    for x in range(32):
+        im.putpixel((x, y), ((x * 8) % 256, (y * 10) % 256, 90) if ${soft ? 'True' : 'False'} else (((x // 2) * 16) % 256, ((y // 2) * 20) % 256, 90))
+im.save('${join(d, name)}')
+`], { encoding: 'utf8' });
+  mk('soft.png', true); mk('hard.png', false);
+  const sc = clone(BASE);
+  sc.setting.pixel_art = { width: 16, height: 12 };
+  sc.views[0].background_file = 'soft.png'; sc.views[1].background_file = 'hard.png';
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase'], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+showcase: pixel art not crisp: soft\.png/);
+  assert.doesNotMatch(r.stdout, /not crisp: hard\.png/);
+  assert.equal(r.status, 1);
+  const quick = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase', '--no-media'], { encoding: 'utf8' });
+  assert.doesNotMatch(quick.stdout, /not crisp/);
+});
+
+test('speaker-portraits: a speaker with no portrait, or with one on some lines only, in a game that shows portraits', async () => {
+  const sp = await import('../lint/speaker-portraits.mjs');
+  const sc = clone(BASE);
+  const say = (speaker, portrait) => ({ type: 'message', text: 'Hm.', speaker, ...(portrait ? { portrait: { image: 'p.png', name: speaker } } : {}) });
+  sc.objects.push(obj('slot', [
+    { verb: 'talk', when: [], then: [say('Preacher', true), say('Shoes', true), say('Shoes', false), say('Ruiz', false), say('Gus', false)] },
+  ]));
+  let ws = sp.check(sc);
+  assert.ok(has(ws, /Shoes speaks 1 of 2 lines with no portrait/));
+  assert.ok(has(ws, /Ruiz speaks 1 line\(s\) with no portrait while Preacher, Shoes have one/));
+  assert.ok(!has(ws, /Preacher/) || !has(ws, /^portraits: Preacher/));
+  sc.metadata.lint = { no_portrait: ['Gus', 'Ruiz'] };
+  ws = sp.check(sc);
+  assert.ok(!has(ws, /Gus|Ruiz speaks/));
+  // a game with no portraits at all says nothing
+  sc.objects.at(-1).interactions[0].then = [say('Ruiz', false), say('Shoes', false)];
+  assert.deepEqual(sp.check(sc), []);
+});
+
+test('the showcase checklist passes what a showcase has and fails what it lacks', async () => {
+  const { checklist, format } = await import('../lint/showcase-checklist.mjs');
+  const room = { views: [{ id: 'attic', objects: ['cat'] }], phases: [{ id: 'p', on_enter: [] }], setting: {}, metadata: {}, character: {},
+    objects: [{ id: 'cat', sprite: { file: 'cat.png', columns: 4 }, interactions: [{ verb: 'hand', then: [{ type: 'message', text: 'Soft.' }] }] }] };
+  const rows = checklist(room, { dir: tmpdir() });
+  const st = (re) => rows.find((r) => re.test(r.item))?.status;
+  assert.equal(st(/Hand on an animated sprite/), 'fail');
+  assert.equal(st(/drops the player into the room/), 'fail');
+  assert.ok(rows.some((r) => r.status === 'manual'));
+  room.objects[0].interactions[0].then.push({ type: 'play_sound', sound: 'purr' });
+  room.setting.wake = { fade_seconds: 2 };
+  room.phases[0].on_enter = [{ type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'Hi', voice: 'a.mp3' }] }, { after_voice: true, effects: [] }] }];
+  const again = checklist(room, { dir: tmpdir() });
+  const st2 = (re) => again.find((r) => re.test(r.item))?.status;
+  assert.equal(st2(/Hand on an animated sprite/), 'pass');
+  assert.equal(st2(/drops the player/), 'pass');
+  assert.equal(st2(/beat by beat/), 'pass');
+  assert.match(format(again)[0], /Showcase checklist .* pass, .* fail, .* to check by eye/);
+});
+
+test('sprite-light: a bright sprite in a dark room warns until the room lights it (sprite_filter)', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/sprite-light.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'sprite-light-'));
+  mkdirSync(join(dir, 'backgrounds')); mkdirSync(join(dir, 'sprites'));
+  const png = (w, h, draw) => { const c = createCanvas(w, h); draw(c.getContext('2d')); return c.toBuffer('image/png'); };
+  writeFileSync(join(dir, 'backgrounds', 'cell.png'), png(960, 720, (g) => { g.fillStyle = '#202020'; g.fillRect(0, 0, 960, 720); }));
+  writeFileSync(join(dir, 'sprites', 'guard.png'), png(60, 120, (g) => { g.fillStyle = '#e8d0b0'; g.fillRect(5, 5, 50, 110); }));
+  const s = { views: [{ id: 'cell', background_file: 'backgrounds/cell.png', objects: ['guard'] }],
+    objects: [{ id: 'guard', position: { x: 480, y: 500 }, sprite: { file: 'sprites/guard.png', frame_width: 60, frame_height: 120, columns: 1, rows: 1, scale: 1 } }] };
+  const file = join(dir, 'scenario.json');
+  writeFileSync(file, JSON.stringify(s));
+  const w = check(s, { file });
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.match(w[0], /guard .* is brighter than the painting behind it in 1 view/);
+  s.views[0].sprite_filter = 'brightness(0.2)';
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+  s.views[0].sprite_filter = undefined; s.objects[0].sprite.filter = 'none';   // a lamp: lit by itself
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
+
+test('a cutscene feed must show a room that exists', () => {
+  const d = mkdtempSync(join(tmpdir(), 'feed-'));
+  const sc = clone(BASE);
+  sc.setting.cutscenes = { glimpse: [{ feed: { view: sc.views[0].id, label: 'CAM 1' }, hold: 2, lines: [{ text: 'Something moves.' }] }],
+    bad: [{ feed: { view: 'no_such_room' }, hold: 2, lines: [{ text: 'Static.' }] }] };
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+cutscene bad scene #1: feed shows unknown view "no_such_room"/);
+  assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
+});
+
+test('look range: quiet until used; then a small detail with no range, a big thing that inherits one, an ignored range', async () => {
+  const { check } = await import('../lint/look-range.mjs');
+  const look = [{ verb: 'look', when: [], then: [{ type: 'message', text: 'x' }] }];
+  const o = (id, w, h, extra = {}) => ({ id, position: { x: 100, y: 100 }, size: { width: w, height: h }, interactions: look, ...extra });
+  const s = (setting = {}, objs = {}) => ({
+    setting: { initial_view: 'hall', ...setting },
+    views: [
+      { id: 'hall', objects: ['label', 'window', 'door', 'crate'], character: { x: 100, y: 600 }, walk_area: { floor: [[0, 500], [960, 500], [960, 720], [0, 720]] } },
+      { id: 'closeup', objects: ['dial'] },
+    ],
+    objects: [
+      o('label', 30, 20, objs.label), o('window', 400, 300, objs.window), o('crate', 120, 100),
+      o('door', 40, 40, { interactions: [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'closeup' }] }], ...objs.door }),
+      o('dial', 20, 20, objs.dial),
+    ],
+  });
+  assert.deepEqual(check(s()), []);                                                      // never mentioned: quiet
+  const perObject = check(s({}, { window: { look_range: false } }));                      // opted in, no default
+  assert.equal(perObject.length, 1);
+  assert.match(perObject[0], /small detail.*label \(hall, 30x20\)/);
+  assert.doesNotMatch(perObject[0], /door|dial/);                                       // exits and close-ups are exempt
+  const withDefault = check(s({ look_range: 200 }));
+  assert.equal(withDefault.length, 1);
+  assert.match(withDefault[0], /big thing.*window \(hall, 400x300, inherits 200\)/);
+  assert.deepEqual(check(s({ look_range: 200 }, { window: { look_range: false } })), []); // everything said: quiet
+  const ignored = check(s({ look_range: 200 }, { window: { look_range: false }, door: { look_range: 100 }, dial: { look_range: 100 } }));
+  assert.equal(ignored.length, 1);
+  assert.match(ignored[0], /ignores look_range on door \(an exit\), dial \(shown only in views that don't walk\)/);
 });

@@ -12,8 +12,9 @@ Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Pla
 
 | Tool | Command | Writes |
 | --- | --- | --- |
-| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors |
-| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors (a step that leaves two heroes on screen, the character and a pose of his or two poses, is one) |
+| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; `--strict`: a death, pose or win stop with no `expect` fails) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `footsteps.cjs` | `node tools/playthrough/footsteps.cjs <id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--viewport WxH] [--base url]` (default: the start view, the clear floor points furthest left and right, 3 crossings, 1920x1080 full screen; picks the Move verb in games without `simple_verbs`) | `<out-dir>/footsteps.md` (every step sound: time, the walk frame painted with it, units since the last step; the footfall against the drawn height) and `plant-<frame>-<n>.png`, default out-dir `playthrough-out/<id>/footsteps`; exits 1 if a step lands off frame 0 or `columns/2`, or none plays |
 | `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
 | `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind |
 | `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `scenarios/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
@@ -51,7 +52,7 @@ On any step: `"wait"` (ms after it before the state is read, default 900; poses 
 `"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
 A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
 counted; a death stops the run. If the page reloads mid-run (the dev server hot-reloads when another file in
-`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again.
+`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again. Before every step (the first one too) `play.cjs` waits until a player could act: no line holding the picture with `lock_input`, no timed line waiting its turn, no walk, traverse or cinematic, for 300 ms running (an opening's locked sequence can start a moment after load).
 
 ```json
 [
@@ -74,15 +75,18 @@ steps, and takes one screenshot named after the stop.
 | --- | --- |
 | `name` | the screenshot's file name (`<name>.png`) |
 | `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
-| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose) |
+| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose); their sounds and voices start at once, as after a click (`window.__playPending`), so a line timed after a voice (`after_voice`, a queued line) lands when it does in the game |
 | `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
 | `advance` | seconds to run the game clock first |
 | `patrols` | `true` loads with patrols on |
 | `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
-| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids] }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture) |
-| `capture` | `"on_expect"`: shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the whole `wait` (a line or pose that comes and goes) |
+| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" \| "lose" \| true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture). A `line` must be said by the stop: one already on screen from the load is a miss. `heroes` counts the character (unless he hides) plus every pose of his that shows (`start_hiding` objects, `play_pose` steps, and visible objects whose id matches `hero_match` or `--hero-match`): `1` catches a double hero. Every `pose` and `visible` id that has a sprite must also be drawn in the shot (in the page, inside the window, not see-through): an object the engine shows but the screen doesn't is a miss |
+| `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one the tour warns; with `--strict` it is a step error |
+| `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |
+| `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"` or `"game_over"` (the end card), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
+| `capture` | `"on_expect"`: shoot as soon as `expect` holds instead of after the whole `wait` (a line or pose that comes and goes): the game is paused from before the stop's steps and stepped 100 ms of game time at a time, checked after each step, up to `wait`, so no moment of 100 ms or more is missed however slow the machine (`wait_for` steps it too; not with `until_end_card`) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 
 ```json
@@ -94,6 +98,12 @@ steps, and takes one screenshot named after the stop.
     "steps": [{ "do": "interact", "obj": "yard_gate", "verb": "hand" }] }
 ]
 ```
+
+The tour runs the game on Playwright's clock (`page.clock`, at real speed) and pauses it for each shot: `expect`, the
+screenshot and the drawn-sprite check all see the same frozen moment. A screenshot takes half a second or more on a
+busy machine, longer than a short pose step (Tilly's climb into the armchair lasts 0.75 s), so a check made after a
+running-game shot used to fail on a pose the picture did show. Sounds and voices play in real time whatever the clock
+does, so a line timed after a voice can land a little early in game time on an `on_expect` stop.
 
 Cover every view, every state sprite and pose, every death and the win: the tour is what the Art and Sound Director
 judges, and anything not on it goes unseen.

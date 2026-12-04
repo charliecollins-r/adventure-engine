@@ -308,3 +308,33 @@ export function outlineProblems(poly: PointXY[]): string[] {
   }
   return out;
 }
+
+// ── look range (SCENARIO_SCHEMA → Look range) ─────────────────────────────────
+
+/** Floor distance from `a` to `b` in units at the hero's full size: the straight-line distance divided by the
+ *  average depth scale at its two ends, so a step in the far part of a depth_scale room counts like one up front. */
+export function lookDistance(area: WalkArea, a: Pt, b: Pt): number {
+  const s = (depthScaleAt(area, a.y, a.x) + depthScaleAt(area, b.y, b.x)) / 2;
+  return dist(a, b) / Math.max(0.05, s);
+}
+
+/** Where a walk along `path` first comes within `range` of `stand` (lookDistance), sampled every 2 units and then
+ *  refined. The path's last point when it never does (the stand point is out of reach: he looks from as near as
+ *  he gets). The first point when he is already in range. */
+export function lookStop(area: WalkArea, path: Pt[], stand: Pt, range: number): Pt {
+  if (!path.length) return { ...stand };
+  const ok = (p: Pt) => lookDistance(area, p, stand) <= range;
+  if (ok(path[0])) return { ...path[0] };
+  const L = pathLength(path);
+  let prev = 0;
+  for (let d = 2; d < L + 2; d += 2) {
+    const at = Math.min(d, L);
+    if (ok(pointAlong(path, at).pt)) {
+      let lo = prev, hi = at;   // lo out of range, hi in range
+      for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (ok(pointAlong(path, mid).pt)) hi = mid; else lo = mid; }
+      return pointAlong(path, hi).pt;
+    }
+    prev = at;
+  }
+  return { ...path[path.length - 1] };
+}

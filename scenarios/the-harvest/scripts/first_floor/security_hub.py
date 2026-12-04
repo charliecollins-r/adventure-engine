@@ -96,6 +96,10 @@ act1_security_cctv = {
     ],
 }
 
+# The three big monitors are dark glass until the Curator sighting wakes them (hub_screens_on, set 2.2 s into
+# curator_glimpse in shared.py, with audio/crt_power_on.mp3): each warms up, a line, static, then its room live.
+SCREENS_POWER_ON = {"seconds": 1.4, "static": {"file": "sprites/feed_static.png", "columns": 4}}
+
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
 
 security_console = obj("security_console", "Security Console",
@@ -134,7 +138,7 @@ security_console = obj("security_console", "Security Console",
         I("move", M("It's cabled into the floor, and it's the only thing on this ship that's helped me. It stays.")),
         I("talk", M("I mutter the symbols on the display. A few keep recurring. Status codes, maybe. Or countdowns.")),
         I("use_item", M("No slot for it. The console wants a hand, not a card."), item="containment_key_card"),
-    ])
+    ], look_range=180)
 
 hub_screen_right = obj("hub_screen_right", "Right Monitor",
     "A monitor watching the corridor outside.",
@@ -145,11 +149,12 @@ hub_screen_right = obj("hub_screen_right", "Right Monitor",
         "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
-        "when": [F("curator_glimpsed")],
+        "when": [F("hub_screens_on")],
+        "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_containment_corridor"),
             M("The corridor outside, from a camera up near the ceiling. Every patrol has to come through there."),
@@ -170,11 +175,12 @@ hub_screen_center = obj("hub_screen_center", "Center Monitor",
         "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
-        "when": [F("curator_glimpsed")],
+        "when": [F("hub_screens_on")],
+        "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_stasis_hold"),
             M("The hall I woke up in, live. My pod's still hanging open. From up here it looks even less like home."),
@@ -195,11 +201,12 @@ hub_screen_middle = obj("hub_screen_middle", "Middle Monitor",
         "radius": "22%",
         "opacity": 1,
         "filter": "grayscale(1) sepia(1) hue-rotate(130deg) saturate(2.2) brightness(1.05) contrast(1.1)",
-        "when": [F("curator_glimpsed")],
+        "when": [F("hub_screens_on")],
+        "power_on": SCREENS_POWER_ON,
     },
     interactions=[
-        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
-        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("curator_glimpsed"), NF("security_locks_overridden")]),
+        I("look", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
+        I("hand", M("Dark glass, for now. Something in the console behind it is clicking awake."), when=[NF("hub_screens_on"), NF("security_locks_overridden")]),
         I("look", [
             SF("cctv_camera", "act1_feeding_station"),
             M("The feeding room, live. The thing in the cage is still pacing."),
@@ -302,7 +309,7 @@ hub_override_button = obj("hub_override_button", "Emergency Override",
         I("talk", M("\"Big red button,\" I tell it, respectfully.")),
         I("use_item", M("No slot, no screw. It wants arming, not picking."), item="containment_key_card"),
         I("use_item", M("No slot, no screw. It wants arming, not picking."), item="surgical_probe"),
-    ])
+    ], look_range=220)
 
 key_card_drawer = obj("key_card_drawer", "Security Drawer",
     "A drawer grown into the wall beside the console, jammed half-open.",
@@ -328,7 +335,7 @@ key_card_drawer = obj("key_card_drawer", "Security Drawer",
         I("hand", M("I already have a key card. The rest are too high a clearance for me."), when=[HAS("containment_key_card")]),
         I("talk", M("A faint label over the slot: three glyphs and a clearance level. The lowest tier, if I'm reading it right.")),
         I("move", M("It slides on organic rails but won't come out. It's grown into the wall.")),
-    ])
+    ], look_range=140)
 
 overturned_chair = obj("overturned_chair", "Overturned Chair",
     "An overturned chair with a snapped leg.",

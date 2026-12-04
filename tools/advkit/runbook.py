@@ -1,0 +1,369 @@
+"""advkit.runbook: the owner's art and voice runbook, made from one declaration.
+
+Every ask of the owner must be complete the first time (CLAUDE.md, User Preferences): the pictures to attach
+embedded in the order to attach them, one copy-ready prompt, and what to do with the result. Masks and true-size
+references made by hand after the fact are why asks used to come in rounds. Here one declaration lists the asks; the
+runbook MAKES every mask and reference it needs, drops the steps that are done, gathers every unvoiced line into one
+batch of takes, and writes the runbook:
+
+    runbook.json (a scenario's scripts/)                 python3 tools/advkit/runbook.py scripts/runbook.json
+      -> masks (magenta boxes on a painting)             [--html out.html] [--md RUNBOOK.md] [--cards cards.json]
+      -> true-size references (advkit.refs)
+      -> RUNBOOK.md (pictures by relative path, for the repo), a self-contained HTML page (pictures embedded, a Copy
+         button on every prompt: publish it or send it), and dashboard improvement cards (the review JSON's shape)
+
+The declaration (paths are relative to the scenario folder, the folder the declaration's "root" names, default the
+declaration's parent's parent: scripts/runbook.json -> the scenario):
+
+    {"title": "Tilly: what's left for the owner",
+     "intro": "One paragraph: what these are for.",
+     "steps": [
+       {"id": "pet_pose", "kind": "picture", "title": "A kneel-and-pet pose for Biscuit",
+        "why": "Petting the cat: Tilly stands a step away with her hands behind her back.",
+        "tool": "Gemini",
+        "attach": [
+          {"label": "The attic painting (style)", "path": "backgrounds/attic.webp"},
+          {"label": "Tilly's true size beside the pouf", "path": "sprites/raw/ref_pet_biscuit.png",
+           "ref": {"view": "attic", "at": [738, 652], "layers": ["biscuit_loaf"], "crop": [600, 420, 960, 712]}},
+          {"label": "The close-up with the drawing masked", "path": "backgrounds/edit_masks/lid_masked.png",
+           "mask": {"base": "backgrounds/chest_closeup.webp", "boxes": [[474, 120, 956, 454]]}}],
+        "prompt": "Draw the girl from the third attached picture ...",
+        "result": "Drop the sheet into this chat as sprites/raw/tilly_pet_raw.webp; the agent keys it ...",
+        "done_when": "sprites/raw/tilly_pet_raw.webp"},
+       {"id": "grandpa", "kind": "voice", "title": "Let us hear Grandpa", "voice": "a warm grandfather ...",
+        "model": "Eleven v4", "lines": [{"clip": "grandpa_chest", "cue": "calling up the stairs",
+                                         "text": "Every good puzzle has a treasure chest, Tilly!"}],
+        "result": "..."},
+       {"id": "silent", "kind": "unvoiced", "title": "Her remaining silent lines", "voice": "Tilly (Aspyn) ...",
+        "scenario": "scenario.json", "default_cue": "cheerful", "cues": {"exact text": "cue"},
+        "skip": ["text to leave silent"], "batch": "r12", "result": "..."}]}
+
+Step kinds: "picture" (attach + prompt), "voice" (a list of lines, rendered as one prompt with a cue per line and a
+takes block to paste into scripts/voice_takes.json), "unvoiced" (the same, with the lines found in the scenario:
+every unique spoken text with no recording, from advkit.voice). A step whose `done_when` file exists (or "done":
+true) is left out: the runbook is always what's LEFT. An attachment with `mask` or `ref` is (re)made at `path`
+before rendering; one with neither must already exist (render() raises, naming it, so a runbook never ships a
+missing picture). `role: "now"` marks a picture shown for context (the game as it is), not attached.
+
+Python: build(spec_path) -> (spec, steps); render_md / render_html / cards(steps). Needs Pillow (masks, refs).
+"""
+import base64
+import html
+import json
+import mimetypes
+import os
+import re
+import sys
+
+__all__ = ["load", "make_assets", "open_steps", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
+           "build", "magenta_mask"]
+
+MAGENTA = (255, 0, 255)
+
+
+# ── declaration ───────────────────────────────────────────────────────────────────────────────────────────────────
+def load(path):
+    """The declaration, with `root` resolved (the scenario folder: default the declaration's folder's parent)."""
+    with open(path, encoding="utf-8") as f:
+        spec = json.load(f)
+    here = os.path.dirname(os.path.abspath(path))
+    spec["root"] = os.path.normpath(os.path.join(here, spec.get("root", "..")))
+    return spec
+
+
+def _p(spec, rel):
+    return rel if os.path.isabs(rel) else os.path.join(spec["root"], rel)
+
+
+# ── pictures the runbook makes ───────────────────────────────────────────────────────────────────────────────────
+def magenta_mask(base, boxes, out, grow=0):
+    """The painting `base` with each box (x0, y0, x1, y1, in the painting's own pixels, inclusive) filled solid
+    magenta, grown by `grow` px: what an edit prompt says to repaint ("repaint ONLY the magenta area"). Saved at
+    `out` (PNG). Merge the edit back with advkit.sprites.merge_edit over the same box."""
+    from PIL import Image, ImageDraw
+    im = Image.open(base).convert("RGB")
+    d = ImageDraw.Draw(im)
+    for x0, y0, x1, y1 in boxes:
+        d.rectangle((x0 - grow, y0 - grow, x1 + grow, y1 + grow), fill=MAGENTA)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    im.save(out)
+    return out
+
+
+def make_assets(spec, steps=None, log=print):
+    """Make every mask and reference the open steps attach (each at its `path`). Returns the paths written."""
+    made = []
+    for st in steps if steps is not None else open_steps(spec):
+        for a in st.get("attach", []):
+            out = _p(spec, a["path"])
+            if "mask" in a:
+                m = a["mask"]
+                magenta_mask(_p(spec, m["base"]), m["boxes"], out, m.get("grow", 0))
+            elif "ref" in a:
+                from advkit import refs
+                r = dict(a["ref"])
+                view = r.pop("view")
+                for k in ("at", "scale_at", "crop"):
+                    if k in r and r[k] is not None:
+                        r[k] = tuple(r[k])
+                if "extras" in r:
+                    r["extras"] = [(oid, tuple(pos)) for oid, pos in r["extras"]]
+                scn = _p(spec, r.pop("scenario", spec.get("scenario", "scenario.json")))
+                os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+                refs.true_size(scn, view, **r).save(out)
+            else:
+                continue
+            made.append(a["path"])
+            log(f"made {a['path']}")
+    return made
+
+
+def open_steps(spec):
+    """The steps still to do: not marked done, and whose done_when file doesn't exist yet."""
+    out = []
+    for st in spec.get("steps", []):
+        if st.get("done") or (st.get("done_when") and os.path.exists(_p(spec, st["done_when"]))):
+            continue
+        out.append(st)
+    return out
+
+
+# ── voice ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _slug(text, words=4):
+    w = re.findall(r"[a-z0-9]+", text.lower())[:words]
+    return "_".join(w) or "line"
+
+
+def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None):
+    """Every unique spoken text in `scenario` (a dict or a path) with no recording: no `voice` of its own and not in
+    `voices` (voices.json: text -> clip; read beside the scenario when None). In the order the scenario has them.
+    Returns [{"clip", "cue", "text"}] with a clip name made from the first words (made unique)."""
+    from advkit.voice import _lines
+    root = None
+    if isinstance(scenario, str):
+        root = os.path.dirname(os.path.abspath(scenario))
+        with open(scenario, encoding="utf-8") as f:
+            scenario = json.load(f)
+    if voices is None:
+        vmap = os.path.join(root or ".", "audio", "voice", "voices.json")
+        voices = json.load(open(vmap, encoding="utf-8")) if os.path.exists(vmap) else {}
+    cues, skip = cues or {}, set(skip)
+    voiced, seen, out, clips = set(), set(), [], set()
+    found = _lines(scenario, [])
+    for tk, vk, n in found:
+        if n.get(vk) and isinstance(n.get(tk), str):
+            voiced.add(n[tk])
+    for tk, vk, n in found:
+        t = n.get(tk)
+        if not isinstance(t, str) or not t.strip() or t in seen or t in skip or t in voiced or t in voices:
+            continue
+        seen.add(t)
+        clip = base = _slug(t)
+        k = 2
+        while clip in clips:
+            clip, k = f"{base}_{k}", k + 1
+        clips.add(clip)
+        out.append({"clip": clip, "cue": cues.get(t, default_cue), "text": t})
+    return out
+
+
+def voice_lines(spec, st):
+    """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines."""
+    if st.get("kind") == "unvoiced":
+        return unvoiced_lines(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json"))),
+                              skip=st.get("skip", ()), cues=st.get("cues"), default_cue=st.get("default_cue"))
+    return st.get("lines", [])
+
+
+def _voice_prompt(st, lines):
+    head = (f"ElevenLabs, {st.get('model', 'Eleven v4')}. Voice: {st['voice']}. One take per line, each line its own "
+            "generation, the cue in square brackets read as direction, not spoken.")
+    body = "\n".join(f"{i}. [{l['cue']}] {l['text']}" if l.get("cue") else f"{i}. {l['text']}"
+                     for i, l in enumerate(lines, 1))
+    return f"{head}\n\n{body}"
+
+
+def _takes(st, lines):
+    batch = st.get("batch", st["id"])
+    return [{"take": f"audio/voice/source/{batch}/{l['clip']}.mp3", "clip": l["clip"], "text": l["text"]}
+            for l in lines]
+
+
+# ── rendering ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def _check_files(spec, steps):
+    missing = [a["path"] for st in steps for a in st.get("attach", []) if not os.path.exists(_p(spec, a["path"]))]
+    if missing:
+        raise FileNotFoundError("runbook: pictures to attach that don't exist (make them, or give them a mask/ref): "
+                                + ", ".join(missing))
+
+
+def _attach_lists(st):
+    att = [a for a in st.get("attach", []) if a.get("role", "attach") == "attach"]
+    now = [a for a in st.get("attach", []) if a.get("role") == "now"]
+    return att, now
+
+
+def render_md(spec, steps, out_dir=None):
+    """Markdown: pictures by path relative to `out_dir` (default the scenario folder), so the file reads with its
+    pictures in the repo. One section per open step, numbered in order."""
+    _check_files(spec, steps)
+    out_dir = out_dir or spec["root"]
+    rel = lambda p: os.path.relpath(_p(spec, p), out_dir).replace(os.sep, "/")
+    md = [f"# {spec['title']}", "", "<!-- Generated by tools/advkit/runbook.py from the declaration; edit that, "
+          "then rebuild. Finished steps drop out by themselves. -->", ""]
+    if spec.get("intro"):
+        md += [spec["intro"], ""]
+    if not steps:
+        md += ["Nothing left: every step is done.", ""]
+    for i, st in enumerate(steps, 1):
+        md += [f"## {i}. {st['title']}", ""]
+        if st.get("why"):
+            md += [st["why"], ""]
+        att, now = _attach_lists(st)
+        if st.get("kind", "picture") == "picture":
+            if att:
+                md += [f"**Attach, in this order ({st.get('tool', 'Gemini')}):**", ""]
+                for k, a in enumerate(att, 1):
+                    md += [f"{k}. {a['label']} (`{a['path']}`)", "", f"   ![{a['label']}]({rel(a['path'])})", ""]
+            md += [f"**Prompt ({st.get('tool', 'Gemini')}):**", "", "```text", st["prompt"], "```", ""]
+        else:
+            lines = voice_lines(spec, st)
+            md += [f"**{len(lines)} line{'s' if len(lines) != 1 else ''}, one take each. Prompt:**", "", "```text",
+                   _voice_prompt(st, lines), "```", "",
+                   "**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):", "",
+                   "```json", json.dumps(_takes(st, lines), indent=1, ensure_ascii=False), "```", ""]
+        if now:
+            md += ["**How it looks now:**", ""] + [f"![{a['label']}]({rel(a['path'])})" for a in now] + [""]
+        md += [f"**Then:** {st['result']}", ""]
+    return "\n".join(md)
+
+
+def _data_uri(path):
+    mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    if path.endswith(".webp"):
+        mime = "image/webp"
+    with open(path, "rb") as f:
+        data = f.read()
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+_CSS = """
+:root{--bg:#f7f4ee;--fg:#1f1d1a;--muted:#6b655c;--card:#fffdf8;--line:#e3dccf;--accent:#8a4b1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--fg:#ece6dc;--muted:#a59d90;
+--card:#24221f;--line:#3a3631;--accent:#e0a36b}}
+:root[data-theme="dark"]{--bg:#1b1a18;--fg:#ece6dc;--muted:#a59d90;--card:#24221f;--line:#3a3631;--accent:#e0a36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.7rem;margin:.2em 0 .4em}
+.intro{color:var(--muted)}section{background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:18px;margin:20px 0}h2{font-size:1.2rem;margin:0 0 .4em}.why{color:var(--muted);margin:0 0 12px}
+h3{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+ol.att{padding-left:1.3em}ol.att li{margin:0 0 14px}figure{margin:6px 0 0}img{max-width:100%;height:auto;
+border-radius:6px;border:1px solid var(--line)}figcaption{font-size:.85rem;color:var(--muted)}
+.prompt{position:relative}pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);
+border:1px solid var(--line);border-radius:8px;padding:12px 12px 12px;margin:0;font:13px/1.5 ui-monospace,monospace}
+button{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;padding:4px 10px;border-radius:6px;
+border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.then{border-left:3px solid var(--accent);padding-left:10px}
+"""
+
+
+def render_html(spec, steps):
+    """One self-contained page: every picture embedded in attach order, a Copy button on each prompt."""
+    _check_files(spec, steps)
+    e = html.escape
+    parts = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+             f"content='width=device-width,initial-scale=1'><title>{e(spec['title'])}</title><style>{_CSS}</style>"
+             f"</head><body><main><h1>{e(spec['title'])}</h1>"]
+    if spec.get("intro"):
+        parts.append(f"<p class='intro'>{e(spec['intro'])}</p>")
+    if not steps:
+        parts.append("<p>Nothing left: every step is done.</p>")
+
+    def prompt_block(text):
+        return (f"<div class='prompt'><pre>{e(text)}</pre><button type='button' "
+                f"onclick='navigator.clipboard.writeText(this.previousElementSibling.textContent);"
+                f"this.textContent=\"Copied\"'>Copy</button></div>")
+
+    for i, st in enumerate(steps, 1):
+        parts.append(f"<section id='{e(st['id'])}'><h2>{i}. {e(st['title'])}</h2>")
+        if st.get("why"):
+            parts.append(f"<p class='why'>{e(st['why'])}</p>")
+        att, now = _attach_lists(st)
+        if st.get("kind", "picture") == "picture":
+            if att:
+                parts.append(f"<h3>Attach, in this order ({e(st.get('tool', 'Gemini'))})</h3><ol class='att'>")
+                for a in att:
+                    parts.append(f"<li>{e(a['label'])}<figure><img alt='{e(a['label'])}' "
+                                 f"src='{_data_uri(_p(spec, a['path']))}'><figcaption>{e(a['path'])}</figcaption>"
+                                 "</figure></li>")
+                parts.append("</ol>")
+            parts.append(f"<h3>Prompt ({e(st.get('tool', 'Gemini'))})</h3>{prompt_block(st['prompt'])}")
+        else:
+            lines = voice_lines(spec, st)
+            parts.append(f"<h3>Prompt: {len(lines)} line{'s' if len(lines) != 1 else ''}, one take each</h3>"
+                         f"{prompt_block(_voice_prompt(st, lines))}"
+                         f"<h3>Takes for scripts/voice_takes.json</h3>"
+                         f"{prompt_block(json.dumps(_takes(st, lines), indent=1, ensure_ascii=False))}")
+        if now:
+            parts.append("<h3>How it looks now</h3>" + "".join(
+                f"<figure><img alt='{e(a['label'])}' src='{_data_uri(_p(spec, a['path']))}'>"
+                f"<figcaption>{e(a['label'])}</figcaption></figure>" for a in now))
+        parts.append(f"<h3>Then</h3><p class='then'>{e(st['result'])}</p></section>")
+    parts.append("</main></body></html>")
+    return "".join(parts)
+
+
+def cards(spec, steps):
+    """The open steps as Adventure Progress dashboard improvement cards (the review JSON's improvement shape:
+    title, summary, prompt, prompt_label, attach [{label, path, role}], result, needs_owner)."""
+    out = []
+    for st in steps:
+        kind = st.get("kind", "picture")
+        if kind == "picture":
+            prompt, label = st["prompt"], f"Prompt ({st.get('tool', 'Gemini')})"
+        else:
+            prompt, label = _voice_prompt(st, voice_lines(spec, st)), "Prompt (ElevenLabs)"
+        out.append({"title": st["title"], "summary": st.get("why", ""), "needs_owner": True, "prompt": prompt,
+                    "prompt_label": label,
+                    "attach": [{"label": a["label"], "path": a["path"], "role": a.get("role", "attach")}
+                               for a in st.get("attach", [])],
+                    "result": st["result"]})
+    return out
+
+
+def build(spec_path, md=None, html_out=None, cards_out=None, log=print):
+    """Load the declaration, make its masks and references, and write what was asked. Returns (spec, open steps)."""
+    spec = load(spec_path)
+    steps = open_steps(spec)
+    make_assets(spec, steps, log)
+    if md:
+        with open(md, "w", encoding="utf-8") as f:
+            f.write(render_md(spec, steps, os.path.dirname(os.path.abspath(md))))
+        log(f"wrote {md}")
+    if html_out:
+        os.makedirs(os.path.dirname(os.path.abspath(html_out)), exist_ok=True)
+        with open(html_out, "w", encoding="utf-8") as f:
+            f.write(render_html(spec, steps))
+        log(f"wrote {html_out}")
+    if cards_out:
+        with open(cards_out, "w", encoding="utf-8") as f:
+            json.dump(cards(spec, steps), f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        log(f"wrote {cards_out}")
+    done = len(spec.get("steps", [])) - len(steps)
+    log(f"runbook: {len(steps)} step(s) left, {done} done")
+    return spec, steps
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 2
+    opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    build(argv[1], md=opt("--md"), html_out=opt("--html"), cards_out=opt("--cards"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.exit(main(sys.argv))

@@ -16,7 +16,8 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py art              # ev
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py audio            # synthesised sounds, then voice/step levels
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py repro            # do art + audio rebuild to the committed bytes?
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py pack             # packages/tilly-and-the-attic-door.zip
-python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # the owner's runbook (RUNBOOK.md + an HTML page)
+python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
 ```
 
 `pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.6 MB, under the 10 MB budget, from about 17 MB as
@@ -27,7 +28,9 @@ laid over the painting stay pixel-identical (no seam), voices become mono 64 kbp
 (`--compact-audio`). Check it with `node tools/check-package-in-browser.cjs packages/tilly-and-the-attic-door.zip`.
 
 `check --strict` writes nothing. It checks that every script in this folder is in the table below (and every step
-`make.py` runs), runs the validator, rebuilds `scenario.json` into a temp dir and compares it with
+`make.py` runs), that the attic's prompt in `design.md` still paints the colour lock as built (its eight keys and
+every colour: `advkit.scenario.check_painted_keypad`, the painted facts written back into the prompt), runs the
+validator, rebuilds `scenario.json` into a temp dir and compares it with
 the committed file byte for byte; on drift it prints a short diff and exits 1. The fix is to move the change into
 `build_scenario.py` and run `make.py scenario`.
 
@@ -49,7 +52,7 @@ frame size or position they print changed.
 | `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
 | `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
 | `build_drawing_item.py` | `backgrounds/chest_closeup.webp` | `items/grandpas_drawing.png` and `closeups/grandpas_drawing.webp`, cut to the paper's own outline (pins whole, the lid's stars cut away) with 6 px of transparent margin |
-| `build_sprites.py` | `sprites/raw/*`, `backgrounds/attic.webp` (the pouf's shade) | Tilly's idle, walk and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf (graded toward the pouf's shade, `advkit.sprites.shade_to`); the ride's and chair's full talk sheets go to `sprites/source/` and are cut down to mouth patches (`*_mouth.png`, spec in `talk_overlays.json`) |
+| `build_sprites.py` | `sprites/raw/*`, `backgrounds/attic.webp` (the pouf's shade) | Tilly's idle, walk (six frames from four raw ones, `WALK_ORDER`: stride, settle, pass, stride, settle, pass, so her feet plant on frames 0 and 3 where the steps play) and talk sheets, and her poses (tug, sit, ride, fish, climb), Biscuit's loaf (graded toward the pouf's shade, `advkit.sprites.shade_to`); the ride's and chair's full talk sheets go to `sprites/source/` and are cut down to mouth patches (`*_mouth.png`, spec in `talk_overlays.json`) |
 | `build_walkout_poses.py` | `sprites/raw/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_raisin_raw.webp`, `sprites/tilly_walk.png`, `sprites/tilly_fish.png`, the attic's `depth_scale` from `scenario.json` (`advkit.scenario.depth_at`) | `sprites/tilly_walk_away.png` (her back, for the walk-out), `sprites/biscuit_trot_a/b/c.png` and `scripts/biscuit_trot.json` (Biscuit following her out: where and when each sheet shows, and her size, `loaf_scale`, which `build_scenario.py` also gives her loaf), `sprites/biscuit_peek.png` (her head up at the key's CLINK; its frame and place under `peek` in the same JSON), `sprites/tilly_raisin.png` (the raisin kneel). Every Biscuit frame is graded toward the pouf's shade (`advkit.sprites.shade_to`), easing off as she trots away |
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `build_win_cocoa.py` | `closeups/raw/win_cocoa_raw.webp` (the owner's painting) | `closeups/win_cocoa.webp`: the win card's picture |
@@ -60,8 +63,8 @@ frame size or position they print changed.
 | `make_win_applause.py` | `audio/source/win.mp3` (the bare sting), `audio/source/applause_jppi_stu.flac` (CC BY 4.0) | `audio/win_applause.mp3`: the win sting with applause under it, about -18 LUFS |
 | `build_scenario.py` | the numbers the art scripts print, `audio/voice/voices.json` (text -> clip) and `audio/voice/marks.json` (marks inside a clip: the CLINK, the purr) | `scenario.json` (built on `tools/advkit`) |
 | `make.py` | | runs the steps above: `scenario`, `check`, `prove`, `play` |
-| `build_edit_masks.py` (by hand, not in `make.py`) | `backgrounds/chest_closeup.webp` | `backgrounds/edit_masks/chest_closeup_drawing_masked.png`: the magenta mask for the owner's Gemini edit (the lid without the drawing) |
-| `build_references.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures to attach to the owner's Gemini prompts (the door walk-out, Biscuit's trot, and with `advkit.refs`: `ref_pet_biscuit.png`, `ref_reach_pepper.png`, and `ref_shelf_reach.png`: Tilly standing on the chest under the shelf, sized as on the floor in front of it with `scale_at`) |
+| `runbook.json` (read by `tools/advkit/runbook.py`, `make.py runbook`) | the paintings, sheets and `scenario.json` it names; `audio/voice/voices.json` | every open owner ask in one declaration: makes its magenta masks (`backgrounds/edit_masks/chest_closeup_drawing_masked.png`) and true-size references (`sprites/raw/ref_pet_biscuit.png`, `ref_shelf_reach.png`: Tilly on the chest under the shelf, sized as on the floor in front of it with `scale_at`), gathers her unvoiced lines into one batch of takes, and writes `RUNBOOK.md` (pictures by path) and `playthrough-out/<id>/runbook.html` (pictures embedded, Copy buttons) + `runbook_cards.json` (dashboard cards). A step drops out once its `done_when` file exists. |
+| `build_references.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures for asks already done (the door walk-out, Biscuit's trot, and with `advkit.refs`: `ref_reach_pepper.png`); open asks declare theirs in `runbook.json` |
 | `playthrough/` | `route.json`, `tour.json` | thin wrappers over the shared `tools/playthrough/` harness (see its README): `play.cjs`, `tour.cjs` (passes `--settle 20000` for the spoken opening), `audio_facts.py`, `script_dump.py`; `check_poses.cjs` screenshots each pose in the real game at 1440x900 for a review (`node scripts/playthrough/check_poses.cjs <out-dir>`) |
 
 ## Inside build_scenario.py

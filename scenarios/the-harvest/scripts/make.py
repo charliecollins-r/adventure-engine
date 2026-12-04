@@ -6,7 +6,7 @@
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
     python3 scenarios/the-harvest/scripts/make.py first_floor  # scripts/first_floor/ (the opening's rooms aside, every first-floor room) into scenario.json
     python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json (its lines wait for each voice: no clip lengths)
-    python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json, and the passes it undoes
+    python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json (words, death sounds, Gut steps), arrival spots
     python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + opening + maze: every step that writes scenario.json
     python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, the validator (Act 1), the showcase bar
                                                                # (first floor), voice coverage, and the package under its budget
@@ -16,12 +16,11 @@
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
 
-scenario.json is generated in three parts, each patched in place: the first floor (scripts/first_floor/, written by
-build_first_floor.py), the opening (build_intro_v2.py) and the vent maze (build_vent_maze_v6.py); top-level metadata,
-setting and character are hand-owned. Edit the first floor's rooms in scripts/first_floor/, never in scenario.json.
-The order matters.
-build_vent_maze_v6.py regenerates every vent view and object, which brings back the old wording, the generic death
-sting and the metal footsteps, so the voice pass, the death sounds and the Gut's footsteps always run after it.
+scenario.json is generated in three parts, each patched in place: the first floor and the whole-game parts
+(scripts/first_floor/, written by build_first_floor.py), the opening (build_intro_v2.py) and the vent maze
+(build_vent_maze_v6.py + vent_story_v6.py, which also owns the seven maze-era rooms). Each generator holds its lines in
+their final words and declares its death sounds and footsteps (advkit.wiring); there are no passes after them. Edit a
+line in the generator that writes it, never in scenario.json (scripts/voice_guide.md says how the pilot talks).
 `idempotence` proves the order is stable without touching the real file: it copies the whole scenario folder into a
 temp dir, runs the scenario steps there twice, and fails if the second run changed any file. It also says how far the
 committed scenario.json is from a fresh rebuild (drift: a hand edit a script will undo, or a script not re-run).
@@ -48,17 +47,16 @@ def run(cmd, cwd):
 # ---- art: from the raw Gemini pictures (sprites/raw/, intro/sprites/raw/, backgrounds/edit_raw/ ...) ------------
 # Order matters inside each group. Pictures are rewritten in place: look at `git status` afterwards.
 # Not here, because they need arguments or a hand step: build_player_idle.py <gemini look frame>, build_rope_sheet.py
-# (writes sprites/character_rope.png; copy it to sprites/source/ before clean_player_sprites.py), draw_rigged_line.py
-# (prints the crossing path for the traverse), merge_bg_edit.py (one edit at a time), install_voice_takes.py,
+# (writes sprites/character_rope.png; copy it to sprites/source/ before clean_player_sprites.py), merge_bg_edit.py (one edit at a time), install_voice_takes.py,
 # tts_intro_lines.py (ElevenLabs).
 ART = [
     # the player: the walk sheet into sprites/source/, then the cleaned sheets, then what is built from them
-    'build_walk_v2.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_helmet_sheets.py', 'build_talk_sheet.py',
+    'build_walk_v3.py', 'clean_player_sprites.py', 'build_helmet_back.py', 'build_talk_sheet.py', 'build_helmet_anchors.py',
     # the opening: the pilot, the panel, the cutscene poses (build_intro_v2.py reads their sizes and eva_rail_v3.json)
     'build_eva_v3.py', 'build_eva_tune.py', 'build_intro_v2_sprites.py', 'build_intro_sprites.py', 'gut_panel.py',
     # the first floor: glyph keys before the panel that uses them; the hub screens, then the cover, then the glow
-    'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_glimpse_feed.py',
-    'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_button_glow.py', 'build_hook_on_rail.py',
+    'extract_glyphs.py', 'build_breach_panel.py', 'build_vent_open.py',
+    'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'draw_line_ends.py',
     'build_hunter_drone.py', 'build_curator_sheet.py',
     # the vents: the runbook's sprites and icons, the escapee's map
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
@@ -73,7 +71,7 @@ def art():
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
     for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
-                   'make_hold_beats.py',
+                   'make_hold_beats.py', 'make_crt_power_on.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
     run([PY, 'scripts/master_intro_audio.py'], SCN)    # every mastered clip from its untouched source (any order: the
@@ -90,8 +88,6 @@ def maze_json(scn):
     js = os.path.join(scn, 'scenario.json')
     run([PY, os.path.join(scn, 'scripts/build_vent_maze_v6.py'), js], ROOT)   # also writes mirrored frames and grates
     run(['node', 'tools/arrival-spots.mjs', js, '--views', 'act1', '--write'], ROOT)
-    for script in ('apply_voice_pass.py', 'wire_death_sounds.py', 'wire_footsteps.py'):   # the maze build undoes these
-        run([PY, f'scripts/{script}'], scn)
 
 def first_floor():
     first_floor_json(SCN)
@@ -182,7 +178,7 @@ def idempotence():
     with tempfile.TemporaryDirectory(prefix='harvest-idem-') as tmp:
         copy = os.path.join(tmp, os.path.basename(SCN))
         print(f'copying {REL} to {copy} ...', flush=True)
-        shutil.copytree(SCN, copy, ignore=SKIP)        # copy2: keeps mtimes (apply_voice_pass compares recording times)
+        shutil.copytree(SCN, copy, ignore=SKIP)
         committed = open(os.path.join(copy, 'scenario.json'), encoding='utf-8').read()
         print('\n=== run 1 (on the copy) ===')
         first_floor_json(copy); opening_json(copy); maze_json(copy)
@@ -219,24 +215,26 @@ def idempotence():
 # ---- prove: the soft-lock milestones ------------------------------------------------------------------------------
 # The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
 # joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
-# (running out only kills, and checkpoints recover). The first floor is proven from the wake-up's second half on
-# (dev_skip 4 and 5, exhaustive, maze left out); the start-to-gap leg is still too big to finish (see CLAUDE.md).
+# (running out only kills, and checkpoints recover). The first floor is proven in three legs from the wake-up (dev_skip 3:
+# the Stasis Hold, nothing done yet) to the shaft, each exhaustive with the maze left out: the wake-up to across the
+# gap in one piece (the search's exact reductions made it finish; it was split at the scalpel and the line made).
 INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
 MILESTONES = [
     ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
     ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
     ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
-    ('first floor: the scalpel in hand to the line made', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '6', '--goal', 'skip:7']),
-    ('first floor: the line made to across the gap', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '7', '--goal', 'skip:4']),
+    # one exhaustive search from the wake-up to across the gap (2.66 M states; it replaced three legs that started from
+    # the dev_skip 6 and 7 shortcuts, so no shortcut stands in for a state the player reaches)
+    ('first floor: after the wake-up to across the gap', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '3', '--goal', 'skip:4', '--max', '4000000'], 3500),
     ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
     ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
 ]
 
 def prove():
-    for name, args in MILESTONES:
+    for name, args, *mem in MILESTONES:   # a leg may name its own heap (MB); 7000 otherwise
         print(f'\n## {name}')
-        run(['node', '--max-old-space-size=7000', 'tools/softlock-search.mjs', JSON, '--views', 'act1', '--ignore-meters'] + args, ROOT)
+        run(['node', f'--max-old-space-size={mem[0] if mem else 7000}', 'tools/softlock-search.mjs', JSON, '--views', 'act1', '--ignore-meters'] + args, ROOT)
 
 def play():
     run(['node', 'run-all.cjs'], os.path.join(SCRIPTS, 'playthrough'))
