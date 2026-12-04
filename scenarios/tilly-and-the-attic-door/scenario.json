@@ -1462,7 +1462,8 @@
         "x": 285,
         "y": 530,
         "facing": "left"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "rocking_horse",
@@ -2026,7 +2027,8 @@
       "walk_to": {
         "x": 470,
         "y": 627
-      }
+      },
+      "look_range": 110
     },
     {
       "id": "toy_chest",
@@ -2275,7 +2277,8 @@
       "walk_to": {
         "x": 275,
         "y": 566
-      }
+      },
+      "look_range": 100
     },
     {
       "id": "biscuit_cat",
@@ -2641,7 +2644,8 @@
       "walk_to": {
         "x": 732,
         "y": 598
-      }
+      },
+      "look_range": 200
     },
     {
       "id": "lantern",

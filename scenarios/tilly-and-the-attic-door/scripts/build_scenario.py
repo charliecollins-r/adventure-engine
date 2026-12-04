@@ -152,7 +152,7 @@ round_door = obj(
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
-    walk_to=(285, 530, "left"), interactions=[   # she reaches up to the shelf from the back floor, right of the chest (owner, Dec 2026)
+    walk_to=(285, 530, "left"), look_range=160, interactions=[   # she reaches up to the shelf from the back floor, right of the chest (owner, Dec 2026)
         # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
         I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
            [ST("toy_shelf", "has_magnet")]),
@@ -197,7 +197,7 @@ rocking_horse = obj(
 floor_crack = obj(
     "floor_crack", "Crack in the Floor", "A gap between two floorboards. Something shiny is down there.",
     330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=(470, 627), animation="glimmer",
-    interactions=[
+    look_range=110, interactions=[
         I("look", [SAY("Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, "
                         "though.", "floor_crack_1"), SF("crack_seen")], [ST("floor_crack", "key_inside")]),
         I("look", SAY("Just a crack now. And a few very old, very wrinkly raisins. Hmm...")),
@@ -243,7 +243,7 @@ floor_crack = obj(
 
 toy_chest = obj(
     "toy_chest", "Toy Chest", "A blue toy chest painted with stars. Its lock has a star on it.",
-    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(275, 566), interactions=[
+    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(275, 566), look_range=100, interactions=[
         I("look", SAY("Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's "
                        "locked.", "toy_chest_1"), [ST("toy_chest", "locked")]),
         I("look", VIEW("chest_closeup")),
@@ -305,7 +305,7 @@ round_window = obj(
 
 armchair = obj(
     "armchair", "Grandpa's Armchair", "A squashy green armchair with a knitted blanket.",
-    740, 245, 218, 300, color="rgba(90, 160, 90, 0.3)", label="Armchair", walk_to=(732, 598), interactions=[
+    740, 245, 218, 300, color="rgba(90, 160, 90, 0.3)", label="Armchair", walk_to=(732, 598), look_range=200, interactions=[
         I("look", SAY("Grandpa's reading chair. It smells like peppermints and old books.")),
         I("move", SAY("I could sit in it... but the door is the way out!")),
         # climb up (tilly_climb, 0.75 s), sit and talk (tilly_sit, her mouth follows the line), climb down
