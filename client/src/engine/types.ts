@@ -791,7 +791,6 @@ export interface Effect {
   /** game_over: a burst of confetti as the end screen appears. Default true for a win, false for a loss; false turns it off. */
   celebrate?: boolean;
   messages?: string[];
-  visible?: boolean;
   when?: Condition[];
   /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse: effects when the
    *  route ends (after its `seconds`). */

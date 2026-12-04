@@ -808,14 +808,14 @@ Effects change the game world. They execute in order within a `then` array.
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `message` | `text`; `voice`?, `style`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"`; `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
+| `message` | `text`; `voice`?, `style`?, `static`?, `lock_input`?, `journal`?, `portrait`?, `position`?, `spoken`? | Show a line. `voice` plays a clip with it; `style` is `"radio"`, `"comms"` or `"telepathic"` (`static`, 0 to 1, degrades a radio line); `lock_input: true` ignores clicks while a must-hear line plays; `journal: true` pins it in the player's journal; `portrait` frames the speaker's face beside it; `position: "top"` puts the subtitle at the top of the picture. See [Words on Screen](#words-on-screen) |
 | `random_message` | `messages` (string[]) | Show one random message from the array |
 | `set_flag` | `flag`, `value` | Set a global flag |
 | `set_state` | `object`, `state` | Change an object's state |
 | `add_item` | `item` | Add item to inventory |
 | `remove_item` | `item` | Remove item from inventory |
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
-| `set_view` | `view`, `at`?, `sound`? | Navigate to a different view (`sound`: this move's transition sound, `null` = silent) |
+| `set_view` | `view`, `at`?, `sound`?, `walk_in`? | Navigate to a different view (`sound`: this move's transition sound, `null` = silent; `walk_in: false`: he appears standing at `at` instead of walking in) |
 | `add_score` | `points`, `id`? | Award points (once per `id`). Set `setting.max_score` to show "Score: x of max". |
 | `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
 | `show_object` | `object` | Make a hidden object visible |
@@ -835,7 +835,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
-| `show_dialogue` | `prompt`, `choices` | Open a branching dialogue. See [Dialogue Choices](#dialogue-choices). |
+| `show_dialogue` | `prompt`, `choices`, `portrait`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box). See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
@@ -852,7 +852,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
 | `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`). `"fade_to_black"` fades the picture out over `seconds` (default 1.5), holds black for `hold` (0.8) and fades back over `fade_back` (1.2): going to sleep, time passing |
 | `camera_zoom` | `focus` ([x, y]), `zoom`, `seconds`? | Push the room's camera in on a point and hold (`zoom: 1` eases back out). Leads the eye before a reveal |
-| `traverse` | `path`, `seconds`, `sprite_set`?, `facing`?, `at`?, `then`?, `hide_at_end`?, `front`? | Carry the hero along a fixed route, ignoring the floor: a rope, a ladder, a jump, walking out through a door (`front: {object, from_y}` shows the doorway's rim in front of him as he passes it, `hide_at_end` makes him gone, `then` runs when he arrives) |
+| `traverse` | `path` or `along` (+ `grip`, `get_on`, `get_off`), `seconds`, `sprite_set`?, `facing`?, `at`?, `then`?, `hide_at_end`?, `front`? | Carry the hero along a fixed route, ignoring the floor: a rope, a ladder, a jump, walking out through a door (`along: "<object>"` instead of `path` follows that object's `line`, a rope drawn by the engine, `grip` units under his hands, with `get_on`/`get_off` points before and after, and the line sinks under him as he goes; `front: {object, from_y}` shows the doorway's rim in front of him as he passes it, `hide_at_end` makes him gone, `then` runs when he arrives) |
 | `meter_add` / `meter_set` / `meter_transfer` | `meter`, `amount` (or `value: "max"`), `to` | Spend, refill or pour a meter (breath, a lung-sac) |
 | `set_checkpoint` / `clear_checkpoint` | `id`, `text`, `no_undo`? | Save a zone start: the death screen offers **Restart from…** |
 | `pursuer_divert` / `pursuer_reset` | `pursuer`, `amount` | Send a pursuer away, or back to its start |

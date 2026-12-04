@@ -94,7 +94,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
 │   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean; --check [--mask] proves a floor)
 │   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
-│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back (+ tools/test/)
+│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts (+ tools/test/)
 │   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
