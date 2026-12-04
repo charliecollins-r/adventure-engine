@@ -70,10 +70,14 @@
  *    nothing but whether that one click warns. The search starts with it set (as if already said) and leaves it out of
  *    the state. From any state the unwarned twin reaches the goal exactly when the warned one does, so soft-locks,
  *    deaths and whether the goal can be reached are unchanged; the route is replayed to put the warning clicks back.
+ *    A first line said on the way counts too (a door that says "...The Choir." the first time and "the humming
+ *    corridor" after): a conditional anywhere whose then only sets the flag and whose else does nothing that counts.
+ *    Reads in hints and lighting_variants don't count (they change only what is shown). Flags no relevant condition
+ *    reads at all (written, never read: flavour) never enter the state in the first place (the cone of influence).
  *  - Inlined dialogues and keypads: a conversation the player can always walk away from (DISMISS, CLOSE) is not kept
  *    as a state; the move that opens it runs on into each choice. A soft-locked conversation leaves a soft-locked
  *    state behind, so none is missed; every click still counts toward the shortest win.
- * On Isolation's drop day → win segment they take 1.88 M states to 75 k (0 soft-locks, the same 20-step win and 5
+ * On Isolation's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
  * deaths either way). tools/test/softlock-search-reductions.test.mjs checks the answers match with them off.
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
  * same switches.
@@ -444,6 +448,8 @@ if (!args.includes('--no-fold')) {
   const onlySets = (list, f, v) => { const c = counting(list); return c.length === 1 && c[0].type === 'set_flag' && c[0].flag === f && (c[0].value ?? 'true') === v; };
   const isNot = (c, f, v) => c && c.type === 'flag_not' && c.flag === f && (c.value ?? 'true') === v;
   // every write of each flag (dev_skip and --then included), and every condition that reads it, wherever it is
+  // hints and lighting variants only change what is shown, never what can happen: their reads don't count
+  const SHOWN_ONLY = new Set(['hints', 'lighting_variants']);
   const writes = new Map(), reads = new Map();
   const note = (m, k, x) => { (m.get(k) || m.set(k, []).get(k)).push(x); };
   const scanAll = (x, inHints) => {
@@ -451,7 +457,7 @@ if (!args.includes('--no-fold')) {
     if (!x || typeof x !== 'object') return;
     if (x.type === 'set_flag' && x.flag) note(writes, x.flag, x.value ?? 'true');
     if (!inHints && (x.type === 'flag_is' || x.type === 'flag_not') && x.flag) note(reads, x.flag, x);
-    for (const [k, y] of Object.entries(x)) if (y && typeof y === 'object') scanAll(y, inHints || k === 'hints');
+    for (const [k, y] of Object.entries(x)) if (y && typeof y === 'object') scanAll(y, inHints || SHOWN_ONLY.has(k));
   };
   scanAll(scenario, false);
   if (arg('--then', '')) scanAll(JSON.parse(arg('--then', '')), false);
@@ -491,6 +497,18 @@ if (!args.includes('--no-fold')) {
     for (const y of Object.values(x)) if (y && typeof y === 'object') choices(y);
   };
   choices(scenario.objects);
+  // A first line said on the way (a door's "I slip into the corridor. … The Choir.", else "I slip through"): a
+  // conditional_effect anywhere, whose then only sets the flag and whose else does nothing that counts. From u and
+  // from c(u) every action then does the same, except that from u it may also set x: the successor of c(u) is c of the
+  // successor of u, so the fold is exact here whatever else the action does.
+  const onTheWay = (x, inHints) => {
+    if (Array.isArray(x)) { for (const y of x) onTheWay(y, inHints); return; }
+    if (!x || typeof x !== 'object') return;
+    if (!inHints && x.type === 'conditional_effect' && counting(x.else).length === 0)
+      for (const c of x.when || []) if (c?.type === 'flag_not' && onlySets(x.then, c.flag, c.value ?? 'true')) addSite(c.flag, c);
+    for (const [k, y] of Object.entries(x)) if (y && typeof y === 'object') onTheWay(y, inHints || SHOWN_ONLY.has(k));
+  };
+  onTheWay(scenario, false);
   const protectedFlags = new Set([...goalVars.filter((g) => g.startsWith('flag:')).map((g) => g.slice(5)), ...[...CLUE.values()].map(([f]) => f)]);
   if (goalFacts) for (const f of goalFacts) if (f.kind === 'flag') protectedFlags.add(f.name);
   for (const f of coneFlags) {

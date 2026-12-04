@@ -141,3 +141,28 @@ test('a warning choice and the fatal choice it unlocks (offered once warned) fol
   assert.ok(a.folded.includes('jab_warned'), a.out);
   assert.equal(a.deaths, 1);
 });
+
+// A first line said on the way through a door (the Harvest's "… that's what I'm calling them. The Choir."): the door
+// moves you either way, and the first time it also sets the flag
+const corridor = (elseGives) => scenario({
+  views: [{ id: 'hold', objects: ['arch', 'locker'] }, { id: 'hall', objects: ['back', 'hatch'] }],
+  items: ['coin'],
+  objects: [
+    obj('arch', [{ verb: 'move', then: [{ type: 'set_view', view: 'hall' }, { type: 'conditional_effect', when: [flagNot('choir_named')],
+      then: [msg('A choir that never stops. The Choir.'), setFlag('choir_named')], else: [msg('The humming corridor.'), ...(elseGives ? [addItem('coin')] : [])] }] }]),
+    obj('back', [{ verb: 'move', then: [{ type: 'set_view', view: 'hold' }] }]),
+    pickup('locker', 'coin'),
+    obj('hatch', [{ verb: 'use_item', item: 'coin', then: [win] }]),
+  ],
+});
+
+test('a first line said on the way through a door folds, though the door also moves you', () => {
+  const { a, b } = compare(corridor(false), '--goal', 'win');
+  assert.ok(a.folded.includes('choir_named'), a.out);
+  assert.ok(a.states < b.states, `${a.states} < ${b.states}`);
+});
+
+test('a first line whose other branch does something that counts is not folded', () => {
+  const { a } = compare(corridor(true), '--goal', 'win');
+  assert.ok(!a.folded.includes('choir_named'), a.out);
+});
