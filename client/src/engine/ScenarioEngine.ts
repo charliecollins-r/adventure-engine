@@ -130,6 +130,8 @@ export class ScenarioEngine {
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
   private lineQueue: { effect: Effect; stale: () => boolean }[] = [];
+  /** The voiced line a sequence beat said (or queued), wherever it sat: a conditional_effect branch counts too. */
+  private beatSaid: { voice: string; text: string } | null = null;
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -1287,8 +1289,10 @@ export class ScenarioEngine {
         return out;
       }
       if (view && this._currentViewId !== view) return out;
+      this.beatSaid = null;
       out.push(...this.applyEffects(b.effects ?? []));
-      const line = (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
+      // the voiced line this beat said: a top-level message, or one inside a conditional_effect's branch
+      const line = this.beatSaid ?? (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
       if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
         voice = line?.voice ?? null;
         said = line?.text ?? '';
@@ -1937,6 +1941,7 @@ export class ScenarioEngine {
       switch (e.type) {
         case 'message':
           if (e.text) {
+            if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
             // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
             // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
             if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
