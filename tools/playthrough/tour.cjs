@@ -22,8 +22,8 @@
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
 //   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
 //   or --hero-match); a miss is a step error, so a stop can't claim a moment its picture doesn't show),
-//   "capture": "on_expect" (shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the
-//   whole `wait`),
+//   "capture": "on_expect" (shoot as soon as `expect` holds, instead of after the whole `wait`: the paused game is
+//   stepped 100 ms at a time and checked after each step, up to `wait` of game time),
 //   "dev_skip": N (stage the state setting.dev_skip N sets up first, then the stop's own effects),
 //   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" (or a list): wait, up to
 //   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
@@ -32,6 +32,7 @@
 // picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
 // A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
 // say what it expects: without an `expect` it is a warning, and with --strict a step error.
+// The game's clock is paused for every shot, so the expect, the picture and the drawn check see one moment.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
@@ -70,7 +71,7 @@ async function drawn(page, selector) {
 
 const WAIT_FOR = { widget: '[data-keypad-look], [data-rhythm-stage]', dialogue: '[data-dialogue]', closeup: '[data-closeup-layer]', game_over: '[data-game-over]' };
 /** Wait until a stop's wait_for is drawn; returns why not after `ms` ('' once it is). */
-async function waitDrawn(page, what, ms) {
+async function waitDrawn(page, what, ms, paused) {
   const m = /^sprite:(.+)$/.exec(what);
   const sel = m ? `[data-frame][data-object-id="${m[1]}"], [data-sprite-object="${m[1]}"]` : WAIT_FOR[what];
   if (!sel) return `unknown (use sprite:<object>, ${Object.keys(WAIT_FOR).join(', ')})`;
@@ -79,6 +80,7 @@ async function waitDrawn(page, what, ms) {
   do {
     why = await drawn(page, sel);
     if (!why) return '';
+    if (paused) await page.clock.runFor(100);   // the game's clock is held for the stop: step it on
     await page.waitForTimeout(100);
   } while (Date.now() < until);
   return `not drawn within ${ms} ms (${why})`;
@@ -111,6 +113,10 @@ async function main(argv) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport });
+  // The game's clock (timers, frames, Date) is Playwright's, running at real speed, so the tour can stop it for the
+  // shot: a screenshot takes half a second or more on a busy machine, longer than a pose step lasts (Tilly climbs
+  // into the armchair in 0.75 s), so a picture taken while the game runs can't be checked against the state.
+  await page.clock.install();
   const errors = [];
   const stepErrors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -137,6 +143,21 @@ async function main(argv) {
       if (!sk) pre.push(`no setting.dev_skip ${stop.dev_skip} (the scenario has ${skips.length})`);
       else effects = [...(sk.effects || []), ...(effects || [])];
     }
+    // The game is held still (its clock paused, the page left 100 ms to draw what it already holds) while the
+    // expect is checked, the picture taken and the sprites looked for, so all three see the same moment.
+    const freeze = async () => {
+      // pauseAt takes a moment still to come: the page's now plus a little (more if the clock got there first)
+      for (const ahead of [20, 100, 400]) {
+        try { await page.clock.pauseAt((await page.evaluate(() => Date.now())) + ahead); break; } catch (err) {
+          if (ahead === 400 || !/past/.test(String(err))) throw err;
+        }
+      }
+      await page.waitForTimeout(100);
+    };
+    // a stop that shoots the moment its expect holds is paused from before its steps: the pose or line they start
+    // can't come and go while the tour is still getting to its first check (a slow evaluate on a busy machine)
+    const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card);   // the end card needs the game running
+    if (stepped) await freeze();
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -167,7 +188,7 @@ async function main(argv) {
     }, { ...stop, effects });
     r.bad.unshift(...pre);
     for (const w of [].concat(stop.wait_for || [])) {
-      const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000);
+      const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
     }
     if (stop.until_end_card) {
@@ -199,17 +220,37 @@ async function main(argv) {
       }
       return miss;
     }, { x: ex, before, said: r.said, heroMatch });
-    if (ex && stop.capture === 'on_expect') {
-      const until = Date.now() + (stop.wait ?? 1500);
-      while (Date.now() < until && (await check()).length) await page.waitForTimeout(100);
-    } else await page.waitForTimeout(stop.wait ?? 1500);
+    const missed = async () => {
+      if (!ex) return [];
+      const miss = (await check()).map((m) => `expect: ${m}`);
+      for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
+        const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
+        if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+      }
+      return miss;
+    };
+    let miss;
+    if (stepped) {
+      // step the paused game (paused before the steps) 100 ms at a time (up to `wait` of game time) and check after each step, so a moment
+      // no shorter than a step can't slip between two checks however slow the machine is (polling a running game
+      // could: one check took longer than Tilly's 0.8 s climb down on a busy machine)
+      const now = () => page.evaluate(() => Date.now());
+      const until = (await now()) + (stop.wait ?? 1500);
+      for (;;) {
+        miss = await missed();
+        if (!miss.length || (await now()) >= until) break;
+        await page.clock.runFor(100);
+        await page.waitForTimeout(30);   // the page draws what the step changed (React renders off the clock)
+      }
+    } else {
+      await page.waitForTimeout(stop.wait ?? 1500);
+      await freeze();
+      miss = await missed();
+    }
     const file = `${stop.name}.png`;
     await page.screenshot({ path: path.join(out, file) });
-    if (ex) for (const m of await check()) r.bad.push(`expect: ${m}`);
-    if (ex) for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
-      const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
-      if (why) r.bad.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
-    }
+    await page.clock.resume();
+    r.bad.push(...miss);
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
     index.push(`- **${stop.name}** (${file})${r.said.length ? `: ${r.said.join(' / ')}` : ''}${r.bad.length ? ` STEP ERROR: ${r.bad.join('; ')}` : ''}`);
   }

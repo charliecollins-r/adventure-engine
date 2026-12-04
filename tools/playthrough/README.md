@@ -86,7 +86,7 @@ steps, and takes one screenshot named after the stop.
 | `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one the tour warns; with `--strict` it is a step error |
 | `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |
 | `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"` or `"game_over"` (the end card), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
-| `capture` | `"on_expect"`: shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the whole `wait` (a line or pose that comes and goes) |
+| `capture` | `"on_expect"`: shoot as soon as `expect` holds instead of after the whole `wait` (a line or pose that comes and goes): the game is paused from before the stop's steps and stepped 100 ms of game time at a time, checked after each step, up to `wait`, so no moment of 100 ms or more is missed however slow the machine (`wait_for` steps it too; not with `until_end_card`) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 
 ```json
@@ -98,6 +98,12 @@ steps, and takes one screenshot named after the stop.
     "steps": [{ "do": "interact", "obj": "yard_gate", "verb": "hand" }] }
 ]
 ```
+
+The tour runs the game on Playwright's clock (`page.clock`, at real speed) and pauses it for each shot: `expect`, the
+screenshot and the drawn-sprite check all see the same frozen moment. A screenshot takes half a second or more on a
+busy machine, longer than a short pose step (Tilly's climb into the armchair lasts 0.75 s), so a check made after a
+running-game shot used to fail on a pose the picture did show. Sounds and voices play in real time whatever the clock
+does, so a line timed after a voice can land a little early in game time on an `on_expect` stop.
 
 Cover every view, every state sprite and pose, every death and the win: the tour is what the Art and Sound Director
 judges, and anything not on it goes unseen.
