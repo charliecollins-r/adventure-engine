@@ -749,6 +749,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   useEffect(() => { if (!inputLocked) setLockPing(null); }, [inputLocked]);
   const inputLockedRef = useRef(false);
   inputLockedRef.current = inputLocked;
+  // for the playthrough harness: it waits, like a player must, while a lock_input line holds the picture
+  (window as unknown as Record<string, unknown>).__inputLocked = () => inputLockedRef.current;
   const lockTimer = useRef(0);
   const lockVoices = useRef<Set<string> | null>(null);
   const isLockVoice = useCallback((file: string) => {
@@ -2233,7 +2235,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !cinematicUp && !engine.isGameOver() && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !engine.isGameOver() && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof scenario.setting.item_tip === 'string' ? scenario.setting.item_tip
               : scenario.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'

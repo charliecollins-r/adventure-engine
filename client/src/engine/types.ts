@@ -49,8 +49,9 @@ export interface Metadata {
    *  "Much of Act 1 is playable; more acts are coming." */
   status_note?: string;
   /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
-   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}. */
-  lint?: { reveals?: Record<string, string> };
+   *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}.
+   *  `pose_fit`: a play_pose sprite id → why its size or anchor is right as it is (tools/lint/pose-fit.mjs skips it). */
+  lint?: { reveals?: Record<string, string>; pose_fit?: Record<string, string> };
 }
 
 export interface RoomStyle {

@@ -73,6 +73,7 @@ steps, and takes one screenshot named after the stop.
 | `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
 | `advance` | seconds to run the game clock first |
 | `patrols` | `true` loads with patrols on |
+| `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |

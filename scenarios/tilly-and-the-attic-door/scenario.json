@@ -49,7 +49,15 @@
     "difficulty_rating": 2,
     "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), CC0.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
-    "generated_by": "scripts/build_scenario.py"
+    "generated_by": "scripts/build_scenario.py",
+    "lint": {
+      "pose_fit": {
+        "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
+        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 38 units to its right",
+        "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
+        "tilly_climb_down": "the climb in reverse, on the armchair"
+      }
+    }
   },
   "setting": {
     "initial_view": "attic",
@@ -304,7 +312,7 @@
           "nudge_voice": "audio/voice/little_key_1.mp3"
         },
         {
-          "text": "I've got it! Wait for it...",
+          "text": "Here it comes... the magnet is pulling something up!",
           "when": [
             {
               "type": "object_state",
@@ -323,7 +331,7 @@
           ]
         },
         {
-          "text": "The chest is open! I should look inside. Grandpa left something in the lid.",
+          "text": "Wait! There was a drawing in the chest lid. I should look at it!",
           "when": [
             {
               "type": "object_state",
@@ -335,8 +343,8 @@
               "flag": "drawing_seen"
             }
           ],
-          "nudge": "Wait! There was a drawing in the chest lid. I should look at it!",
-          "nudge_voice": "audio/voice/drawing_missed.mp3"
+          "nudge": "The chest is open! I wonder what Grandpa put inside.",
+          "voice": "audio/voice/drawing_missed.mp3"
         },
         {
           "text": "Red... yellow... blue... green! I press the door's buttons in that order.",
@@ -578,7 +586,6 @@
   ],
   "flags": {
     "drawing_seen": "false",
-    "code_seen": "false",
     "lock_missed": "false",
     "chest_visited": "false",
     "teddy_said_night": "false",
@@ -586,8 +593,10 @@
     "crack_seen": "false",
     "lock_tried": "false",
     "drawing_held_up": "false",
-    "crack_tried": "false",
+    "magnet_tried_crack": "false",
+    "yoyo_tried_crack": "false",
     "idea_said": "false",
+    "raisin_eaten": "false",
     "drawing_turned": "false",
     "drawing_looked": "false"
   },
@@ -708,7 +717,7 @@
             },
             {
               "type": "message",
-              "text": "Grandpa's drawing. Four balloons over our round door, from left to right."
+              "text": "Grandpa's drawing. Four balloons over our round door, from left to right. Ooh, there's writing on the back!"
             },
             {
               "type": "set_flag",
@@ -1539,6 +1548,12 @@
         },
         {
           "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "raisin_eaten"
+            }
+          ],
           "then": [
             {
               "type": "message",
@@ -1552,6 +1567,11 @@
               "seconds": 7.0
             },
             {
+              "type": "set_flag",
+              "flag": "raisin_eaten",
+              "value": "true"
+            },
+            {
               "type": "delay_then",
               "seconds": 6.4,
               "effects": [
@@ -1560,6 +1580,15 @@
                   "sound": "audio/wah_wah.mp3"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "then": [
+            {
+              "type": "message",
+              "text": "No more raisins for me. Yuck!"
             }
           ]
         },
@@ -1605,7 +1634,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Biscuit opens one eye. Even SHE is impressed!"
+                      "text": "Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!"
                     }
                   ]
                 }
@@ -1682,7 +1711,7 @@
             },
             {
               "type": "set_flag",
-              "flag": "crack_tried",
+              "flag": "magnet_tried_crack",
               "value": "true"
             }
           ]
@@ -1697,7 +1726,7 @@
             },
             {
               "type": "set_flag",
-              "flag": "crack_tried",
+              "flag": "yoyo_tried_crack",
               "value": "true"
             }
           ]
@@ -1834,34 +1863,45 @@
               "item": "little_key"
             },
             {
-              "type": "play_sound",
-              "sound": "audio/chest_open.mp3"
+              "type": "play_pose",
+              "object": "tilly_tug",
+              "seconds": 1.0
             },
             {
               "type": "delay_then",
-              "seconds": 0.3,
+              "seconds": 0.8,
               "effects": [
                 {
                   "type": "play_sound",
-                  "sound": "audio/sfx/sparkle.mp3"
-                }
-              ]
-            },
-            {
-              "type": "show_object",
-              "object": "chest_lift"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.85,
-              "effects": [
-                {
-                  "type": "show_object",
-                  "object": "chest_open"
+                  "sound": "audio/chest_open.mp3"
                 },
                 {
-                  "type": "hide_object",
+                  "type": "delay_then",
+                  "seconds": 0.3,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/sparkle.mp3"
+                    }
+                  ]
+                },
+                {
+                  "type": "show_object",
                   "object": "chest_lift"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.85,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "chest_open"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "chest_lift"
+                    }
+                  ]
                 }
               ]
             },
@@ -1877,7 +1917,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 2.4,
+              "seconds": 3.2,
               "effects": [
                 {
                   "type": "set_view",
@@ -2392,11 +2432,6 @@
               "value": "true"
             },
             {
-              "type": "set_flag",
-              "flag": "code_seen",
-              "value": "true"
-            },
-            {
               "type": "set_animation",
               "object": "balloon_drawing",
               "value": ""
@@ -2451,11 +2486,6 @@
               "value": "true"
             },
             {
-              "type": "set_flag",
-              "flag": "code_seen",
-              "value": "true"
-            },
-            {
               "type": "set_animation",
               "object": "balloon_drawing",
               "value": ""
@@ -2483,11 +2513,6 @@
             {
               "type": "set_flag",
               "flag": "drawing_seen",
-              "value": "true"
-            },
-            {
-              "type": "set_flag",
-              "flag": "code_seen",
               "value": "true"
             },
             {
@@ -3314,7 +3339,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Eight round buttons. Press four colors in the right order.",
+        "prompt": "Eight round buttons, and the twins are the same color. Press four colors in the right order.",
         "keys": [
           {
             "value": "Red",
@@ -3372,8 +3397,8 @@
           "Green"
         ],
         "fail_text": [
-          "Boop! Not that one. Let me try again!",
-          "Boop! Not quite. The buttons blink and start over."
+          "Boop!",
+          "Boop! Boop!"
         ],
         "columns": 2,
         "look": "wood",
@@ -3447,6 +3472,22 @@
                   "type": "message",
                   "text": "Left to right, just like reading! Grandpa's going to be so proud.",
                   "voice": "audio/voice/door_proud.mp3"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "drawing_turned"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Hey, there's writing on the back of Grandpa's drawing! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+                      "journal": true
+                    }
+                  ]
                 }
               ]
             }
@@ -3698,7 +3739,11 @@
           },
           {
             "type": "flag_is",
-            "flag": "crack_tried"
+            "flag": "magnet_tried_crack"
+          },
+          {
+            "type": "flag_is",
+            "flag": "yoyo_tried_crack"
           },
           {
             "type": "flag_not",
@@ -3742,7 +3787,7 @@
     },
     {
       "id": "combine_idea_late",
-      "description": "She has held the magnet and the yo-yo for 25 s without trying them together",
+      "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
       "trigger": {
         "type": "all_of",
         "conditions": [
@@ -3759,7 +3804,7 @@
       "effects": [
         {
           "type": "delay_then",
-          "seconds": 25,
+          "seconds": 45,
           "effects": [
             {
               "type": "conditional_effect",

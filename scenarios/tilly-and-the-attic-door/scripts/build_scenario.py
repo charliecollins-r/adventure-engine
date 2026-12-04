@@ -21,10 +21,8 @@ Structure (each object is declared once, with its lines, sounds, poses and walk 
 Art numbers (frame sizes, scales, anchors) are what scripts/build_sprites.py, build_paint_edits.py and
 build_chest_lift.py print. Voice clips are audio/voice/<name>.mp3, recorded in Aspyn (ElevenLabs).
 
-Byte-for-byte note: the JSON was hand-edited for ~30 passes before this script existed, and this script reproduces
-it exactly, key order included. That is why a few helpers write their keys in an unusual order (add_score puts
-`points` before `id`, set_animation uses `value`, some flag conditions have no `value`: the engine reads that as
-"true"). Keep them: changing the order changes nothing in the game but makes every diff noisy.
+A few local helpers (SAY, PTS, FLAG, NOFLAG, ANIM_OFF) are thin wrappers over the schema: flag conditions with no
+`value` mean "true", and set_animation's `value` "" stops a hotspot's glimmer.
 """
 import json
 import os
@@ -64,14 +62,12 @@ def V(name):
     """A recorded line: audio/voice/<name>.mp3."""
     return f"audio/voice/{name}.mp3"
 
-def SAY(text, voice=None, lock=False, top=False):
+def SAY(text, voice=None, lock=False):
     """A line Tilly says. voice= the clip name; lock=True keeps clicks off the picture while it plays (a line the
-    player must hear: the opening, the ride, the tug, the catch); top=True puts its subtitle at the top of the
-    picture (message.position), for moments whose action is in the bottom third (kneeling at the crack)."""
+    player must hear: the opening, the ride, the tug, the catch). Every line is centred at the bottom (the owner)."""
     d = M(text, voice=V(voice)) if voice else M(text)
     if lock:
         d["lock_input"] = True
-    # top= is kept for the record but no longer used: the owner wants every line centred at the bottom (Dec 2026)
     return d
 
 def PTS(score_id, points):
@@ -244,17 +240,19 @@ floor_crack = thing(
         # (the recorded words, raisin_1: the sad trombone lands after "a very old raisin")
         # she kneels at the crack, fishes it out and holds it up in disgust (tilly_raisin, 7 steps at 2 fps)
         on("hand", [SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.", "raisin_1",
-                        lock=True, top=True),
-                    *hold_pose("tilly_raisin", 7.0),
-                    DELAY(6.4, [SOUND("audio/wah_wah.mp3")])]),
+                        lock=True),
+                    *hold_pose("tilly_raisin", 7.0), SF("raisin_eaten"),
+                    DELAY(6.4, [SOUND("audio/wah_wah.mp3")])], [NOFLAG("raisin_eaten")]),
+        # the gag plays in full once; after that a quick no-thank-you
+        on("hand", SAY("No more raisins for me. Yuck!")),
         on("talk", SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
         # fishing: she kneels (tilly_fish, 21 steps at 3 fps); the key comes up at "CLINK!" (4.7 s), when the glint
         # goes out, and reaches her items when the line ends
         use("magnet_on_string", [
             SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
-                "floor_crack_4", lock=True, top=True),
+                "floor_crack_4", lock=True),
             play_pose("tilly_fish", 7.2, then=[
-                DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3"), SAY("Biscuit opens one eye. Even SHE is impressed!")])]),
+                DELAY(0.6, [SOUND("audio/sfx/mrrp.mp3"), SAY("Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!")])]),
             SS("floor_crack", "empty"), ANIM_OFF("floor_crack"), REM("magnet_on_string"), PTS("key", 3),
             # the key reaches her items at the CLINK, so the items and the hint never wait on the end of the line
             DELAY(4.7, [HIDE("key_glint"), SOUND("audio/sfx/clink.mp3"), ADD("little_key"),
@@ -263,9 +261,9 @@ floor_crack = thing(
         use("magnet_on_string", SAY("I fish again. I catch the raisin. I put the raisin back.", "floor_crack_5")),
         # a first try at the crack with the magnet or the yo-yo lets her have the fishing-rod idea (event combine_idea)
         use("magnet", [SAY("The magnet can't reach. If only it was on a long string...", "floor_crack_6"),
-                       SF("crack_tried")]),
+                       SF("magnet_tried_crack")]),
         use("yoyo", [SAY("The string goes down, but the key won't hold on to string. I need something that grabs "
-                         "metal."), SF("crack_tried")]),
+                         "metal."), SF("yoyo_tried_crack")]),
         use("grandpas_drawing", SAY("If I drop Grandpa's drawing down there, the raisins will get it. Nope!")),
     ])
 
@@ -286,10 +284,12 @@ toy_chest = thing(
         use("little_key", [
             SAY("Star key, star lock. Click! The lid pops open.", "toy_chest_3"),
             SS("toy_chest", "open"), REM("little_key"),
-            SOUND("audio/chest_open.mp3"), DELAY(0.3, [SOUND("audio/sfx/sparkle.mp3")]),
-            SHOW("chest_lift"), DELAY(0.85, [SHOW("chest_open"), HIDE("chest_lift")]),
+            # her hands on the lid as the key turns (the tug pose, briefly), then the lid pops
+            *hold_pose("tilly_tug", 1.0),
+            DELAY(0.8, [SOUND("audio/chest_open.mp3"), DELAY(0.3, [SOUND("audio/sfx/sparkle.mp3")]),
+                        SHOW("chest_lift"), DELAY(0.85, [SHOW("chest_open"), HIDE("chest_lift")])]),
             GLIMMER("toy_chest"), PTS("chest", 2),
-            DELAY(2.4, [VIEW("chest_closeup")]),
+            DELAY(3.2, [VIEW("chest_closeup")]),
         ], [ST("toy_chest", "locked")]),
         use("magnet_on_string", SAY("The magnet sticks to the lock. Sticking isn't the same as opening.")),
         use("magnet", SAY("Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut."),
@@ -399,9 +399,9 @@ attic_art = [
 
 
 # ── 3. the toy chest close-up ────────────────────────────────────────────────────────────────────────────────────
-# Seeing the drawing (Look, Hand or Talk) sets drawing_seen and stops both glimmers.
-# code_seen: the colours were on screen, so make.py prove shows a player can find the code (not only guess it).
-SEEN_DRAWING = [SF("drawing_seen"), SF("code_seen"), ANIM_OFF("balloon_drawing"), ANIM_OFF("toy_chest")]
+# Seeing the drawing (Look, Hand or Talk) sets drawing_seen and stops both glimmers. The colours are then on screen,
+# so make.py prove's goal flag:drawing_seen=true shows a player can find the code (not only guess it).
+SEEN_DRAWING = [SF("drawing_seen"), ANIM_OFF("balloon_drawing"), ANIM_OFF("toy_chest")]
 
 balloon_drawing = thing(
     "balloon_drawing", "Grandpa's Drawing", "A crayon drawing of four balloons tied to a little round door.",
@@ -455,6 +455,9 @@ def pocket(id, name, desc, icon, look):
 
 BACK_NOTE = ("I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. "
              "Love, Grandpa.\" ...He knew I'd do it!")
+# the note read at the door, for a player who never turned the drawing over (Grandpa has the last word)
+BACK_NOTE_READ = {**M("Hey, there's writing on the back of Grandpa's drawing! \"For my best puzzle-solver. The cocoa's "
+                      "warm. Love, Grandpa.\""), "journal": True}
 items = [
     pocket("magnet", "Horseshoe Magnet", "A red horseshoe magnet. It sticks to metal things!", "gear",
            SAY("A red magnet shaped like a horseshoe. It grabbed a spoon at breakfast once.")),
@@ -472,7 +475,7 @@ items = [
      "examine": [on("look", [{"type": "show_closeup", "image": "closeups/grandpas_drawing.webp"},
                              {**M(BACK_NOTE), "journal": True}, SF("drawing_turned")], [FLAG("drawing_looked")]),
                  on("look", [{"type": "show_closeup", "image": "closeups/grandpas_drawing.webp"},
-                             SAY("Grandpa's drawing. Four balloons over our round door, from left to right."),
+                             SAY("Grandpa's drawing. Four balloons over our round door, from left to right. Ooh, there's writing on the back!"),
                              SF("drawing_looked")])]},
 ]
 
@@ -494,14 +497,14 @@ color_lock = {
     "presentation": "overlay",
     "config": {
         "title": "Puzzle lock",
-        "prompt": "Eight round buttons. Press four colors in the right order.",
+        "prompt": "Eight round buttons, and the twins are the same color. Press four colors in the right order.",
         # the painted panel's 8 buttons in its 6 colours (the twin blues are a shade apart, like the yellows:
         # a sky blue and a royal blue read as two different colours)
         "keys": [key("Red", "#d8474a"), key("Orange", "#ec7f45"), key("Yellow", "#f5c842"),
                  key("Yellow", "#f2d05a"), key("Green", "#6cbd5c"), key("Blue", "#4a90dc"),
                  key("Blue", "#4384d4"), key("Purple", "#a46ab2")],
         "solution": ["Red", "Yellow", "Blue", "Green"],
-        "fail_text": ["Boop! Not that one. Let me try again!", "Boop! Not quite. The buttons blink and start over."],
+        "fail_text": ["Boop!", "Boop! Boop!"],
         "columns": 2,
         "look": "wood",
         "fail_sound": "audio/sfx/boop_wrong.mp3",
@@ -514,7 +517,8 @@ color_lock = {
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
         DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")]),
-        DELAY(9.6, [IF([NOFLAG("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud.")])]),
+        DELAY(9.6, [IF([NOFLAG("walking_out")], [SAY("Left to right, just like reading! Grandpa's going to be so proud."),
+                                                  IF([NOFLAG("drawing_turned")], [BACK_NOTE_READ])])]),
         PTS("door", 4),
     ],
     # a miss after seeing the drawing turns on the hint that names the colours; the first miss gets a word from her
@@ -596,10 +600,10 @@ attic = {
           [HAS("magnet_on_string"), KEY_INSIDE], nudge=SHINY, nudge_voice=V("floor_crack_1")),
         H("A little key with a star! I'll click it, then click the toy chest. It has a star too.", [HAS("little_key")],
           nudge=STAR_KEY, nudge_voice=V("little_key_1")),
-        H("I've got it! Wait for it...", [ST("floor_crack", "empty"), NHAS("little_key"), ST("toy_chest", "locked")]),
-        H("The chest is open! I should look inside. Grandpa left something in the lid.",
-          [ST("toy_chest", "open"), NOFLAG("drawing_seen")],
-          nudge=MISSED),
+        H("Here it comes... the magnet is pulling something up!",
+          [ST("floor_crack", "empty"), NHAS("little_key"), ST("toy_chest", "locked")]),
+        H(MISSED, [ST("toy_chest", "open"), NOFLAG("drawing_seen")],
+          nudge="The chest is open! I wonder what Grandpa put inside."),
         H(COLOURS, [FLAG("drawing_seen"), DOOR_LOCKED], nudge=DREW, nudge_voice=V("drawing_code")),
         H(COLOURS, [FLAG("lock_missed"), DOOR_LOCKED], nudge=LOOK_AGAIN),
         H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")],
@@ -688,6 +692,13 @@ metadata = {
                    "couple of items and a couple of puzzles.",
     # the visual editor refuses to save into a generated scenario (the next build would wipe the edit)
     "generated_by": "scripts/build_scenario.py",
+    # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
+    "lint": {"pose_fit": {
+        "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
+        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 38 units to its right",
+        "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
+        "tilly_climb_down": "the climb in reverse, on the armchair",
+    }},
 }
 
 setting = {
@@ -776,15 +787,15 @@ IDEA = "Ooh! What if I tie my magnet to my yo-yo?"
 events = [{
     "id": "combine_idea",
     "description": "She holds the magnet and the yo-yo for the first time: the idea, said once",
-    # the idea is the child's first: it comes after a try at the crack with one of them (crack_tried), or after
-    # 25 s of holding both (combine_idea_late), never straight after the second pickup
-    "trigger": ALL(HAS("magnet"), HAS("yoyo"), FLAG("crack_tried"), NOFLAG("idea_said")),
+    # the idea is the child's first: it comes after trying BOTH at the crack (each fails its own way), or after
+    # 45 s of holding both (combine_idea_late), never straight after the second pickup
+    "trigger": ALL(HAS("magnet"), HAS("yoyo"), FLAG("magnet_tried_crack"), FLAG("yoyo_tried_crack"), NOFLAG("idea_said")),
     "effects": [SF("idea_said"), DELAY(4.4, [IF([HAS("magnet"), HAS("yoyo")], [SAY(IDEA)])])],   # after her crack line
 }, {
     "id": "combine_idea_late",
-    "description": "She has held the magnet and the yo-yo for 25 s without trying them together",
+    "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
     "trigger": ALL(HAS("magnet"), HAS("yoyo")),
-    "effects": [DELAY(25, [IF([HAS("magnet"), HAS("yoyo"), NOFLAG("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
+    "effects": [DELAY(45, [IF([HAS("magnet"), HAS("yoyo"), NOFLAG("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
 }, {
     "id": "drawing_missed",
     "description": "She leaves the open chest's close-up without looking at the drawing",
@@ -797,9 +808,10 @@ scenario = {
     "metadata": metadata,
     "setting": setting,
     "views": [attic, chest_closeup],
-    "flags": {"drawing_seen": "false", "code_seen": "false", "lock_missed": "false", "chest_visited": "false",
+    "flags": {"drawing_seen": "false", "lock_missed": "false", "chest_visited": "false",
               "teddy_said_night": "false", "walking_out": "false", "crack_seen": "false", "lock_tried": "false",
-              "drawing_held_up": "false", "crack_tried": "false", "idea_said": "false",
+              "drawing_held_up": "false", "magnet_tried_crack": "false", "yoyo_tried_crack": "false", "idea_said": "false",
+              "raisin_eaten": "false",
               "drawing_turned": "false", "drawing_looked": "false"},
     "items": items,
     "combinations": combinations,

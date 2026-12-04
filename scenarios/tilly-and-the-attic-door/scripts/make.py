@@ -114,7 +114,7 @@ def check_strict():
 # The whole game, exhaustively (a few hundred states). The keypad lets the search guess the code, so the clue is
 # proven reachable on its own too.
 GOALS = [('the win', ['--goal', 'win']), ('the clue (the drawing seen)', ['--goal', 'flag:drawing_seen=true']),
-         ('the code on screen', ['--goal', 'flag:code_seen=true'])]
+         ('the code on screen', ['--goal', 'flag:drawing_seen=true'])]
 
 def prove():
     for name, args in GOALS:

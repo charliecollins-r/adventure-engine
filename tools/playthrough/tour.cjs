@@ -12,7 +12,8 @@
 //   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
-//   "patrols": true (load with patrols on), "advance": seconds to run the game clock first,
+//   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
+//   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
 //   it back until the last line has been read) }
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
@@ -46,6 +47,11 @@ async function main(argv) {
   page.on('pageerror', (e) => errors.push(String(e)));
   const index = [`# ${title} tour`, ''];
   for (const stop of tour) {
+    // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
+    // unless the stop asks for them ("tips": true)
+    if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
+    await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
+      [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
