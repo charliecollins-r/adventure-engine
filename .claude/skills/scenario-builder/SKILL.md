@@ -430,7 +430,7 @@ When several screens must read as one place (a maze, corridor runs, decks of a s
 
 ### Editing a Painting (never install the edit itself)
 
-To remove or add one thing in an approved background (a railing, a pod, a hatch), make a copy with that area filled solid magenta and ask the image tool to "repaint ONLY the magenta area". Image tools re-render every pixel of what they return, a little softer each time, so never install the returned picture whole: merge only the edited area back into the original (The Harvest uses `scenarios/the-harvest/scripts/merge_bg_edit.py`, which aligns the edit to the original and blends in only what changed). Then re-check the hotspots with `tools/preview-hotspots.mjs`.
+To remove or add one thing in an approved background (a railing, a pod, a hatch), make a copy with that area filled solid magenta and ask the image tool to "repaint ONLY the magenta area". Image tools re-render every pixel of what they return, a little softer each time, so never install the returned picture whole: merge only the edited area back into the original with `advkit.edits` (`merge(orig, edit, magenta(mask))`: it aligns the edit on the parts that did not change, then blends in only the magenta area; `changed_near()` adds what the model drew just past it). The Harvest's `scripts/merge_bg_edit.py` is its command line, and `build_hub_screens.py`/`build_hub_cover.py` show the steps one by one. Then re-check the hotspots with `tools/preview-hotspots.mjs`.
 
 ### Checking a Painting Against Its Hotspots
 
@@ -497,6 +497,7 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
 
 **Use `tools/advkit`, don't re-invent the helpers.** It is a small, tested Python package (`tools/advkit/README.md`) made from Isolation's and Tilly's scripts:
 - `advkit.scenario`: the JSON helpers (`M`, `SF`, `SHOW`, `DELAY`, `IF`, `DIE`, `DLG`, `CH`, `F`, `HAS`, `I`, `obj`, `item`, `combo`, `H`, `pose`, `sprite`), `same_as` (one dialogue on Hand and Talk), `M(text, sfx=, voice=)` cue tags, `Cues` (sounds on the moments that make them, in one table; it fails when a cue matches nothing), `patch` (a search-and-change that fails when it stops matching) and `write_json` (the canonical format: indent 2, real UTF-8, `[x, y]` on one line).
+- `advkit.keying` (soft chroma keys with despill for painterly sheets: `screen_key`, `key_file`, `drop_specks`), `advkit.edits` (mask edits merged back, above) and `advkit.wiring` (a death's own sound and a floor's footsteps, declared by the generator): lifted from The Harvest's art and sound scripts, which now call them.
 - `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`, `decal`: a flat thing (scratches, a rug, a puddle) laid on the floor in the room's perspective from four floor points, so it lies flat the first time).
 - `advkit.pixgrid`: pixel-art games read every picture on its own grid (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`), never averaged; `tools/check-pixel-art.py` proves the result.
 - `advkit.floors`: floor masks made by script (`floor_mask_from_painting`) or painted, `walk_area` floors traced from them (`walk_area_from_mask`), and `check_floor`.
@@ -1214,6 +1215,78 @@ Never drain from a keypad's `on_fail`/`on_max_fail`, a `talk`, a `look`, or any 
 
 `time_after`/`time_before` work on the game clock (seconds of play; it stops for dialogue, widgets, death screens and, with `setting.clock.hold_in_closeups`/`hold_for_voice`, close-ups and voiced lines). What does **not** work yet: phase `starts_when` and `lose_conditions[].time_limit`. Don't build on them.
 
+### Set Pieces Without Code
+
+The moments reviewers remember (a rope across a pit, a hook hanging behind a rail, a helmet that bobs as he walks, a button that pulses, a voice line with a CLINK in it, a cutscene on the monitors) are schema features. Never fake them with baked frames, pasted sheets or pixels cut out of a sprite: that is what The Harvest did first and then retired (ENGINE_PURITY_PLAN, T2-T5). Each recipe below is the JSON a generator writes (`advkit.scenario` helpers in brackets), the moment that uses it, and its reference in SCENARIO_SCHEMA. Scripts only write pictures and a small sidecar JSON (where a cut-out sits, a line's ends, the head point per frame) that the generator reads, so no number is copied by hand.
+
+**A glowing control** (`sprite.glow`; The Harvest's emergency override, `first_floor/security_hub.py`). The engine pulses a drop-shadow and brightness while `when` holds; the sprite is the plain picture. SCENARIO_SCHEMA → Object Sprites.
+```json
+"sprite": { "file": "sprites/hub_override_cap.png", "frame_width": 140, "frame_height": 110, "columns": 2, "scale": 0.6977,
+  "filter": "none", "frame_when": [ { "when": [ { "type": "flag_is", "flag": "hub_cover_open" } ], "frame": 1 }, { "when": [], "frame": 0 } ],
+  "glow": { "color": [255, 40, 30], "radius": 16, "period": 1.0, "brightness": 1.8, "low": 0.3,
+            "when": [ { "type": "flag_is", "flag": "terminal_unlocked" }, { "type": "flag_not", "flag": "security_locks_overridden" } ] } }
+```
+
+**A rope he climbs** (`object.line` + `traverse.along`; the grappling line across the Stasis Hold's gap, `first_floor/stasis_hold.py`). The engine draws the strap between `from` and `to` with a `sag`, and it dips under him (`dip`) as he goes. One traverse effect each way: `get_on`/`get_off` are the steps onto and off the line, `grip` lifts the line to his fists on a sprite set anchored at its top (`rope`). The sprite holds only the knot and the hook (`draw_line_ends.py` writes them and `grappling_line.json`). SCENARIO_SCHEMA → Objects (`line`), Effect Types (`traverse`).
+```json
+{ "id": "gap_grappling_line", "initially_visible": false, "position": { "x": 664, "y": 592 }, "size": { "width": 256, "height": 171 },
+  "line": { "from": [553, 550.7], "to": [755, 486], "sag": 13.3, "width": 2, "color": [152, 113, 76], "twist": [86, 63, 45], "outline": [26, 30, 21], "dip": 29 },
+  "interactions": [ { "verb": "hand", "when": [ { "type": "flag_not", "flag": "on_far_ledge" } ], "then": [
+    { "type": "message", "text": "Legs over the line, hand over hand above the pit.", "voice": "audio/voice/line_climb_across.mp3" },
+    { "type": "traverse", "along": "gap_grappling_line", "seconds": 4.2, "sprite_set": "rope", "grip": 24,
+      "get_on": [[500, 525]], "get_off": [[761, 436]], "at": { "x": 742, "y": 486, "facing": "right" } },
+    { "type": "set_flag", "flag": "on_far_ledge" } ] } ] }
+```
+(`TRAVERSE_ALONG("gap_grappling_line", get_on=[(500, 525)], get_off=[(761, 436)], seconds=4.2, sprite_set="rope", grip=24)`.) A plain path (`traverse` with `path`) is for a leap or a fall with no line to follow (the same gap's jump).
+
+**Scenery in front of a sprite** (`view.foreground`; the morgue's rail in front of the carcass hook, `first_floor/morgue.py`). The painting's own pixels inside the polygon are drawn again over sprites and the hero whose feet are above `baseline`, the classic Sierra priority band. Nothing is cut out of the sprite, and moving it never means re-running a script. Trace the polygon on the painting with `tools/preview-hotspots.mjs --image`. SCENARIO_SCHEMA → Views (`foreground`).
+```json
+"foreground": [ { "polygon": [[353.7, 163.1], [362.1, 161.2], [371.9, 166.9], [372.6, 178.1], [354.4, 176.2]], "baseline": 300 } ]
+```
+
+**Something he wears** (`wearable` on a sprite set's `anchors`; the Keth-Vari's helmet, `build_helmet_anchors.py` → `helmet_wearable.json` → `first_floor/shared.py`). One picture (and one for his back) drawn at the head point of whatever frame he shows, so it bobs with the walk and turns with him. `advkit.anchors.head_points(sheet, cols, rows)` measures the points; `equip_item` puts it on. No helmeted copies of the walk and idle sheets. SCENARIO_SCHEMA → Character Sprite (`anchors`), Items (`wearable`).
+```json
+"character": { "sprite_sets": { "walk": { "file": "sprites/character_walk.png", "anchors": { "head": [ [[171.0, 134], [171.0, 137], "… one [x, y] per frame"], "… one row per direction" ] } } } },
+"items": [ { "id": "emergency_suit_helmet", "wearable": { "slot": "head", "anchor": "head", "sprite_file": "sprites/helmet_worn.png", "frame_width": 90, "frame_height": 102,
+  "pivot": [42.3, 13.3], "back": { "sprite_file": "sprites/helmet_worn_back.png", "frame_width": 86, "frame_height": 76, "pivot": [43, 4.2] } } } ]
+```
+Then `{ "type": "equip_item", "item": "emergency_suit_helmet" }` when it is given.
+
+**A staged beat** (`sequence`; the leap across the gap, the Curator sighting). Each beat waits for the one before it: `after_voice` for the voiced line to end, `wait` for a pause, `at_voice: N` for a mark N seconds into the line (keep marks in `audio/voice/marks.json`, never a guess at a clip's length). State changes go in the first beat; `in_view: true` drops the rest if he leaves. Never chain `delay_then` timed to clip lengths. SCENARIO_SCHEMA → Effect Types (`sequence`).
+```json
+{ "type": "sequence", "beats": [
+  { "effects": [ { "type": "message", "text": "I back up, take a run at it and leap.", "voice": "audio/voice/gap_jump.mp3", "lock_input": true } ] },
+  { "after_voice": true, "effects": [ { "type": "traverse", "path": [[500, 714], [575, 626], [660, 616]], "seconds": 0.8, "sprite_set": "walk" } ] },
+  { "wait": 0.8, "effects": [ { "type": "message", "text": "Then I'm not.", "voice": "audio/voice/gap_jump_fall.mp3" } ] } ] }
+```
+(`SEQ(BEAT(M(...)), BEAT(TRAVERSE(...), after_voice=True), BEAT(M(...), wait=0.8))`.) The CLINK at the exact word: Tilly's floor crack, `{ "at_voice": 4.7, "effects": [ { "type": "play_sound", "sound": "audio/sfx/clink.mp3" }, { "type": "add_item", "item": "little_key" } ] }`.
+
+**A pose in his place** (`play_pose`; Tilly fishing at the crack and riding the rocking horse; The Harvest stages its hero with `traverse` and sprite sets instead). An object holding the pose sprite is shown where he stands and he is hidden for `seconds`, or `steps` play several in a row; `also` shows props with it; `then` runs at the end. Pose sprites must match his size and spot (the validator's pose-fit lint). SCENARIO_SCHEMA → Effect Types (`play_pose`).
+```json
+{ "type": "play_pose", "object": "tilly_ride", "seconds": 6.2, "also": ["pepper_gone"] }
+```
+
+**A cutscene, a playable prologue, the wake** (`setting.cutscenes` + `play_cutscene`, `setting.prologue`, `setting.wake`; The Harvest's spacewalk opening, `build_intro_v2.py`, and the Curator on the monitors, `first_floor/game.py`). A cutscene is scenes of a background, timed sprites (`at`, `move`, `cue: "line:2"`), sounds and spoken lines; `play_cutscene` plays one and runs `then` after it. A prologue is a playable view before the story proper; `"wake": true` on the cutscene that ends it hands over to the wake-up (`setting.wake`: fade, blink, stand). SCENARIO_SCHEMA → Cutscenes and a playable prologue.
+```json
+"setting": { "prologue": { "view": "intro_spacewalk" },
+  "wake": { "hold_seconds": 0.4, "fade_seconds": 4.2, "voice_delay": 0.5, "stand_from": 2.5, "stand_by": 6.8, "blink": true },
+  "cutscenes": { "curator_glimpse": [ { "background": "closeups/feed_stasis_hold.webp", "hold": 13, "transition": "fade",
+    "sprites": [ { "file": "sprites/curator.png", "frame_width": 214, "frame_height": 568, "columns": 13, "frame_rate": 2, "scale": 0.44,
+                   "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "cue": "line:2", "fade": 0.8 } ],
+    "lines": [ { "text": "Huh? The monitors just woke up...", "voice": "audio/voice/glimpse_1.mp3", "pause": 0.5, "spoken": true } ] } ] } }
+```
+And at the moment: `{ "type": "play_cutscene", "cutscene": "abduction", "wake": true, "then": [ { "type": "set_view", "view": "act1_stasis_hold" } ] }`. A live room on a monitor in play (not in a cutscene) is `object.screen_feed` (the Security Hub's three screens).
+
+**A fair hunt** (the hunter drone, `first_floor/shared.py`): `warn_seconds` 6 to 9 with a `warn_message`, a hiding spot whose Hand answers while it is near, the first catch forgiven through a flag, and a last-placed hint on `patrol_near`. The validator's fair-hunt lint checks all four.
+```json
+{ "id": "hunter_patrol", "period": 45, "warn_seconds": 9, "warn_message": "A low hum and the tick of jointed legs. Something is coming this way.",
+  "on_caught": [ { "type": "conditional_effect", "when": [ { "type": "flag_not", "flag": "drone_grace" } ],
+    "then": [ { "type": "set_flag", "flag": "drone_grace" }, { "type": "message", "text": "It reads me as a leaking specimen and moves on. That won't work twice." } ],
+    "else": [ { "type": "game_over", "result": "lose", "title": "Caught", "reason": "When the ticking starts, leave the room or hide (your old pod, the archive benches)." } ] } ] }
+```
+
+Sound belongs at the moment too: a death's own clip is declared where the death is written (`advkit.wiring.with_death_sound`, only once the clip exists), and a floor that sounds different gets its `walk_area.footsteps` from the generator (`wiring.set_footsteps`), never from a pass that patches the built file.
+
 ### Object Sprites (Animated World Objects)
 
 ```json
@@ -1617,6 +1690,8 @@ node tools/check-docs.mjs                                       # when you chang
 `--showcase` warnings are the Ground Rules as checks (6, 13, 15, 18): every one is a thing a reviewer marked down. Fix them or say in the design doc why they don't apply. It also runs the two media checks a screenshot can't make, and their failures are **errors**, so a green showcase gate means they pass: `tools/check-pixel-art.py` in a pixel-art game (Isolation's ending marsh once shipped at 64% flat blocks past a green validator) and `tools/advkit/audio.py --check` (every sound on the loudness table as heard; about a minute). `--no-media` skips them for a quick run. It also prints **the Showcase Recipe as a checklist** (`tools/lint/showcase-checklist.mjs`): pass or fail for every recipe item a machine can check (the opening, poses, a Hand on a creature that does something, mouths for `lip_sync`, a keypad's `reference.when`, the points, the voiced walk-out win, music, footsteps, chimes, CC BY credits, the card, the cover and its hover loop; each fail is also a warning), and the items only eyes and ears can judge (contact, the win card against its painting, painted facts, footsteps against the floor, the combination left to the player, the voiced winning route) with how to check each, which become the tour's `expect` stops.
 
 **Portraits say who is talking.** In a game that shows portraits, the validator warns on a speaker (a line's `speaker`, else its portrait's `name`) who has a portrait on some lines and not others, or none while the others have one (Ruiz talked bare while Preacher, Kroll and Dunleavy had faces). The hero, a tannoy or a narrator may speak unseen by design: list them in `metadata.lint.no_portrait` (`["Gus"]`).
+
+**Sprites are lit like their room.** A figure painted in daylight and dropped into a moonlit cell or a dark vent looks pasted on (The Harvest, round 7: only the Art Director's eye caught it). The validator compares every sprite, and the hero over each floor, with the painting around it through the room's `sprite_filter` (or the sprite's `filter`), and warns when it is more than half again as bright or carries the opposite colour cast, one warning per picture with the rooms it happens in. Fix it with the view's `sprite_filter` (`"brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)"` for moonlight), or `filter: "none"` on something that gives off its own light.
 
 **Tour stops prove their moment.** In `tour.json`, a stop named `death-*`, `pose-*` or `win-*` (or with `"kind"`) carries an `expect`: `"game_over": "lose"` and a `"reason"` substring for a death, `"game_over": "win"` for the win, `"pose"` and `"heroes": 1` for a pose (`heroes` counts the character unless he hides plus every pose of his that shows; `"hero_match": "^gus_"` names poses the engine can't know, shown with `show_object`). Without one the tour warns; `tour.cjs --strict` fails. A `line` must be said by the stop itself: one left on screen from the load doesn't count. Isolation's round 8 tour passed with a refusal line where a death should be and a double Gus; these catch both.
 

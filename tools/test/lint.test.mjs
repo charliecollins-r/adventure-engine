@@ -254,3 +254,27 @@ test('the showcase checklist passes what a showcase has and fails what it lacks'
   assert.equal(st2(/beat by beat/), 'pass');
   assert.match(format(again)[0], /Showcase checklist .* pass, .* fail, .* to check by eye/);
 });
+
+test('sprite-light: a bright sprite in a dark room warns until the room lights it (sprite_filter)', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/sprite-light.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'sprite-light-'));
+  mkdirSync(join(dir, 'backgrounds')); mkdirSync(join(dir, 'sprites'));
+  const png = (w, h, draw) => { const c = createCanvas(w, h); draw(c.getContext('2d')); return c.toBuffer('image/png'); };
+  writeFileSync(join(dir, 'backgrounds', 'cell.png'), png(960, 720, (g) => { g.fillStyle = '#202020'; g.fillRect(0, 0, 960, 720); }));
+  writeFileSync(join(dir, 'sprites', 'guard.png'), png(60, 120, (g) => { g.fillStyle = '#e8d0b0'; g.fillRect(5, 5, 50, 110); }));
+  const s = { views: [{ id: 'cell', background_file: 'backgrounds/cell.png', objects: ['guard'] }],
+    objects: [{ id: 'guard', position: { x: 480, y: 500 }, sprite: { file: 'sprites/guard.png', frame_width: 60, frame_height: 120, columns: 1, rows: 1, scale: 1 } }] };
+  const file = join(dir, 'scenario.json');
+  writeFileSync(file, JSON.stringify(s));
+  const w = check(s, { file });
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.match(w[0], /guard .* is brighter than the painting behind it in 1 view/);
+  s.views[0].sprite_filter = 'brightness(0.2)';
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+  s.views[0].sprite_filter = undefined; s.objects[0].sprite.filter = 'none';   // a lamp: lit by itself
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
