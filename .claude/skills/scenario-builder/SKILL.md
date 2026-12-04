@@ -26,7 +26,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | # | Step | Where | The check |
 | --- | --- | --- | --- |
 | 1 | Pick the audience and the art style; write them at the top of `design.md` | Ground Rules → Audience; 3. Style: Match the Room | — |
-| 2 | Design on paper, then a playable JSON from a generator committed on day one (`new-scenario.mjs --generated`, advkit) | Fast path; ADVENTURE_BUILDER → Building a Big Scenario From Scripts | validator 0 errors; `softlock-search --goal win` 0 soft-locked |
+| 2 | Design on paper, then a playable JSON from a generator committed on day one (`new-scenario.mjs --generated`: a showcase generator on advkit with Tilly's conventions, `make.py` art → pack, a runbook, a route and tour that win) | Fast path; ADVENTURE_BUILDER → Building a Big Scenario From Scripts | validator 0 errors; `softlock-search --goal win` 0 soft-locked |
 | 3 | The whole art list at once, with true-size reference pictures and masks you made | 2. The Art List; ART_GUIDE → Reference Pictures at True Size | — |
 | 4 | Install each picture by script; reconcile its *painted facts* with the script; make each walking room's floor mask (`floors.floor_mask_from_painting`, or an owner-painted one) and trace the floor with `floors.walk_area_from_mask` | Checking a Painting; ART_GUIDE → Painted Facts, Floor Masks; Walkable Floors | `preview-hotspots --check --mask --clean --ghosts` exits 0 for every walking room; `check-pixel-art.py` (pixel-art games) |
 | 5 | Poses for every physical action, placed where the hero stands | The Showcase Recipe → Placing a pose | a screenshot of each pose in the game |
