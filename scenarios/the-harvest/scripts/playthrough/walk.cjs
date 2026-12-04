@@ -33,7 +33,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
   const feet = () => g.p.evaluate((vp) => { const d = [...document.querySelectorAll('div')].find((d) => /character_/.test(d.style.backgroundImage)); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.x - vp.x + r.width / 2, y: (r.y - vp.y + r.height) / 0.75, set: (d.style.backgroundImage.match(/character_\w+/) || [''])[0], z: +d.style.zIndex, flip: d.style.transform, h: r.height }; }, g.vp);
   const topIdAt = (x, y) => g.p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const h = el && el.closest('[data-object-id]'); return h ? h.getAttribute('data-object-id') : (el && el.closest('[data-object-hotspot]') ? '__hotspot__' : null); }, [g.vp.x + x, g.vp.y + y * 0.75]);
   // Walk until settled; returns all samples.
-  const track = async (maxMs = 9000) => { const s = []; const t0 = Date.now(); let still = 0; while (Date.now() - t0 < maxMs) { const f = await feet(); s.push(f); still = f && !/walk/.test(f.set) ? still + 1 : 0; if (still >= 4) break; await g.p.waitForTimeout(30); } return s; };
+  const track = async (maxMs = 20000) => { const s = []; const t0 = Date.now(); let still = 0; while (Date.now() - t0 < maxMs) { const f = await feet(); s.push(f); still = f && !/walk/.test(f.set) ? still + 1 : 0; if (still >= 4) break; await g.p.waitForTimeout(30); } return s; };
 
   let off = null; // measuring offset between DOM feet and engine coordinates
   for (const v of views) {

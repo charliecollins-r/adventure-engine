@@ -140,17 +140,6 @@ fades up over 4 s as Gus's first line starts. Gus's mouth moves only on his own 
 line with another speaker or a portrait keeps it still, and the six clips where he narrates and Preacher or Kroll speaks
 in the same take carry `lip_sync: false`.
 
-Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
-speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
-narration around it used to tell is a sound (keys and steps going off, `kroll_round`; the slot; `cuffs`, `lighter`,
-`paper_tear` and Shoes's radio, `radio_sax`, stand-ins from `make_audio.py`), or a separate short Gus line where it was
-a clue ("Kroll doesn't take stamps. Kroll takes names.", "He'll come for me when I knock.", "That snapped tab, then.").
-Exchanges are two lines (Gus's own, `speaker: "Gus"`, then theirs). The voiced ones were rebuilt from the speakers'
-own takes (`voice_cues.json` parts; four Gus takes trimmed with `start`/`end`), so nothing new was recorded except one
-line still waiting: Gus's whisper to Dunleavy, "Twenty stamps, a down payment...", recorded as one take with its
-narration (cue `c_cell_door_19`, take `c_cell_door_19_v2`, 90 characters). Gus's first-person quips, reported speech
-in his voice and the decoded kites stay as they are.
-
 ## Proof
 
 - `node tools/validate-scenario.mjs scenarios/isolation/scenario.json`: 0 errors, 0 warnings.

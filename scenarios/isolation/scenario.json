@@ -33,7 +33,7 @@
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
-        "n": "304",
+        "n": "297",
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
@@ -2790,11 +2790,7 @@
       "padlock_snap": "audio/padlock_snap.mp3",
       "kroll_round": "audio/kroll_round.mp3",
       "door_clunk": "audio/door_clunk.mp3",
-      "valve_roar": "audio/valve_roar.mp3",
-      "radio_sax": "audio/radio_sax.mp3",
-      "cuffs": "audio/cuffs.mp3",
-      "lighter": "audio/lighter.mp3",
-      "paper_tear": "audio/paper_tear.mp3"
+      "valve_roar": "audio/valve_roar.mp3"
     },
     "pixel_art": {
       "width": 480,
@@ -4330,33 +4326,8 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "padlock_snap"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.6,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "lighter"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.6,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Twenty minutes. I smoke slow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
-                }
-              ]
+              "type": "message",
+              "text": "Dunleavy locks the gate, lights a cigarette and stares off at the pines like they owe him money. \"Twenty minutes,\" he says to nobody. \"I smoke slow.\""
             }
           ],
           "else": [
@@ -6886,7 +6857,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Yard, Mulvaney. You want your hour or not?\"",
+              "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
@@ -6897,7 +6868,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\"",
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
@@ -6906,7 +6877,7 @@
                     },
                     {
                       "type": "play_sound",
-                      "sound": "cuffs"
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -6955,16 +6926,12 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\"",
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
                       "voice": "audio/voice/c_cell_door_9.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -7046,7 +7013,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Yard, Mulvaney. You want your hour or not?\"",
+              "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
@@ -7057,7 +7024,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\"",
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
@@ -7066,7 +7033,7 @@
                     },
                     {
                       "type": "play_sound",
-                      "sound": "cuffs"
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -7115,16 +7082,12 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\"",
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
                       "voice": "audio/voice/c_cell_door_9.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -7206,7 +7169,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Yard, Mulvaney. You want your hour or not?\"",
+              "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
@@ -7217,7 +7180,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\"",
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
@@ -7226,7 +7189,7 @@
                     },
                     {
                       "type": "play_sound",
-                      "sound": "cuffs"
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -7275,16 +7238,12 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\"",
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
                       "voice": "audio/voice/c_cell_door_9.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -7371,7 +7330,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
@@ -7509,7 +7468,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
@@ -7647,7 +7606,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
@@ -7770,7 +7729,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Something to say, Mulvaney?\"",
+              "prompt": "Footsteps stop. Kroll's flashlight hits my face through the glass. \"Something to say, Mulvaney?\"",
               "choices": [
                 {
                   "label": "No, Sergeant.",
@@ -7781,16 +7740,12 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Didn't think so.\"",
+                      "text": "\"Didn't think so.\" The light moves on.",
                       "portrait": {
                         "image": "portraits/kroll_night.png",
                         "name": "Sgt. Kroll"
                       },
                       "voice": "audio/voice/c_cell_door_12.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "kroll_round"
                     }
                   ]
                 },
@@ -7803,26 +7758,11 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Nothing, Sergeant.\"",
-                      "speaker": "Gus"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.1,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "\"That's what I thought.\"",
-                          "portrait": {
-                            "image": "portraits/kroll_night.png",
-                            "name": "Sgt. Kroll"
-                          }
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "kroll_round"
-                        }
-                      ]
+                      "text": "I open my mouth. The torch doesn't move. I think about sixty days turning into a hundred and twenty, and I close it again. \"Nothing, Sergeant.\" \"That's what I thought.\" The light moves on.",
+                      "portrait": {
+                        "image": "portraits/kroll_night.png",
+                        "name": "Sgt. Kroll"
+                      }
                     },
                     {
                       "type": "set_flag",
@@ -7968,57 +7908,35 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "hide_object",
+              "object": "shoes_body"
+            },
+            {
+              "type": "show_object",
+              "object": "kroll_day_face"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 4,
+              "effects": [
                 {
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "kroll_day_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 4,
-                      "effects": [
-                        {
-                          "type": "hide_object",
-                          "object": "kroll_day_face"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Bribing an officer, Mulvaney? Put that away before I write it down.\"",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
-                      "voice": "audio/voice/c_cell_door_18.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Kroll doesn't take stamps. Kroll takes names.",
-                      "voice": "audio/voice/c_cell_door_18b.mp3"
-                    }
-                  ]
+                  "type": "hide_object",
+                  "object": "kroll_day_face"
                 }
-              ],
-              "in_view": true
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I hold the stamps up to the glass. Kroll's mirrored glasses look back. \"Bribing an officer, Mulvaney? Put that away before I write it down.\" Kroll doesn't take stamps. Kroll takes names.",
+              "portrait": {
+                "image": "portraits/kroll.png",
+                "name": "Sgt. Kroll"
+              },
+              "voice": "audio/voice/c_cell_door_18.mp3"
             }
           ]
         },
@@ -8044,79 +7962,99 @@
           ],
           "then": [
             {
-              "type": "start_hiding",
-              "object": "gus_slot"
-            },
-            {
-              "type": "show_object",
-              "object": "gus_slot"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_slot"
+                  "effects": [
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_body"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 5,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "bribed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "bribe",
+                      "points": 3
+                    },
+                    {
+                      "type": "message",
+                      "text": "I fold the stamps small and push them through the slot. Dunleavy's eyes go to them, then up and down the tier. \"Twenty stamps, a down payment,\" I whisper. \"A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      },
+                      "voice": "audio/voice/c_cell_door_19.mp3",
+                      "lock_input": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
-                }
-              ]
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
-              "type": "show_object",
-              "object": "dunleavy_face"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 5,
-              "effects": [
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "They vanish. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      },
+                      "voice": "audio/voice/c_cell_door_20.mp3"
+                    }
+                  ]
+                },
                 {
-                  "type": "hide_object",
-                  "object": "dunleavy_face"
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-              "speaker": "Gus"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
-              "type": "message",
-              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              },
-              "voice": "audio/voice/c_cell_door_20.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "stamp_book"
-            },
-            {
-              "type": "set_flag",
-              "flag": "bribed",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "bribe",
-              "points": 3
+              ],
+              "in_view": false
             }
           ]
         },
@@ -8187,7 +8125,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
+                      "text": "I slide the torn marker through the slot. Dunleavy reads it twice, goes white, then pink. \"Ruiz... cleared it?\" \"Courtesy of D-14,\" I say.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
@@ -8207,25 +8145,12 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
-                      "voice": "audio/voice/c_cell_door_21b.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                      "text": "He folds it into his shirt pocket like a love letter. \"Yard's in ten minutes,\" he mutters. \"I take a smoke. Twenty minutes. I smoke slow.\"",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
-                      "voice": "audio/voice/c_cell_door_20.mp3"
+                      "voice": "audio/voice/c_cell_door_22.mp3"
                     }
                   ]
                 },
@@ -8416,36 +8341,13 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Through the wired glass: Shoes, grinning, with his cart.",
-                      "voice": "audio/voice/c_door_window_1.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Morning, D-14!\"",
-                      "speaker": "Shoes",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_door_window_1b.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Through the wired glass: Shoes, grinning, with his cart. \"Morning, D-14!\"",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              },
+              "voice": "audio/voice/c_door_window_1.mp3"
             }
           ]
         },
@@ -8564,17 +8466,13 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
+                      "text": "Shoes slides the tray in without a word. Not even \"morning\". Then, flat: \"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       },
                       "voice": "audio/voice/c_shoes_face_1.mp3",
                       "lock_input": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
                     }
                   ]
                 },
@@ -8584,25 +8482,12 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"I owe you a saxophone, Shoes.\"",
-                      "speaker": "Gus",
-                      "voice": "audio/voice/c_shoes_face_2.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"You owe me a whole band, D-14.\"",
+                      "text": "\"I owe you a saxophone, Shoes.\" \"You owe me a whole band, D-14.\" But he's grinning.",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       },
-                      "voice": "audio/voice/c_shoes_face_2b.mp3"
+                      "voice": "audio/voice/c_shoes_face_2.mp3"
                     }
                   ]
                 }
@@ -8643,7 +8528,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Extra butter today, D-14. Don't ask. For the road. Whatever road.\"",
+              "text": "\"Extra butter today, D-14. Don't ask.\" A second butter pat comes through the slot. He's not quite smiling. \"For the road. Whatever road.\"",
               "portrait": {
                 "image": "portraits/shoes.png",
                 "name": "Shoes"
@@ -8683,7 +8568,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"You look like a man with weekend plans, D-14. For the road. Whatever road.\"",
+              "text": "\"You look like a man with weekend plans, D-14.\" An extra butter pat comes through the slot. \"For the road. Whatever road.\"",
               "portrait": {
                 "image": "portraits/shoes.png",
                 "name": "Shoes"
@@ -8731,7 +8616,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"For you? Writing your mama? Bring it back when you're famous.\"",
+                      "text": "\"For you? Writing your mama?\" A stub of pencil, sharpened with a fingernail, comes through the slot. \"Bring it back when you're famous.\"",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -8770,7 +8655,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"",
+                      "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths.\" He passes a little transistor radio through the slot. \"You were a mechanic, right? Fix that and I'll make it worth your while.\"",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -8837,7 +8722,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
+                              "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
                               "speaker": "Shoes",
                               "portrait": {
                                 "image": "portraits/shoes.png",
@@ -8845,10 +8730,6 @@
                               },
                               "voice": "audio/voice/c_food_slot_4.mp3",
                               "lock_input": true
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "radio_sax"
                             }
                           ]
                         },
@@ -8858,7 +8739,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "\"Twenty stamps. Don't spend it all on soup.\"",
+                              "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
                               "speaker": "Shoes",
                               "portrait": {
                                 "image": "portraits/shoes.png",
@@ -8988,7 +8869,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
+                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
                       "portrait": {
                         "image": "portraits/shoes.png",
@@ -8996,10 +8877,6 @@
                       },
                       "voice": "audio/voice/c_food_slot_4.mp3",
                       "lock_input": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "radio_sax"
                     }
                   ]
                 },
@@ -9009,7 +8886,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
+                      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
                       "speaker": "Shoes",
                       "portrait": {
                         "image": "portraits/shoes.png",
@@ -9047,16 +8924,12 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Still dead, man. Them contacts are green as a frog.\"",
+              "text": "\"Still dead, man. Them contacts are green as a frog.\" He hands it back.",
               "portrait": {
                 "image": "portraits/shoes.png",
                 "name": "Shoes"
               },
               "voice": "audio/voice/c_shoes_face_9.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
             }
           ]
         },
@@ -9066,39 +8939,13 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Getting there? It still don't play.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_10.mp3",
-                      "lock_input": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "That snapped tab, then.",
-                      "voice": "audio/voice/c_shoes_face_10b.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "\"Getting there? It still don't play.\" He hands it back. That snapped tab, then.",
+              "portrait": {
+                "image": "portraits/shoes.png",
+                "name": "Shoes"
+              },
+              "voice": "audio/voice/c_shoes_face_10.mp3"
             }
           ]
         },
@@ -9350,7 +9197,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Yard, Mulvaney. You want your hour or not?\"",
+              "prompt": "Dunleavy's tired face fills the window. \"Yard, Mulvaney. You want your hour or not?\"",
               "choices": [
                 {
                   "label": "Yard. Yes. Fresh air.",
@@ -9361,7 +9208,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Hands through the slot.\"",
+                      "text": "\"Hands through the slot.\" Cuffs, a walk up two flights of stairs, and then: sky.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
@@ -9370,7 +9217,7 @@
                     },
                     {
                       "type": "play_sound",
-                      "sound": "cuffs"
+                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -9419,16 +9266,12 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Suit yourself.\"",
+                      "text": "\"Suit yourself.\" His keys jingle off down the tier.",
                       "portrait": {
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
                       "voice": "audio/voice/c_cell_door_9.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
                     },
                     {
                       "type": "set_flag",
@@ -9515,7 +9358,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+              "prompt": "Keys at the door. \"Chow, Mulvaney. Step-down. You coming or not?\"",
               "choices": [
                 {
                   "label": "Coming.",
@@ -9682,18 +9525,13 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
-                      "speaker": "Shoes",
+                      "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
                       "voice": "audio/voice/c_food_slot_4.mp3",
                       "lock_input": true,
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "radio_sax"
                     }
                   ]
                 },
@@ -9703,8 +9541,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
-                      "speaker": "Shoes",
+                      "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
                       "voice": "audio/voice/c_food_slot_5.mp3",
                       "portrait": {
                         "image": "portraits/shoes.png",
@@ -10494,17 +10331,13 @@
           "then": [
             {
               "type": "message",
-              "text": "\"I'll see it into the mail sack myself, son.\"",
-              "speaker": "Preacher",
+              "text": "I tie Danny's letter to the line and flick it toward D-13. Three tugs. Then, through the wall: \"I'll see it into the mail sack myself, son.\"",
               "voice": "audio/voice/c_door_gap_13.mp3",
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "lip_sync": false
             },
             {
               "type": "play_sound",
-              "sound": "pipe_knock"
+              "sound": "slot_clank"
             },
             {
               "type": "remove_item",
@@ -11588,24 +11421,12 @@
                                       "effects": [
                                         {
                                           "type": "message",
-                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
                                           "portrait": {
                                             "image": "portraits/kroll.png",
                                             "name": "Sgt. Kroll"
                                           },
-                                          "voice": "audio/voice/c_bunk_20.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "message",
-                                          "text": "He never looks behind the bowl. Nobody does.",
-                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                          "voice": "audio/voice/c_bunk_20.mp3"
                                         }
                                       ]
                                     }
@@ -11651,49 +11472,6 @@
                                           "when": [
                                             {
                                               "type": "flag_is",
-                                              "flag": "sched",
-                                              "value": "showers"
-                                            }
-                                          ],
-                                          "then": [
-                                            {
-                                              "type": "sequence",
-                                              "beats": [
-                                                {
-                                                  "effects": [
-                                                    {
-                                                      "type": "message",
-                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
-                                                      "speaker": "Kroll",
-                                                      "voice": "audio/voice/c_bunk_16.mp3",
-                                                      "portrait": {
-                                                        "image": "portraits/kroll.png",
-                                                        "name": "Sgt. Kroll"
-                                                      }
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "wait": 0.5,
-                                                  "after_voice": true,
-                                                  "effects": [
-                                                    {
-                                                      "type": "message",
-                                                      "text": "He'll come for me when I knock.",
-                                                      "voice": "audio/voice/c_bunk_16b.mp3"
-                                                    }
-                                                  ]
-                                                }
-                                              ],
-                                              "in_view": true
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [
-                                            {
-                                              "type": "flag_is",
                                               "flag": "slip_day",
                                               "value": "old"
                                             }
@@ -11722,7 +11500,15 @@
                                               "value": "showers"
                                             }
                                           ],
-                                          "then": [],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
+                                              "voice": "audio/voice/c_bunk_16.mp3",
+                                              "lock_input": true,
+                                              "lip_sync": false
+                                            }
+                                          ],
                                           "else": [
                                             {
                                               "type": "message",
@@ -13000,24 +12786,12 @@
                                       "effects": [
                                         {
                                           "type": "message",
-                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\" He never looks behind the bowl. Nobody does.",
                                           "portrait": {
                                             "image": "portraits/kroll.png",
                                             "name": "Sgt. Kroll"
                                           },
-                                          "voice": "audio/voice/c_bunk_20.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "message",
-                                          "text": "He never looks behind the bowl. Nobody does.",
-                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                          "voice": "audio/voice/c_bunk_20.mp3"
                                         }
                                       ]
                                     }
@@ -13063,49 +12837,6 @@
                                           "when": [
                                             {
                                               "type": "flag_is",
-                                              "flag": "sched",
-                                              "value": "showers"
-                                            }
-                                          ],
-                                          "then": [
-                                            {
-                                              "type": "sequence",
-                                              "beats": [
-                                                {
-                                                  "effects": [
-                                                    {
-                                                      "type": "message",
-                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
-                                                      "speaker": "Kroll",
-                                                      "voice": "audio/voice/c_bunk_16.mp3",
-                                                      "portrait": {
-                                                        "image": "portraits/kroll.png",
-                                                        "name": "Sgt. Kroll"
-                                                      }
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "wait": 0.5,
-                                                  "after_voice": true,
-                                                  "effects": [
-                                                    {
-                                                      "type": "message",
-                                                      "text": "He'll come for me when I knock.",
-                                                      "voice": "audio/voice/c_bunk_16b.mp3"
-                                                    }
-                                                  ]
-                                                }
-                                              ],
-                                              "in_view": true
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [
-                                            {
-                                              "type": "flag_is",
                                               "flag": "slip_day",
                                               "value": "old"
                                             }
@@ -13134,7 +12865,15 @@
                                               "value": "showers"
                                             }
                                           ],
-                                          "then": [],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
+                                              "voice": "audio/voice/c_bunk_16.mp3",
+                                              "lock_input": true,
+                                              "lip_sync": false
+                                            }
+                                          ],
                                           "else": [
                                             {
                                               "type": "message",
@@ -14018,37 +13757,10 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Pawn to king four.\"",
-                      "speaker": "Gus",
-                      "voice": "audio/voice/c_chess_set_5.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"...knight... bishop three...\"",
-                      "speaker": "Preacher",
-                      "voice": "audio/voice/c_chess_set_5b.mp3",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "\"Pawn to king four.\" Through the wall, muffled: \"...knight... bishop three...\" Whoever's over there always opens like that.",
+              "voice": "audio/voice/c_chess_set_5.mp3",
+              "lip_sync": false
             }
           ]
         }
@@ -15369,17 +15081,13 @@
                                   "effects": [
                                     {
                                       "type": "message",
-                                      "text": "\"Sleep tight, Mulvaney.\"",
+                                      "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
                                       "lock_input": true,
                                       "portrait": {
                                         "image": "portraits/kroll_night.png",
                                         "name": "Sgt. Kroll"
                                       },
                                       "voice": "audio/voice/c_vent_grille_23.mp3"
-                                    },
-                                    {
-                                      "type": "play_sound",
-                                      "sound": "kroll_round"
                                     }
                                   ]
                                 },
@@ -16271,7 +15979,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"Go on, son.\"",
+              "prompt": "Preacher's voice comes up the pipe. \"Go on, son.\"",
               "choices": [
                 {
                   "label": "Grille's off, Preacher.",
@@ -17522,34 +17230,14 @@
           "when": [],
           "then": [
             {
+              "type": "message",
+              "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\"",
+              "voice": "audio/voice/wall_knock.mp3",
+              "lip_sync": false
+            },
+            {
               "type": "play_sound",
               "sound": "pipe_knock"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.4,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "pipe_knock"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.6,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Use the phone, son. Bail your bowl.\"",
-                  "speaker": "Preacher",
-                  "voice": "audio/voice/wall_knock.mp3",
-                  "portrait": {
-                    "image": "portraits/preacher.png",
-                    "name": "Preacher"
-                  }
-                }
-              ]
             },
             {
               "type": "set_flag",
@@ -17563,37 +17251,10 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Hello?\"",
-                      "speaker": "Gus",
-                      "voice": "audio/voice/c_left_wall_2.mp3",
-                      "lock_input": true
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"...bowl...\"",
-                      "speaker": "Preacher",
-                      "voice": "audio/voice/c_left_wall_2b.mp3",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "\"Hello?\" Through a foot of 1911 concrete: \"...bowl...\" Then nothing.",
+              "voice": "audio/voice/c_left_wall_2.mp3",
+              "lip_sync": false
             }
           ]
         }
@@ -17694,7 +17355,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -17778,12 +17439,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -17797,7 +17453,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -17881,12 +17537,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -17900,7 +17551,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -17984,12 +17635,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -18902,8 +18548,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"",
-              "speaker": "Preacher",
+              "text": "The old man in the next cage squints at me. \"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"",
               "portrait": {
                 "image": "portraits/preacher.png",
                 "name": "Preacher"
@@ -18928,7 +18573,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "\"So that's the face that goes with the voice.\"",
+              "prompt": "Preacher squints at me through two fences. \"So that's the face that goes with the voice.\"",
               "choices": [
                 {
                   "label": "Tell me about the camera.",
@@ -18949,7 +18594,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"In there. Patient boy. Gets it from his uncle.\"",
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\"",
                       "portrait": {
                         "image": "portraits/preacher.png",
                         "name": "Preacher"
@@ -19018,7 +18663,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Son.\"",
+              "prompt": "Preacher nods through the wire. \"Son.\"",
               "choices": [
                 {
                   "label": "Tell me about the camera.",
@@ -19039,7 +18684,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"In there. Patient boy. Gets it from his uncle.\"",
+                      "text": "He points at the pines with his eyes. \"In there. Patient boy. Gets it from his uncle.\"",
                       "portrait": {
                         "image": "portraits/preacher.png",
                         "name": "Preacher"
@@ -19323,27 +18968,11 @@
             },
             {
               "type": "message",
-              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
             },
             {
-              "type": "delay_then",
-              "seconds": 0.1,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
-                }
-              ]
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -19377,27 +19006,11 @@
             },
             {
               "type": "message",
-              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
             },
             {
-              "type": "delay_then",
-              "seconds": 0.1,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
-                }
-              ]
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -19427,12 +19040,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, to Dunleavy: \"You look rested. Pay somebody off?\" Dunleavy says nothing, very loudly."
             }
           ]
         },
@@ -19452,7 +19060,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -19514,11 +19122,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -19532,7 +19136,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -19594,11 +19198,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -19612,7 +19212,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -19674,11 +19274,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -21335,63 +20931,31 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "The blade bites into rust. Ten minutes, and the padlock's shackle drops into the dark with a clank. The gate groans open.",
-                      "voice": "audio/voice/r_left_gate_3.mp3",
-                      "lock_input": true
-                    },
-                    {
-                      "type": "set_state",
-                      "object": "left_gate",
-                      "state": "open"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gate_open"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "padlock_snap"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "padlock",
-                      "points": 1
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Sleep tight, Mulvaney.\"",
-                      "speaker": "Kroll",
-                      "voice": "audio/voice/c_vent_grille_23.mp3",
-                      "portrait": {
-                        "image": "portraits/kroll_night.png",
-                        "name": "Sgt. Kroll"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "kroll_round"
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Sleep tight yourself, Sergeant.\"",
-                      "speaker": "Gus"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "The blade bites into rust. Ten minutes, and the padlock's shackle drops into the dark with a clank. The gate groans open.",
+              "voice": "audio/voice/r_left_gate_3.mp3"
+            },
+            {
+              "type": "set_state",
+              "object": "left_gate",
+              "state": "open"
+            },
+            {
+              "type": "show_object",
+              "object": "gate_open"
+            },
+            {
+              "type": "play_sound",
+              "sound": "padlock_snap"
+            },
+            {
+              "type": "add_score",
+              "id": "padlock",
+              "points": 1
+            },
+            {
+              "type": "message",
+              "text": "Above me, faint up the crawlspace: the two a.m. count. A torch on my pillow. \"Sleep tight, Mulvaney.\" Sleep tight yourself, Sergeant."
             }
           ]
         },
@@ -21863,7 +21427,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -21955,7 +21519,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -22047,7 +21611,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -22181,7 +21745,7 @@
             {
               "type": "random_message",
               "messages": [
-                "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "Shoes, out of the side of his mouth: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
                 "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
                 "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
               ]
@@ -22194,68 +21758,35 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "fixed_radio"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "stamp_book"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "radio_returned",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "radio_fixed",
-                      "points": 2
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "stamps",
-                      "points": 1
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
-                      "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "radio_sax"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
-                      "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_5.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Shoes spots it across the counter and lights up. He clicks it on under the sneeze guard: a saxophone. \"Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps slides under my tray. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "set_flag",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "radio_fixed",
+              "points": 2
+            },
+            {
+              "type": "add_score",
+              "id": "stamps",
+              "points": 1
             }
           ]
         }
@@ -22587,7 +22118,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+              "text": "Tank leans over. \"Your neighbour. The old man. Took care of me my first year. You get him something nice.\" Then he takes my cornbread again.",
               "speaker": "Tank"
             },
             {
@@ -22619,7 +22150,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"That your cornbread?\"",
+              "prompt": "Tank looks at my tray. Then at me. \"That your cornbread?\"",
               "choices": [
                 {
                   "label": "\"It's your cornbread, Tank.\"",
@@ -22640,19 +22171,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"...Kidding. Obviously.\"",
-                      "speaker": "Gus"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.1,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "\"Next time, new man.\"",
-                          "speaker": "Tank"
-                        }
-                      ]
+                      "text": "Tank stands up. All of him. The whole hall goes quiet. \"...Kidding,\" I say. \"Obviously.\" He looks at me for a long, long time, then sits, slowly. \"Next time, new man.\""
                     },
                     {
                       "type": "set_flag",
@@ -22766,14 +22285,14 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Our business is done, D-14. Enjoy your evening.\"",
+              "prompt": "Ruiz doesn't look up. \"Our business is done, D-14. Enjoy your evening.\"",
               "choices": [
                 {
                   "label": "\"Heard anything about birds over the yard?\"",
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                       "speaker": "Ruiz"
                     }
                   ]
@@ -22783,7 +22302,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Mm.\"",
+                      "text": "\"Mm.\" He's already back in his notebook.",
                       "speaker": "Ruiz"
                     }
                   ]
@@ -22798,14 +22317,14 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
+              "prompt": "Ruiz looks at me over his glasses. \"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
               "choices": [
                 {
                   "label": "\"Any of the guards on your books?\"",
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
+                      "text": "Ruiz smiles like a closing door. \"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
                       "speaker": "Ruiz"
                     },
                     {
@@ -22832,7 +22351,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
+                      "text": "\"Clear it? Ha.\" He taps the notebook. \"My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                       "speaker": "Ruiz"
                     },
                     {
@@ -22871,12 +22390,8 @@
                             },
                             {
                               "type": "message",
-                              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                               "speaker": "Ruiz"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "paper_tear"
                             },
                             {
                               "type": "remove_item",
@@ -22922,7 +22437,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "text": "\"Birds?\" He turns a page. \"Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                       "speaker": "Ruiz"
                     }
                   ]
@@ -22932,7 +22447,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Mm.\"",
+                      "text": "\"Mm.\" He's already back in his notebook.",
                       "speaker": "Ruiz"
                     }
                   ]
@@ -22959,12 +22474,8 @@
             },
             {
               "type": "message",
-              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+              "text": "Then he tears a page out of the notebook and hands it to me. \"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
               "speaker": "Ruiz"
-            },
-            {
-              "type": "play_sound",
-              "sound": "paper_tear"
             },
             {
               "type": "remove_item",
@@ -23585,7 +23096,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -23669,12 +23180,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -23688,7 +23194,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -23772,12 +23278,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -23791,7 +23292,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I rap on the gate. Dunleavy looks over. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Take me back in.",
@@ -23875,12 +23376,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "text": "\"Clock's running.\" He goes back to his cigarette."
                     }
                   ]
                 }
@@ -24287,7 +23783,7 @@
             {
               "type": "random_message",
               "messages": [
-                "Shoes: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                "Shoes, out of the side of his mouth: \"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
                 "Shoes: \"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread.\"",
                 "Shoes: \"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel.\""
               ]
@@ -24300,68 +23796,35 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "fixed_radio"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "stamp_book"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "radio_returned",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "radio_fixed",
-                      "points": 2
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "stamps",
-                      "points": 1
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
-                      "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "radio_sax"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
-                      "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_5.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
+              "type": "message",
+              "text": "Shoes spots it across the counter and lights up. He clicks it on under the sneeze guard: a saxophone. \"Mulvaney, you're a magician.\""
+            },
+            {
+              "type": "message",
+              "text": "A book of stamps slides under my tray. \"Twenty stamps. Don't spend it all on soup.\""
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "stamp_book"
+            },
+            {
+              "type": "set_flag",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "radio_fixed",
+              "points": 2
+            },
+            {
+              "type": "add_score",
+              "id": "stamps",
+              "points": 1
             }
           ]
         }
@@ -24412,7 +23875,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -24504,7 +23967,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -24596,7 +24059,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney?\"",
+              "prompt": "I raise a hand to the CO at the detector. \"Done, Mulvaney?\"",
               "choices": [
                 {
                   "label": "Done. Walk me back.",
@@ -24799,27 +24262,11 @@
             },
             {
               "type": "message",
-              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
             },
             {
-              "type": "delay_then",
-              "seconds": 0.1,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
-                }
-              ]
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -24853,27 +24300,11 @@
             },
             {
               "type": "message",
-              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, low: \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
             },
             {
-              "type": "delay_then",
-              "seconds": 0.1,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
-                }
-              ]
+              "type": "message",
+              "text": "Dunleavy: \"Friday. I'll have it Friday. I'll have it somehow.\""
             },
             {
               "type": "message",
@@ -24903,12 +24334,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "text": "Kroll, to Dunleavy: \"You look rested. Pay somebody off?\" Dunleavy says nothing, very loudly."
             }
           ]
         },
@@ -24928,7 +24354,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -24990,11 +24416,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -25008,7 +24430,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -25070,11 +24492,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -25088,7 +24506,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "prompt": "I rap on the bars. Kroll turns. \"Done, Mulvaney? Or are you growing gills?\"",
               "choices": [
                 {
                   "label": "Done. Take me back.",
@@ -25150,11 +24568,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -25286,7 +24700,7 @@
         },
         {
           "type": "message",
-          "text": "\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
+          "text": "Keys at the door. The tray's gone back through the slot, and Dunleavy's face fills the window. \"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\" Then his keys jingle off down the tier.",
           "portrait": {
             "image": "portraits/dunleavy.png",
             "name": "Officer Dunleavy"
@@ -25526,7 +24940,7 @@
             },
             {
               "type": "message",
-              "text": "\"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
+              "text": "The torch hits me square in the face. \"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\" The light moves on. That won't work twice.",
               "portrait": {
                 "image": "portraits/kroll_night.png",
                 "name": "Sgt. Kroll"
