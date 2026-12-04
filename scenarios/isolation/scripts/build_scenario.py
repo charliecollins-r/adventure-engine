@@ -289,16 +289,20 @@ V = {}
 # Floors are open floor only (CLAUDE.md rule 16). They come from the painted floor masks (scripts/build_floors.py ->
 # scripts/floors.json, put on the views after they are built, below); a view is made with no floor of its own.
 # ── THE CELL ─────────────────────────────────────────────────────────────
+WINDOW_LOOK = "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."
 DOOR_LOOK = "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line."
+DOOR_FIRST = [IF([NF("door_seen")], [M(DOOR_LOOK)]), SF("door_seen")]   # the description, the first Look only
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
     bend_spork("I wedge the handle in the door frame and lean."),
     # the door says when it opens (the way out of the cell must never be a guess)
-    *[I("look", [M(DOOR_LOOK), M(line)], [INV("cell")] + when) for when, line in (
+    # the door's description once (door_seen), then only what it says about today
+    *[I("look", [*copy.deepcopy(DOOR_FIRST), M(line)], [INV("cell")] + when) for when, line in (
         ([MORNING, YARD_DAY, NOT_OUT], "Out on the tier, Dunleavy's keys are jingling: yard hour. If I want my hour of sky, I knock."),
         ([MORNING, SHOWER_DAY, NOT_OUT], "Somewhere out there Kroll's waiting to march D-Block to the showers. One knock and he comes for me. He'll enjoy it more than I will."),
         ([EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], "Step-down hour. One knock, and somebody walks me to the chow hall."))],
-    I("look", [M(DOOR_LOOK), M("It's opened for me once today. It won't again till morning.")], [INV("cell"), F("went_out")]),
-    I("look", M(DOOR_LOOK), [INV("cell")]),
+    I("look", [*copy.deepcopy(DOOR_FIRST), M("It's opened for me once today. It won't again till morning.")], [INV("cell"), F("went_out")]),
+    I("look", [M(DOOR_LOOK), SF("door_seen")], [INV("cell"), NF("door_seen")]),
+    I("look", M("Steel, a window, a slot, and a gap under it."), [INV("cell")]),
     I("look", M("In the dark the door is just a black slab with a thin yellow line under it. Footsteps go past every hour, on the hour.")),
     # morning: the hour out
     *same_as(I("hand", forced_shower(AT_DOOR), [MORNING, SHOWER_DAY, NOT_OUT]), "talk", "move"),
@@ -490,10 +494,13 @@ add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400
 ]))
 
 add(obj("slit_window", "Slit Window", "A window four inches wide.", 361, 86, 33, 172, [
-    I("look", [M("A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."),
-               M("Mornings it lays a stripe of sun on the floor by the toilet. By chow time the stripe's crawled over to the bunk. Best clock in the building.")], [INV("cell"), MORNING]),
-    I("look", [M("A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back."),
-               M("The sun's low: its stripe has crawled across the floor to the bunk. Chow soon, then the dark.")], [INV("cell")]),
+    # the whole look once (Danny, then the sun-stripe clock); after that one short line that still tells the time.
+    # Every Look also shows the window's close-up (closeup_on_look below), so a second Look zooms in too.
+    *[I("look", [M(WINDOW_LOOK), M(clock), SF("window_seen")], [INV("cell"), when, NF("window_seen")]) for when, clock in (
+        (MORNING, "Mornings it lays a stripe of sun on the floor by the toilet. By chow time the stripe's crawled over to the bunk. Best clock in the building."),
+        (EVENING, "The sun's low: its stripe has crawled across the floor to the bunk. Chow soon, then the dark."))],
+    I("look", M("Four inches of sky. Stripe by the toilet: morning."), [INV("cell"), MORNING]),
+    I("look", M("Four inches of sky. Stripe on the bunk: evening."), [INV("cell")]),
     I("look", M("At night the perimeter floodlight pours one cold stripe through it, across the floor and over my bunk.")),
     I("hand", M("Four inches. Even my ambitions are wider than that.")),
     I("talk", M("\"Hello, sky.\" A gull answers. Rude.")),
@@ -619,8 +626,11 @@ shelf_art("toothpaste_tube", "shelf_toothpaste", 9, 6, 621, 331)
 
 add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the back wall.", 431, 427, 103, 79, [
     I("use_item", M("Plastic on rusted bolts? It just bends. ...Bends. Folded double, it'd be stiff enough for a screw, maybe."), item="spork"),
-    I("look", [M("A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw."), SF("grille_known")], [ST("vent_grille", "bolted"), INV("cell")]),
-    I("look", [M("The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it."), SF("grille_known")], [ST("vent_grille", "bolted")]),
+    # the long look once by day and once by night, then a short one that keeps its clue (a hacksaw; cover for the noise)
+    I("look", [M("A rusted iron grille at floor level, four bolt heads, and around it the mortar's crumbling like old cake. Somebody started on it a long time ago. Steel bolts want a hacksaw."), SF("grille_known"), SF("grille_seen")], [ST("vent_grille", "bolted"), INV("cell"), NF("grille_seen")]),
+    I("look", M("Four rusted bolts. Bolts want a hacksaw."), [ST("vent_grille", "bolted"), INV("cell")]),
+    I("look", [M("The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it."), SF("grille_known"), SF("grille_seen_night")], [ST("vent_grille", "bolted"), NF("grille_seen_night")]),
+    I("look", [M("Four bolts. A saw needs something louder covering it."), SF("grille_known")], [ST("vent_grille", "bolted")]),
     I("look", M("Two bolts cut, two still holding. Pushed square, it looks untouched from the door."), [ST("vent_grille", "half")]),
     I("look", M("The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door."), [ST("vent_grille", "cut")]),
     I("look", M("A black square into the crawlspace. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep."), [ST("vent_grille", "open")]),
@@ -889,7 +899,8 @@ add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 3
 
 add(obj("yard_camera", "Camera", "A security camera on a pole.", 555, 117, 69, 342, [
     I("look", M("Right now it's pointed straight at me. Whatever I do next, I don't do it now."), [WATCHING]),
-    I("look", M("A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting.")),
+    I("look", [M("A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting."), SF("camera_seen")], [NF("camera_seen")]),
+    I("look", M("Toward me, hold, away to the wall. All day.")),
     I("hand", M("It's outside the cage and up a pole. Which is the whole idea.")),
     I("talk", M("\"Morning, camera.\" It whirs. That's either hello or a report.")),
     I("use_item", M("Flash the camera? That's how you lose a yard. The pines are where the mirror talks."), item="steel_mirror"),
@@ -1159,8 +1170,11 @@ add(obj("chase_hole", "Way Back", "The hole back into my cell.", 60, 430, 85, 15
 ], color=NAV, label="← Cell"))
 
 add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225, 150, 225, 400, [
-    I("look", M("An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way."), [ST("left_gate", "locked"), HAS("tunnel_map")]),
-    I("look", M("An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river."), [ST("left_gate", "locked")]),
+    # the long look once (gate_seen), then short ones that keep the map's clue
+    I("look", [M("An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way."), SF("gate_seen")], [ST("left_gate", "locked"), HAS("tunnel_map"), NF("gate_seen")]),
+    I("look", [M("An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river."), SF("gate_seen")], [ST("left_gate", "locked"), NF("gate_seen")]),
+    I("look", M("Padlocked. The map's little sun is this way."), [ST("left_gate", "locked"), HAS("tunnel_map")]),
+    I("look", M("Padlocked. Past it, cold air and the river."), [ST("left_gate", "locked")]),
     I("look", M("The gate hangs open. The passage beyond slopes down toward the river, and the grey light at the end of it is getting stronger.")),
     I("hand", M("Padlocked. I rattle it. A shower of rust and a very old bat. No give."), [ST("left_gate", "locked")]),
     I("move", M("The gate's padlocked. The padlock's older than my grandfather, and a lot harder to argue with."), [ST("left_gate", "locked")]),
@@ -1448,11 +1462,12 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
 # Look shows a close-up of what's out there, then he says what he sees: the slit window (the marsh; backgrounds/raw/
 # window_<light>_raw.webp) and the door's wired glass (the tier; door_window_<light>_raw.webp), each read by
 # build_backgrounds.py like a room. Day pictures for the cell by day, night ones at night (none until it exists).
-# The door's morning Look is Shoes at the glass, not the empty tier: no close-up there.
-def closeup_on_look(oid, pic_name):
+# The door's morning Look is Shoes at the glass, not the empty tier: no close-up there. The slit window zooms on
+# every Look, mornings too (the two windows are the only things that zoom: glass you look through).
+def closeup_on_look(oid, pic_name, skip_when=None):
     pics = {light: f"backgrounds/{pic_name}_{light}.webp" for light in ("day", "night") if have(f"backgrounds/{pic_name}_{light}.webp")}
     for inter in next(o for o in objects if o["id"] == oid)["interactions"]:
-        if inter["verb"] != "look" or MORNING in inter.get("when", []):
+        if inter["verb"] != "look" or (skip_when and skip_when in inter.get("when", [])):
             continue
         light = "day" if any(c.get("view") == "cell" for c in inter.get("when", [])) else "night"
         pic = pics.get(light)   # never the day picture at night: the words would contradict it
@@ -1460,7 +1475,7 @@ def closeup_on_look(oid, pic_name):
             then = inter["then"] if isinstance(inter["then"], list) else [inter["then"]]
             inter["then"] = [{"type": "show_closeup", "image": pic}] + then
 closeup_on_look("slit_window", "window")
-closeup_on_look("door_window", "door_window")
+closeup_on_look("door_window", "door_window", skip_when=MORNING)
 # the ending's picture, the marsh at first light (backgrounds/raw/ending_marsh_raw.webp): win_card() puts it on the win
 
 # ── props and people (build_props.py, build_people.py) ──
@@ -1576,6 +1591,25 @@ _PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_r
 with open(os.path.join(HERE, '..', 'audio', 'voice', 'voices.json')) as _f:
     import json as _vj
     _VOICED = len(_vj.load(_f))
+# Look range (SCENARIO_SCHEMA → Look range): small print, a label, a tiny thing on a shelf or a face behind glass
+# can't be made out from across the room, so a Look on one walks him into range first (game units, from his feet to
+# the object's stand point; the rooms are small, so these only trigger from the far side). No default: walls, the
+# window, the bunk, the light and the yard's far things are looked at from anywhere. cell and cell_night share these
+# objects. Safe for the staged moments: a hero in hiding (the bunk, the saw, the opening's lie) looks from where he
+# is; no ranged look sets state; and at night the count only asks whether the bunk is filled, not where he stands.
+LOOK_RANGE = {
+    # the cell: the shelf's small things, the mirror, the door's glass and slot, the blanket's loose hem
+    "bible": 100, "chess_set": 170, "request_form": 150, "toilet_paper_roll": 150, "toothpaste_tube": 160,
+    "cell_mirror": 150, "door_window": 190, "shoes_face": 180, "tray": 190, "door_gap": 160, "blanket": 160,
+    # the yard, the showers, the chow hall (the spoon on the big table; Ruiz's notebook), the chase's stencil
+    "dandelion": 140, "yard_drain": 140,
+    "soap_dish": 140, "soap_on_dish": 140, "shower_drain": 130, "shower_mirror": 150, "mirror_gone": 150,
+    "left_table": 140, "ruiz": 220, "kitchen_door": 160,
+    "valve_wheel": 160,
+}
+for _oid, _r in LOOK_RANGE.items():
+    the(_oid)["look_range"] = _r
+
 # Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
 # frame's top, left or right edge): patches cut from a room's painting, busts and props a frame edge crops on purpose
 EDGE_OK = {

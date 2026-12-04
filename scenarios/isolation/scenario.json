@@ -6195,10 +6195,27 @@
                 {
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                      "voice": "audio/voice/door_look.mp3",
-                      "lock_input": true
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "door_seen",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+                          "voice": "audio/voice/door_look.mp3",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "door_seen",
+                      "value": "true"
                     }
                   ]
                 },
@@ -6248,10 +6265,27 @@
                 {
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                      "voice": "audio/voice/door_look.mp3",
-                      "lock_input": true
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "door_seen",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+                          "voice": "audio/voice/door_look.mp3",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "door_seen",
+                      "value": "true"
                     }
                   ]
                 },
@@ -6306,10 +6340,27 @@
                 {
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                      "voice": "audio/voice/door_look.mp3",
-                      "lock_input": true
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "door_seen",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+                          "voice": "audio/voice/door_look.mp3",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "door_seen",
+                      "value": "true"
                     }
                   ]
                 },
@@ -6349,10 +6400,27 @@
                 {
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                      "voice": "audio/voice/door_look.mp3",
-                      "lock_input": true
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "door_seen",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
+                          "voice": "audio/voice/door_look.mp3",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "door_seen",
+                      "value": "true"
                     }
                   ]
                 },
@@ -6378,6 +6446,11 @@
             {
               "type": "view_is",
               "view": "cell"
+            },
+            {
+              "type": "flag_not",
+              "flag": "door_seen",
+              "value": "true"
             }
           ],
           "then": [
@@ -6385,6 +6458,26 @@
               "type": "message",
               "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
               "voice": "audio/voice/door_look.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "door_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Steel, a window, a slot, and a gap under it."
             }
           ]
         },
@@ -8525,7 +8618,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 190
     },
     {
       "id": "shoes_face",
@@ -9153,7 +9247,8 @@
         "x": 750,
         "y": 645,
         "facing": "right"
-      }
+      },
+      "look_range": 180
     },
     {
       "id": "food_slot",
@@ -9897,7 +9992,8 @@
           "top",
           "right"
         ]
-      }
+      },
+      "look_range": 190
     },
     {
       "id": "shoes_body",
@@ -10559,7 +10655,8 @@
         "x": 750,
         "y": 645,
         "facing": "right"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "bunk",
@@ -13246,7 +13343,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "bunk_sheet",
@@ -13382,6 +13480,11 @@
               "type": "flag_is",
               "flag": "time",
               "value": "morning"
+            },
+            {
+              "type": "flag_not",
+              "flag": "window_seen",
+              "value": "true"
             }
           ],
           "then": [
@@ -13390,6 +13493,15 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "show_closeup",
+                      "image": "backgrounds/window_day.webp"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "window_seen",
+                      "value": "true"
+                    },
                     {
                       "type": "message",
                       "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
@@ -13420,6 +13532,16 @@
             {
               "type": "view_is",
               "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_not",
+              "flag": "window_seen",
+              "value": "true"
             }
           ],
           "then": [
@@ -13431,6 +13553,11 @@
                     {
                       "type": "show_closeup",
                       "image": "backgrounds/window_day.webp"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "window_seen",
+                      "value": "true"
                     },
                     {
                       "type": "message",
@@ -13453,6 +13580,49 @@
                 }
               ],
               "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_closeup",
+              "image": "backgrounds/window_day.webp"
+            },
+            {
+              "type": "message",
+              "text": "Four inches of sky. Stripe by the toilet: morning."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_closeup",
+              "image": "backgrounds/window_day.webp"
+            },
+            {
+              "type": "message",
+              "text": "Four inches of sky. Stripe on the bunk: evening."
             }
           ]
         },
@@ -13931,7 +14101,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 100
     },
     {
       "id": "chess_set",
@@ -14078,7 +14249,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 170
     },
     {
       "id": "request_form",
@@ -14364,7 +14536,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 150
     },
     {
       "id": "request_form_art",
@@ -14538,7 +14711,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 150
     },
     {
       "id": "toilet_paper_roll_art",
@@ -14644,7 +14818,8 @@
         "x": 600,
         "y": 612,
         "facing": "up"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "toothpaste_tube_art",
@@ -14718,6 +14893,11 @@
             {
               "type": "view_is",
               "view": "cell"
+            },
+            {
+              "type": "flag_not",
+              "flag": "grille_seen",
+              "value": "true"
             }
           ],
           "then": [
@@ -14729,6 +14909,63 @@
             {
               "type": "set_flag",
               "flag": "grille_known",
+              "value": "true"
+            },
+            {
+              "type": "set_flag",
+              "flag": "grille_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "bolted"
+            },
+            {
+              "type": "view_is",
+              "view": "cell"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Four rusted bolts. Bolts want a hacksaw."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "vent_grille",
+              "state": "bolted"
+            },
+            {
+              "type": "flag_not",
+              "flag": "grille_seen_night",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it.",
+              "voice": "audio/voice/c_vent_grille_2.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "grille_known",
+              "value": "true"
+            },
+            {
+              "type": "set_flag",
+              "flag": "grille_seen_night",
               "value": "true"
             }
           ]
@@ -14745,8 +14982,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would ring down the whole tier like a church bell, though, unless something louder covered it.",
-              "voice": "audio/voice/c_vent_grille_2.mp3"
+              "text": "Four bolts. A saw needs something louder covering it."
             },
             {
               "type": "set_flag",
@@ -17359,7 +17595,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 150
     },
     {
       "id": "ceiling_light",
@@ -18084,12 +18321,33 @@
         },
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "camera_seen",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing something interesting.",
               "voice": "audio/voice/r_yard_camera_1.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "camera_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Toward me, hold, away to the wall. All day."
             }
           ]
         },
@@ -19209,7 +19467,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "dandelion",
@@ -19261,7 +19520,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "basketball",
@@ -19895,7 +20155,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 130
     },
     {
       "id": "soap_on_dish",
@@ -19986,7 +20247,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0
-      }
+      },
+      "look_range": 140
     },
     {
       "id": "soap_dish",
@@ -20104,7 +20366,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "shower_mirror",
@@ -20276,7 +20539,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 150
     },
     {
       "id": "mirror_gone",
@@ -20342,7 +20606,8 @@
           "left",
           "right"
         ]
-      }
+      },
+      "look_range": 150
     },
     {
       "id": "mop_cart",
@@ -20744,12 +21009,68 @@
             {
               "type": "has_item",
               "item": "tunnel_map"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gate_seen",
+              "value": "true"
             }
           ],
           "then": [
             {
               "type": "message",
               "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way."
+            },
+            {
+              "type": "set_flag",
+              "flag": "gate_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "flag_not",
+              "flag": "gate_seen",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river."
+            },
+            {
+              "type": "set_flag",
+              "flag": "gate_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "has_item",
+              "item": "tunnel_map"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Padlocked. The map's little sun is this way."
             }
           ]
         },
@@ -20765,7 +21086,7 @@
           "then": [
             {
               "type": "message",
-              "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river."
+              "text": "Padlocked. Past it, cold air and the river."
             }
           ]
         },
@@ -21621,7 +21942,8 @@
         "x": 235,
         "y": 648,
         "facing": "left"
-      }
+      },
+      "look_range": 160
     },
     {
       "id": "gate_open",
@@ -22346,7 +22668,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 160
     },
     {
       "id": "dish_cart",
@@ -22555,7 +22878,8 @@
             }
           ]
         }
-      ]
+      ],
+      "look_range": 140
     },
     {
       "id": "tank",
@@ -23020,7 +23344,8 @@
           "left",
           "right"
         ]
-      }
+      },
+      "look_range": 220
     },
     {
       "id": "chow_clock",

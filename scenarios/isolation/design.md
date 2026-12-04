@@ -112,6 +112,12 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
+Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `build_scenario.py`, 100-220 units, no
+default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
+from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
+a close-up on every Look, Shoes at the glass in the morning excepted). Long looks (the door, the slit window, the
+grille, the yard camera, the chase gate) play in full once, then a short line that keeps the clue.
+
 Pictures still needed, from the review panel (steps with prompts and every reference picture inline in the doc at
 https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"; the true-size references are in
 `art_refs/`, made by `scripts/make_art_refs.py`):
