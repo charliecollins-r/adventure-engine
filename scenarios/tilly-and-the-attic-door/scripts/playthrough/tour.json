@@ -628,7 +628,7 @@
   "wait": 2500
  },
  {
-  "name": "22-raisin-death",
+  "name": "22-raisin-gag",
   "effects": [
    {
     "type": "set_state",

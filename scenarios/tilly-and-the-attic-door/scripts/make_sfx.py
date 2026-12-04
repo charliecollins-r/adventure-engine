@@ -14,6 +14,7 @@
   audio/sfx/squeak.mp3         Mr. Buttons' squeaky tummy when Tilly hugs him (a toy squeaker: a reedy pitch bend)
   audio/sfx/paw_pats.mp3       Biscuit's soft paws trotting after Tilly on the walk-out
   audio/sfx/stair_creak.mp3    the old attic stairs creaking under Tilly as she goes up through the round door
+  audio/steps/wood_step_1..6.mp3  her footsteps on the bare floorboards (about -24 LUFS while they play)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
 import numpy as np
@@ -119,3 +120,10 @@ out(place(2.6, [(0.2 + i * 0.27 + 0.03 * rng.random(), pat() * (0.7 + 0.3 * rng.
     'paw_pats', lufs=-22)
 out(place(2.2, [(0.0, creak(0.55, 150, 115)), (0.7, creak(0.5, 135, 105) * 0.75), (1.4, creak(0.6, 125, 100) * 0.55)]),
     'stair_creak', lufs=-21)
+
+# her footsteps: a small shoe on the attic's bare floorboards (tools/sfx.py footstep, surface 'wood'; a light child,
+# so weight under 1), six variants so no two steps in a row are the same. master_audio.py evens them out.
+os.makedirs('audio/steps', exist_ok=True)
+for i in range(1, 7):
+    sfx.save_short(sfx.footstep('wood', variant=i, weight=0.72), f'audio/steps/wood_step_{i}.mp3', lufs=-24)
+    print('wrote', f'steps/wood_step_{i}')

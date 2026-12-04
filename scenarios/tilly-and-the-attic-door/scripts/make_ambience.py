@@ -1,7 +1,11 @@
 """Tilly's attic ambience: soft rain on the roof, the odd heavier drip, a far-off rumble, a creak of old
 beams. Synthesised (no licence to worry about), seamless 60 s loop. Writes audio/attic_rain.mp3.
+Also the chimes, the sad trombone, the door creak and the chest lid. Every file is mastered by
+tools/advkit/audio.py (measure, gain, limiter, measure again), never ffmpeg's one-pass loudnorm (it misses short clips).
 Run from the scenario folder: python3 scripts/make_ambience.py (needs NumPy and ffmpeg)."""
-import numpy as np, subprocess, os
+import numpy as np, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import audio
 SR = 44100; T = 60; N = SR * T
 rng = np.random.default_rng(7)
 
@@ -52,12 +56,7 @@ out[p:p + n] += 0.12 * cre / np.abs(cre).max() * np.sin(np.pi * tt / tt[-1])
 # seamless loop: crossfade the last 2 s into the start
 xf = 2 * SR; w = np.linspace(0, 1, xf)
 out[:xf] = out[:xf] * w + out[-xf:] * (1 - w); out = out[:-xf]
-out = out / np.abs(out).max() * 0.6
-pcm = (out * 32767).astype('<i2').tobytes()
-os.makedirs('audio', exist_ok=True)
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                '-af', 'loudnorm=I=-22:TP=-3', '-ar', '44100', '-b:a', '128k', 'audio/attic_rain.mp3'], input=pcm, check=True)
-print('wrote audio/attic_rain.mp3')
+print('wrote audio/attic_rain.mp3', round(audio.master_array(out, SR, 'audio/attic_rain.mp3', -22, limit=0.7), 1), 'LUFS')
 
 # little music-box chimes: picking something up, combining two things, and the door opening (win)
 def bell(freq, dur=0.9, amp=0.5):
@@ -67,11 +66,7 @@ def tune(notes, gap, name):
     n = int(SR * (gap * len(notes) + 1.2)); y = np.zeros(n)
     for i, f in enumerate(notes):
         b = bell(f); p = int(SR * gap * i); y[p:p + len(b)] += b
-    y = y / np.abs(y).max() * 0.7
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                    '-af', 'loudnorm=I=-20:TP=-2', '-ar', '44100', '-b:a', '128k', f'audio/{name}.mp3'],
-                   input=(y * 32767).astype('<i2').tobytes(), check=True)
-    print(f'wrote audio/{name}.mp3')
+    print(f'wrote audio/{name}.mp3', round(audio.master_array(y, SR, f'audio/{name}.mp3', -20, limit=0.79), 1), 'LUFS')
 C5, E5, G5, C6, A5, D5 = 523.25, 659.25, 783.99, 1046.5, 880.0, 587.33
 tune([G5, C6], 0.11, 'pickup')
 tune([C5, E5, G5, C6], 0.09, 'combine')
@@ -87,19 +82,11 @@ def wah(f0, f1, dur, amp=0.5):
     env = np.minimum(1, tt / 0.04) * np.minimum(1, (dur - tt) / 0.12) * (0.6 + 0.4 * np.sin(np.pi * np.minimum(tt / 0.25, 1)))
     return amp * lp_fft(saw * env, 1500, 60)
 y = np.concatenate([wah(294, 285, 0.42), wah(277, 268, 0.42), wah(262, 252, 0.42), wah(247, 220, 1.3)])
-y = y / np.abs(y).max() * 0.7
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                '-af', 'loudnorm=I=-20:TP=-2', '-ar', '44100', '-b:a', '128k', 'audio/wah_wah.mp3'],
-               input=(y * 32767).astype('<i2').tobytes(), check=True)
-print('wrote audio/wah_wah.mp3')
+print('wrote audio/wah_wah.mp3', round(audio.master_array(y, SR, 'audio/wah_wah.mp3', -20, limit=0.79), 1), 'LUFS')
 
 # the round door easing open: a slow wooden creak (a rough saw sweeping in pitch through a woody band) and a soft bump
 def save(y, name, lufs=-22):
-    y = y / np.abs(y).max() * 0.7
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                    '-af', f'loudnorm=I={lufs}:TP=-3', '-ar', '44100', '-b:a', '128k', f'audio/{name}.mp3'],
-                   input=(y * 32767).astype('<i2').tobytes(), check=True)
-    print(f'wrote audio/{name}.mp3')
+    print(f'wrote audio/{name}.mp3', round(audio.master_array(y, SR, f'audio/{name}.mp3', lufs, limit=0.7), 1), 'LUFS')
 n = int(SR * 1.3); tt = np.arange(n) / SR
 f = 95 + 70 * np.sin(np.pi * tt / 1.3) + 12 * np.sin(2 * np.pi * 7 * tt)
 ph = np.cumsum(f) / SR

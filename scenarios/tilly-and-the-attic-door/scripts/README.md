@@ -44,7 +44,7 @@ frame size or position they print changed.
 | Script | Reads | Writes |
 | --- | --- | --- |
 | `build_cover.py` | `backgrounds/attic.webp`, `sprites/tilly_idle.png` | `covers/cover.webp` (the Community card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py`) |
-| `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` |
+| `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` (all advkit: `merge_edit(align=True)` lines each edit up, `state_sprite` cuts what changed) |
 | `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the lid pops open in a puff of light (3 frames, played once: a bright puff, a fading glow, the open chest), so the shut and open lids are never seen through each other |
 | `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
 | `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
@@ -53,15 +53,15 @@ frame size or position they print changed.
 | `build_walkout_poses.py` | `sprites/raw/tilly_walk_away_raw.webp`, `biscuit_trot_raw.webp`, `tilly_raisin_raw.webp`, `sprites/tilly_walk.png`, `sprites/tilly_fish.png`, the attic's `depth_scale` from `scenario.json` (`advkit.scenario.depth_at`) | `sprites/tilly_walk_away.png` (her back, for the walk-out), `sprites/biscuit_trot_a/b/c.png` and `scripts/biscuit_trot.json` (Biscuit following her out: where and when each sheet shows, and her size, `loaf_scale`, which `build_scenario.py` also gives her loaf), `sprites/tilly_raisin.png` (the raisin kneel) |
 | `draw_window_rain.py` | nothing | `sprites/window_rain.png` (8 frames, drawn in code) |
 | `build_win_cocoa.py` | `closeups/raw/win_cocoa_raw.webp` (the owner's painting) | `closeups/win_cocoa.webp`: the win card's picture |
-| `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop) |
-| `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops, the walk-out's paw pats and stair creak, and the rest |
+| `make_ambience.py` | nothing | `audio/attic_rain.mp3` (synthesised rain, a 60 s loop), the chimes (`pickup`, `combine`, `win`, `score`), `wah_wah`, `door_creak`, `chest_open`; each mastered by `advkit.audio` (measure, gain, limiter) |
+| `make_sfx.py` | nothing | `audio/sfx/*.mp3`: the rocker creak, clink, sparkle, purr, the button boops, the walk-out's paw pats and stair creak, and the rest; `audio/steps/wood_step_1..6.mp3`, her shoes on the floorboards |
 | `voice_takes.json` (read by `tools/advkit/voice.py`, the first step of `make.py audio`) | the raw takes in `audio/voice/source/` | `audio/voice/<clip>.mp3` (silence trimmed, -16 LUFS) and `audio/voice/voices.json` (exact text -> clip); `build_scenario.py` puts `voice` (and a hint's `nudge_voice`) on every line whose text matches, so a reworded line simply goes silent. An installed clip is left alone. |
 | `master_audio.py` | `audio/voice/*.mp3`, `audio/steps/*.mp3` | the same files, levelled in place: voices to -16 LUFS, footsteps within 2 dB of each other (re-run safely) |
 | `make_win_applause.py` | `audio/source/win.mp3` (the bare sting), `audio/source/applause_jppi_stu.flac` (CC BY 4.0) | `audio/win_applause.mp3`: the win sting with applause under it, about -18 LUFS |
 | `build_scenario.py` | the numbers the art scripts print, `audio/voice/voices.json` (text -> clip) and `audio/voice/marks.json` (marks inside a clip: the CLINK, the purr) | `scenario.json` (built on `tools/advkit`) |
 | `make.py` | | runs the steps above: `scenario`, `check`, `prove`, `play` |
 | `build_edit_masks.py` (by hand, not in `make.py`) | `backgrounds/chest_closeup.webp` | `backgrounds/edit_masks/chest_closeup_drawing_masked.png`: the magenta mask for the owner's Gemini edit (the lid without the drawing) |
-| `build_references.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures to attach to the owner's Gemini prompts |
+| `build_references.py` (by hand, not in `make.py`) | `backgrounds/attic.webp`, Tilly's and Biscuit's sheets | `sprites/raw/ref_*.png`: true-size reference pictures to attach to the owner's Gemini prompts (the door walk-out, Biscuit's trot, and with `advkit.refs`: `ref_pet_biscuit.png`, `ref_reach_pepper.png`) |
 | `playthrough/` | `route.json`, `tour.json` | thin wrappers over the shared `tools/playthrough/` harness (see its README): `play.cjs`, `tour.cjs` (passes `--settle 20000` for the spoken opening), `audio_facts.py`, `script_dump.py`; `check_poses.cjs` screenshots each pose in the real game at 1440x900 for a review (`node scripts/playthrough/check_poses.cjs <out-dir>`) |
 
 ## Inside build_scenario.py

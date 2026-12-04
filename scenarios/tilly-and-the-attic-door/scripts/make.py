@@ -6,7 +6,8 @@
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py repro            # rebuild art + audio in a temp copy: do the
                                                                                  # committed files come out the same?
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py scenario         # scenario.json from build_scenario.py
-    python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings)
+    python3 scenarios/tilly-and-the-attic-door/scripts/make.py check            # the validator (0 errors, 0 warnings) and
+                                                                                 # every sound on the loudness table
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict   # validator, then rebuild scenario.json
                                                                                  # in a temp dir: exit 1 if it drifted
     python3 scenarios/tilly-and-the-attic-door/scripts/make.py prove            # soft-lock search (seconds)
@@ -76,6 +77,8 @@ def scenario():
 
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON])
+    # every sound against the loudness table, as heard (tools/advkit/audio.py TARGETS): exit 1 if one is off
+    run([sys.executable, 'tools/advkit/audio.py', '--check', JSON])
 
 def readme_lists_every_script():
     """scripts/README.md's table must name every script in this folder (playthrough/ too) and every

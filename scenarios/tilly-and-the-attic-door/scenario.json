@@ -27,7 +27,7 @@
       },
       {
         "n": "~2 min",
-        "label": "for the agent to build it"
+        "label": "for the agent's first playable draft (the polish took rounds with a person)"
       },
       {
         "n": "~2–4 h",
@@ -48,10 +48,13 @@
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps: Rug Doll Footsteps by IENBA (freesound.org/s/757485), CC0.",
+    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_scenario.py",
     "lint": {
+      "clues": {
+        "color_lock": "drawing_seen=true"
+      },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 38 units to its right",
@@ -613,7 +616,6 @@
     "walking_out": "false",
     "crack_seen": "false",
     "lock_tried": "false",
-    "drawing_held_up": "false",
     "magnet_tried_crack": "false",
     "yoyo_tried_crack": "false",
     "idea_said": "false",
@@ -712,18 +714,39 @@
           "when": [],
           "then": [
             {
-              "type": "show_closeup",
-              "image": "closeups/grandpas_drawing.webp"
-            },
-            {
-              "type": "message",
-              "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-              "journal": true
-            },
-            {
-              "type": "set_flag",
-              "flag": "drawing_turned",
-              "value": "true"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "show_closeup",
+                      "image": "closeups/grandpas_drawing.webp"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+                      "voice": "audio/voice/drawing_code.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                      "journal": true
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "drawing_turned",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         }
@@ -921,8 +944,8 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                      "voice": "audio/voice/win_1.mp3",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3",
                       "image": "closeups/win_cocoa.webp"
                     }
                   ],
@@ -931,8 +954,8 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family! And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
-                      "voice": "audio/voice/win_1.mp3",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+                      "voice": "audio/voice/win_cocoa.mp3",
                       "image": "closeups/win_cocoa.webp"
                     }
                   ]
@@ -1033,8 +1056,8 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family!",
-                      "voice": "audio/voice/win_1.mp3",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
+                      "voice": "audio/voice/win_cocoa.mp3",
                       "image": "closeups/win_cocoa.webp"
                     }
                   ],
@@ -1043,8 +1066,8 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Hooray, Tilly!",
-                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa says I'm the best puzzle-solver in the whole family! And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
-                      "voice": "audio/voice/win_1.mp3",
+                      "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
+                      "voice": "audio/voice/win_cocoa.mp3",
                       "image": "closeups/win_cocoa.webp"
                     }
                   ]
@@ -1193,6 +1216,28 @@
         },
         {
           "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Clink! It sticks to the brass ring. But the door wants buttons pressed, not magnets!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I walk the dog right up to the door. It doesn't open for yo-yo tricks."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "grandpas_drawing",
           "when": [
             {
@@ -1205,11 +1250,6 @@
             {
               "type": "message",
               "text": "I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!"
-            },
-            {
-              "type": "set_flag",
-              "flag": "drawing_held_up",
-              "value": "true"
             },
             {
               "type": "open_widget",
@@ -1663,7 +1703,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Biscuit opens one eye and gives me a look. Even SHE wouldn't eat that."
+                      "text": "Biscuit opens one eye, looks at me, and closes it again. Very slowly."
                     }
                   ]
                 }
@@ -1727,10 +1767,6 @@
                             {
                               "type": "play_sound",
                               "sound": "audio/sfx/mrrp.mp3"
-                            },
-                            {
-                              "type": "message",
-                              "text": "Biscuit gives a sleepy \"mrrp!\" Even SHE is impressed!"
                             }
                           ]
                         }
@@ -2294,6 +2330,28 @@
         },
         {
           "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The window frame is wood. My magnet just slides right off."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No yo-yo tricks near the glass. That's Grandpa's rule."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "grandpas_drawing",
           "when": [],
           "then": [
@@ -2401,6 +2459,28 @@
             {
               "type": "message",
               "text": "No keyhole in Grandpa's chair. Just cookie crumbs."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I yo-yo off the armrest. Up, down, up, down. Fun, but no clue."
             }
           ]
         },
@@ -3506,7 +3586,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons! Press four colors, from left to right. Both yellows are yellow, both blues are blue.",
+        "prompt": "Copy Grandpa's balloons, from left to right! The door has two yellow buttons and two blue ones: either one of a pair works.",
         "keys": [
           {
             "value": "Red",
@@ -3522,33 +3602,33 @@
           },
           {
             "value": "Yellow",
-            "label": "Yellow",
+            "label": "Yellow (either one)",
             "color": "#f5c842",
             "sound": "audio/sfx/boop_yellow.mp3"
           },
           {
             "value": "Yellow",
-            "label": "Yellow",
+            "label": "Yellow (either one)",
             "color": "#f2d05a",
             "sound": "audio/sfx/boop_yellow.mp3"
+          },
+          {
+            "value": "Blue",
+            "label": "Blue (either one)",
+            "color": "#4a90dc",
+            "sound": "audio/sfx/boop_blue.mp3"
+          },
+          {
+            "value": "Blue",
+            "label": "Blue (either one)",
+            "color": "#4384d4",
+            "sound": "audio/sfx/boop_blue.mp3"
           },
           {
             "value": "Green",
             "label": "Green",
             "color": "#6cbd5c",
             "sound": "audio/sfx/boop_green.mp3"
-          },
-          {
-            "value": "Blue",
-            "label": "Blue",
-            "color": "#4a90dc",
-            "sound": "audio/sfx/boop_blue.mp3"
-          },
-          {
-            "value": "Blue",
-            "label": "Blue",
-            "color": "#4384d4",
-            "sound": "audio/sfx/boop_blue.mp3"
           },
           {
             "value": "Purple",
@@ -3576,21 +3656,6 @@
             {
               "type": "has_item",
               "item": "grandpas_drawing"
-            },
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "flag_is",
-                  "flag": "lock_tried",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_is",
-                  "flag": "drawing_held_up",
-                  "value": "true"
-                }
-              ]
             }
           ]
         }
@@ -3837,12 +3902,12 @@
     "lip_sync": "always",
     "footsteps": {
       "sounds": [
-        "audio/steps/rug_step_1.mp3",
-        "audio/steps/rug_step_2.mp3",
-        "audio/steps/rug_step_3.mp3",
-        "audio/steps/rug_step_4.mp3",
-        "audio/steps/rug_step_5.mp3",
-        "audio/steps/rug_step_6.mp3"
+        "audio/steps/wood_step_1.mp3",
+        "audio/steps/wood_step_2.mp3",
+        "audio/steps/wood_step_3.mp3",
+        "audio/steps/wood_step_4.mp3",
+        "audio/steps/wood_step_5.mp3",
+        "audio/steps/wood_step_6.mp3"
       ],
       "volume": 0.35
     }
@@ -3893,7 +3958,7 @@
   "events": [
     {
       "id": "combine_idea",
-      "description": "She holds the magnet and the yo-yo for the first time: the idea, said once",
+      "description": "She has tried the magnet and the yo-yo at the crack: 20 s later, the idea, said once",
       "trigger": {
         "type": "all_of",
         "conditions": [
@@ -3924,14 +3989,40 @@
       },
       "effects": [
         {
-          "type": "set_flag",
-          "flag": "idea_said",
-          "value": "true"
-        },
-        {
-          "type": "message",
-          "text": "Ooh! What if I tie my magnet to my yo-yo?",
-          "voice": "audio/voice/idea_tie.mp3"
+          "type": "delay_then",
+          "seconds": 20,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "has_item",
+                  "item": "magnet"
+                },
+                {
+                  "type": "has_item",
+                  "item": "yoyo"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "idea_said",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "idea_said",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Ooh! What if I tie my magnet to my yo-yo?",
+                  "voice": "audio/voice/idea_tie.mp3"
+                }
+              ]
+            }
+          ]
         }
       ]
     },

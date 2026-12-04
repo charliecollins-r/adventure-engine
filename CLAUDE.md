@@ -322,16 +322,13 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 9 (Dec 2026, the independent check of the self-scored round 8):** red, average 7.43 (Critic 7.6, Veteran 8.0, Casual 8.0, Builder 7.7, Art and Sound 7.3, AI Agent 6.0).
-- **Round 9 agent fixes:**
-  - No delay is timed to a recording: the clink and purr fire at `at_voice` marks (`audio/voice/marks.json`).
-  - The walk-out is one `traverse` (`front`, `hide_at_end`, `then`).
-  - The generator uses advkit helpers, with no local copies.
-  - Grandpa's note comes with turning the drawing over and returns on the win card; the hint after the drawing nudges first.
-  - `walk_to` for Biscuit and the shelf; Biscuit is a little smaller; `audience: "young"`.
-  - The folder is tidy (no backups, retired scripts or round-numbered names); the pack is 9.6 MB.
-  - Awaiting the panel's re-review.
-- **With the owner:** Grandpa's voice and the 49 silent lines (credits), the empty-lid repaint, the saddle ride, a half-open lid, the petting and shelf poses, real foley.
+- **Panel round 10 (Dec 2026):** red, average 7.68 (Critic 7.8, Veteran 8.1, Casual 8.2, Builder 7.9, Art and Sound 7.4, AI Agent 6.7).
+- **Round 10 agent fixes (awaiting the panel's re-review):**
+  - The win card shows the cocoa scene and is voiced (the head of the take, cut with `end`); the second "Even SHE" joke is gone or varied; the magnet-and-yo-yo idea waits 20 s.
+  - The drawing's Look says the balloons, then turns it over; the lock shows the drawing as soon as Tilly holds it; twin keys sit as named pairs; wrong-item lines for the magnet and yo-yo on the door, window and chair.
+  - Wood footsteps (`sfx.footstep` "wood"); `make_ambience.py` masters with `advkit.audio`; `build_paint_edits.py` runs on `advkit.sprites.align_edit`/`merge_edit`/`state_sprite`.
+  - Shared: `tools/advkit/audio.py --check` (loudness as heard), subtitles avoid floor-level poses, the validator warns on unvoiced winning-route lines in young games (`metadata.lint.clues`).
+- **With the owner:** Grandpa's voice and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the petting and shelf poses (true-size references `sprites/raw/ref_pet_biscuit.png`, `ref_reach_pepper.png`), real foley.
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
@@ -405,7 +402,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
   - Keep the cues in the scenario's `voice_cues*.json`.
   - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Isolation's `install_voice.py`.
-- Loudness: voices -16 LUFS, effects about -18, room beds about -20 (about -30 under music, so the music leads), radio Control lines -25.5. Use measure → gain → limiter. ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips (`tools/chiptune.py` does it right).
+- Loudness: one table, `tools/advkit/audio.py` `TARGETS` (the agent guide, Sound and Voices): voices -16 LUFS, effects about -18, room beds about -20 alone (about -30 under music, so the music leads), footsteps -24, radio Control lines -25.5, each checked as heard (file LUFS + the player's playback volume) by `python3 tools/advkit/audio.py --check scenario.json`. Master with `advkit.audio.master` (measure → gain → limiter). ffmpeg's one-pass loudnorm misses by up to 9 dB on short clips.
 - Placeholder generators (`make_intro_placeholders.py`, `make_placeholder_assets.py`) never overwrite a real clip.
 - Never ship a silent game: stand-in music and beds go in with the rooms.
 - `.gitignore` once hid `audio/voice/*.mp3`, so finished clips never reached GitHub. The validator now errors on any used file that git ignores.

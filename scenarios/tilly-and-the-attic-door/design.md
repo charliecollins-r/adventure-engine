@@ -19,19 +19,22 @@ names the step.
 1. **Magnet fishing (combination).** A brass key glints in a crack between the floorboards, too deep for fingers.
    Take the horseshoe magnet from the toy shelf and the yo-yo from Pepper the rocking horse's ear, combine them into a
    Magnet on a String, use it on the crack: she kneels, fishes, and comes up with the Little Brass Key (a star on its
-   bow). Biscuit opens one eye.
+   bow). Biscuit gives a sleepy "mrrp". The idea of tying them together is the child's: after trying both at the crack
+   she says it only 20 s later (or after 45 s of holding both), and the hint ladder has it before that.
 2. **Star key, star chest.** Use the key on the star-painted toy chest: it opens, and the close-up shows what's inside.
 3. **Balloon code.** Grandpa's crayon drawing is pinned inside the lid: the round door with four balloons over it, red,
    yellow, blue, green from left to right. The line points at the balloons; it never reads the colours out. Taking the
-   drawing puts it in her items, and looking at it there turns it over: Grandpa's note on the back ("For my best
-   puzzle-solver. The cocoa's warm. Love, Grandpa."). A player who never looks reads the note on the win card. The hint
+   drawing puts it in her items, and looking at it there shows the front big and says what it shows (the balloons in a
+   row, `drawing_code`), then turns it over: Grandpa's note on the back ("For my best puzzle-solver. The cocoa's warm.
+   Love, Grandpa."). A player who never looks reads the note on the win card. The hint
    after the drawing says how to read it (left to right); it names the colours only after a miss at the lock.
 4. **The colour lock.** The door's panel has eight round buttons in six colours (two yellows and two blues, which count
-   the same). Press red, yellow, blue, green. The first try is from memory; after it (or once she holds the drawing up
-   to the door) the lock shows the drawing above the keys. Wrong tries boop and reset; two misses point back up the
-   chain, wherever she is in it. The lock never locks.
+   the same; each pair sits side by side, and the lock's words say either one works). Press red, yellow, blue, green.
+   Once she holds the drawing, the lock shows it above the keys from the first try. Wrong tries boop and reset; two
+   misses point back up the chain, wherever she is in it. The lock never locks.
 5. **Out.** Click the open door: she walks up through it (one `traverse`: the door's rim is drawn in front of her as
-   her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game (20 of 20 stars).
+   her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game (20 of 20 stars):
+   the card shows the moment (the first cocoa, the cookies, Biscuit on her own chair) rather than summing it up.
 
 The game is `metadata.audience: "young"`: no deaths (the validator holds it to that), every hint is a nudge before its
 answer, and a click on the shelf or on Biscuit walks her there first. No delay is timed to a recording: lines follow
@@ -75,8 +78,11 @@ unvoiced line, counted from scenario.json, so it never drifts). New takes go in 
 installed by `make.py audio` (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`), and
 `build_scenario.py` attaches each clip to the line whose text matches exactly. Still to record, most important first:
 1. Grandpa through the door: a second voice, muffled as if from downstairs (the owner's call on the voice).
-2. The drawing's back note, Biscuit's "Even SHE is impressed!" and her look after the raisin, the drawing held up to
-   the lock, the item tip, the magnet hint's answer.
+2. The drawing's back note, Biscuit's "mrrp!" line after the catch (cut from the game until it is recorded: every
+   line on the winning route is voiced, and the validator warns on a silent one), her look after the raisin, the new
+   wrong-item lines on the door, window and chair, the win card's second sentence (the cocoa and the cookies; her
+   voice reads the first, `win_cocoa`, the head of the `win_1` take), the drawing held up to the lock, the item tip,
+   the magnet hint's answer.
 3. The lantern and wall lamp lines, the item replies and her catch-all lines.
 
 ## Every picture in the game and where its prompt is

@@ -62,6 +62,12 @@
       "take": "audio/voice/source/hint_fish.mp3",
       "clip": "hint_fish",
       "text": "I click my fishing rod, then the crack. Time to go fishing!"
+    },
+    {
+      "take": "audio/voice/source/win_1.mp3",
+      "clip": "win_cocoa",
+      "end": 5.1,
+      "text": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
     }
   ]
 }

@@ -10,5 +10,6 @@
   "Guessing is tricky. The star chest is locked... maybe the shiny thing in the crack is its key!": "audio/voice/lock_guess_shut.mp3",
   "Let me look at Grandpa's drawing again. The balloons go from left to right!": "audio/voice/lock_look_again.mp3",
   "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!": "audio/voice/lock_no_clue.mp3",
-  "Hmm... I'll go one balloon at a time, starting on the left!": "audio/voice/lock_one_at_a_time.mp3"
+  "Hmm... I'll go one balloon at a time, starting on the left!": "audio/voice/lock_one_at_a_time.mp3",
+  "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.": "audio/voice/win_cocoa.mp3"
 }
