@@ -59,9 +59,10 @@ node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/isolation/sce
 
 `--milestones` puts the shortcuts in play order (the start → 2: kite read → 1: plan sent → 0: drop day → the win) and
 searches each segment from one shortcut to the state the next one sets (`--goal skip:N`), the last to the win. Each
-segment prints a row: states, soft-locked, exhaustive, shortest route. The first segment (the start → the kite read, the
-whole first day) still hits the 7 million cap: a bounded check with no soft-locks found, not a proof, until a shortcut
-at the first night splits it (agent guide → "A day loop needs more shortcuts").
+segment prints a row: states, soft-locked, exhaustive, shortest route. Latest run (Dec 4 2026): 0 soft-locked states in
+every segment; drop day → the win is proved exhaustively (2.5 M states, 20 steps); kite read → plan sent reaches its
+goal before the 7 M cap; the start → kite read and plan sent → drop day hit the cap before their goals: bounded checks,
+not proofs, until more shortcuts split them (agent guide → "A day loop needs more shortcuts").
 
 If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.

@@ -337,7 +337,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** `make.py prove` runs every `dev_skip` milestone (`--milestones`); the first segment (the start → the kite read, the whole first day) is still capped at 7 M states: bounded, not proved.
+- **Proof:** `make.py prove` runs every `dev_skip` milestone (`--milestones`); 0 soft-locked states found; drop day → win is exhaustive, but the start → kite read and plan sent → drop day hit the 7 M cap before their goals: bounded, not proved.
 - **Panel round 7:** red, average 7.75 (self-scored: Critic 8.0, Veteran 8.0, Casual 8.0, Builder 7.8, Art and Sound 7.7, AI Agent 7.0).
 - **Open work:** agent: the voice chains onto `sequence`, a first-night shortcut so the proof finishes; owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
 
