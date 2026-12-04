@@ -24,3 +24,19 @@ export function bandTopFraction(lines: number, linePx: number, pictureH: number,
   const h = bottomPx + lines * linePx * 1.45 + linePx * 1.2;
   return Math.max(0, 1 - h / Math.max(1, pictureH));
 }
+
+/** Should the band move to the top (setting.subtitle_avoid)? Unset (the default): while a play_pose figure stands in
+ *  the bottom quarter of the picture under the band (a hero kneeling at a crack, riding, fishing: what the pose is
+ *  about hangs below its feet, and a wrapped line is taller than the estimate, so poses use the quarter line, not the
+ *  band's edge). true: also while the hero's feet or a patrol unit are under the band. false: never. */
+export function bandAvoids(
+  avoid: boolean | undefined,
+  bandTop: number,
+  poses: { x: number; y: number }[],
+  hero: { x: number; y: number } | null = null,
+  patrols: { x: number; y: number }[] = [],
+): boolean {
+  if (avoid === false) return false;
+  if (bandCovers(poses, Math.min(bandTop, 0.75))) return true;
+  return !!avoid && bandCovers(hero ? [hero, ...patrols] : patrols, bandTop);
+}

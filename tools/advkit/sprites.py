@@ -10,7 +10,8 @@ The pipeline, in the order a build script uses it:
     5. align      anchors (head_x, feet_xy, pole_x, top_xy) + cells()/align() + place_at()
     6. sheet      loop(cells, order) (loops are columns), grid(rows)
     7. colours    palette(imgs, n) one palette per character (painterly sprites). Pixel-art pictures: advkit.pixgrid
-    8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits),
+    8. composite  paste(), behind() (a figure behind painted scenery), merge_edit()/changed_only() (mask edits;
+                  align_edit() lines a re-rendered edit up with the original, state_sprite() cuts what it changed),
                   decal() (a flat thing laid on the floor in the room's perspective: scratches, a rug, a puddle)
     9. talking    talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
 
@@ -34,7 +35,8 @@ __all__ = [
     "drop_ground_line", "strip_thin", "split_touching", "components", "rgba", "frames", "crop_to_content",
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
     "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
-    "upscale", "behind", "lattice", "merge_edit", "changed_only", "talk_overlay",
+    "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
+    "talk_overlay",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -455,17 +457,92 @@ def behind(cell, background, structure, mesh=None, mesh_color=(122, 131, 136)):
     out[s, :3] = bg[s]
     return out
 
-def merge_edit(original, edit, box):
+def _rgb(src):
+    """An RGB uint8 array from a path or an array."""
+    if isinstance(src, str):
+        return np.asarray(Image.open(src).convert("RGB"))
+    return np.asarray(src)[..., :3].astype(np.uint8)
+
+
+def align_edit(original, edit, keep_out=None, margin=20, features=6000, matches=800, reproj=3.0):
+    """Line a generated edit up with the original painting. Image generators hand back the whole picture re-rendered:
+    a little bigger or smaller, shifted by a few pixels, sometimes as a screenshot. This finds the homography from the
+    parts that did NOT change (ORB features + RANSAC; `keep_out` = the edited box (x0, y0, x1, y1) in the original's
+    pixels, grown by `margin`, is left out of the matching) and warps the edit onto the original's pixel grid.
+    Both are RGB arrays or paths; returns the aligned edit as an RGB array the original's size. Needs OpenCV."""
+    import cv2
+    o, e = _rgb(original), _rgb(edit)
+    H, W = o.shape[:2]
+    m = np.full((H, W), 255, np.uint8)
+    if keep_out:
+        x0, y0, x1, y1 = keep_out
+        m[max(0, y0 - margin):y1 + margin, max(0, x0 - margin):x1 + margin] = 0
+    orb = cv2.ORB_create(features)
+    ko, do = orb.detectAndCompute(cv2.cvtColor(np.ascontiguousarray(o), cv2.COLOR_RGB2GRAY), m)
+    ke, de = orb.detectAndCompute(cv2.cvtColor(np.ascontiguousarray(e), cv2.COLOR_RGB2GRAY), None)
+    mt = sorted(cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(de, do), key=lambda q: q.distance)[:matches]
+    if len(mt) < 8:
+        raise ValueError(f"align_edit: only {len(mt)} matching features; is this an edit of that painting?")
+    hm, _ = cv2.findHomography(np.float32([ke[q.queryIdx].pt for q in mt]), np.float32([ko[q.trainIdx].pt for q in mt]),
+                               cv2.RANSAC, reproj)
+    return cv2.warpPerspective(np.ascontiguousarray(e), hm, (W, H), flags=cv2.INTER_LANCZOS4,
+                               borderMode=cv2.BORDER_REPLICATE)
+
+
+def feather_box(shape, box, px=6):
+    """A float32 (h, w) weight: 1 inside `box` shrunk by `px`, falling off smoothly (a Gaussian of `px`) to 0 outside.
+    `shape` is the picture's (h, w[, c]). Needs OpenCV."""
+    import cv2
+    x0, y0, x1, y1 = box
+    m = np.zeros(shape[:2], np.float32)
+    m[y0 + px:y1 - px, x0 + px:x1 - px] = 1
+    return cv2.GaussianBlur(m, (0, 0), px) if px else m
+
+
+def merge_edit(original, edit, box, align=False, feather=0, margin=20):
     """Take only `box` (x0, y0, x1, y1, in the original's pixels) from a mask edit and paste it into the original
-    painting. The edit is resized to the original first (generators often hand back a different size). Everything
-    outside the box stays the original's paint, so the edit's soft re-rendering never spreads over the room.
+    painting. Everything outside the box stays the original's paint, so the edit's soft re-rendering never spreads
+    over the room. The edit is first lined up with the original: `align=True` matches the unchanged parts
+    (align_edit: right for an edit that came back shifted, rescaled or as a screenshot), else it is just resized to
+    the original's size (an edit already lined up, e.g. by align_edit() against another base, is used as it is).
+    `feather` (px) blends the box's edge in softly instead of a hard seam.
     Both are RGB arrays or paths; returns an RGB array."""
-    o = Image.open(original).convert("RGB") if isinstance(original, str) else Image.fromarray(np.asarray(original).astype(np.uint8))
-    e = Image.open(edit).convert("RGB") if isinstance(edit, str) else Image.fromarray(np.asarray(edit).astype(np.uint8))
-    e = e.resize(o.size, Image.LANCZOS)
-    o = o.copy()
-    o.paste(e.crop(tuple(box)), tuple(box[:2]))
-    return np.asarray(o)
+    o = _rgb(original)
+    if align:
+        e = align_edit(o, edit, keep_out=box, margin=margin)
+    else:
+        e = _rgb(edit)
+        if e.shape[:2] != o.shape[:2]:
+            e = np.asarray(Image.fromarray(e).resize((o.shape[1], o.shape[0]), Image.LANCZOS))
+    if feather:
+        f = feather_box(o.shape, box, feather)[..., None]
+        return (e * f + o * (1 - f)).astype(np.uint8)
+    out = o.copy()
+    x0, y0, x1, y1 = box
+    out[y0:y1, x0:x1] = e[y0:y1, x0:x1]
+    return out
+
+
+def state_sprite(src, base, box, threshold=18, ramp=20, feather=3):
+    """The thing an edit painted in or out, as a state sprite: the pixels of `src` that differ from `base` inside
+    `box` (largest channel difference over `threshold`, soft over `ramp`), grown a little and softened, faded out
+    toward the box's edge (`feather` px), trimmed. src/base: same-size RGB arrays (src is what the sprite shows: the
+    original for a thing painted out, the merged edit for a thing painted in). Returns (rgba, (x0, y0, x1, y1)): the
+    sprite and its box in the painting's pixels (its bottom centre is the sprite's anchor). Needs OpenCV."""
+    import cv2
+    x0, y0, x1, y1 = box
+    s_, b_ = np.asarray(src)[..., :3], np.asarray(base)[..., :3]
+    d = np.abs(s_.astype(float) - b_.astype(float)).max(2)[y0:y1, x0:x1]
+    a = np.clip((d - threshold) / ramp, 0, 1).astype(np.float32)
+    a = cv2.dilate(a, np.ones((5, 5), np.uint8))
+    a = cv2.GaussianBlur(a, (0, 0), 1.2)
+    a *= feather_box(s_.shape, box, feather)[y0:y1, x0:x1]
+    ys, xs = np.where(a > 0.05)
+    if not len(ys):
+        raise ValueError("state_sprite: nothing changed inside the box")
+    a0, a1, b0, b1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    rgba_ = np.dstack([s_[y0:y1, x0:x1].astype(np.uint8), (a * 255).astype(np.uint8)])[a0:a1, b0:b1]
+    return rgba_, (int(x0 + b0), int(y0 + a0), int(x0 + b1), int(y0 + a1))
 
 def changed_only(base, edit, threshold=60, ignore=()):
     """An RGBA sprite of only what an edit changed: alpha 255 where |edit - base| summed over RGB exceeds

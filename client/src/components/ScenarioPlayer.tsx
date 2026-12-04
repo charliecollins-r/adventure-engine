@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
-import { capLines, bandCovers, bandTopFraction } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
@@ -2378,17 +2378,19 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   if (fullscreen) {
     const hasLine = !cinematicUp && !wakeQuiet && messages.length > 0;
-    // setting.subtitle_avoid: the band moves to the top while he (or a patrol unit) stands under it
-    const linesAvoid = hasLine && !activeWidget && !!scenario.setting.subtitle_avoid && (() => {
-      const feet: { x: number; y: number }[] = [];
-      if (!engine.isHiding()) {
+    // the band moves to the top while a play_pose figure stands under it (by default), and with
+    // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
+    const avoid = scenario.setting.subtitle_avoid;
+    const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+      let hero: { x: number; y: number } | null = null;
+      if (avoid && !engine.isHiding()) {
         const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
-        if (at) feet.push({ x: at.x, y: at.y });
+        if (at) hero = { x: at.x, y: at.y };
       }
-      for (const p of engine.getPatrolSightings()) feet.push({ x: p.x, y: p.y });
+      const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
       // the box style's speaker name adds most of a line on top
       const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-      return bandCovers(feet, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale));
+      return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
     })();
     const linesTop = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
     return (

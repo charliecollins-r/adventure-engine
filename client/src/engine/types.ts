@@ -50,8 +50,11 @@ export interface Metadata {
   status_note?: string;
   /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
    *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}.
-   *  `pose_fit`: a play_pose sprite id → why its size or anchor is right as it is (tools/lint/pose-fit.mjs skips it). */
-  lint?: { reveals?: Record<string, string>; pose_fit?: Record<string, string> };
+   *  `pose_fit`: a play_pose sprite id → why its size or anchor is right as it is (tools/lint/pose-fit.mjs skips it).
+   *  `clues`: a keypad widget id → the "flag=value" that means its clue has been seen, e.g. {"color_lock":
+   *  "drawing_seen=true"}: the soft-lock search's fair keypads and hint trail (and the validator's route checks) enter
+   *  the code only after it, the way a player must. */
+  lint?: { reveals?: Record<string, string>; pose_fit?: Record<string, string>; clues?: Record<string, string> };
 }
 
 export interface RoomStyle {
@@ -190,8 +193,10 @@ export interface Setting {
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;
-  /** Full screen: while the player character's feet or a patrol unit stand in the bottom of the picture under the
-   *  subtitle band, the band moves to the top, so a line never covers what is about to catch him. Default false. */
+  /** Full screen: the subtitle band moves to the top while a figure stands in the bottom of the picture under it.
+   *  Unset (the default): play_pose figures only (kneeling, riding, fishing: the moment stays in view). true: also
+   *  the player character's feet and patrol units, so a line never covers what is about to catch him. false: the
+   *  band never moves (a line's `position` still can). */
   subtitle_avoid?: boolean;
   /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */

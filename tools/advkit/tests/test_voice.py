@@ -52,6 +52,22 @@ class Install(unittest.TestCase):
             voice.install([{"take": take, "clip": "tone", "text": "A tone."}], voice_dir=vd, log=lambda *_: None)
             self.assertEqual(os.path.getmtime(clip), mtime)    # already installed: left alone
 
+    def test_end_keeps_only_the_head_of_a_take(self):
+        with tempfile.TemporaryDirectory() as d:
+            take = os.path.join(d, "take.wav")
+            # two 1 s tones with 0.5 s between them: end=1.25 keeps the first
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                            "sine=frequency=330:duration=2.5,volume=0.05,"
+                            "volume=enable='between(t,1,1.5)':volume=0", "-ar", "44100", take], check=True)
+            vd = os.path.join(d, "voice")
+            voice.install([{"take": take, "clip": "head", "text": "Head.", "end": 1.25}], voice_dir=vd,
+                          log=lambda *_: None)
+            dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                        "csv=p=0", os.path.join(vd, "head.mp3")], capture_output=True,
+                                       text=True).stdout)
+            self.assertLess(dur, 1.3)
+            self.assertGreater(dur, 0.8)
+
 
 class Talk(unittest.TestCase):
     def test_lines_wait_for_each_other_and_deeds_run_first(self):

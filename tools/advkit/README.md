@@ -24,7 +24,8 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
-| `advkit/voice.py` | Install voice takes (trim, -16 LUFS), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
 | `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
@@ -301,6 +302,18 @@ first panel round, payoffs first (opening, combination, solve, win), the rest in
 
 `advkit.sfx` is `tools/sfx.py` and `advkit.chiptune` is `tools/chiptune.py`. See their docstrings and the
 scenario-builder skill's "Music and Effects From Code".
+
+`advkit.audio` masters a file or NumPy samples to a loudness the one right way (measure, gain, limiter, measure again):
+`audio.master("raw/rain.wav", "audio/rain.mp3", -22)`, `audio.master_array(samples, 44100, "audio/pickup.mp3", -20)`.
+Its `TARGETS` is the project's loudness table, as heard (the file's LUFS plus 20 log10 of the volume the player plays
+it at: voices 0.9, effects 0.5, beds 0.35, music `music_volume`, footsteps their `volume`). Put
+`python3 tools/advkit/audio.py --check scenario.json` in the scenario's `make.py check`: it measures every sound the
+game plays and exits 1 when one is off the table (Tilly's does).
+
+`advkit.sprites.merge_edit(original, edit, box, align=True, feather=6)` takes only the edited box from a Gemini edit,
+lined up first on the unchanged parts (`align_edit`: ORB + RANSAC, for edits that come back shifted, rescaled or as
+screenshots); `state_sprite(src, base, box)` cuts what the edit changed as a trimmed sprite with its box (Tilly's
+`build_paint_edits.py` is the example).
 
 ## True-size references: `advkit.refs`
 

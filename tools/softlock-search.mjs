@@ -39,7 +39,9 @@
  *                      where the hint names none of the things the route does next in that view ("off-route"), or
  *                      keeps pointing at work just done although the step changed the state ("stale"). Markdown, to the
  *                      file if one is given. With --milestones: one trail per segment.
- *   --summary-json <f> Also write the result as JSON (used by --milestones)
+ *                      In a voiced game it also lists the lines said on the route that have no voice ("Unvoiced lines on
+ *                      the route"; the validator warns on them for metadata.audience "young").
+ *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -186,7 +188,7 @@ const WIDGETS = Object.fromEntries((scenario.puzzle_widgets || []).map(w => [w.i
 const openWidgetSeen = new Set();
 const widgetSolution = w => { const s = w.config?.solution; return typeof s === 'string' ? s.split('') : (s || []).map(String); };
 // --fair-keypads (on with --hint-trail unless --guess-codes): the right code is tried only once its clue flag holds, so the
-// route finds the clue the way a player must. The clue is --clue <widget>=<flag>=<value>[,…] or the best guess
+// route finds the clue the way a player must. The clue is --clue <widget>=<flag>=<value>[,…], metadata.lint.clues, or the best guess
 // (clueCandidates: a flag set where the code's keys are named, or named like a clue).
 const fairKeypads = (args.includes('--fair-keypads') || (hintTrail && !args.includes('--guess-codes'))) && !milestonesMode;
 const CLUE = new Map();   // widget id -> [flag, value]
@@ -196,6 +198,10 @@ if (fairKeypads) {
     const [f, v = 'true'] = rest.replace(/^flag:/, '').split('=');
     if (!WIDGETS[wid]) { console.error(`--clue: no puzzle widget ${wid}`); process.exit(1); }
     CLUE.set(wid, [f, v]);
+  }
+  for (const [wid, fv] of Object.entries(scenario.metadata?.lint?.clues || {})) if (!CLUE.has(wid) && WIDGETS[wid]) {
+    const [f, v = 'true'] = String(fv).replace(/^flag:/, '').split('=');
+    CLUE.set(wid, [f, v]);   // metadata.lint.clues: the scenario names its own clue flags
   }
   for (const wid of Object.keys(WIDGETS)) if (!CLUE.has(wid) && widgetSolution(WIDGETS[wid]).length) {
     const best = clueCandidates(wid)[0];
@@ -739,6 +745,7 @@ console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleStri
   (mbPerMillion !== null ? ` (${mbPerMillion.toFixed(0)} MB per million states above the ${(rss0 / 2 ** 20).toFixed(0)} MB start)` : ''));
 
 // ---- the hint trail along the shortest win ------------------------------------------
+const VOICED = voicedTexts(scenario);
 let trail = null;
 if (hintTrail) {
   trail = winPath ? hintTrailOf(winPath) : { markdown: '_No route reaches the goal, so there is no hint trail._\n', warnings: [], counts: {} };
@@ -751,6 +758,7 @@ if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   dooming: [...doom.keys()], deaths: deaths.size,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
+  routeUnvoiced: trail ? trail.unvoiced : null,
 }));
 
 /**
@@ -791,14 +799,16 @@ function hintTrailOf(labels) {
     const before = snap(e);
     e._messages = [];
     try { act[1](e); } catch (err) { diverged = `${label} (the engine threw: ${err.message})`; break; }
-    const said = (e.getMessages ? e.getMessages() : []).join(' ').replace(/\s+/g, ' ');
+    const lines = e.getMessages ? e.getMessages() : [];
+    const said = lines.join(' ').replace(/\s+/g, ' ');
     const after = e._currentViewId;
     // what the hint should be pointing at: the object and item(s) of the step, and the room a step leaves for
     const m = label.match(/^(?:LOOK|MOVE|HAND|TALK) (.+)$/), u = label.match(/^USE (\S+) ON (\S+)$/), c = label.match(/^COMBINE (\S+) \+ (\S+)$/), x = label.match(/^EXAMINE (\S+)$/);
     const objs = m ? [m[1]] : u ? [u[2]] : [], items = u ? [u[1]] : c ? [c[1], c[2]] : x ? [x[1]] : [];
     const words = wordsOf(...objs.flatMap((o) => [OBJ.get(o)?.name, o]), ...items.flatMap((i) => [ITEM.get(i)?.name, i]),
       ...(after !== view && !e._gameOver ? [VIEW.get(after)?.name] : []));
-    steps.push({ view, busy, hint, label, words, changed: snap(e) !== before, said, left: after !== view || !!e._gameOver });
+    steps.push({ view, busy, hint, label, words, changed: snap(e) !== before, said, left: after !== view || !!e._gameOver,
+      unvoiced: lines.filter((t) => !VOICED.has(norm(t))) });
   }
   // warnings, once per room and hint
   const warnings = [], once = new Set();
@@ -823,9 +833,27 @@ function hintTrailOf(labels) {
     md += `| ${i + 1} | ${cell(s.view)} | ${cell(s.busy ? '(in a dialogue or keypad)' : h)} | ${cell(s.label)} | ${s.changed ? 'yes' : ''} | ${cell(s.warn || '')} |\n`;
   });
   if (diverged) md += `\n**The replay stopped:** the route's next step "${diverged}" is not possible in the replayed game.\n`;
+  const unvoiced = [...new Set(steps.flatMap((x) => x.unvoiced))];
+  if (VOICED.size) md += `\n**Unvoiced lines on the route: ${unvoiced.length}**${unvoiced.length ? '\n' + unvoiced.map((t) => `- "${cell(short(t, 140))}"`).join('\n') : ''}\n`;
   md += `\n**Hint warnings: ${warnings.length}**${warnings.length ? ' (' + Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}\n`;
   for (const w of warnings) md += `- **${w.kind}**, step ${w.step}, \`${w.view}\`: ${cell(w.msg)}\n`;
-  return { markdown: md, warnings, counts, steps: steps.length, diverged };
+  return { markdown: md, warnings, counts, steps: steps.length, diverged, unvoiced: VOICED.size ? unvoiced : [] };
+}
+/** Every line text the scenario gives a voice somewhere (a message's, a hint's voice or nudge_voice, a combination's),
+ *  normalised. */
+function norm(t) { return String(t ?? '').replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(); }
+function voicedTexts(root) {
+  const out = new Set();
+  (function walk(x) {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'message' && x.voice && x.text) out.add(norm(x.text));
+    if (!x.type && typeof x.text === 'string' && x.voice) out.add(norm(x.text));
+    if (!x.type && typeof x.nudge === 'string' && x.nudge_voice) out.add(norm(x.nudge));
+    if (Array.isArray(x.items) && typeof x.message === 'string' && x.voice) out.add(norm(x.message));   // a combination
+    for (const v of Object.values(x)) walk(v);
+  })(root);
+  return out;
 }
 function short(t, n) { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 

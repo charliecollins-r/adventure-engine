@@ -252,6 +252,32 @@ class Compositing(unittest.TestCase):
         spr = S.changed_only(orig, e2, ignore=[(45, 25, 60, 40)])
         self.assertEqual(int((spr[..., 3] > 0).sum()), 9)
 
+    def test_align_edit_lines_up_a_shifted_rescaled_edit(self):
+        import cv2
+        rng = np.random.default_rng(3)
+        orig = np.full((240, 320, 3), 90, np.uint8)
+        for _ in range(120):                                              # a busy "painting": random boxes to match on
+            x, y = int(rng.integers(0, 300)), int(rng.integers(0, 220))
+            w, h = int(rng.integers(6, 30)), int(rng.integers(6, 30))
+            orig[y:y + h, x:x + w] = rng.integers(0, 255, 3)
+        box = (140, 100, 190, 150)
+        painted = orig.copy(); painted[box[1]:box[3], box[0]:box[2]] = (250, 20, 200)   # the edit paints the box
+        # the generator hands it back 3% bigger and shifted by (6, 4)
+        M = np.float32([[1.03, 0, 6], [0, 1.03, 4]])
+        edit = cv2.warpAffine(painted, M, (330, 250), borderMode=cv2.BORDER_REPLICATE)
+        al = S.align_edit(orig, edit, keep_out=box)
+        self.assertEqual(al.shape, orig.shape)
+        outside = np.ones(orig.shape[:2], bool); outside[90:160, 130:200] = False
+        err = np.abs(al.astype(int) - orig.astype(int)).max(2)[outside]
+        self.assertLess(float(np.median(err)), 3)                         # lined up on the unchanged parts
+        out = S.merge_edit(orig, edit, box, align=True, feather=3)
+        self.assertTrue((np.abs(out[125, 165].astype(int) - (250, 20, 200)) < 30).all())   # the box is the edit's
+        self.assertTrue((out[:80] == orig[:80]).all())                    # far outside is the original, untouched
+        spr, sbox = S.state_sprite(out, orig, (130, 90, 200, 160), feather=2)
+        self.assertEqual(spr.shape[2], 4)
+        self.assertTrue(130 <= sbox[0] <= 142 and 188 <= sbox[2] <= 200)  # trimmed to what changed
+        self.assertGreater(int(spr[spr.shape[0] // 2, spr.shape[1] // 2, 3]), 200)
+
     def test_outline_and_mirror(self):
         f = np.zeros((3, 4, 4), np.uint8); f[1, 0] = 255
         self.assertEqual(S.mirror(f)[1, 3, 3], 255)

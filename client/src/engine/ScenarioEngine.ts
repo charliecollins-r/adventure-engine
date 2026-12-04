@@ -101,6 +101,8 @@ export class ScenarioEngine {
   private _isHiding: boolean;
   /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
   private _hidePose: string | null = null;
+  /** The play_pose step objects being shown right now (getPoseFeet: the subtitles keep clear of them). */
+  private _posing = new Set<string>();
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -1312,11 +1314,13 @@ export class ScenarioEngine {
         this._isHiding = true; this._hidePose = o;
       }
       this.objectVisibility[o] = true;
+      this._posing.add(o);
     };
     const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
     const out: string[] = [];
     const finish = (last: string) => {
       this.objectVisibility[last] = false;
+      this._posing.delete(last);
       for (const o of run.also) this.objectVisibility[o] = false;
       if (run.hero && this._hidePose === last) this.endHiding();
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
@@ -1327,6 +1331,7 @@ export class ScenarioEngine {
       this.later(run.steps[i].seconds, () => {
         if (i + 1 < run.steps.length && still(cur)) {
           this.objectVisibility[cur] = false;
+          this._posing.delete(cur);
           show(run.steps[i + 1].object);
           step(i + 1);
         } else finish(cur);
@@ -1334,6 +1339,19 @@ export class ScenarioEngine {
     };
     show(run.steps[0].object);
     step(0);
+    return out;
+  }
+
+  /** Where the play_pose figures being shown in this room stand: each step sprite's anchor (its feet, bottom
+   *  centre) in 960x720 units. The full-screen subtitles move to the top while one stands under them. */
+  getPoseFeet(): { x: number; y: number }[] {
+    const here = new Set(this.getCurrentView().objects ?? []);
+    const out: { x: number; y: number }[] = [];
+    for (const id of this._posing) {
+      const o = this.objectIndex.get(id);
+      if (!o || !here.has(id) || !this.objectVisibility[id]) continue;
+      out.push({ x: o.position.x, y: o.position.y });
+    }
     return out;
   }
 

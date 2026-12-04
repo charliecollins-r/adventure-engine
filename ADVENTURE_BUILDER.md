@@ -1454,7 +1454,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
-| `subtitle_avoid` | `false` | Move the subtitles to the top while the hero or a patrol stands under them (The Harvest) |
+| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Isolation's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `false` turns it off |
 | `item_tab_pulse` | on | The Items tab glows on the first pickup; `"every"` pulses it with each new item's icon |
