@@ -1123,7 +1123,8 @@ cd server && mvn spring-boot:run
 | `client/src/components/EndScreen.tsx` | The end screen: a bright win card with the ending's `image` and `Confetti` (`shouldCelebrate()`), or the dark death curtain |
 | `client/src/components/Journal.tsx` | The player's journal overlay (☰ → Journal, J) |
 | `client/src/components/PortraitFrame.tsx` | Talking-head portrait beside a subtitle or a dialogue box (`portrait`) |
-| `client/src/components/CctvFeed.tsx` | `view.cctv` security feeds and `object.screen_feed` monitors (`ScreenFeedEl`, sharing `FeedPicture`) |
+| `client/src/components/CctvFeed.tsx` | `view.cctv` security feeds and `object.screen_feed` monitors (`ScreenFeedEl`, sharing `FeedPicture`; GameView keeps a `power_on` screen mounted while its `when` is false, so it sees the moment it comes on and plays `screenPower.ts`'s warm-up; one already on when the room is entered just shows) |
+| `client/src/screenPower.ts` | `powerOnLook(elapsed, seconds)`: the CRT warm-up of a `screen_feed.power_on` (a line across the glass, static, the picture fading in), pure and tested |
 | `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
 | `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
 | `client/src/components/ObjectLineEl.tsx` | `object.line`: an engine-drawn rope (SVG, crisp edges; outline, colour, twist bands), loaded while he travels it |

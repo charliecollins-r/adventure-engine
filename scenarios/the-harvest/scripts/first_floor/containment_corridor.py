@@ -266,7 +266,9 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         I("look", M("A door with translucent panels on the right wall. Screens glow faintly beyond it.")),
         I("move", [
             VIEW("act1_security_hub", at={"x": 495, "y": 633, "facing": "down"}),
-            M("The panels part with a wet hiss. Monitors light a small control room."),
+            # the first time, the three big screens are dark: the Curator sighting wakes them (shared.py curator_glimpse)
+            IF([NF("hub_screens_on")], [M("The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console.")],
+               [M("The panels part with a wet hiss. The control room, its three big screens still watching.")]),
             SF("hub_visited"),
         ]),
         I("hand", M("Faint grooves beside the door. Alien signage, maybe, worn smooth.")),

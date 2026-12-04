@@ -89,6 +89,7 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_intro_placeholders.py` | nothing | the opening's stand-in effects (`intro/audio/*`) where no real clip exists |
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
 | `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` stand-ins (never overwrites; `--force`) |
+| `make_crt_power_on.py` | nothing (`tools/sfx.py`) | `audio/crt_power_on.mp3`: the hub's monitors warming up (stand-in; never overwrites; `--force`) |
 | `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting) |
 | `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip: intro, voices (-16 LUFS), deaths, menu beds |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
