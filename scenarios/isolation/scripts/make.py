@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild Isolation from its raw pictures and sounds, check it, and prove it can be finished: one command.
 
-    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about two hours, ~14 GB)
+    python3 scenarios/isolation/scripts/make.py all        # art, audio, scenario, check, prove (prove takes about 45 minutes, under 4.5 GB)
     python3 scenarios/isolation/scripts/make.py art        # backgrounds, state sprites, Gus, people, props and icons
     python3 scenarios/isolation/scripts/make.py audio      # room beds, effects and music
     python3 scenarios/isolation/scripts/make.py scenario   # scenario.json from scripts/build_scenario.py
@@ -131,9 +131,10 @@ def prove():
     # every setting.dev_skip segment in one run (softlock-search --milestones): one shortcut to the state of the next,
     # the last to the win; one table, exit 1 on a soft-lock or an unreachable goal
     # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), three
-    # segments at a time (about 4.5 GB each, about two hours in all)
+    # segments at a time; every segment is exhaustive under 2 M states (peak 1.5 GB each under a 4.5 GB heap; 45 minutes in all),
+    # so the 3 M cap only catches a change that blows the search up
     run(['node', '--max-old-space-size=4500', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,4,2,1,5,0',
-         '--max', '15000000', '--jobs', '3'], ROOT)
+         '--max', '3000000', '--jobs', '3'], ROOT)
 
 PACK_BUDGET_MB = 24   # the packed zip is about 21 MB with compacted audio (was 41.8 MB with the sounds as recorded)
 

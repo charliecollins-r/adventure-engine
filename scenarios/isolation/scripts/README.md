@@ -46,7 +46,7 @@ Playwright with Chromium.
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
 | scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` |
 | check | `tools/validate-scenario.mjs`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors and 0 warnings expected; `puzzle-graph.md` (the main chain as a Mermaid chart) |
-| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, 0 soft-locked (the first four stop at the 15 M cap; see `design.md` → Proof) |
+| prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
 | pack | `tools/pack-scenario.mjs --compact-audio --budget 24` | the scenario folder | `packages/isolation.zip` (about 21 MB: voices re-encoded mono 64 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
 
@@ -56,13 +56,13 @@ The whole game is too big for one search (time, not memory, is the limit now), s
 `setting.dev_skip` shortcuts, in one command (`make.py prove`):
 
 ```bash
-node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 15000000 --jobs 3
+node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 3000000 --jobs 3
 ```
 
 The segments run in play order (the start → 4: met Preacher → 2: kite read → 1: plan sent → 5: shower-day night → 0: drop
 day, Dunleavy paid → the win), each from one shortcut to the state the next one sets (`--goal skip:N`), the last to the
 win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
-after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026), 15 M cap: 0 soft-locked states in every segment. Exhaustive: shower-day night → drop day (2.5 M states) and drop day → the win (0.77 M states, 19 steps). Bounded, not proved (capped at 15 M with the goal reached): the start → met Preacher, met Preacher → kite read, kite read → plan sent, plan sent → shower-day night. The day loop keeps them open: a segment holds every state in which its goal is not yet met, and the player can put the next step off for days while doing everything else (agent guide → "A day loop needs more than shortcuts").
+after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026, 3 M cap, 45 minutes with three at a time): every segment exhaustive, 0 soft-locked: the start → met Preacher 1.81 M states, → kite read 1.82 M, → plan sent 1.72 M, → shower-day night 0.82 M, → drop day 65 k, → the win 37.5 k (6.26 M states and 7,134 s of search in all; the biggest segment peaked at 1.48 GB). The search's exact reductions (folded first-time flags and first lines, inlined dialogues) keep the day loop's free branches from multiplying, so the 3 M cap only catches a change that blows the search up.
 
 If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.

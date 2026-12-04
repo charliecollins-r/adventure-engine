@@ -140,9 +140,8 @@ and five payoff lines) are recorded and wait for the owner's go.
 - The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
   shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
   from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
-  "Proving it can be finished". The last two segments (the night after the shower day to drop day, drop day to the
-  win) are exhaustive with 0 soft-locked. The first four stop at the 15 M cap with 0 soft-locked among the states whose
-  whole future was explored: a lower bound, not a proof. Before Preacher's answer the shower block's makings stay put
+  "Proving it can be finished". All six segments are exhaustive with 0 soft-locked (6.26 M states in all, Dec 4 2026,
+  under a 3 M cap per segment): the game is proved finishable from every state the player can reach. Before Preacher's answer the shower block's makings stay put
   (the soap, the hair and the mirror: "no use for one. Yet."), which keeps those segments smaller and the plan clearer.
 - The playthrough (`python3 scripts/make.py play`) plays the whole route from the first line to the win through the
   real game with no route errors, waiting through every line the player must hear.

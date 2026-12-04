@@ -339,7 +339,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; every segment is exhaustive since the search's exact reductions (folded first-time flags, inlined dialogues): 6.3 M states in all, the biggest 1.8 M, about two hours on a busy machine (at 7125f92, Dec 4 2026).
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about 45 minutes); 0 soft-locked states found; every segment is exhaustive since the search's exact reductions (folded first-time flags, inlined dialogues): 6.26 M states in all, the biggest 1.82 M, under a 3 M cap and a 4.5 GB heap per segment (peak 1.48 GB), 45 minutes three at a time (re-run Dec 4 2026).
 - **Panel round 8 (independent, six separate reviewers):** red, average 7.58 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 6.8; round 7 was self-scored, 7.75).
 - **Round 8 agent fixes (awaiting the panel's re-review):**
   - One hero at a time: every pose names its sprite as the hiding pose (`_one_hero`), so lying on the bunk then talking into the bowl no longer shows him twice; Kroll's torch kneels him in the dark beside the bowl, as the line says.
@@ -552,7 +552,7 @@ $N --dev-skip 1 --goal flag:in_core=true          # the Gut
 $N --dev-skip 2 --goal view:act1_airlock_bay      # the Purge Core
 F="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6"
 node --max-old-space-size=3500 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --ignore-meters \
-  --from-dev-skip --dev-skip 3 --goal skip:4 --max 4000000                       # after the wake-up → across the gap, one leg (exhaustive, 0 soft-locked)
+  --from-dev-skip --dev-skip 3 --goal skip:4 --max 4000000                       # after the wake-up → across the gap, one leg (exhaustive: 2.66 M states, 0 soft-locked, ~50 min)
 $F --from-dev-skip --dev-skip 4 --goal flag:security_locks_overridden=true       # across the gap → override (exhaustive, 0 soft-locked)
 $F --from-dev-skip --dev-skip 5 --goal view:act1_ventilation_shaft               # after the override → the shaft (exhaustive, 0 soft-locked)
 ```
