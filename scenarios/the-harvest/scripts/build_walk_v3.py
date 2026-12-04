@@ -1,4 +1,4 @@
-"""The pilot's six-frame walk on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
+"""The pilot's walk (four frames of the owner's six, until a new side sheet) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
 
     cd scenarios/the-harvest && python3 scripts/build_walk_v3.py
     python3 scripts/clean_player_sprites.py && python3 scripts/build_talk_sheet.py && python3 scripts/build_helmet_anchors.py
@@ -6,11 +6,11 @@
 Reads the owner's Gemini sheets in sprites/raw/walk_v3/ (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp;
 references from build_walk_refs_v3.py): each two rows of three figures on pure blue, read left to right, top row first.
   side_try2.png    walking right: stride with the near (lighter, knee-patched) leg in front, pass, far leg reaching,
-                   stride with the far leg in front, pass, near leg reaching. The legs alternate, so frame 0 (near-leg
-                   stride) and frame 3 (far-leg stride) are the two foot plants the engine's footsteps land on.
+                   stride with the far leg in front, pass, near leg reaching. The legs alternate; frames 0, 1, 3, 4 are used (see
+                   SHEETS), so sheet column 0 (near-leg stride) and column 2 (far-leg stride) are the foot plants.
   front_try2.png   walking toward the camera ("down"); frames 2 and 5 came back with darker trousers: tone_like().
   back_try1.png    walking away ("up").
-Writes sprites/source/character_walk.png: 6 columns x 3 rows (right, down, up; left is the mirrored right) of 300x410
+Writes sprites/source/character_walk.png: 4 columns x 3 rows (right, down, up; left is the mirrored right) of 300x410
 cells, which clean_player_sprites.py turns into sprites/character_walk.png.
 
 Per sheet (like Gus's build_gus.py): key the blue (advkit.keying), cut the six figures, scale every frame to ONE
@@ -34,12 +34,20 @@ from advkit.sprites import steps  # noqa: E402
 RAW = 'sprites/raw/walk_v3/'
 FW, FH, GROUND = 300, 410, 405
 UPPER_X = 159          # the idle frames' head-and-shoulders centre, in cell px
-COLUMNS = 6
+COLUMNS = 4
+# Four of the six frames: stride, pass, stride, pass. Gemini drew frames 2 and 5 as a second contact stride (both feet
+# down) instead of the stick guide's reach (swing foot in the air), so in six-frame order the planted boot moved back
+# 15, 11, 0, 16, -3 and 6 units a frame against a steady 8.5: it skated about 9 units every frame (Gus's moves 21-24
+# against his 20). The four frames 0, 1, 3, 4 make a clean contact-pass cycle.
 SHEETS = [             # (raw sheet, the idle figure height it matches in cell px, frame order, frames to tone-match)
-    ('side_try2', 276, [0, 1, 2, 3, 4, 5], []),
-    ('front_try2', 281, [0, 1, 2, 3, 4, 5], [2, 5]),
-    ('back_try1', 281, [0, 1, 2, 3, 4, 5], []),
+    ('side_try2', 276, [0, 1, 3, 4], []),
+    ('front_try2', 281, [0, 1, 3, 4], [2, 5]),
+    ('back_try1', 281, [0, 1, 3, 4], []),
 ]
+# The side frames, shifted in their cells (cell px, + is forward) so the planted boot holds still at an even pace:
+# the stance boot moves back 15.4, 8.6, 15.9 and 3.0 units over the four frames (10.7 on average); these shifts take
+# up the difference (o[k+1] - o[k] = travel - 10.7, in units / 0.35), leaving the head within 4 units of still.
+SIDE_SHIFT = [-11, 3, -3, 11]
 
 
 def key(path):
@@ -96,7 +104,7 @@ def tone_like(f, refs):
     return out
 
 
-def place(fig, scale):
+def place(fig, scale, shift=0):
     """Scale, then into a 300x410 cell: head and shoulders at the idle's centre, the lowest pixel on the ground row."""
     im = Image.fromarray(fig, 'RGBA')
     im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
@@ -105,7 +113,7 @@ def place(fig, scale):
     top, bot = ys.min(), ys.max()
     ux = np.nonzero(a[top:top + int((bot - top) * 0.45)])[1].mean()
     cell = Image.new('RGBA', (FW, FH), (0, 0, 0, 0))
-    cell.paste(im, (round(UPPER_X - ux), GROUND - bot), im)
+    cell.paste(im, (round(UPPER_X - ux) + shift, GROUND - bot), im)
     return cell
 
 
@@ -117,7 +125,7 @@ def main():
         figs = [tone_like(f, good) if i in stray else f for i, f in enumerate(figs)]
         scales = [height / f.shape[0] for f in figs]
         for col, i in enumerate(steps(order, COLUMNS)):
-            sheet.alpha_composite(place(figs[i], scales[i]), (col * FW, row * FH))
+            sheet.alpha_composite(place(figs[i], scales[i], SIDE_SHIFT[col] if row == 0 else 0), (col * FW, row * FH))
         print(f'{name}: frames {order}, scale {min(scales):.3f} to {max(scales):.3f}' + (f', toned {stray}' if stray else ''))
     os.makedirs('sprites/source', exist_ok=True)
     sheet.save('sprites/source/character_walk.png', optimize=True)

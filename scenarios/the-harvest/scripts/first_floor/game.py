@@ -427,13 +427,14 @@ DEV_SKIP += [
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
 HEAD = sidecar("helmet_wearable.json")["anchors"]
-# The walk is on the standard method (the agent guide, "Walking: the standard method"): six frames a cycle
-# (build_walk_v3.py), a footstep on frame 0 and frame 3 (the two foot plants). Distance per footfall =
-# walk_speed x 3 / frame_rate = 72 x 3 / 8.5 = 25 units: a quarter of his 97-unit height at depth 1, and the art's own
-# step (the planted boot moves back about 70 sheet px, 24.5 units, over a step), so the foot holds still. depth_scale
-# shrinks his speed with his size, so the ratio holds across the floor.
+# The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
+# cycle (stride, pass, stride, pass; Gemini's side sheet has no clean reach frames, see SHEETS there), a footstep on
+# frame 0 and frame 2 (the two foot plants). Each pose holds 0.2 s (5 fps; at 8.5 fps, 0.12 s, the owner found the
+# legs too quick; Gus holds 0.15 s), 2.5 steps a second. The planted boot moves back 10.7 units a frame as drawn, so
+# walk_speed = 10.7 x 5 = 54 and the foot holds still: 54 x 2 / 5 = 22 units a footfall, a fifth of his 97-unit
+# height at depth 1. depth_scale shrinks his speed with his size, so the ratio holds across the floor.
 CHARACTER = {
-    "walk_speed": 72,
+    "walk_speed": 54,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -447,9 +448,9 @@ CHARACTER = {
         "walk": {
             "file": "sprites/character_walk.png",
             "anchors": {"head": HEAD["walk"]},
-            "columns": 6,
+            "columns": 4,
             "rows": 3,
-            "frame_rate": 8.5,
+            "frame_rate": 5,
             "directions": ["right", "down", "up"],
         },
         "standup": {
