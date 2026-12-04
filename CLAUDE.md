@@ -338,7 +338,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Rooms:** `cell`/`cell_night`, `yard`, `showers` and `chow_hall`, plus the `chase`/`chase_dark` finale.
 - **Gameplay:** a day loop on the `time` and `sched` flags, kites, a bribed guard, a drone drop and a valve-covered padlock; 34 items, 34 points, 11 deaths.
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
-- **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
+- **Voices:** Gus ("Jerry B.") and Preacher, first minutes only. Dialogue lines hold only the speaker's words (with `speaker` and portrait; the narration became sounds); one take to re-record (Gus's whisper to Dunleavy).
 - **Source of truth:** the generator `scripts/build_scenario.py`.
 - **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about 45 minutes); 0 soft-locked states found; every segment is exhaustive since the search's exact reductions (folded first-time flags, inlined dialogues): 6.26 M states in all, the biggest 1.82 M, under a 3 M cap and a 4.5 GB heap per segment (peak 1.48 GB), 45 minutes three at a time (re-run Dec 4 2026).
 - **Panel round 8 (independent, six separate reviewers):** red, average 7.58 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 6.8; round 7 was self-scored, 7.75).

@@ -904,7 +904,7 @@
   ],
   "wait": 4000,
   "expect": {
-   "line": "I close it again"
+   "line": "That's what I thought"
   },
   "capture": "on_expect"
  },
