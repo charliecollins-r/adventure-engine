@@ -40,6 +40,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── walkable.ts       ←   Click-to-walk geometry (exact shortest paths)
 │   │   │   ├── introTimeline.ts  ←   Intro cinematic timing
 │   │   │   ├── assetResolver.ts  ←   resolveAsset()/setAssetBase()/registerPackage(): every asset URL goes through here
+│   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
 │   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
@@ -47,7 +48,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
-│   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx, TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx
+│   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx (+ glow), TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx, ObjectLineEl.tsx
 │   │   │   ├── CctvFeed.tsx         ← view.cctv feeds and object.screen_feed monitors
 │   │   │   ├── DialogueOverlay.tsx, PortraitFrame.tsx, CloseupOverlay.tsx, Journal.tsx, EndScreen.tsx
 │   │   │   ├── KeypadWidget.tsx, RhythmWidget.tsx   ← Puzzle widget overlays
@@ -100,7 +101,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, pixgrid.py, floors.py, voice.py, refs.py, cover.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing
@@ -277,7 +278,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 - Repository should be BEAUTIFUL, POLISHED, ACCURATE, CONSISTENT, ROBUST
 - **Every ask of the owner carries its pictures inline, everywhere** (runbooks, reports, the dashboard, chat replies, review JSON): whenever something needs the owner (a picture, a recording, a choice), the pictures to attach are embedded right there, in the order to attach them, with one complete copy-ready prompt and what to do with the result. Never a bare file path, never "attach the room painting" without the painting. Only ask for what truly needs a human; do everything else first.
 - **Work in parallel by default (owner, Dec 2026)**: keep sub-agents running on everything that is safe in parallel (one owner per file: content/generator, art, audio, each engine feature, docs, read-only reviews and audits), check in about every 40 minutes for newly unblocked work, and route later findings to the agent that owns them. The method is written for every builder's agent in the agent guide, "Work in Parallel: Sub-agents Make It Fast", and the Build page's agent brief points to it.
-- **Next after Isolation (owner, Dec 2026): The Harvest must be built purely on the engine.** It is the showcase, and the Builder persona marked it low (5.8) because so much of it is custom: a 2.4 MB scenario.json part hand-edited and part patched in place by a dozen one-off scripts that must run in order (build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps...), bespoke Python pipelines that live only in its scripts/ folder, and effects no other builder could reproduce from the docs. The goal: every feature the player sees is a documented schema feature (grow the engine where a scripted trick stands in for a missing feature), one generator is the source of truth (like Isolation's build_scenario.py on tools/advkit), reusable pipeline steps move into tools/advkit with tests, and a builder can read FEATURES.md and rebuild any moment from the docs alone. Start by listing every scripted patch and post-processing step and deciding for each: engine feature, advkit helper, or generator declaration. The full migration plan (script inventory, 14 engine proposals, advkit signatures, module layout, ~40 agent-days, first three steps) is `scenarios/the-harvest/ENGINE_PURITY_PLAN.md`. Known trap (fixed Dec 2026): a maze rebuild used to undo about 10 hand edits (vent items, the Keth-Vari's vent lines); they now live in vent_story_v6.py / voice_pass.json.
+- **Next after Isolation (owner, Dec 2026): The Harvest must be built purely on the engine.** It is the showcase, and the Builder persona marked it low (5.8) because so much of it is custom: a 2.4 MB scenario.json part hand-edited and part patched in place by a dozen one-off scripts that must run in order (build_vent_maze_v6, apply_voice_pass, wire_death_sounds, wire_footsteps...), bespoke Python pipelines that live only in its scripts/ folder, and effects no other builder could reproduce from the docs. The goal: every feature the player sees is a documented schema feature (grow the engine where a scripted trick stands in for a missing feature), one generator is the source of truth (like Isolation's build_scenario.py on tools/advkit), reusable pipeline steps move into tools/advkit with tests, and a builder can read FEATURES.md and rebuild any moment from the docs alone. Start by listing every scripted patch and post-processing step and deciding for each: engine feature, advkit helper, or generator declaration. The full migration plan (script inventory, 14 engine proposals, advkit signatures, module layout, ~40 agent-days, first three steps) is `scenarios/the-harvest/ENGINE_PURITY_PLAN.md`. Known trap (fixed Dec 2026): a maze rebuild used to undo about 10 hand edits (vent items, the Keth-Vari's vent lines); they now live in vent_story_v6.py. Done so far (Dec 2026): the first floor and every whole-game part generated (`scripts/first_floor/`); E5-E8 (glow, line, foreground, wearables); no passes after the generators (the voice pass, death sounds and footsteps folded in, G3-G5); `advkit.edits`, `advkit.keying`, `advkit.wiring`.
 - **The dashboard's improvements are cards a human can act on (owner, Dec 2026)**: every "how to raise the score" row on the Adventure Progress dashboard expands into a structured card: what and where, why it raises the score (gain, effort), who does it (agent or owner), its status, and for owner asks the pictures to attach shown inline in order, one complete prompt with a one-click Copy button, and what to do with the result. Never a wall of text, never a bare file path. The review-dashboard skill writes rows in that shape.
 - **One adventure card, everywhere (owner, Dec 2026)**: every adventure (The Harvest, Tilly, Isolation, community ones, packages) is shown with the same reusable card component, the same size and layout, a rich picture, and no special-casing: the showcase is not bigger and has at most a small badge. No separate list view. Any new place that shows adventures reuses that component.
 - **Priority (Dec 2026): Isolation first.** Drive Isolation to completion and the highest rating it can reach: do every panel improvement that's worth doing without the owner, then hand the owner only what needs them, as an inline runbook.
@@ -312,7 +313,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
 - **Panel round 8:** red, average 7.82 (round 6: 7.42). Critic 8.0, Veteran 8.3 and Casual 7.9 (both ready), Builder 7.9, Art and Sound 7.7, AI Agent 7.1. What holds it back is mostly the owner's: voices after the Stasis Hold, the open-vent painting, a leap-and-fall sheet.
 - **Open work:**
-  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; the scalpel → the shaft is soft-lock-proven in four legs (`make.py prove`), the wake-up → the scalpel leg still too big to finish; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; after the wake-up → the shaft is soft-lock-proven in five legs (`make.py prove`; the wake-up leg's goal is the scalpel taken, not dev_skip 6's whole state, which let the search run on past the gap); the override glow, the grappling line, the hook behind the rail and the helmet are engine features (`sprite.glow`, `object.line` + `traverse.along`, `view.foreground`, wearable `anchor`), not baked art; no pass patches the built file (the voice pass's lines, the death sounds and the Gut's steps are in the generators); the art scripts key and merge edits with `advkit.keying`/`advkit.edits`; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
   - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.
@@ -378,23 +379,22 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 **Scenario JSON from scripts**
 - **Isolation and Tilly**: `scenario.json` is generated by `scripts/build_scenario.py`. Edit the script, never the JSON. `make.py check --strict` fails on drift, and the editor's floor save refuses generated scenarios (`metadata.generated_by`).
-- **The Harvest**: generated by ordered scripts (`scripts/first_floor/` first; only the seven maze-era views act1_vent_junction … act1_earth_closeup are still hand-owned, patched by `vent_story_v6.py`). Use `scripts/make.py`. The order matters:
-  - `build_vent_maze_v6.py` regenerates every vent view and object, which brings back old wording, generic death stings and metal footsteps. So `apply_voice_pass.py`, `wire_death_sounds.py` and `wire_footsteps.py` must run after it.
-  - After any exits change, run `node tools/arrival-spots.mjs … --write`.
-  - `make.py idempotence` proves a rebuild changes nothing on a temp copy.
-  - Hand edits to vent text belong in `vent_story_v6.py` or `voice_pass.json`, or a rebuild undoes them.
-- **The Harvest's opening**: `make.py opening` masters the audio BEFORE `build_intro_v2.py`, because the build times the opening from the mastered clips.
+- **The Harvest**: generated in three parts, in `make.py scenario` order: `scripts/first_floor/` (`build_first_floor.py`), `build_intro_v2.py`, then `build_vent_maze_v6.py` + `vent_story_v6.py` (which also patch the seven maze-era views act1_vent_junction … act1_earth_closeup). Use `scripts/make.py`.
+  - Every line is in its final words in the generator that writes it (the pilot's tone: `scripts/voice_guide.md`); deaths declare their own sound and floors their footsteps (`advkit.wiring`). Nothing patches the built file afterwards: the voice pass, `wire_death_sounds.py` and `wire_footsteps.py` are retired.
+  - After any exits change, run `node tools/arrival-spots.mjs … --write` (`make.py maze` does).
+  - `make.py idempotence` proves a rebuild changes nothing on a temp copy and lists drift (a hand edit a rebuild would undo).
+- **The Harvest's opening**: `build_intro_v2.py`'s lines wait for each voice (`sequence`), never for a measured clip length, so re-mastering or re-recording a clip re-times nothing.
 - **Voice and changed lines**: a voiced line whose text changes loses its clip.
-  - The Harvest: `voice_pass.json` `voice_relink` re-attaches a clip once a newer take exists.
+  - The Harvest: the first floor's `VO(clip)` (`first_floor/_kit.py`) attaches a clip once it is installed; re-record a reworded line under a new clip name.
   - Isolation: `build_scenario.py` attaches voices by exact text from `audio/voice/voices.json`.
 - The Harvest's card numbers (screens, paintings, voiced lines, deaths, points) are counted from scenario.json. Recount them when Act 1 changes.
 
 **Art**
-- Never install a Nano Banana edit as is: it re-renders every pixel softer (the Stasis Hold lost ~70% of its sharpness). Make a magenta mask ("repaint ONLY the magenta area") and merge only the edited area into the original with `scenarios/the-harvest/scripts/merge_bg_edit.py`. Edits that come back as screenshots or rescaled are aligned by the same script.
+- Never install a Nano Banana edit as is: it re-renders every pixel softer (the Stasis Hold lost ~70% of its sharpness). Make a magenta mask ("repaint ONLY the magenta area") and merge only the edited area into the original with `advkit.edits` (`merge()`; The Harvest's `scripts/merge_bg_edit.py` is its command line). Edits that come back as screenshots, crops or rescaled are aligned by it.
 - Gemini paints prompt numbering ("1) 2) 3)") onto walls as labels: write room prompts as plain sentences and say no numbers or labels.
 - A wrong picture gets a re-prompt in its runbook step, not a code repair (User Preferences).
-- `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_helmet_sheets.py` and `build_talk_sheet.py` after it. Keep originals in `source/` whenever a script edits a sheet.
-- The Harvest: `build_hook_on_rail.py` must be re-run if the morgue hook moves; `draw_rigged_line.py`'s `CROSS_PATH` must match the gap's `traverse` effect.
+- `clean_player_sprites.py` reads `sprites/source/` (never written); re-run `build_talk_sheet.py` and `build_helmet_anchors.py` after it. Keep originals in `source/` whenever a script edits a sheet.
+- Depth, glows, ropes and worn things are engine features, not baked art: `view.foreground` (the painting in front of sprites), `sprite.glow`, `object.line` + `traverse.along`, `wearable.anchor` (SCENARIO_SCHEMA). The Harvest's morgue rail, override button, grappling line and helmet use them.
 - Pixel art (Isolation): find the picture's own grid with `tools/advkit/pixgrid.py` (Isolation keeps its own `scripts/pixgrid.py`, same functions) and read cell centres. Never average or resample, never use non-integer scaling (no `depth_scale`), and crop edits rather than resizing them.
 - Pixel-art games scale with CSS `zoom`, not `transform: scale()`: real GPUs blur a transformed stage, but headless test browsers render in software and look crisp, so screenshots hide the bug.
 - True-size reference pictures attached to pose prompts are the single biggest fix for sprites that don't fit (agent guide, The Showcase Recipe).
@@ -482,8 +482,8 @@ Errors: duplicate JSON keys, files the scenario uses that git ignores, `use_item
 python3 scenarios/isolation/scripts/make.py all                 # art, audio, scenario, check, prove; also: play, check --strict
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all  # art, audio, scenario, check, prove; also: repro, pack, play, check --strict
 python3 scenarios/the-harvest/scripts/make.py all               # art, audio, opening, maze, check, prove (not play)
-python3 scenarios/the-harvest/scripts/make.py scenario          # build_intro_v2 → build_vent_maze_v6 → arrival-spots → apply_voice_pass → wire_death_sounds → wire_footsteps
-python3 scenarios/the-harvest/scripts/make.py opening           # masters the intro audio, then build_intro_v2.py (in that order)
+python3 scenarios/the-harvest/scripts/make.py scenario          # build_first_floor → build_intro_v2 → build_vent_maze_v6 → arrival-spots
+python3 scenarios/the-harvest/scripts/make.py opening           # build_intro_v2.py (its lines wait for each voice; `audio` masters the clips)
 python3 scenarios/the-harvest/scripts/make.py idempotence       # scenario steps twice on a temp COPY: the 2nd run must change nothing; lists drift
 ```
 Each `scripts/README.md` says what every script reads and writes.
@@ -511,8 +511,7 @@ Preview colours: gold = object, blue = nav, green = sprite anchor and box (dashe
 python3 scenarios/the-harvest/scripts/augment_vent_maze_v6.py                                   # only after re-running design_vent_maze_v6.py
 python3 scenarios/the-harvest/scripts/build_vent_maze_v6.py scenarios/the-harvest/scenario.json # regenerates every act1_v6_* view and v6_* object
 node tools/arrival-spots.mjs scenarios/the-harvest/scenario.json --views act1 --write
-cd scenarios/the-harvest && python3 scripts/wire_death_sounds.py && python3 scripts/apply_voice_pass.py && python3 scripts/wire_footsteps.py
-python3 scripts/draw_player_map_v6.py; python3 scripts/build_vent_sprites_v6.py; python3 scripts/make_vent_audio_v6.py   # map, art, stand-in audio when they change
+cd scenarios/the-harvest && python3 scripts/draw_player_map_v6.py; python3 scripts/build_vent_sprites_v6.py; python3 scripts/make_vent_audio_v6.py   # map, art, stand-in audio when they change
 ```
 
 ### New scenario, package, puzzle graph
@@ -546,7 +545,9 @@ $N --then '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_vi
 $N --dev-skip 1 --goal flag:in_core=true          # the Gut
 $N --dev-skip 2 --goal view:act1_airlock_bay      # the Purge Core
 F="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6"
-$F --goal flag:gap_crossed=true --max 8000000                                    # start → across the gap (capped, not exhaustive)
+$F --from-dev-skip --dev-skip 3 --goal flag:surgical_probe_taken=true            # after the wake-up → the scalpel (exhaustive, 0 soft-locked)
+$F --from-dev-skip --dev-skip 6 --goal skip:7                                    # the scalpel → the line made (exhaustive)
+$F --from-dev-skip --dev-skip 7 --goal skip:4                                    # the line made → across the gap (exhaustive)
 $F --from-dev-skip --dev-skip 4 --goal flag:security_locks_overridden=true       # across the gap → override (exhaustive, 0 soft-locked)
 $F --from-dev-skip --dev-skip 5 --goal view:act1_ventilation_shaft               # after the override → the shaft (exhaustive, 0 soft-locked)
 ```

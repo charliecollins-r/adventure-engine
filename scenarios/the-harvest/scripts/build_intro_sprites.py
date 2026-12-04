@@ -8,9 +8,12 @@ matched to the base by the width of the boots (the part that never moves) and al
 ONE shared crop, so nothing jumps between frames. Prints each sheet's frame size for the scenario JSON.
 Sheets whose raw frames are not there yet are skipped.
 """
-import glob, os
+import glob, os, sys
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
 
 RAW = 'intro/sprites/raw'
 # sprite: (backdrop, frames in sheet order, output scale, align)
@@ -32,17 +35,8 @@ def load(name):
     return None
 
 def key(a, backdrop):
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    if backdrop == 'blue':
-        k = b - np.maximum(r, g)
-    else:
-        k = g - np.maximum(r, b)
-    alpha = np.clip((150 - k) / 70, 0, 1)                 # strongly blue/green = backdrop
-    out = a.copy()
-    other = np.maximum(r, g) if backdrop == 'blue' else np.maximum(r, b)
-    ch = 2 if backdrop == 'blue' else 1
-    out[..., ch] = np.minimum(out[..., ch], other + 12)    # despill the fringe
-    return np.dstack([out, alpha * 255]).clip(0, 255).astype(np.uint8)
+    """Strongly blue/green = backdrop; the fringe despilled to 12 above the other channels."""
+    return keying.rgba(*keying.screen_key(a, screen=backdrop, soft=(150, 70), despill=12))
 
 def feet_info(rgba):
     m = rgba[..., 3] > 128

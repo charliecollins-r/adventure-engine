@@ -19,24 +19,22 @@ Outputs (intro/sprites/):
 Prints the frame sizes and placements for build_intro_v2.py.
 """
 import json
+import os
+import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
 
 RAW = 'intro/sprites/raw'
 OUT = 'intro/sprites'
 
 
 def key_blue(path, soft=False):
-    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    k = b - np.maximum(r, g)
-    alpha = np.clip((150 - k) / 70, 0, 1) if soft else (k < 85).astype(np.float32)
-    # despill: no blue fringe on the edges
-    edge = alpha < 1
-    b2 = np.where(edge, np.minimum(b, np.maximum(r, g) + 10), b)
-    rgba = np.dstack([r, g, b2, alpha * 255]).clip(0, 255).astype(np.uint8)
-    return rgba
+    """Hard edges (blue's lead under 85) for the pilot, a soft edge for the painted harvester; no blue fringe on the edges."""
+    return keying.key_file(path, soft=(150, 70), hard=None if soft else 85, despill=10, despill_where='edge')
 
 
 def helmets(frames, raw_path, n=4):

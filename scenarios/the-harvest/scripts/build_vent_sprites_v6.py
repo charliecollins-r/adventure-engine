@@ -8,9 +8,13 @@ the hand, whose shoulder must stay put). Prints each sheet's frame size for scen
 Usage (from scenarios/the-harvest): python3 scripts/build_vent_sprites_v6.py
 """
 import os
+import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -18,30 +22,10 @@ RAW = os.path.join(ROOT, 'sprites', 'raw')
 
 
 def key(img, green=False, threshold=110):
-    """Alpha from distance to the key colour, then pull the key colour out of the edge pixels."""
-    a = np.asarray(img.convert('RGB')).astype(np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    if green:
-        dom = g - np.maximum(r, b)
-    else:
-        dom = b - np.maximum(r, g)
-    alpha = np.clip((threshold - dom) / (threshold * 0.45), 0, 1)
-    alpha[dom > threshold] = 0
-    # despill: where the key colour still leaks into an edge, clamp that channel to the others
-    if green:
-        a[..., 1] = np.minimum(g, np.maximum(r, b) + 10)
-    else:
-        a[..., 2] = np.minimum(b, np.maximum(r, g) + 18)
-    out = np.dstack([a, alpha * 255]).astype(np.uint8)
-    # drop specks
-    solid = out[..., 3] > 40
-    lab, n = ndimage.label(solid)
-    if n:
-        sizes = ndimage.sum(solid, lab, range(1, n + 1))
-        for i, sz in enumerate(sizes, 1):
-            if sz < 60:
-                out[lab == i, 3] = 0
-    return Image.fromarray(out, 'RGBA')
+    """Alpha from the key colour's lead, the key colour pulled out of the edge pixels, specks dropped."""
+    rgb, alpha = keying.screen_key(np.asarray(img.convert('RGB')), screen='green' if green else 'blue',
+                                   soft=(threshold, threshold * 0.45), despill=10 if green else 18)
+    return Image.fromarray(keying.drop_specks(keying.rgba(rgb, alpha), min_px=60), 'RGBA')
 
 
 def poses(img, boxes):

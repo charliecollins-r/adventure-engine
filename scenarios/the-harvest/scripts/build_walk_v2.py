@@ -11,9 +11,14 @@ Per sheet: key the blue, find the 8 figures, scale them all by ONE factor so the
 he stops on (the walk's bob survives), place each so its upper body (head and shoulders) sits where the idle's does
 (he doesn't jump when he sets off or stops), and put its lowest pixel, the planted foot, on the ground row.
 """
+import os
+import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
 
 FW, FH, GROUND = 300, 410, 405
 UPPER_X = 159          # the idle frames' head-and-shoulders centre, in cell px
@@ -26,12 +31,8 @@ SHEETS = [             # (raw sheet, the idle figure height it should match, in 
 
 def key(rgb):
     """Alpha from how far blue rises above the other channels, then pull the blue out of the edge pixels."""
-    r, g, b = [rgb[..., i].astype(np.float32) for i in range(3)]
-    lead = b - np.maximum(r, g)
-    alpha = np.clip((150 - lead) / 70, 0, 1)                 # flat #0000FF (lead ~250) -> 0, the figure (lead < 80) -> 1
-    b2 = np.where(lead > 0, np.maximum(r, g) + lead * 0.15, b)   # despill: edge pixels lose the blue cast
-    out = np.dstack([r, g, b2, alpha * 255]).clip(0, 255).astype(np.uint8)
-    return Image.fromarray(out, 'RGBA')
+    # flat #0000FF (lead ~250) -> clear, the figure (lead < 80) -> opaque; edge pixels keep 15% of blue's lead
+    return Image.fromarray(keying.rgba(*keying.screen_key(rgb, soft=(150, 70), despill_lead=0.15)), 'RGBA')
 
 
 def figures(im):

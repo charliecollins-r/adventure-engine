@@ -2215,16 +2215,17 @@ builder, who can then rebuild every file with `make.py all`. Isolation is 4.6 MB
 
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
 [`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `opening`, `maze`,
-`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is **part hand-written and part
-generated**: the scripts patch it in place, and their order matters. `build_vent_maze_v6.py` regenerates all 180 vent
-views and their objects. That brings back the old wording, the generic death sting and the metal footsteps, so the voice
-pass (`apply_voice_pass.py`), the death sounds and the Gut's footsteps always run after it.
+`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in three parts that each
+patch it in place, by id: the first floor (`scripts/first_floor/`), the opening (`build_intro_v2.py`) and the 180-screen
+vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
+and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
+"voice pass", death sounds, footsteps); they were folded into the generators, and a scenario should never need one.
 
 That makes two checks necessary that Isolation doesn't need:
 
 ```bash
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the maze, zone by zone, from its dev_skip shortcuts
+python3 scenarios/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in five legs, from dev_skip shortcuts
 ```
 
 `idempotence` copies the whole folder to a temp dir and runs the scenario steps twice. It fails if the second run

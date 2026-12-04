@@ -81,8 +81,9 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | His mouth follows his voice on the first floor | sprite set `idle` → `"talk": "talk"` (sheet `sprites/character_talk.png`) | Character Sprite | `build_talk_sheet.py` |
-| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | `apply_voice_pass.py` (text), `install_voice_takes.py` (clips) |
-| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | `wire_death_sounds.py` |
+| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `build_intro_v2.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
+| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` on the first floor, `DEATH_SOUNDS` in `build_vent_maze_v6.py` (`advkit.wiring.with_death_sound`: only a recorded clip, else the generic sting) |
+| Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `GUT_STEPS` in `build_vent_maze_v6.py` (`advkit.wiring.set_footsteps`), `SOFT_STEPS` in `first_floor/_kit.py` |
 | Every line kept in a journal (☰ → Journal, J) | `setting.journal` (default on) | Journal | engine |
 
 Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` and `vent_story_v6.py`; design in

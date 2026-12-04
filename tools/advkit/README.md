@@ -14,6 +14,7 @@ from advkit import sprites as S        # the sprite pipeline (painterly sprites)
 from advkit import pixgrid as P        # pixel-art games: read every picture on its own grid
 from advkit import floors, voice       # floors from a floor mask (made by script or painted); voice takes, attach, talk, report
 from advkit import refs                # true-size reference pictures for pose and object prompts
+from advkit import keying, edits, wiring   # soft chroma keys; mask edits merged back; death sounds and footsteps
 from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-exported
 ```
 
@@ -27,6 +28,9 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
 | `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
+| `advkit/keying.py` | Soft chroma keys for painterly sheets on a flat blue or green screen: `screen_key(rgb, screen=, soft=(lo, width) or hard=, despill=, despill_where="all"/"edge", despill_lead=)` returns despilled colour and a 0..1 alpha; `rgba()`, `key_file(path)`, `drop_specks(img, min_px)` (`sprites.key_blue` stays the hard mask for pixel art) |
+| `advkit/edits.py` | A generated edit merged back into its painting, only where it was meant to change: `magenta(mask)`, `align()` (ORB + RANSAC on the parts that did not change, crop placement), `warp()`, `changed_near()` (what the model drew past the patch), `weight()`, `blend()`, and `merge()` in one call (grow, feather, sharpen, residual check); `region_from_mask()` |
+| `advkit/wiring.py` | Sounds declared at the moment that plays them: `with_death_sound(game_over, {title: clip})` (only a recorded clip, else the generic sting), `wire_deaths(scenario, rules)` over a whole file, `step_set()` and `set_footsteps(scenario, view_ids, steps)` for a floor that sounds different |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
 Tests: `python3 -m pytest tools/advkit` (or `cd tools/advkit/tests && python3 -m unittest`).

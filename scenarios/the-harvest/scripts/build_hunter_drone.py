@@ -5,15 +5,16 @@
 Each frame is cut from its quarter of the strip and all four share ONE crop (in cell coordinates),
 so the drone's bob between frames survives but nothing else jumps.
 """
+import os
+import sys
 import numpy as np
 from PIL import Image
 
-a = np.asarray(Image.open('sprites/raw/hunter_drone_strip.webp').convert('RGB')).astype(np.float32)
-H, W, _ = a.shape
-r, g, b = a[..., 0], a[..., 1], a[..., 2]
-alpha = np.clip((150 - (b - np.maximum(r, g))) / 70, 0, 1)
-out = a.copy(); out[..., 2] = np.minimum(b, np.maximum(r, g) + 12)
-rgba = Image.fromarray(np.dstack([out, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+sys.path.insert(0, os.environ.get('ADVKIT_TOOLS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import keying  # noqa: E402
+
+rgba = Image.fromarray(keying.key_file('sprites/raw/hunter_drone_strip.webp', soft=(150, 70), despill=12), 'RGBA')
+W, H = rgba.size
 cw = W // 4
 cells = [rgba.crop((i * cw, 0, (i + 1) * cw, H)) for i in range(4)]
 boxes = [c.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox() for c in cells]

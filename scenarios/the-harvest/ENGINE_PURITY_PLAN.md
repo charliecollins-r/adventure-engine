@@ -11,6 +11,19 @@
 > hook; `build_hook_on_rail.py` retired) and wearables that follow `anchors.head` (the helmet: `idle_helmet`,
 > `walk_helmet` and `build_helmet_sheets.py` gone; advkit `anchors.head_points`, K9). The scripts that remain write only
 > pictures and a sidecar JSON the generator reads (`hub_override_cap.json`, `grappling_line.json`, `helmet_wearable.json`).
+>
+> **4 Dec 2026, later: G3, G4, G5 done; K3 and a keying helper in advkit.** No pass runs after the generators any more.
+> The voice pass (T13) changed only maze lines by then (1,508 values, 195 distinct lines; the first floor and the
+> opening already carried their final words, and none of its 87 `voice_relink` entries still fired): each of those lines
+> is now written in its final words in `vent_story_v6.py` / `build_vent_maze_v6.py`, and `apply_voice_pass.py`,
+> `voice_pass.json` (its guide is `scripts/voice_guide.md`), `wire_death_sounds.py` and `wire_footsteps.py` are in
+> `scripts/retired/`. The maze declares each death's sound (`DEATH_SOUNDS`) and the Gut's steps (`GUT_STEPS`) through
+> the new `advkit.wiring` (T11, T12). `make.py scenario` writes a byte-identical scenario.json. New advkit modules,
+> lifted from the art scripts with every output compared byte for byte: `advkit.edits` (K3: magenta-mask merge,
+> alignment, `changed_near`; `merge_bg_edit.py`, `build_hub_screens.py`, `build_hub_cover.py` call it) and
+> `advkit.keying` (the soft blue/green-screen key with despill that six art scripts each had a copy of). Still open
+> here: K1 (the Harvest's own loudness code, which would change the mastered clips), K4/K5/K7, `build_curator_sheet`'s
+> background-distance key and `build_eva_tune`'s despill (each a one-off).
 
 Read-only audit, 2 Dec 2026. Nothing in the repo was edited. Generators were run only on copies under
 `scratchpad/purity/` (`the-harvest/` = one full rebuild, `probe/` = an ownership probe, explained in §2).
@@ -189,9 +202,9 @@ marker is owned by no script. Results (full lists in the probe output; the impor
 | T8 | Frame sizes for ~10 sheets | printed, copied by hand (`SPR` in the maze build; first-floor objects) | same |
 | T9 | Arrival spots by the right door (373 values) | precomputed by `tools/arrival-spots.mjs` | the tool bundles the engine's own walk code; it could be the engine default |
 | T10 | Score "of 123" | summed by `build_vent_maze_v6.py` | derivable at load |
-| T11 | Each death's own sound | applied after the fact by title match, only if the clip exists | belongs at the death; "pending recording" needs a declared notion |
-| T12 | Soft steps in the Gut | post-pass by grid row | a per-zone declaration in the maze generator |
-| T13 | First-person lines | 998-line exact-match search-and-replace after generation; voice relinked by file mtime | the words should be in the source; voices by a text→clip index (Isolation's `voices.json`) |
+| T11 (done, G4) | Each death's own sound | applied after the fact by title match, only if the clip exists | belongs at the death; "pending recording" needs a declared notion |
+| T12 (done, G5) | Soft steps in the Gut | post-pass by grid row | a per-zone declaration in the maze generator |
+| T13 (done, G3) | First-person lines | 998-line exact-match search-and-replace after generation; voice relinked by file mtime | the words should be in the source; voices by a text→clip index (Isolation's `voices.json`) |
 | T14 | The pilot drawn the same size in the cutscene as in play | `PANEL_SCALE` computed by a copy of the engine's depth formula | the cutscene could ask for "the player as he is" |
 | T15 | The helmet radio sounds like a tiny speaker | filter baked into the music file | the engine has radio/comms filters for voices only |
 | T16 | Delayed beats that only happen if he's still in the room | each `delay_then` wraps a `conditional_effect view_is` | boilerplate a builder must know to write |
@@ -287,7 +300,7 @@ document them. The validator warns on unknown keys (a schema key list, so new ha
 | --- | --- | --- | --- |
 | K1 | `advkit.audio` (M) | `lufs(path) -> float`; `master(src, dst, lufs, peak=-1.0, trim_silence=False, trim_to=None, fade_out=None, filter=None) -> float`; `make_loop(samples, crossfade_s) -> ndarray`; `master_tree(pairs: list[(src_glob, dst_dir, lufs)], originals="source/")` | `master_intro_audio.match`, `make_radio_rock.master`, `tts_intro_lines.master`, `install_voice_takes.lufs`, Isolation's `install_voice.lufs`, `make_placeholder_assets.write_mp3/loopable` |
 | K2 | `advkit.voice` (M) | `install_takes(takes: dict[str, str], voice_dir="audio/voice", lufs=-16, backup=None, filter=None)`; `index(voice_dir) -> dict[text, clip]` (writes/reads `voices.json`); `tts(lines: dict[id, text], voice_id, cues: dict, model="eleven_v4", out_dir)` | `install_voice_takes.py`, `tts_intro_lines.py`, the mtime-based `voice_relink` |
-| K3 | `S.merge_edit_aligned` (S-M) | `merge_edit_aligned(original, edit, mask, feather=24, align=True) -> rgb`; `magenta_mask(path) -> bool[h,w]`; `boxes(mask) -> list[(x0,y0,x1,y1)]` | `merge_bg_edit.py`, the copies in `build_hub_screens.py` and `build_hub_cover.py` |
+| K3 (done: `advkit.edits`) | `S.merge_edit_aligned` (S-M) | `merge_edit_aligned(original, edit, mask, feather=24, align=True) -> rgb`; `magenta_mask(path) -> bool[h,w]`; `boxes(mask) -> list[(x0,y0,x1,y1)]` | `merge_bg_edit.py`, the copies in `build_hub_screens.py` and `build_hub_cover.py` |
 | K4 | `S.clean` (S) | `clean(frame, hard_alpha=True, halo=True, min_speck=40) -> rgba`; `S.ground(cells, row)` | `clean_player_sprites.py`'s logic (the script keeps only its file list) |
 | K5 | `S.marker_anchor` (S) | `marker_anchor(rgb, color=(255,0,0), tol=60) -> (x, y)`; `remove_marker(rgba, color)` | `build_eva_v3.py`'s red-bar alignment |
 | K6 | `S.to_scene` (S) | `to_scene(box_px, image_size) -> {"position", "size"}` (960x720) | hand conversion of `hub_screens.json` (until E4) |
@@ -302,9 +315,9 @@ document them. The validator warns on unknown keys (a schema key list, so new ha
 | --- | --- | --- |
 | G1 | **The first floor in code**: each room a module of `obj()`/`I()`/`M(voice=)` calls, plus `hunt.py` (hunter patrol, alarm events, `lighting_variants`, the sighting), items, combinations, the keypad widget, phases. Migrated with K8 and the golden check (§5) | L |
 | G2 | **The opening**: `build_intro_v2.py` becomes `opening.py`, which also owns `setting.wake` (derived from the cutscene's end) and the first phase's opening line, ending the overwrite of hand-owned keys. Run the audio mastering first | S |
-| G3 | **The words in the source**: apply `voice_pass.json` once to the generator's source text (vent story, first floor), then retire `apply_voice_pass.py`. Voices come from K2's `voices.json` (text → clip), as in Isolation | M |
-| G4 | **Death sounds at the death**: `DIE(title, reason, sound="audio/deaths/gas.mp3")`, with E12 `pending` for unrecorded clips. Retires `wire_death_sounds.py` | S |
-| G5 | **Gut footsteps per zone**: in the maze view builder (`walk_area.footsteps` when `zone == 2`). Retires `wire_footsteps.py` | S |
+| G3 (done) | **The words in the source**: apply `voice_pass.json` once to the generator's source text (vent story, first floor), then retire `apply_voice_pass.py`. Voices come from K2's `voices.json` (text → clip), as in Isolation | M |
+| G4 (done) | **Death sounds at the death**: `DIE(title, reason, sound="audio/deaths/gas.mp3")`, with E12 `pending` for unrecorded clips. Retires `wire_death_sounds.py` | S |
+| G5 (done) | **Gut footsteps per zone**: in the maze view builder (`walk_area.footsteps` when `zone == 2`). Retires `wire_footsteps.py` | S |
 | G6 | **Painted-piece positions from sidecars**: `hub_screen_*` from `hub_screens.json`, glow and cut sprites from K7 sidecars (or E4) | S |
 | G7 | **The 10 vent drift values into `vent_story_v6.py`**, and one owner for `ventilation_map` | S |
 | G8 | **Acts 2-5 out of the shipped file**: `drafts/acts2-5.json` (or a `later_acts.py` that writes only to drafts). Also remove the tendril object and item, or gate them. This shrinks the file about 10% and removes most `response` shorthands and old-style events | S-M |
