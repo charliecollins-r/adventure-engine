@@ -1595,6 +1595,9 @@ for _o in objects:
 _SCRIPT_LINES = sum(sum(1 for _ in open(os.path.join(dp, n))) for dp in (HERE, os.path.join(HERE, 'playthrough'))
                     if os.path.isdir(dp) for n in os.listdir(dp) if n.endswith('.py'))
 
+# The opening: seconds of black with only the music (and the cell's bed) before the room fades up and Gus speaks
+WAKE_HOLD = 2.8
+
 scenario = {
     "schema_version": "1.0",
     "metadata": {
@@ -1624,9 +1627,10 @@ scenario = {
         "max_score": 34,
         # the owner's talk box: a Sierra-style translucent box with a double rule, naming who speaks (message.speaker)
         "subtitle_style": "box",
-        # a slow start: a beat of black, then the cell fades up over 4 s (the owner found the quick fade abrupt);
-        # Gus's first line waits until the room is mostly up (the opening's sequence, below)
-        "wake": {"hold_seconds": 1.2, "fade_seconds": 4.0},
+        # a slow start: the music alone on black for WAKE_HOLD seconds (the owner: "let the music play for like 2-3 seconds
+        # before you start anything"; the engine keeps the HUD, tips and clicks away during the hold), then the cell fades
+        # up over 4 s (the owner found the quick fade abrupt) as Gus's first line starts (the opening's sequence, below)
+        "wake": {"hold_seconds": WAKE_HOLD, "fade_seconds": 4.0},
         # TEMPORARY testing shortcuts (remove before release); the soft-lock proof starts from them
         # drop day with Dunleavy already paid: the stamps (the radio back to Shoes) and Ruiz's marker (the radio to Ruiz) both
         # end in "bribed", so the milestone holds on either route (a shortcut holding the stamps made every Ruiz state look stuck)
@@ -1696,6 +1700,7 @@ scenario = {
         ],
     },
     "character": {
+        "name": "Gus",   # his own lines (message.speaker "Gus") move his mouth; anyone else's never do
         "sprite_sets": {
             "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], "talk": "talk"},
             "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
@@ -2024,7 +2029,7 @@ assert _lights["text"] == INTRO_LIGHTS and _danny["text"] == INTRO_DANNY and _da
 for _m in (_lights, _danny, _day[0]): _m["lock_input"] = True
 scenario["phases"][0]["on_enter"] = [SEQ(
     BEAT_({"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}}),
-    BEAT_(_lights, wait=0.8),                        # as the wake starts to fade the room up (setting.wake)
+    BEAT_(_lights, wait=WAKE_HOLD),                  # as the wake starts to fade the room up, after the music's beat alone
     BEAT_(_danny, after_voice=True, wait=GAP),
     BEAT_(GETUP, after_voice=True, wait=0.1),        # up off the bunk as the third line comes
     BEAT_(_day, wait=0.4),
@@ -2125,6 +2130,17 @@ def _speaker(n, who=None):
 for _o in objects:
     _speaker(_o.get("interactions"), {"ruiz": "Ruiz", "tank": "Tank"}.get(_o["id"]))
 _speaker(scenario)
+# Gus's mouth moves only on his own lines (the engine: heroMouthMoves). A clip where someone else speaks too (Gus
+# narrates, then Preacher or Kroll talks) with no speaker or portrait naming them keeps his mouth still all through.
+def _still_mouth(n):
+    if isinstance(n, dict):
+        if n.get("type") == "message" and n.get("voice") and "speaker" not in n and not n.get("portrait") \
+                and _BY_FILE.get(n["voice"], set()) - {"gus"}:
+            n["lip_sync"] = False
+        for v in n.values(): _still_mouth(v)
+    elif isinstance(n, list):
+        for v in n: _still_mouth(v)
+_still_mouth(scenario)
 def _shoes_face(n):   # Shoes at the slot (the radio, the stamps): his face beside his lines, like every other line of his
     if isinstance(n, dict):
         if n.get("type") == "message" and n.get("speaker") == "Shoes" and not n.get("portrait"):

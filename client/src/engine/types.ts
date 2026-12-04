@@ -872,8 +872,13 @@ export interface Effect {
    *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
   interrupt?: boolean;
   /** message: who says the line. The "box" subtitle style names them at the top left of the talk box (a portrait's
-   *  `name` is used when this is unset). */
+   *  `name` is used when this is unset). A line with a `speaker` (or a `portrait`) other than `character.name` is
+   *  someone else's: the player's mouth stays still on it. */
   speaker?: string;
+  /** message with a voice: whether the player's mouth moves while it plays, overriding the rule (true: it moves;
+   *  false: it stays still, e.g. a clip where he narrates and someone else speaks). Default: it moves when the line is
+   *  his (no `speaker` or `portrait` naming someone else) and said out loud (`spoken`, or `character.lip_sync: "always"`). */
+  lip_sync?: boolean;
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
    *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
   journal?: boolean;
@@ -1282,6 +1287,9 @@ export interface CharacterShadow {
 
 export interface CharacterConfig {
   sprite_sets: Record<string, SpriteSet>;
+  /** The player character's name, as `message.speaker` (or a portrait's `name`) gives it on his own lines. Lines
+   *  whose speaker is anyone else never move his mouth. */
+  name?: string;
   frame_width: number;
   frame_height: number;
   scale?: number;
@@ -1311,7 +1319,8 @@ export interface CharacterConfig {
   walk_pulse?: number;
   /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
    *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
-   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. */
+   *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a
+   *  line someone else says (a `speaker` or `portrait` that isn't `name`) never moves it; `message.lip_sync` overrides. */
   lip_sync?: 'spoken' | 'always';
 }
 

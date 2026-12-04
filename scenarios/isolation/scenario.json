@@ -63,7 +63,7 @@
     "max_score": 34,
     "subtitle_style": "box",
     "wake": {
-      "hold_seconds": 1.2,
+      "hold_seconds": 2.8,
       "fade_seconds": 4.0
     },
     "dev_skip": [
@@ -2800,6 +2800,7 @@
     "item_tab_pulse": "every"
   },
   "character": {
+    "name": "Gus",
     "sprite_sets": {
       "idle": {
         "file": "sprites/gus_idle.png",
@@ -10331,7 +10332,8 @@
             {
               "type": "message",
               "text": "I tie Danny's letter to the line and flick it toward D-13. Three tugs. Then, through the wall: \"I'll see it into the mail sack myself, son.\"",
-              "voice": "audio/voice/c_door_gap_13.mp3"
+              "voice": "audio/voice/c_door_gap_13.mp3",
+              "lip_sync": false
             },
             {
               "type": "play_sound",
@@ -11503,7 +11505,8 @@
                                               "type": "message",
                                               "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
                                               "voice": "audio/voice/c_bunk_16.mp3",
-                                              "lock_input": true
+                                              "lock_input": true,
+                                              "lip_sync": false
                                             }
                                           ],
                                           "else": [
@@ -12867,7 +12870,8 @@
                                               "type": "message",
                                               "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
                                               "voice": "audio/voice/c_bunk_16.mp3",
-                                              "lock_input": true
+                                              "lock_input": true,
+                                              "lip_sync": false
                                             }
                                           ],
                                           "else": [
@@ -13755,7 +13759,8 @@
             {
               "type": "message",
               "text": "\"Pawn to king four.\" Through the wall, muffled: \"...knight... bishop three...\" Whoever's over there always opens like that.",
-              "voice": "audio/voice/c_chess_set_5.mp3"
+              "voice": "audio/voice/c_chess_set_5.mp3",
+              "lip_sync": false
             }
           ]
         }
@@ -17227,7 +17232,8 @@
             {
               "type": "message",
               "text": "I knock three times. Three knocks come back. Then a muffled voice: \"Use the phone, son. Bail your bowl.\"",
-              "voice": "audio/voice/wall_knock.mp3"
+              "voice": "audio/voice/wall_knock.mp3",
+              "lip_sync": false
             },
             {
               "type": "play_sound",
@@ -17247,7 +17253,8 @@
             {
               "type": "message",
               "text": "\"Hello?\" Through a foot of 1911 concrete: \"...bowl...\" Then nothing.",
-              "voice": "audio/voice/c_left_wall_2.mp3"
+              "voice": "audio/voice/c_left_wall_2.mp3",
+              "lip_sync": false
             }
           ]
         }
@@ -24734,7 +24741,7 @@
               ]
             },
             {
-              "wait": 0.8,
+              "wait": 2.8,
               "effects": [
                 {
                   "type": "message",
