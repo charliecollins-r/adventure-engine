@@ -188,8 +188,8 @@ No verb buttons. Right-click cycles **look → move → hand → talk** (default
 
 ### Effects (43 types in the engine)
 - **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
-- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices), `trigger_event` (**no-op**).
-- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
+- **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices, or fire `at_voice` seconds into one), `trigger_event` (**no-op**).
+- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
 - **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
 
 SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share one); 41 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
@@ -322,8 +322,16 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 8 (Dec 2026):** red, average 7.92 (Critic 7.8, Veteran 8.6, Casual 8.1, Builder 8.2, Art and Sound 7.6, AI Agent 7.2). Grandpa's note is read at the door, 0 validator warnings (`metadata.lint.pose_fit` lists the kneeling and climbing poses).
-- **With the owner:** Grandpa's voice, the 49 silent lines (credits), the empty-lid repaint, a half-open lid, the climb sheet. Agent: `message.then`, art helpers into advkit.
+- **Panel round 9 (Dec 2026, the independent check of the self-scored round 8):** red, average 7.43 (Critic 7.6, Veteran 8.0, Casual 8.0, Builder 7.7, Art and Sound 7.3, AI Agent 6.0).
+- **Round 9 agent fixes:**
+  - No delay is timed to a recording: the clink and purr fire at `at_voice` marks (`audio/voice/marks.json`).
+  - The walk-out is one `traverse` (`front`, `hide_at_end`, `then`).
+  - The generator uses advkit helpers, with no local copies.
+  - Grandpa's note comes with turning the drawing over and returns on the win card; the hint after the drawing nudges first.
+  - `walk_to` for Biscuit and the shelf; Biscuit is a little smaller; `audience: "young"`.
+  - The folder is tidy (no backups, retired scripts or round-numbered names); the pack is 9.6 MB.
+  - Awaiting the panel's re-review.
+- **With the owner:** Grandpa's voice and the 49 silent lines (credits), the empty-lid repaint, the saddle ride, a half-open lid, the petting and shelf poses, real foley.
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
