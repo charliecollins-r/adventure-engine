@@ -4198,9 +4198,9 @@
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
-        "columns": 5,
+        "columns": 6,
         "rows": 1,
-        "frame_rate": 7,
+        "frame_rate": 7.5,
         "directions": [
           "right"
         ],
@@ -4243,7 +4243,7 @@
       "opacity": 0.85,
       "offset_y": -4
     },
-    "walk_speed": 140,
+    "walk_speed": 130,
     "lip_sync": "always",
     "footsteps": {
       "sounds": [

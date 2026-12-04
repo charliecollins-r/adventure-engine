@@ -1,6 +1,9 @@
 """Tilly's sprites from the owner's Gemini sheets in sprites/raw/ (pure-blue backgrounds):
   tilly_idle.png   4 standing frames, facing the camera (feet on one line)
-  tilly_walk.png   5 walking frames facing right (raw frame 2 dropped: a stray bun of hair)
+  tilly_walk.png   a six-frame walk cycle facing right, built from four raw frames (raw frame 1 dropped: a stray bun
+                   of hair; raw 5 dropped: a third stride in a row). Feet plant on frames 0 and 3, where the engine
+                   plays a footstep (agent guide, "Walking: the standard method"): stride, settle, pass, stride,
+                   settle, pass. The settle and pass frames are shared by both halves (in profile her legs match).
   biscuit_loaf.png Biscuit lying in a loaf on the pouf: 7 Gemini frames (open, eyes shut, half-shut, a look, an ear
                    flick, tail up), sizes matched, baked into a slow loop
   tilly_tug.png    Tilly tugging at the locked chest (4 frames, mirrored to face it), a 12-step loop
@@ -89,11 +92,20 @@ def figure_frames(name, keep=None):
         fr.append(rgba(crop_a, crop_al))
     return fr, anc
 
-for name, out, keep in [('tilly_idle_raw', 'tilly_idle', None), ('tilly_walk_raw', 'tilly_walk', [0, 2, 3, 4, 5])]:
+# The walk: raw frames 0 (stride), 2 (settle: front foot down, back heel up), 3 (pass: standing on one foot, the
+# other knee up), 4 (stride). Measured on the raw sheet (feet x from the head line, raw px): stride 0 at -41/+88,
+# settle -49/+54, pass -2 (the other foot 56 px up), stride 4 at -52/+83. The planted foot travels back about 132 raw px
+# per half cycle, so her footfall in the game is 132 x 0.39 = ~51 units (build_scenario.py: walk_speed x 3 / frame_rate).
+WALK_ORDER = [0, 1, 2, 3, 1, 2]   # indices into the kept frames: stride, settle, pass, stride, settle, pass
+for name, out, keep in [('tilly_idle_raw', 'tilly_idle', None), ('tilly_walk_raw', 'tilly_walk', [0, 2, 3, 4])]:
     fr, anc = figure_frames(name, keep)
     im, W, H = sheet(fr, anc)
+    order = None
     if out == 'tilly_idle':   # a slow loop: mostly still, then up on her toes, a lean, a head tilt
         order = [0, 0, 0, 0, 1, 0, 0, 0, 2, 2, 0, 0, 0, 3, 3, 0]
+    if out == 'tilly_walk':
+        order = WALK_ORDER
+    if order:
         loop = Image.new('RGBA', (W * len(order), H), (0, 0, 0, 0))
         for i, k in enumerate(order): loop.paste(im.crop((k * W, 0, (k + 1) * W, H)), (i * W, 0))
         im = loop

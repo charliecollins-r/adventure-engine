@@ -768,7 +768,10 @@ character = {
     "sprite_sets": {
         "idle": {"file": "sprites/tilly_idle.png", "columns": 16, "rows": 1, "frame_rate": 2, "directions": ["down"],
                  **TILLY, "talk": "talk"},
-        "walk": {"file": "sprites/tilly_walk.png", "columns": 5, "rows": 1, "frame_rate": 7, "directions": ["right"],
+        # six frames, feet planting on 0 and 3 where the engine plays her steps (build_sprites.py, the agent guide's
+        # "Walking: the standard method"). Footfall = walk_speed x 3 / frame_rate = 130 x 3 / 7.5 = 52 units, her art's
+        # own stride (132 raw px x 0.39), so the planted foot holds still on the boards; 2.5 steps a second, a child's pace
+        "walk": {"file": "sprites/tilly_walk.png", "columns": 6, "rows": 1, "frame_rate": 7.5, "directions": ["right"],
                  "frame_width": 223, "frame_height": 411, "scale": 0.39},
         # from behind, walking away (the walk-out through the round door)
         "walk_away": {"file": "sprites/tilly_walk_away.png", "columns": 6, "rows": 1, "frame_rate": 7,
@@ -778,7 +781,7 @@ character = {
     },
     **TILLY,
     "shadow": {"width": 52, "height": 11, "color": "rgba(45,25,30,0.75)", "opacity": 0.85, "offset_y": -4},
-    "walk_speed": 140,
+    "walk_speed": 130,   # set first, for the room (about 6 s across the floor); then frame_rate for the feet
     "lip_sync": "always",
     # her shoes on the bare floorboards (make_sfx.py, tools/sfx.py footstep surface "wood")
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},

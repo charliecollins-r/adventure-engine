@@ -30,6 +30,7 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 | `check-package-in-browser.cjs` | Opens a package in the running app like a player and checks it plays from the package alone | `node tools/check-package-in-browser.cjs packages/<id>.zip [--drop]` |
 | `check-talk-overlay-in-browser.cjs` | Opens a package and checks a `talk_overlay` mouth patch follows a voiced line | `node tools/check-talk-overlay-in-browser.cjs packages/<id>.zip` |
 | `playthrough/` | The shared review harness: plays a scenario's winning route with a screenshot per step, photographs every room in every state, lists every sound and line, writes the walkthrough; see `playthrough/README.md` | `node tools/playthrough/play.cjs <id> /tmp/play` |
+| `playthrough/footsteps.cjs` | Do the footsteps land with the feet? Walks the hero across a room at full screen, logs every step sound against the walk frame painted with it, and fails if one lands off frame 0 or `columns/2`; reports the footfall against the hero's drawn height and saves pictures of the plant frames (agent guide, "Walking: the standard method") | `node tools/playthrough/footsteps.cjs <id> [view] [out-dir]` |
 
 ## Art
 

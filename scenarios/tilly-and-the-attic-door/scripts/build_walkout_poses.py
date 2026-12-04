@@ -60,7 +60,9 @@ def right_knees(f):
 
 # ── Tilly walking away ───────────────────────────────────────────────────────────────────────────────────────────
 walk = np.asarray(Image.open('sprites/tilly_walk.png'))
-side_h = np.median([height(walk[:, i * 223:(i + 1) * 223]) for i in range(5)])    # her height in tilly_walk's pixels
+# her height in tilly_walk's pixels: the taller of the two stride frames (0 and 3, both feet down; the six-frame cycle
+# repeats its settle and pass frames, so a median over the sheet would lean on those)
+side_h = max(height(walk[:, i * 223:(i + 1) * 223]) for i in (0, 3))
 away = figures('tilly_walk_away_raw')
 k = side_h / np.median([height(f) for f in away])
 away = [resize(f, k) for f in away]
