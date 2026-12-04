@@ -6,6 +6,8 @@ Writes sprites/raw/walk_v3/ref_model.png       the pilot from the side, front an
        sprites/raw/walk_v3/ref_legs_side.png   six stick-leg poses on those lines (light = near leg, dark = far leg)
        sprites/raw/walk_v3/ref_legs_front.png  six front-view stick-leg poses (walking toward the camera)
        sprites/raw/walk_v3/ref_legs_back.png   the same six, seen from behind (walking away)
+       sprites/raw/walk_v3/ref_swap_side.png   Step 1b, from the owner's first side sheet (side_try1.png): its good frames kept in
+                                               slots 1, 2 and 6, stick legs for the far-leg-forward frames in slots 3, 4 and 5
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -126,12 +128,40 @@ def main():
     p.convert("RGB").save(OUT / "ref_true_size_front.png")
 
     legs_page(SIDE, True, OUT / "ref_legs_side.png")
+    if (OUT / "side_try1.png").exists():
+        swap_side(OUT / "side_try1.png")
     legs_page(FRONT, False, OUT / "ref_legs_front.png")
     # from behind: light = his left leg (on the page's left), and the foot stepping forward is now farther from the camera,
     # so higher on the page, while the trailing foot (heel up) is nearer and lower; a lifted foot stays lifted
     def away(f):
         return f if f[1] < L - 0.06 else (f[0], L - (f[1] - L))
     legs_page([(k2, away(f2), k1, away(f1)) for k1, f1, k2, f2 in FRONT], False, OUT / "ref_legs_back.png")
+
+
+def swap_side(src, keep=(0, 1, 5), sticks=(2, 3, 4)):
+    """Gemini only ever leads with the near leg on a whole sheet (Gus took four tries): keep its good frames and ask for
+    the missing ones as an edit, with the stick legs in the empty slots."""
+    got = Image.open(src).convert("RGBA").resize((W, H))
+    p, d = page()
+    for i in keep:
+        r, c = divmod(i, COLS)
+        box = (c * SLOT_W, r * ROW_H, c * SLOT_W + SLOT_W, r * ROW_H + ROW_H)
+        p.paste(got.crop(box), box[:2])
+    for i in sticks:
+        r, c = divmod(i, COLS)
+        sole = r * ROW_H + ROW_H - 30
+        top = sole - FIG
+        x0, x1 = c * SLOT_W + 12, c * SLOT_W + SLOT_W - 12
+        for y in (top, top + round((CHIN - TOP) * K), sole):
+            d.line([(x0, y), (x1, y)], fill=RED, width=3)
+        k1, f1, k2, f2 = SIDE[i]
+        cx = c * SLOT_W + SLOT_W // 2
+        hip_y = sole - L * FIG
+        pt = lambda o: (cx + o[0] * FIG, hip_y + o[1] * FIG)
+        d.line([(cx, hip_y), (cx + 0.03 * FIG, top + 12)], fill=(255, 255, 255, 255), width=6)
+        leg(d, (cx, hip_y), pt(k2), pt(f2), FAR)
+        leg(d, (cx, hip_y), pt(k1), pt(f1), NEAR)
+    p.convert("RGB").save(OUT / "ref_swap_side.png")
 
 
 if __name__ == "__main__":
