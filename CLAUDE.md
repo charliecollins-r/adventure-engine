@@ -322,7 +322,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Built by** an agent from one prompt, then polished with the owner.
 - **Presentation:** spoken opening, poses with `play_pose`, `talk_overlay` mouths, music and footsteps with credits, an honest card.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Panel round 10 (Dec 2026):** red, average 7.68 (Critic 7.8, Veteran 8.1, Casual 8.2, Builder 7.9, Art and Sound 7.4, AI Agent 6.7).
+- **Panel round 10 (Dec 2026):** red, average 7.68 (Critic 7.8, Veteran 8.3, Casual 8.1, Builder 7.9, Art and Sound 7.4, AI Agent 6.6).
 - **Round 10 agent fixes (awaiting the panel's re-review):**
   - The win card shows the cocoa scene and is voiced (the head of the take, cut with `end`); the second "Even SHE" joke is gone or varied; the magnet-and-yo-yo idea waits 20 s.
   - The drawing's Look says the balloons, then turns it over; the lock shows the drawing as soon as Tilly holds it; twin keys sit as named pairs; wrong-item lines for the magnet and yo-yo on the door, window and chair.
