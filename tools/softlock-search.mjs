@@ -48,6 +48,7 @@
  *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced)
  *   --no-fold          Keep first-time flags in the state (see "Exact reductions" below)
  *   --no-inline        Keep open dialogues and keypads as states (see "Exact reductions" below)
+ *   --no-retire        Keep retired variables in the state (see "Exact reductions" below)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -62,7 +63,7 @@
  * code is *discoverable* by the player; it only proves no state is mechanically unwinnable.
  * Attempt counters are not tracked (on_max_fail never locks a widget).
  *
- * Exact reductions (on by default; --no-fold, --no-inline switch them off): a day-loop game lets the player put
+ * Exact reductions (on by default; --no-fold, --no-inline, --no-retire switch them off): a day-loop game lets the player put
  * every step off, so the plain state space multiplies every warning heard or not, and every conversation in progress,
  * by everything else. Two reductions keep the answers exact and drop those factors:
  *  - Folded first-time flags: a flag only ever set to one value and only ever read as "not yet" by the thing that
@@ -77,6 +78,14 @@
  *  - Inlined dialogues and keypads: a conversation the player can always walk away from (DISMISS, CLOSE) is not kept
  *    as a state; the move that opens it runs on into each choice. A soft-locked conversation leaves a soft-locked
  *    state behind, so none is missed; every click still counts toward the shortest win.
+ *  - Retired variables: a flag or object state whose every read that counts (not a line that only changes what is
+ *    said, not a hint) sits behind a guard that is false now and can't come back (Preacher's cover once the grille is
+ *    cut), or can only come back through a move that sets the variable first (the night that refills the tray), is
+ *    set to one fixed value: states that differ only in it behave the same move for move (a bisimulation), so the
+ *    soft-locks, the deaths and the shortest win are unchanged. Each guard variable's value graph is checked on every
+ *    move; a variable caught off its graph loses it and the search starts over. The clock itself (Isolation's time and
+ *    sched) is read everywhere and never retires: no reduction that keeps the shortest win exact can merge two days
+ *    (see "retired variables" below).
  * On Isolation's drop day → win segment they take 1.88 M states to 37.5 k (0 soft-locks, the same 20-step win and 5
  * deaths either way). tools/test/softlock-search-reductions.test.mjs checks the answers match with them off.
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
@@ -547,6 +556,247 @@ function startEngine() {
 const base = startEngine();
 for (const [f, v] of FOLDED) base.flags[f] = v;   // folded first-time flags: as if already said
 if (fromDevSkip) console.log(`starting from setting.dev_skip: ${base._currentViewId}`);
+
+// ---- retired variables (--no-retire) ------------------------------------------------------------------------------
+// A tracked flag or object state x is "retired" in a state s when every condition anywhere in the game that reads x
+// (hints, lighting variants and the status line only change what is shown: they don't count) is ANDed with a guard
+// that is false in s and can never be true again: Preacher's cover only counts while the grille is still bolted or
+// half cut, so once it is cut, whether he covered or not changes nothing. From then on x is never read, so two states
+// that differ only in x behave the same step for step (the same actions, the same successors but for x, the same
+// deaths, the same distance to the goal): x is set to one fixed value and the twins become one state. Exact: the
+// soft-locks, the deaths, whether the goal can be reached and the shortest win are all unchanged.
+// "Can never be true again" comes from each guard variable's value graph: an edge u → w for every effect that sets the
+// variable to w, from the values its own guards allow (a set_state "half" under `object_state bolted` is bolted → half;
+// a write with no such guard, or in an action that writes the variable twice, comes from every value). A guard is
+// dead when its value can't be reached from the current one. Every move is checked against the graphs; a variable
+// caught moving along an edge the graph lacks loses its graph and the search starts over (a wrong guess costs time,
+// never exactness). Guard variables are never retired themselves.
+const RETIRE = !args.includes('--no-retire');
+const RET = { candidates: [], guardFlags: new Set(), guardStates: new Set(), loose: new Set() };
+if (RETIRE) {
+  const COND_TYPES = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
+    'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
+    'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of']);
+  // what only changes what is shown (and dev_skip, which sets up a start, not a move)
+  const SHOWN = new Set(['hints', 'lighting_variants', 'status_line', 'walk_area_variants', 'frame_when', 'layers', 'dev_skip']);
+  const varOf = (c) => ((c.type === 'flag_is' || c.type === 'flag_not') && c.flag ? 'f:' + c.flag : c.type === 'object_state' && c.object ? 's:' + c.object
+    : (c.type === 'has_item' || c.type === 'not_has_item' || c.type === 'item_count') && c.item ? 'i:' + c.item : null);
+  const reads = new Map(), writes = [];
+  const note = (m, k, x) => { (m.get(k) || m.set(k, []).get(k)).push(x); };
+  let countReads = true;
+  // K: the variables this action has already set for certain (in its own effect list, or a delay in it, which the
+  // search runs in place): a read of one of them doesn't ask what it was before the action (the night's "tray full"
+  // right after the night sets it full)
+  const visitCond = (c, guards, K) => {
+    if (!c || typeof c !== 'object') return;
+    const v = varOf(c); if (v && countReads && !K.has(v)) { note(reads, v, guards); readRoots.add(v + '|' + curRoot); }
+    if (c.type === 'any_of') for (const s of c.conditions || []) visitCond(s, guards, K);   // or: its siblings guard nothing
+    if (c.type === 'all_of') andList(c.conditions || [], guards, K);
+  };
+  // an AND list: each condition counts only when all the others hold
+  const andList = (list, ctx, K) => list.forEach((c, i) => visitCond(c, [...ctx, ...list.filter((_, j) => j !== i)], K));
+  const isCondList = (x) => x.length > 0 && x.every((c) => c && typeof c === 'object' && COND_TYPES.has(c.type));
+  let rootSeq = 0, curRoot = 0;
+  const readRoots = new Set(), sureIn = new Map();   // "v|root": a read of v that counts in that action; root -> what it surely sets
+  // ctx: the guards that hold where we are; a new action (an interaction, a dialogue choice, an examine entry, an
+  // event, a setting action, a combination, a sequence beat) starts with only its own (a dialogue opened earlier can
+  // still be answered after its opener's guards stopped holding). sure: this point runs whenever its action does.
+  const walkR = (x, ctx, root, K = new Set(), sure = false) => {
+    curRoot = root;
+    if (Array.isArray(x)) { if (isCondList(x)) andList(x, ctx, K); else for (const y of x) walkR(y, ctx, root, K, sure); return; }
+    if (!x || typeof x !== 'object') return;
+    let gate = null;
+    if (x.type === 'conditional_effect' && cosmetic(x)) {   // it only changes what is said: its reads don't count
+      const was = countReads; countReads = false; walkR(x.when || [], ctx, root, K); countReads = was;
+      walkR(x.then || [], ctx, root, K); walkR(x.else || [], ctx, root, K); return;
+    }
+    if (x.type === 'conditional_effect') gate = x.when || [];
+    else if (!x.type && (x.then || x.effects)) { root = ++rootSeq; ctx = []; K = new Set(); sureIn.set(root, K); gate = x.when || x.conditions || x.trigger?.conditions || []; }
+    curRoot = root;
+    if (x.type === 'set_flag' && x.flag) { writes.push({ v: 'f:' + x.flag, value: x.value ?? 'true', guards: ctx, root, before: new Set(K) }); if (sure) K.add('f:' + x.flag); }
+    if (x.type === 'set_state' && x.object) { writes.push({ v: 's:' + x.object, value: x.state, guards: ctx, root, before: new Set(K) }); if (sure) K.add('s:' + x.object); }
+    const isGate = (k) => gate && (k === 'when' || k === 'conditions' || k === 'trigger');
+    for (const [k, y] of Object.entries(x)) if (isGate(k) && y && typeof y === 'object') walkR(y, ctx, root, K);   // the gate's own reads, first
+    for (const [k, y] of Object.entries(x)) {
+      if (SHOWN.has(k) || !y || typeof y !== 'object' || isGate(k)) continue;
+      {
+        // the action's own effect list, and a delay's effects, run for certain; branches, choices and the rest may not
+        const s2 = (!x.type && (k === 'then' || k === 'effects')) || (x.type === 'delay_then' && k === 'effects' && sure);
+        walkR(y, gate && k !== 'else' ? [...ctx, ...gate] : ctx, root, K, s2);
+      }
+    }
+  };
+  const tracked = new Set([...coneFlags.map((f) => 'f:' + f), ...coneStates.map((o) => 's:' + o)]);
+  // a conditional whose branches only say things (nothing that counts, as the fold sees it; a game_over counts)
+  const SAY = new Set(['message', 'random_message', 'play_sound', 'camera_zoom', 'visual_cue', 'set_animation', 'add_score']);
+  const quiet = (e) => {
+    if (!e || typeof e !== 'object') return true;
+    if (SAY.has(e.type)) return true;
+    if (e.type === 'set_flag') return !tracked.has('f:' + e.flag);
+    if (e.type === 'set_state') return !tracked.has('s:' + e.object);
+    if (e.type === 'conditional_effect') return (e.then || []).every(quiet) && (e.else || []).every(quiet);
+    if (e.type === 'sequence') return (e.beats || []).every((b) => (b.effects || []).every(quiet));
+    if (e.type === 'delay_then') return (e.effects || []).every(quiet);
+    return false;
+  };
+  const cosmetic = (ce) => (ce.then || []).every(quiet) && (ce.else || []).every(quiet);
+  // reads only count in what the search can do: the relevant interaction groups (the rest are never offered), and
+  // everything that isn't an interaction, an examine, a combination or a setting action (events, rooms, widgets...)
+  countReads = false;
+  for (const o of scenario.objects) for (const it of o.interactions || []) walkR(it, [], 0);
+  for (const it of scenario.items || []) for (const x of it.examine || []) walkR(x, [], 0);
+  for (const c of scenario.combinations || []) walkR(c, [], 0);
+  for (const a of scenario.setting?.actions || []) walkR(a, [], 0);
+  countReads = true;
+  for (const o of scenario.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) {
+    if (relevant.has(`${o.id}|${it.verb === 'take' ? 'hand' : it.verb}|${it.item || ''}`)) walkR(it, [], 0);
+  }
+  for (const it of scenario.items || []) if (relevant.has('#' + it.id)) for (const x of it.examine || []) walkR(x, [], 0);
+  for (const c of scenario.combinations || []) if (relevant.has('+' + c.items.join('+'))) walkR(c, [], 0);
+  for (const a of scenario.setting?.actions || []) if (relevant.has('!' + a.id)) walkR(a, [], 0);
+  walkR({ ...scenario, objects: [], items: [], combinations: [], setting: { ...scenario.setting, actions: [] } }, [], 0);
+  const cur = (e, v) => (v[0] === 'f' ? e.flags[v.slice(2)] : e.objectStates[v.slice(2)]);
+  // each variable's values (the start's and every value written) and its value graph
+  const domain = new Map();
+  for (const v of tracked) domain.set(v, new Set([cur(base, v)]));
+  for (const w of writes) if (domain.has(w.v)) domain.get(w.v).add(w.value);
+  const count = new Map(); for (const w of writes) count.set(w.v + '|' + w.root, (count.get(w.v + '|' + w.root) || 0) + 1);
+  /** The values of v a guard allows (null: it doesn't say). */
+  const allows = (g, v) => {
+    if (!g || typeof g !== 'object') return null;
+    const all = domain.get(v);
+    if (varOf(g) === v) {
+      const want = g.type === 'object_state' ? g.state : g.value ?? 'true';
+      return g.type === 'flag_not' ? new Set([...all].filter((x) => x !== want)) : new Set([want]);
+    }
+    const subs = (g.conditions || []).map((s) => allows(s, v));
+    if (g.type === 'any_of' && subs.length && subs.every(Boolean)) return new Set(subs.flatMap((s) => [...s]));
+    if (g.type === 'all_of' && subs.some(Boolean)) return subs.filter(Boolean).reduce((a, s) => new Set([...a].filter((x) => s.has(x))));
+    return null;
+  };
+  const edges = new Map();   // v -> Map(from -> Set(to))
+  for (const v of tracked) edges.set(v, new Map([...domain.get(v)].map((x) => [x, new Set()])));
+  // tests only: leave one write out of the graphs (to check that a wrong graph is caught and dropped)
+  const hide = process.env.SOFTLOCK_TEST_HIDE_WRITE;
+  for (const w of writes) {
+    if (!tracked.has(w.v) || hide === `${w.v}=${w.value}`) continue;
+    let from = domain.get(w.v);
+    if (count.get(w.v + '|' + w.root) === 1) for (const g of w.guards) { const a = allows(g, w.v); if (a) from = new Set([...from].filter((x) => a.has(x))); }
+    for (const x of from) edges.get(w.v).get(x).add(w.value);
+  }
+  const reachCache = new Map();
+  RET.reach = (v, x) => {
+    const key = v + '\u0001' + x;
+    let r = reachCache.get(key);
+    if (r) return r;
+    const g = edges.get(v);
+    if (RET.loose.has(v) || !g.has(x)) r = null;   // anything (a value the graph doesn't know, or a graph proven wrong)
+    else { r = new Set([x]); const todo = [x]; while (todo.length) for (const y of g.get(todo.pop())) if (!r.has(y)) { r.add(y); todo.push(y); } }
+    reachCache.set(key, r);
+    return r;
+  };
+  RET.resetCache = () => reachCache.clear();
+  // Every write that can make guard g true also sets x first, for certain, in the same action (or sets x somewhere in
+  // an action that never reads x): the night that makes it morning also clears "went out". Then while g is false, x
+  // will be set again before anything can read it.
+  const killCache = new Map();
+  const killsFirst = (g, x) => {
+    const key = JSON.stringify(g) + '|' + x;
+    if (killCache.has(key)) return killCache.get(key);
+    const v = varOf(g), want = g.type === 'object_state' ? g.state : g.value ?? 'true';
+    const enables = (w) => w.v === v && (g.type === 'flag_not' ? w.value !== want : w.value === want);
+    const ok = writes.filter(enables).every((w) => w.before.has(x) || (sureIn.get(w.root)?.has(x) && !readRoots.has(x + '|' + w.root)));
+    killCache.set(key, ok);
+    return ok;
+  };
+  /** Guard g can't let a read of x count from state e on: it is false now and can never be true again, or it can only
+   *  become true by a write that sets x first. */
+  const dead = (g, e, x) => {
+    const v = varOf(g);
+    if (v) {
+      if (!tracked.has(v)) return false;
+      const now = cur(e, v), want = g.type === 'object_state' ? g.state : g.value ?? 'true';
+      if (g.type === 'flag_not' ? now !== want : now === want) return false;   // true now
+      const r = RET.reach(v, now);
+      if (r && (g.type === 'flag_not' ? [...r].every((y) => y === want) : !r.has(want))) return true;
+      return !RET.loose.has(v) && killsFirst(g, x);
+    }
+    if (g.type === 'any_of') return (g.conditions || []).every((s) => dead(s, e, x));
+    if (g.type === 'all_of') return (g.conditions || []).some((s) => dead(s, e, x));
+    return false;
+  };
+  const guardVarsOf = (g, out) => { const v = varOf(g); if (v && tracked.has(v)) out.add(v); for (const s of (g.type === 'any_of' || g.type === 'all_of') ? g.conditions || [] : []) guardVarsOf(s, out); return out; };
+  const protectedVars = new Set([...goalVars.filter((g) => g.startsWith('flag:')).map((g) => 'f:' + g.slice(5)), ...goalVars.filter((g) => g.startsWith('state:')).map((g) => 's:' + g.slice(6)),
+    ...[...CLUE.values()].map(([f]) => 'f:' + f), ...(goalFacts || []).filter((f) => f.kind === 'flag' || f.kind === 'state').map((f) => (f.kind === 'flag' ? 'f:' : 's:') + f.name),
+    ...goalVars.filter((g) => g.startsWith('item:')).map((g) => 'i:' + g.slice(5))]);
+  // Items too, when holding one is only ever asked by conditions: nothing the search offers uses it (no relevant
+  // USE, COMBINE or EXAMINE), and no transform_item turns it into something (that asks whether it is held)
+  const transformed = new Set(), gained = new Set(), lost = new Set();
+  (function scanItems(x) {
+    if (Array.isArray(x)) { x.forEach(scanItems); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'transform_item' && x.item) { transformed.add(x.item); lost.add(x.item); gained.add(x.into); }
+    if (x.type === 'add_item' && x.item) gained.add(x.item);
+    if (x.type === 'remove_item' && x.item) lost.add(x.item);
+    for (const [k, y] of Object.entries(x)) if (k !== 'dev_skip' && y && typeof y === 'object') scanItems(y);
+  })(scenario);
+  for (const c of scenario.combinations || []) { gained.add(c.result); if (c.consumes) c.items.forEach((i) => lost.add(i)); }
+  const usedBySearch = new Set();
+  for (const k of relevant) {
+    if (k.startsWith('+')) k.slice(1).split('+').forEach((i) => usedBySearch.add(i));
+    else if (k.startsWith('#')) usedBySearch.add(k.slice(1));
+    else { const [, verb, it] = k.split('|'); if (verb === 'use_item' && it) usedBySearch.add(it); }
+  }
+  const itemCands = [...coneItems].filter((i) => !transformed.has(i) && !usedBySearch.has(i)).map((i) => 'i:' + i);
+  // the candidates: every read has a guard on tracked variables that could die
+  const cand = [];
+  for (const v of [...tracked, ...itemCands]) {
+    if (protectedVars.has(v)) continue;
+    const sites = (reads.get(v) || []).map((gs) => gs.filter((g) => guardVarsOf(g, new Set()).size && !guardVarsOf(g, new Set()).has(v)));
+    // (never read where it counts: only said, never asked; then it is always retired)
+    if (sites.some((gs) => !gs.length)) { if (verbose) console.log(`  not retirable: ${v} (a read with no guard that can die: ${JSON.stringify((reads.get(v) || [])[sites.findIndex((gs) => !gs.length)]).slice(0, 160)})`); continue; }
+    cand.push({ v, sites });
+  }
+  // guard variables are never retired themselves (their real value decides who else is retired)
+  for (const c of cand) for (const gs of c.sites) for (const g of gs) for (const v of guardVarsOf(g, new Set())) (v[0] === 'f' ? RET.guardFlags : RET.guardStates).add(v.slice(2));
+  // the fixed value: the one value a one-way variable is ever set to (so a retired one counts as done in the layers;
+  // an item only ever gained is held), else the start's
+  const oneValue = (v) => {
+    if (v[0] === 'i') { const i = v.slice(2); return gained.has(i) && !lost.has(i) ? true : lost.has(i) && !gained.has(i) ? false : base.inventory.includes(i); }
+    const ws = new Set(writes.filter((w) => w.v === v).map((w) => w.value)); return ws.size === 1 ? [...ws][0] : cur(base, v);
+  };
+  RET.candidates = cand.filter((c) => c.v[0] === 'i' || !(c.v[0] === 'f' ? RET.guardFlags : RET.guardStates).has(c.v.slice(2)))
+    .map((c) => ({ ...c, kind: c.v[0], flag: c.v[0] === 'f', name: c.v.slice(2), canon: oneValue(c.v) }));
+  const guardList = [...[...RET.guardFlags].map((f) => 'f:' + f), ...[...RET.guardStates].map((o) => 's:' + o)];
+  const retiredCache = new Map();
+  /** The candidates retired in e (cached by the guard variables' values). */
+  RET.retired = (e) => {
+    let key = ''; for (const v of guardList) key += cur(e, v) + '\u0001';
+    let r = retiredCache.get(key);
+    if (!r) { r = RET.candidates.filter((c) => c.sites.every((gs) => gs.some((g) => dead(g, e, c.v)))); retiredCache.set(key, r); }
+    return r;
+  };
+  RET.clearRetired = () => retiredCache.clear();
+  if (RET.candidates.length) console.log(`retiring: ${RET.candidates.length} variables are dropped from the state once every read of them is behind a guard that can't come back (${RET.candidates.map((c) => c.name).join(', ')})`);
+}
+/** Set e's retired variables to their fixed values (`list`: the retired ones, when already known). */
+function retire(e, list = RET.retired(e)) {
+  for (const c of list) {
+    if (c.kind === 'f') { if (e.flags[c.name] !== c.canon) e.flags[c.name] = c.canon; }
+    else if (c.kind === 's') { if (e.objectStates[c.name] !== c.canon) e.objectStates[c.name] = c.canon; }
+    else if (e.inventory.includes(c.name) !== c.canon) e.inventory = c.canon ? [...e.inventory, c.name] : e.inventory.filter((i) => i !== c.name);
+  }
+}
+class NotPermanent extends Error { constructor(v) { super(v); this.v = v; } }
+/** Check every guard variable the move changed moved along its value graph (see "retired variables"); returns whether
+ *  any guard variable changed (if none did, the move retires what its state retired). */
+function checkGuards(c) {
+  let changed = false;
+  for (const k of Object.keys(c.flags)) if (RET.guardFlags.has(k)) { const was = Object.getPrototypeOf(c.flags)[k]; if (was === c.flags[k]) continue; changed = true; const r = RET.reach('f:' + k, was); if (r && !r.has(c.flags[k])) throw new NotPermanent('f:' + k); }
+  for (const k of Object.keys(c.objectStates)) if (RET.guardStates.has(k)) { const was = Object.getPrototypeOf(c.objectStates)[k]; if (was === c.objectStates[k]) continue; changed = true; const r = RET.reach('s:' + k, was); if (r && !r.has(c.objectStates[k])) throw new NotPermanent('s:' + k); }
+  return changed;
+}
+const baseFlags0 = { ...base.flags }, baseStates0 = { ...base.objectStates }, baseInv0 = [...base.inventory];
 const rss0 = process.memoryUsage().rss;   // before the search: what a million states cost is measured above this
 const VIEWBACK = new Set(scenario.views.filter((v) => v.back_label).map((v) => v.id));
 
@@ -836,6 +1086,7 @@ function search(oneWay) {
     if (L === curLayer) { (buckets[d] ||= []).push(local); if (d < curD) curD = d; }
     else (later[L] ||= []).push(local);
   }
+  if (RET.candidates.length) { base.flags = { ...baseFlags0 }; base.objectStates = { ...baseStates0 }; base.inventory = [...baseInv0]; retire(base); }
   intern(base, encodeTo(base, scratch), -1, '', 0, false, layerOf(base));
   let winId = -1, capped = false, nextProgress = progressEvery, expandedCount = 0;
   const deaths = new Map();
@@ -863,6 +1114,7 @@ function search(oneWay) {
         const expand = (tmpl, fn, labels, open) => {
           const c = materialize(tmpl);
           try { fn(c); } catch (err) { console.log('ENGINE THREW on', labels.join(' → '), '-', err.message); return; }
+          const guardsMoved = RET.candidates.length && checkGuards(c);
           const label = labels.join('\n'), d = curD + labels.length;
           if (c._gameOver && WIN_GOAL && c._gameOver.won) {
             // the winning action: one shared goal state
@@ -871,6 +1123,7 @@ function search(oneWay) {
             succ.push(winId); return;
           }
           if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, labels.join(' → ')]); return; }
+          if (RET.candidates.length) retire(c, guardsMoved ? RET.retired(c) : (tmpl.retired ||= RET.retired(materialize(tmpl))));
           const term = goal(c) || !inScope(c._currentViewId);
           if (INLINE && !term && (c._dialoguePrompt || c._activeWidgetId) && labels.length < 8) {
             const k = (c._activeWidgetId || '') + '\u0001' + (c._dialoguePrompt || '') + '\u0001' + (c._dialoguePrompt ? c.getDialogue().choices.map((ch) => ch.label).join('\u0002') : '');
@@ -910,6 +1163,10 @@ let R;
 for (;;) {
   try { R = search(oneWay); break; }
   catch (err) {
+    if (err instanceof NotPermanent) {
+      console.log(`  (${err.v} moved where its value graph says it can't: searching again without its graph)`);
+      RET.loose.add(err.v); RET.resetCache(); RET.clearRetired(); continue;
+    }
     if (!(err instanceof NotOneWay)) throw err;
     console.log(`  (${err.v.name} is not one-way after all: searching again without it)`);
     oneWay = oneWay.filter((v) => v !== err.v);
@@ -1184,7 +1441,7 @@ async function runMilestones() {
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
   for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
   const jobs = Math.max(1, Number(arg('--jobs', '1')));

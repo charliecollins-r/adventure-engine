@@ -9,7 +9,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { obj, door, pickup, scenario, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win } from './softlock-search-fixtures.mjs';
+import { spawnSync } from 'child_process';
+import { writeFileSync } from 'fs';
+import { join } from 'path';
+import { obj, door, pickup, scenario, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win, TOOL, dir } from './softlock-search-fixtures.mjs';
 
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
 const die = (reason) => ({ type: 'game_over', result: 'lose', reason });
@@ -25,7 +28,7 @@ const parse = (r) => ({
 });
 /** Search with and without the reductions; they must agree on everything but the number of states. */
 function compare(sc, ...args) {
-  const a = parse(run(sc, ...args)), b = parse(run(sc, ...args, '--no-fold', '--no-inline'));
+  const a = parse(run(sc, ...args)), b = parse(run(sc, ...args, '--no-fold', '--no-inline', '--no-retire'));
   for (const k of ['canWin', 'shortest', 'deaths', 'exhaustive']) assert.deepEqual(a[k], b[k], `reduced and full disagree on ${k}\n--- reduced\n${a.out}\n--- full\n${b.out}`);
   assert.equal(a.locked > 0, b.locked > 0, `reduced and full disagree on whether anything soft-locks\n--- reduced\n${a.out}\n--- full\n${b.out}`);
   assert.ok(a.states <= b.states, `the reductions never add states (${a.states} > ${b.states})`);
@@ -165,4 +168,87 @@ test('a first line said on the way through a door folds, though the door also mo
 test('a first line whose other branch does something that counts is not folded', () => {
   const { a } = compare(corridor(true), '--goal', 'win');
   assert.ok(!a.folded.includes('choir_named'), a.out);
+});
+
+// Retired variables (with king: a chess piece to take off the board and drop in a box, that the saw needs while the grille
+// is bolted and nothing asks about after). Preacher's cover counts only while the grille is still bolted (sawing without it is a death).
+// Once the grille is cut nothing reads it again, so whether he still covers is dropped from the state. The player can
+// ask him to cover and to stop as often as he likes, and flush the toilet, so the plain state space has every mix.
+const setState = (object, state) => ({ type: 'set_state', object, state });
+const stateIs = (object, state) => ({ type: 'object_state', object, state });
+const grille = ({ unguardedRead = false, rebolt = false, king = false } = {}) => scenario({
+  views: [{ id: 'cell', objects: ['grille', 'preacher', 'toilet', ...(unguardedRead ? ['bell'] : []), ...(king ? ['board', 'box'] : [])] }],
+  items: ['blade', 'king'],
+  objects: [
+    obj('grille', [
+      { verb: 'use_item', item: 'blade', when: [stateIs('grille', 'bolted'), flagIs('cover'), ...(king ? [has('king')] : [])], then: [setState('grille', 'cut')] },
+      { verb: 'use_item', item: 'blade', when: [stateIs('grille', 'bolted')], then: [die('The saw rang down the tier.')] },
+      { verb: 'move', when: [stateIs('grille', 'cut')], then: [win] },
+      ...(rebolt ? [{ verb: 'hand', when: [stateIs('grille', 'cut')], then: [setState('grille', 'bolted')] }] : []),
+    ]),
+    obj('preacher', [{ verb: 'talk', then: [{ type: 'show_dialogue', prompt: '"Son?"', choices: [
+      { label: 'Cover me tonight', then: [setFlag('cover')] },
+      { label: 'Never mind the cover', then: [setFlag('cover', 'false')] },
+      { label: 'A blade?', then: [addItem('blade')] },
+    ] }] }]),
+    obj('toilet', [
+      { verb: 'hand', when: [stateIs('toilet', 'dry')], then: [setState('toilet', 'full')] },
+      { verb: 'hand', when: [stateIs('toilet', 'full')], then: [setState('toilet', 'dry')] },
+    ]),
+    ...(king ? [obj('board', [{ verb: 'hand', then: [addItem('king')] }]), obj('box', [{ verb: 'hand', then: [removeItem('king')] }])] : []),
+    ...(unguardedRead ? [obj('bell', [{ verb: 'hand', when: [flagIs('cover')], then: [{ type: 'set_view', view: 'cell' }, addItem('blade')] }])] : []),
+  ],
+});
+grille.prep = (sc) => { for (const o of sc.objects) o.initial_state = o.id === 'grille' ? 'bolted' : o.id === 'toilet' ? 'dry' : 'default'; return sc; };
+const retiredOf = (out) => (out.match(/retiring: \d+ variables[^(]*\((.*)\)/) || [])[1]?.split(', ') ?? [];
+const compareRetire = (sc, ...args) => {
+  const a = parse(run(sc, ...args)), b = parse(run(sc, ...args, '--no-retire'));
+  for (const k of ['canWin', 'shortest', 'deaths', 'exhaustive']) assert.deepEqual(a[k], b[k], `retired and full disagree on ${k}\n--- retired\n${a.out}\n--- full\n${b.out}`);
+  assert.equal(a.locked > 0, b.locked > 0, `retired and full disagree on whether anything soft-locks\n--- retired\n${a.out}\n--- full\n${b.out}`);
+  assert.ok(a.states <= b.states, `retiring never adds states (${a.states} > ${b.states})`);
+  return { a, b };
+};
+
+test('a variable read only behind a guard that can never come back retires: fewer states, the same answers', () => {
+  const { a, b } = compareRetire(grille.prep(grille()), '--goal', 'win');
+  assert.deepEqual(retiredOf(a.out), ['cover'], a.out);
+  assert.ok(a.states < b.states, `${a.states} < ${b.states}`);
+  assert.ok(a.canWin); assert.equal(a.locked, 0); assert.equal(a.deaths, 1);
+});
+
+test('a variable read with no such guard does not retire', () => {
+  const { a } = compareRetire(grille.prep(grille({ unguardedRead: true })), '--goal', 'win');
+  assert.ok(!retiredOf(a.out).includes('cover'), a.out);
+});
+
+test('a guard that can come back (the grille bolted again) retires nothing', () => {
+  const { a, b } = compareRetire(grille.prep(grille({ rebolt: true })), '--goal', 'win');
+  assert.ok(!retiredOf(a.out).includes('cover') || a.states === b.states, a.out);
+});
+
+test('a value graph that is wrong is caught on the move and dropped, and the answers stay the same', () => {
+  const sc = grille.prep(grille({ rebolt: true }));
+  const p = join(dir, 'rebolt.json'); writeFileSync(p, JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [TOOL, p, '--goal', 'win'], { encoding: 'utf8', env: { ...process.env, SOFTLOCK_TEST_HIDE_WRITE: 's:grille=bolted' } });
+  assert.match(r.stdout, /s:grille moved where its value graph says it can't: searching again without its graph/, r.stdout);
+  const a = parse({ out: r.stdout }), b = parse(run(sc, '--goal', 'win', '--no-retire'));
+  for (const k of ['canWin', 'shortest', 'deaths', 'exhaustive', 'states']) assert.deepEqual(a[k], b[k], k);
+});
+
+test('a line that only says something does not count as a read; a game_over text does', () => {
+  const sc = grille.prep(grille());
+  // the toilet's look says one thing or another depending on the cover: said, never asked
+  sc.objects.find((o) => o.id === 'toilet').interactions.push({ verb: 'hand', when: [], then: [{ type: 'conditional_effect', when: [flagIs('cover')], then: [msg('Ssh.')], else: [msg('Flush.')] }] });
+  assert.deepEqual(retiredOf(run(sc, '--goal', 'win').out), ['cover']);
+  // a death that depends on the cover keeps it (a read with no guard)
+  sc.views[0].objects.push('bell');
+  sc.objects.push(obj('bell', [{ verb: 'hand', then: [{ type: 'conditional_effect', when: [flagIs('cover')], then: [die('Preacher sang too loud.')], else: [msg('Ding.'), addItem('blade')] }] }]));
+  const { a } = compareRetire(sc, '--goal', 'win');
+  assert.ok(!retiredOf(a.out).includes('cover'), a.out);
+});
+
+test('an item that only conditions ask about (nothing uses it) retires too', () => {
+  const { a, b } = compareRetire(grille.prep(grille({ king: true })), '--goal', 'win');
+  assert.ok(retiredOf(a.out).includes('king'), a.out);
+  assert.ok(a.states < b.states, `${a.states} < ${b.states}`);
 });
