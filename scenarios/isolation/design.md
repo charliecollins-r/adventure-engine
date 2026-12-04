@@ -34,7 +34,8 @@ Over about four days Gus:
    blades, a penlight and a map onto the cage roof;
 6. on the last night puts a dummy in his bunk (soap, wet toilet paper and drain hair), cuts the grille while Preacher
    flushes to cover the noise, survives Sergeant Kroll's torch, and crawls into the tunnel;
-7. goes left, saws the padlock, and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
+7. goes left, opens the boiler-return valve so its roar covers the saw (the cell's lesson: noise needs cover), saws
+   the padlock while Kroll's two a.m. count finds the dummy asleep ("Sleep tight, Mulvaney"), and walks out into the marsh at dawn, where he holds up Preacher's bread king for the
    drone's camera: the white side won.
 
 ## Characters
@@ -58,7 +59,7 @@ Over about four days Gus:
 | `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
 | `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
 | `chow_hall` | Three evenings once the step-down request is approved. Optional: Ruiz (a second way to pay Dunleavy), Tank, and kitchen steel the metal detector catches |
-| `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler |
+| `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
 bunk moves time on, so every room comes round again and nothing can be missed for good. The chow hall is a second route
@@ -76,6 +77,7 @@ off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today
 | Bail the bowl | the styrofoam cup from the breakfast tray | a phone to Preacher |
 | A fishing line | blanket thread + a bread pawn from the chess set | the kite from Preacher |
 | Read the kite | the Bible | the plan: write what you need |
+| Read the reply | the Bible again: pick the book (no book is named; a preacher starts at Genesis), Look at the verse, count to the seventh word | light with light: a mirror on a yard day |
 | Write the order | Shoes's pencil, the request form | the order kite, sent on the line (with the spork bent on a bunk edge as a hook) |
 | Fix the radio | Shoes's dead radio + toothpaste (clean the contacts) + butter foil (the snapped tab) | the stamps from Shoes, or Dunleavy's marker from Ruiz |
 | Learn the debt | a shower day: listen at the bars | why Dunleavy can be bought |
@@ -85,7 +87,7 @@ off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today
 | The sock | the hook line through the roof mesh | two hacksaw blades, a penlight, the map |
 | The dummy | wet toilet paper + soap, then drain hair | a head for the bunk |
 | The cut | a blade wrapped in a strip of sheet, Preacher's flushing as cover, the dummy in the bunk | the grille off |
-| The tunnel | the penlight, the map (left), the wrapped blade on the padlock | the marsh at dawn |
+| The tunnel | the penlight, the map (left), the valve wheel opened for cover, the wrapped blade on the padlock | the marsh at dawn |
 
 ## Items, deaths, score
 
@@ -93,15 +95,16 @@ off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today
 soap, blank head + hair, blades + sheet strip (four more pairings only answer with a line, such as toilet paper + soap:
 "wet it first").
 
-10 deaths, each warned first and each undone with Undo: Bed Check (on your feet when Kroll's night light comes round), Count Off (an empty bunk at
-the 2 a.m. count), Beep Beep (kitchen steel through the detector), Extended Stay (telling Kroll what you think of him),
+11 deaths, each warned first and each undone with Undo: Bed Check (on your feet when Kroll's night light comes round), Count Off (an empty bunk at
+the 2 a.m. count), Beep Beep (kitchen steel through the detector), Extended Stay (telling Kroll what you think of him, the second time: the first, Gus thinks better of it),
 Food Fight (Tank's cornbread), Lights Out, Permanently (a spork near the live light), Lights, Camera, Lockdown (flashing
 the mirror while the camera watches), Ring of Steel (sawing with nobody covering the noise), Shakedown (the shower
-mirror down your jumpsuit the morning after it goes missing), Steam Bath (the right-hand tunnel). The win is "Free".
+mirror down your jumpsuit the morning after it goes missing), Steam Bath (the right-hand tunnel), Echo Chamber (sawing the padlock with no racket to cover it). The win is "Free".
 
 Score: 34 points for the main steps and a few extra kindnesses. The shortest honest route scores 31: giving Shoes's radio
-to Ruiz instead of back to Shoes costs the stamps' three points, Gus says so before he hands it over, and the win card
-names the missed points.
+to Ruiz instead of back to Shoes costs the stamps' three points, and Gus says so before he hands it over. The win card
+is about people, not points: Preacher is "Abel Tate" there if Gus thanked him by name, Danny's letter if it went, and
+Shoes either playing his saxophone through the night shift or pushing his cart in silence ("I still owe that man a band").
 
 ## Look and sound
 

@@ -42,10 +42,15 @@
       },
       {
         "n": "0",
-        "label": "of ~4,000 build-script lines written by a person"
+        "label": "of ~5,000 build-script lines written by a person"
       }
     ],
-    "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices."
+    "made_note": "Agents designed, built, reviewed and fixed Blackmarsh Supermax from one prompt; it is a pure agentic dark factory. The person only made the pictures from the agents' runbooks and chose the voices.",
+    "lint": {
+      "no_portrait": [
+        "Gus"
+      ]
+    }
   },
   "setting": {
     "initial_view": "cell",
@@ -941,6 +946,86 @@
             "type": "flag_is",
             "flag": "time",
             "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · Out through the wall, tonight"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "sock_got",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · Out through the wall, tonight"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "sock_got",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · Out through the wall, tonight"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "sock_got",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · Out through the wall, tonight"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "sock_got",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
           }
         ],
         "text": "Evening · Out through the wall, tonight"
@@ -1104,6 +1189,86 @@
           }
         ],
         "text": "Evening · Chow: {flag:chow_left} left · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -1291,6 +1456,86 @@
             "type": "flag_is",
             "flag": "time",
             "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · A mirror, and Dunleavy looking away"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · A mirror, and Dunleavy looking away"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · A mirror, and Dunleavy looking away"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · A mirror, and Dunleavy looking away"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
           }
         ],
         "text": "Evening · A mirror, and Dunleavy looking away"
@@ -1454,6 +1699,86 @@
           }
         ],
         "text": "Evening · Chow: {flag:chow_left} left · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · Read Preacher's answer"
       },
       {
         "when": [
@@ -1641,6 +1966,86 @@
             "type": "flag_is",
             "flag": "time",
             "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
           }
         ],
         "text": "Evening · Write what you need"
@@ -1804,6 +2209,86 @@
           }
         ],
         "text": "Evening · Chow: {flag:chow_left} left · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · Read Preacher's kite"
       },
       {
         "when": [
@@ -1991,6 +2476,86 @@
             "type": "flag_is",
             "flag": "time",
             "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
           }
         ],
         "text": "Evening · A line under the door"
@@ -2131,6 +2696,66 @@
             "type": "flag_is",
             "flag": "time",
             "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Evening · Tomorrow: showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Evening · Tomorrow: yard"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Night · Tomorrow: showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          }
+        ],
+        "text": "Night · Tomorrow: yard"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
           }
         ],
         "text": "Evening"
@@ -2164,7 +2789,8 @@
       "camera_servo": "audio/camera_servo.mp3",
       "padlock_snap": "audio/padlock_snap.mp3",
       "kroll_round": "audio/kroll_round.mp3",
-      "door_clunk": "audio/door_clunk.mp3"
+      "door_clunk": "audio/door_clunk.mp3",
+      "valve_roar": "audio/valve_roar.mp3"
     },
     "pixel_art": {
       "width": 480,
@@ -2281,6 +2907,8 @@
       "background_file": "backgrounds/cell_day.webp",
       "objects": [
         "sunbar",
+        "cell_dust",
+        "cell_moth",
         "gus_slot",
         "gus_crouch",
         "gus_crawl",
@@ -2528,7 +3156,7 @@
           "nudge": "Paper's on the shelf. Your answer goes the way his kite came."
         },
         {
-          "text": "Preacher's answer is numbers too. Decode it at the Bible, the same way: chapter, verse, word.",
+          "text": "Preacher's answer is numbers too, but it names no book. Use it on the Bible: a preacher starts at the beginning, so Genesis.",
           "when": [
             {
               "type": "has_item",
@@ -2538,9 +3166,34 @@
               "type": "flag_not",
               "flag": "reply_read",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "reply_book",
+              "value": "true"
             }
           ],
-          "nudge": "That strip of numbers is Preacher's reply. You know how to read his numbers."
+          "nudge": "Chapter one, verse three. Every book has one. Where would a preacher start?"
+        },
+        {
+          "text": "Genesis 1:3: look at the Bible to read the verse, count to the seventh word, then use the reply on the Bible again.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "reply_kite"
+            },
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "reply_book",
+              "value": "true"
+            }
+          ],
+          "nudge": "You've found the verse. Read it, and count."
         },
         {
           "text": "Light with light: something shiny. The shower mirror has one screw left, and the spork bends on any hard edge in here.",
@@ -3261,6 +3914,8 @@
       "background_key": "cell_night",
       "background_file": "backgrounds/cell_night.webp",
       "objects": [
+        "door_gap_light",
+        "cell_dust",
         "gus_slot",
         "gus_crouch",
         "gus_crawl",
@@ -4115,6 +4770,8 @@
       "background_key": "chase_dark",
       "background_file": "backgrounds/chase_dark.webp",
       "objects": [
+        "chase_glow",
+        "chase_steam_dark",
         "chase_hole",
         "chase_dark"
       ],
@@ -4355,8 +5012,11 @@
       "background_key": "chase",
       "background_file": "backgrounds/chase.webp",
       "objects": [
+        "chase_steam",
+        "chase_drip",
         "chase_hole",
         "chase_pipes",
+        "valve_wheel",
         "left_gate",
         "gate_open",
         "right_passage"
@@ -4375,6 +5035,43 @@
             }
           ],
           "nudge": "Birdie's map is very sure of itself. The way it points is locked."
+        },
+        {
+          "text": "A saw down here echoes up to the tier. Open the valve wheel on the left-hand pipes first: its roar covers the saw.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "flag_is",
+              "flag": "padlock_warned",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "nudge": "In the cell, Preacher's flushing covered the saw. What down here could make a racket?"
+        },
+        {
+          "text": "The valve's roaring. Now saw the padlock with the wrapped blade.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "nudge": "Nobody can hear a thing down here now."
         },
         {
           "text": "Through the gate, toward the river.",
@@ -4550,6 +5247,11 @@
     "cam_warned": "false",
     "goodbye_said": "false",
     "dummy_made": "false",
+    "kroll_jab_warned": "false",
+    "reply_book": "false",
+    "padlock_warned": "false",
+    "chase_cover": "false",
+    "called_abel": "false",
     "slip_day": "old",
     "kroll_grace": "false",
     "reply_read": "false",
@@ -7054,10 +7756,46 @@
                       "object": "kroll_face"
                     },
                     {
+                      "type": "message",
+                      "text": "I open my mouth. The torch doesn't move. I think about sixty days turning into a hundred and twenty, and I close it again. \"Nothing, Sergeant.\" \"That's what I thought.\" The light moves on.",
+                      "portrait": {
+                        "image": "portraits/kroll_night.png",
+                        "name": "Sgt. Kroll"
+                      }
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kroll_jab_warned",
+                      "value": "true"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "kroll_jab_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Tell him what you really think of him. All of it.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_face"
+                    },
+                    {
                       "type": "game_over",
                       "result": "lose",
                       "title": "Extended Stay",
                       "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "kroll_jab_warned",
+                      "value": "true"
                     }
                   ]
                 }
@@ -7228,7 +7966,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_slot"
                     },
                     {
                       "type": "show_object",
@@ -7340,7 +8079,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_slot"
                     },
                     {
                       "type": "show_object",
@@ -7982,6 +8722,7 @@
                             {
                               "type": "message",
                               "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
+                              "speaker": "Shoes",
                               "portrait": {
                                 "image": "portraits/shoes.png",
                                 "name": "Shoes"
@@ -7998,6 +8739,7 @@
                             {
                               "type": "message",
                               "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
+                              "speaker": "Shoes",
                               "portrait": {
                                 "image": "portraits/shoes.png",
                                 "name": "Shoes"
@@ -8025,11 +8767,38 @@
                   "label": "Any news on the tier?",
                   "then": [
                     {
-                      "type": "random_message",
-                      "messages": [
-                        "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
-                        "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
-                        "\"Old man next door to you, Preacher? Knows this building better than the architect did.\""
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_privilege",
+                          "value": "false"
+                        },
+                        {
+                          "type": "flag_is",
+                          "flag": "kite_read",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"",
+                          "portrait": {
+                            "image": "portraits/shoes.png",
+                            "name": "Shoes"
+                          }
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "random_message",
+                          "messages": [
+                            "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
+                            "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
+                            "\"Old man next door to you, Preacher? Knows this building better than the architect did.\""
+                          ]
+                        }
                       ]
                     }
                   ]
@@ -8067,7 +8836,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_slot"
                     },
                     {
                       "type": "show_object",
@@ -8099,6 +8869,7 @@
                     {
                       "type": "message",
                       "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
+                      "speaker": "Shoes",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -8115,6 +8886,7 @@
                     {
                       "type": "message",
                       "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
+                      "speaker": "Shoes",
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -8754,7 +9526,11 @@
                       "type": "message",
                       "text": "He clicks it on. A tinny saxophone fills the tier. \"Listen to THAT. Mulvaney, you're a magician.\"",
                       "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true
+                      "lock_input": true,
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     }
                   ]
                 },
@@ -8765,7 +9541,11 @@
                     {
                       "type": "message",
                       "text": "A book of stamps comes through the slot. \"Twenty stamps. Don't spend it all on soup.\"",
-                      "voice": "audio/voice/c_food_slot_5.mp3"
+                      "voice": "audio/voice/c_food_slot_5.mp3",
+                      "portrait": {
+                        "image": "portraits/shoes.png",
+                        "name": "Shoes"
+                      }
                     },
                     {
                       "type": "play_sound",
@@ -9050,7 +9830,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_crouch"
                     },
                     {
                       "type": "show_object",
@@ -9125,7 +9906,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_crouch"
                     },
                     {
                       "type": "show_object",
@@ -9201,7 +9983,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crouch"
             },
             {
               "type": "show_object",
@@ -9257,7 +10040,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crouch"
             },
             {
               "type": "show_object",
@@ -9417,7 +10201,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_crouch"
                     },
                     {
                       "type": "show_object",
@@ -9947,7 +10732,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "The bunk. Lie down now and that's today done.",
+              "prompt": "The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.",
               "choices": [
                 {
                   "label": "Sleep till lights out.",
@@ -10597,50 +11382,6 @@
                                           "points": 1
                                         },
                                         {
-                                          "type": "message",
-                                          "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                          "voice": "audio/voice/c_bunk_15.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [
-                                            {
-                                              "type": "flag_is",
-                                              "flag": "sched",
-                                              "value": "showers"
-                                            }
-                                          ],
-                                          "then": [
-                                            {
-                                              "type": "message",
-                                              "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
-                                              "voice": "audio/voice/c_bunk_16.mp3",
-                                              "lock_input": true
-                                            }
-                                          ],
-                                          "else": [
-                                            {
-                                              "type": "message",
-                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
-                                              "voice": "audio/voice/c_bunk_17.mp3",
-                                              "lock_input": true
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
                                           "type": "conditional_effect",
                                           "when": [
                                             {
@@ -10725,10 +11466,22 @@
                                           ]
                                         },
                                         {
-                                          "type": "message",
-                                          "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                          "voice": "audio/voice/c_bunk_15.mp3",
-                                          "lock_input": true
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3",
+                                              "lock_input": true
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -11343,7 +12096,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "The bunk. Lie down now and that's today done.",
+              "prompt": "The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.",
               "choices": [
                 {
                   "label": "Sleep till lights out.",
@@ -11993,50 +12746,6 @@
                                           "points": 1
                                         },
                                         {
-                                          "type": "message",
-                                          "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                          "voice": "audio/voice/c_bunk_15.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [
-                                            {
-                                              "type": "flag_is",
-                                              "flag": "sched",
-                                              "value": "showers"
-                                            }
-                                          ],
-                                          "then": [
-                                            {
-                                              "type": "message",
-                                              "text": "Kroll's voice rolls down the tier: \"Showers today, D-Block. That's not a question.\" He'll come for me when I knock.",
-                                              "voice": "audio/voice/c_bunk_16.mp3",
-                                              "lock_input": true
-                                            }
-                                          ],
-                                          "else": [
-                                            {
-                                              "type": "message",
-                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
-                                              "voice": "audio/voice/c_bunk_17.mp3",
-                                              "lock_input": true
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
                                           "type": "conditional_effect",
                                           "when": [
                                             {
@@ -12121,10 +12830,22 @@
                                           ]
                                         },
                                         {
-                                          "type": "message",
-                                          "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                          "voice": "audio/voice/c_bunk_15.mp3",
-                                          "lock_input": true
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3",
+                                              "lock_input": true
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -12525,6 +13246,27 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "reply_book",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\""
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "met_preacher",
               "value": "true"
             }
@@ -12545,6 +13287,27 @@
               "type": "message",
               "text": "A Bible, older than me, the spine taped twice. It was waiting on the shelf when I arrived. Pages dog-eared all over.",
               "voice": "audio/voice/bible_look.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "reply_book",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\""
             }
           ]
         },
@@ -12711,6 +13474,11 @@
           "item": "reply_kite",
           "when": [
             {
+              "type": "flag_is",
+              "flag": "reply_book",
+              "value": "true"
+            },
+            {
               "type": "flag_not",
               "flag": "reply_read",
               "value": "true"
@@ -12719,7 +13487,7 @@
           "then": [
             {
               "type": "show_dialogue",
-              "prompt": "Preacher's answer: 1:3:7. His pencil's been at Genesis. Chapter 1, verse 3: \"And God said, Let there be light: and there was light.\" The seventh word is...",
+              "prompt": "Genesis 1:3, underlined. The seventh word is...",
               "choices": [
                 {
                   "label": "\"said\"",
@@ -12793,6 +13561,66 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"God\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "God's the second word. Even He comes before seven. Again."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "reply_kite",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "reply_read",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Preacher's answer: 1:3:7. Chapter one, verse three, the seventh word. Every book in here has a chapter one. Which book?",
+              "choices": [
+                {
+                  "label": "The Psalms again.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" Seventh word: planted. PLANTED WATCHES EVERY YARD DAY? No. And no pencil line under it."
+                    }
+                  ]
+                },
+                {
+                  "label": "The first page: Genesis.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "reply_book",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "The last page: Revelation.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Revelation 1:3: \"Blessed is he that readeth.\" Seventh word: readeth. Blessed is he that readeth... no line under it. Preacher starts at the beginning."
                     }
                   ]
                 }
@@ -13766,7 +14594,8 @@
               "voice": "audio/voice/c_vent_grille_10.mp3"
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crawl"
             },
             {
               "type": "show_object",
@@ -13875,7 +14704,8 @@
               "voice": "audio/voice/c_vent_grille_10.mp3"
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crawl"
             },
             {
               "type": "show_object",
@@ -14135,7 +14965,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_saw"
                     },
                     {
                       "type": "show_object",
@@ -14147,122 +14978,10 @@
                       "state": "half"
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 5.5,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "view_is",
-                              "view": "cell_night"
-                            },
-                            {
-                              "type": "object_state",
-                              "object": "vent_grille",
-                              "state": "half"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "object_state",
-                                  "object": "bunk",
-                                  "state": "dummy"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "sequence",
-                                  "beats": [
-                                    {
-                                      "effects": [
-                                        {
-                                          "type": "play_sound",
-                                          "sound": "kroll_round"
-                                        },
-                                        {
-                                          "type": "show_object",
-                                          "object": "kroll_face"
-                                        },
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [],
-                                          "then": [
-                                            {
-                                              "type": "hide_object",
-                                              "object": "kroll_face"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "message",
-                                          "text": "Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.",
-                                          "voice": "audio/voice/c_vent_grille_22.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "message",
-                                          "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
-                                          "portrait": {
-                                            "image": "portraits/kroll_night.png",
-                                            "name": "Sgt. Kroll"
-                                          },
-                                          "voice": "audio/voice/c_vent_grille_23.mp3",
-                                          "lock_input": true
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "wait": 0.5,
-                                      "after_voice": true,
-                                      "effects": [
-                                        {
-                                          "type": "conditional_effect",
-                                          "when": [],
-                                          "then": [
-                                            {
-                                              "type": "message",
-                                              "text": "I breathe for the first time in a minute. Flush. Saw.",
-                                              "voice": "audio/voice/c_vent_grille_24.mp3"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ],
-                                  "in_view": true
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "play_sound",
-                                  "sound": "kroll_round"
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.",
-                                  "voice": "audio/voice/c_vent_grille_25.mp3"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
                       "type": "message",
                       "text": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Flush, saw, flush, saw.",
-                      "voice": "audio/voice/c_vent_grille_20.mp3",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/c_vent_grille_20.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -14281,11 +15000,13 @@
                     {
                       "type": "message",
                       "text": "Two bolts. Two to go. My arm's on fire, and the count walks this tier every few minutes. Bunk covered, or me in it, when it does.",
+                      "lock_input": true,
                       "voice": "audio/voice/c_vent_grille_21.mp3"
                     }
                   ]
                 },
                 {
+                  "wait": 1.2,
                   "after_voice": true,
                   "effects": [
                     {
@@ -14294,6 +15015,118 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "view_is",
+                          "view": "cell_night"
+                        },
+                        {
+                          "type": "object_state",
+                          "object": "vent_grille",
+                          "state": "half"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "bunk",
+                              "state": "dummy"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "kroll_round"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "kroll_face"
+                                    },
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_kneel_talk",
+                                      "at": {
+                                        "x": 560,
+                                        "y": 612,
+                                        "facing": "right"
+                                      }
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/c_vent_grille_22.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Kroll grunts. \"Sleep tight, Mulvaney.\" The light moves on.",
+                                      "lock_input": true,
+                                      "portrait": {
+                                        "image": "portraits/kroll_night.png",
+                                        "name": "Sgt. Kroll"
+                                      },
+                                      "voice": "audio/voice/c_vent_grille_23.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "kroll_face"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "I breathe for the first time in a minute. Flush. Saw.",
+                                      "voice": "audio/voice/c_vent_grille_24.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.3,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": false
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "play_sound",
+                              "sound": "kroll_round"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.",
+                              "voice": "audio/voice/c_vent_grille_25.mp3"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14319,7 +15152,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_saw"
             },
             {
               "type": "show_object",
@@ -14545,7 +15379,8 @@
               "voice": "audio/voice/c_vent_grille_10.mp3"
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crawl"
             },
             {
               "type": "show_object",
@@ -14638,7 +15473,8 @@
               "voice": "audio/voice/c_vent_grille_10.mp3"
             },
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_crawl"
             },
             {
               "type": "show_object",
@@ -15016,7 +15852,8 @@
                 {
                   "effects": [
                     {
-                      "type": "start_hiding"
+                      "type": "start_hiding",
+                      "object": "gus_kneel_talk"
                     },
                     {
                       "type": "show_object",
@@ -15128,7 +15965,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_kneel_talk"
             },
             {
               "type": "show_object",
@@ -15241,6 +16079,11 @@
                                       "beats": [
                                         {
                                           "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "called_abel",
+                                              "value": "true"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\"",
@@ -15914,7 +16757,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_kneel_bail"
             },
             {
               "type": "show_object",
@@ -17138,7 +17982,8 @@
           "when": [],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_mirror"
             },
             {
               "type": "show_object",
@@ -17340,7 +18185,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_hook"
             },
             {
               "type": "show_object",
@@ -17537,7 +18383,8 @@
           ],
           "then": [
             {
-              "type": "start_hiding"
+              "type": "start_hiding",
+              "object": "gus_hook"
             },
             {
               "type": "show_object",
@@ -19619,7 +20466,7 @@
                       "when": [
                         {
                           "type": "flag_is",
-                          "flag": "letter_sent",
+                          "flag": "called_abel",
                           "value": "true"
                         }
                       ],
@@ -19629,26 +20476,68 @@
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "radio_returned",
+                              "flag": "letter_sent",
                               "value": "true"
                             }
                           ],
                           "then": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail.",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ],
                           "else": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -19659,26 +20548,68 @@
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "radio_returned",
+                              "flag": "letter_sent",
                               "value": "true"
                             }
                           ],
                           "then": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ],
                           "else": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -19782,7 +20713,7 @@
                       "when": [
                         {
                           "type": "flag_is",
-                          "flag": "letter_sent",
+                          "flag": "called_abel",
                           "value": "true"
                         }
                       ],
@@ -19792,26 +20723,68 @@
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "radio_returned",
+                              "flag": "letter_sent",
                               "value": "true"
                             }
                           ],
                           "then": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail.",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ],
                           "else": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -19822,26 +20795,68 @@
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "radio_returned",
+                              "flag": "letter_sent",
                               "value": "true"
                             }
                           ],
                           "then": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ],
                           "else": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Free",
-                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. (One loose end: Shoes's radio never played again. Fixing it is worth three more points.)",
-                              "image": "backgrounds/ending_marsh.webp"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Free",
+                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                  "image": "backgrounds/ending_marsh.webp"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -19900,6 +20915,11 @@
               "type": "object_state",
               "object": "left_gate",
               "state": "locked"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chase_cover",
+              "value": "true"
             }
           ],
           "then": [
@@ -19925,6 +20945,77 @@
               "type": "add_score",
               "id": "padlock",
               "points": 1
+            },
+            {
+              "type": "message",
+              "text": "Above me, faint up the crawlspace: the two a.m. count. A torch on my pillow. \"Sleep tight, Mulvaney.\" Sleep tight yourself, Sergeant."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            },
+            {
+              "type": "flag_not",
+              "flag": "padlock_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me."
+            },
+            {
+              "type": "play_sound",
+              "sound": "saw_rasp"
+            },
+            {
+              "type": "set_flag",
+              "flag": "padlock_warned",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Echo Chamber",
+              "reason": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hacksaw_blade",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bare, the blade bites my palm. The strip of sheet is still round the other one."
             }
           ]
         }
@@ -19933,6 +21024,134 @@
         "x": 330,
         "y": 606,
         "facing": "up"
+      }
+    },
+    {
+      "id": "valve_wheel",
+      "name": "Valve Wheel",
+      "description": "A rusted valve wheel on the left-hand pipes.",
+      "position": {
+        "x": 60,
+        "y": 165
+      },
+      "size": {
+        "width": 110,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Valve Wheel"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The boiler return, wide open and roaring. Under that, nobody hears a thing."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel."
+            },
+            {
+              "type": "play_sound",
+              "sound": "valve_roar"
+            },
+            {
+              "type": "set_flag",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Sing, you old kettle.\" It does."
+            },
+            {
+              "type": "play_sound",
+              "sound": "valve_roar"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Got any noise in you?\" The pipe ticks, which is a yes."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 235,
+        "y": 648,
+        "facing": "left"
       }
     },
     {
@@ -20102,6 +21321,22 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Iron pipes, sweating, ticking, and roaring now where I opened the boiler return."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "cover",
               "value": "true"
             }
@@ -20109,7 +21344,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Iron pipes, sweating, ticking. Somewhere up there, an old man is flushing for me."
+              "text": "Iron pipes, sweating, ticking. Somewhere up there, an old man is flushing for me. Down here, the only racket is whatever these pipes have in them."
             }
           ]
         },
@@ -22283,6 +23518,219 @@
       }
     },
     {
+      "id": "cell_dust",
+      "name": "Dust",
+      "description": "",
+      "position": {
+        "x": 380,
+        "y": 410.7
+      },
+      "size": {
+        "width": 88,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Dust"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/cell_dust.png",
+        "frame_width": 44,
+        "frame_height": 60,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "cell_moth",
+      "name": "Moth",
+      "description": "",
+      "position": {
+        "x": 482,
+        "y": 96.0
+      },
+      "size": {
+        "width": 100,
+        "height": 90
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Moth"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/cell_moth.png",
+        "frame_width": 50,
+        "frame_height": 34,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "door_gap_light",
+      "name": "Light Under the Door",
+      "description": "",
+      "position": {
+        "x": 832,
+        "y": 674.7
+      },
+      "size": {
+        "width": 92,
+        "height": 85
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Light Under the Door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/door_gap.png",
+        "frame_width": 46,
+        "frame_height": 32,
+        "columns": 24,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "layer": "floor"
+    },
+    {
+      "id": "chase_steam",
+      "name": "Steam",
+      "description": "",
+      "position": {
+        "x": 648,
+        "y": 602.7
+      },
+      "size": {
+        "width": 208,
+        "height": 346
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Steam"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chase_steam.png",
+        "frame_width": 104,
+        "frame_height": 130,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "chase_steam_dark",
+      "name": "Steam",
+      "description": "",
+      "position": {
+        "x": 648,
+        "y": 602.7
+      },
+      "size": {
+        "width": 208,
+        "height": 346
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Steam"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chase_steam.png",
+        "frame_width": 104,
+        "frame_height": 130,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.35) saturate(0.7)"
+      }
+    },
+    {
+      "id": "chase_drip",
+      "name": "Drip",
+      "description": "",
+      "position": {
+        "x": 513,
+        "y": 581.3
+      },
+      "size": {
+        "width": 18,
+        "height": 389
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Drip"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chase_drip.png",
+        "frame_width": 9,
+        "frame_height": 146,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "chase_glow",
+      "name": "Glow",
+      "description": "",
+      "position": {
+        "x": 652,
+        "y": 613.3
+      },
+      "size": {
+        "width": 200,
+        "height": 213
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Glow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chase_glow.png",
+        "frame_width": 100,
+        "frame_height": 80,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      }
+    },
+    {
       "id": "chow_shoes",
       "name": "Shoes",
       "description": "Shoes, behind the counter.",
@@ -23286,7 +24734,7 @@
               ]
             },
             {
-              "wait": 3.5,
+              "wait": 0.8,
               "effects": [
                 {
                   "type": "message",
@@ -23369,7 +24817,8 @@
                 {
                   "type": "message",
                   "text": "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot.",
-                  "voice": "audio/voice/intro_1.mp3"
+                  "voice": "audio/voice/intro_1.mp3",
+                  "lock_input": true
                 },
                 {
                   "type": "play_sound",

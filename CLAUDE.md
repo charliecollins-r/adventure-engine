@@ -335,13 +335,19 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
 - **Built** cold from the agent guide.
 - **Rooms:** `cell`/`cell_night`, `yard`, `showers` and `chow_hall`, plus the `chase`/`chase_dark` finale.
-- **Gameplay:** a day loop on the `time` and `sched` flags, kites, a bribed guard and a drone drop; 34 items, 34 points.
+- **Gameplay:** a day loop on the `time` and `sched` flags, kites, a bribed guard, a drone drop and a valve-covered padlock; 34 items, 34 points, 11 deaths.
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only.
 - **Source of truth:** the generator `scripts/build_scenario.py`.
 - **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, about two hours); 0 soft-locked states found; the night after the shower day → drop day (Dunleavy paid, route-neutral) → win is exhaustive, but the four segments from the start to that night hit the 15 M cap: bounded, not proved (the day loop lets the player put each step off for days).
-- **Panel round 7:** red, average 7.75 (self-scored: Critic 8.0, Veteran 8.0, Casual 8.0, Builder 7.8, Art and Sound 7.7, AI Agent 7.0).
-- **Open work:** agent: a search that doesn't multiply free day-loop branches (the shortcuts alone can't finish the first four segments); owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), the shower guards and Dunleavy from behind.
+- **Panel round 8 (independent, six separate reviewers):** red, average 7.58 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 6.8; round 7 was self-scored, 7.75).
+- **Round 8 agent fixes (awaiting the panel's re-review):**
+  - One hero at a time: every pose names its sprite as the hiding pose (`_one_hero`), so lying on the bunk then talking into the bowl no longer shows him twice; Kroll's torch kneels him in the dark beside the bowl, as the line says.
+  - The pipe chase is a climax: the valve wheel's roar (`valve_wheel`, `chase_cover`) covers the saw on the padlock; without it one warning stroke, then the Echo Chamber death; Kroll's "Sleep tight" pays off at the gate.
+  - The win card is about people: Abel Tate for a player who thanked him by name, Danny's letter, Shoes's saxophone or his silence; no points remark.
+  - The second book code is a puzzle (pick the book, read the verse in the Bible, count); a near miss before the Kroll insult; the opening locks input from the wake; "Tomorrow: yard/showers" in the status line and a reassurance in the bunk's prompt; Shoes suggests the step-down form; mornings at most three boxes.
+  - Idle life drawn by code (`scripts/build_idle_life.py`: dust, a moth, boots past the door gap, steam, a drip, the boiler glow); `cough_pipe` and three voice clips back on the loudness table; `make.py pack` (21 MB with `--compact-audio`, budget 24); the tour's death, pose, warning and win stops `expect` their state.
+- **Open work:** agent: a search that doesn't multiply free day-loop branches (the shortcuts alone can't finish the first four segments); the generator's post-pass rewrites into advkit; owner: voices for the yard, showers, chow hall and tunnel (6 takes already recorded, on hold), Ruiz's portrait and size, the marsh repainted at the rooms' pixel size (it is crisp on its own coarser 5x grid, so `check-pixel-art.py` fails it), the shower guards and Dunleavy from behind.
 
 ### Waiting on the owner's go (Dec 2026)
 - **15 recorded voice takes not yet installed** (credits already spent; the downloads were blocked at the time, they work now). The Harvest: 9 takes in ElevenLabs flow `GJ71TfreIanOtAvEUos7` (keth_way, keth_choir_named, keth_kept, keth_fed_door, keth_welcome, glimpse_pod, curator_hold_whisper → `install_voice_takes.py`; the two Dana lines s03b and s12b → `intro/audio/v2/voice/source/`). Isolation: 6 takes (the win line and five payoff lines) in flows `vKzXIpKfwz6z9xk6G5X1`, `iPYigErYcV1zvl7CdaBK`, `JcIUEs7zNV9JQrrppzhX`, `kyBpBmimRjWLfQTMqzhP`, `qcU00O19Cx3dSldU2ztw`, `egO0EYSx9JrR96F3P6ld` → `scripts/install_voice.py`. The owner said: hold until the trailer is done, then ask.
