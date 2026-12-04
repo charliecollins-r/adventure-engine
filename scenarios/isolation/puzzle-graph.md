@@ -41,8 +41,8 @@ flowchart LR
   state_bunk_dummy[/"Bunk: dummy"/]:::state
   item_dummy_head(["Dummy Head"]):::item
   state_bunk__dummy[/"Bunk: not dummy"/]:::state
-  flag_chow_privilege_pending{{"chow_privilege = pending"}}:::flag
   flag_mirror_taken_true{{"mirror_taken"}}:::flag
+  flag_chow_privilege_pending{{"chow_privilege = pending"}}:::flag
   item_blanket_thread(["Blanket Thread"]):::item
   flag_thread_taken_true{{"thread_taken"}}:::flag
   item_sheet_strip(["Sheet Strip"]):::item
@@ -170,8 +170,8 @@ flowchart LR
   a28["Bunk › “Sleep till morning.”"]:::act
   state_bunk__dummy --> a28
   state_vent_grille_open --> a28
-  flag_chow_privilege_pending --> a28
   flag_mirror_taken_true --> a28
+  flag_chow_privilege_pending --> a28
   a28 --> state_vent_grille_cut
   a28 --> flag_chow_privilege_true
   a29["Use Spork on Bunk"]:::act
@@ -200,8 +200,8 @@ flowchart LR
   flag_thread_taken_true --> a36
   state_bunk__dummy --> a36
   state_vent_grille_open --> a36
-  flag_chow_privilege_pending --> a36
   flag_mirror_taken_true --> a36
+  flag_chow_privilege_pending --> a36
   a36 --> state_vent_grille_cut
   a36 --> flag_chow_privilege_true
   a37["Hand Sheet"]:::act
@@ -265,7 +265,6 @@ flowchart LR
   state_vent_grille_bolted --> a52
   flag_cover_true --> a52
   item_wrapped_blade --> a52
-  state_bunk_dummy --> a52
   a52 --> state_vent_grille_half
   a53["Use Wrapped Blade on Floor Grille"]:::act
   state_vent_grille_half --> a53

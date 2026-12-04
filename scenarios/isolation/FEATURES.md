@@ -57,7 +57,8 @@ How to look one up: open the game with `?dev` (the framed layout: jump to any vi
 | --- | --- | --- | --- |
 | A bed in every room, chiptune music cues | views' `ambient_audio`, `setting.music` | Audio | `make_audio.py` (`tools/sfx.py`, `tools/chiptune.py`, songs in `audio/songs/`) |
 | Effects on the lines that need them (a flush, keys, a clank) | `play_sound` added by the cue table (`sfx=` tags and word matches) | Effects → `play_sound` | `cues` (advkit `Cues`) in section 6 |
-| Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson) | `voice` on messages; `lock_input` on chained lines | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()`, `_chain()` |
+| Voiced lines (Gus: Jerry B., Preacher: Brother Wayne Hudson) | `voice` on messages; `lock_input` on every line of a talk but the last | Effects → `message` (`voice`, `lock_input`) | `install_voice.py` → `audio/voice/voices.json`; `_voice()` |
+| A talk of several voiced lines (Preacher on the pipe, the morning, the opening) | one `sequence`: each later line in a beat with `after_voice` (no clip lengths anywhere), `in_view: true`, every deed in the first beat; a pause with a cough down the pipe is a sound beat then a `wait` | Effects → `sequence` | `_chain()` (every list with two voiced lines), `BEAT()` (a pause before a line), the opening's `SEQ` |
 | Footsteps (softer on wet tile and in the pipes) | `character.footsteps`; `walk_area.footsteps` in `showers`, `chase_dark`, `chase` | Walkable Areas, Character Sprite | `steps()` |
 
 ## 5. Proof

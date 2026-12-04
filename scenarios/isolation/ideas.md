@@ -16,7 +16,7 @@ and in for forging cheques. He is a risk (he talks to guards) and a resource (gu
   his own the next night and is hurt; still in, but Kroll hears about the "noise" once, which is the warning before
   death 4 below).
 - **Schema only:** he is an object with a sprite, `show_dialogue` trees gated on flags, and two more interaction sets
-  for night. No engine work; the `say` chain token already keeps his lines from leaking out of the cell.
+  for night. No engine work; his talks are `sequence`s with `in_view`, so his lines never leak out of the cell.
 
 ## A different kind of exit: the second route
 
