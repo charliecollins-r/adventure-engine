@@ -2,7 +2,8 @@
 //   node --test tools/test/lint.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -187,4 +188,49 @@ test('the validator runs the lint checks and still passes a clean fixture', () =
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /unknown key "walkarea" on view.*did you mean "walk_area"/);
   assert.match(r.stdout, /exit\(s\) take you through on hand only/);
+});
+
+// --showcase runs the media checks as part of the gate: a pixel-art painting that is not drawn in whole game pixels
+// is an error (it once shipped past a green validator: Isolation's ending marsh, 64% flat blocks)
+test('--showcase: a soft pixel-art painting is an error', () => {
+  const d = mkdtempSync(join(tmpdir(), 'showcase-'));
+  // a 32x24 painting for a 16x12 game: a smooth gradient (soft) fails, hard 2x2 blocks pass
+  const mk = (name, soft) => spawnSync('python3', ['-c', `
+from PIL import Image
+im = Image.new('RGB', (32, 24))
+for y in range(24):
+    for x in range(32):
+        im.putpixel((x, y), ((x * 8) % 256, (y * 10) % 256, 90) if ${soft ? 'True' : 'False'} else (((x // 2) * 16) % 256, ((y // 2) * 20) % 256, 90))
+im.save('${join(d, name)}')
+`], { encoding: 'utf8' });
+  mk('soft.png', true); mk('hard.png', false);
+  const sc = clone(BASE);
+  sc.setting.pixel_art = { width: 16, height: 12 };
+  sc.views[0].background_file = 'soft.png'; sc.views[1].background_file = 'hard.png';
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase'], { encoding: 'utf8' });
+  assert.match(r.stdout, /ERROR\s+showcase: pixel art not crisp: soft\.png/);
+  assert.doesNotMatch(r.stdout, /not crisp: hard\.png/);
+  assert.equal(r.status, 1);
+  const quick = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase', '--no-media'], { encoding: 'utf8' });
+  assert.doesNotMatch(quick.stdout, /not crisp/);
+});
+
+test('speaker-portraits: a speaker with no portrait, or with one on some lines only, in a game that shows portraits', async () => {
+  const sp = await import('../lint/speaker-portraits.mjs');
+  const sc = clone(BASE);
+  const say = (speaker, portrait) => ({ type: 'message', text: 'Hm.', speaker, ...(portrait ? { portrait: { image: 'p.png', name: speaker } } : {}) });
+  sc.objects.push(obj('slot', [
+    { verb: 'talk', when: [], then: [say('Preacher', true), say('Shoes', true), say('Shoes', false), say('Ruiz', false), say('Gus', false)] },
+  ]));
+  let ws = sp.check(sc);
+  assert.ok(has(ws, /Shoes speaks 1 of 2 lines with no portrait/));
+  assert.ok(has(ws, /Ruiz speaks 1 line\(s\) with no portrait while Preacher, Shoes have one/));
+  assert.ok(!has(ws, /Preacher/) || !has(ws, /^portraits: Preacher/));
+  sc.metadata.lint = { no_portrait: ['Gus', 'Ruiz'] };
+  ws = sp.check(sc);
+  assert.ok(!has(ws, /Gus|Ruiz speaks/));
+  // a game with no portraits at all says nothing
+  sc.objects.at(-1).interactions[0].then = [say('Ruiz', false), say('Shoes', false)];
+  assert.deepEqual(sp.check(sc), []);
 });

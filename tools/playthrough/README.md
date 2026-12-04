@@ -13,7 +13,7 @@ Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Pla
 | Tool | Command | Writes |
 | --- | --- | --- |
 | `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors |
-| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; `--strict`: a death, pose or win stop with no `expect` fails) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
 | `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
 | `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind |
 | `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `scenarios/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
@@ -81,7 +81,8 @@ steps, and takes one screenshot named after the stop.
 | `tips` | `true` keeps the first-play tips (the items tip) on; off by default, since every stop is handed its items at once and the one-time tip would cover every picture |
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
-| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids] }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture) |
+| `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" \| "lose" \| true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture). A `line` must be said by the stop: one already on screen from the load is a miss. `heroes` counts the character (unless he hides) plus every pose of his that shows (`start_hiding` objects, `play_pose` steps, and visible objects whose id matches `hero_match` or `--hero-match`): `1` catches a double hero |
+| `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one the tour warns; with `--strict` it is a step error |
 | `capture` | `"on_expect"`: shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the whole `wait` (a line or pose that comes and goes) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 

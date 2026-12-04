@@ -7,8 +7,9 @@ import * as reveals from './reveals.mjs';
 import * as poseFit from './pose-fit.mjs';
 import * as roamingTalk from './roaming-talk.mjs';
 import * as itemIconPath from './item-icon-path.mjs';
+import * as speakerPortraits from './speaker-portraits.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits };
 
 export function lint(s, ctx = {}) {
   const out = [];

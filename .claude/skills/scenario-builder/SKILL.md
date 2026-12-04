@@ -1606,7 +1606,7 @@ The validator catches duplicate keys, `use_item` without `item`, object IDs used
 **The checks to run before a first look** (none needs eyes except the last; put them in the scenario's `make.py check`):
 
 ```bash
-node tools/validate-scenario.mjs <scenario.json> --showcase     # + the showcase bar: fallbacks, sounds, music, moving things, lights, card, voiced win and payoffs
+node tools/validate-scenario.mjs <scenario.json> --showcase     # + the showcase bar: fallbacks, sounds, music, moving things, lights, card, voiced win and payoffs; runs check-pixel-art.py and audio.py --check (errors)
 node tools/softlock-search.mjs <scenario.json> --goal win      # or in milestones (below)
 python3 tools/advkit/voice.py --report <scenario.json>          # what is voiced; 0 reworded since recording
 python3 tools/check-pixel-art.py <scenario.json>               # pixel-art games: every picture in whole, hard game pixels
@@ -1614,7 +1614,11 @@ node tools/preview-hotspots.mjs <scenario.json> <view> --check --mask <floor mas
 node tools/check-docs.mjs                                       # when you changed a guide: no retired facts left
 ```
 
-`--showcase` warnings are the Ground Rules as checks (6, 13, 15, 18): every one is a thing a reviewer marked down. Fix them or say in the design doc why they don't apply.
+`--showcase` warnings are the Ground Rules as checks (6, 13, 15, 18): every one is a thing a reviewer marked down. Fix them or say in the design doc why they don't apply. It also runs the two media checks a screenshot can't make, and their failures are **errors**, so a green showcase gate means they pass: `tools/check-pixel-art.py` in a pixel-art game (Isolation's ending marsh once shipped at 64% flat blocks past a green validator) and `tools/advkit/audio.py --check` (every sound on the loudness table as heard; about a minute). `--no-media` skips them for a quick run.
+
+**Portraits say who is talking.** In a game that shows portraits, the validator warns on a speaker (a line's `speaker`, else its portrait's `name`) who has a portrait on some lines and not others, or none while the others have one (Ruiz talked bare while Preacher, Kroll and Dunleavy had faces). The hero, a tannoy or a narrator may speak unseen by design: list them in `metadata.lint.no_portrait` (`["Gus"]`).
+
+**Tour stops prove their moment.** In `tour.json`, a stop named `death-*`, `pose-*` or `win-*` (or with `"kind"`) carries an `expect`: `"game_over": "lose"` and a `"reason"` substring for a death, `"game_over": "win"` for the win, `"pose"` and `"heroes": 1` for a pose (`heroes` counts the character unless he hides plus every pose of his that shows; `"hero_match": "^gus_"` names poses the engine can't know, shown with `show_object`). Without one the tour warns; `tour.cjs --strict` fails. A `line` must be said by the stop itself: one left on screen from the load doesn't count. Isolation's round 8 tour passed with a refusal line where a death should be and a double Gus; these catch both.
 
 **Goals.** `--goal win` (any winning `game_over` effect, or a `win_conditions` entry whose conditions hold) is the one to use. For part of a game: `state:<object>=<state>`, `state:<object>!=<state>`, `flag:<flag>=<value>`, `item:<item>`, `view:<view id prefix>`. Every `game_over` ends a path, so a flag set in the same effects as a win can never be the goal: use `win`. Read the output as: `start state can win: YES`, `SOFT-LOCKED states: 0`, and the shortest win (the action list) as a sanity check of your puzzle chain.
 

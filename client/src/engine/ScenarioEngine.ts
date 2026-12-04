@@ -105,6 +105,9 @@ export class ScenarioEngine {
   private _hidePose: string | null = null;
   /** The play_pose step objects being shown right now (getPoseFeet: the subtitles keep clear of them). */
   private _posing = new Set<string>();
+  /** Every object the scenario ever shows in the hero's place (start_hiding.object, play_pose steps without
+   *  hide_player: false): only one of them is shown at a time (showHeroPose). */
+  private heroPoses = new Set<string>();
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -248,6 +251,20 @@ export class ScenarioEngine {
     for (const item of scenario.items) {
       this.itemIndex.set(item.id, item);
     }
+
+    // The hero's poses: one hero on screen at a time, however a pose is shown (showHeroPose).
+    const scanPoses = (x: unknown): void => {
+      if (Array.isArray(x)) { for (const y of x) scanPoses(y); return; }
+      if (!x || typeof x !== 'object') return;
+      const e = x as { type?: string; object?: string; steps?: PoseStep[]; hide_player?: boolean };
+      if (e.type === 'start_hiding' && e.object) this.heroPoses.add(e.object);
+      if (e.type === 'play_pose' && e.hide_player !== false) {
+        for (const st of e.steps ?? []) if (st?.object) this.heroPoses.add(st.object);
+        if (!e.steps?.length && e.object) this.heroPoses.add(e.object);
+      }
+      for (const v of Object.values(x as object)) if (v && typeof v === 'object') scanPoses(v);
+    };
+    scanPoses(scenario);
 
     for (const m of scenario.meters ?? []) this.meterValues[m.id] = m.initial ?? m.max;
     for (const p of scenario.pursuers ?? []) this.pursuerState[p.id] = { distance: p.start_distance, humming: false, hum: 0 };
@@ -1204,6 +1221,21 @@ export class ScenarioEngine {
     if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
   }
 
+  /** Show one of the hero's poses (a start_hiding object, a play_pose step, or a show_object/play_animation of
+   *  either): every other hero pose still showing is put away first, so the hero is never drawn twice (lying on the
+   *  bunk and kneeling at the bowl at once). While he hides, the new pose becomes the one shown in his place. */
+  private showHeroPose(o: string): void {
+    for (const p of this.heroPoses) if (p !== o && this.objectVisibility[p]) { this.objectVisibility[p] = false; this._posing.delete(p); }
+    if (this._hidePose && this._hidePose !== o) this.objectVisibility[this._hidePose] = false;
+    if (this._isHiding) this._hidePose = o;
+    this.objectVisibility[o] = true;
+  }
+
+  /** The hero's poses being shown right now (at most one: showHeroPose). */
+  getHeroPosesShown(): string[] {
+    return [...this.heroPoses].filter((p) => this.objectVisibility[p]);
+  }
+
   /** Run `fn` after `seconds`, like delay_then: at once under immediateDelays (the soft-lock search), otherwise on a
    *  timer that a restart, undo or cutscene (the epoch) cancels; then redraw. */
   private later(seconds: number, fn: () => void): void {
@@ -1348,10 +1380,7 @@ export class ScenarioEngine {
   private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[] }): string[] {
     for (const o of run.also) this.objectVisibility[o] = true;
     const show = (o: string) => {
-      if (run.hero) {
-        if (this._hidePose && this._hidePose !== o) this.objectVisibility[this._hidePose] = false;
-        this._isHiding = true; this._hidePose = o;
-      }
+      if (run.hero) { this._isHiding = true; this.showHeroPose(o); this._hidePose = o; }
       this.objectVisibility[o] = true;
       this._posing.add(o);
     };
@@ -2141,6 +2170,7 @@ export class ScenarioEngine {
         }
         case 'play_animation':
           if (e.object) {
+            if (this.heroPoses.has(e.object)) this.showHeroPose(e.object);
             this.objectVisibility[e.object] = true;
             this.animationRuns[e.object] = (this.animationRuns[e.object] ?? 0) + 1;
           }
@@ -2156,6 +2186,7 @@ export class ScenarioEngine {
 
         case 'show_object':
           if (e.object) {
+            if (this.heroPoses.has(e.object)) this.showHeroPose(e.object);
             this.objectVisibility[e.object] = true;
           }
           break;
@@ -2210,11 +2241,9 @@ export class ScenarioEngine {
         case 'start_hiding':
           this._isHiding = true;
           if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
-          if (e.object) {
-            if (this._hidePose && this._hidePose !== e.object) this.objectVisibility[this._hidePose] = false;
-            this._hidePose = e.object;
-            this.objectVisibility[e.object] = true;
-          }
+          // a new hiding replaces the last one: its pose, or (no object: he is out of sight) the pose he was in
+          if (e.object) this.showHeroPose(e.object);
+          else if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._posing.delete(this._hidePose); this._hidePose = null; }
           break;
 
         case 'stop_hiding':

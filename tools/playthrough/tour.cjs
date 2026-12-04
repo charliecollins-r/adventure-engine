@@ -16,16 +16,26 @@
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true (wait, up to 30 s, for the end card ([data-game-over]) before the shot: full screen holds
 //   it back until the last line has been read),
-//   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids] } (checked at the moment
-//   of the shot: the line on screen in the subtitles, the objects shown or not; a miss is a step error, so a stop
-//   can't claim a moment its picture doesn't show), "capture": "on_expect" (shoot as soon as `expect` holds,
-//   polling every 100 ms up to `wait`, instead of after the whole `wait`) }
+//   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
+//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
+//   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
+//   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
+//   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
+//   or --hero-match); a miss is a step error, so a stop can't claim a moment its picture doesn't show),
+//   "capture": "on_expect" (shoot as soon as `expect` holds, polling every 100 ms up to `wait`, instead of after the
+//   whole `wait`) }
+// A stop named for a death, a pose or the win (death-*, pose-*, win-*, or with "kind": "death" | "pose" | "win") must
+// say what it expects: without an `expect` it is a warning, and with --strict a step error.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
 const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base http://localhost:5173]';
+/** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
+const kindOf = (stop) => stop.kind || (/^(death|pose|win)\b/.exec(stop.name || '') || [])[1] || null;
+/** The checks a stop of that kind should carry. */
+const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
 
 async function main(argv) {
   let viewport = { width: 1920, height: 1080 };
@@ -36,6 +46,11 @@ async function main(argv) {
     viewport = { width: Number(m[1]), height: Number(m[2]) };
     argv = argv.slice(0, vi).concat(argv.slice(vi + 2));
   }
+  const strict = argv.includes('--strict');
+  argv = argv.filter((a) => a !== '--strict');
+  const hm = argv.indexOf('--hero-match');
+  const heroMatch = hm >= 0 ? argv[hm + 1] : '';
+  if (hm >= 0) argv = argv.slice(0, hm).concat(argv.slice(hm + 2));
   const { pos, opts, base } = parseArgs(argv, USAGE, { settle: 2500 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'tour');
@@ -50,13 +65,21 @@ async function main(argv) {
   const stepErrors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const index = [`# ${title} tour`, ''];
+  const warnings = [];
   for (const stop of tour) {
+    const kind = kindOf(stop);
+    if (kind && !stop.expect) {
+      const m = `${stop.name}: a ${kind} stop with no "expect" (add ${NEEDS[kind]}), so nothing proves the picture shows it`;
+      if (strict) stepErrors.push(m); else warnings.push(m);
+    }
     // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
     // unless the stop asks for them ("tips": true)
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
     await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
+    const before = await subsNow();   // a line already on screen from the load can't count as this stop's
     const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
       const e = window.__engine;
       const said = [];
@@ -89,16 +112,30 @@ async function main(argv) {
         .catch(() => r.bad.push('until_end_card: no end card within 30 s'));
     }
     const ex = stop.expect;
-    const check = () => page.evaluate((x) => {
+    const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
       const e = window.__engine;
       const shown = new Set(e.getVisibleObjects().map((o) => o.id));
       const subs = [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ');
       const miss = [];
       if (x.line && !subs.includes(x.line)) miss.push(`line "${x.line}" not on screen${subs ? ` (showing "${subs.slice(0, 60)}")` : ''}`);
+      else if (x.line && before.includes(x.line) && !said.some((l) => l.includes(x.line))) miss.push(`line "${x.line}" was already on screen before the stop (left over from the load), not said by it`);
       for (const id of [x.pose, ...(x.visible || [])].filter(Boolean)) if (!shown.has(id)) miss.push(`${id} not shown`);
       for (const id of x.hidden || []) if (shown.has(id)) miss.push(`${id} still shown`);
+      if (x.game_over !== undefined && x.game_over !== false) {
+        const over = e.isGameOver() ? e.getGameOverResult() : null;
+        if (!over) miss.push(`no game over (expected ${x.game_over === true ? 'one' : `a ${x.game_over}`})`);
+        else if (x.game_over === 'win' && !over.won) miss.push(`a death, not the win: ${over.title || ''} ${String(over.text || '').slice(0, 60)}`);
+        else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
+        else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
+      }
+      if (x.heroes !== undefined) {
+        const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;
+        const poses = new Set([...(e.getHeroPosesShown ? e.getHeroPosesShown() : []), ...[...shown].filter((id) => re && re.test(id))].filter((id) => shown.has(id)));
+        const n = (e.isHiding() ? 0 : 1) + poses.size;
+        if (n !== x.heroes) miss.push(`${n} heroes drawn, expected ${x.heroes} (${e.isHiding() ? '' : 'the character, '}${[...poses].join(', ') || 'no poses'})`);
+      }
       return miss;
-    }, ex);
+    }, { x: ex, before, said: r.said, heroMatch });
     if (ex && stop.capture === 'on_expect') {
       const until = Date.now() + (stop.wait ?? 1500);
       while (Date.now() < until && (await check()).length) await page.waitForTimeout(100);
@@ -109,9 +146,11 @@ async function main(argv) {
     for (const b of r.bad) stepErrors.push(`${stop.name}: ${b}`);
     index.push(`- **${stop.name}** (${file})${r.said.length ? `: ${r.said.join(' / ')}` : ''}${r.bad.length ? ` STEP ERROR: ${r.bad.join('; ')}` : ''}`);
   }
-  index.push('', `Page errors: ${errors.length ? errors.join(' | ') : 'none'}. Step errors: ${stepErrors.length}.`);
+  for (const w of warnings) console.log(`warning: ${w}`);
+  index.push('', `Page errors: ${errors.length ? errors.join(' | ') : 'none'}. Step errors: ${stepErrors.length}.${warnings.length ? ` Warnings: ${warnings.join('; ')}.` : ''}`);
   fs.writeFileSync(path.join(out, 'index.md'), index.join('\n') + '\n');
-  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}`);
+  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}${warnings.length ? `, ${warnings.length} warning(s) (stops with no expect; --strict makes them errors)` : ''}`);
+  for (const m of stepErrors) console.log(`  step error: ${m}`);
   await browser.close();
   return { pageErrors: errors.length, stepErrors: stepErrors.length };
 }

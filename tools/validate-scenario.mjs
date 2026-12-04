@@ -37,7 +37,9 @@
  * --showcase adds the showcase bar (SKILL → Ground Rules 6, 13, 15; The Showcase Recipe → The card), as warnings:
  * fallbacks for every verb, empty and self; pickup/combine/score/win sounds; music and room sound; a breathing light
  * and two moving things per walking room; a hint ladder; max_score equal to the points on offer; the card fields;
- * a voiced, titled win; payoff lines voiced in a voiced game.
+ * a voiced, titled win; payoff lines voiced in a voiced game. It also runs two media checks whose failures are
+ * ERRORS: tools/check-pixel-art.py (setting.pixel_art: every picture in whole, hard game pixels) and
+ * tools/advkit/audio.py --check (every sound on the loudness table, as heard); --no-media skips them.
  *
  * --views limits object/interaction checks to views whose id starts with the prefix
  * (useful while later acts are still stubs).
@@ -50,7 +52,7 @@ import { lint } from './lint/index.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase]'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--showcase [--no-media]]'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
 const showcase = args.includes('--showcase');
@@ -642,6 +644,21 @@ if (showcase) {
     for (const [list, ctx] of effectLists) if (list.some((e) => e.type === 'add_score')) for (const m of list) if (m.type === 'message' && !m.voice) unv.push(`${ctx}: "${String(m.text).slice(0, 40)}"`);
     for (const ph of (s.phases || []).slice(0, 1)) for (const m of deepTypes(ph.on_enter)) if (m.type === 'message' && !m.voice) unv.push(`opening: "${String(m.text).slice(0, 40)}"`);
     if (unv.length) warnings.push(`showcase: ${unv.length} payoff line(s) unvoiced in a voiced game (where points are scored, the opening): ${unv.slice(0, 3).join('; ')}${unv.length > 3 ? '; …' : ''}`);
+  }
+  // The two checks a screenshot can't make, run as part of the gate (errors, so a green showcase means they pass):
+  // every picture of a pixel-art game in whole, hard game pixels, and every sound on the loudness table as heard.
+  // --no-media skips them (they need Python with Pillow and NumPy, and ffmpeg; the loudness pass takes a minute).
+  if (!args.includes('--no-media')) {
+    const tools = dirname(new URL(import.meta.url).pathname);
+    const py = (script, ...a) => spawnSync('python3', [join(tools, script), ...a], { encoding: 'utf8', maxBuffer: 64 * 2 ** 20 });
+    if (st.pixel_art) {
+      const r = py('check-pixel-art.py', file, '--quiet');
+      if (r.status === null || r.error || (r.status !== 0 && !/FAIL/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/check-pixel-art.py (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
+      else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('FAIL')) errors.push(`showcase: pixel art not crisp: ${l.slice(4).trim()} (re-read it on its own grid with tools/advkit/pixgrid.py, or re-prompt it; python3 tools/check-pixel-art.py ${file})`);
+    }
+    const r = py('advkit/audio.py', '--check', file);
+    if (r.status === null || r.error || (r.status !== 0 && !/off the loudness table/.test(r.stdout || ''))) warnings.push(`showcase: could not run tools/advkit/audio.py --check (${(r.stderr || String(r.error || '')).trim().split('\n').pop()})`);
+    else for (const l of (r.stdout || '').split('\n')) if (l.startsWith('!!')) errors.push(`showcase: sound off the loudness table: ${l.slice(2).trim().replace(/\s+/g, ' ')} (master it with advkit.audio.master; python3 tools/advkit/audio.py --check ${file})`);
   }
 }
 
