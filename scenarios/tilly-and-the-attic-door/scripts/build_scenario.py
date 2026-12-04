@@ -774,14 +774,14 @@ character = {
 phases = [{
     "id": "attic",
     "name": "In the attic",
+    # a timed line waits until the line being said has finished, so each follows the last with a short beat (0.5 s)
+    # and nothing is timed to a clip's length
     "on_enter": [DELAY(3.0, [   # her first line as the attic finishes fading in (wake fade 3.5 s)
         SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
-        DELAY(6.4, [   # intro_1 is 5.8 s
+        DELAY(0.5, [
             SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
                 "intro_2", lock=True),
-            DELAY(7.2, [   # intro_2 is 6.6 s
-                SAY("He hid clues all over the attic. Okay, Tilly. Think!", "intro_3"),   # unlocked: play starts
-            ]),
+            DELAY(0.5, [SAY("He hid clues all over the attic. Okay, Tilly. Think!", "intro_3")]),   # unlocked: play starts
         ]),
     ])],
 }]

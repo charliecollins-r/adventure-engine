@@ -3702,7 +3702,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 6.4,
+              "seconds": 0.5,
               "effects": [
                 {
                   "type": "message",
@@ -3712,7 +3712,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 7.2,
+                  "seconds": 0.5,
                   "effects": [
                     {
                       "type": "message",
