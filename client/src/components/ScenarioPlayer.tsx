@@ -1439,6 +1439,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       }
       if (prologueActive && verb === 'move' && !walkableNow() && !engine.isExit(objectId)) { engine.dismissMessages(); bump(); return; }
       if (!walkableNow()) { runInteraction(objectId, verb, itemId); return; }
+      if (verb === 'look') {
+        // A look range (SCENARIO_SCHEMA → Look range): too far to make it out, so he walks until he can, then looks.
+        // Planned from where he is drawn now (mid-walk too); a click on the way replaces it like any walk.
+        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const stop = engine.getLookApproach(objectId, from);
+        if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
+      }
       if (verb === 'look' || verb === 'talk') {
         faceToward(objectId);
         runInteraction(objectId, verb, itemId);
@@ -1459,7 +1466,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose],
   );
 
 

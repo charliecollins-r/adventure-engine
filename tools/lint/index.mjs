@@ -9,8 +9,9 @@ import * as roamingTalk from './roaming-talk.mjs';
 import * as itemIconPath from './item-icon-path.mjs';
 import * as speakerPortraits from './speaker-portraits.mjs';
 import * as spriteLight from './sprite-light.mjs';
+import * as lookRange from './look-range.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange };
 
 export function lint(s, ctx = {}) {
   const out = [];

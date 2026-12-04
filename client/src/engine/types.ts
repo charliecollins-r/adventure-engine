@@ -236,6 +236,11 @@ export interface Setting {
    *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
    *  look, move, hand and talk (and back to auto). Default false. See SCENARIO_SCHEMA → Setting. */
   simple_verbs?: boolean;
+  /** Walking views: the default look range for every object (game units, 960x720, at the hero's full size). A Look
+   *  on a thing farther than this from his feet walks him toward it until he is in range, then the look runs.
+   *  Absent or false = off (look from anywhere). A view's `look_range` and an object's own win over it. Exits,
+   *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See SCENARIO_SCHEMA → Look range. */
+  look_range?: number | false;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -570,6 +575,8 @@ export interface View {
    *  Each pool here wins over the scenario's for clicks in this view. A view with `self` lines also answers a click
    *  on the player character there, even when a hotspot sits behind him (and during a prologue). */
   fallbacks?: Fallbacks;
+  /** This view's default look range (game units), over setting.look_range; false = look from anywhere here. */
+  look_range?: number | false;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -1022,6 +1029,10 @@ export interface ScenarioObject {
   interactions: Interaction[];
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
+  /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
+   *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
+   *  over view.look_range and setting.look_range. See SCENARIO_SCHEMA → Look range. */
+  look_range?: number | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */

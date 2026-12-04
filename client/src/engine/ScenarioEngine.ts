@@ -1,4 +1,4 @@
-import { depthScaleAt, facingFromDelta, findPath, nearestFloorPoint, pathLength, pointAlong } from './walkable';
+import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
 import type {
   Facing,
@@ -468,6 +468,37 @@ export class ScenarioEngine {
       facing = facingFromDelta(f.x - stand.x, f.y - stand.y);
     }
     return { x: stand.x, y: stand.y, facing };
+  }
+
+  /**
+   * The look range that applies to this object in the current view (SCENARIO_SCHEMA → Look range): its own
+   * `look_range`, else the view's, else setting.look_range. Null when there is none: off by default, `false`, a
+   * non-walking view (close-ups never walk), an exit, or `walk_to: false` (he never walks to it for any verb).
+   */
+  getLookRange(objectId: string): number | null {
+    const obj = this.objectIndex.get(objectId);
+    if (!obj || !this.getWalkArea() || obj.walk_to === false || this.isExit(objectId)) return null;
+    const r = obj.look_range ?? this.getCurrentView().look_range ?? this.scenario.setting.look_range;
+    return typeof r === 'number' && r > 0 ? r : null;
+  }
+
+  /**
+   * A Look on this object: null when it can run from where he stands (`from`, default his placement), or the floor
+   * point where he comes within range on his way to the object's stand point (getApproach), facing it. The player
+   * walks him there and runs the look on arrival; any click on the way replaces it, like every walk. A hero in
+   * hiding looks from his hiding place (walking would bring him out).
+   */
+  getLookApproach(objectId: string, from?: { x: number; y: number }): StandPoint | null {
+    const range = this.getLookRange(objectId);
+    const area = this.getWalkArea();
+    if (range === null || !area || this._isHiding) return null;
+    const stand = this.getApproach(objectId);
+    const here = from ?? this.getCharacterPlacement();
+    if (!stand || !here) return null;
+    if (lookDistance(area, here, stand) <= range) return null;
+    const stop = lookStop(area, findPath(area, here, stand), stand, range);
+    const f = this.getObjectFocus(objectId)!;
+    return { x: stop.x, y: stop.y, facing: facingFromDelta(f.x - stop.x, f.y - stop.y) };
   }
 
   setCharacterOverride(overrides: Partial<CharacterPlacement> | null): void {

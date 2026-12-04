@@ -30,7 +30,8 @@
  *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
- *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot
+ *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot, and (once a
+ *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
  *     route of a voiced game (the soft-lock search's shortest win, replayed)
  *
@@ -581,7 +582,7 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
 }
 // (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
 // exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
-// don't fit where they play
+// don't fit where they play, look ranges (small details without one, big things with one)
 for (const w of lint(s, { prefix, file })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);

@@ -289,3 +289,33 @@ test('a cutscene feed must show a room that exists', () => {
   assert.match(r.stdout, /ERROR\s+cutscene bad scene #1: feed shows unknown view "no_such_room"/);
   assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
 });
+
+test('look range: quiet until used; then a small detail with no range, a big thing that inherits one, an ignored range', async () => {
+  const { check } = await import('../lint/look-range.mjs');
+  const look = [{ verb: 'look', when: [], then: [{ type: 'message', text: 'x' }] }];
+  const o = (id, w, h, extra = {}) => ({ id, position: { x: 100, y: 100 }, size: { width: w, height: h }, interactions: look, ...extra });
+  const s = (setting = {}, objs = {}) => ({
+    setting: { initial_view: 'hall', ...setting },
+    views: [
+      { id: 'hall', objects: ['label', 'window', 'door', 'crate'], character: { x: 100, y: 600 }, walk_area: { floor: [[0, 500], [960, 500], [960, 720], [0, 720]] } },
+      { id: 'closeup', objects: ['dial'] },
+    ],
+    objects: [
+      o('label', 30, 20, objs.label), o('window', 400, 300, objs.window), o('crate', 120, 100),
+      o('door', 40, 40, { interactions: [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'closeup' }] }], ...objs.door }),
+      o('dial', 20, 20, objs.dial),
+    ],
+  });
+  assert.deepEqual(check(s()), []);                                                      // never mentioned: quiet
+  const perObject = check(s({}, { window: { look_range: false } }));                      // opted in, no default
+  assert.equal(perObject.length, 1);
+  assert.match(perObject[0], /small detail.*label \(hall, 30x20\)/);
+  assert.doesNotMatch(perObject[0], /door|dial/);                                       // exits and close-ups are exempt
+  const withDefault = check(s({ look_range: 200 }));
+  assert.equal(withDefault.length, 1);
+  assert.match(withDefault[0], /big thing.*window \(hall, 400x300, inherits 200\)/);
+  assert.deepEqual(check(s({ look_range: 200 }, { window: { look_range: false } })), []); // everything said: quiet
+  const ignored = check(s({ look_range: 200 }, { window: { look_range: false }, door: { look_range: 100 }, dial: { look_range: 100 } }));
+  assert.equal(ignored.length, 1);
+  assert.match(ignored[0], /ignores look_range on door \(an exit\), dial \(shown only in views that don't walk\)/);
+});
