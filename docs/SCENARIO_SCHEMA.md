@@ -2644,7 +2644,7 @@ A scene with `feed` instead of `background` shows a room of the game live, as a 
   { "feed": { "view": "act1_stasis_hold", "label": "CAM 2 · STASIS HOLD" }, "hold": 13, "sound": "intro/audio/radio_squelch.mp3",
     "sprites": [ { "file": "sprites/curator.png", "frame_width": 214, "frame_height": 568, "columns": 13, "frame_rate": 2, "scale": 0.44,
                    "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "flip": true, "cue": "line:2",
-                   "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)" } ],
+                   "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)" } ],
     "lines": [ { "text": "Huh? The monitors just woke up... That's the room I woke up in.", "voice": "audio/voice/glimpse_1.mp3" } ] }
 ] }
 ```

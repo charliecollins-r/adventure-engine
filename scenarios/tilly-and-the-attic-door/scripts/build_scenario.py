@@ -204,12 +204,15 @@ floor_crack = obj(
         I("hand", [SAY("My fingers are too big! I need something long to reach that key with.", "floor_crack_2"),
                     SF("crack_seen")], [ST("floor_crack", "key_inside")]),
         # the raisin gag (the kids' game has no deaths): she kneels at the crack, fishes it out and holds it up in
-        # disgust (tilly_raisin, 7 steps at 2 fps); the sad trombone when her line ends, then Biscuit's verdict
+        # disgust (tilly_raisin, 7 steps at 2 fps); the sad trombone when her line ends, then Biscuit's verdict, which
+        # the picture shows: she lifts her head off the loaf, looks and settles again (biscuit_peek). The sequence
+        # follows her (in_view False), like the fishing: the peek always puts the loaf back
         I("hand", SEQ(BEAT(SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
                                "raisin_1", lock=True),
                            play_pose("tilly_raisin", 7.0), SF("raisin_eaten")),
                       BEAT(SOUND("audio/wah_wah.mp3"), after_voice=True),
-                      BEAT(SAY("Biscuit opens one eye, looks at me, and closes it again. Very slowly."), wait=1.2)),
+                      BEAT([SAY("Biscuit opens one eye, looks at me, and closes it again. Very slowly.")]
+                           + BISCUIT_PEEKS(), wait=1.2), in_view=False),
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),

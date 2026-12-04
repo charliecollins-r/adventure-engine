@@ -102,7 +102,8 @@ SOUNDS = {
 # The Curator on the hub monitors (curator_glimpse in shared.py plays it).
 CUTSCENES = {"curator_glimpse": [
         {
-            "background": "closeups/feed_stasis_hold.webp",
+            # the Stasis Hold live through the CCTV look (cutscene feed): its painting and sprites as they are now
+            "feed": {"view": "act1_stasis_hold", "label": "CAM 1 · STASIS HOLD"},
             "fade_in": 0.25,
             "hold": 13,
             "tail": 1.1,
@@ -128,42 +129,8 @@ CUTSCENES = {"curator_glimpse": [
                     "flip": True,
                     "cue": "line:2",
                     "fade": 0.8,
-                    "filter": "grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.7) brightness(0.8) contrast(1.15)",
-                },
-                {
-                    "file": "sprites/feed_static.png",
-                    "frame_width": 480,
-                    "frame_height": 270,
-                    "columns": 4,
-                    "frame_rate": 14,
-                    "scale": 2,
-                    "at": [480, 720],
-                    "until": 0.9,
-                    "fade": 0.35,
-                    "opacity": 0.85,
-                },
-                {
-                    "file": "sprites/feed_static.png",
-                    "frame_width": 480,
-                    "frame_height": 270,
-                    "columns": 4,
-                    "frame_rate": 14,
-                    "scale": 2,
-                    "at": [480, 720],
-                    "cue": "end",
-                    "delay": 0.3,
-                    "fade": 0.12,
-                    "opacity": 0.9,
-                },
-                {
-                    "file": "sprites/feed_overlay.png",
-                    "frame_width": 1920,
-                    "frame_height": 1080,
-                    "columns": 1,
-                    "frame_rate": 0,
-                    "scale": 0.5,
-                    "at": [480, 720],
-                    "fade": 0.01,
+                    # the feed's own CCTV grade, so he looks filmed with the room
+                    "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)",
                 },
             ],
             "lines": [

@@ -1268,13 +1268,14 @@ Then `{ "type": "equip_item", "item": "emergency_suit_helmet" }` when it is give
 { "type": "play_pose", "object": "tilly_ride", "seconds": 6.2, "also": ["pepper_gone"] }
 ```
 
-**A cutscene, a playable prologue, the wake** (`setting.cutscenes` + `play_cutscene`, `setting.prologue`, `setting.wake`; The Harvest's spacewalk opening, `build_intro_v2.py`, and the Curator on the monitors, `first_floor/game.py`). A cutscene is scenes of a background, timed sprites (`at`, `move`, `cue: "line:2"`), sounds and spoken lines; `play_cutscene` plays one and runs `then` after it. A prologue is a playable view before the story proper; `"wake": true` on the cutscene that ends it hands over to the wake-up (`setting.wake`: fade, blink, stand). SCENARIO_SCHEMA → Cutscenes and a playable prologue.
+**A cutscene, a playable prologue, the wake** (`setting.cutscenes` + `play_cutscene`, `setting.prologue`, `setting.wake`; The Harvest's spacewalk opening, `build_intro_v2.py`, and the Curator on the monitors, `first_floor/game.py`). A cutscene is scenes of a background (or a `feed`: a room of the game live through the CCTV look, so no graded still to bake), timed sprites (`at`, `move`, `cue: "line:2"`; give them the feed's `filter` so they look filmed with the room), sounds and spoken lines; `play_cutscene` plays one and runs `then` after it. A prologue is a playable view before the story proper; `"wake": true` on the cutscene that ends it hands over to the wake-up (`setting.wake`: fade, blink, stand). SCENARIO_SCHEMA → Cutscenes and a playable prologue.
 ```json
 "setting": { "prologue": { "view": "intro_spacewalk" },
   "wake": { "hold_seconds": 0.4, "fade_seconds": 4.2, "voice_delay": 0.5, "stand_from": 2.5, "stand_by": 6.8, "blink": true },
-  "cutscenes": { "curator_glimpse": [ { "background": "closeups/feed_stasis_hold.webp", "hold": 13, "transition": "fade",
+  "cutscenes": { "curator_glimpse": [ { "feed": { "view": "act1_stasis_hold", "label": "CAM 1 · STASIS HOLD" }, "hold": 13, "transition": "fade",
     "sprites": [ { "file": "sprites/curator.png", "frame_width": 214, "frame_height": 568, "columns": 13, "frame_rate": 2, "scale": 0.44,
-                   "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "cue": "line:2", "fade": 0.8 } ],
+                   "at": [480, 655], "move": { "to": [300, 660], "seconds": 3.2 }, "cue": "line:2", "fade": 0.8,
+                   "filter": "grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)" } ],
     "lines": [ { "text": "Huh? The monitors just woke up...", "voice": "audio/voice/glimpse_1.mp3", "pause": 0.5, "spoken": true } ] } ] } }
 ```
 And at the moment: `{ "type": "play_cutscene", "cutscene": "abduction", "wake": true, "then": [ { "type": "set_view", "view": "act1_stasis_hold" } ] }`. A live room on a monitor in play (not in a cutscene) is `object.screen_feed` (the Security Hub's three screens).

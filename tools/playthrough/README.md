@@ -74,7 +74,7 @@ steps, and takes one screenshot named after the stop.
 | --- | --- |
 | `name` | the screenshot's file name (`<name>.png`) |
 | `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
-| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose) |
+| `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose); their sounds and voices start at once, as after a click (`window.__playPending`), so a line timed after a voice (`after_voice`, a queued line) lands when it does in the game |
 | `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
 | `advance` | seconds to run the game clock first |
 | `patrols` | `true` loads with patrols on |

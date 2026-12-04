@@ -1770,11 +1770,49 @@
                     {
                       "type": "message",
                       "text": "Biscuit opens one eye, looks at me, and closes it again. Very slowly."
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.0,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "biscuit_loaf"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "biscuit_peek"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.3,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/mrrp.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "biscuit_loaf"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "biscuit_peek"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },

@@ -97,7 +97,8 @@ def main():
     report = build(s)
     after = dumps(s)
     if '--check' in sys.argv:
-        if after != before:
+        # compared as data: the later steps write JSON from node, which spells 172.0 as 172
+        if json.loads(after) != json.loads(before):
             print('scenario.json differs from scripts/first_floor/ (a hand edit, or the build was not run)')
             sys.exit(1)
         print('scenario.json matches scripts/first_floor/')

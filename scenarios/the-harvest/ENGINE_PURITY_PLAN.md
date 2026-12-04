@@ -93,7 +93,7 @@ solution).
 | `build_tag_code.py` | `closeups/tag_code.webp`, `ui/code_reference.webp` | reads the solution from scenario.json; **missing from `make.py` and `scripts/README.md`** |
 | `build_breach_panel.py` | `sprites/breach_panel_{green,alarm,override}.png` | prints scale + anchor → JSON by hand; the green state covers painted English (should be a repainted background) |
 | `build_vent_open.py` | `sprites/vent_cover_open.png` | prints scale + anchor → JSON by hand |
-| `build_glimpse_feed.py` | `closeups/feed_stasis_hold.webp`, `sprites/feed_overlay.png`, `feed_static.png` | **fakes a live feed in a cutscene** with a baked, graded still (engine already renders live feeds for `view.cctv`) |
+| `build_glimpse_feed.py` | `closeups/feed_stasis_hold.webp`, `sprites/feed_overlay.png`, `feed_static.png` | **done (Dec 2026)**: the cutscene's `feed` shows the room live; the script is in `scripts/retired/` and the still is deleted |
 | `build_hub_screens.py` | `backgrounds/act1_security_hub.webp`, `scripts/hub_screens.json` | the json is **not read by anything**: its boxes were copied into `hub_screen_*` positions by hand, inset 2 px |
 | `build_hub_cover.py` | hub painting (cover shut), `sprites/hub_cover_open.png` | mask merge (copy of merge logic) |
 | `build_hub_button_glow.py` | `sprites/hub_button_glow{,_closed}.png`, `scripts/hub_button_glow*.json` | **fakes a pulse** with a 4-frame sheet; json copied into `hub_override_lit*` by hand |

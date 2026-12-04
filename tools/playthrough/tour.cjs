@@ -158,6 +158,7 @@ async function main(argv) {
           } else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
         } catch (err) { bad.push(String(err)); }
       }
+      window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
       window.__bump && window.__bump();
       said.push(...e.getMessages());
       const over = e.isGameOver() ? e.getGameOverResult() : null;

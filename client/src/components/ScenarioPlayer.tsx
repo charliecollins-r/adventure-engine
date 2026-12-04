@@ -968,6 +968,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const cue = engine.takeScreenCue();
     if (cue) setScreenCue(cue);
   }, [engine, playSound]);
+  // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
+  (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
   // ── Game clock (setting.clock) and patrols (scenario.patrols) ─────────────
   // The clock runs only while the player is in control: not during the intro or the wake-up, and it

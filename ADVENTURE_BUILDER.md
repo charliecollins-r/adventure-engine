@@ -2225,7 +2225,7 @@ That makes two checks necessary that Isolation doesn't need:
 
 ```bash
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in five legs, from dev_skip shortcuts
+python3 scenarios/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in three legs, from dev_skip shortcuts
 ```
 
 `idempotence` copies the whole folder to a temp dir and runs the scenario steps twice. It fails if the second run

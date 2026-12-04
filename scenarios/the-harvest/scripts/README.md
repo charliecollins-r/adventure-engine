@@ -13,7 +13,7 @@ moments: `wiring.py`, wearable anchors: `anchors.py`); these scripts call them.
 python3 scenarios/the-harvest/scripts/make.py scenario      # every step that writes scenario.json, in the right order
 python3 scenarios/the-harvest/scripts/make.py check         # the validator
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, five first-floor legs)
+python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, three first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
 python3 scenarios/the-harvest/scripts/make.py first_floor   # scripts/first_floor/ (every upstairs room) into scenario.json
 python3 scenarios/the-harvest/scripts/make.py all           # art, audio, first_floor, opening, maze, check, prove
@@ -62,7 +62,6 @@ scripts' old copies (every output compared byte for byte, Dec 2026).
 | `extract_glyphs.py` | `closeups/cataloguer_specimens.webp` | `ui/glyph_*.png` (keypad keys: the code traced from the painting, decoys drawn) |
 | `build_breach_panel.py` | the corridor painting, `ui/glyph_*.png` (decoys only) | `sprites/breach_panel_{green,alarm,override}.png` |
 | `build_vent_open.py` | the corridor painting | `sprites/vent_cover_open.png` |
-| `build_glimpse_feed.py` | the Stasis Hold painting | `closeups/feed_stasis_hold.webp`, `sprites/feed_overlay.png`, `feed_static.png` |
 | `build_hub_screens.py` | `backgrounds/edit_raw/act1_security_hub_before_screens.webp`, the edit and its mask | `backgrounds/act1_security_hub.webp`, `hub_screens.json` (the glass boxes) |
 | `build_hub_cover.py` | `backgrounds/edit_raw/act1_security_hub_cover_*`, its mask | `backgrounds/act1_security_hub.webp` (cover shut), `sprites/hub_cover_open.png` |
 | `build_hub_override_cap.py` | the hub painting, the open-cover painting | `sprites/hub_override_cap.png` (the button's cap, cover shut and open), `scripts/hub_override_cap.json` (its place); the engine adds the glow |
@@ -119,4 +118,5 @@ Kept for history; nothing current imports or calls them, and their paths assume 
 | `build_hub_override_button.py`, `build_override_glow.py` | the pasted override button and its glow (the button is painted now; the engine's `sprite.glow` on `hub_override_lit`) |
 | `build_hook_on_rail.py` | cut the rail's pixels out of the carcass hook so the rail looked in front; the morgue's `view.foreground` does it now |
 | `apply_voice_pass.py`, `voice_pass.json` | rewrote ~1,000 lines of the built file by exact match after the maze build; every line it still changed (195 maze lines) is now written in its final words in `vent_story_v6.py`/`build_vent_maze_v6.py` (Dec 2026; the guide part is `voice_guide.md`) |
+| `build_glimpse_feed.py` | baked the Curator glimpse's graded still of the Stasis Hold (`closeups/feed_stasis_hold.webp`, deleted), the CRT overlay and the static; the cutscene's `feed` shows the room live now (Dec 2026). `sprites/feed_overlay.png` and `feed_static.png` stay, committed as made, for the Security Feeds view's `cctv` |
 | `wire_death_sounds.py`, `wire_footsteps.py` | patched each death's sound and the Gut's soft steps in after the maze build; the maze generator declares both now (`advkit.wiring`) |

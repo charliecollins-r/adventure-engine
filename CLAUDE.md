@@ -313,7 +313,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Voice:** the pilot is ElevenLabs "Brian", partly voiced.
 - **Panel round 8:** red, average 7.82 (round 6: 7.42). Critic 8.0, Veteran 8.3 and Casual 7.9 (both ready), Builder 7.9, Art and Sound 7.7, AI Agent 7.1. What holds it back is mostly the owner's: voices after the Stasis Hold, the open-vent painting, a leap-and-fall sheet.
 - **Open work:**
-  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; after the wake-up → the shaft is soft-lock-proven in five legs (`make.py prove`; the wake-up leg's goal is the scalpel taken, not dev_skip 6's whole state, which let the search run on past the gap); the override glow, the grappling line, the hook behind the rail and the helmet are engine features (`sprite.glow`, `object.line` + `traverse.along`, `view.foreground`, wearable `anchor`), not baked art; no pass patches the built file (the voice pass's lines, the death sounds and the Gut's steps are in the generators); the art scripts key and merge edits with `advkit.keying`/`advkit.edits`; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
+  - the first floor and the whole-game parts are generated (`scripts/first_floor/`, incl. `game.py`); staged moments use `sequence`; hints are nudge-then-answer ladders; after the wake-up → the shaft is soft-lock-proven in three legs (`make.py prove`; the wake-up → across the gap in one exhaustive search, no shortcut standing in for a state the player reaches); the Curator glimpse's cutscene shows the Stasis Hold live (`feed`), no baked still; the override glow, the grappling line, the hook behind the rail and the helmet are engine features (`sprite.glow`, `object.line` + `traverse.along`, `view.foreground`, wearable `anchor`), not baked art; no pass patches the built file (the voice pass's lines, the death sounds and the Gut's steps are in the generators); the art scripts key and merge edits with `advkit.keying`/`advkit.edits`; sprites lit per room (`sprite_filter`), soft steps on the living floors; the act1 package is 39.6 MB (sprites quantized to 256 colours, budget 41) (rounds 7-8, docs/HISTORY.md);
   - voices for new and reworded lines (Relay's star count, the Okafor thread, Dana, the hint nudges, glimpse line 3, the Stasis patrol warning);
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - a keep-or-delete call on unreferenced files.
@@ -327,9 +327,9 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Round 11 agent fixes (awaiting the panel's re-review):**
   - The magnet and the fishing rod answer on the lantern, lamp and tin soldiers; the key on the crack and the drawing on the teddy, boat and lid answer too; the shelf Look no longer says "magnets pick up metal".
   - The lock: keys in the painted layout, prompt "Copy Grandpa's balloons!", a three-rung miss ladder (a word, the first balloon, look again) that the ? climbs too.
-  - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
+  - Biscuit lifts her head at the CLINK with her mrrp (`biscuit_peek`), and again with her verdict after the raisin gag (the line says she opens one eye), graded toward the pouf's shade (`advkit.sprites.shade_to`), with a firmer shadow; the fishing magnet hangs into the gap.
   - No close-up repeats (short take and thanks cut from existing takes); the drawing item points to the writing on its back.
-  - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour); `advkit.refs.true_size(scale_at=)`.
+  - Shared: `tools/playthrough/tour.cjs` stops can `expect` a line, pose or object (a miss fails the tour; Tilly's 22 stops all expect what they show, `--strict` 0 step errors, the win at 20 of 20 stars); `advkit.refs.true_size(scale_at=)`.
 - **With the owner:** Grandpa's voice, the note and the remaining silent lines (credits), the empty-lid repaint, a half-open lid, the shelf-reach and petting poses, real foley. All but the foley are one declared runbook: `scripts/runbook.json` → `make.py runbook` (`RUNBOOK.md`, masks and true-size references made fresh).
 
 **Isolation** (`scenarios/isolation/`): a four-room high-max prison break in real VGA pixel art.
@@ -551,9 +551,8 @@ $N --then '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_vi
 $N --dev-skip 1 --goal flag:in_core=true          # the Gut
 $N --dev-skip 2 --goal view:act1_airlock_bay      # the Purge Core
 F="node --max-old-space-size=7000 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6"
-$F --from-dev-skip --dev-skip 3 --goal flag:surgical_probe_taken=true            # after the wake-up → the scalpel (exhaustive, 0 soft-locked)
-$F --from-dev-skip --dev-skip 6 --goal skip:7                                    # the scalpel → the line made (exhaustive)
-$F --from-dev-skip --dev-skip 7 --goal skip:4                                    # the line made → across the gap (exhaustive)
+node --max-old-space-size=3500 tools/softlock-search.mjs scenarios/the-harvest/scenario.json --views act1 --exclude act1_v6 --ignore-meters \
+  --from-dev-skip --dev-skip 3 --goal skip:4 --max 4000000                       # after the wake-up → across the gap, one leg (exhaustive, 0 soft-locked)
 $F --from-dev-skip --dev-skip 4 --goal flag:security_locks_overridden=true       # across the gap → override (exhaustive, 0 soft-locked)
 $F --from-dev-skip --dev-skip 5 --goal view:act1_ventilation_shaft               # after the override → the shaft (exhaustive, 0 soft-locked)
 ```
