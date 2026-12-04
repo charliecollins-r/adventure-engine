@@ -41,7 +41,9 @@ export function FitBox({ children, max = 1, min = 0.55 }: { children: ReactNode;
   }, [max, min]);
 
   return (
-    <div ref={outer} data-fitbox data-fit-scale={fit.s.toFixed(2)} style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0, overflowX: 'hidden', overflowY: fit.scroll ? 'auto' : 'hidden' }}>
+    // when it fits, nothing is clipped: a hovered card's lift, ring and glow may reach past the edge (clipping them
+    // cut the cards' top border off on hover); when it scrolls (a phone), the scroll box clips as it must
+    <div ref={outer} data-fitbox data-fit-scale={fit.s.toFixed(2)} style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0, ...(fit.scroll ? { overflowX: 'hidden', overflowY: 'auto' } : { overflow: 'visible' }) }}>
       <div ref={inner} style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${fit.s})`, transformOrigin: '0 0', width: fit.w ? fit.w / fit.s : '100%',
         // whatever height the scale leaves over (text wraps in steps) goes to the content: a child with height 100% fills it
         minHeight: fit.h && !fit.scroll ? fit.h / fit.s : undefined, display: 'flex', flexDirection: 'column' }}>

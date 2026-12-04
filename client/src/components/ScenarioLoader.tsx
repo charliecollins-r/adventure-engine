@@ -643,7 +643,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
             {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
                 they fill the height too; the width always fills */}
             <FitBox min={0.8} max={3}>
-              <div data-community style={{ display: 'grid', gap: '18px', flex: 1, gridTemplateRows: 'minmax(0, 1fr) auto' }}>
+              {/* the padding keeps room under the header for a hovered card's lift (3px) and gold ring (on a phone,
+                  where FitBox scrolls and so clips, it keeps them inside the scroll box) */}
+              <div data-community style={{ display: 'grid', gap: '18px', flex: 1, gridTemplateRows: 'minmax(0, 1fr) auto', padding: '8px 6px 4px' }}>
                 <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
                   {ordered.map((m) => (
                     <AdventureCard key={m.id} a={m} busy={!!loadingId} loading={loadingId === m.id}
