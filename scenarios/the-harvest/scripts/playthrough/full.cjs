@@ -60,7 +60,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     for (let i = 0; i < 60 && !(await g.p.$('[data-intro-cinematic]')); i++) await g.p.waitForTimeout(250);
     if (await L.clearCutaways(g)) rec('cutaway', 'curator glimpse', 'watched');
     await g.p.waitForTimeout(4500); await L.dismiss(g); await shot('06_security_hub');   // his beats after the cutscene await lookAll(view);
-    await A('hand', 'key_card_drawer'); await shot('07_security_hub_card');
+    await A('hand', 'key_card_drawer'); await U('surgical_probe', 'key_card_drawer'); await shot('07_security_hub_card');   // jammed: pried with the scalpel
     await A('look', 'security_console'); await shot('08_security_override_dark'); await A('look', 'hub_override_button');
     await A('hand', 'hub_override_button'); await A('hand', 'hub_override_button'); await L.hint(g, 'security override dark');   // the cover, then the dead button
     await go('act1_containment_corridor'); await shot('09a_corridor_cat'); await A('look', 'black_cat'); await A('hand', 'black_cat');
@@ -81,7 +81,10 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     // 8. Combine + the gap
     await L.combine(g, 'Restraint Strap', 'Carcass Hook'); rec('combine', 'strap+hook', await L.msg(g)); await L.dismiss(g);
     await L.openInv(g); await g.p.screenshot({ path: 'shots/13_inventory.png', clip: { x: g.vp.x, y: g.vp.y, width: 960, height: 540 } });
-    await go('act1_stasis_hold'); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
+    await go('act1_stasis_hold');
+    // the Curator may be in the Hold now ("Don't move"): his beat holds input until its lines are said
+    await g.p.waitForTimeout(1200); for (let i = 0; i < 50 && await g.p.evaluate(() => window.__engine.isTalking()); i++) await g.p.waitForTimeout(300);
+    await L.dismiss(g); await U('empty_sample_jar', 'pod_drainage_channel'); await U('grappling_line', 'platform_gap'); await shot('14_stasis_rigged');
     await A('hand', 'gap_grappling_line'); await g.p.waitForTimeout(6000); await shot('14b_stasis_ledge');
     await A('look', 'cataloguer_robot'); view = 'act1_cataloguer_closeup'; await shot('15_cataloguer_closeup'); await lookAll(view);
     // 9. Terminal + override
@@ -92,7 +95,7 @@ const SKIP = new Set(['lab_startup_display', 'security_console', 'cataloguer_rob
     await go('act1_security_hub'); await shot('16_security_override_armed'); await A('look', 'hub_override_button'); await A('hand', 'hub_override_button');
     await g.p.waitForTimeout(6000); await L.dismiss(g);   // the override's set piece holds input while its beats play
     // 10. Vents
-    await go('act1_containment_corridor'); rec('alarm', 'corridor', await L.waitLine(g, /The vent, now\./)); await L.dismiss(g); await g.p.waitForTimeout(1500); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await shot('17_vent_shaft'); await lookAll(view);
+    await go('act1_containment_corridor'); await g.p.waitForTimeout(1500); await L.dismiss(g); await A('move', 'vent_cover_open'); view = 'act1_ventilation_shaft'; await g.p.waitForTimeout(4000); await L.dismiss(g);   // the drop into the shaft plays first await shot('17_vent_shaft'); await lookAll(view);
     await A('hand', 'wall_scratches'); await L.hint(g, 'shaft');
     await A('move', 'nav_act1_vent_entry_to_act1_vent_junction'); view = 'act1_vent_junction'; await shot('18_vent_junction'); await lookAll(view); await L.hint(g, 'junction');
     // the vent maze v6: the shortest route from scripts/vent_maze_v6_grid.json, with the story a player meets on it
