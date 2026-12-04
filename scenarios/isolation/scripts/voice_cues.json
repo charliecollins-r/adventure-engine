@@ -3415,6 +3415,105 @@
           "prompt": "[muffled, distant] ...bowl..."
         }
       ]
+    },
+    "c_cell_door_28": {
+      "text": "\"Nothing, Sergeant.\"",
+      "file": "audio/voice/c_cell_door_28.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_cell_door_28",
+          "prompt": "[quiet, flat, careful] Nothing, Sergeant."
+        }
+      ]
+    },
+    "c_cell_door_29": {
+      "text": "\"That's what I thought.\"",
+      "file": "audio/voice/c_cell_door_29.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "c_cell_door_29",
+          "prompt": "[hard, clipped, smug] That's what I thought."
+        }
+      ]
+    },
+    "c_shoes_face_12": {
+      "text": "\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"",
+      "file": "audio/voice/c_shoes_face_12.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "c_shoes_face_12",
+          "prompt": "[easygoing, friendly, conspiratorial] Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. [chuckles] Nobody on this tier ever asks, so nobody ever says no."
+        }
+      ]
+    },
+    "c_bible_14": {
+      "text": "God's the second word. Even He comes before seven. Again.",
+      "file": "audio/voice/c_bible_14.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_14",
+          "prompt": "[low, dry] God's the second word. [wry] Even He comes before seven. Again."
+        }
+      ]
+    },
+    "c_bible_15": {
+      "text": "Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" Seventh word: planted. PLANTED WATCHES EVERY YARD DAY? No. And no pencil line under it.",
+      "file": "audio/voice/c_bible_15.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_15",
+          "prompt": "[low, reading slowly] Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" [counting] Seventh word: planted. [puzzled, muttering] Planted watches every yard day? [dry] No. And no pencil line under it."
+        }
+      ]
+    },
+    "c_bible_16": {
+      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.",
+      "file": "audio/voice/c_bible_16.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_16",
+          "prompt": "[low, thoughtful] Genesis. Where else would a preacher start? [noticing] Chapter one, verse three has his faint pencil line under it. [quiet] I'll read the verse, then count."
+        }
+      ]
+    },
+    "c_bible_17": {
+      "text": "Revelation 1:3: \"Blessed is he that readeth.\" Seventh word: readeth. Blessed is he that readeth... no line under it. Preacher starts at the beginning.",
+      "file": "audio/voice/c_bible_17.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_17",
+          "prompt": "[low, reading slowly] Revelation 1:3: \"Blessed is he that readeth.\" [counting] Seventh word: readeth. [muttering] Blessed is he that readeth... [dry] no line under it. Preacher starts at the beginning."
+        }
+      ]
+    },
+    "c_bible_18": {
+      "text": "I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+      "file": "audio/voice/c_bible_18.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_18",
+          "prompt": "[low, quiet] I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: [reading slowly] \"And God said, Let there be light: and there was light.\""
+        }
+      ]
+    },
+    "c_bible_19": {
+      "text": "Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+      "file": "audio/voice/c_bible_19.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_bible_19",
+          "prompt": "[low, dry] Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: [reading slowly] \"And God said, Let there be light: and there was light.\""
+        }
+      ]
     }
   }
 }

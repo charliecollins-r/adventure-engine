@@ -33,7 +33,7 @@
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
-        "n": "304",
+        "n": "314",
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
@@ -7804,7 +7804,8 @@
                     {
                       "type": "message",
                       "text": "\"Nothing, Sergeant.\"",
-                      "speaker": "Gus"
+                      "speaker": "Gus",
+                      "voice": "audio/voice/c_cell_door_28.mp3"
                     },
                     {
                       "type": "delay_then",
@@ -7816,7 +7817,8 @@
                           "portrait": {
                             "image": "portraits/kroll_night.png",
                             "name": "Sgt. Kroll"
-                          }
+                          },
+                          "voice": "audio/voice/c_cell_door_29.mp3"
                         },
                         {
                           "type": "play_sound",
@@ -8044,79 +8046,96 @@
           ],
           "then": [
             {
-              "type": "start_hiding",
-              "object": "gus_slot"
-            },
-            {
-              "type": "show_object",
-              "object": "gus_slot"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_slot"
+                  "effects": [
+                    {
+                      "type": "start_hiding",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_body"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "dunleavy_face"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 5,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "bribed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "bribe",
+                      "points": 3
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                      "speaker": "Gus",
+                      "voice": "audio/voice/c_cell_door_19.mp3",
+                      "lock_input": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
-                }
-              ]
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_face"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
-              "type": "show_object",
-              "object": "dunleavy_face"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 5,
-              "effects": [
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                      "portrait": {
+                        "image": "portraits/dunleavy.png",
+                        "name": "Officer Dunleavy"
+                      },
+                      "voice": "audio/voice/c_cell_door_20.mp3"
+                    }
+                  ]
+                },
                 {
-                  "type": "hide_object",
-                  "object": "dunleavy_face"
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-              "speaker": "Gus"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
-              "type": "message",
-              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              },
-              "voice": "audio/voice/c_cell_door_20.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "stamp_book"
-            },
-            {
-              "type": "set_flag",
-              "flag": "bribed",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "bribe",
-              "points": 3
+              ],
+              "in_view": false
             }
           ]
         },
@@ -8907,7 +8926,8 @@
                           "portrait": {
                             "image": "portraits/shoes.png",
                             "name": "Shoes"
-                          }
+                          },
+                          "voice": "audio/voice/c_shoes_face_12.mp3"
                         }
                       ],
                       "else": [
@@ -13523,7 +13543,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\""
+              "text": "Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+              "voice": "audio/voice/c_bible_19.mp3"
             }
           ]
         },
@@ -13572,7 +13593,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\""
+              "text": "I open it at the first page. Genesis 1:3, with Preacher's pencil line under it: \"And God said, Let there be light: and there was light.\"",
+              "voice": "audio/voice/c_bible_18.mp3"
             }
           ]
         },
@@ -13834,7 +13856,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "God's the second word. Even He comes before seven. Again."
+                      "text": "God's the second word. Even He comes before seven. Again.",
+                      "voice": "audio/voice/c_bible_14.mp3"
                     }
                   ]
                 }
@@ -13862,7 +13885,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" Seventh word: planted. PLANTED WATCHES EVERY YARD DAY? No. And no pencil line under it."
+                      "text": "Psalm 1:3: \"And he shall be like a tree planted by the rivers.\" Seventh word: planted. PLANTED WATCHES EVERY YARD DAY? No. And no pencil line under it.",
+                      "voice": "audio/voice/c_bible_15.mp3"
                     }
                   ]
                 },
@@ -13871,7 +13895,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count."
+                      "text": "Genesis. Where else would a preacher start? Chapter one, verse three has his faint pencil line under it. I'll read the verse, then count.",
+                      "voice": "audio/voice/c_bible_16.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -13885,7 +13910,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Revelation 1:3: \"Blessed is he that readeth.\" Seventh word: readeth. Blessed is he that readeth... no line under it. Preacher starts at the beginning."
+                      "text": "Revelation 1:3: \"Blessed is he that readeth.\" Seventh word: readeth. Blessed is he that readeth... no line under it. Preacher starts at the beginning.",
+                      "voice": "audio/voice/c_bible_17.mp3"
                     }
                   ]
                 }
