@@ -6207,8 +6207,7 @@
                         {
                           "type": "message",
                           "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                          "voice": "audio/voice/door_look.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/door_look.mp3"
                         }
                       ]
                     },
@@ -6277,8 +6276,7 @@
                         {
                           "type": "message",
                           "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                          "voice": "audio/voice/door_look.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/door_look.mp3"
                         }
                       ]
                     },
@@ -6352,8 +6350,7 @@
                         {
                           "type": "message",
                           "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                          "voice": "audio/voice/door_look.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/door_look.mp3"
                         }
                       ]
                     },
@@ -6412,8 +6409,7 @@
                         {
                           "type": "message",
                           "text": "Half an inch of riveted steel. A wired-glass window, a food slot, and a gap underneath you could slide a letter through. Or a line.",
-                          "voice": "audio/voice/door_look.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/door_look.mp3"
                         }
                       ]
                     },
@@ -8096,8 +8092,7 @@
                         "image": "portraits/kroll.png",
                         "name": "Sgt. Kroll"
                       },
-                      "voice": "audio/voice/c_cell_door_18.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_cell_door_18.mp3"
                     }
                   ]
                 },
@@ -8191,8 +8186,7 @@
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
                       "speaker": "Gus",
-                      "voice": "audio/voice/c_cell_door_19.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -8304,8 +8298,7 @@
                         "image": "portraits/dunleavy.png",
                         "name": "Officer Dunleavy"
                       },
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_cell_door_21.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -8321,8 +8314,7 @@
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
                       "speaker": "Gus",
-                      "voice": "audio/voice/c_cell_door_21b.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
                 },
@@ -8535,8 +8527,7 @@
                     {
                       "type": "message",
                       "text": "Through the wired glass: Shoes, grinning, with his cart.",
-                      "voice": "audio/voice/c_door_window_1.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_door_window_1.mp3"
                     }
                   ]
                 },
@@ -8682,8 +8673,7 @@
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       },
-                      "voice": "audio/voice/c_shoes_face_1.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_shoes_face_1.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -8699,8 +8689,7 @@
                       "type": "message",
                       "text": "\"I owe you a saxophone, Shoes.\"",
                       "speaker": "Gus",
-                      "voice": "audio/voice/c_shoes_face_2.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_shoes_face_2.mp3"
                     }
                   ]
                 },
@@ -8956,8 +8945,7 @@
                                 "image": "portraits/shoes.png",
                                 "name": "Shoes"
                               },
-                              "voice": "audio/voice/c_food_slot_4.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/c_food_slot_4.mp3"
                             },
                             {
                               "type": "play_sound",
@@ -9108,8 +9096,7 @@
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       },
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_food_slot_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -9191,8 +9178,7 @@
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
                       },
-                      "voice": "audio/voice/c_shoes_face_10.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_shoes_face_10.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -9800,7 +9786,6 @@
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
                       "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true,
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -10133,8 +10118,7 @@
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
-                      "voice": "audio/voice/c_door_gap_4.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_door_gap_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -10209,8 +10193,7 @@
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
-                      "voice": "audio/voice/c_door_gap_4.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_door_gap_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -10504,8 +10487,7 @@
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
-                      "voice": "audio/voice/c_door_gap_4.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_door_gap_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -10759,8 +10741,7 @@
                         {
                           "type": "message",
                           "text": "I set the grille back in its hole.",
-                          "voice": "audio/voice/c_bunk_2.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/c_bunk_2.mp3"
                         },
                         {
                           "type": "set_state",
@@ -11181,8 +11162,7 @@
                                 {
                                   "type": "message",
                                   "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                  "voice": "audio/voice/c_bunk_8.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_bunk_8.mp3"
                                 }
                               ]
                             },
@@ -11680,8 +11660,7 @@
                                             {
                                               "type": "message",
                                               "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
-                                              "voice": "audio/voice/c_bunk_18.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
                                         }
@@ -11694,8 +11673,7 @@
                                         {
                                           "type": "message",
                                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
-                                          "voice": "audio/voice/c_bunk_19.mp3",
-                                          "lock_input": true
+                                          "voice": "audio/voice/c_bunk_19.mp3"
                                         }
                                       ]
                                     },
@@ -11710,8 +11688,7 @@
                                             "image": "portraits/kroll.png",
                                             "name": "Sgt. Kroll"
                                           },
-                                          "voice": "audio/voice/c_bunk_20.mp3",
-                                          "lock_input": true
+                                          "voice": "audio/voice/c_bunk_20.mp3"
                                         }
                                       ]
                                     },
@@ -11819,8 +11796,7 @@
                                             {
                                               "type": "message",
                                               "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                              "voice": "audio/voice/c_bunk_15.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_15.mp3"
                                             }
                                           ]
                                         }
@@ -11844,8 +11820,7 @@
                                             {
                                               "type": "message",
                                               "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
-                                              "voice": "audio/voice/c_bunk_17.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_17.mp3"
                                             }
                                           ]
                                         }
@@ -12236,8 +12211,7 @@
                         {
                           "type": "message",
                           "text": "I set the grille back in its hole.",
-                          "voice": "audio/voice/c_bunk_2.mp3",
-                          "lock_input": true
+                          "voice": "audio/voice/c_bunk_2.mp3"
                         },
                         {
                           "type": "set_state",
@@ -12593,8 +12567,7 @@
                                 {
                                   "type": "message",
                                   "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                  "voice": "audio/voice/c_bunk_8.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_bunk_8.mp3"
                                 }
                               ]
                             },
@@ -13092,8 +13065,7 @@
                                             {
                                               "type": "message",
                                               "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
-                                              "voice": "audio/voice/c_bunk_18.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_18.mp3"
                                             }
                                           ]
                                         }
@@ -13106,8 +13078,7 @@
                                         {
                                           "type": "message",
                                           "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
-                                          "voice": "audio/voice/c_bunk_19.mp3",
-                                          "lock_input": true
+                                          "voice": "audio/voice/c_bunk_19.mp3"
                                         }
                                       ]
                                     },
@@ -13122,8 +13093,7 @@
                                             "image": "portraits/kroll.png",
                                             "name": "Sgt. Kroll"
                                           },
-                                          "voice": "audio/voice/c_bunk_20.mp3",
-                                          "lock_input": true
+                                          "voice": "audio/voice/c_bunk_20.mp3"
                                         }
                                       ]
                                     },
@@ -13231,8 +13201,7 @@
                                             {
                                               "type": "message",
                                               "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
-                                              "voice": "audio/voice/c_bunk_15.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_15.mp3"
                                             }
                                           ]
                                         }
@@ -13256,8 +13225,7 @@
                                             {
                                               "type": "message",
                                               "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
-                                              "voice": "audio/voice/c_bunk_17.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_bunk_17.mp3"
                                             }
                                           ]
                                         }
@@ -13505,8 +13473,7 @@
                     {
                       "type": "message",
                       "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
-                      "voice": "audio/voice/window_look.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/window_look.mp3"
                     }
                   ]
                 },
@@ -13562,8 +13529,7 @@
                     {
                       "type": "message",
                       "text": "A window exactly four inches wide. Sky, a strip of it. Somewhere past that: a marsh, a river, and Danny, who writes every month to say sorry. I never write back.",
-                      "voice": "audio/voice/window_look.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/window_look.mp3"
                     }
                   ]
                 },
@@ -13836,8 +13802,7 @@
                             {
                               "type": "message",
                               "text": "Bird. Then the next group, and the next, each verse with Preacher's faint pencil line under it. Twenty minutes of counting, and the kite reads:",
-                              "voice": "audio/voice/kite_decode.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/kite_decode.mp3"
                             }
                           ]
                         },
@@ -13849,8 +13814,7 @@
                               "type": "message",
                               "text": "\"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\"",
                               "journal": true,
-                              "voice": "audio/voice/kite_text.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/kite_text.mp3"
                             }
                           ]
                         },
@@ -13861,8 +13825,7 @@
                             {
                               "type": "message",
                               "text": "A bird that flies on cue isn't a bird: somebody outside has a toy. The watcher's a camera, I'd bet. The guard's a guard. And Preacher has a plan.",
-                              "voice": "audio/voice/kite_think.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/kite_think.mp3"
                             }
                           ]
                         },
@@ -13987,8 +13950,7 @@
                             {
                               "type": "message",
                               "text": "Light. I count out the rest, slower, and get:",
-                              "voice": "audio/voice/c_bible_10.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/c_bible_10.mp3"
                             }
                           ]
                         },
@@ -14000,8 +13962,7 @@
                               "type": "message",
                               "text": "\"BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.\"",
                               "journal": true,
-                              "voice": "audio/voice/c_bible_11.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/c_bible_11.mp3"
                             }
                           ]
                         },
@@ -14223,8 +14184,7 @@
                       "type": "message",
                       "text": "\"Pawn to king four.\"",
                       "speaker": "Gus",
-                      "voice": "audio/voice/c_chess_set_5.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_chess_set_5.mp3"
                     }
                   ]
                 },
@@ -15795,8 +15755,7 @@
                     {
                       "type": "message",
                       "text": "I set the teeth on a bolt and draw once. It rings like a dinner bell. I freeze. Down the tier, a chair scrapes... then nothing.",
-                      "voice": "audio/voice/c_vent_grille_27.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_vent_grille_27.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -16431,8 +16390,7 @@
                     {
                       "type": "message",
                       "text": "I put my head down to the dry bowl. \"Hello? Anybody down there?\"",
-                      "voice": "audio/voice/pipe_hello.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/pipe_hello.mp3"
                     }
                   ]
                 },
@@ -16447,8 +16405,7 @@
                         "image": "portraits/preacher.png",
                         "name": "Preacher"
                       },
-                      "voice": "audio/voice/pipe_preacher_1.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/pipe_preacher_1.mp3"
                     }
                   ]
                 },
@@ -16463,8 +16420,7 @@
                         "image": "portraits/preacher.png",
                         "name": "Preacher"
                       },
-                      "voice": "audio/voice/pipe_preacher_2.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/pipe_preacher_2.mp3"
                     }
                   ]
                 },
@@ -16476,7 +16432,6 @@
                       "type": "message",
                       "text": "\"I need out, Preacher.\"",
                       "voice": "audio/voice/pipe_gus_3.mp3",
-                      "lock_input": true,
                       "speaker": "Gus"
                     }
                   ]
@@ -16601,8 +16556,7 @@
                                                 "image": "portraits/preacher.png",
                                                 "name": "Preacher"
                                               },
-                                              "voice": "audio/voice/c_toilet_12.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_toilet_12.mp3"
                                             }
                                           ]
                                         },
@@ -16650,8 +16604,7 @@
                                                 "image": "portraits/preacher.png",
                                                 "name": "Preacher"
                                               },
-                                              "voice": "audio/voice/c_toilet_14.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_toilet_14.mp3"
                                             }
                                           ]
                                         },
@@ -16666,8 +16619,7 @@
                                                 "image": "portraits/preacher.png",
                                                 "name": "Preacher"
                                               },
-                                              "voice": "audio/voice/c_toilet_14b.mp3",
-                                              "lock_input": true
+                                              "voice": "audio/voice/c_toilet_14b.mp3"
                                             }
                                           ]
                                         },
@@ -16771,8 +16723,7 @@
                                     "image": "portraits/preacher.png",
                                     "name": "Preacher"
                                   },
-                                  "voice": "audio/voice/c_toilet_16.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_toilet_16.mp3"
                                 }
                               ]
                             },
@@ -16787,8 +16738,7 @@
                                     "image": "portraits/preacher.png",
                                     "name": "Preacher"
                                   },
-                                  "voice": "audio/voice/c_toilet_17.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_toilet_17.mp3"
                                 }
                               ]
                             },
@@ -16799,8 +16749,7 @@
                                 {
                                   "type": "message",
                                   "text": "I pocket it.",
-                                  "voice": "audio/voice/c_toilet_17b.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_toilet_17b.mp3"
                                 }
                               ]
                             },
@@ -16850,8 +16799,7 @@
                                     "image": "portraits/preacher.png",
                                     "name": "Preacher"
                                   },
-                                  "voice": "audio/voice/c_toilet_16.mp3",
-                                  "lock_input": true
+                                  "voice": "audio/voice/c_toilet_16.mp3"
                                 }
                               ]
                             },
@@ -17068,8 +17016,7 @@
                                                         "image": "portraits/preacher.png",
                                                         "name": "Preacher"
                                                       },
-                                                      "voice": "audio/voice/c_toilet_25.mp3",
-                                                      "lock_input": true
+                                                      "voice": "audio/voice/c_toilet_25.mp3"
                                                     }
                                                   ]
                                                 },
@@ -17132,8 +17079,7 @@
                                 "image": "portraits/preacher.png",
                                 "name": "Preacher"
                               },
-                              "voice": "audio/voice/cell_1.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/cell_1.mp3"
                             }
                           ]
                         },
@@ -17179,8 +17125,7 @@
                                 "image": "portraits/preacher.png",
                                 "name": "Preacher"
                               },
-                              "voice": "audio/voice/c_toilet_27.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/c_toilet_27.mp3"
                             }
                           ]
                         },
@@ -17254,8 +17199,7 @@
                                 "image": "portraits/preacher.png",
                                 "name": "Preacher"
                               },
-                              "voice": "audio/voice/c_toilet_30.mp3",
-                              "lock_input": true
+                              "voice": "audio/voice/c_toilet_30.mp3"
                             }
                           ]
                         },
@@ -17834,8 +17778,7 @@
                       "type": "message",
                       "text": "\"Hello?\"",
                       "speaker": "Gus",
-                      "voice": "audio/voice/c_left_wall_2.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/c_left_wall_2.mp3"
                     }
                   ]
                 },
@@ -21689,8 +21632,7 @@
                     {
                       "type": "message",
                       "text": "The blade bites into rust. Ten minutes, and the padlock's shackle drops into the dark with a clank. The gate groans open.",
-                      "voice": "audio/voice/r_left_gate_3.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/r_left_gate_3.mp3"
                     },
                     {
                       "type": "set_state",
@@ -22574,7 +22516,6 @@
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
                       "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true,
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"
@@ -24683,7 +24624,6 @@
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
                       "voice": "audio/voice/c_food_slot_4.mp3",
-                      "lock_input": true,
                       "portrait": {
                         "image": "portraits/shoes.png",
                         "name": "Shoes"

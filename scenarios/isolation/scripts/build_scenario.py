@@ -2001,8 +2001,8 @@ def _chain(effects):
                     f"a branch with several voiced lines inside a talk: {[x.get('text', '')[:40] for x in br]}"
     clash = _writes(deeds, set()) & _reads(later, set())
     assert not clash, f"a deed in this talk changes what a later line reads: {clash}: {[m['text'][:40] for m in _voiced(effects[voiced[0]])]}"
-    for e in [effects[i] for i in voiced[:-1]]:
-        for m in _voiced(e): m["lock_input"] = True
+    # no lock_input here: a talk is ordinary speech, so a click skips a line and a new action drops the rest (the
+    # engine's skip rules keep every deed); only staged moments set lock_input themselves (the owner, Dec 2026)
     first = now.index(effects[voiced[0]])
     b0 = _beat_of(effects[voiced[0]])
     if b0:
