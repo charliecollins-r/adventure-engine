@@ -391,6 +391,7 @@ PATROLS = [
                 "leave": 5,
                 "path": [[470, 745], [400, 672], [300, 600], [255, 482]],
                 "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. Out of its way, or back into my pod.",
+                "warn_voice": "audio/voice/patrol_warn_stasis_v2.mp3",
                 "safe_when": [F("on_far_ledge")],
                 "nearby_message": "From the Stasis Hold, a hunter drone's hum and the tick of its legs along the walkway.",
                 "nearby_voice": "audio/voice/patrol_near_stasis.mp3",

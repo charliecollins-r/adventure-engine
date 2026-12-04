@@ -219,7 +219,7 @@ corridor_organic_growth = obj("corridor_organic_growth", "Organic Wall Growth",
         I("hand", M("It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."), when=[HAS("pod_glass_shard")]),
         I("talk", M("I murmur to the growth. It pulses back, or it was going to pulse anyway. Hard to tell with a living ship.")),
         I("use_item", [
-            M("I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.", journal=True),
+            M("I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.", journal=True, voice=VO("okafor_scrawl")),
             SF("scrawl_read"),
             SF("growth_cut_open"),
             SCORE("growth_cut_open", 3),

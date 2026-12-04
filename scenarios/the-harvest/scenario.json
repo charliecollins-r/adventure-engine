@@ -26462,7 +26462,8 @@
             {
               "type": "message",
               "text": "I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.",
-              "journal": true
+              "journal": true,
+              "voice": "audio/voice/okafor_scrawl.mp3"
             },
             {
               "type": "set_flag",
@@ -26689,7 +26690,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here."
+              "text": "Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. Not Okafor: he never got this far. Somebody before him, then, and somebody before them. I turn his ring over in my pocket. Day seven is mine, and I'm not stopping here.",
+              "voice": "audio/voice/shaft_bones_okafor.mp3"
             }
           ]
         },
@@ -34244,7 +34246,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Okafor. The name in the lab wall. Day three was as far as he got. His left hand is still curled shut around something."
+              "text": "Okafor. The name in the lab wall. Day three was as far as he got. His left hand is still curled shut around something.",
+              "voice": "audio/voice/okafor_morgue_hand.mp3"
             }
           ]
         },
@@ -34265,7 +34268,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Okafor. The name in the lab wall. Day three was as far as he got. I'll get further. For both of us."
+              "text": "Okafor. The name in the lab wall. Day three was as far as he got. I'll get further. For both of us.",
+              "voice": "audio/voice/okafor_morgue_further.mp3"
             }
           ]
         },
@@ -76364,6 +76368,7 @@
             [255, 482]
           ],
           "warn_message": "A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. Out of its way, or back into my pod.",
+          "warn_voice": "audio/voice/patrol_warn_stasis_v2.mp3",
           "safe_when": [
             {
               "type": "flag_is",
