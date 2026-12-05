@@ -170,7 +170,8 @@ CAT_PURRS = 2.6       # seconds of petting before it runs
 CAT_RUNS_OFF = [
     HIDE("black_cat"),
     SHOW("black_cat_run"),
-    MOVE_OBJ("black_cat_run", [(745, 566), (792, 547)], 1.1, facing="right", hide_at_end=True, fade_out=0.35),
+    # down the floor's right arm and off the bottom-right of the screen (owner, Dec 5 2026)
+    MOVE_OBJ("black_cat_run", [(752, 632), (812, 690), (870, 760)], 1.1, facing="right", hide_at_end=True, fade_out=0.2),
 ]
 
 black_cat = obj("black_cat", "Shadow Cat",
