@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Ruiz and Tank are not cast yet.",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them.",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -3515,14 +3515,3140 @@
         }
       ]
     },
+    "r_win_line": {
+      "text": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.",
+      "file": "audio/voice/r_win_line.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_win_line",
+          "prompt": "[quiet, wondering, a tired smile in it] I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I."
+        }
+      ]
+    },
+    "r_chase_penlight_of_course": {
+      "text": "Of course. The penlight.",
+      "file": "audio/voice/r_chase_penlight_of_course.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_chase_penlight_of_course",
+          "prompt": "[low, dry, relieved] Of course. The penlight."
+        }
+      ]
+    },
+    "r_chase_penlight_fumble": {
+      "text": "I fumble the penlight out of my sock pocket.",
+      "file": "audio/voice/r_chase_penlight_fumble.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_chase_penlight_fumble",
+          "prompt": "[low, fumbling in the dark] I fumble the penlight out of my sock pocket."
+        }
+      ]
+    },
+    "r_chase_dark_black": {
+      "text": "Black. I can't see my own hand. Good thing that sock had a light in it.",
+      "file": "audio/voice/r_chase_dark_black.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_chase_dark_black",
+          "prompt": "[low, dry, in pitch dark] Black. I can't see my own hand. Good thing that sock had a light in it."
+        }
+      ]
+    },
+    "r_mirror_taken": {
+      "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
+      "file": "audio/voice/r_mirror_taken.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_mirror_taken",
+          "prompt": "[low, quick, pleased with himself] Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
+        }
+      ]
+    },
+    "r_mirror_spork_line": {
+      "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
+      "file": "audio/voice/r_mirror_spork_line.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "r_mirror_spork_line",
+          "prompt": "[low, concentrating, under his breath] The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."
+        }
+      ]
+    },
+    "t3_151": {
+      "text": "Iron pipes, sweating, ticking, and roaring now where I opened the boiler return.",
+      "file": "audio/voice/t3_151.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, over the roar] Iron pipes, sweating, ticking, and roaring now where I opened the boiler return.",
+          "end": 5.267
+        }
+      ]
+    },
+    "t3_152": {
+      "text": "Iron pipes, sweating, ticking. Somewhere up there, an old man is flushing for me. Down here, the only racket is whatever these pipes have in them.",
+      "file": "audio/voice/t3_152.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, grateful] Iron pipes, sweating, ticking. Somewhere up there, an old man is flushing for me. Down here, the only racket is whatever these pipes have in them.",
+          "start": 5.267,
+          "end": 15.083
+        }
+      ]
+    },
+    "t3_153": {
+      "text": "Iron pipes, sweating, ticking. Somewhere up there, Preacher's asleep. He's earned it.",
+      "file": "audio/voice/t3_153.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[quiet, warm] Iron pipes, sweating, ticking. Somewhere up there, Preacher's asleep. He's earned it.",
+          "start": 15.083,
+          "end": 21.601
+        }
+      ]
+    },
+    "t3_154": {
+      "text": "Warm. I give them two knocks. Two knocks come back.",
+      "file": "audio/voice/t3_154.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[quiet] Warm. I give them two knocks. Two knocks come back.",
+          "start": 21.601,
+          "end": 25.789
+        }
+      ]
+    },
+    "t3_155": {
+      "text": "\"Thank you, Preacher.\" The pipes gurgle. Close enough.",
+      "file": "audio/voice/t3_155.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[quiet, warm] \"Thank you, Preacher.\" The pipes gurgle. Close enough.",
+          "start": 25.789,
+          "end": 29.56
+        }
+      ]
+    },
+    "t3_156": {
+      "text": "A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
+      "file": "audio/voice/t3_156.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, thinking] A valve wheel, rusted stiff, on a pipe stencilled BOILER RETURN. Open that and this tunnel would scream like a kettle.",
+          "start": 29.56,
+          "end": 37.112
+        }
+      ]
+    },
+    "t3_157": {
+      "text": "The boiler return, wide open and roaring. Under that, nobody hears a thing.",
+      "file": "audio/voice/t3_157.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, satisfied] The boiler return, wide open and roaring. Under that, nobody hears a thing.",
+          "start": 37.112,
+          "end": 42.489
+        }
+      ]
+    },
+    "t3_158": {
+      "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
+      "file": "audio/voice/t3_158.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, straining, then grateful] I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
+          "start": 42.489,
+          "end": 52.543
+        }
+      ]
+    },
+    "t3_159": {
+      "text": "It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.",
+      "file": "audio/voice/t3_159.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[dry] It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.",
+          "start": 52.543,
+          "end": 57.752
+        }
+      ]
+    },
+    "t3_160": {
+      "text": "\"Sing, you old kettle.\" It does.",
+      "file": "audio/voice/t3_160.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, quietly pleased] \"Sing, you old kettle.\" It does.",
+          "start": 57.752,
+          "end": 60.709
+        }
+      ]
+    },
+    "t3_161": {
+      "text": "\"Got any noise in you?\" The pipe ticks, which is a yes.",
+      "file": "audio/voice/t3_161.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[dry] \"Got any noise in you?\" The pipe ticks, which is a yes.",
+          "start": 60.709,
+          "end": 64.479
+        }
+      ]
+    },
+    "t3_162": {
+      "text": "It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw.",
+      "file": "audio/voice/t3_162.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_00_chase",
+          "prompt": "[low, thinking] It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw.",
+          "start": 64.479
+        }
+      ]
+    },
+    "y3_020": {
+      "text": "The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.",
+      "file": "audio/voice/y3_020.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_test_t1",
+          "prompt": "[low, dry] The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point."
+        }
+      ]
+    },
+    "y3_053": {
+      "text": "\"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"",
+      "file": "audio/voice/y3_053.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b3_test_t2",
+          "prompt": "[warm, slow, amused, low through the fence] \"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\""
+        }
+      ]
+    },
+    "s3_074": {
+      "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
+      "file": "audio/voice/s3_074.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_test_t3",
+          "prompt": "[hard, low, incredulous] \"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\""
+        }
+      ]
+    },
+    "t3_163": {
+      "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way.",
+      "file": "audio/voice/t3_163.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[low, hopeful] An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, cold air and the river. Birdie's map has a little sun drawn this way.",
+          "end": 10.962
+        }
+      ]
+    },
+    "t3_164": {
+      "text": "An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river.",
+      "file": "audio/voice/t3_164.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[low] An asylum gate, rust welded to rust, with a padlock as big as my fist. Past it, the brick passage runs down toward cold air and the smell of the river.",
+          "start": 10.962,
+          "end": 21.12
+        }
+      ]
+    },
+    "t3_165": {
+      "text": "Padlocked. The map's little sun is this way.",
+      "file": "audio/voice/t3_165.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[low, dry] Padlocked. The map's little sun is this way.",
+          "start": 21.12,
+          "end": 24.279
+        }
+      ]
+    },
+    "t3_166": {
+      "text": "Padlocked. Past it, cold air and the river.",
+      "file": "audio/voice/t3_166.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[low] Padlocked. Past it, cold air and the river.",
+          "start": 24.279,
+          "end": 28.109
+        }
+      ]
+    },
+    "t3_167": {
+      "text": "The gate hangs open. The passage beyond slopes down toward the river, and the grey light at the end of it is getting stronger.",
+      "file": "audio/voice/t3_167.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[quiet, breathless, hopeful] The gate hangs open. The passage beyond slopes down toward the river, and the grey light at the end of it is getting stronger.",
+          "start": 28.109,
+          "end": 34.782
+        }
+      ]
+    },
+    "t3_168": {
+      "text": "Padlocked. I rattle it. A shower of rust and a very old bat. No give.",
+      "file": "audio/voice/t3_168.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[low, frustrated] Padlocked. I rattle it. A shower of rust and a very old bat. No give.",
+          "start": 34.782,
+          "end": 40.558
+        }
+      ]
+    },
+    "t3_169": {
+      "text": "The gate's padlocked. The padlock's older than my grandfather, and a lot harder to argue with.",
+      "file": "audio/voice/t3_169.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[dry] The gate's padlocked. The padlock's older than my grandfather, and a lot harder to argue with.",
+          "start": 40.558,
+          "end": 45.777
+        }
+      ]
+    },
+    "t3_170": {
+      "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+      "file": "audio/voice/t3_170.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[quiet, warm, a tired smile] I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+          "start": 45.777,
+          "end": 52.488
+        }
+      ]
+    },
+    "t3_171": {
+      "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+      "file": "audio/voice/t3_171.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[quiet, wry] Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+          "start": 52.488,
+          "end": 58.651
+        }
+      ]
+    },
+    "t3_172": {
+      "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+      "file": "audio/voice/t3_172.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_01_chase",
+          "prompt": "[quiet, grim satisfaction] Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+          "start": 58.651
+        }
+      ]
+    },
+    "t3_173": {
+      "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+      "file": "audio/voice/t3_173.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[quiet, determined] First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+          "end": 5.238
+        }
+      ]
+    },
+    "t3_174": {
+      "text": "Rust, a padlock the size of my fist, and brick sloping down beyond. Light doesn't open locks. Steel does.",
+      "file": "audio/voice/t3_174.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[dry] Rust, a padlock the size of my fist, and brick sloping down beyond. Light doesn't open locks. Steel does.",
+          "start": 5.238,
+          "end": 13.088
+        }
+      ]
+    },
+    "t3_175": {
+      "text": "I whisper \"thank you\" to whoever built a tunnel to the river in 1911.",
+      "file": "audio/voice/t3_175.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[whispering, grateful] I whisper \"thank you\" to whoever built a tunnel to the river in 1911.",
+          "start": 13.088,
+          "end": 17.498
+        }
+      ]
+    },
+    "t3_176": {
+      "text": "\"Sleep tight yourself, Sergeant.\"",
+      "file": "audio/voice/t3_176.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[quiet, grim smile] \"Sleep tight yourself, Sergeant.\"",
+          "start": 17.498,
+          "end": 19.675
+        }
+      ]
+    },
+    "t3_177": {
+      "text": "The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.",
+      "file": "audio/voice/t3_177.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[tense, whispering] The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.",
+          "start": 19.675,
+          "end": 30.257
+        }
+      ]
+    },
+    "t3_178": {
+      "text": "Bare, the blade bites my palm. The strip of sheet is still round the other one.",
+      "file": "audio/voice/t3_178.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[wincing, low] Bare, the blade bites my palm. The strip of sheet is still round the other one.",
+          "start": 30.257,
+          "end": 35.112
+        }
+      ]
+    },
+    "t3_179": {
+      "text": "Heat. Hiss. An orange glow and a pressure gauge with its needle well into the red. Birdie's map has a little fire drawn here, and an X through it.",
+      "file": "audio/voice/t3_179.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[low, uneasy] Heat. Hiss. An orange glow and a pressure gauge with its needle well into the red. Birdie's map has a little fire drawn here, and an X through it.",
+          "start": 35.112,
+          "end": 44.307
+        }
+      ]
+    },
+    "t3_180": {
+      "text": "The pipe at the entrance is hot enough to fry an egg. Two eggs.",
+      "file": "audio/voice/t3_180.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[dry] The pipe at the entrance is hot enough to fry an egg. Two eggs.",
+          "start": 44.307,
+          "end": 48.072
+        }
+      ]
+    },
+    "t3_181": {
+      "text": "Two steps in and the heat slaps my face. A valve somewhere ahead coughs like it's clearing its throat. I back out. NO, underlined twice.",
+      "file": "audio/voice/t3_181.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[shaken, low] Two steps in and the heat slaps my face. A valve somewhere ahead coughs like it's clearing its throat. I back out. NO, underlined twice.",
+          "start": 48.072,
+          "end": 57.269
+        }
+      ]
+    },
+    "t3_182": {
+      "text": "The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.",
+      "file": "audio/voice/t3_182.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[dry] The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.",
+          "start": 57.269,
+          "end": 61.798
+        }
+      ]
+    },
+    "t3_183": {
+      "text": "Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map.",
+      "file": "audio/voice/t3_183.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_02_chase",
+          "prompt": "[dry] Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map.",
+          "start": 61.798
+        }
+      ]
+    },
+    "y3_021": {
+      "text": "The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites.",
+      "file": "audio/voice/y3_021.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[low, dry] The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites.",
+          "end": 7.128
+        }
+      ]
+    },
+    "y3_022": {
+      "text": "Dunleavy pats me down and walks me back to the Hole.",
+      "file": "audio/voice/y3_022.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[tired] Dunleavy pats me down and walks me back to the Hole.",
+          "start": 7.128,
+          "end": 10.323
+        }
+      ]
+    },
+    "y3_024": {
+      "text": "Not out here, with the camera on us. Mornings, through the slot.",
+      "file": "audio/voice/y3_024.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[low, under his breath] Not out here, with the camera on us. Mornings, through the slot.",
+          "start": 10.323,
+          "end": 14.325
+        }
+      ]
+    },
+    "y3_025": {
+      "text": "Chain-link across the top of the cage, so nobody climbs out. Or so nothing drops in. Thanks, architects.",
+      "file": "audio/voice/y3_025.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[dry] Chain-link across the top of the cage, so nobody climbs out. Or so nothing drops in. Thanks, architects.",
+          "start": 14.325,
+          "end": 20.88
+        }
+      ]
+    },
+    "y3_026": {
+      "text": "Chain-link and pigeons. Birdie's delivery is down my jumpsuit leg.",
+      "file": "audio/voice/y3_026.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[low, quietly pleased] Chain-link and pigeons. Birdie's delivery is down my jumpsuit leg.",
+          "start": 20.88,
+          "end": 25.296
+        }
+      ]
+    },
+    "y3_027": {
+      "text": "A grey sock lies on the mesh, knotted at the top and bulging. Just out of reach.",
+      "file": "audio/voice/y3_027.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[low, interested] A grey sock lies on the mesh, knotted at the top and bulging. Just out of reach.",
+          "start": 25.296,
+          "end": 30.808
+        }
+      ]
+    },
+    "y3_028": {
+      "text": "I jump. I miss. I'm forty.",
+      "file": "audio/voice/y3_028.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[flat, dry] I jump. I miss. I'm forty.",
+          "start": 30.808,
+          "end": 33.98
+        }
+      ]
+    },
+    "y3_029": {
+      "text": "\"Down here.\" The roof does not oblige.",
+      "file": "audio/voice/y3_029.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[muttering, dry] \"Down here.\" The roof does not oblige.",
+          "start": 33.98,
+          "end": 37.235
+        }
+      ]
+    },
+    "y3_030": {
+      "text": "The line goes up through the mesh fine, but it just slides off the sock. It needs a hook.",
+      "file": "audio/voice/y3_030.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[low, thinking] The line goes up through the mesh fine, but it just slides off the sock. It needs a hook.",
+          "start": 37.235,
+          "end": 42.325
+        }
+      ]
+    },
+    "y3_031": {
+      "text": "I can't reach it with a spork. If I tied it to a line, though...",
+      "file": "audio/voice/y3_031.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[thinking] I can't reach it with a spork. If I tied it to a line, though...",
+          "start": 42.325,
+          "end": 46.423
+        }
+      ]
+    },
+    "y3_032": {
+      "text": "Nothing up there but sky and pigeons.",
+      "file": "audio/voice/y3_032.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[flat] Nothing up there but sky and pigeons.",
+          "start": 46.423,
+          "end": 48.94
+        }
+      ]
+    },
+    "y3_033": {
+      "text": "I angle it up through the mesh. Sky, pigeon, sky. It's the trees that need talking to.",
+      "file": "audio/voice/y3_033.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[dry] I angle it up through the mesh. Sky, pigeon, sky. It's the trees that need talking to.",
+          "start": 48.94,
+          "end": 55.064
+        }
+      ]
+    },
+    "y3_034": {
+      "text": "Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.",
+      "file": "audio/voice/y3_034.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[quiet, longing] Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.",
+          "start": 55.064,
+          "end": 63.666
+        }
+      ]
+    },
+    "y3_035": {
+      "text": "It's a quarter mile away and there's a wall in between. I can wave.",
+      "file": "audio/voice/y3_035.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_03_yard",
+          "prompt": "[dry] It's a quarter mile away and there's a wall in between. I can wave.",
+          "start": 63.666
+        }
+      ]
+    },
+    "y3_036": {
+      "text": "I whistle. A heron takes off. That's not who I meant.",
+      "file": "audio/voice/y3_036.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[dry, amused] I whistle. A heron takes off. That's not who I meant.",
+          "end": 4.652
+        }
+      ]
+    },
+    "y3_037": {
+      "text": "Not with Dunleavy watching me like a dog he's been told bites. He's got to be looking somewhere else.",
+      "file": "audio/voice/y3_037.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low, under his breath] Not with Dunleavy watching me like a dog he's been told bites. He's got to be looking somewhere else.",
+          "start": 4.652,
+          "end": 10.581
+        }
+      ]
+    },
+    "y3_038": {
+      "text": "Flash at who? Nobody out there knows to look. Not yet. I need to get word out first.",
+      "file": "audio/voice/y3_038.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low] Flash at who? Nobody out there knows to look. Not yet. I need to get word out first.",
+          "start": 10.581,
+          "end": 16.846
+        }
+      ]
+    },
+    "y3_039": {
+      "text": "Preacher's answer is still a strip of numbers in my pocket. Read it first, then start flashing things at trees.",
+      "file": "audio/voice/y3_039.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low, dry] Preacher's answer is still a strip of numbers in my pocket. Read it first, then start flashing things at trees.",
+          "start": 16.846,
+          "end": 23.325
+        }
+      ]
+    },
+    "y3_040": {
+      "text": "Birdie's done his part. No sense lighting up the yard twice.",
+      "file": "audio/voice/y3_040.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low, dry] Birdie's done his part. No sense lighting up the yard twice.",
+          "start": 23.325,
+          "end": 26.987
+        }
+      ]
+    },
+    "y3_041": {
+      "text": "I've signalled. Now the sock's up there on the roof, waiting.",
+      "file": "audio/voice/y3_041.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low] I've signalled. Now the sock's up there on the roof, waiting.",
+          "start": 26.987,
+          "end": 30.723
+        }
+      ]
+    },
+    "y3_042": {
+      "text": "Something flashed back from the pines. Now I wait.",
+      "file": "audio/voice/y3_042.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[quiet, hopeful] Something flashed back from the pines. Now I wait.",
+          "start": 30.723,
+          "end": 34.23
+        }
+      ]
+    },
+    "y3_043": {
+      "text": "I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear like a man with nothing to hide. Wait for it to look at the wall.",
+      "file": "audio/voice/y3_043.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[tense, low, then casual] I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear like a man with nothing to hide. Wait for it to look at the wall.",
+          "start": 34.23,
+          "end": 43.39
+        }
+      ]
+    },
+    "y3_044": {
+      "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted grey sock lands on the mesh roof.",
+      "file": "audio/voice/y3_044.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[quiet, awed] A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted grey sock lands on the mesh roof.",
+          "start": 43.39,
+          "end": 54.455
+        }
+      ]
+    },
+    "y3_045": {
+      "text": "Right now it's pointed straight at me. Whatever I do next, I don't do it now.",
+      "file": "audio/voice/y3_045.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low, tense] Right now it's pointed straight at me. Whatever I do next, I don't do it now.",
+          "start": 54.455,
+          "end": 59.561
+        }
+      ]
+    },
+    "y3_046": {
+      "text": "Toward me, hold, away to the wall. All day.",
+      "file": "audio/voice/y3_046.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[low, counting] Toward me, hold, away to the wall. All day.",
+          "start": 59.561,
+          "end": 63.812
+        }
+      ]
+    },
+    "y3_047": {
+      "text": "It's outside the cage and up a pole. Which is the whole idea.",
+      "file": "audio/voice/y3_047.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_04_yard",
+          "prompt": "[dry] It's outside the cage and up a pole. Which is the whole idea.",
+          "start": 63.812
+        }
+      ]
+    },
+    "y3_048": {
+      "text": "\"Morning, camera.\" It whirs. That's either hello or a report.",
+      "file": "audio/voice/y3_048.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[dry, amused] \"Morning, camera.\" It whirs. That's either hello or a report.",
+          "end": 5.252
+        }
+      ]
+    },
+    "y3_049": {
+      "text": "Flash the camera? That's how you lose a yard. The pines are where the mirror talks.",
+      "file": "audio/voice/y3_049.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[low, dry] Flash the camera? That's how you lose a yard. The pines are where the mirror talks.",
+          "start": 5.252,
+          "end": 11.065
+        }
+      ]
+    },
+    "y3_050": {
+      "text": "Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.",
+      "file": "audio/voice/y3_050.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[quiet, warm] Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.",
+          "start": 11.065,
+          "end": 20.174
+        }
+      ]
+    },
+    "y3_051": {
+      "text": "An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.",
+      "file": "audio/voice/y3_051.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[quiet, curious] An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.",
+          "start": 20.174,
+          "end": 29.063
+        }
+      ]
+    },
+    "y3_052": {
+      "text": "I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.",
+      "file": "audio/voice/y3_052.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[quiet, moved] I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.",
+          "start": 29.063,
+          "end": 34.757
+        }
+      ]
+    },
+    "y3_056": {
+      "text": "A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.",
+      "file": "audio/voice/y3_056.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[dry] A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.",
+          "start": 34.757,
+          "end": 40.383
+        }
+      ]
+    },
+    "y3_057": {
+      "text": "Welded shut. And full of cigarette butts.",
+      "file": "audio/voice/y3_057.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[flat] Welded shut. And full of cigarette butts.",
+          "start": 40.383,
+          "end": 43.473
+        }
+      ]
+    },
+    "y3_058": {
+      "text": "\"Anybody down there?\" A rat's echo says no.",
+      "file": "audio/voice/y3_058.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[dry] \"Anybody down there?\" A rat's echo says no.",
+          "start": 43.473,
+          "end": 46.825
+        }
+      ]
+    },
+    "y3_059": {
+      "text": "A dandelion, growing out of a crack in the concrete. Doing time like the rest of us, and blooming anyway.",
+      "file": "audio/voice/y3_059.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[quiet, warm] A dandelion, growing out of a crack in the concrete. Doing time like the rest of us, and blooming anyway.",
+          "start": 46.825,
+          "end": 52.898
+        }
+      ]
+    },
+    "y3_060": {
+      "text": "I leave it be. It's the only other thing up here that grew where it wasn't supposed to.",
+      "file": "audio/voice/y3_060.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[quiet, gentle] I leave it be. It's the only other thing up here that grew where it wasn't supposed to.",
+          "start": 52.898,
+          "end": 57.393
+        }
+      ]
+    },
+    "y3_061": {
+      "text": "\"Keep going, kid.\"",
+      "file": "audio/voice/y3_061.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[soft] \"Keep going, kid.\"",
+          "start": 57.393,
+          "end": 58.663
+        }
+      ]
+    },
+    "y3_062": {
+      "text": "A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.",
+      "file": "audio/voice/y3_062.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[dry] A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.",
+          "start": 58.663,
+          "end": 66.831
+        }
+      ]
+    },
+    "y3_063": {
+      "text": "I dribble it. It goes \"fwump\" and stays on the floor.",
+      "file": "audio/voice/y3_063.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_05_yard",
+          "prompt": "[dry, deadpan] I dribble it. It goes \"fwump\" and stays on the floor.",
+          "start": 66.831
+        }
+      ]
+    },
+    "y3_064": {
+      "text": "\"Nice dribble,\" I tell it. It does not dribble.",
+      "file": "audio/voice/y3_064.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[deadpan] \"Nice dribble,\" I tell it. It does not dribble.",
+          "end": 3.781
+        }
+      ]
+    },
+    "y3_065": {
+      "text": "A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.",
+      "file": "audio/voice/y3_065.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[low, pleased] A grey tube sock, knotted and bulging, lying on the mesh. Birdie's delivery.",
+          "start": 3.781,
+          "end": 9.859
+        }
+      ]
+    },
+    "y3_066": {
+      "text": "I jump. I miss. Forty-year-old knees file a complaint.",
+      "file": "audio/voice/y3_066.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[dry, rueful] I jump. I miss. Forty-year-old knees file a complaint.",
+          "start": 9.859,
+          "end": 14.142
+        }
+      ]
+    },
+    "y3_067": {
+      "text": "\"Come to Papa.\" It does not.",
+      "file": "audio/voice/y3_067.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[coaxing, dry] \"Come to Papa.\" It does not.",
+          "start": 14.142,
+          "end": 16.872
+        }
+      ]
+    },
+    "y3_068": {
+      "text": "A black quadcopter, buzzing like a wasp. Birdie's bird.",
+      "file": "audio/voice/y3_068.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[quiet, awed] A black quadcopter, buzzing like a wasp. Birdie's bird.",
+          "start": 16.872,
+          "end": 21.349
+        }
+      ]
+    },
+    "y3_069": {
+      "text": "Gone before I can even reach up.",
+      "file": "audio/voice/y3_069.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[quiet] Gone before I can even reach up.",
+          "start": 21.349,
+          "end": 23.357
+        }
+      ]
+    },
+    "y3_070": {
+      "text": "\"Thank you!\" I whisper. It's already going.",
+      "file": "audio/voice/y3_070.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[whispering] \"Thank you!\" I whisper. It's already going.",
+          "start": 23.357,
+          "end": 26.756
+        }
+      ]
+    },
+    "y3_072": {
+      "text": "Dunleavy locks the gate behind me and leans on the fence outside, watching.",
+      "file": "audio/voice/y3_072.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_06_yard",
+          "prompt": "[low] Dunleavy locks the gate behind me and leans on the fence outside, watching.",
+          "start": 26.756
+        }
+      ]
+    },
+    "s3_073": {
+      "text": "Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.",
+      "file": "audio/voice/s3_073.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[low, quiet] Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open.",
+          "end": 7.516
+        }
+      ]
+    },
+    "s3_076": {
+      "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+      "file": "audio/voice/s3_076.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[low, thinking] Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way.",
+          "start": 7.516,
+          "end": 13.421
+        }
+      ]
+    },
+    "s3_077": {
+      "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way.",
+      "file": "audio/voice/s3_077.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[low, quiet] I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way.",
+          "start": 13.421,
+          "end": 19.291
+        }
+      ]
+    },
+    "s3_079": {
+      "text": "Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.",
+      "file": "audio/voice/s3_079.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[low, dry] Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.",
+          "start": 19.291,
+          "end": 25.026
+        }
+      ]
+    },
+    "s3_080": {
+      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+      "file": "audio/voice/s3_080.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[tired] Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+          "start": 25.026,
+          "end": 29.807
+        }
+      ]
+    },
+    "s3_082": {
+      "text": "With Kroll standing right beside him? Not a chance.",
+      "file": "audio/voice/s3_082.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[low, dry] With Kroll standing right beside him? Not a chance.",
+          "start": 29.807,
+          "end": 33.164
+        }
+      ]
+    },
+    "s3_083": {
+      "text": "A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles.",
+      "file": "audio/voice/s3_083.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[dry] A push-button shower: thirty seconds of water per push, either boiling or freezing, never anything in between. Steam rolls off the tiles.",
+          "start": 33.164,
+          "end": 41.814
+        }
+      ]
+    },
+    "s3_084": {
+      "text": "I push the button. Thirty seconds of scalding rain. I'm cleaner than I've been in a week, and twice as pink.",
+      "file": "audio/voice/s3_084.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[dry, pleased] I push the button. Thirty seconds of scalding rain. I'm cleaner than I've been in a week, and twice as pink.",
+          "start": 41.814,
+          "end": 48.248
+        }
+      ]
+    },
+    "s3_085": {
+      "text": "I sing in the shower. \"Jailhouse Rock.\" Kroll bangs the bars. Critics.",
+      "file": "audio/voice/s3_085.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[dry, amused] I sing in the shower. \"Jailhouse Rock.\" Kroll bangs the bars. Critics.",
+          "start": 48.248,
+          "end": 53.748
+        }
+      ]
+    },
+    "s3_086": {
+      "text": "A drain. Clean, now. You're welcome, Blackmarsh.",
+      "file": "audio/voice/s3_086.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[dry] A drain. Clean, now. You're welcome, Blackmarsh.",
+          "start": 53.748,
+          "end": 57.024
+        }
+      ]
+    },
+    "s3_087": {
+      "text": "A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet.",
+      "file": "audio/voice/s3_087.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[disgusted, dry] A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet.",
+          "start": 57.024,
+          "end": 63.855
+        }
+      ]
+    },
+    "s3_088": {
+      "text": "Once was enough. Once was more than enough.",
+      "file": "audio/voice/s3_088.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_07_showers",
+          "prompt": "[queasy, dry] Once was enough. Once was more than enough.",
+          "start": 63.855
+        }
+      ]
+    },
+    "s3_089": {
+      "text": "I am not talking to a drain. I have standards. They're low, but I have them.",
+      "file": "audio/voice/s3_089.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[dry] I am not talking to a drain. I have standards. They're low, but I have them.",
+          "end": 5.521
+        }
+      ]
+    },
+    "s3_090": {
+      "text": "A steel soap dish, and in it a fresh bar of soap.",
+      "file": "audio/voice/s3_090.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[low] A steel soap dish, and in it a fresh bar of soap.",
+          "start": 5.521,
+          "end": 9.602
+        }
+      ]
+    },
+    "s3_091": {
+      "text": "Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.",
+      "file": "audio/voice/s3_091.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[dry] Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.",
+          "start": 9.602,
+          "end": 15.705
+        }
+      ]
+    },
+    "s3_092": {
+      "text": "An empty soap dish. Shoes will fill it again on Thursday.",
+      "file": "audio/voice/s3_092.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[low] An empty soap dish. Shoes will fill it again on Thursday.",
+          "start": 15.705,
+          "end": 19.705
+        }
+      ]
+    },
+    "s3_093": {
+      "text": "Empty. Even the soap got out.",
+      "file": "audio/voice/s3_093.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[deadpan] Empty. Even the soap got out.",
+          "start": 19.705,
+          "end": 22.3
+        }
+      ]
+    },
+    "s3_094": {
+      "text": "I've got nothing to say to a dish. It's got nothing to say back. We understand each other.",
+      "file": "audio/voice/s3_094.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[deadpan] I've got nothing to say to a dish. It's got nothing to say back. We understand each other.",
+          "start": 22.3,
+          "end": 27.315
+        }
+      ]
+    },
+    "s3_095": {
+      "text": "A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.",
+      "file": "audio/voice/s3_095.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[low] A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.",
+          "start": 27.315,
+          "end": 32.699
+        }
+      ]
+    },
+    "s3_096": {
+      "text": "\"Don't drop the... no. Not doing that joke.\"",
+      "file": "audio/voice/s3_096.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[dry, catching himself] \"Don't drop the... no. Not doing that joke.\"",
+          "start": 32.699,
+          "end": 35.797
+        }
+      ]
+    },
+    "s3_097": {
+      "text": "One screw holds it. My fingernails won't turn it. I need something flat and stiff.",
+      "file": "audio/voice/s3_097.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[low, thinking] One screw holds it. My fingernails won't turn it. I need something flat and stiff.",
+          "start": 35.797,
+          "end": 41.536
+        }
+      ]
+    },
+    "s3_098": {
+      "text": "\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.",
+      "file": "audio/voice/s3_098.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[dry, amused] \"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.",
+          "start": 41.536,
+          "end": 46.315
+        }
+      ]
+    },
+    "s3_099": {
+      "text": "The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver.",
+      "file": "audio/voice/s3_099.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[thinking] The spork's too flimsy straight. If it were folded double, it'd make a decent screwdriver.",
+          "start": 46.315,
+          "end": 51.511
+        }
+      ]
+    },
+    "s3_100": {
+      "text": "That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet.",
+      "file": "audio/voice/s3_100.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[low, wary] That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet.",
+          "start": 51.511,
+          "end": 59.071
+        }
+      ]
+    },
+    "s3_101": {
+      "text": "A pale square of tile and four screw holes where the mirror used to hang. Nobody looks at a wall in a shower. I'm counting on it.",
+      "file": "audio/voice/s3_101.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[quiet, pleased] A pale square of tile and four screw holes where the mirror used to hang. Nobody looks at a wall in a shower. I'm counting on it.",
+          "start": 59.071,
+          "end": 66.742
+        }
+      ]
+    },
+    "s3_102": {
+      "text": "Nothing left to unscrew.",
+      "file": "audio/voice/s3_102.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_08_showers",
+          "prompt": "[flat] Nothing left to unscrew.",
+          "start": 66.742
+        }
+      ]
+    },
+    "s3_103": {
+      "text": "\"You won't be missed.\" The tiles agree.",
+      "file": "audio/voice/s3_103.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[dry] \"You won't be missed.\" The tiles agree.",
+          "end": 2.896
+        }
+      ]
+    },
+    "s3_104": {
+      "text": "Shoes's mop bucket, with a mop that has seen things. The water's grey and has seen things too.",
+      "file": "audio/voice/s3_104.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[dry] Shoes's mop bucket, with a mop that has seen things. The water's grey and has seen things too.",
+          "start": 2.896,
+          "end": 9.377
+        }
+      ]
+    },
+    "s3_105": {
+      "text": "I give it a push. It squeaks across the tiles and bumps the wall. Kroll looks round. I look innocent. I'm very good at looking innocent; I had a whole trial's practice.",
+      "file": "audio/voice/s3_105.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[dry, amused] I give it a push. It squeaks across the tiles and bumps the wall. Kroll looks round. I look innocent. I'm very good at looking innocent; I had a whole trial's practice.",
+          "start": 9.377,
+          "end": 19.996
+        }
+      ]
+    },
+    "s3_106": {
+      "text": "\"Long day?\" The mop drips. Yes.",
+      "file": "audio/voice/s3_106.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[deadpan] \"Long day?\" The mop drips. Yes.",
+          "start": 19.996,
+          "end": 23.534
+        }
+      ]
+    },
+    "s3_107": {
+      "text": "A barred window with an extractor fan, turning slow, sucking steam out into the sky. Even the steam gets out of here before I do.",
+      "file": "audio/voice/s3_107.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[quiet, wistful] A barred window with an extractor fan, turning slow, sucking steam out into the sky. Even the steam gets out of here before I do.",
+          "start": 23.534,
+          "end": 32.097
+        }
+      ]
+    },
+    "s3_108": {
+      "text": "Twelve feet up, barred and spinning. No.",
+      "file": "audio/voice/s3_108.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[flat] Twelve feet up, barred and spinning. No.",
+          "start": 32.097,
+          "end": 35.675
+        }
+      ]
+    },
+    "s3_109": {
+      "text": "\"Take me with you.\" The fan hums. It's heard that one before.",
+      "file": "audio/voice/s3_109.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[quiet, dry] \"Take me with you.\" The fan hums. It's heard that one before.",
+          "start": 35.675,
+          "end": 40.137
+        }
+      ]
+    },
+    "s3_110": {
+      "text": "Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might.",
+      "file": "audio/voice/s3_110.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[dry] Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might.",
+          "start": 40.137,
+          "end": 45.612
+        }
+      ]
+    },
+    "s3_111": {
+      "text": "Dunleavy, looking rested. Paid men sleep.",
+      "file": "audio/voice/s3_111.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[dry] Dunleavy, looking rested. Paid men sleep.",
+          "start": 45.612,
+          "end": 49.148
+        }
+      ]
+    },
+    "s3_112": {
+      "text": "Kroll, tapping his baton on his palm, staring at me like I owe him money.",
+      "file": "audio/voice/s3_112.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[low, wary] Kroll, tapping his baton on his palm, staring at me like I owe him money.",
+          "start": 49.148,
+          "end": 54.116
+        }
+      ]
+    },
+    "s3_113": {
+      "text": "Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.",
+      "file": "audio/voice/s3_113.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_09_showers",
+          "prompt": "[low, curious] Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.",
+          "start": 54.116
+        }
+      ]
+    },
+    "h3_122": {
+      "text": "The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.",
+      "file": "audio/voice/h3_122.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[dry, amused] The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.",
+          "end": 8.953
+        }
+      ]
+    },
+    "h3_123": {
+      "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
+      "file": "audio/voice/h3_123.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[dry] I take a tray. Chili mac. It's mostly mac. The chili is a rumour.",
+          "start": 8.953,
+          "end": 14.103
+        }
+      ]
+    },
+    "h3_124": {
+      "text": "I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first.",
+      "file": "audio/voice/h3_124.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[low, alarmed, quick] I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first.",
+          "start": 14.103,
+          "end": 20.51
+        }
+      ]
+    },
+    "h3_125": {
+      "text": "The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera.",
+      "file": "audio/voice/h3_125.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[dry] The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera.",
+          "start": 20.51,
+          "end": 28.555
+        }
+      ]
+    },
+    "h3_126": {
+      "text": "A CO by the wall clears his throat. I let go of the door like it's hot. It is, a bit.",
+      "file": "audio/voice/h3_126.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[quick, sheepish] A CO by the wall clears his throat. I let go of the door like it's hot. It is, a bit.",
+          "start": 28.555,
+          "end": 34.062
+        }
+      ]
+    },
+    "h3_127": {
+      "text": "Inmates on step-down don't go in the kitchen. That's the deal, and the CO's face says it twice.",
+      "file": "audio/voice/h3_127.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[dry] Inmates on step-down don't go in the kitchen. That's the deal, and the CO's face says it twice.",
+          "start": 34.062,
+          "end": 39.492
+        }
+      ]
+    },
+    "h3_128": {
+      "text": "Through the porthole, the cook hits a high note. I applaud. He bows.",
+      "file": "audio/voice/h3_128.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[amused] Through the porthole, the cook hits a high note. I applaud. He bows.",
+          "start": 39.492,
+          "end": 44.043
+        }
+      ]
+    },
+    "h3_129": {
+      "text": "A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
+      "file": "audio/voice/h3_129.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[low, thinking] A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
+          "start": 44.043,
+          "end": 50.886
+        }
+      ]
+    },
+    "h3_130": {
+      "text": "I slide a pie tin under my shirt. Cold, shiny, and very, very metal. The detector by the door is going to love this.",
+      "file": "audio/voice/h3_130.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[low, quick] I slide a pie tin under my shirt. Cold, shiny, and very, very metal. The detector by the door is going to love this.",
+          "start": 50.886,
+          "end": 58.569
+        }
+      ]
+    },
+    "h3_131": {
+      "text": "One's plenty. One might already be one too many.",
+      "file": "audio/voice/h3_131.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[low, wary] One's plenty. One might already be one too many.",
+          "start": 58.569,
+          "end": 61.886
+        }
+      ]
+    },
+    "h3_132": {
+      "text": "\"Lemon meringue, Thursdays?\" The cart doesn't know. Nobody knows.",
+      "file": "audio/voice/h3_132.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_10_chow_hall",
+          "prompt": "[dry] \"Lemon meringue, Thursdays?\" The cart doesn't know. Nobody knows.",
+          "start": 61.886
+        }
+      ]
+    },
+    "h3_133": {
+      "text": "I slide the tin back onto the stack. Nobody saw. Probably.",
+      "file": "audio/voice/h3_133.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[low, relieved] I slide the tin back onto the stack. Nobody saw. Probably.",
+          "end": 4.633
+        }
+      ]
+    },
+    "h3_134": {
+      "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery.",
+      "file": "audio/voice/h3_134.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[low, interested] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery.",
+          "start": 4.633,
+          "end": 16.43
+        }
+      ]
+    },
+    "h3_135": {
+      "text": "A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.",
+      "file": "audio/voice/h3_135.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[low, wary] A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.",
+          "start": 16.43,
+          "end": 25.136
+        }
+      ]
+    },
+    "h3_136": {
+      "text": "I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story.",
+      "file": "audio/voice/h3_136.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[low, quick] I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story.",
+          "start": 25.136,
+          "end": 32.51
+        }
+      ]
+    },
+    "h3_137": {
+      "text": "I wipe the table. Old habits.",
+      "file": "audio/voice/h3_137.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[dry] I wipe the table. Old habits.",
+          "start": 32.51,
+          "end": 34.932
+        }
+      ]
+    },
+    "h3_138": {
+      "text": "I say grace. Tank stares. I add a line about Tank.",
+      "file": "audio/voice/h3_138.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[deadpan] I say grace. Tank stares. I add a line about Tank.",
+          "start": 34.932,
+          "end": 39.072
+        }
+      ]
+    },
+    "h3_139": {
+      "text": "I set the spoon back on the table, casual, like I was admiring the craftsmanship.",
+      "file": "audio/voice/h3_139.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[low, casual] I set the spoon back on the table, casual, like I was admiring the craftsmanship.",
+          "start": 39.072,
+          "end": 43.507
+        }
+      ]
+    },
+    "h3_140": {
+      "text": "Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.",
+      "file": "audio/voice/h3_140.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[dry, wary] Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.",
+          "start": 43.507,
+          "end": 51.059
+        }
+      ]
+    },
+    "h3_141": {
+      "text": "I am not touching Tank. Nobody touches Tank.",
+      "file": "audio/voice/h3_141.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[flat] I am not touching Tank. Nobody touches Tank.",
+          "start": 51.059,
+          "end": 54.705
+        }
+      ]
+    },
+    "h3_142": {
+      "text": "Tank nods. We're square.",
+      "file": "audio/voice/h3_142.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[quiet, relieved] Tank nods. We're square.",
+          "start": 54.705,
+          "end": 56.834
+        }
+      ]
+    },
+    "h3_143": {
+      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+      "file": "audio/voice/h3_143.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[quiet, warm] I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+          "start": 56.834,
+          "end": 62.324
+        }
+      ]
+    },
+    "h3_144": {
+      "text": "\"...Kidding. Obviously.\"",
+      "file": "audio/voice/h3_144.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[quick, nervous] \"...Kidding. Obviously.\"",
+          "start": 62.324,
+          "end": 63.985
+        }
+      ]
+    },
+    "h3_145": {
+      "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+      "file": "audio/voice/h3_145.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[dry] Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+          "start": 63.985,
+          "end": 70.29
+        }
+      ]
+    },
+    "h3_146": {
+      "text": "I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.",
+      "file": "audio/voice/h3_146.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_11_chow_hall",
+          "prompt": "[dry] I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.",
+          "start": 70.29
+        }
+      ]
+    },
+    "h3_147": {
+      "text": "I keep the radio in my pocket. Ruiz doesn't even look up.",
+      "file": "audio/voice/h3_147.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_12_chow_hall",
+          "prompt": "[low] I keep the radio in my pocket. Ruiz doesn't even look up.",
+          "end": 3.787
+        }
+      ]
+    },
+    "h3_148": {
+      "text": "A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.",
+      "file": "audio/voice/h3_148.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_12_chow_hall",
+          "prompt": "[dry] A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.",
+          "start": 3.787,
+          "end": 9.97
+        }
+      ]
+    },
+    "h3_149": {
+      "text": "Caged. Like the rest of us. At least it's going somewhere.",
+      "file": "audio/voice/h3_149.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_12_chow_hall",
+          "prompt": "[quiet, dry] Caged. Like the rest of us. At least it's going somewhere.",
+          "start": 9.97,
+          "end": 14.124
+        }
+      ]
+    },
+    "h3_150": {
+      "text": "\"Slow down.\" It doesn't. Typical.",
+      "file": "audio/voice/h3_150.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_12_chow_hall",
+          "prompt": "[dry] \"Slow down.\" It doesn't. Typical.",
+          "start": 14.124
+        }
+      ]
+    },
+    "c3_000": {
+      "text": "Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow.",
+      "file": "audio/voice/c3_000.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, dry] Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow.",
+          "end": 6.198
+        }
+      ]
+    },
+    "c3_001": {
+      "text": "That's Shoes at the slot, not Dunleavy. Dunleavy's business waits for a yard-day morning, when he works the door.",
+      "file": "audio/voice/c3_001.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, patient] That's Shoes at the slot, not Dunleavy. Dunleavy's business waits for a yard-day morning, when he works the door.",
+          "start": 6.198,
+          "end": 12.4
+        }
+      ]
+    },
+    "c3_002": {
+      "text": "That's Shoes at the slot. He's the one paying me in stamps, not the other way round.",
+      "file": "audio/voice/c3_002.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, dry] That's Shoes at the slot. He's the one paying me in stamps, not the other way round.",
+          "start": 12.4,
+          "end": 17.263
+        }
+      ]
+    },
+    "c3_003": {
+      "text": "Kroll's belt and a ring of keys, through the food slot.",
+      "file": "audio/voice/c3_003.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[quiet, wary] Kroll's belt and a ring of keys, through the food slot.",
+          "start": 17.263,
+          "end": 20.633
+        }
+      ]
+    },
+    "c3_004": {
+      "text": "Dunleavy's shirt buttons, through the food slot.",
+      "file": "audio/voice/c3_004.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low] Dunleavy's shirt buttons, through the food slot.",
+          "start": 20.633,
+          "end": 23.489
+        }
+      ]
+    },
+    "c3_005": {
+      "text": "Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.",
+      "file": "audio/voice/c3_005.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, uneasy] Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.",
+          "start": 23.489,
+          "end": 28.536
+        }
+      ]
+    },
+    "c3_009": {
+      "text": "Not Shoes: Dunleavy, at the glass. He keeps glancing down the tier, then back at me. A man waiting to be paid.",
+      "file": "audio/voice/c3_009.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, uneasy] Not Shoes: Dunleavy, at the glass. He keeps glancing down the tier, then back at me. A man waiting to be paid.",
+          "start": 35.408,
+          "end": 43.057
+        }
+      ]
+    },
+    "c3_011": {
+      "text": "Steel, a window, a slot, and a gap under it.",
+      "file": "audio/voice/c3_011.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[flat] Steel, a window, a slot, and a gap under it.",
+          "start": 43.057,
+          "end": 46.626
+        }
+      ]
+    },
+    "c3_012": {
+      "text": "Through the wired glass: Dunleavy, not Shoes. He's waiting on me.",
+      "file": "audio/voice/c3_012.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low] Through the wired glass: Dunleavy, not Shoes. He's waiting on me.",
+          "start": 46.626,
+          "end": 51.197
+        }
+      ]
+    },
+    "c3_013": {
+      "text": "I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off.",
+      "file": "audio/voice/c3_013.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[quiet, still] I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off.",
+          "start": 51.197,
+          "end": 57.525
+        }
+      ]
+    },
+    "c3_014": {
+      "text": "No Shoes at the glass this morning. Dunleavy's face fills it, and he's looking right at me.",
+      "file": "audio/voice/c3_014.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, tense] No Shoes at the glass this morning. Dunleavy's face fills it, and he's looking right at me.",
+          "start": 57.525,
+          "end": 62.583
+        }
+      ]
+    },
+    "c3_015": {
+      "text": "Not yet. I lie still and listen.",
+      "file": "audio/voice/c3_015.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[quiet] Not yet. I lie still and listen.",
+          "start": 62.583
+        }
+      ]
+    },
+    "c3_016": {
+      "text": "Four inches of sky. Stripe by the toilet: morning.",
+      "file": "audio/voice/c3_016.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_14_cell",
+          "prompt": "[quiet, dry] Four inches of sky. Stripe by the toilet: morning.",
+          "end": 4.279
+        }
+      ]
+    },
+    "c3_017": {
+      "text": "Four inches of sky. Stripe on the bunk: evening.",
+      "file": "audio/voice/c3_017.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_14_cell",
+          "prompt": "[quiet, dry] Four inches of sky. Stripe on the bunk: evening.",
+          "start": 4.279,
+          "end": 8.42
+        }
+      ]
+    },
+    "c3_018": {
+      "text": "Four rusted bolts. Bolts want a hacksaw.",
+      "file": "audio/voice/c3_018.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_14_cell",
+          "prompt": "[low, dry] Four rusted bolts. Bolts want a hacksaw.",
+          "start": 8.42,
+          "end": 12.025
+        }
+      ]
+    },
+    "c3_019": {
+      "text": "Four bolts. A saw needs something louder covering it.",
+      "file": "audio/voice/c3_019.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_14_cell",
+          "prompt": "[low, thinking] Four bolts. A saw needs something louder covering it.",
+          "start": 12.025
+        }
+      ]
+    },
+    "d3_114": {
+      "text": "The square of my cell, behind me, striped by the floodlight. I'm not going back. Probably.",
+      "file": "audio/voice/d3_114.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, tense] The square of my cell, behind me, striped by the floodlight. I'm not going back. Probably.",
+          "end": 6.645
+        }
+      ]
+    },
+    "d3_115": {
+      "text": "I wriggle back through the wall into D-14. The dummy doesn't look up.",
+      "file": "audio/voice/d3_115.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed] I wriggle back through the wall into D-14. The dummy doesn't look up.",
+          "start": 6.645,
+          "end": 11.082
+        }
+      ]
+    },
+    "d3_116": {
+      "text": "I put a hand on the brick lip. My cell's on the other side, a short crawl back if I walk into it. Not yet.",
+      "file": "audio/voice/d3_116.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, uneasy] I put a hand on the brick lip. My cell's on the other side, a short crawl back if I walk into it. Not yet.",
+          "start": 11.082,
+          "end": 17.853
+        }
+      ]
+    },
+    "d3_117": {
+      "text": "\"Preacher?\" Faint, through the pipes: a flush. A thumbs-up, in plumbing.",
+      "file": "audio/voice/d3_117.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, warm] \"Preacher?\" Faint, through the pipes: a flush. A thumbs-up, in plumbing.",
+          "start": 17.853,
+          "end": 23.404
+        }
+      ]
+    },
+    "d3_118": {
+      "text": "I feel my way along a pipe. It's warm, then wet, then I bang my head. I'm not going anywhere blind.",
+      "file": "audio/voice/d3_118.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, rueful] I feel my way along a pipe. It's warm, then wet, then I bang my head. I'm not going anywhere blind.",
+          "start": 23.404,
+          "end": 30.495
+        }
+      ]
+    },
+    "d3_119": {
+      "text": "I'm not crawling blind. Something in that sock was a light.",
+      "file": "audio/voice/d3_119.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed] I'm not crawling blind. Something in that sock was a light.",
+          "start": 30.495,
+          "end": 34.432
+        }
+      ]
+    },
+    "d3_120": {
+      "text": "I'm not crawling anywhere I can't see. I'll find the way back through the wall and that's it.",
+      "file": "audio/voice/d3_120.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, firm] I'm not crawling anywhere I can't see. I'll find the way back through the wall and that's it.",
+          "start": 34.432,
+          "end": 39.281
+        }
+      ]
+    },
+    "d3_121": {
+      "text": "\"Hello?\" Hello. Hello. Hello. The echo's huge. So is the dark.",
+      "file": "audio/voice/d3_121.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_15_chase_dark",
+          "prompt": "[hushed, uneasy] \"Hello?\" Hello. Hello. Hello. The echo's huge. So is the dark.",
+          "start": 39.281
+        }
+      ]
+    },
+    "ch_door_yard_yes_fresh_air": {
+      "text": "\"Yard. Yes. Fresh air.\"",
+      "file": "audio/voice/ch_door_yard_yes_fresh_air.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, eager] \"Yard. Yes. Fresh air.\"",
+          "end": 2.49
+        }
+      ]
+    },
+    "ch_door_not_today": {
+      "text": "\"Not today.\"",
+      "file": "audio/voice/ch_door_not_today.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[flat] \"Not today.\"",
+          "start": 2.49,
+          "end": 3.691
+        }
+      ]
+    },
+    "ch_door_not_tonight": {
+      "text": "\"Not tonight.\"",
+      "file": "audio/voice/ch_door_not_tonight.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[flat] \"Not tonight.\"",
+          "start": 3.691,
+          "end": 4.871
+        }
+      ]
+    },
+    "ch_door_no_sergeant": {
+      "text": "\"No, Sergeant.\"",
+      "file": "audio/voice/ch_door_no_sergeant.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[low, careful] \"No, Sergeant.\"",
+          "start": 4.871,
+          "end": 6.293
+        }
+      ]
+    },
+    "ch_shoes_got_a_pencil": {
+      "text": "\"Got a pencil?\"",
+      "file": "audio/voice/ch_shoes_got_a_pencil.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, friendly] \"Got a pencil?\"",
+          "start": 6.293,
+          "end": 7.311
+        }
+      ]
+    },
+    "ch_shoes_your_radio_died": {
+      "text": "\"Your radio died?\"",
+      "file": "audio/voice/ch_shoes_your_radio_died.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, interested] \"Your radio died?\"",
+          "start": 7.311,
+          "end": 8.504
+        }
+      ]
+    },
+    "ch_shoes_any_news_on_the_tier": {
+      "text": "\"Any news on the tier?\"",
+      "file": "audio/voice/ch_shoes_any_news_on_the_tier.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet] \"Any news on the tier?\"",
+          "start": 8.504,
+          "end": 9.962
+        }
+      ]
+    },
+    "ch_shoes_see_you_shoes": {
+      "text": "\"See you, Shoes.\"",
+      "file": "audio/voice/ch_shoes_see_you_shoes.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[warm] \"See you, Shoes.\"",
+          "start": 9.962,
+          "end": 11.023
+        }
+      ]
+    },
+    "ch_pipe_grille_s_off_preacher": {
+      "text": "\"Grille's off, Preacher.\"",
+      "file": "audio/voice/ch_pipe_grille_s_off_preacher.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[whispering, excited] \"Grille's off, Preacher.\"",
+          "start": 11.023,
+          "end": 12.537
+        }
+      ]
+    },
+    "ch_pipe_cover_me_tonight_i_m_cut": {
+      "text": "\"Cover me tonight. I'm cutting the grille.\"",
+      "file": "audio/voice/ch_pipe_cover_me_tonight_i_m_cut.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[whispering, tense] \"Cover me tonight. I'm cutting the grille.\"",
+          "start": 12.537,
+          "end": 14.806
+        }
+      ]
+    },
+    "ch_pipe_what_s_the_plan": {
+      "text": "\"What's the plan?\"",
+      "file": "audio/voice/ch_pipe_what_s_the_plan.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, into the bowl] \"What's the plan?\"",
+          "start": 14.806,
+          "end": 15.962
+        }
+      ]
+    },
+    "ch_pipe_tell_me_about_this_cell": {
+      "text": "\"Tell me about this cell.\"",
+      "file": "audio/voice/ch_pipe_tell_me_about_this_cell.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, into the bowl] \"Tell me about this cell.\"",
+          "start": 15.962,
+          "end": 17.527
+        }
+      ]
+    },
+    "ch_pipe_what_are_you_in_for": {
+      "text": "\"What are you in for?\"",
+      "file": "audio/voice/ch_pipe_what_are_you_in_for.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, careful] \"What are you in for?\"",
+          "start": 17.527,
+          "end": 18.764
+        }
+      ]
+    },
+    "ch_pipe_who_s_birdie": {
+      "text": "\"Who's Birdie?\"",
+      "file": "audio/voice/ch_pipe_who_s_birdie.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, curious] \"Who's Birdie?\"",
+          "start": 18.764,
+          "end": 19.864
+        }
+      ]
+    },
+    "ch_pipe_why_help_me": {
+      "text": "\"Why help me?\"",
+      "file": "audio/voice/ch_pipe_why_help_me.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet] \"Why help me?\"",
+          "start": 19.864,
+          "end": 21.047
+        }
+      ]
+    },
+    "ch_pipe_that_s_all_for_now": {
+      "text": "\"That's all for now.\"",
+      "file": "audio/voice/ch_pipe_that_s_all_for_now.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet] \"That's all for now.\"",
+          "start": 21.047,
+          "end": 22.19
+        }
+      ]
+    },
+    "ch_pipe_come_with_me": {
+      "text": "\"Come with me.\"",
+      "file": "audio/voice/ch_pipe_come_with_me.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[whispering, earnest] \"Come with me.\"",
+          "start": 22.19,
+          "end": 23.217
+        }
+      ]
+    },
+    "ch_pipe_thank_you_preacher": {
+      "text": "\"Thank you, Preacher.\"",
+      "file": "audio/voice/ch_pipe_thank_you_preacher.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[quiet, moved] \"Thank you, Preacher.\"",
+          "start": 23.217,
+          "end": 24.466
+        }
+      ]
+    },
+    "ch_yard_tell_me_about_the_camera": {
+      "text": "\"Tell me about the camera.\"",
+      "file": "audio/voice/ch_yard_tell_me_about_the_camera.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[low] \"Tell me about the camera.\"",
+          "start": 24.466,
+          "end": 25.884
+        }
+      ]
+    },
+    "ch_yard_where_s_birdie": {
+      "text": "\"Where's Birdie?\"",
+      "file": "audio/voice/ch_yard_where_s_birdie.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[low] \"Where's Birdie?\"",
+          "start": 25.884,
+          "end": 26.985
+        }
+      ]
+    },
+    "ch_yard_how_do_i_get_dunleavy_to": {
+      "text": "\"How do I get Dunleavy to look away?\"",
+      "file": "audio/voice/ch_yard_how_do_i_get_dunleavy_to.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[low, careful] \"How do I get Dunleavy to look away?\"",
+          "start": 26.985,
+          "end": 29.083
+        }
+      ]
+    },
+    "ch_yard_nice_day": {
+      "text": "\"Nice day.\"",
+      "file": "audio/voice/ch_yard_nice_day.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[dry] \"Nice day.\"",
+          "start": 29.083,
+          "end": 30.091
+        }
+      ]
+    },
+    "ch_dun_ruiz_says_your_debt_s_cl": {
+      "text": "\"Ruiz says your debt's clear.\"",
+      "file": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[low, quietly pleased] \"Ruiz says your debt's clear.\"",
+          "start": 30.091,
+          "end": 31.924
+        }
+      ]
+    },
+    "ch_dun_just_the_yard": {
+      "text": "\"Just the yard.\"",
+      "file": "audio/voice/ch_dun_just_the_yard.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_16_choices",
+          "prompt": "[flat] \"Just the yard.\"",
+          "start": 31.924
+        }
+      ]
+    },
+    "c3_010": {
+      "text": "\"Clock's ticking, Mulvaney.\"",
+      "file": "audio/voice/c3_010.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b3_17_others",
+          "prompt": "[low, tired, a warning] \"Clock's ticking, Mulvaney.\"",
+          "start": 2.821,
+          "end": 4.86
+        }
+      ]
+    },
+    "y3_023": {
+      "text": "\"Clock's running.\"",
+      "file": "audio/voice/y3_023.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b3_17_others",
+          "prompt": "[bored, weary] \"Clock's running.\"",
+          "start": 4.86,
+          "end": 6.405
+        }
+      ]
+    },
+    "y3_071": {
+      "text": "\"Twenty minutes. I smoke slow.\"",
+      "file": "audio/voice/y3_071.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b3_17_others",
+          "prompt": "[bored, unhurried] \"Twenty minutes. I smoke slow.\"",
+          "start": 6.405,
+          "end": 9.044
+        }
+      ]
+    },
+    "s3_075": {
+      "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
+      "file": "audio/voice/s3_075.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b3_17_others",
+          "prompt": "[weary, defensive, low] \"Friday. I'll have it Friday. I'll have it somehow.\"",
+          "start": 9.044
+        }
+      ]
+    },
+    "s3_078": {
+      "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
+      "file": "audio/voice/s3_078.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_18_others",
+          "prompt": "[dry, mocking] \"You look rested, Dunleavy. Pay somebody off?\"",
+          "end": 3.247
+        }
+      ]
+    },
+    "s3_081": {
+      "text": "\"Two minutes. Wash, don't talk.\"",
+      "file": "audio/voice/s3_081.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_18_others",
+          "prompt": "[clipped, hard] \"Two minutes. Wash, don't talk.\"",
+          "start": 3.247,
+          "end": 5.7
+        }
+      ]
+    },
+    "k3_night_feet": {
+      "text": "\"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
+      "file": "audio/voice/k3_night_feet.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_18_others",
+          "prompt": "[hard, clipped, a flashlight in your face] \"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
+          "start": 5.7
+        }
+      ]
+    },
+    "y3_054": {
+      "text": "\"Every day's a nice day you're still breathing, son.\"",
+      "file": "audio/voice/y3_054.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b3_19_others",
+          "prompt": "[warm, slow] \"Every day's a nice day you're still breathing, son.\"",
+          "end": 3.774
+        }
+      ]
+    },
+    "y3_055": {
+      "text": "\"Not at me, son. At the trees. And not while that thing's looking.\"",
+      "file": "audio/voice/y3_055.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b3_19_others",
+          "prompt": "[low, firm, kind] \"Not at me, son. At the trees. And not while that thing's looking.\"",
+          "start": 3.774
+        }
+      ]
+    },
+    "i3_styrofoam_cup": {
+      "text": "A styrofoam cup. Holds coffee, water, or the contents of a toilet bowl, scoop by scoop.",
+      "file": "audio/voice/i3_styrofoam_cup.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[dry] A styrofoam cup. Holds coffee, water, or the contents of a toilet bowl, scoop by scoop.",
+          "end": 6.653
+        }
+      ]
+    },
+    "i3_butter_foil": {
+      "text": "A square of foil, licked clean. Thin, shiny, and it conducts electricity, which is more than most things in here do.",
+      "file": "audio/voice/i3_butter_foil.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[dry] A square of foil, licked clean. Thin, shiny, and it conducts electricity, which is more than most things in here do.",
+          "start": 6.653,
+          "end": 14.048
+        }
+      ]
+    },
+    "i3_spork": {
+      "text": "A spork. Half spoon, half fork, all disappointment. Folded double, the handle would be stiff.",
+      "file": "audio/voice/i3_spork.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[dry, deadpan] A spork. Half spoon, half fork, all disappointment. Folded double, the handle would be stiff.",
+          "start": 14.048,
+          "end": 21.311
+        }
+      ]
+    },
+    "i3_bent_spork": {
+      "text": "The handle's folded double: flat, stiff, about the width of a screw slot.",
+      "file": "audio/voice/i3_bent_spork.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[low, pleased] The handle's folded double: flat, stiff, about the width of a screw slot.",
+          "start": 21.311,
+          "end": 26.465
+        }
+      ]
+    },
+    "i3_blanket_thread": {
+      "text": "Ten feet of grey thread. On its own it won't go anywhere: it needs something heavy on the end.",
+      "file": "audio/voice/i3_blanket_thread.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[thinking] Ten feet of grey thread. On its own it won't go anywhere: it needs something heavy on the end.",
+          "start": 26.465,
+          "end": 31.959
+        }
+      ]
+    },
+    "i3_bread_pawn": {
+      "text": "A white pawn made of bread, chewed, moulded and dried hard. A tiny, heavy, edible paperweight.",
+      "file": "audio/voice/i3_bread_pawn.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[dry, fond] A white pawn made of bread, chewed, moulded and dried hard. A tiny, heavy, edible paperweight.",
+          "start": 31.959,
+          "end": 39.127
+        }
+      ]
+    },
+    "i3_fishing_line": {
+      "text": "Thread and a weight: a line. Flick it under a door and it'll travel.",
+      "file": "audio/voice/i3_fishing_line.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[quietly pleased] Thread and a weight: a line. Flick it under a door and it'll travel.",
+          "start": 39.127,
+          "end": 43.419
+        }
+      ]
+    },
+    "i3_hook_line": {
+      "text": "The line with the bent spork tied on as a hook. Still slides under doors. Now it grabs things, too.",
+      "file": "audio/voice/i3_hook_line.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[pleased] The line with the bent spork tied on as a hook. Still slides under doors. Now it grabs things, too.",
+          "start": 43.419,
+          "end": 49.367
+        }
+      ]
+    },
+    "i3_kite": {
+      "text": "Preacher's kite, decoded: \"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\"",
+      "file": "audio/voice/i3_kite.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[reading, slow, low] Preacher's kite, decoded: \"THE BIRD FLIES WHEN THE WATCHER LOOKS AWAY, AND WHEN THE GUARD DOES TOO. WRITE WHAT YOU NEED.\"",
+          "start": 49.367,
+          "end": 57.224
+        }
+      ]
+    },
+    "i3_reply_kite": {
+      "text": "Preacher's answer, decoded: \"BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.\"",
+      "file": "audio/voice/i3_reply_kite.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[reading, slow, low] Preacher's answer, decoded: \"BIRDIE WATCHES EVERY YARD DAY. HE ANSWERS LIGHT WITH LIGHT.\"",
+          "start": 57.224,
+          "end": 63.759
+        }
+      ]
+    },
+    "i3_danny_letter": {
+      "text": "Three lines to Danny. Took me two years and one night to write. Preacher can get it into the mail.",
+      "file": "audio/voice/i3_danny_letter.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_20_items",
+          "prompt": "[quiet, tender] Three lines to Danny. Took me two years and one night to write. Preacher can get it into the mail.",
+          "start": 63.759
+        }
+      ]
+    },
+    "i3_pencil_stub": {
+      "text": "Two inches of pencil. In the Hole that's a printing press.",
+      "file": "audio/voice/i3_pencil_stub.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[dry] Two inches of pencil. In the Hole that's a printing press.",
+          "end": 4.016
+        }
+      ]
+    },
+    "i3_order_kite": {
+      "text": "Two hacksaw blades, a light, a map of whatever's under this floor. In numbers. Folded small.",
+      "file": "audio/voice/i3_order_kite.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[low, reading] Two hacksaw blades, a light, a map of whatever's under this floor. In numbers. Folded small.",
+          "start": 4.016,
+          "end": 10.925
+        }
+      ]
+    },
+    "i3_broken_radio": {
+      "text": "A little transistor radio. I pop the battery door: the contacts are green with corrosion, and one tab has snapped clean off. Two problems. Both fixable.",
+      "file": "audio/voice/i3_broken_radio.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[low, a mechanic, interested] A little transistor radio. I pop the battery door: the contacts are green with corrosion, and one tab has snapped clean off. Two problems. Both fixable.",
+          "start": 10.925,
+          "end": 20.598
+        }
+      ]
+    },
+    "i3_toothpaste": {
+      "text": "Gritty. Mildly abrasive. My old boss cleaned battery terminals with this stuff.",
+      "file": "audio/voice/i3_toothpaste.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[thinking] Gritty. Mildly abrasive. My old boss cleaned battery terminals with this stuff.",
+          "start": 20.598,
+          "end": 25.815
+        }
+      ]
+    },
+    "i3_cleaned_radio": {
+      "text": "The contacts shine now. But one tab's still snapped off. Something thin and metal could bridge the gap.",
+      "file": "audio/voice/i3_cleaned_radio.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[low, pleased] The contacts shine now. But one tab's still snapped off. Something thin and metal could bridge the gap.",
+          "start": 25.815,
+          "end": 32.127
+        }
+      ]
+    },
+    "i3_fixed_radio": {
+      "text": "It crackles, then a saxophone. Shoes is going to cry.",
+      "file": "audio/voice/i3_fixed_radio.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[warm, amused] It crackles, then a saxophone. Shoes is going to cry.",
+          "start": 32.127,
+          "end": 36.484
+        }
+      ]
+    },
+    "i3_stamp_book": {
+      "text": "Twenty stamps. Not a fortune, but real money in here, if you know who needs it.",
+      "file": "audio/voice/i3_stamp_book.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[low] Twenty stamps. Not a fortune, but real money in here, if you know who needs it.",
+          "start": 36.484,
+          "end": 41.039
+        }
+      ]
+    },
+    "i3_steel_mirror": {
+      "text": "Polished steel the size of a paperback. It throws the light like a signal lamp.",
+      "file": "audio/voice/i3_steel_mirror.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[low] Polished steel the size of a paperback. It throws the light like a signal lamp.",
+          "start": 41.039,
+          "end": 45.597
+        }
+      ]
+    },
+    "i3_soap_bar": {
+      "text": "A brick of white soap. Soft enough to shape, if you add something to it.",
+      "file": "audio/voice/i3_soap_bar.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[thinking] A brick of white soap. Soft enough to shape, if you add something to it.",
+          "start": 45.597,
+          "end": 49.92
+        }
+      ]
+    },
+    "i3_hair_clump": {
+      "text": "Dark hair, a hundred men's worth. I hold it at arm's length. It looks like mine from a distance, which is the point.",
+      "file": "audio/voice/i3_hair_clump.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[disgusted, dry] Dark hair, a hundred men's worth. I hold it at arm's length. It looks like mine from a distance, which is the point.",
+          "start": 49.92,
+          "end": 57.138
+        }
+      ]
+    },
+    "i3_toilet_paper": {
+      "text": "One roll. Soaked, it'd mould like clay.",
+      "file": "audio/voice/i3_toilet_paper.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[thinking] One roll. Soaked, it'd mould like clay.",
+          "start": 57.138,
+          "end": 60.486
+        }
+      ]
+    },
+    "i3_wet_paper": {
+      "text": "Papier-mâché, Hole edition. It needs something to bind it.",
+      "file": "audio/voice/i3_wet_paper.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[dry] Papier-mâché, Hole edition. It needs something to bind it.",
+          "start": 60.486,
+          "end": 64.139
+        }
+      ]
+    },
+    "i3_blank_head": {
+      "text": "A head the size of mine, pale and bald, with a thumbprint nose. It needs hair.",
+      "file": "audio/voice/i3_blank_head.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_21_items",
+          "prompt": "[dry, amused] A head the size of mine, pale and bald, with a thumbprint nose. It needs hair.",
+          "start": 64.139
+        }
+      ]
+    },
+    "i3_dummy_head": {
+      "text": "From the door, in the dark, under a blanket: me. A worse-looking me.",
+      "file": "audio/voice/i3_dummy_head.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[dry, amused] From the door, in the dark, under a blanket: me. A worse-looking me.",
+          "end": 5.889
+        }
+      ]
+    },
+    "i3_sheet_strip": {
+      "text": "A long strip of sheet. Good for bandages, or a grip.",
+      "file": "audio/voice/i3_sheet_strip.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[low] A long strip of sheet. Good for bandages, or a grip.",
+          "start": 5.889,
+          "end": 10.275
+        }
+      ]
+    },
+    "i3_hacksaw_blade": {
+      "text": "Two hacksaw blades, no handle. The teeth bite my fingers just holding them. They need a grip.",
+      "file": "audio/voice/i3_hacksaw_blade.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[wincing, low] Two hacksaw blades, no handle. The teeth bite my fingers just holding them. They need a grip.",
+          "start": 10.275,
+          "end": 17.024
+        }
+      ]
+    },
+    "i3_wrapped_blade": {
+      "text": "Two blades: one wrapped for a grip, the spare tucked in the wrap. Now I can saw without sawing myself.",
+      "file": "audio/voice/i3_wrapped_blade.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[low, satisfied] Two blades: one wrapped for a grip, the spare tucked in the wrap. Now I can saw without sawing myself.",
+          "start": 17.024,
+          "end": 23.827
+        }
+      ]
+    },
+    "i3_penlight": {
+      "text": "A penlight. Click: a beam the size of a dime. In the Hole, that's the sun.",
+      "file": "audio/voice/i3_penlight.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[quiet, pleased] A penlight. Click: a beam the size of a dime. In the Hole, that's the sun.",
+          "start": 23.827,
+          "end": 29.884
+        }
+      ]
+    },
+    "i3_steel_spoon": {
+      "text": "A steel spoon. Heavy, real, and exactly the kind of metal a metal detector was built for.",
+      "file": "audio/voice/i3_steel_spoon.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[low, wary] A steel spoon. Heavy, real, and exactly the kind of metal a metal detector was built for.",
+          "start": 29.884,
+          "end": 36.047
+        }
+      ]
+    },
+    "i3_pie_tin": {
+      "text": "An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
+      "file": "audio/voice/i3_pie_tin.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_22_items",
+          "prompt": "[low, wary] An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
+          "start": 36.047
+        }
+      ]
+    },
+    "c3_007": {
+      "text": "Shoes rolls his cart on. Before the slot's even shut, Dunleavy steps up to the glass.",
+      "file": "audio/voice/c3_007.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b3_13_cell",
+          "prompt": "[low, quick] Shoes rolls his cart on. Before the slot's even shut, Dunleavy steps up to the glass.",
+          "start": 30.518,
+          "end": 35.408
+        }
+      ]
+    },
+    "c3_008": {
+      "text": "\"Mulvaney. You got something for me?\"",
+      "file": "audio/voice/c3_008.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b3_17_others",
+          "prompt": "[weary, low, impatient] \"Mulvaney. You got something for me?\"",
+          "end": 2.821
+        }
+      ]
+    }
+  },
+  "held": {
+    "_note": "Recorded and mastered (the clip is in audio/voice/), but kept out of voices.json until the generator can take it: c_shoes_face_radio is Gus's spoken choice \"Here's your radio. Fixed.\", and the talk it opens holds shoes_return(), whose branches each have Shoes's two voiced lines; _chain in build_scenario.py allows one voiced line per branch once the talk has two, so voicing the choice stops the build. Once shoes_return is its own talk (or a sequence of its own), move it back into lines.",
     "c_shoes_face_radio": {
       "text": "\"Here's your radio. Fixed.\"",
       "file": "audio/voice/c_shoes_face_radio.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "c_shoes_face_radio_1",
-          "prompt": "[quiet, pleased with himself, holding it up to the slot] \"Here's your radio. Fixed.\""
+          "take": "b3_13_cell",
+          "prompt": "[quiet, pleased with himself] \"Here's your radio. Fixed.\"",
+          "start": 28.536,
+          "end": 30.518
         }
       ]
     }
