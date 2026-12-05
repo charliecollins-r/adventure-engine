@@ -1548,6 +1548,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         const stop = engine.getLookApproach(objectId, from);
         if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
       }
+      if (verb === 'talk') {
+        // A talk range (SCENARIO_SCHEMA → Talk range): he walks up to a person before he speaks
+        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const stop = engine.getTalkApproach(objectId, from);
+        if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
+      }
       if (verb === 'look' || verb === 'talk') {
         faceToward(objectId);
         runInteraction(objectId, verb, itemId);
@@ -1559,6 +1565,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
         bump();
         return;
       }
+      // done where he lies (interaction.in_place while hiding): no walk, no getting up
+      if (engine.actsInPlace(objectId, verb, itemId)) { runInteraction(objectId, verb, itemId); return; }
       const approach = engine.getApproach(objectId);
       if (!approach) {
         faceToward(objectId);

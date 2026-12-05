@@ -264,6 +264,10 @@ export interface Setting {
    *  Absent or false = off (look from anywhere). A view's `look_range` and an object's own win over it. Exits,
    *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See SCENARIO_SCHEMA → Look range. */
   look_range?: number | false;
+  /** Walking views: the default talk range (game units), found and measured like look_range: a Talk on a thing
+   *  farther than this walks him up to it first, then the talk runs. Absent or false = off (talk from anywhere).
+   *  A view's and an object's own `talk_range` win over it. See SCENARIO_SCHEMA → Talk range. */
+  talk_range?: number | false;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
    *  in whatever view its `then` effects lead to). While it runs, the clock is stopped and a "Skip intro" button jumps
@@ -600,6 +604,8 @@ export interface View {
   fallbacks?: Fallbacks;
   /** This view's default look range (game units), over setting.look_range; false = look from anywhere here. */
   look_range?: number | false;
+  /** This view's default talk range (game units), over setting.talk_range; false = talk from anywhere here. */
+  talk_range?: number | false;
   /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -951,6 +957,9 @@ export interface Interaction {
   then: Effect[];
   response?: string;
   noise?: number;
+  /** Done where he is: while he hides (lying in a bunk), this interaction neither stands him up nor walks him to the
+   *  thing; he stays in his pose (a choice that should get him up says so with its own effects). */
+  in_place?: boolean;
 }
 
 /** A safety tether: a loose line from a fixed point (960x720) to the figure, following it as it moves and floats. */
@@ -1138,6 +1147,10 @@ export interface ScenarioObject {
    *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
    *  over view.look_range and setting.look_range. See SCENARIO_SCHEMA → Look range. */
   look_range?: number | false;
+  /** Walking views: how close the hero must be to Talk to it (like look_range); farther away, a Talk walks him up
+   *  first. false = talk from anywhere (a voice through a wall, a radio). Wins over view.talk_range and
+   *  setting.talk_range. See SCENARIO_SCHEMA → Talk range. */
+  talk_range?: number | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
   /** A live camera picture of another room, drawn inside this object's hotspot box (a monitor painted on the wall). */

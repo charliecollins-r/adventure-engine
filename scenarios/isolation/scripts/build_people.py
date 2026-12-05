@@ -238,3 +238,11 @@ psx, psy, pox, poy = grid_of(pr)
 pcrop = pr[PY0:PY1, PX0:PX1]
 Image.fromarray(sample(pcrop, psx, psy, (pox - PX0) % psx, (poy - PY0) % psy)).save('portraits/preacher.png')
 print(f'portraits/preacher.png: {Image.open("portraits/preacher.png").size}')
+
+# ── Ruiz's talking head: the owner's portrait (portraits/raw/ruiz_raw.webp), painted on its own dark tier with bars, read
+# on its own grid. Its cells are about 11.2 raw px (the detector's 5.59 is the half-cell harmonic), so it is read one cell
+# per pixel at 2 x 5.59: 96 x 89, the size of Shoes's and Dunleavy's. Its background is kept as painted.
+rz = np.asarray(Image.open('portraits/raw/ruiz_raw.webp').convert('RGB'))
+rsx, rsy, rox, roy = grid_of(rz, 2 * grid_of(rz)[0])
+Image.fromarray(sample(rz, rsx, rsy, rox, roy)).save('portraits/ruiz.png')
+print(f'portraits/ruiz.png: {Image.open("portraits/ruiz.png").size}')

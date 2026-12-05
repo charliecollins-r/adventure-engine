@@ -134,15 +134,16 @@ BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
 # picture goes in by dropping its edit in sprites/raw/ and running make.py art.
 BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
 # (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
-# with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end).
-BED_UP = [("gus_bunk_elbow", 0.5, "bunk_creak"),   # up on one elbow
+# with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
+# owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
+BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
-          ("gus_bunk_push", 0.4, "bunk_rise"),     # leans forward and pushes up off the mattress
+          ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
           ("gus_bunk_rise", 0.3, None)]            # nearly up
 BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_push", 0.35, None),
-            ("gus_sit_edge", 1.2, "bunk_sit"),     # the weight going down onto a two-inch mattress on steel
-            ("gus_bunk_swing", 0.4, "bunk_creak"), ("gus_bunk_elbow", 0.45, None)]
+            ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
+            ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
 def _bed_steps(steps):
     """The declared steps whose pose exists, each with the sound it makes (a skipped pose's sound moves on)."""
@@ -211,9 +212,10 @@ def BEAT(m, seconds, sound=None):
     m["_beat"], m["_beat_sound"] = seconds, sound
     return m
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
-def fall_asleep(then):
-    T = IN_BED_SECONDS
-    return [*IN_BED, SF("eyes_shut", "false"), DELAY(T + 1.2, [SF("eyes_shut")]), DELAY(T + 2.0, [FADE]),
+def fall_asleep(then, lying=False):
+    """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`."""
+    T = 0 if lying else IN_BED_SECONDS
+    return [*([] if lying else IN_BED), SF("eyes_shut", "false"), DELAY(T + 1.2, [SF("eyes_shut")]), DELAY(T + 2.0, [FADE]),
             DELAY(T + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
 TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
@@ -478,6 +480,14 @@ add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 83
     I("look", M("Shoes's belt buckle, at slot height. That's the whole view, most mornings.")),
 ], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True), visible_with="shoes_face",
     visible_when=[ST("tray", "full")]))
+# The guards who come to the window while the slot is open get the same: a uniform through the opening, not a gap
+# under a floating face (owner, Dec 5 2026; build_props.py guards_in_slot).
+for _g, _face, _name, _look in (("kroll", "kroll_day_face", "Kroll", "Kroll's belt and a ring of keys, through the food slot."),
+                                ("dunleavy", "dunleavy_face", "Dunleavy", "Dunleavy's shirt buttons, through the food slot.")):
+    add(obj(f"{_g}_body", _name, f"{_name}, through the food slot.", 832, 466.7, 36, 70, [
+        I("look", M(_look)),
+    ], color=PERSON, sprite=sp(f"{_g}_in_slot", 18, 53, pass_through=True), visible_with=_face,
+        visible_when=[ST("tray", "full")]))
 
 add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 770, 580, 125, 115, [
     I("look", M("Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one.")),
@@ -500,7 +510,28 @@ add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 77
     I("use_item", M("Preacher can get a letter into the mail. Getting it to Preacher needs the line."), item="danny_letter"),
 ], walk_to=AT_DOOR))
 
+def bunk_night_choices(lying=False):
+    """The bunk's question at night. `lying`: he is already lying in it (the bunk or blanket clicked from the bunk, in
+    place), so he stays put unless he chooses to sleep."""
+    sleep_lines = [IF([ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))],
+            [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.")],
+            [IF([ST("vent_grille", "half")],
+                [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.")],
+                [M("I lie down. The count goes past twice. Then it's morning, because it always is.")])])]
+    if lying:
+        return [CH("Keep my ears open.", [M("I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off.")]),
+                CH("Sleep till morning.", [*sleep_lines, *fall_asleep(WAKE, lying=True)]),
+                CH("Not yet.", [M("Not yet. I lie still and listen.")])]
+    return [CH("Lie down and keep my ears open.", [M("I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step."), *IN_BED]),
+            CH("Sleep till morning.", [*sleep_lines, *fall_asleep(WAKE)]),
+            CH("Not yet.", [M("Not yet. The night's young, and so am I. Relatively.")])]
+# Lying in the bunk at night, a Hand on the bunk or the blanket asks its question where he lies (interaction.in_place):
+# no getting up, no walk (the owner's call, Dec 5 2026). Sleep fades from where he lies; anything else leaves him there.
+LYING = {"type": "is_hiding", "object": "gus_lie_back"}
+BUNK_IN_PLACE = I("hand", DLG("Lights out. The bunk.", bunk_night_choices(lying=True)), [INV("cell_night"), LYING], in_place=True)
+
 add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
+    BUNK_IN_PLACE,
     # Kroll's round: into the bunk before his light comes by (with the dummy in it, Kroll's light finds a sleeper anyway)
     I("hand", M("Somebody's already asleep in my bunk, and he's a better sleeper than me. I stand dead still in the shadow and let Kroll's light find him."), [KROLL_NEAR, ST("bunk", "dummy")]),
     I("hand", [IF([ST("vent_grille", "open")], [M("I set the grille back in its hole."), SS("vent_grille", "cut"), HIDE("grille_hole")]),
@@ -525,16 +556,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("hand", [M("I lie down and the mirror digs into my ribs. Shakedown at breakfast. Kroll finds this in four seconds. It wants stashing somewhere he won't look."), SF("shake_warned")],
       [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror"), NF("shake_warned")]),
     # at night the bunk asks: lie still (awake, safe from the count, up again with one step) or sleep the night away
-    I("hand", DLG("Lights out. The bunk.", [
-        CH("Lie down and keep my ears open.", [M("I lie on my back with my eyes open. Pipes ticking, the tier breathing, keys somewhere far off. I can be up in one step."), *IN_BED]),
-        CH("Sleep till morning.", [IF([ANY(ST("vent_grille", "cut"), ST("vent_grille", "open"))],
-            [M("I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.")],
-            [IF([ST("vent_grille", "half")],
-                [M("Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.")],
-                [M("I lie down. The count goes past twice. Then it's morning, because it always is.")])]),
-            *fall_asleep(WAKE)]),
-        CH("Not yet.", [M("Not yet. The night's young, and so am I. Relatively.")]),
-    ])),
+    I("hand", DLG("Lights out. The bunk.", bunk_night_choices())),
     I("talk", M("\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all.")),
     I("use_item", [M("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."), REM("spork"), ADD("bent_spork")], item="spork"),
     I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. From the door, in the dark, it's me. Uglier, but me."),
@@ -550,6 +572,7 @@ add(obj("dummy_in_bunk", "Dummy", "A lumpy someone asleep under the blanket.", 2
 ], visible=False, color=PERSON, sprite=sp("dummy_in_bunk", 624, 316, scale=0.5, filter="none")))
 
 add(obj("blanket", "Wool Blanket", "A grey state-issue blanket, folded at the foot of the bunk.", 87, 459, 199, 71, [
+    copy.deepcopy(BUNK_IN_PLACE),
     I("look", M("Grey wool, scratchy enough to sand furniture with. The hem's coming loose.")),
     I("hand", [M("I find the loose end in the hem and pull. And pull. A long grey thread unravels, ten feet if it's an inch."), ADD("blanket_thread"), SF("thread_taken")], [NF("thread_taken")]),
     *[copy.deepcopy(i) for i in the("bunk")["interactions"] if i["verb"] == "hand"],    # then it's the bunk: sleep, hide, the dummy
@@ -865,7 +888,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["tray_slot", "tray", "shoes_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -1190,8 +1213,10 @@ V["showers"] = view("showers", "Shower Block", None, (560, 650),
 # The ending: Gus walks through the open gate into the arch and is gone, the passage fills with the grey dawn light
 # (the chase's lighting_variants on `escaped`), and only then do the closing lines play, out in the marsh.
 # The owner's ending painting (backgrounds/raw/ending_marsh_raw.webp → build_backgrounds.py): once it's in, the closing
-# lines play over it in the `marsh` view (Gus is painted wading out, so he stays hidden from the pipe onwards) and it is
-# the win card's picture too.
+# lines play over it in the `marsh` view. The painting is empty: Gus (wading, gus_king) and the drone (marsh_drone) are
+# sprites (build_marsh.py), so the drone circles him and dips on the first line, and with the king in his pocket he
+# raises it as he says so (the sheet plays once and holds the king up). Gus himself stays hidden from the pipe onwards.
+# The win card's picture is the marsh with both pasted in (ending_marsh_card.webp).
 MARSH = have("backgrounds/ending_marsh.webp")
 WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet"
             " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
@@ -1207,15 +1232,41 @@ def win_card():
         {"when": [F("letter_sent")], "text": "Danny's letter went out in the morning mail."},
         {"when": [F("radio_returned")], "text": "On D-tier, a tinny saxophone played Shoes through the night shift."},
         {"when": [NF("radio_returned")], "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."},
-    ], **({"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {})),
+    ], **({"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
+          {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {})),
         **({"voice": VOICES[WIN_LINE]} if WIN_LINE in VOICES else {})}
 
-ESCAPE_LINES = [M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips."),
-          IF([HAS("white_king")], [M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")]),
-          IF([F("letter_sent")], [M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")],
-             [M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")]),
-          M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."),
-          DELAY(6, [win_card()])]
+LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.")
+KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")
+LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")
+BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")
+SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.")
+def read_s(m):   # the engine's reading time for an unvoiced line (lineReadingSeconds in ScenarioEngine.ts)
+    return min(14, 1.2 + len(m["text"]) * 0.07)
+def in_turn(lines, last):
+    """The closing lines one after another, then `last` (the win) while the final line is being said: the end card
+    waits for the line on screen, but a line still waiting its turn when the game ends is dropped, so the win can't
+    simply come on a timer beside them. Unvoiced lines (the marsh's voices are an owner ask): each beat waits out the
+    line before it; once they are recorded, wait for each voice instead (after_voice)."""
+    beats = [BEAT_(*([lines[0]] if isinstance(lines[0], dict) else lines[0]))]
+    prev = lines[0] if isinstance(lines[0], dict) else lines[0][-1]
+    for m in lines[1:]:
+        beats.append(BEAT_(m, wait=round(read_s(prev) + 0.4, 2)))
+        prev = m
+    beats.append(BEAT_(*last, wait=round(read_s(prev) * 0.5, 2)))
+    return SEQ(*beats, in_view=False)
+KING_UP = [SF("king_up"), PLAY_ANIM("gus_king")] if MARSH else []
+WIN_END = [win_card()]
+LINES_AFTER = [IF([HAS("white_king")],
+                  [IF([F("letter_sent")], [in_turn([KING_UP + [KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END)],
+                                          [in_turn([KING_UP + [KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END)])],
+                  [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
+                                          [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
+# the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low
+DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 192), (715, 204), (612, 190), (650, 214), (700, 226)]
+# the first line (voiced) as the marsh comes up and the drone circles; the rest after its voice (the marsh has no way out)
+ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), LINE_OUT),
+                    BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (330, 606, "up")
 ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up"},
           DELAY(1.3, [START_HIDING, SF("escaped")]), DELAY(2.4, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]
@@ -1323,7 +1374,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         CH("Done. Walk me back.", [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             [DIE("Beep Beep", "The metal detector at the chow hall door sang like a choir, and the CO found the kitchen's steel on you in about four seconds. The step-down program ended there, and so did your privileges. Kitchen steel stays in the chow hall.")])],
-            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), VIEW("cell", **DOOR)])]),
+            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), SF("tank_standing", "false"), VIEW("cell", **DOOR)])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
 ], color=NAV, label="Detector (back)"))
@@ -1371,12 +1422,17 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("talk", M("Tank nods. We're square."), [F("tank_fed")]),
     I("talk", DLG("\"That your cornbread?\"", [
         CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."), SF("tank_fed")]),
-        CH("\"Get your own.\"", [M("\"...Kidding. Obviously.\"", speaker="Gus"), DELAY(0.1, [M("\"Next time, new man.\"", speaker="Tank")]),
+        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
+        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"), DELAY(0.1, [M("\"Next time, new man.\"", speaker="Tank")]),
                                   SF("tank_warned")], [NF("tank_warned")]),
         CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
     ])),
-], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5)))
+], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")]))
+# Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
+# the same table edge under him, the same answers while he stands; he sits again by the next meal
+add(obj("tank_stand", "Tank", "A very large man, standing.", 130, 510.7, 150, 216, copy.deepcopy(the("tank")["interactions"]),
+        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")]))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -1396,13 +1452,19 @@ def ruiz_choices():
         CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
     ]
 
-add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 870, 510.7, 95, 107, [
+add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
     I("talk", DLG("\"Our business is done, D-14. Enjoy your evening.\"", ruiz_choices()[3:]), [F("marker_given")]),
     I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
     I("use_item", ruiz_takes_radio(), [NF("marker_given")], item="fixed_radio"),
-], color=PERSON, sprite=sp("chow_ruiz", 47, 40, 13, 1.5)))
+], color=PERSON, sprite=sp("chow_ruiz", 64, 58)))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+# Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
+# table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
+for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
+    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
+            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
+            visible_with=_who))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
     I("look", M("A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.")),
@@ -1411,7 +1473,7 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
 ]))
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "ruiz",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",
      "chow_clock", "metal_detector"],
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
@@ -1420,9 +1482,14 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL]),
 ])
 
-if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click, Gus painted in (he is hiding since the pipe)
+if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
+    # sprite, wading where the first painting had him, arms down until the king goes up (build_marsh.py prints the fields)
+    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 721, 577, 102, 240, [], color=PERSON,
+            sprite=sp("gus_king", 51, 90, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
+    add(obj("marsh_drone", "Drone", "The drone.", 614, 160, 84, 35, [], color=PERSON,
+            sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
-                  "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": [], "hints": [],
+                  "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "marsh_drone"], "hints": [],
                   "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24}}
 views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase") + (("marsh",) if MARSH else ())]
 
@@ -1584,8 +1651,12 @@ for oid, name, sheet, x, y, w, h, cols, fps, extra in [
                 sprite=sp(sheet, w, h, cols, fps, pass_through=True, **extra)))
     if oid == "door_gap_light":
         o["layer"] = "floor"
-add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 394.7, 108, 160, answers_like("serving_line"), color=PERSON,
-        sprite=sp("chow_shoes", 56, 60, 13, 1.5)))
+add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_like("serving_line"), color=PERSON,
+        sprite=sp("chow_shoes", 56, 46, 13, 1.5)))
+# The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
+# below row 134 he reads as standing behind the counter, not cut into it (owner, Dec 5 2026). The baseline keeps Gus,
+# whose feet are always on the floor below it, in front.
+V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
 add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_like("metal_detector"), color=PERSON,
         sprite=sp("chow_guard", 78, 105, 15, 1.5)))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
@@ -1686,6 +1757,13 @@ LOOK_RANGE = {
 }
 for _oid, _r in LOOK_RANGE.items():
     the(_oid)["look_range"] = _r
+# Talk range (SCENARIO_SCHEMA → Talk range): he walks up to a person before he talks to them, never across the room
+# (owner, Dec 5 2026: "you should have to go up to somebody to talk to him"). Game units from his feet to the
+# person's stand point (the floor nearest them); a hero in hiding talks from where he is (the bunk, the bowl).
+TALK_RANGE = 60
+for _oid in ("shoes_face", "chow_shoes", "chow_guard", "tank", "tank_stand", "tank_legs", "ruiz", "ruiz_legs",
+             "dunleavy_smoke", "preacher_yard", "shower_guards"):
+    the(_oid)["talk_range"] = TALK_RANGE
 
 # Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
 # frame's top, left or right edge): patches cut from a room's painting, busts and props a frame edge crops on purpose
@@ -1695,11 +1773,14 @@ EDGE_OK = {
     "face_shoes": ["top", "left", "right"], "face_kroll": ["top", "left", "right"],        # talk patches over a face
     "face_kroll_night": ["top", "left", "right"], "face_dunleavy": ["top", "left", "right"],
     "shoes_in_slot": ["top", "left", "right"],     # only what the slot's opening shows of him
+    "kroll_in_slot": ["top", "left", "right"], "dunleavy_in_slot": ["top", "left", "right"],
     "drone_flyin": ["top", "right"],               # flies in and out past the frame
     "shower_guards": ["right"],                    # the frame's right edge is the screen's
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
-    "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"],   # busts behind the table
+    "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
+    "chow_tank_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
+    "marsh_drone": ["top"],                        # its rotor blades are its top row
 }
 for _o in objects:
     _sp = _o.get("sprite") or {}
@@ -1890,7 +1971,7 @@ scenario["setting"]["music_volume"] = 0.35
 scenario["setting"]["sounds"] = {
     "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_applause.mp3",
     **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
-                                      "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar", "bunk_sit", "bunk_creak", "bunk_rise",
+                                      "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
                                       "radio_sax", "cuffs", "lighter", "paper_tear")}}
 
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
@@ -1915,6 +1996,7 @@ scenario["setting"]["speakers"] = {
     "Kroll": {"portrait": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
+    "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
 }
 # his own lines: said side-on rather than with his back to us when he has walked up to something (the engine turns him)
 scenario["character"]["talk_facing"] = "side"

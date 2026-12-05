@@ -29,7 +29,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "68",
+        "n": "71",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -2775,9 +2775,6 @@
       "kroll_round": "audio/kroll_round.mp3",
       "door_clunk": "audio/door_clunk.mp3",
       "valve_roar": "audio/valve_roar.mp3",
-      "bunk_sit": "audio/bunk_sit.mp3",
-      "bunk_creak": "audio/bunk_creak.mp3",
-      "bunk_rise": "audio/bunk_rise.mp3",
       "radio_sax": "audio/radio_sax.mp3",
       "cuffs": "audio/cuffs.mp3",
       "lighter": "audio/lighter.mp3",
@@ -2827,6 +2824,12 @@
         "portrait": {
           "image": "portraits/preacher.png",
           "name": "Preacher"
+        }
+      },
+      "Ruiz": {
+        "portrait": {
+          "image": "portraits/ruiz.png",
+          "name": "Ruiz"
         }
       }
     }
@@ -2962,6 +2965,8 @@
         "tray_slot",
         "tray",
         "shoes_body",
+        "kroll_body",
+        "dunleavy_body",
         "shoes_face",
         "wall_shelf",
         "cell_door",
@@ -4924,7 +4929,10 @@
         "left_table",
         "spoon_on_table",
         "tank",
+        "tank_stand",
         "ruiz",
+        "tank_legs",
+        "ruiz_legs",
         "chow_clock",
         "metal_detector"
       ],
@@ -4986,6 +4994,17 @@
             }
           ],
           "nudge": "That detector at the door doesn't like kitchen steel."
+        }
+      ],
+      "foreground": [
+        {
+          "polygon": [
+            [520, 298.7],
+            [680, 298.7],
+            [680, 314.7],
+            [520, 314.7]
+          ],
+          "baseline": 400
         }
       ],
       "ambient_lighting": {
@@ -5253,7 +5272,10 @@
         "facing": "up",
         "sprite_set": "idle"
       },
-      "objects": [],
+      "objects": [
+        "gus_king",
+        "marsh_drone"
+      ],
       "hints": [],
       "enter_fade": 2.5,
       "ambient_text": "",
@@ -9044,7 +9066,8 @@
         "y": 645,
         "facing": "right"
       },
-      "look_range": 180
+      "look_range": 180,
+      "talk_range": 60
     },
     {
       "id": "food_slot",
@@ -9845,6 +9868,114 @@
       ]
     },
     {
+      "id": "kroll_body",
+      "name": "Kroll",
+      "description": "Kroll, through the food slot.",
+      "position": {
+        "x": 832,
+        "y": 466.7
+      },
+      "size": {
+        "width": 36,
+        "height": 70
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll's belt and a ring of keys, through the food slot."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/kroll_in_slot.png",
+        "frame_width": 18,
+        "frame_height": 53,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
+      },
+      "visible_with": "kroll_day_face",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "tray",
+          "state": "full"
+        }
+      ]
+    },
+    {
+      "id": "dunleavy_body",
+      "name": "Dunleavy",
+      "description": "Dunleavy, through the food slot.",
+      "position": {
+        "x": 832,
+        "y": 466.7
+      },
+      "size": {
+        "width": 36,
+        "height": 70
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Dunleavy"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy's shirt buttons, through the food slot."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/dunleavy_in_slot.png",
+        "frame_width": 18,
+        "frame_height": 53,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
+      },
+      "visible_with": "dunleavy_face",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "tray",
+          "state": "full"
+        }
+      ]
+    },
+    {
       "id": "door_gap",
       "name": "Gap Under the Door",
       "description": "A dark half-inch under the door.",
@@ -10476,6 +10607,536 @@
           "verb": "hand",
           "when": [
             {
+              "type": "view_is",
+              "view": "cell_night"
+            },
+            {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Lights out. The bunk.",
+              "choices": [
+                {
+                  "label": "Keep my ears open.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off."
+                    }
+                  ]
+                },
+                {
+                  "label": "Sleep till morning.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.",
+                          "voice": "audio/voice/c_bunk_13.mp3"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "half"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.",
+                              "voice": "audio/voice/c_bunk_21.mp3"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "message",
+                              "text": "I lie down. The count goes past twice. Then it's morning, because it always is.",
+                              "voice": "audio/voice/c_bunk_22.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 2.0,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "morning"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cover",
+                          "value": "false"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "showers"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "grille_hole"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "full"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "shakedown_done",
+                              "value": "true"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "steel_mirror"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me.",
+                              "voice": "audio/voice/c_bunk_14.mp3"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Shakedown",
+                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "shakedown_done",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "add_score",
+                                          "id": "shakedown",
+                                          "points": 1
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
+                                          "voice": "audio/voice/c_bunk_19.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "He never looks behind the bowl. Nobody does.",
+                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
+                                                      "speaker": "Kroll",
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "He'll come for me when I knock.",
+                                                      "voice": "audio/voice/c_bunk_16b.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [],
+                                          "else": [
+                                            {
+                                              "type": "message",
+                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
+                                              "voice": "audio/voice/c_bunk_17.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Not yet. I lie still and listen."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
               "type": "patrol_near",
               "patrol": "kroll_round"
             },
@@ -10559,10 +11220,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -10582,10 +11239,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -10975,10 +11628,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -10998,10 +11647,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -11359,10 +12004,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -11382,10 +12023,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -11559,10 +12196,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -11582,10 +12215,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -12296,6 +12925,536 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell_night"
+            },
+            {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Lights out. The bunk.",
+              "choices": [
+                {
+                  "label": "Keep my ears open.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off."
+                    }
+                  ]
+                },
+                {
+                  "label": "Sleep till morning.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.",
+                          "voice": "audio/voice/c_bunk_13.mp3"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "half"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.",
+                              "voice": "audio/voice/c_bunk_21.mp3"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "message",
+                              "text": "I lie down. The count goes past twice. Then it's morning, because it always is.",
+                              "voice": "audio/voice/c_bunk_22.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 2.0,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "morning"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cover",
+                          "value": "false"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "showers"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "grille_hole"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "full"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "shakedown_done",
+                              "value": "true"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "steel_mirror"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me.",
+                              "voice": "audio/voice/c_bunk_14.mp3"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Shakedown",
+                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "shakedown_done",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "add_score",
+                                          "id": "shakedown",
+                                          "points": 1
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
+                                          "voice": "audio/voice/c_bunk_19.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "He never looks behind the bowl. Nobody does.",
+                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
+                                                      "speaker": "Kroll",
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "He'll come for me when I knock.",
+                                                      "voice": "audio/voice/c_bunk_16b.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [],
+                                          "else": [
+                                            {
+                                              "type": "message",
+                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
+                                              "voice": "audio/voice/c_bunk_17.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Not yet. I lie still and listen."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -12331,6 +13490,536 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell_night"
+            },
+            {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "Lights out. The bunk.",
+              "choices": [
+                {
+                  "label": "Keep my ears open.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I stay where I am, eyes open. Pipes ticking, the tier breathing, keys somewhere far off."
+                    }
+                  ]
+                },
+                {
+                  "label": "Sleep till morning.",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I fit the cut grille back into its hole so it looks bolted from the door, lie down, and sleep like a man with plans.",
+                          "voice": "audio/voice/c_bunk_13.mp3"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "half"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Two bolts cut, two to go. I push the grille square so it looks untouched, lie down, and dream about hacksaws.",
+                              "voice": "audio/voice/c_bunk_21.mp3"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "message",
+                              "text": "I lie down. The count goes past twice. Then it's morning, because it always is.",
+                              "voice": "audio/voice/c_bunk_22.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "eyes_shut",
+                      "value": "false"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "eyes_shut",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 2.0,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 1.5,
+                          "hold": 1.0,
+                          "fade_back": 1.5
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "time",
+                          "value": "morning"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "went_out",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cover",
+                          "value": "false"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "showers"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "set_flag",
+                              "flag": "sched",
+                              "value": "yard"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "vent_grille",
+                              "state": "open"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_state",
+                              "object": "vent_grille",
+                              "state": "cut"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "grille_hole"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "full"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tray"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_view",
+                          "view": "cell"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "shakedown_done",
+                              "value": "true"
+                            },
+                            {
+                              "type": "has_item",
+                              "item": "steel_mirror"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me.",
+                              "voice": "audio/voice/c_bunk_14.mp3"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Shakedown",
+                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "shakedown_done",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "add_score",
+                                          "id": "shakedown",
+                                          "points": 1
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl.",
+                                          "voice": "audio/voice/c_bunk_19.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "He never looks behind the bowl. Nobody does.",
+                                          "voice": "audio/voice/c_bunk_20b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "slip_day",
+                                          "value": "old"
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_privilege",
+                                              "value": "pending"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_privilege",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Showers today, D-Block. That's not a question.\"",
+                                                      "speaker": "Kroll",
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "He'll come for me when I knock.",
+                                                      "voice": "audio/voice/c_bunk_16b.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "old"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.",
+                                              "voice": "audio/voice/c_bunk_15.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "sched",
+                                              "value": "showers"
+                                            }
+                                          ],
+                                          "then": [],
+                                          "else": [
+                                            {
+                                              "type": "message",
+                                              "text": "Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.",
+                                              "voice": "audio/voice/c_bunk_17.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "slip_day",
+                                              "value": "new"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "message",
+                                              "text": "A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.",
+                                              "voice": "audio/voice/c_bunk_18.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_lie_back",
+                          "at": {
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
+                          }
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 2.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "eyes_shut",
+                              "value": "false"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Not yet. I lie still and listen."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -12419,10 +14108,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -12442,10 +14127,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -12770,10 +14451,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -12793,10 +14470,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -13154,10 +14827,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -13177,10 +14846,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -13354,10 +15019,6 @@
                                       }
                                     },
                                     {
-                                      "type": "play_sound",
-                                      "sound": "bunk_sit"
-                                    },
-                                    {
                                       "type": "delay_then",
                                       "seconds": 1.2,
                                       "effects": [
@@ -13377,10 +15038,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_creak"
                                             },
                                             {
                                               "type": "delay_then",
@@ -19774,7 +21431,8 @@
         "height": 9,
         "opacity": 0.45,
         "offset_y": -2
-      }
+      },
+      "talk_range": 60
     },
     {
       "id": "yard_drain",
@@ -21472,115 +23130,467 @@
                   "view": "marsh"
                 },
                 {
-                  "type": "message",
-                  "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
-                  "voice": "audio/voice/r_left_gate_1.mp3"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "has_item",
-                      "item": "white_king"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "letter_sent",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
-                    }
-                  ]
-                },
-                {
-                  "type": "message",
-                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 6,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Free",
-                      "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                      "epilogue": [
+                      "effects": [
                         {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "called_abel",
-                              "value": "true"
-                            }
+                          "type": "move_object",
+                          "object": "marsh_drone",
+                          "path": [
+                            [560, 150],
+                            [610, 128],
+                            [715, 118],
+                            [820, 130],
+                            [865, 160],
+                            [815, 192],
+                            [715, 204],
+                            [612, 190],
+                            [650, 214],
+                            [700, 226]
                           ],
-                          "text": "Abel Tate won something. So did I."
+                          "seconds": 5.5
                         },
                         {
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "called_abel",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Preacher won something. So did I."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "letter_sent",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Danny's letter went out in the morning mail."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "radio_returned",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "radio_returned",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                          "type": "message",
+                          "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
+                          "voice": "audio/voice/r_left_gate_1.mp3"
                         }
-                      ],
-                      "image": "backgrounds/ending_marsh.webp"
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "white_king"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "letter_sent",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "king_up",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "play_animation",
+                                          "object": "gus_king"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.86,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.37,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "king_up",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "play_animation",
+                                          "object": "gus_king"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.86,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 7.48,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "letter_sent",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.37,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 7.48,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "in_view": false
                 }
               ]
             }
@@ -21624,115 +23634,467 @@
                   "view": "marsh"
                 },
                 {
-                  "type": "message",
-                  "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
-                  "voice": "audio/voice/r_left_gate_1.mp3"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "has_item",
-                      "item": "white_king"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "letter_sent",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
-                    }
-                  ]
-                },
-                {
-                  "type": "message",
-                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 6,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "win",
-                      "title": "Free",
-                      "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                      "epilogue": [
+                      "effects": [
                         {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "called_abel",
-                              "value": "true"
-                            }
+                          "type": "move_object",
+                          "object": "marsh_drone",
+                          "path": [
+                            [560, 150],
+                            [610, 128],
+                            [715, 118],
+                            [820, 130],
+                            [865, 160],
+                            [815, 192],
+                            [715, 204],
+                            [612, 190],
+                            [650, 214],
+                            [700, 226]
                           ],
-                          "text": "Abel Tate won something. So did I."
+                          "seconds": 5.5
                         },
                         {
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "called_abel",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Preacher won something. So did I."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "letter_sent",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Danny's letter went out in the morning mail."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "radio_returned",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
-                        },
-                        {
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "radio_returned",
-                              "value": "true"
-                            }
-                          ],
-                          "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                          "type": "message",
+                          "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going grey. A buzz overhead: the drone circles me once and dips.",
+                          "voice": "audio/voice/r_left_gate_1.mp3"
                         }
-                      ],
-                      "image": "backgrounds/ending_marsh.webp"
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "white_king"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "letter_sent",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "king_up",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "play_animation",
+                                          "object": "gus_king"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.86,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.37,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "king_up",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "play_animation",
+                                          "object": "gus_king"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.86,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 7.48,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "letter_sent",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 9.37,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 7.48,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 5.85,
+                                      "effects": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "Free",
+                                          "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Abel Tate won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "called_abel",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Preacher won something. So did I."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "letter_sent",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Danny's letter went out in the morning mail."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "radio_returned",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
+                                            }
+                                          ],
+                                          "image": "backgrounds/ending_marsh_card.webp"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "in_view": false
                 }
               ]
             }
@@ -22382,6 +24744,11 @@
                           "sound": "door_slam"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell",
                           "sound": "door_clunk"
@@ -22474,6 +24841,11 @@
                           "sound": "door_slam"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell",
                           "sound": "door_clunk"
@@ -22564,6 +24936,11 @@
                         {
                           "type": "play_sound",
                           "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
                         },
                         {
                           "type": "set_view",
@@ -23087,6 +25464,11 @@
                   "label": "\"Get your own.\"",
                   "then": [
                     {
+                      "type": "set_flag",
+                      "flag": "tank_standing",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "\"...Kidding. Obviously.\"",
                       "speaker": "Gus"
@@ -23160,19 +25542,223 @@
           "left",
           "right"
         ]
-      }
+      },
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "tank_standing",
+          "value": "true"
+        }
+      ],
+      "talk_range": 60
+    },
+    {
+      "id": "tank_stand",
+      "name": "Tank",
+      "description": "A very large man, standing.",
+      "position": {
+        "x": 130,
+        "y": 510.7
+      },
+      "size": {
+        "width": 150,
+        "height": 216
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Tank"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I am not touching Tank. Nobody touches Tank."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+              "speaker": "Tank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank nods. We're square."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"That your cornbread?\"",
+              "choices": [
+                {
+                  "label": "\"It's your cornbread, Tank.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_fed",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_standing",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"...Kidding. Obviously.\"",
+                      "speaker": "Gus"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.1,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Next time, new man.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Food Fight",
+                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Look! A guard!\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/chow_tank_stand.png",
+        "frame_width": 75,
+        "frame_height": 81,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "edge_ok": [
+          "left",
+          "right"
+        ]
+      },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "tank_standing",
+          "value": "true"
+        }
+      ],
+      "talk_range": 60
     },
     {
       "id": "ruiz",
       "name": "Ruiz",
       "description": "A neat man at the corner table.",
       "position": {
-        "x": 870,
+        "x": 890,
         "y": 510.7
       },
       "size": {
-        "width": 95,
-        "height": 107
+        "width": 128,
+        "height": 155
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -23432,18 +26018,497 @@
       ],
       "sprite": {
         "file": "sprites/chow_ruiz.png",
-        "frame_width": 47,
-        "frame_height": 40,
-        "columns": 13,
+        "frame_width": 64,
+        "frame_height": 58,
+        "columns": 1,
         "rows": 1,
-        "frame_rate": 1.5,
+        "frame_rate": 0,
         "scale": 2.0,
         "edge_ok": [
           "left",
           "right"
         ]
       },
-      "look_range": 220
+      "look_range": 220,
+      "talk_range": 60
+    },
+    {
+      "id": "tank_legs",
+      "name": "Tank",
+      "description": "Tank's feet under the table.",
+      "position": {
+        "x": 131,
+        "y": 640
+      },
+      "size": {
+        "width": 74,
+        "height": 67
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Tank"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I am not touching Tank. Nobody touches Tank."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Your neighbour. The old man. Took care of me my first year. You get him something nice.\"",
+              "speaker": "Tank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "tank_told",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tank_fed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank nods. We're square."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"That your cornbread?\"",
+              "choices": [
+                {
+                  "label": "\"It's your cornbread, Tank.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it."
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_fed",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_standing",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"...Kidding. Obviously.\"",
+                      "speaker": "Gus"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.1,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Next time, new man.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Food Fight",
+                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Look! A guard!\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/chow_tank_legs.png",
+        "frame_width": 37,
+        "frame_height": 25,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
+      },
+      "visible_with": "tank",
+      "talk_range": 60
+    },
+    {
+      "id": "ruiz_legs",
+      "name": "Ruiz",
+      "description": "Ruiz's feet under the table.",
+      "position": {
+        "x": 891,
+        "y": 634.7
+      },
+      "size": {
+        "width": 74,
+        "height": 67
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Ruiz"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.",
+              "voice": "audio/voice/r_ruiz_1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Our business is done, D-14. Enjoy your evening.\"",
+              "choices": [
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "speaker": "Ruiz"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Mm.\"",
+                      "speaker": "Ruiz"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
+              "choices": [
+                {
+                  "label": "\"Any of the guards on your books?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
+                      "speaker": "Ruiz"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "debt",
+                      "points": 2
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What would it take to clear Dunleavy's marker?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
+                      "speaker": "Ruiz"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
+                      "speaker": "Ruiz"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Here. It plays.\"",
+                  "then": [
+                    {
+                      "type": "show_dialogue",
+                      "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+                      "choices": [
+                        {
+                          "label": "Give Ruiz the radio.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                              "voice": "audio/voice/r_ruiz_2.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                              "speaker": "Ruiz"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "paper_tear"
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "fixed_radio"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "ruiz_marker"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "marker_given",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Not yet. Shoes first, maybe.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I keep the radio in my pocket. Ruiz doesn't even look up."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                      "speaker": "Ruiz"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Mm.\"",
+                      "speaker": "Ruiz"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+              "voice": "audio/voice/r_ruiz_2.mp3"
+            },
+            {
+              "type": "message",
+              "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+              "speaker": "Ruiz"
+            },
+            {
+              "type": "play_sound",
+              "sound": "paper_tear"
+            },
+            {
+              "type": "remove_item",
+              "item": "fixed_radio"
+            },
+            {
+              "type": "add_item",
+              "item": "ruiz_marker"
+            },
+            {
+              "type": "set_flag",
+              "flag": "marker_given",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/chow_ruiz_legs.png",
+        "frame_width": 37,
+        "frame_height": 25,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
+      },
+      "visible_with": "ruiz",
+      "talk_range": 60
     },
     {
       "id": "chow_clock",
@@ -23495,6 +26560,82 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gus_king",
+      "name": "Gus",
+      "description": "Me, knee-deep in the marsh.",
+      "position": {
+        "x": 721,
+        "y": 577
+      },
+      "size": {
+        "width": 102,
+        "height": 240
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_king.png",
+        "frame_width": 51,
+        "frame_height": 90,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_not",
+                "flag": "king_up",
+                "value": "true"
+              }
+            ],
+            "frame": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "marsh_drone",
+      "name": "Drone",
+      "description": "The drone.",
+      "position": {
+        "x": 614,
+        "y": 160
+      },
+      "size": {
+        "width": 84,
+        "height": 35
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Drone"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/marsh_drone.png",
+        "frame_width": 42,
+        "frame_height": 13,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top"
+        ]
+      }
     },
     {
       "id": "gus_kneel_bail",
@@ -23630,8 +26771,7 @@
       "exit_steps": [
         {
           "object": "gus_bunk_elbow",
-          "seconds": 0.4,
-          "sound": "bunk_creak"
+          "seconds": 0.4
         },
         {
           "object": "gus_bunk_swing",
@@ -23643,8 +26783,7 @@
         },
         {
           "object": "gus_bunk_push",
-          "seconds": 0.4,
-          "sound": "bunk_rise"
+          "seconds": 0.4
         },
         {
           "object": "gus_bunk_rise",
@@ -23717,8 +26856,7 @@
       "exit_steps": [
         {
           "object": "gus_bunk_push",
-          "seconds": 0.4,
-          "sound": "bunk_rise"
+          "seconds": 0.4
         },
         {
           "object": "gus_bunk_rise",
@@ -23918,8 +27056,7 @@
         },
         {
           "object": "gus_bunk_push",
-          "seconds": 0.4,
-          "sound": "bunk_rise"
+          "seconds": 0.4
         },
         {
           "object": "gus_bunk_rise",
@@ -23963,8 +27100,7 @@
         },
         {
           "object": "gus_bunk_push",
-          "seconds": 0.4,
-          "sound": "bunk_rise"
+          "seconds": 0.4
         },
         {
           "object": "gus_bunk_rise",
@@ -24539,7 +27675,8 @@
             "frame": 16
           }
         ]
-      }
+      },
+      "talk_range": 60
     },
     {
       "id": "camera_head",
@@ -24855,11 +27992,11 @@
       "description": "Shoes, behind the counter.",
       "position": {
         "x": 600,
-        "y": 394.7
+        "y": 357.3
       },
       "size": {
         "width": 108,
-        "height": 160
+        "height": 123
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -24968,12 +28105,13 @@
       "sprite": {
         "file": "sprites/chow_shoes.png",
         "frame_width": 56,
-        "frame_height": 60,
+        "frame_height": 46,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
         "scale": 2.0
-      }
+      },
+      "talk_range": 60
     },
     {
       "id": "chow_guard",
@@ -25075,6 +28213,11 @@
                           "sound": "door_slam"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell",
                           "sound": "door_clunk"
@@ -25165,6 +28308,11 @@
                         {
                           "type": "play_sound",
                           "sound": "door_slam"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
                         },
                         {
                           "type": "set_view",
@@ -25259,6 +28407,11 @@
                           "sound": "door_slam"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "false"
+                        },
+                        {
                           "type": "set_view",
                           "view": "cell",
                           "sound": "door_clunk"
@@ -25296,7 +28449,8 @@
         "height": 9,
         "opacity": 0.45,
         "offset_y": -2
-      }
+      },
+      "talk_range": 60
     },
     {
       "id": "drone_flyin",
@@ -25739,7 +28893,8 @@
         "edge_ok": [
           "right"
         ]
-      }
+      },
+      "talk_range": 60
     }
   ],
   "events": [
@@ -25903,10 +29058,6 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_creak"
-                    },
-                    {
                       "type": "delay_then",
                       "seconds": 0.5,
                       "effects": [
@@ -25968,10 +29119,6 @@
                                                 "y": 660,
                                                 "facing": "down"
                                               }
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "bunk_rise"
                                             },
                                             {
                                               "type": "delay_then",

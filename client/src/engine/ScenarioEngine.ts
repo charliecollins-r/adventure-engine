@@ -548,12 +548,16 @@ export class ScenarioEngine {
    * `look_range`, else the view's, else setting.look_range. Null when there is none: off by default, `false`, a
    * non-walking view (close-ups never walk), an exit, or `walk_to: false` (he never walks to it for any verb).
    */
-  getLookRange(objectId: string): number | null {
+  getLookRange(objectId: string, verb: 'look' | 'talk' = 'look'): number | null {
     const obj = this.objectIndex.get(objectId);
     if (!obj || !this.getWalkArea() || obj.walk_to === false || this.isExit(objectId)) return null;
-    const r = obj.look_range ?? this.getCurrentView().look_range ?? this.scenario.setting.look_range;
+    const key = verb === 'talk' ? 'talk_range' : 'look_range';
+    const r = obj[key] ?? this.getCurrentView()[key] ?? this.scenario.setting[key];
     return typeof r === 'number' && r > 0 ? r : null;
   }
+
+  /** The talk range for this object (SCENARIO_SCHEMA → Talk range): `talk_range` found like `look_range`. */
+  getTalkRange(objectId: string): number | null { return this.getLookRange(objectId, 'talk'); }
 
   /**
    * A Look on this object: null when it can run from where he stands (`from`, default his placement), or the floor
@@ -561,8 +565,8 @@ export class ScenarioEngine {
    * walks him there and runs the look on arrival; any click on the way replaces it, like every walk. A hero in
    * hiding looks from his hiding place (walking would bring him out).
    */
-  getLookApproach(objectId: string, from?: { x: number; y: number }): StandPoint | null {
-    const range = this.getLookRange(objectId);
+  getLookApproach(objectId: string, from?: { x: number; y: number }, verb: 'look' | 'talk' = 'look'): StandPoint | null {
+    const range = this.getLookRange(objectId, verb);
     const area = this.getWalkArea();
     if (range === null || !area || this._isHiding) return null;
     const stand = this.getApproach(objectId);
@@ -572,6 +576,11 @@ export class ScenarioEngine {
     const stop = lookStop(area, findPath(area, here, stand), stand, range);
     const f = this.getObjectFocus(objectId)!;
     return { x: stop.x, y: stop.y, facing: facingFromDelta(f.x - stop.x, f.y - stop.y) };
+  }
+
+  /** A Talk on this object: like getLookApproach, with its talk range (he walks up to a person to talk). */
+  getTalkApproach(objectId: string, from?: { x: number; y: number }): StandPoint | null {
+    return this.getLookApproach(objectId, from, 'talk');
   }
 
   setCharacterOverride(overrides: Partial<CharacterPlacement> | null): void {
@@ -1047,6 +1056,18 @@ export class ScenarioEngine {
     return items;
   }
 
+  /** True when the interaction this click would run is done where he is (`in_place`) while he hides: the player then
+   *  neither walks him over nor shows him getting up, and the engine keeps him hiding. */
+  actsInPlace(objectId: string, verb: string, itemId?: string): boolean {
+    if (!this._isHiding) return false;
+    const obj = this.objectIndex.get(objectId);
+    if (!obj) return false;
+    const v = verb === 'use' && itemId ? 'use_item' : verb;
+    const m = this.findMatchingInteraction(obj.interactions, v, itemId)
+      ?? (v === 'hand' ? this.findMatchingInteraction(obj.interactions, 'take', itemId) : null);
+    return !!m?.in_place;
+  }
+
   interact(objectId: string, verb: string, itemId?: string): InteractionResult {
     if (this._gameOver) {
       return { success: false, messages: ['The game is over.'], noiseGenerated: 0 };
@@ -1065,8 +1086,9 @@ export class ScenarioEngine {
     }
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
-    // Doing anything physical brings you out of hiding (looking and talking don't).
-    if (actualVerb !== 'look' && actualVerb !== 'talk') this.endHiding();
+    // Doing anything physical brings you out of hiding (looking and talking don't), unless the interaction is done in
+    // place (`in_place`: clicking the blanket he lies under asks its question with him still lying there).
+    if (actualVerb !== 'look' && actualVerb !== 'talk' && !this.actsInPlace(objectId, verb, itemId)) this.endHiding();
 
     let matched = this.findMatchingInteraction(obj.interactions, actualVerb, itemId);
 
@@ -2243,8 +2265,8 @@ export class ScenarioEngine {
         return this._currentViewId !== c.view;
       case 'phase_is':
         return this._currentPhaseId === c.phase;
-      case 'is_hiding':
-        return this._isHiding;
+      case 'is_hiding':   // with `object`: hiding in that pose (lying in the bunk, not kneeling at the bowl)
+        return this._isHiding && (!c.object || this._hidePose === c.object);
       case 'not_hiding':
         return !this._isHiding;
       case 'all_of':
