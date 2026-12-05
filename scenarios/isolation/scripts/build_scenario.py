@@ -122,6 +122,7 @@ INTRO_LIGHTS = "They say after a week you stop hearing the lights hum. I've been
 INTRO_DANNY = "Twelve years for a robbery my kid brother Danny pulled. He was nineteen. I was the one with no record to lose."
 INTRO_DAY = "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
 INTRO_COUGH = "Somebody on the other side of my left wall is coughing, slow and patient."
+FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera where he stands
 BUNKSIDE = {"x": 395, "y": 615, "facing": "left"}
 # Lying down goes through sitting on the edge (sprites/gus_sit_edge.png, build_bunk_sit.py): he sits, then lies back.
 # A start_hiding with a new pose swaps the one shown; the lie only follows if he's still there (no click walked him off).
@@ -400,9 +401,12 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
 
 add(obj("tray", "Breakfast Tray", "A grey plastic tray on the open slot.", 796, 464, 152, 115, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
-    I("hand", [M("I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."),
-               ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray")], [NF("tray_kept")]),
-    I("hand", [M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), SS("tray", "eaten"), HIDE("tray")]),
+    # he eats at the slot side-on, then turns to face us as he talks (owner: end facing us, not the door)
+    I("hand", [SEQ(BEAT_([M("I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."),
+                          ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray")]),
+                   BEAT_(FACE_US, wait=1.0))], [NF("tray_kept")]),
+    I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), SS("tray", "eaten"), HIDE("tray")]),
+                   BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
 ], state="full", color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none")))
 # Shoes himself through the open slot (build_props.py shoes_in_slot): his shirt tail, belt and trousers fill the opening

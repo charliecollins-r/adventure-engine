@@ -9888,39 +9888,58 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen.",
-              "voice": "audio/voice/tray_hand.mp3"
-            },
-            {
-              "type": "add_item",
-              "item": "styrofoam_cup"
-            },
-            {
-              "type": "add_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "butter_foil"
-            },
-            {
-              "type": "set_flag",
-              "flag": "tray_kept",
-              "value": "true"
-            },
-            {
-              "type": "set_state",
-              "object": "tray",
-              "state": "eaten"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen.",
+                      "voice": "audio/voice/tray_hand.mp3"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "styrofoam_cup"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "spork"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "butter_foil"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tray_kept",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_body"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -9929,26 +9948,45 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Oatmeal again. I eat it. The tray goes back through the slot.",
-              "voice": "audio/voice/c_tray_1.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
-              "type": "set_state",
-              "object": "tray",
-              "state": "eaten"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Oatmeal again. I eat it. The tray goes back through the slot.",
+                      "voice": "audio/voice/c_tray_1.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_body"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
