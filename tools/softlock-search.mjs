@@ -53,6 +53,8 @@
  *   --no-por           Run every move from every state (see "Partial-order reduction" below)
  *   --check-por        Run the moves the reduction would skip too, and stop if one lands anywhere but where its commuting
  *                      sibling said (a self-test of the reduction: slower than --no-por)
+ *   --keep-event-bits  Keep both of every event's bits (fired, trigger held) in the state, read or not (see "Events"
+ *                      below; the same answers, more states: a cross-check)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -65,7 +67,10 @@
  * Events (scenario.events) run after every move, as in the game. Whether each has fired (one_shot) and whether its
  * trigger held after the last move are part of the state, and an event that changes what counts or ends the game (an
  * alarm) makes what its trigger reads count too. (Before Dec 5 2026 every engine the search made shared one record of
- * fired events, so a one_shot event fired in the first branch that reached it and never in any other.)
+ * fired events, so a one_shot event fired in the first branch that reached it and never in any other.) Only the bit the
+ * engine reads is kept: "fired" for a one_shot event (its "held" bit always equals it), "held" for a repeatable one (its
+ * "fired" bit is never read). Exact: states that differ only in a bit nothing reads behave the same move for move;
+ * --keep-event-bits keeps both to cross-check (tools/test/softlock-search-events.test.mjs).
  *
  * Puzzle widgets (open_widget): while one is open the search tries the correct code, one
  * wrong code, and closing it. The search knows every solution, so it can't tell whether a
@@ -839,9 +844,26 @@ const coneItemBit = new Map(coneItemList.map((it, i) => [it, i]));
 const VIS_BYTES = (coneVis.length + 7) >> 3, INV_BYTES = (coneItemList.length + 7) >> 3;
 const dlgObjects = [];
 // events that count (see the cone): whether each has fired (one_shot) and whether its trigger held after the last move
-// (an event runs when its trigger has just become true) are part of the state, two bits each. The engine keeps these in
-// two Sets on itself; every engine the search makes gets its own, so no move sees another branch's events.
+// (an event runs when its trigger has just become true) are part of the state. The engine keeps these in two Sets on
+// itself; every engine the search makes gets its own, so no move sees another branch's events.
+// Only what the engine reads is kept (exact; --keep-event-bits keeps both bits of every event to cross-check it):
+//  - a one_shot event: whether it has fired. Its "trigger held" bit is set only together with "fired" and never read
+//    once it has fired (the engine skips a fired one_shot first), so it always equals "fired" (checked on every move).
+//  - a repeatable event: whether its trigger held. Its "fired" bit is never read (only a one_shot event asks whether it
+//    has fired), so two states that differ only in it behave the same move for move; keeping it split every state
+//    after the first time a repeatable event ran (the Keth-Vari's talk dropped, an alarm room entered) into two.
 const EV_REL = EVENTS.filter((ev) => relevant.has('@' + ev.id)), EV_BYTES = (EV_REL.length + 3) >> 2;
+const EV_ONCE = EV_REL.map((ev) => !!ev.one_shot), EV_CANON = !args.includes('--keep-event-bits');
+/** Event i's two bits in engine e as the state keeps them: 1 = fired, 2 = trigger held (see above). */
+function evCode(e, i) {
+  const id = EV_REL[i].id, fired = e.eventsFired.has(id), held = e.eventsActive.has(id);
+  if (!EV_CANON) return (fired ? 1 : 0) | (held ? 2 : 0);
+  if (EV_ONCE[i]) {
+    if (fired !== held) throw new Error(`internal: one_shot event ${id} ${fired ? 'fired without its trigger held' : 'held without having fired'}`);
+    return fired ? 3 : 0;
+  }
+  return held ? 2 : 0;
+}
 viewI.id(''); widgetI.id(0); solvedI.id('');
 
 const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
@@ -880,10 +902,7 @@ function encodeTo(e, buf, t) {
   put(solvedI.id(Object.keys(e.solvedWidgets || {}).filter(k => e.solvedWidgets[k]).sort().join('\n')));
   for (let i = 0; i < METERS.length; i++) put(meterI[i].id(e.meterValues?.[METERS[i]] ?? 0));
   for (let b = 0; b < EV_BYTES; b++) buf[p + b] = 0;
-  for (let i = 0; i < EV_REL.length; i++) {
-    if (e.eventsFired.has(EV_REL[i].id)) buf[p + (i >> 2)] |= 1 << ((i & 3) * 2);
-    if (e.eventsActive.has(EV_REL[i].id)) buf[p + (i >> 2)] |= 2 << ((i & 3) * 2);
-  }
+  for (let i = 0; i < EV_REL.length; i++) buf[p + (i >> 2)] |= evCode(e, i) << ((i & 3) * 2);
   p += EV_BYTES;
   return p;
 }
@@ -962,7 +981,7 @@ function changesAll(c, t, guardsMoved) {
   if (guardsMoved || c._currentViewId !== t.view || ((VIEWBACK.has(c._currentViewId) && c.viewHistory.at(-1)) || '') !== t.back) return true;
   if (c._dialoguePrompt || c._activeWidgetId) return true;
   if (Object.keys(c.solvedWidgets || {}).filter((k) => c.solvedWidgets[k]).length !== Object.keys(t.solved).length) return true;
-  for (let i = 0; i < EV_REL.length; i++) if ((c.eventsFired.has(EV_REL[i].id) ? 1 : 0) !== (t.ev[i] & 1) || (c.eventsActive.has(EV_REL[i].id) ? 2 : 0) !== (t.ev[i] & 2)) return true;
+  for (let i = 0; i < EV_REL.length; i++) if (evCode(c, i) !== t.ev[i]) return true;
   return Object.getPrototypeOf(c.flags) !== ACC_F || Object.getPrototypeOf(c.objectStates) !== ACC_S || Object.getPrototypeOf(c.objectVisibility) !== ACC_V;
 }
 /** The record id of a move's reads and writes. */
@@ -1695,7 +1714,7 @@ async function runMilestones() {
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
   for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
   const jobs = Math.max(1, Number(arg('--jobs', '1')));

@@ -224,8 +224,9 @@ MILESTONES = [
     ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
     ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
     ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
-    # one exhaustive search from the wake-up to across the gap (2.66 M states; it replaced three legs that started from
-    # the dev_skip 6 and 7 shortcuts, so no shortcut stands in for a state the player reaches)
+    # one exhaustive search from the wake-up to across the gap (1.68 M states, 41 min, Dec 5 2026, with events in the
+    # state and only the event bits the engine reads; it replaced three legs that started from the dev_skip 6 and 7
+    # shortcuts, so no shortcut stands in for a state the player reaches)
     ('first floor: after the wake-up to across the gap', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '3', '--goal', 'skip:4', '--max', '4000000'], 3500),
     ('first floor: across the gap to the override', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '4', '--goal', 'flag:security_locks_overridden=true', '--max', '12000000']),
     ('first floor: after the override to the shaft', ['--exclude', 'act1_v6', '--from-dev-skip', '--dev-skip', '5', '--goal', 'view:act1_ventilation_shaft']),
