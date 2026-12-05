@@ -4,8 +4,8 @@
   "date": "2026-12-05",
   "commit": "559133d",
   "round": 12,
-  "status": "red",
-  "why": "Round 12 (commit 559133d): average 8.17 (round 11: 7.95). Critic 8.1, Veteran 8.3, Casual 8.4, Builder 8.3 and the AI Agent 8.0 say ready; Art and Sound (7.9) does not. Its blockers are partly agent work (Biscuit's blurry, off-model peek, the petting pose floating on the pouf under the HUD, the colour lock's duplicate yellow and blue keys) and partly the owner's (the magnet lost in her hands on the shelf reach, real foley).",
+  "status": "green",
+  "why": "Green: ready for a human. Round 12 average 8.22 (round 11: 7.95); all six personas say ready and the Critic gives 8.1 (Critic 8.1, Veteran 8.3, Casual 8.4, Builder 8.3, Art and Sound 8.2 on its re-review of commit 3211caf, up from 7.9, AI Agent 8.0). The round-12 agent fixes that landed (f233dee, 3211caf): Biscuit's peek built from the loaf's own cells and her eyes shut while she naps, the petting pose kneeling on the floor in front of the pouf with its own shadow, the colour lock fitting a 720-px window with the drawing beside the keys, the door no longer opening the lock after she has moved on, yo-yo on the shelf taking the magnet, a kind Move fallback, Grandpa's three mid-game lines, six secret giggles for exploring, a distant kettle; RUNBOOK drift now fails check --strict, a sprite-sheet size check in the validator, the docs and the 'music from the first beat' note. What still raises it: the owner's re-prompt of the shelf reach so the magnet shows, real foley for the stand-in effects, Grandpa's voice, and voices for the clue lines a pre-reader needs.",
   "personas": [
     {
       "persona": "critic",
@@ -326,34 +326,20 @@
     },
     {
       "persona": "art_sound",
-      "score": 7.9,
-      "potential": 8.7,
-      "ready": false,
-      "verdict": "A warm, cohesive attic. The owner's empty lid, the new shelf-reach and petting poses, and music from the first second all land. What keeps it from ready: a few cheap-looking moments. Biscuit's peek is a blurry, off-model cat; the magnet she reaches for vanishes against her red cardigan; the petting pose floats on the pouf under the HUD label; and every sound effect is still synthesised.",
+      "score": 8.2,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Ready for a human. This round's fixes hold up in the fresh tour (26 stops, 0 errors) and the play (65 steps, a win). Biscuit's peek at the CLINK is now the same crisp loaf cat with her eyes half open, and the swap is invisible at 2x. She dozes eyes-shut the rest of the time, which suits the raisin line ('opens her eyes ... closes them again'). Tilly now kneels in front of the pouf on her own contact shadow, lit to the purple corner, with the room label hidden. The raisin crouch sits on the boards at the crack's lip. Loudness is clean: 0 sounds off the table. Voices are about -17 heard, effects -24 to -26, the new kettle stinger is a distant -28, rain and music are both about -34 under her voice. What still keeps it from an 8.5+: the magnet still vanishes against her cardigan in the reach's held frame, every effect is a synth stand-in next to a real voice and the owner's real score, and the lock still shows two identical yellows and two identical blues. The prompt now explains them, but the art still raises the question.",
       "improvements": [
         {
-          "title": "Biscuit's peek is a blurry, off-model cat",
-          "detail": "At the key's CLINK (tour 13) and the raisin verdict (tour 22), the crisp loaf cat swaps to biscuit_peek. That sheet is built at 108x99 px a frame and drawn at scale 0.5, while the loaf is 318x320 at 0.19. The peek comes out soft, puffier, lighter and almost shadowless, so it reads as a different cat pasted on. It is a key comic beat. The raisin line also says she 'opens one eye', but the peek shows both eyes wide open.",
-          "gain": 0.25,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Rebuild biscuit_peek at the loaf's resolution and match its shading and shadow",
-          "where": "scripts/build_walkout_poses.py (PEEK sheet), sprites/biscuit_peek.png, scripts/build_scenario.py prop biscuit_peek",
-          "fix": "Cut the peek frames from the full-resolution trot/loaf source at the loaf's frame size (about 320 px tall) and draw them at the loaf's scale (0.19). Apply the same shade_to the pouf and the same contact shadow as the loaf. Line up the body outline so only the head moves when it swaps. For the raisin beat, use a frame with one eye open, or change the line to 'Biscuit lifts her head, looks at me, and flops back down.' Check with a 2x crop of tour 13 against tour 01.",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "The cat at the CLINK is the same crisp loaf cat with her head lifted, and the swap is invisible."
-        },
-        {
-          "title": "The magnet disappears in her hands on the shelf reach",
-          "detail": "tour/26: after the reach she holds the red horseshoe magnet at her chest, red on her red cardigan. At 2x zoom only two grey tips show. The pickup the whole puzzle starts with can't be seen in the pose made to show it.",
+          "title": "The magnet still disappears in her hands on the shelf reach",
+          "detail": "tour/26 at 2x: on the chest she clasps the red horseshoe magnet at her chest, red on her red cardigan. Only two grey tips read. During the reach (tour/25) the magnet shows well above her head, so the problem is only the held frames after the grab.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": true,
-          "summary": "Owner re-prompt: the reach's last frames with the magnet held up high, clear of the cardigan",
-          "where": "sprites/tilly_reach_shelf.png (the frames after the grab)",
-          "fix": "Re-prompt the grab-and-hold frames (rule: a wrong picture is re-prompted, not repaired in code), then key them and splice them in with build_walkout_poses.py as before.",
+          "summary": "Owner re-prompt: the reach's held frames with the magnet up high, clear of the cardigan",
+          "where": "sprites/tilly_reach_shelf.png (the frames after the grab), scripts/build_walkout_poses.py",
+          "fix": "Re-prompt the grab-and-hold frame, never a code repaint. Key it and splice it in as the held frames with build_walkout_poses.py, then shoot tour 26 again.",
           "prompt_label": "Tilly holding up the magnet (pose frame)",
           "prompt": "VGA-style pixel-art character sprite matching the attached Tilly reference exactly: same girl, same proportions, same outline weight, same palette (curly ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes). Full body, facing the viewer, standing on tiptoe with a proud grin. She holds the attached red horseshoe magnet up above her head in both hands, arms raised, so the whole red U shape with its silver tips sits clearly against empty background above her hair, NOT in front of her cardigan. Same size and framing as the attached true-size reference, feet at the bottom edge. Pure flat #0000FF background, no blue anywhere on her or the magnet, no cast shadow, no floor, no other objects, no text, no numbers or labels.",
           "attach": [
@@ -376,46 +362,46 @@
           "result": "Save the result as sprites/raw/tilly_reach_hold.png and tell the agent. It keys the frame and splices it in as the reach's held frames."
         },
         {
-          "title": "The petting pose floats on the pouf and sits under the HUD",
-          "detail": "tour/23-24: Tilly's knees rest about halfway up the pouf's side wall, so she hovers over the cushion instead of kneeling on the floor in front of it. Her shoes and knees sit under the 'Grandpa's Attic' room label, and the subtitle drops to the bottom over the crack. She is also lit brighter than the purple-shaded corner.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Re-seat tilly_pet on the floor left of the pouf, light it to the corner, keep the HUD clear",
-          "where": "scripts/build_walkout_poses.py (PET position/scale), scripts/build_scenario.py prop tilly_pet",
-          "fix": "Move the pose anchor left and down so her knees land on the floorboards at the pouf's left foot, about 20-30 units. Shrink it slightly if her hand then misses the ear. Add a soft contact shadow under her knees and a sprite_filter toward the corner's purple shade, as the cat has. Then check that the room label and subtitle don't cover her (subtitle_avoid, or hide the label during poses). Run the pose-fit and stand-spot lints, then shoot tour 23 again.",
-          "prompt": "",
-          "prompt_label": "",
-          "attach": [],
-          "result": "She clearly kneels on the floor beside the pouf, lit like the corner, with nothing over her."
-        },
-        {
           "title": "Every sound effect is still a synth stand-in",
-          "detail": "The purr, rocker creak, clink, chest rattle, cushion, door creak and chest open are all made by sfx.py or make_ambience.py (audio/CREDITS.md). They are levelled well: effects at about -18 to -20 LUFS, voices at -16, music heard at about -34 under her voice, rain heard at -34, steps quiet. But the purr and creak are the moments a child leans in on, and synth tones next to a real voice and the owner's real music sound like placeholders. ambient_text also promises a kettle whistling downstairs that never sounds.",
+          "detail": "The purr, rocker creak, clink, chest rattle, cushion, door creak, chest open and the new kettle all come from sfx.py or make_ambience.py. They are levelled well: the clink at -21 heard is the loudest effect and earns it, and the kettle is a believable distant -28. But the purr and the rocker creak are the moments a child leans in on, and synth tones next to Aspyn's real voice and the owner's real music sound like placeholders.",
           "gain": 0.2,
           "effort": "M",
           "needs_owner": true,
-          "summary": "Real foley for the five hero sounds (owner), plus a distant kettle stinger",
-          "where": "audio/sfx/purr.mp3, rocker_creak.mp3, clink.mp3, chest_rattle.mp3, audio/door_creak.mp3, audio/chest_open.mp3; setting.ambient_audio",
-          "fix": "Record each one through the ElevenLabs sound-effects connector, one take, and master it with advkit.audio to the effects target (-18). Install it under the same filenames so nothing is re-timed. Add a soft distant kettle whistle (about 2 s, -30 heard) on a one_shot timed event about 60 s in, so the ambient text comes true. Check with audio.py --check.",
+          "summary": "Real foley for the hero sounds (owner), installed under the same filenames",
+          "where": "audio/sfx/purr.mp3, rocker_creak.mp3, clink.mp3, chest_rattle.mp3, kettle.mp3, audio/door_creak.mp3, audio/chest_open.mp3",
+          "fix": "Record each through the ElevenLabs sound-effects connector, one take each. Master to the effects target with advkit.audio.master (the kettle to its current -22 file level, so it stays distant). Install under the same filenames so nothing is re-timed, then run audio.py --check.",
           "prompt_label": "Sound effects (one take each)",
-          "prompt": "Five short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds.",
+          "prompt": "Six short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds; 6) an old stovetop kettle whistling softly two rooms away downstairs, rising then cut off, 2.5 seconds.",
           "attach": [],
-          "result": "Download each take and tell the agent. It masters them to -18 LUFS and installs them over the stand-ins under the same filenames."
+          "result": "Download each take and tell the agent. It masters them and installs them over the stand-ins under the same filenames."
         },
         {
-          "title": "The colour lock has two yellows and two blues",
-          "detail": "tour/17: the keypad copies the painted panel, which has red, orange, two yellows, green, two blues and purple. Grandpa's drawing has exactly one each of red, yellow, blue and green. A five-year-old copying the balloons meets two identical yellow keys and two identical blue keys and can't tell which is right, so the art fights the puzzle. On the wall panel the colours read as orange-ish pairs too.",
+          "title": "The lock still shows two identical yellows and two identical blues",
+          "detail": "tour/17: the prompt now says 'Any yellow, any blue.', which stops the confusion, but a five-year-old still sees eight keys for a four-balloon drawing, two of them twins. On the 1280x720 panel the drawing sits bottom-left and the answer slots top-right, so the top-left quarter of the panel is empty brown.",
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false,
-          "summary": "Make the eight keys eight distinct colours (or accept either duplicate) and match the wall panel",
-          "where": "scripts/build_scenario.py (color_lock keys), the keypad widget colours",
-          "fix": "If either duplicate already opens the lock, keep the logic and recolour the decoys: the second yellow to pink, the second blue to white or teal. Recolour the matching dots on the wall panel with a masked edit (advkit.edits, magenta mask over the two buttons), or draw them as small sprites over the panel. Each balloon colour then appears exactly once.",
+          "summary": "Recolour the decoy yellow and blue keys (and their wall dots) and balance the lock panel",
+          "where": "scripts/build_scenario.py (color_lock keys), backgrounds/attic.* panel dots, the keypad widget layout",
+          "fix": "Make the second yellow pink and the second blue teal or white in the keypad. Match the two dots on the wall panel with a masked advkit.edits merge, or small sprites over the panel. Drop 'Any yellow, any blue.' once each colour appears once. With a reference picture, centre the answer slots above both columns (or put the drawing top-left) so the panel has no empty quarter. Shoot it at 1920x1080 and 1280x720.",
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": "Each of the drawing's four colours appears once on the lock, and copying the drawing is unambiguous."
+          "result": "Each balloon colour appears once on the lock and on the wall, and the panel reads as one balanced composition."
+        },
+        {
+          "title": "Her petting hand stops short of Biscuit's ear",
+          "detail": "tour/23-24 at 2x: the seating is fixed (on the floor in front of the pouf, own shadow, corner light), but her raised fingers hang about 40 screen px left of the cat's ear, so she scratches the air while the line says 'behind the ears'.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nudge tilly_pet right (or the cat's anchor left) until the fingertips meet the ear",
+          "where": "scripts/build_scenario.py prop tilly_pet position / biscuit position",
+          "fix": "Move the pose 15-20 units right, keeping her knees on the floor in front of the pouf's rim, or let Biscuit's anchor shift left during the pose. Check with a 2x crop of tour 23 that the fingertips overlap the ear and her knees stay off the cushion.",
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "Her fingertips touch Biscuit's ear as the purr plays."
         }
       ]
     },
@@ -486,15 +472,20 @@
     }
   ],
   "next": [
-    "Fit the colour lock in a 720-px-tall window once the drawing shows (casual, agent)",
-    "Voice the clue lines a pre-reader needs on the way to the win (critic, veteran, casual; owner records, agent wires)",
-    "Biscuit's peek redrawn on-model and the petting pose grounded on the pouf, clear of the HUD (art_sound, agent)"
+    "Owner: re-prompt the shelf reach's held frames so the magnet shows above her head (art_sound)",
+    "Owner: real foley for the purr, rocker, clink, chest, door and kettle (art_sound)",
+    "Owner: Grandpa's voice and the clue lines a pre-reader needs (critic, veteran, casual)"
   ],
   "owner_asks": [
     "Grandpa's voice (critic).\nElevenLabs prompt (Eleven v4, three takes): ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a soft chuckle, slightly muffled as if calling up a narrow staircase from a cosy kitchen below. One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [calling up the stairs, playful] Every good puzzle has a treasure chest, Tilly!\n2. [calling up, a little teasing chuckle] Did I hear something go clink up there? Getting warmer!\n3. [delighted, a soft laugh, calling up] That's my puzzle-solver! The cocoa's on the stove!\nThen: Save the takes as audio/voice/source/grandpa/grandpa_treasure.mp3, grandpa_warmer.mp3, grandpa_solved.mp3 (or name the ElevenLabs flow); the agent adds them to scripts/voice_takes.json, runs make.py audio and wires them.",
     "Tilly's 8 to 10 on-route silent lines (critic).\nElevenLabs prompt (Tilly, 8 priority takes): ElevenLabs, Eleven v4. Voice: Tilly, the same voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [turning a paper over, then soft and amazed, reading slowly] I turn the drawing over. There's writing on the back! \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!\n2. [determined, holding a paper up] I hold Grandpa's drawing up next to the buttons. Now I can copy the colors!\n3. [delighted discovery] Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!\n4. [cosy, fond] Grandpa's reading chair. It smells like peppermints and old books.\n5. [deadpan, embarrassed giggle] Biscuit opens one eye, looks at me, and closes it again. Very slowly.\n6. [thinking it through, encouraging herself] The first balloon is red! Then I go right, one balloon at a time.\n7. [calling up into the air] Grandpa! Is there a clue?\n8. [grossed out] No more raisins for me. Yuck!\nThen: Drop the takes into the chat (or name the flow); the agent installs them with tools/advkit/voice.py (trim, -16 LUFS), attaches them by exact text and re-runs audio.py --check.",
-    "Re-prompt the shelf reach so the magnet shows in her hand (art_sound). Attach, in order: 1) Tilly's reach pose sheet (her look and size) [sprites/tilly_reach_shelf.png]; 2) Tilly standing (model reference) [sprites/tilly_idle.png]; 3) The magnet as the game draws it [items/magnet.png].\nTilly holding up the magnet (pose frame): VGA-style pixel-art character sprite matching the attached Tilly reference exactly: same girl, same proportions, same outline weight, same palette (curly ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes). Full body, facing the viewer, standing on tiptoe with a proud grin. She holds the attached red horseshoe magnet up above her head in both hands, arms raised, so the whole red U shape with its silver tips sits clearly against empty background above her hair, NOT in front of her cardigan. Same size and framing as the attached true-size reference, feet at the bottom edge. Pure flat #0000FF background, no blue anywhere on her or the magnet, no cast shadow, no floor, no other objects, no text, no numbers or labels.\nThen: Save the result as sprites/raw/tilly_reach_hold.png and tell the agent. It keys the frame and splices it in as the reach's held frames.",
-    "Real foley for the stand-in effects (art_sound).\nSound effects (one take each): Five short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds.\nThen: Download each take and tell the agent. It masters them to -18 LUFS and installs them over the stand-ins under the same filenames.",
+    "Re-prompt the shelf reach so the magnet shows above her head (art_sound). Attach, in order: 1) Tilly's reach pose sheet (her look and size) [sprites/tilly_reach_shelf.png]; 2) Tilly standing (model reference) [sprites/tilly_idle.png]; 3) The magnet as the game draws it [items/magnet.png].\nTilly holding up the magnet (pose frame): VGA-style pixel-art character sprite matching the attached Tilly reference exactly: same girl, same proportions, same outline weight, same palette (curly ginger pigtails with yellow bows, red cardigan, yellow dress, red-and-white striped tights, brown shoes). Full body, facing the viewer, standing on tiptoe with a proud grin. She holds the attached red horseshoe magnet up above her head in both hands, arms raised, so the whole red U shape with its silver tips sits clearly against empty background above her hair, NOT in front of her cardigan. Same size and framing as the attached true-size reference, feet at the bottom edge. Pure flat #0000FF background, no blue anywhere on her or the magnet, no cast shadow, no floor, no other objects, no text, no numbers or labels.\nThen: Save the result as sprites/raw/tilly_reach_hold.png and tell the agent. It keys the frame and splices it in as the reach's held frames.",
+    "Real foley for the stand-in effects (art_sound).\nSound effects (one take each): Six short, clean, close-miked foley sound effects for a cosy children's game, no music, no voices, no reverb tails: 1) a contented house cat purring softly, 3 seconds; 2) an old wooden rocking horse creaking back and forth on a wooden floor, three slow rocks, 6 seconds; 3) a small brass key clinking onto a metal magnet, one bright clink, under 1 second; 4) a child tugging a locked wooden toy chest lid, the latch rattling, 2 seconds; 5) a small round wooden door with brass hinges creaking open slowly, 1.5 seconds; 6) an old stovetop kettle whistling softly two rooms away downstairs, rising then cut off, 2.5 seconds.\nThen: Download each take and tell the agent. It masters them and installs them over the stand-ins under the same filenames.",
     "A half-open chest lid (critic). Attach, in order: 1) The attic with the chest's lid masked in magenta [backgrounds/edit_masks/attic_chest_open_masked.png]; 2) The fully open chest (what comes next) [sprites/chest_open.png].\nGemini (Nano Banana edit): Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is. In the magenta area paint the same blue wooden toy chest with yellow stars and gold trim as the chest's lower half below it, with its domed lid lifted about one third of the way open, tilted back on hinges at the back edge, so a thin wedge of warm golden light and the tops of toys (a brown teddy bear's ear, a red-and-white striped sail) show in the gap. The star-shaped brass lock hangs open on the front. Same lantern light from upper right, same gouache brushstrokes and ink outlines as the rest of the attic, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.\nThen: Drop the edited picture into the chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the frame with build_paint_edits.py and rebuilds chest_lift.png."
-  ]
+  ],
+  "art_sound_rereview": {
+    "date": "2026-12-05",
+    "commit": "3211caf",
+    "from": 7.9
+  }
 }
