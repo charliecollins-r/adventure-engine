@@ -12,7 +12,7 @@ planted boot moves back 28.6, 28.1, 28.5 and 27.8 cell px over the four frames w
 units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The owner ask for real passing frames on
 each leg: ref_pass_pose.png (build_walk_refs_v3.py --pass) and docs/HISTORY.md (Dec 5 2026). The front and back rows are unchanged (the owner: "looks great").
 
-Pace (first_floor/game.py): walk_speed 160 at 12 fps, 6 s across the 960-wide screen at depth 1 (where he walks on
+Pace (first_floor/game.py): walk_speed 145 at 10 fps (Dec 5 2026: 160 at 12 was "a little too fast"), 6.6 s across the 960-wide screen at depth 1 (where he walks on
 every first-floor floor), against 19 s at 50 and 5 fps ("wayyy too slow") and 8 s at 120 and 9 fps ("little too slow").
 The drawn stride is short (a footfall of 19.8 units, a fifth of his 97-unit height; Gus's is a quarter, Tilly's a third),
 so a Sierra pace means quick feet: at 12 fps, 6 steps a second, the footfall is 160 x 2 / 12 = 26.7 units, 6.9 more than

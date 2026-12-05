@@ -2501,7 +2501,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 160,
+    "walk_speed": 145,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2551,7 +2551,7 @@
         "anchors": {
           "head": [
             [
-              [169, 131],
+              [169.5, 130],
               [171.5, 130],
               [170, 131],
               [171.5, 130]
@@ -2572,7 +2572,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 12,
+        "frame_rate": 10,
         "directions": [
           "right",
           "down",
