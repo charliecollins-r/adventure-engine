@@ -327,7 +327,7 @@ toy_chest = obj(
 
 biscuit_cat = obj(
     "biscuit_cat", "Biscuit the Cat", "Biscuit's squashy cushion, with Biscuit curled up on top.",
-    818, 560, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
+    810, 560, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
     walk_to=(730, 690), interactions=[   # she goes to the pouf's side to pet her (the floor's right front corner)
         I("look", SAY("Biscuit, curled up like a loaf of bread on her cushion. She won hide-and-seek... then she took "
                        "a nap.", "biscuit_cat_1")),
@@ -439,7 +439,7 @@ attic_art = [
     prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
          spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
     # her size is build_walkout_poses.py's (the trot starts from this loaf frame)
-    prop("biscuit_loaf", "Biscuit, lying on her cushion", 858, 660,
+    prop("biscuit_loaf", "Biscuit, lying on her cushion", *PEEK["position"],
          spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"]), shadow=LOAF_SHADOW),
     # the loaf's own frames in the loaf's place and size (build_sprites.py), so only her eyes change when it swaps in
     prop("biscuit_peek", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
@@ -572,7 +572,7 @@ PROUD = "Left to right, just like reading! Grandpa's going to be so proud."
 FIRST_RED = "The first balloon is red! Then I go right, one balloon at a time."
 
 def key(colour, hex_colour, note=None, label=None):
-    """A colour button on the lock; each colour plays its own note (two yellows and two blues share one)."""
+    """A colour button on the lock; each colour plays its own note."""
     return {"value": colour, "label": label or colour, "color": hex_colour,
             "sound": f"audio/sfx/boop_{(note or colour).lower()}.mp3"}
 
@@ -582,16 +582,16 @@ color_lock = {
     "presentation": "overlay",
     "config": {
         "title": "Puzzle lock",
-        # round 11: short for a pre-reader; "left to right" is hers to find (her solve line says it). Round 12: the
-        # painted panel has two yellows and two blues and either of a pair works; the prompt says so (the keys copy
-        # the painting, so recolouring them would need a repaint of the wall panel)
-        "prompt": "Copy Grandpa's balloons! Any yellow, any blue.",
-        # the painted panel's 8 buttons in its 6 colours, in the painting's order (round 11): red, orange / yellow,
-        # yellow / green, blue / blue, purple (2 columns, four rows)
+        # round 11: short for a pre-reader; "left to right" is hers to find (her solve line says it)
+        "prompt": "Copy Grandpa's balloons!",
+        # the painted panel's 8 buttons in 8 colours, in the painting's order: red, orange / yellow, pink / green,
+        # blue / teal, purple (2 columns, four rows). The painting had two yellows and two blues; round 12's
+        # re-review asked for one button per colour, so build_paint_edits.py recolours those two dots on the wall
+        # (advkit.edits.recolour_dot) and these keys match them
         "keys": [key("Red", "#d8474a"), key("Orange", "#ec7f45"),
-                 key("Yellow", "#f5c842", label="Yellow (either one)"), key("Yellow", "#f2d05a", label="Yellow (either one)"),
-                 key("Green", "#6cbd5c"), key("Blue", "#4a90dc", label="Blue (either one)"),
-                 key("Blue", "#4384d4", label="Blue (either one)"), key("Purple", "#a46ab2")],
+                 key("Yellow", "#f5c842"), key("Pink", "#e86fc0"),
+                 key("Green", "#6cbd5c"), key("Blue", "#4a90dc"),
+                 key("Teal", "#36c2b4"), key("Purple", "#a46ab2")],
         "solution": ["Red", "Yellow", "Blue", "Green"],
         "fail_text": ["Boop!", "Boop! Boop!"],
         "columns": 2,

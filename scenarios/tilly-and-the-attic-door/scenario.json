@@ -47,7 +47,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,600 build-script lines written by a person"
+        "label": "of ~2,700 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -2772,7 +2772,7 @@
       "name": "Biscuit the Cat",
       "description": "Biscuit's squashy cushion, with Biscuit curled up on top.",
       "position": {
-        "x": 818,
+        "x": 810,
         "y": 560
       },
       "size": {
@@ -4209,7 +4209,7 @@
       "name": "Biscuit, lying on her cushion",
       "description": "Biscuit, lying on her cushion.",
       "position": {
-        "x": 858,
+        "x": 850,
         "y": 660
       },
       "size": {
@@ -4245,7 +4245,7 @@
       "name": "Biscuit opening her eyes to look",
       "description": "Biscuit opening her eyes to look.",
       "position": {
-        "x": 858,
+        "x": 850,
         "y": 660
       },
       "size": {
@@ -4312,8 +4312,8 @@
       "name": "Tilly scratching Biscuit behind the ears",
       "description": "Tilly scratching Biscuit behind the ears.",
       "position": {
-        "x": 786.9,
-        "y": 704.2
+        "x": 793.9,
+        "y": 698.9
       },
       "size": {
         "width": 10,
@@ -4486,7 +4486,7 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 795.5,
+        "x": 791.5,
         "y": 687.3
       },
       "size": {
@@ -4499,7 +4499,7 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_a.png",
-        "frame_width": 370,
+        "frame_width": 354,
         "frame_height": 219,
         "columns": 11,
         "rows": 1,
@@ -4668,7 +4668,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons! Any yellow, any blue.",
+        "prompt": "Copy Grandpa's balloons!",
         "keys": [
           {
             "value": "Red",
@@ -4684,15 +4684,15 @@
           },
           {
             "value": "Yellow",
-            "label": "Yellow (either one)",
+            "label": "Yellow",
             "color": "#f5c842",
             "sound": "audio/sfx/boop_yellow.mp3"
           },
           {
-            "value": "Yellow",
-            "label": "Yellow (either one)",
-            "color": "#f2d05a",
-            "sound": "audio/sfx/boop_yellow.mp3"
+            "value": "Pink",
+            "label": "Pink",
+            "color": "#e86fc0",
+            "sound": "audio/sfx/boop_pink.mp3"
           },
           {
             "value": "Green",
@@ -4702,15 +4702,15 @@
           },
           {
             "value": "Blue",
-            "label": "Blue (either one)",
+            "label": "Blue",
             "color": "#4a90dc",
             "sound": "audio/sfx/boop_blue.mp3"
           },
           {
-            "value": "Blue",
-            "label": "Blue (either one)",
-            "color": "#4384d4",
-            "sound": "audio/sfx/boop_blue.mp3"
+            "value": "Teal",
+            "label": "Teal",
+            "color": "#36c2b4",
+            "sound": "audio/sfx/boop_teal.mp3"
           },
           {
             "value": "Purple",

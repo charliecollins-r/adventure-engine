@@ -15,11 +15,16 @@ it is costs the painting its sharpness (The Harvest's Stasis Hold once lost ~70%
 merge(orig, edit, region, ...) does 3-5 in one call, with crop placement (`crop_origin`), a light sharpen of the
 edited area and a residual check. Images are OpenCV-style uint8 arrays (BGR or RGB, as long as both match).
 Needs OpenCV and NumPy. For a plain box instead of a mask, advkit.sprites.merge_edit does the simple case.
+
+recolour_dot(img, centre, hue_range, hue) is the one edit made without a model: a small round painted button or gem
+given another colour (its shading, rim and highlight kept), masked to the dot itself. Use it for a fact the painting
+must match exactly (Tilly's lock panel: one button per colour, as the keypad shows); anything bigger is a re-prompt.
 """
 import cv2
 import numpy as np
 
-__all__ = ["magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask"]
+__all__ = ["magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
+           "recolour_dot"]
 
 
 def magenta(img):
@@ -156,3 +161,34 @@ def merge(orig, edit, region, crop_origin=None, feather=3.0, grow=6, sharpen=0.0
         ring &= foot > 0
     resid = float(np.abs(warped.astype(float) - orig.astype(float)).mean(axis=2)[ring].mean()) if ring.any() else -1.0
     return out, {'inliers': inliers, 'matches': n, 'resid': resid, 'homography': Hm}
+
+
+def recolour_dot(img, centre, hue_range, hue, radius=10, sat=1.0, val=1.0, min_sat=110):
+    """A round painted dot near `centre` (x, y) recoloured to `hue`, RGB uint8 in and out (OpenCV full-range hue,
+    0-255: red 0, yellow ~42, green ~85, teal ~124, blue ~149, purple ~198, pink ~234). The dot is found as the
+    pixels within `radius` whose hue is in `hue_range` (lo, hi) and saturation over `min_sat`; its centre is their
+    mean. The weight is a soft disc of `radius` around that centre: its inside entirely (the highlight goes with it),
+    its rim only where the paint is saturated and of the dot's hue, so the panel around it keeps every pixel.
+    `sat` and `val` scale the dot's saturation and brightness. Returns (out, (x, y, n)): the centre found and how
+    many pixels matched (0 raises: the dot is not where it was said to be)."""
+    lo, hi = hue_range
+    hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV_FULL).astype(np.float32)
+    H, W = img.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    in_hue = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi)
+    found = (np.hypot(xx - centre[0], yy - centre[1]) <= radius) & in_hue & (hsv[..., 1] > min_sat)
+    n = int(found.sum())
+    if n == 0:
+        raise ValueError(f"no dot of hue {lo}-{hi} near {centre}")
+    ys, xs = np.nonzero(found)
+    x, y = float(xs.mean()), float(ys.mean())
+    d = np.hypot(xx - x, yy - y)
+    near_hue = (hsv[..., 0] >= lo - 10) & (hsv[..., 0] <= hi + 10)
+    rim = np.clip((hsv[..., 1] - (min_sat - 25)) / 30, 0, 1) * near_hue
+    w = np.clip((radius - d) / 2.0, 0, 1) * np.maximum(np.clip((radius - 3.5 - d) / 1.5, 0, 1), rim)
+    out = hsv.copy()
+    out[..., 0] = hue
+    out[..., 1] = np.clip(hsv[..., 1] * sat, 0, 255)
+    out[..., 2] = np.clip(hsv[..., 2] * val, 0, 255)
+    new = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
+    return blend(img, new, w.astype(np.float32)), (round(x, 1), round(y, 1), n)

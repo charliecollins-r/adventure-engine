@@ -97,7 +97,7 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   const reference = referenceImage && (
     <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
   );
-  const controls = (
+  const slots = (
     <>
       <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
         {Array.from({ length }).map((_, i) => (
@@ -105,8 +105,11 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         ))}
       </div>
       <div style={styles.feedback}>{feedback ?? '\u00a0'}</div>
-
-      <div style={{ ...styles.grid, gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
+    </>
+  );
+  const grid = (
+    <>
+      <div style={{ ...styles.grid, ...(side ? styles.gridSide : {}), gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
         {keys.map((k, i) => (
           <button
             key={`${k.value}-${i}`}
@@ -126,11 +129,13 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       </div>
 
       <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
+    </>
+  );
+  const actions = (
       <div style={styles.actions}>
         <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
         <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
       </div>
-    </>
   );
 
   return (
@@ -140,14 +145,22 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
         {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
         {side ? (
-          <div style={styles.sideRow}>
-            {reference}
-            <div style={styles.sideCol}>{controls}</div>
-          </div>
+          // the answer slots centred over both columns, then the picture beside the keys (as tall as they are),
+          // then the actions: no empty quarter (round 12 re-review: the picture sat low left, the slots high right)
+          <>
+            {slots}
+            <div style={styles.sideRow}>
+              {reference}
+              {grid}
+            </div>
+            {actions}
+          </>
         ) : (
           <>
             {reference}
-            {controls}
+            {slots}
+            {grid}
+            {actions}
           </>
         )}
       </div>
@@ -158,9 +171,9 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 const styles: Record<string, CSSProperties> = {
   reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
   // beside the keys (a landscape window): bigger, since it has the panel's height to itself
-  referenceSide: { width: '300px', maxWidth: '34vw', margin: '0', alignSelf: 'center' },
-  sideRow: { display: 'flex', alignItems: 'center', gap: '28px' },
-  sideCol: { display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  referenceSide: { width: '360px', maxWidth: '34vw', margin: '0', alignSelf: 'center' },
+  sideRow: { display: 'flex', alignItems: 'center', gap: '28px', margin: '4px 0 14px' },
+  gridSide: { margin: '0' },
   actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
     position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.84)',

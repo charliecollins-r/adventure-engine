@@ -29,7 +29,7 @@ a = room.copy(); paste_feet(a, tilly, 392, 462, 0.293 * depth(462))
 a.crop((380, 250, 840, 560)).resize((920, 620), Image.LANCZOS).save('sprites/raw/ref_door_walkout.png')
 
 biscuit = frame('sprites/biscuit_loaf.png', 318, 320)
-b = room.copy(); paste_feet(b, biscuit, 858, 660, 0.22)
+b = room.copy(); paste_feet(b, biscuit, 850, 660, 0.22)
 b.crop((420, 250, 1376, 768)).resize((1434, 777), Image.LANCZOS).save('sprites/raw/ref_pouf_to_door.png')
 
 # The newer ones read every size from scenario.json (advkit.refs.true_size: frame x scale x the floor's depth there)

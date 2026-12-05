@@ -4,8 +4,8 @@
   audio/sfx/clink.mp3          the key snapping onto the magnet at "CLINK!"
   audio/sfx/sparkle.mp3        a little rising sparkle (the key coming up, the chest lid lifting)
   audio/sfx/purr.mp3           Biscuit purring when Tilly scratches her ears
-  audio/sfx/boop_*.mp3         a soft wooden boop per colour button on the round door (red, orange, yellow, green,
-                               blue, purple: notes of a pentatonic scale), and boop_wrong.mp3 for a wrong code
+  audio/sfx/boop_*.mp3         a soft wooden boop per colour button on the round door (red, orange, yellow, pink,
+                               green, blue, teal, purple: notes of a C major scale), and boop_wrong.mp3 for a wrong code
   audio/sfx/cushion.mp3        the armchair's cushion squashing as she climbs in
   audio/sfx/chest_rattle.mp3   the locked lid rattling as she tugs it
   audio/sfx/top_spin.mp3       the spinning top whirring on the shelf
@@ -142,3 +142,9 @@ def kettle(secs=2.6):
     env = np.clip(tt / 1.4, 0, 1) ** 2 * np.clip((secs - tt) / 0.35, 0, 1)                 # swells, then lifted off
     return band(sfx.distant(band((whistle * 0.8 + breath * 0.5) * env, 900, 4000)), 500, 2400)
 out(kettle(), 'kettle', lufs=-22)   # heard about -28 at the effects' 0.5: far off, under her voice
+
+# the lock's pink and teal buttons (round 12 re-review: one button per colour), between yellow and green and between
+# blue and purple on the scale; made last, with their own seed, so every effect above keeps its exact noise
+rng = np.random.default_rng(12)
+for name, f in (('pink', 698.46), ('teal', 987.77)):
+    out(boop(f), f'boop_{name}', lufs=-19, short=True)
