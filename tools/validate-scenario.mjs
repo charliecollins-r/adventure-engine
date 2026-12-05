@@ -627,6 +627,7 @@ if (showcase) {
   const fb = st.fallbacks || {};
   const fbMissing = ['hand', 'talk', 'move', 'use_item', 'empty', 'self'].filter((k) => !fb[k]);
   if (fbMissing.length) warnings.push(`showcase: setting.fallbacks has no ${fbMissing.join(', ')}: write them in the hero's voice (Ground Rule 6; SKILL → The Showcase Recipe → Words)`);
+  { const ic = await import('./lint/item-coverage.mjs'); console.log(ic.format(ic.coverage(s, { prefix }))); warnings.push(...ic.check(s, { prefix })); }   // items answered only by the fallback (tools/lint/item-coverage.mjs)
   const sMissing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
   if (sMissing.length) warnings.push(`showcase: setting.sounds has no ${sMissing.join(', ')} (Ground Rule 13)`);
   if (!st.music && !s.views.some((v) => v.music)) warnings.push('showcase: no music (setting.music); stand-in music from tools/chiptune.py is fine until a real track exists');

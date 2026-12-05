@@ -29,7 +29,7 @@ __all__ = [
     "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
-    "design_prompt", "check_painted_keypad",
+    "design_prompt", "check_painted_keypad", "check_painted_hotspots",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
     "EFFECT_TYPES", "CONDITION_TYPES",
@@ -696,6 +696,50 @@ def check_painted_keypad(prompt, widget):
         raise AssertionError(f"the prompt doesn't describe {widget.get('id')} as built: missing {', '.join(missing)}"
                              " (rewrite the prompt in design.md to what was painted)")
     return n
+
+def _thing_words(x):
+    x = re.sub(r"[_\-]+", " ", str(x).lower())
+    x = re.sub(r"[^a-z0-9' ]+", " ", x)
+    return " ".join(w for w in x.split() if w not in ("the", "a", "an"))
+
+def check_painted_hotspots(painted, scenario, view):
+    """Raise unless every painted thing has an object in the view (review panels found painted things the player
+    could click but nothing answered: Tilly round 6). `painted` lists what the painting shows (from its prompt in
+    design.md): each entry is a name ("toy boat"), or a tuple/list of names for one thing ("toy chest", "chest").
+    A thing matches an object listed in `view` when its words equal the object's id or name, or appear as whole words
+    in either ("lantern" matches "Old Lantern" and "lantern_hook"); case, underscores and "the" don't matter.
+    Returns {thing: object id}."""
+    v = next((x for x in scenario.get("views", []) if x.get("id") == view), None)
+    if v is None:
+        raise AssertionError(f"no view {view!r} in the scenario")
+    objs = {o["id"]: o for o in scenario.get("objects", [])}
+    shown = [objs[i] for i in v.get("objects", []) if i in objs]
+    found, missing = {}, []
+    for thing in painted:
+        names = [thing] if isinstance(thing, str) else list(thing)
+        hit = None
+        for n in names:
+            w = _thing_words(n)
+            if not w:
+                continue
+            for o in shown:
+                for k in (o["id"], o.get("name", "")):
+                    kw = _thing_words(k)
+                    if kw == w or re.search(rf"(^| ){re.escape(w)}( |$)", kw):
+                        hit = o["id"]
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        if hit:
+            found[names[0]] = hit
+        else:
+            missing.append(" / ".join(map(str, names)))
+    if missing:
+        raise AssertionError(f"{view}: painted but no hotspot for {', '.join(missing)} (give each an obj() with a look"
+                             " line, or take it out of the painting's prompt)")
+    return found
 
 # ── a day loop: parts of the day, a rotating schedule, nights ──────────────────────────────────────────────────
 class DayLoop:

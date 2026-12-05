@@ -20,7 +20,7 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
 | `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
@@ -91,12 +91,15 @@ THEN(SAY("I did it!", "lock_open", lock=True), SS("door", "open"), voices=VOICES
 pocket("magnet", "Horseshoe Magnet", "A red magnet.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
 check_score(scenario); check_views(scenario)                        # max_score == the points; every object in a view
 check_painted_keypad(design_prompt("design.md", "### 1."), lock)    # the room's prompt paints the keypad as built
+check_painted_hotspots(["lantern", ("toy chest", "chest"), "round window"], scenario, "attic")   # every painted thing has a hotspot
 ```
 
 `THEN` waits for the recording (`after_voice`) when the line is voiced (its own `voice`, or its text in `voices`,
 the voices.json map `voice.attach` will apply), else for its reading time: never a delay timed to a clip.
 `check_painted_keypad` raises unless the prompt names the key count (word or digit) and every key's colour: run it in
 `make.py check --strict` so a painting's facts are written back into its prompt (ART_GUIDE -> Painted Facts).
+`check_painted_hotspots` raises unless every thing the painting shows (a name, or a tuple of names for one thing) has an
+object in the view whose id or name equals it or holds it as whole words: a painted teddy the player clicks must answer.
 
 ### A day loop: `DayLoop`
 

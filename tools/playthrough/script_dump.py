@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Every player-facing line in a scenario, with where it lives and when it shows: what the review panel and the script
-audits read.
+audits read. It ends with the item x object matrix (tools/lint/item-coverage.mjs): per room, which held item each
+thing answers with a line of its own (Y) and which get only the generic fallback (.).
 
     python3 tools/playthrough/script_dump.py <scenario-id> <out.md>
 """
-import collections, os, sys
+import collections, json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _scn
 
@@ -99,8 +100,36 @@ def main(argv):
     for k, w, c, t in rows:
         out.append(f"[{k}] {w}{' {' + c + '}' if c else ''}")
         out.append(f"    {t}")
+    cv = item_matrix(os.path.join(_scn.ROOT, 'scenarios', argv[0], 'scenario.json'))
+    if cv:
+        out += ['', '## Items × objects', '',
+                f"{cv['covered']} of {cv['pairs']} pairs answer use_item ({round(100 * cv['covered'] / max(1, cv['pairs']))}%). "
+                'Per room: Y = the thing has a use_item line for the item, . = only the generic fallback. '
+                'Rows are the items that can be held there; exits and the thing an item came from are left out.', '']
+        by_view = collections.defaultdict(dict)   # view -> item -> {object: covered}
+        for r in cv['items']:
+            for p in r['pairs']:
+                by_view[p['view']].setdefault(r['item'], {})[p['object']] = p['covered']
+        for v, its in by_view.items():
+            objs = list(dict.fromkeys(o for m in its.values() for o in m))
+            out += [f'### {v}', '', '| item | ' + ' | '.join(objs) + ' | answered |', '| --- |' + ' :-: |' * len(objs) + ' --- |']
+            for it, m in its.items():
+                cells = ['Y' if m.get(o) else ('.' if o in m else '') for o in objs]
+                out.append(f'| {it} | ' + ' | '.join(cells) + f" | {sum(m.values())}/{len(m)} |")
+            out.append('')
     open(argv[1], 'w', encoding='utf-8').write('\n'.join(out) + '\n')
     print(f"{len(rows)} entries, {len(uniq)} unique -> {argv[1]}")
+    if cv:
+        print(f"item x object: {cv['covered']} of {cv['pairs']} pairs answer use_item")
+
+def item_matrix(path):
+    """The item-coverage lint's picture as JSON (None if node is missing)."""
+    tool = os.path.join(_scn.ROOT, 'tools', 'lint', 'item-coverage.mjs')
+    try:
+        r = subprocess.run(['node', tool, path, '--json'], capture_output=True, text=True, timeout=120)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
 
 if __name__ == '__main__':
     main(sys.argv[1:])

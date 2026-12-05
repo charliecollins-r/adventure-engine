@@ -356,3 +356,32 @@ test('face size: a tiny face warns unless every line of its character has a port
   assert.ok(has(fs.check(sc), /no line of theirs has a portrait/));
   assert.deepEqual(fs.check(sc, { prefix: 'yard' }), []);   // out of the --views scope
 });
+
+test('item coverage: held rooms from the grant, uncovered pairs, the one-room warning and item_affinity', async () => {
+  const ic = await import('../lint/item-coverage.mjs');
+  const sc = clone(BASE);
+  sc.items = [{ id: 'magnet', name: 'Magnet', description: '', icon: '', examine: [] }, { id: 'key', name: 'Key', description: '', icon: '', examine: [] }];
+  sc.views[0].objects.push('shelf', 'chest');
+  sc.objects.push(
+    obj('shelf', [{ verb: 'hand', when: [], then: [{ type: 'add_item', item: 'magnet' }] }]),   // the magnet's source: not a pair
+    obj('chest', [{ verb: 'look', when: [], then: [] }, { verb: 'use_item', item: 'magnet', when: [{ type: 'flag_is', flag: 'x' }], then: [] }]),
+  );
+  sc.combinations = [{ items: ['magnet', 'magnet'], result: 'key', consumes: false, message: '' }];
+  const cv = ic.coverage(sc);
+  const mag = cv.items.find((r) => r.item === 'magnet');
+  assert.deepEqual(mag.views.sort(), ['cellar', 'hall', 'yard']);              // the hall and every room its doors reach
+  assert.deepEqual(mag.pairs.map((p) => p.object).sort(), ['chest', 'lamp']);   // exits and its own source left out
+  assert.equal(mag.pairs.find((p) => p.object === 'chest').covered, true);     // a conditional answer still counts
+  assert.equal(cv.items.find((r) => r.item === 'key').pairs.length, 3);         // a combination's result: where its parts are held
+  assert.equal(cv.oneRoom, false);
+  assert.deepEqual(ic.check(sc), []);                                           // several rooms: information only
+  assert.match(ic.format(cv), /item coverage: 1 of 5 .*\(20%\)/);
+  // one room (the others out of scope): under 70% warns
+  assert.ok(has(ic.check(sc, { prefix: 'hall' }), /item coverage: \d+% .* one-room game/));
+  // an item_affinity pair with no use_item warns; a known one and an unknown object name themselves
+  sc.metadata.lint = { item_affinity: { magnet: ['lamp', 'chest', 'nope'] } };
+  const w = ic.check(sc);
+  assert.ok(has(w, /1 pair\(s\) in metadata\.lint\.item_affinity .*magnet → lamp/), w.join('\n'));
+  assert.ok(has(w, /names "nope"/));
+  assert.ok(!has(w, /magnet → chest/));
+});
