@@ -4,6 +4,7 @@
 //
 //   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
 //                                    [--audience young|all] [--prompt "the builder's one-line ask"] [--hero "who the hero is"]
+//                                    [--pronouns he|she|they]
 //
 //   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
 //   --title       the title on the menu (default: the id in title case)
@@ -31,6 +32,8 @@
 //                 it to the kids' rules, and the scaffold turns on simple_verbs and bigger subtitles)
 //   --prompt      the builder's ask, on the card as metadata.made_prompt (default: a one-room adventure called <title>)
 //   --hero        who the hero is, written into the runbook's art and voice prompts (default: a young adventurer)
+//   --pronouns    he, she or they (the default): the hero's pronouns in every prompt, stage note and comment the
+//                 template writes ("they stand", "their arms"); match it to --hero
 //   --template plain      (the default) the JSON, design doc and manifest entry only
 //   --out-dir     where the scenario folder goes (default: scenarios/). The manifest is updated only if <dir> has a
 //                 manifest.json (scenarios/ does); use a scratch dir to try the tool without touching the repo.
@@ -44,13 +47,13 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."]';
+const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they]';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (k) => args.includes(k);
 if (flag('-h') || flag('--help')) { console.log(USAGE); process.exit(0); }
-const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero']);
+const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero', '--pronouns']);
 const id = args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
 if (!id) { console.error(USAGE); process.exit(1); }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) { console.error(`bad id "${id}": use lower case, digits and hyphens (the-haunted-lighthouse)`); process.exit(1); }
@@ -62,9 +65,19 @@ const audience = { general: 'all' }[opt('--audience')] || opt('--audience') || '
 if (!['young', 'all'].includes(audience)) { console.error(`unknown --audience "${opt('--audience')}": young or all (general)`); process.exit(1); }
 const madePrompt = opt('--prompt') || `A one-room adventure called ${title}: find the way out of a locked room.`;
 const hero = opt('--hero') || 'a young adventurer of about twenty with short brown hair, a plain rust-red wool tunic belted at the waist, brown trousers and dark brown boots';
+// the hero's pronouns for every sentence the template writes; vb() picks the verb that agrees ("he stands", "they stand")
+const PRONOUNS = {
+  he: { he: 'he', him: 'him', his: 'his', himself: 'himself' },
+  she: { he: 'she', him: 'her', his: 'her', himself: 'herself' },
+  they: { he: 'they', him: 'them', his: 'their', himself: 'themselves' },
+};
+const pronouns = opt('--pronouns') || 'they';
+if (!PRONOUNS[pronouns]) { console.error(`unknown --pronouns "${pronouns}": he, she or they`); process.exit(1); }
+const PR = { ...PRONOUNS[pronouns], His: PRONOUNS[pronouns].his[0].toUpperCase() + PRONOUNS[pronouns].his.slice(1) };
+const vb = (one, many) => (pronouns === 'they' ? many : one);
 const heroVoice = audience === 'young'
   ? 'the hero, a bright, curious child of about eight, warm and playful'
-  : 'the hero, a young adult, warm and curious, quietly wry, speaking to himself';
+  : `the hero, a young adult, warm and curious, quietly wry, speaking to ${PR.himself}`;
 const outRoot = path.resolve(opt('--out-dir') || path.join(ROOT, 'scenarios'));
 const dir = path.join(outRoot, id);
 if (fs.existsSync(dir) && fs.readdirSync(dir).length && !flag('--force')) {
@@ -199,7 +212,7 @@ None yet. Every death needs a warning first, and Undo.
 
 ## Hero
 
-${generated ? `${hero[0].toUpperCase()}${hero.slice(1)}. Voice: ${heroVoice}. Until the owner's sheets arrive he is a plain stand-in drawn by code (\`scripts/build_standins.py\`); \`scripts/runbook.json\` asks for the idle, walk, talk and pose sheets.` : 'Not yet: the game is played without a visible hero. See the agent guide, "Character Sprite".'}
+${generated ? `${hero[0].toUpperCase()}${hero.slice(1)}. Voice: ${heroVoice}. Until the owner's sheets arrive ${PR.he} ${vb('is', 'are')} a plain stand-in drawn by code (\`scripts/build_standins.py\`); \`scripts/runbook.json\` asks for the idle, walk, talk and pose sheets.` : 'Not yet: the game is played without a visible hero. See the agent guide, "Character Sprite".'}
 
 ## Art
 
@@ -346,7 +359,7 @@ def check_runbook_lines():
 # build_standins.py draws with the same layout. The floor is traced from its mask (build_floors.py), rule 16.
 PAINTING = 'backgrounds/room.webp' if have('backgrounds/room.webp') else 'backgrounds/standin/room.png'
 FLOOR_MASK = 'backgrounds/floor_masks/room.png'
-# 14 units in from the painted floor front and back; sideways about half his stance
+# 14 units in from the painted floor front and back; sideways about half ${PR.his} stance
 walk_area = floors.walk_area_from_mask(os.path.join(SCN, FLOOR_MASK), inset=(22, 14))
 
 # ── the hero ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -355,7 +368,7 @@ walk_area = floors.walk_area_from_mask(os.path.join(SCN, FLOOR_MASK), inset=(22,
 #   {"sets": {"walk": {"file": "sprites/hero_walk.png", "frame_width": .., "frame_height": .., "columns": 6,
 #                      "stride_px": ..}}}
 # and every set it names replaces the stand-in's. Each set is sized to HERO_PX on screen whatever its frame size.
-HERO_PX = 200          # his height in the 960x540 viewport: about 0.7 of the door
+HERO_PX = 200          # ${PR.his} height in the 960x540 viewport: about 0.7 of the door
 def hero_sets():
     st = json.load(open(os.path.join(SCN, 'sprites', 'standin', 'hero.json'), encoding='utf-8'))
     sets = {k: {'file': f"sprites/standin/{st['files'][k]}", 'frame_width': st['frame_width'],
@@ -391,7 +404,7 @@ character = {
 drawer_closed = ST('drawer', 'closed')
 door_locked, door_open = ST('door', 'locked'), ST('door', 'open')
 
-# The ending: he walks out through the open door (traverse: hide_at_end, he is gone), then the win card with his line.
+# The ending: ${PR.he} ${vb('walks', 'walk')} out through the open door (traverse: hide_at_end, ${PR.he} ${vb('is', 'are')} gone), then the win card with ${PR.his} line.
 WIN_CARD = WIN('Out!', WIN_LINE, **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}))
 WALK_OUT = [TRAVERSE([(730, 592), (730, 566), (730, 548)], 1.4, 'walk', hide_at_end=True, then=[WIN_CARD])]
 
@@ -449,7 +462,7 @@ scenario = {
                  **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {})},
     'setting': {**${pyDict(scenario.setting, 4)}, 'max_score': 10,
                 'wake': {'hold_seconds': 0.3, 'fade_seconds': 2.5},
-                'look_range': 220,     # small details make him walk closer to look (SCENARIO_SCHEMA → Look range)${young ? `
+                'look_range': 220,     # small details make ${PR.him} walk closer to look (SCENARIO_SCHEMA → Look range)${young ? `
                 'subtitle_scale': 1.2,   # a little bigger for young readers
                 'simple_verbs': True,    # one smart click: Hand if it answers, else Look` : ''}
                 **({'sounds': SOUNDS} if SOUNDS else {}),
@@ -575,7 +588,7 @@ print('wrote the stand-ins: sprites/standin/, backgrounds/standin/room.png, spri
 """${title}: the room's floor mask, made from its painting with no human in the loop (CLAUDE.md rule 16).
 
 advkit.floors.floor_mask_from_painting() flood-fills the open floor from SEEDS; EXCLUDE cuts the floor under and
-behind furniture (he is always drawn over the painting, so he must never stand where the desk should hide him). The
+behind furniture (${PR.he} ${vb('is', 'are')} always drawn over the painting, so ${PR.he} must never stand where the desk should hide ${PR.him}). The
 mask is the painting with its floor pure magenta, backgrounds/floor_masks/room.png; build_scenario.py traces the
 walk_area from it (advkit.floors.walk_area_from_mask) and this script proves that floor against it.
 
@@ -646,7 +659,7 @@ print(f'wrote sprites/idle/: {", ".join(out)}')
 `);
 
   write('scripts/build_cover.py', `#!/usr/bin/env python3
-"""${title}: the card's cover, the room as the game starts with the hero on his spot and every sprite that shows
+"""${title}: the card's cover, the room as the game starts with the hero on ${PR.his} spot and every sprite that shows
 (advkit.cover.room_as_played), so it never gives away which things are pickups. Writes covers/cover.webp
 (metadata.cover; make.py scenario runs it). \`--spec\` prints the panel for tools/cover-video.mjs, which films it live
 for the hover loop (covers/cover_live.mp4/.webm; then add metadata.cover_video in build_scenario.py).
@@ -932,7 +945,7 @@ opencv-python-headless>=4.8
   // ── the owner's runbook: every ask complete, with its pictures (made fresh by the runbook) ──
   const STYLE = 'Crisp VGA pixel art in the style of a 1990s Sierra point-and-click adventure (King\'s Quest V and VI): a dark one-pixel outline, a limited palette, flat colour with one shadow tone, no blur, not painterly, not photorealistic.';
   const BLUE = 'Pure solid #0000FF blue background, no blue anywhere on the character, no cast shadow, no floor line. No text, no numbers or labels.';
-  const ROOM_REF = { label: 'The hero at his true size in the room (the plain stand-in figure shows how tall to draw him)', path: 'sprites/raw/ref_hero_room.png', ref: { view: 'room', at: [480, 640], crop: [200, 120, 760, 712], zoom: 2 } };
+  const ROOM_REF = { label: `The hero at ${PR.his} true size in the room (the plain stand-in figure shows how tall to draw ${PR.him})`, path: 'sprites/raw/ref_hero_room.png', ref: { view: 'room', at: [480, 640], crop: [200, 120, 760, 712], zoom: 2 } };
   const MODEL = { label: "The hero's model (the stand-in figure until the idle sheet arrives, then the owner's sheet)", path: 'sprites/raw/hero_model.png' };
   const keyed = (raw, what) => `Save it as ${raw} and drop it into this chat. The agent keys it (advkit.sprites: keyed, frames, scale_to, cells), saves ${what}, writes the set into sprites/hero.json (build_scenario.py then uses it instead of the stand-in) and looks at it in the running game beside the room.`;
   write('scripts/runbook.json', JSON.stringify({
@@ -942,36 +955,36 @@ opencv-python-headless>=4.8
       id: 'room_painting', title: 'The room\'s painting', tool: 'Gemini',
       why: 'The room is a flat stand-in drawn by code until it has a painting.',
       attach: [],
-      prompt: `A 2D gouache painting of a small, quiet room for a point-and-click adventure game, in the style of 1990s Sierra King's Quest V and VI: visible brushstrokes, soft ink outlines, saturated colour even in the shadows (shadows lean blue and purple), not photorealistic. Seen straight on from a little above eye height. The back wall meets the wooden floor about 75% of the way down; the floor fills the rest, clear and open where a person would stand. A heavy wooden door with a round brass lock stands in the back wall on the right, from about 24% to 75% down and from about 67% to 85% across. A small wooden desk with one drawer, open a crack, stands against the wall on the left, about waist-high to a man, its top about 63% down and its legs reaching the floor about 82% down, from about 16% to 45% across; the drawer just under its top, from about 66% to 73% down. A small window high on the left wall. Warm lamplight from the upper left. No people, no living creatures. No text, no numbers or labels. 16:9, 1920x1080.`,
+      prompt: `A 2D gouache painting of a small, quiet room for a point-and-click adventure game, in the style of 1990s Sierra King's Quest V and VI: visible brushstrokes, soft ink outlines, saturated colour even in the shadows (shadows lean blue and purple), not photorealistic. Seen straight on from a little above eye height. The back wall meets the wooden floor about 75% of the way down; the floor fills the rest, clear and open where a person would stand. A heavy wooden door with a round brass lock stands in the back wall on the right, from about 24% to 75% down and from about 67% to 85% across. A small wooden desk with one drawer, open a crack, stands against the wall on the left, about waist-high to a grown-up, its top about 63% down and its legs reaching the floor about 82% down, from about 16% to 45% across; the drawer just under its top, from about 66% to 73% down. A small window high on the left wall. Warm lamplight from the upper left. No people, no living creatures. No text, no numbers or labels. 16:9, 1920x1080.`,
       result: 'Save it as backgrounds/room.webp. The agent runs make.py art scenario: build_floors.py re-makes the floor mask from the painting (refit its SEEDS and EXCLUDE, look at the mask once), the hotspots are fitted to the painting (node tools/preview-hotspots.mjs scenario.json room --image backgrounds/room.webp), the open door is cut from an edit of it, and design.md\'s prompt is rewritten to describe what was painted.',
       done_when: 'backgrounds/room.webp',
     }, {
       id: 'hero_idle', title: 'The hero standing (the model sheet)', tool: 'Gemini',
-      why: 'The hero is a plain stand-in figure drawn by code; this sheet is his look, and the model every other hero step attaches.',
+      why: `The hero is a plain stand-in figure drawn by code; this sheet is ${PR.his} look, and the model every other hero step attaches.`,
       attach: [ROOM_REF],
-      prompt: `Draw this character for a point-and-click adventure game: ${hero}. ${STYLE} Four frames side by side in one row, evenly spaced, all the same size, each the whole figure from head to boots, facing the viewer, standing still with his arms at his sides. Frame 1: relaxed. Frame 2: breathing in, his shoulders a hair higher. Frame 3: the same as frame 1. Frame 4: the same as frame 1 with his eyes closed (a blink). His boots rest on the same flat line in every frame. Make him as tall, compared with the door and the desk, as the plain figure standing in the attached picture of the room, and draw only him: no room, no door, no desk. ${BLUE}`,
+      prompt: `Draw this character for a point-and-click adventure game: ${hero}. ${STYLE} Four frames side by side in one row, evenly spaced, all the same size, each the whole figure from head to boots, facing the viewer, standing still with ${PR.his} arms at ${PR.his} sides. Frame 1: relaxed. Frame 2: breathing in, ${PR.his} shoulders a hair higher. Frame 3: the same as frame 1. Frame 4: the same as frame 1 with ${PR.his} eyes closed (a blink). ${PR.His} boots rest on the same flat line in every frame. Make ${PR.him} as tall, compared with the door and the desk, as the plain figure standing in the attached picture of the room, and draw only ${PR.him}: no room, no door, no desk. ${BLUE}`,
       result: keyed('sprites/raw/hero_idle_raw.webp', 'sprites/hero_idle.png (the idle set)'),
       done_when: 'sprites/raw/hero_idle_raw.webp',
     }, {
       id: 'hero_walk', title: 'The hero walking (six frames, the standard cycle)', tool: 'Gemini',
       why: 'The stand-in walks on the right cycle; the real hero must too, so the footsteps land when a boot is planted.',
       attach: [{ label: 'The walk guide: one frame per cell, head on the red line, chin on the orange, soles on the blue', path: 'sprites/raw/walk_guide.png' }, MODEL, ROOM_REF],
-      prompt: `Draw the character from the second attached picture walking to the right, seen exactly from the side, as a six-frame walk cycle in one row: ${hero}. Follow the first attached picture exactly: one frame in each of its six cells, left to right, the top of his head on its red line, his chin on its orange line and his soles on its blue line, the same size in every frame, his body over the same spot in each cell. Frame 1, the stride: his near leg (the one nearer the viewer) in front, both boots flat on the ground, a quarter of his height apart. Frame 2, the settle: he stands on the near leg; the far boot is behind him, heel lifting, toe still touching the ground. Frame 3, the pass: he stands on the near leg, nearly straight; the far leg swings past it with the knee a little bent and the boot just off the ground, low, never kicked up. Frame 4, the stride: the far leg in front, both boots flat on the ground, a quarter of his height apart. Frame 5, the settle: he stands on the far leg; the near boot is behind him, heel lifting, toe touching. Frame 6, the pass: he stands on the far leg; the near leg swings past it, boot just off the ground, low. His arms swing a little, opposite to his legs. Make him as tall, compared with the door, as the figure in the third attached picture. ${STYLE} ${BLUE}`,
+      prompt: `Draw the character from the second attached picture walking to the right, seen exactly from the side, as a six-frame walk cycle in one row: ${hero}. Follow the first attached picture exactly: one frame in each of its six cells, left to right, the top of ${PR.his} head on its red line, ${PR.his} chin on its orange line and ${PR.his} soles on its blue line, the same size in every frame, ${PR.his} body over the same spot in each cell. Frame 1, the stride: ${PR.his} near leg (the one nearer the viewer) in front, both boots flat on the ground, a quarter of ${PR.his} height apart. Frame 2, the settle: ${PR.he} ${vb('stands', 'stand')} on the near leg; the far boot is behind ${PR.him}, heel lifting, toe still touching the ground. Frame 3, the pass: ${PR.he} ${vb('stands', 'stand')} on the near leg, nearly straight; the far leg swings past it with the knee a little bent and the boot just off the ground, low, never kicked up. Frame 4, the stride: the far leg in front, both boots flat on the ground, a quarter of ${PR.his} height apart. Frame 5, the settle: ${PR.he} ${vb('stands', 'stand')} on the far leg; the near boot is behind ${PR.him}, heel lifting, toe touching. Frame 6, the pass: ${PR.he} ${vb('stands', 'stand')} on the far leg; the near leg swings past it, boot just off the ground, low. ${PR.His} arms swing a little, opposite to ${PR.his} legs. Make ${PR.him} as tall, compared with the door, as the figure in the third attached picture. ${STYLE} ${BLUE}`,
       result: 'Save it as sprites/raw/hero_walk_raw.webp and drop it into this chat. The agent keys and cuts it (frames 1 and 4 are the strides, on columns 0 and 3), measures the drawn stride (advkit.walk.measure, footfall) so the planted boot holds still, writes the walk set into sprites/hero.json, and runs node tools/playthrough/footsteps.cjs to prove every step lands on a planted frame.',
       done_when: 'sprites/raw/hero_walk_raw.webp',
     }, {
       id: 'hero_talk', title: 'The hero talking (four mouths)', tool: 'Gemini',
-      why: 'His voice moves four drawn mouths (lip_sync); the stand-in has four simple ones.',
+      why: `${PR.His} voice moves four drawn mouths (lip_sync); the stand-in has four simple ones.`,
       attach: [MODEL],
-      prompt: `Draw the character from the attached picture four times side by side in one row, facing the viewer, standing still with his arms at his sides, exactly like its first frame: ${hero}. All four frames are identical in size, pose and position except the mouth. Frame 1: mouth closed. Frame 2: lips pushed into a small round "oo". Frame 3: mouth open in a medium "oh". Frame 4: mouth wide open, "ah", the jaw dropped a little. ${STYLE} ${BLUE}`,
+      prompt: `Draw the character from the attached picture four times side by side in one row, facing the viewer, standing still with ${PR.his} arms at ${PR.his} sides, exactly like its first frame: ${hero}. All four frames are identical in size, pose and position except the mouth. Frame 1: mouth closed. Frame 2: lips pushed into a small round "oo". Frame 3: mouth open in a medium "oh". Frame 4: mouth wide open, "ah", the jaw dropped a little. ${STYLE} ${BLUE}`,
       result: keyed('sprites/raw/hero_talk_raw.webp', 'sprites/hero_talk.png (the talk set; or mouth patches with advkit.sprites.talk_overlay)'),
       done_when: 'sprites/raw/hero_talk_raw.webp',
     }, {
       id: 'hero_drawer_pose', title: 'A pose: pulling the desk drawer open', tool: 'Gemini',
-      why: 'Every physical action should show something; today he only says he opens the drawer.',
-      attach: [{ label: 'The hero at his true size at the desk, where he will stand to open the drawer', path: 'sprites/raw/ref_pose_drawer.png', ref: { view: 'room', at: [300, 618], crop: [100, 300, 520, 712], zoom: 2 } }, MODEL],
-      prompt: `Draw the character from the second attached picture in two frames side by side, seen from behind and a little to his left, standing at a desk and opening its drawer: ${hero}. Frame 1: he leans forward a little, his right hand on the drawer's knob. Frame 2: he has pulled the drawer toward himself, his hand still on the knob, the other hand lifting a small brass key out of it. Draw ONLY him: no desk, no drawer, no key on its own, no room; his hands end where the knob would be. Make him exactly as tall as the figure in the first attached picture, his boots on the same flat line in both frames. ${STYLE} ${BLUE}`,
-      result: 'Save it as sprites/raw/hero_drawer_raw.webp and drop it into this chat. The agent keys it, places it as a pose sprite at the drawer (bottom-centre on his feet at 300, 618), plays it on Hand with play_pose, and checks his hand meets the knob with node tools/preview-hotspots.mjs scenario.json room --pose.',
+      why: `Every physical action should show something; today ${PR.he} only ${vb('says', 'say')} ${PR.he} ${vb('opens', 'open')} the drawer.`,
+      attach: [{ label: `The hero at ${PR.his} true size at the desk, where ${PR.he} will stand to open the drawer`, path: 'sprites/raw/ref_pose_drawer.png', ref: { view: 'room', at: [300, 618], crop: [100, 300, 520, 712], zoom: 2 } }, MODEL],
+      prompt: `Draw the character from the second attached picture in two frames side by side, seen from behind and a little to ${PR.his} left, standing at a desk and opening its drawer: ${hero}. Frame 1: ${PR.he} ${vb('leans', 'lean')} forward a little, ${PR.his} right hand on the drawer's knob. Frame 2: ${PR.he} ${vb('has', 'have')} pulled the drawer toward ${PR.himself}, ${PR.his} hand still on the knob, the other hand lifting a small brass key out of it. Draw ONLY ${PR.him}: no desk, no drawer, no key on its own, no room; ${PR.his} hands end where the knob would be. Make ${PR.him} exactly as tall as the figure in the first attached picture, ${PR.his} boots on the same flat line in both frames. ${STYLE} ${BLUE}`,
+      result: `Save it as sprites/raw/hero_drawer_raw.webp and drop it into this chat. The agent keys it, places it as a pose sprite at the drawer (bottom-centre on ${PR.his} feet at 300, 618), plays it on Hand with play_pose, and checks ${PR.his} hand ${vb('meets', 'meet')} the knob with node tools/preview-hotspots.mjs scenario.json room --pose.`,
       done_when: 'sprites/raw/hero_drawer_raw.webp',
     }, {
       id: 'icon_brass_key', title: 'The brass key\'s item icon', tool: 'Gemini',
@@ -984,7 +997,7 @@ opencv-python-headless>=4.8
       id: 'hero_voice', kind: 'voice', title: 'The hero\'s voice: the opening, the payoffs and the win',
       why: 'The opening and the win card are paced on stand-in murmurs (audio/voice/standin/); these are the lines that carry the game.',
       voice: heroVoice, model: 'Eleven v4', batch: 'hero_v1',
-      lines: [...OPENING.map(([clip, text], i) => ({ clip, cue: ['waking up, a little dazed, to himself', 'frowning, puzzled', 'brisk, rolling up his sleeves'][i], text })),
+      lines: [...OPENING.map(([clip, text], i) => ({ clip, cue: [`waking up, a little dazed, to ${PR.himself}`, 'frowning, puzzled', `brisk, rolling up ${PR.his} sleeves`][i], text })),
         { clip: 'drawer_key', cue: 'a small delighted discovery', text: PAYOFF[0][1] },
         { clip: 'door_opens', cue: 'satisfied, a little relieved', text: PAYOFF[1][1] },
         { clip: 'win', cue: 'relieved and happy, a breath of fresh air', text: WIN_LINE }],
