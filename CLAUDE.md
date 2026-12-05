@@ -57,7 +57,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── KeypadWidget.tsx, RhythmWidget.tsx   ← Puzzle widget overlays
 │   │   │   ├── IntroCinematic.tsx, IntroSequence.tsx, EyeOpenTransition.tsx, TutorialCoach.tsx, VerbNudge.tsx
 │   │   │   ├── InventoryPanel.tsx, ItemIcon.tsx, AmbientCanvas.tsx, NoiseIndicator.tsx, FitBox.tsx
-│   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots)
+│   │   │   ├── DocsViewer.tsx       ← In-app guide reader (?docs=builder|schema|art|hotspots|agent|tools; a top bar under 760 px)
 │   │   │   ├── DevPanel.tsx         ← ?dev tools panel
 │   │   │   └── VerbBar.tsx, MessagePanel.tsx  ← Legacy, not rendered
 │   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
@@ -67,8 +67,8 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   └── App.css
 │   ├── public/
 │   │   ├── scenarios → ../../scenarios   ← Symlink: Vite serves scenario folders
-│   │   ├── guide/                ← Symlinks to ADVENTURE_BUILDER.md and docs/*.md for the in-app reader
-│   │   ├── menu/                 ← Menu door paintings (community.webp, build.webp) and UI sounds (sfx/, from tools/make-menu-sfx.py)
+│   │   ├── guide/                ← Symlinks for the in-app reader: ADVENTURE_BUILDER.md, docs/*.md, AGENT_GUIDE.md (the scenario-builder SKILL.md), TOOLS.md (tools/README.md)
+│   │   ├── menu/                 ← Menu paintings (splash.webp, community.webp, build.webp), the title theme (music/, from tools/make-menu-music.py), UI sounds (sfx/, from tools/make-menu-sfx.py), the owner's originals (source/)
 │   │   └── editor.html           ← Standalone visual editor (/editor.html: hotspots, sprites, shadows, Floor tab with save)
 │   ├── vite.config.ts            ← Also the dev server's /__editor/walk-area save endpoint
 │   └── package.json
@@ -98,12 +98,13 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
 │   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --clean; --check [--mask] proves a floor)
 │   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
-│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts (+ tools/test/)
+│   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts; the Build page's numbers counted from BuildMatrix's lists, in step with schema-keys.json (+ tools/test/)
+│   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
 │   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
-│   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, footsteps.cjs (steps vs walk frames), audio_facts.py, script_dump.py, walkthrough.py
+│   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, footsteps.cjs (steps vs walk frames), menu.cjs (the menu and splash suite), audio_facts.py, script_dump.py, walkthrough.py
 │   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
@@ -196,7 +197,7 @@ No verb buttons. Right-click cycles **look → move → hand → talk** (default
 - **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `move_object` (run a sprite object along a path: `seconds`/`speed`, `facing`, `hide_at_end`, `fade_out`, `then`; state jumps to the end, the player draws the run), `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`; the pose object's `exit_steps` show him getting out before a walk, presentation only), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
 - **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
 
-SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share one); 42 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
+SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share one); 42 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) are counted from `TOOLBOX` in `BuildMatrix.tsx`; `node tools/check-docs.mjs` fails if its lists miss a type in `tools/schema-keys.json` or these two counts drift.
 
 ### Other systems (each one line; full spec in SCENARIO_SCHEMA)
 - **Puzzle widgets**: `keypad` (glyph, text or colour keys, `reference` picture, never locks) and `rhythm` overlays; other widget types are specified but not rendered.
@@ -370,7 +371,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 
 ### Major engine systems (one line each; details in SCENARIO_SCHEMA unless noted)
 - **Scenario loading and packages**: manifest discovery, `.zip` packages (`packageLoader.ts`, `registerPackage()`), `pack-scenario.mjs` (ADVENTURE_BUILDER → Packaging and Sharing).
-- **Menu**: a splash (the title in a King's Quest-style box over the gallery painting, revealed old-title-screen style in about 3.6 s: block dissolve, palette fade, a self-drawing border, typed line; a click finishes the reveal, the next goes on; the first click or key also takes the browser full screen, except under `?dev`/`?framed`), then two doors and Exit; UI sounds on every control (`client/src/uiSound.ts`: a quiet hover tick, a harp pluck to select, a whoosh and arpeggio as a door opens, two falling notes back, a harp run on the splash's first click; made by `tools/make-menu-sfx.py` into `client/public/menu/sfx/`); the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides; each tab scales to fill the screen with `FitBox`, three columns side by side on a desktop, the header grows with CSS `zoom`, a phone scrolls at full size; the agent prompt shows its first lines with Copy prompt and Show full prompt, which opens the whole prompt on one screen in a dialog: columns scaled to fit, its own Copy, Esc or ✕ to close); in-app guide reader; under-construction notice.
+- **Menu**: a splash (the title in a King's Quest-style box over the owner's 16:9 gallery painting `menu/splash.webp`, full-bleed and sharp, a soft vignette behind the box; revealed old-title-screen style, strictly in order: block dissolve and palette fade, a self-drawing border, the title within a second, the typed line, and only when the line has finished typing (its own completion, not a timer) "Click anywhere to begin" fades in from nothing; a click finishes the reveal, the next goes on; reduced motion shows it all at once; the first click or key also takes the browser full screen, except under `?dev`/`?framed`), then two doors and Exit (the doors and foot are `inert` under the splash, a page or a notice; focus goes to the Play door after the splash, to a page's first control when it opens, back to its door when it closes); the title theme "Invitation to Adventure" (the owner's, `menu/music/`, mastered by `tools/make-menu-music.py` to -20 LUFS with a fade-out and 2.5 s gap so `<audio loop>` restarts cleanly, played at 0.28: heard about -31 LUFS, under the UI sounds; a showcase's `metadata.menu_audio` only if it can't load); the Build page's numbers come from `TOOLBOX` in `BuildMatrix.tsx` (`check-docs.mjs` fails if they drift from `schema-keys.json`); UI sounds on every control (`client/src/uiSound.ts`: a quiet hover tick, a harp pluck to select, a whoosh and arpeggio as a door opens, two falling notes back, a harp run on the splash's first click; made by `tools/make-menu-sfx.py` into `client/public/menu/sfx/`); the Play an adventure page, a grid of `AdventureCard`s that fills the screen (`FitBox`); Build page (two ways to build, capability map, guides; each tab scales to fill the screen with `FitBox`, three columns side by side on a desktop, the header grows with CSS `zoom`, a phone scrolls at full size; the agent prompt shows its first lines with Copy prompt and Show full prompt, which opens the whole prompt on one screen in a dialog: columns scaled to fit, its own Copy, Esc or ✕ to close); in-app guide reader; under-construction notice.
 - **Full-screen play**: scaled 16:9 picture, fading HUD, item strip/tab, soft subtitles, journal (J), ☰ menu, F for full screen; `?dev`/`?framed` keep the framed layout.
 - **Click-to-walk**: floors, exact paths, depth scaling, arrival spots, walk-in (→ Walkable Areas; `docs/WALKABLE_AREAS.md`).
 - **Characters**: sprite sets, paced walking, footsteps, lip movement (`talk_overlay`, `talk`, `mouth`; only on his own lines: another `speaker` or a portrait keeps it still, `character.name`, `message.lip_sync`), poses (`play_pose`, `traverse`, hiding poses with `exit_steps`), shadows, tether (→ Character Sprite).
@@ -446,7 +447,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
-- When the Build page's claims or the schema grow, update `BUILD_NUMBERS` and `BuildMatrix.tsx`.
+- When the schema grows, add the new effect or condition to `EFFECTS`/`CONDITIONS` in `BuildMatrix.tsx` (and `PLANNED` if it doesn't work yet); the menu's numbers follow, and `check-docs.mjs` says what is missing.
+- The menu has its own browser suite: `node tools/playthrough/menu.cjs [out-dir]` (splash order, doors, keyboard focus, Build tabs, the prompt, the guide reader, phone widths, the theme; exit 1 on a failure).
 
 ---
 
@@ -522,6 +524,7 @@ node tools/playthrough/play.cjs <scenario-id> <out-dir>         # shared harness
 node tools/playthrough/tour.cjs <scenario-id> <out-dir>         # screenshots of every stop in tour.json
 node tools/playthrough/footsteps.cjs <scenario-id> [view]       # every footstep against the walk frame on screen; exits 1 if one lands off a plant frame
 node tools/check-package-in-browser.cjs packages/<id>.zip       # a package plays from blob: URLs
+node tools/playthrough/menu.cjs [out-dir]                       # the menu and splash: order of the reveal, doors, keyboard, Build page, guide reader, phones
 ```
 
 ### Art and floors

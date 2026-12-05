@@ -65,7 +65,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The game opens on a splash (the title in a talk box; click to begin), then the title screen has two doors and an Exit. Every control answers with a sound: a soft tick on hover or keyboard focus, a harp pluck when you choose, a whoosh as a door opens:
+The game opens on a splash (the title in a talk box over a painted gallery of adventures, with its own title theme, "Invitation to Adventure"; click to begin), then the title screen has two doors and an Exit. Every control answers with a sound: a soft tick on hover or keyboard focus, a harp pluck when you choose, a whoosh as a door opens:
 
 - **Play an adventure** opens the Play an adventure page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**); hover a card and its cover comes alive, filmed from live play. You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
