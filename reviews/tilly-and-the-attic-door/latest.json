@@ -415,7 +415,9 @@
           "needs_owner": false,
           "summary": "Making a hero's mouth move means copying a block of Tilly's private sprite script, because the kit has no tool for it.",
           "where": "scenarios/tilly-and-the-attic-door/scripts/build_sprites.py (talking frames); tools/advkit/sprites.py; SKILL.md 'Talking'",
-          "fix": "- Add `blend_mouths(base, talk_frames, face_frac=0.45, mouth_box=None, order=None)` to advkit.sprites, with a test.\n- Replace Tilly's local blending with it (standing, ride, sit).\n- Point the guide's Talking paragraph at the helper, not at Tilly's file."
+          "fix": "- Add `blend_mouths(base, talk_frames, face_frac=0.45, mouth_box=None, order=None)` to advkit.sprites, with a test.\n- Replace Tilly's local blending with it (standing, ride, sit).\n- Point the guide's Talking paragraph at the helper, not at Tilly's file.",
+          "status": "fixed",
+          "status_note": "Done: advkit.sprites.blend_mouths and mouths_onto (tested); Tilly's build_sprites.py calls them (no local copy), and the agent guide's Talking paragraph and advkit/README point at the helper."
         },
         {
           "title": "Turn the Showcase Recipe into a checklist the validator runs",
@@ -437,7 +439,9 @@
           "needs_owner": false,
           "summary": "A new showcase starts from a blank generator and has to rediscover Tilly's helpers, make steps and checks.",
           "where": "tools/new-scenario.mjs; tools/advkit/scenario.py; scenarios/tilly-and-the-attic-door/scripts/build_scenario.py, make.py",
-          "fix": "- Move SAY, THEN, pocket and the score check into advkit.scenario, with tests.\n- Add `new-scenario.mjs --template showcase`: make.py, scripts README, generator skeleton, route and tour stubs, takes and pack files.\n- Rebase Tilly's generator on the moved helpers."
+          "fix": "- Move SAY, THEN, pocket and the score check into advkit.scenario, with tests.\n- Add `new-scenario.mjs --template showcase`: make.py, scripts README, generator skeleton, route and tour stubs, takes and pack files.\n- Rebase Tilly's generator on the moved helpers.",
+          "status": "fixed",
+          "status_note": "Done: LINE, THEN, pocket, check_score and check_views live in advkit.scenario (tested) and Tilly's generator is rebased on them (byte-identical, make.py check --strict); node tools/new-scenario.mjs <id> --template showcase (or --generated) writes make.py, the scripts README, a generator skeleton, route and tour stubs with expects, voice_takes.json, runbook.json and pack.json, and the result validates with 0 errors."
         },
         {
           "title": "Generate the owner's art and voice runbook from one declaration",
@@ -447,7 +451,9 @@
           "needs_owner": false,
           "summary": "The owner's picture and voice asks still arrive in rounds, because masks, true-size references and the unvoiced-line list are made by hand, after the fact.",
           "where": "scenarios/tilly-and-the-attic-door/scripts/build_references.py, build_edit_masks.py, make.py; tools/advkit (new runbook.py); tools/advkit/voice.py --report",
-          "fix": "- Add advkit.runbook: one declaration of asks makes every mask and reference and writes the inline runbook.\n- Add `make.py runbook` and run it from `make.py all`.\n- Fold voice.py --report into it as one batch of takes with cues."
+          "fix": "- Add advkit.runbook: one declaration of asks makes every mask and reference and writes the inline runbook.\n- Add `make.py runbook` and run it from `make.py all`.\n- Fold voice.py --report into it as one batch of takes with cues.",
+          "status": "fixed",
+          "status_note": "Done: advkit.runbook builds every mask and true-size reference from scripts/runbook.json (make.py runbook writes RUNBOOK.md, an HTML page and dashboard cards); its unvoiced step now also takes the lines voice.py --report calls reworded (voice.stale), so the owner gets one batch of takes with cues."
         }
       ]
     }

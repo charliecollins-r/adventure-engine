@@ -612,7 +612,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: advkit.scenario.day_loop() returns the flags, the bunk's clock-moving interactions, per-room gates and the status chip (DayLoop.bunk/gates/status_entries, tested); Isolation's generator declares its loop with DayLoop and scenario.json is byte-identical. Its bunk stays its own (a dialogue, the forced shower, the dummy)."
         },
         {
           "title": "Showcase gate: art grid and loudness must block, and voices are mastered on install",
@@ -672,7 +674,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: advkit.sprites.idle_loop(kind, ...) (drip, motes/dust, orbit/moth, steam, glow, passing_shadow, pulse, flicker; tested); scripts/build_idle_life.py only places them and all six sheets rebuild byte-identical."
         }
       ]
     }
