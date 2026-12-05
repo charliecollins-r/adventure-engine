@@ -46,7 +46,8 @@
  *                      file if one is given. With --milestones: one trail per segment.
  *                      In a voiced game it also lists the lines said on the route that have no voice ("Unvoiced lines on
  *                      the route"; the validator warns on them for metadata.audience "young").
- *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced)
+ *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced; with
+ *                      --milestones: every segment's, for a later --compare)
  *   --no-fold          Keep first-time flags in the state (see "Exact reductions" below)
  *   --no-inline        Keep open dialogues and keypads as states (see "Exact reductions" below)
  *   --no-retire        Keep retired variables in the state (see "Exact reductions" below)
@@ -55,6 +56,31 @@
  *                      sibling said (a self-test of the reduction: slower than --no-por)
  *   --keep-event-bits  Keep both of every event's bits (fired, trigger held) in the state, read or not (see "Events"
  *                      below; the same answers, more states: a cross-check)
+ *
+ * A proof bigger than one run (see the agent guide, "A proof bigger than one run"):
+ *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past exhaustive,
+ *                      soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every segment that
+ *                      passes now. The fingerprint is the scenario with what can't change a move left out (the words,
+ *                      voices, names and sounds kept only as "the same as / different from" each other; sprite pictures,
+ *                      positions, floors, lighting, music, metadata but metadata.lint), plus every engine source file
+ *                      the search bundles, this tool's own source, the segment's two setting.dev_skip entries and the
+ *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
+ *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
+ *                      changed. Not used with --hint-trail (the trail needs the run).
+ *   --time-budget <s>  Stop a search cleanly <s> seconds after the tool starts (per segment with --milestones): the
+ *                      report is a lower bound like a capped run's ("OUT OF TIME"), and --summary-json gets the stats
+ *                      (states, expanded, frontier, layers, states per second). --milestones exits 3 when a segment ran
+ *                      out of time and none failed. Resuming where it stopped is not supported (--resume says so): run
+ *                      the segment again with a bigger budget, or split it with a shortcut in between (--emit-skip).
+ *   --profile          After the search, the ~10 state variables with the most distinct values among the stored states
+ *                      (and the pairs that multiply most, from a sample); into --summary-json too.
+ *   --compare <f>      With --profile: compare against an older --summary-json (one search's, or --milestones's, segment
+ *                      by segment): which variables grew. Run it before raising --max.
+ *   --emit-skip <label> With a state goal (flag:, state:, item:, view:, skip:): print a setting.dev_skip entry that sets
+ *                      every tracked variable holding the same value in every reachable state where the goal is first
+ *                      met; the ones that differ between routes, retired, folded or outside the search are listed as
+ *                      left out.
+ *   --emit-route <f>   Write the shortest route to the goal as tools/playthrough route.json steps (play.cjs plays it).
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -127,7 +153,8 @@
  * back is dropped and the search restarts without it). What stays in memory for every state is about 25 bytes plus
  * 4 per transition; only the layers being worked on keep their states' bytes.
  */
-import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'fs';
+import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import { tmpdir } from 'os';
 import { join, dirname, resolve } from 'path';
@@ -151,13 +178,33 @@ const hintTrail = hintTrailAt >= 0;
 const hintTrailFile = hintTrail && args[hintTrailAt + 1] && !args[hintTrailAt + 1].startsWith('--') ? args[hintTrailAt + 1] : '';
 const summaryJson = arg('--summary-json', '');
 if (!goalExpr && !milestonesMode) { console.error('--goal is required'); process.exit(1); }
+// a proof bigger than one run (see the header)
+const T_START = Date.now();
+const timeBudget = Number(arg('--time-budget', 0));
+const DEADLINE = timeBudget > 0 ? T_START + timeBudget * 1000 : Infinity;
+const compareFile = arg('--compare', '');
+const PROFILE = args.includes('--profile') || !!compareFile;
+const emitSkipLabel = arg('--emit-skip', '');
+const emitRouteFile = arg('--emit-route', '');
+const cacheFile = arg('--cache', '');
+if (args.includes('--resume')) {
+  console.error('--resume is not supported: a search stopped by --time-budget can\'t be continued (its graph is not saved). Run the segment again with a bigger --time-budget, or split it with a shortcut in between (--emit-skip writes one).');
+  process.exit(2);
+}
+if (cacheFile && !milestonesMode) { console.error('--cache works with --milestones (it skips proven segments)'); process.exit(2); }
+if (emitSkipLabel && (milestonesMode || goalExpr === 'win')) { console.error('--emit-skip needs one search with a state goal (flag:, state:, item:, view:, skip:): a win ends the game, so it has no state to set up'); process.exit(2); }
+if (emitRouteFile && milestonesMode) { console.error('--emit-route works on one search (give --goal, and --from-dev-skip for a later start)'); process.exit(2); }
+const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 // ---- bundle the real engine --------------------------------------------
 const require = createRequire(join(root, 'client', 'package.json'));
 const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'softlock-')), 'engine.cjs');
-esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error', metafile: true });
 const { ScenarioEngine } = createRequire(out)(out);
+/** The engine as the search runs it: every source file the bundle was built from (path and contents). */
+const engineHash = () => sha(Object.keys(built.metafile.inputs).map((p) => resolve(process.cwd(), p)).sort()
+  .map((p) => `${p.startsWith(root) ? p.slice(root.length) : p}\0${readFileSync(p, 'utf8')}`).join('\0'));
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
 const DEV_SKIPS = [].concat(scenario.setting?.dev_skip ?? []);
@@ -250,6 +297,42 @@ function factHolds(f, e) {
   }
 }
 const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
+
+// ---- the logic fingerprint (--cache) -----------------------------------------------------------------------------
+// What the search can see of a scenario: conditions, effects, views, objects, items, events, widgets, meters, cycles.
+// Left out, because no move can depend on them (the search never walks, draws or plays a sound): where things are
+// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards. Words, voices,
+// names and sound ids are kept only as "the same as / different from" each other (the engine compares a line's text
+// and voice, e.g. a sequence waits for a voice by id, so two lines becoming one text must still count): rewording a
+// line keeps the fingerprint, making two lines say the same thing changes it. Anything not named here counts.
+const FP_DROP = new Set(['position', 'size', 'walk_to', 'walk_area', 'walk_area_variants', 'depth_scale', 'shadow', 'ambient_lights',
+  'lighting_variants', 'particles', 'cctv', 'screen_feed', 'foreground', 'camera_drift', 'enter_camera', 'cover', 'cover_video', 'credits',
+  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds']);
+const FP_CLASS = new Set(['text', 'voice', 'nudge', 'nudge_voice', 'response', 'name', 'description', 'speaker', 'portrait', 'image',
+  'background', 'background_key', 'sound', 'title', 'reason', 'tagline', 'prompt', 'label', 'back_label', 'status_note']);
+/** x with what can't change a move left out (see above); `words`: keep every word as it is. */
+function logicForm(x, words = false) {
+  const classes = new Map();
+  const cls = (k, v) => { const m = classes.get(k) || classes.set(k, new Map()).get(k); if (!m.has(v)) m.set(v, m.size); return '#' + m.get(v); };
+  const walk = (y) => {
+    if (Array.isArray(y)) return y.map(walk);
+    if (!y || typeof y !== 'object') return y;
+    const o = {};
+    for (const k of Object.keys(y).sort()) {
+      const v = y[k];
+      if (!words && FP_DROP.has(k)) continue;
+      if (!words && k === 'sprite' && v && typeof v === 'object') { o[k] = { sync_cycle: v.sync_cycle ?? null }; continue; }   // (the engine asks only this)
+      o[k] = !words && FP_CLASS.has(k) && typeof v === 'string' ? cls(k, v) : walk(v);
+    }
+    return o;
+  };
+  return walk(x);
+}
+/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), metadata but
+ *  metadata.lint (the clue flags) left out. */
+function logicFingerprint(words = false) {
+  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null } }, words)));
+}
 
 if (milestonesMode) {
   await runMilestones();
@@ -917,11 +1000,11 @@ function unpackBytes(bytes, p0) {
   const v = coneVis.map((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += VIS_BYTES;
   const inv = coneItemList.filter((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += INV_BYTES;
   const d = get(); const dlg = d ? dlgObjects[d - 1] : 0;
-  const aw = widgetI.vals[get()];
-  const solvedStr = solvedI.vals[get()]; const solved = solvedStr ? solvedStr.split('\n') : [];
-  const meters = METERS.map((_, i) => meterI[i].vals[get()]);
+  const awc = get(), aw = widgetI.vals[awc];
+  const svc = get(), solvedStr = solvedI.vals[svc]; const solved = solvedStr ? solvedStr.split('\n') : [];
+  const mc = METERS.map(() => get()), meters = mc.map((c, i) => meterI[i].vals[c]);
   const ev = EV_REL.map((_, i) => (bytes[p + (i >> 2)] >> ((i & 3) * 2)) & 3);
-  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev };
+  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev, dc: d, awc, svc, mc };
 }
 // ---- partial-order reduction: what a move reads and writes -----------------------------------------------------------
 // Most moves in a room touch different things: the player can take the spoon, then read the kite, or read the kite,
@@ -1187,6 +1270,190 @@ function oneWayCandidates() {
   return out;
 }
 
+// ---- --profile: which variables make the states --------------------------------------------------------------------
+// Every stored state's variables as codes: the distinct values of each (and how evenly they split, in bits), and a
+// sample of whole states for the pairs: two variables that move independently multiply the states (a day clock and a
+// schedule), two that move together don't.
+const PVARS = PROFILE ? ['view', 'back target', ...coneFlags.map((f) => 'flag:' + f), ...coneStates.map((o) => 'state:' + o), ...coneVis.map((o) => 'shown:' + o),
+  ...coneItemList.map((i) => 'item:' + i), 'dialogue', 'keypad', 'solved widgets', ...METERS.map((m) => 'meter:' + m), ...EV_REL.map((ev) => 'event:' + ev.id)] : [];
+const PSAMPLE = 50000;
+const newProfile = () => ({ counts: PVARS.map(() => new Map()), n: 0, sample: [], rng: 12345 });
+function profileAdd(P, v) {
+  const codes = new Int32Array(PVARS.length);
+  let k = 0;
+  codes[k++] = viewI.id(v.view); codes[k++] = viewI.id(v.back);
+  for (const c of v.fc) codes[k++] = c;
+  for (const c of v.sc) codes[k++] = c;
+  for (const b of v.v) codes[k++] = b;
+  const inv = new Set(v.inv); for (const it of coneItemList) codes[k++] = inv.has(it) ? 1 : 0;
+  codes[k++] = v.dc; codes[k++] = v.awc; codes[k++] = v.svc;
+  for (const c of v.mc) codes[k++] = c;
+  for (const c of v.ev) codes[k++] = c;
+  for (let i = 0; i < codes.length; i++) { const m = P.counts[i]; m.set(codes[i], (m.get(codes[i]) || 0) + 1); }
+  P.n++;
+  if (P.sample.length < PSAMPLE) P.sample.push(codes);
+  else { P.rng = (Math.imul(P.rng, 1103515245) + 12345) >>> 0; const j = P.rng % P.n; if (j < PSAMPLE) P.sample[j] = codes; }   // (a fixed seed: the same run, the same sample)
+}
+/** { states, top: [{name, values, bits}], pairs: [{a, b, combinations, values: [va, vb]}], all: {name: {values, bits}} } */
+function profileOf(P) {
+  const bits = (m) => { let h = 0; for (const c of m.values()) { const p = c / P.n; h -= p * Math.log2(p); } return Math.round(h * 100) / 100; };
+  const vars = PVARS.map((name, i) => ({ name, i, values: P.counts[i].size, bits: bits(P.counts[i]) }));
+  const all = Object.fromEntries(vars.map((x) => [x.name, { values: x.values, bits: x.bits }]));
+  const top = vars.filter((x) => x.values > 1).sort((a, b) => b.values - a.values || b.bits - a.bits).slice(0, 10).map(({ name, values, bits: b }) => ({ name, values, bits: b }));
+  // pairs: among the 12 variables that carry the most information, those whose combinations most outnumber either alone
+  const cand = vars.filter((x) => x.values > 1).sort((a, b) => b.bits - a.bits || b.values - a.values).slice(0, 12);
+  const inSample = (i) => new Set(P.sample.map((s) => s[i])).size;
+  const pairs = [];
+  for (let a = 0; a < cand.length; a++) for (let b = a + 1; b < cand.length; b++) {
+    const seen = new Set(); for (const s of P.sample) seen.add(s[cand[a].i] * 67108864 + s[cand[b].i]);
+    const most = Math.max(inSample(cand[a].i), inSample(cand[b].i));
+    if (seen.size > most) pairs.push({ a: cand[a].name, b: cand[b].name, combinations: seen.size, values: [cand[a].values, cand[b].values], factor: Math.round((seen.size / most) * 100) / 100 });
+  }
+  pairs.sort((x, y) => y.factor - x.factor || y.combinations - x.combinations);
+  return { states: P.n, sample: P.sample.length, top, pairs: pairs.slice(0, 5), all };
+}
+function printProfile(p) {
+  console.log(`\nprofile (${p.states.toLocaleString()} stored states): the variables with the most distinct values`);
+  const w = Math.max(8, ...p.top.map((x) => x.name.length));
+  for (const x of p.top) console.log(`  ${x.name.padEnd(w)}  ${String(x.values).padStart(5)} values, ${x.bits.toFixed(2)} bits`);
+  if (!p.top.length) console.log('  (every variable holds one value)');
+  if (p.pairs.length) {
+    console.log(`pairs that multiply most (in a sample of ${p.sample.toLocaleString()} states):`);
+    for (const x of p.pairs) console.log(`  ${x.a} × ${x.b}: ${x.combinations} combinations of ${x.values[0]} × ${x.values[1]} values (${x.factor}× either alone)`);
+  }
+}
+/** Lines comparing two --profile results (an older summary's and this one's): which variables grew. */
+function compareProfiles(old, now, indent = '  ') {
+  if (!old) return [`${indent}(the older summary has no profile: run it with --profile)`];
+  const out = [`${indent}states ${old.states.toLocaleString()} → ${now.states.toLocaleString()} (${(now.states / Math.max(1, old.states)).toFixed(2)}×)`];
+  const rows = [];
+  for (const name of new Set([...Object.keys(old.all), ...Object.keys(now.all)])) {
+    const a = old.all[name]?.values ?? 0, b = now.all[name]?.values ?? 0;
+    if (a !== b) rows.push({ name, a, b, g: a ? b / a : Infinity });
+  }
+  rows.sort((x, y) => y.g - x.g || y.b - x.b);
+  const grew = rows.filter((r) => r.b > r.a), shrank = rows.filter((r) => r.b < r.a);
+  for (const r of grew.slice(0, 10)) out.push(`${indent}grew: ${r.name}: ${r.a ? `${r.a} → ${r.b} values` : `new in the state (${r.b} values)`}`);
+  if (grew.length > 10) out.push(`${indent}… and ${grew.length - 10} more grew`);
+  for (const r of shrank.slice(0, 5)) out.push(`${indent}shrank: ${r.name}: ${r.a} → ${r.b ? `${r.b} values` : 'no longer in the state'}`);
+  if (!grew.length && !shrank.length) out.push(`${indent}no variable changed its number of values`);
+  return out;
+}
+
+// ---- --emit-skip: the state every route reaches the goal in ----------------------------------------------------------
+const newEmit = () => ({ n: 0, vals: new Map(), retired: new Set() });
+function emitAdd(E, e, v) {
+  E.n++;
+  const ret = RET.candidates.length ? new Set(RET.retired(e).map((c) => (c.kind === 'f' ? 'flag:' : c.kind === 's' ? 'state:' : 'item:') + c.name)) : null;
+  const note = (name, val) => {
+    if (ret && ret.has(name)) { E.retired.add(name); return; }
+    (E.vals.get(name) || E.vals.set(name, new Set()).get(name)).add(JSON.stringify(val ?? null));
+  };
+  note('view', v.view);
+  coneFlags.forEach((f, i) => note('flag:' + f, v.f[i]));
+  coneStates.forEach((o, i) => note('state:' + o, v.s[i]));
+  coneVis.forEach((o, i) => note('shown:' + o, !!v.v[i]));
+  const inv = new Set(v.inv); coneItemList.forEach((it) => note('item:' + it, inv.has(it)));
+  METERS.forEach((m, i) => note('meter:' + m, v.meters[i]));
+}
+/** The effect that sets a variable to a value in a fresh game (null: the fresh game already has it; undefined: no effect can). */
+function effectFor(name, val, fresh) {
+  const k = name.indexOf(':'), kind = k < 0 ? name : name.slice(0, k), id = name.slice(k + 1);
+  switch (kind) {
+    case 'view': return fresh._currentViewId === val ? null : { type: 'set_view', view: val };
+    case 'flag': return fresh.flags[id] === val ? null : val === null ? undefined : { type: 'set_flag', flag: id, value: val };
+    case 'state': return fresh.objectStates[id] === val ? null : val === null ? undefined : { type: 'set_state', object: id, state: val };
+    case 'shown': return (fresh.objectVisibility[id] !== false) === val ? null : { type: val ? 'show_object' : 'hide_object', object: id };
+    case 'item': return fresh.inventory.includes(id) === val ? null : { type: val ? 'add_item' : 'remove_item', item: id };
+    case 'meter': return (fresh.meterValues?.[id] ?? 0) === val ? null : { type: 'meter_set', meter: id, amount: val };
+    default: return undefined;
+  }
+}
+/** The --emit-skip report: { skip: {label, effects}, varies, retired, folded, outside, unsettable, states }. */
+function emitSkipOf(E, route) {
+  const fresh = newEngine();
+  const effects = [], varies = [], unsettable = [];
+  let viewEff = null;
+  for (const [name, set] of [...E.vals].sort(([a], [b]) => a.localeCompare(b))) {
+    if (E.retired.has(name)) continue;
+    const vals = [...set].map((s) => JSON.parse(s));
+    if (vals.length > 1) { varies.push({ name, values: vals.slice(0, 6) }); continue; }
+    const eff = effectFor(name, vals[0], fresh);
+    if (eff === undefined) unsettable.push({ name, value: vals[0] });
+    else if (eff && eff.type === 'set_view') viewEff = eff;
+    else if (eff) effects.push(eff);
+  }
+  // what the search doesn't keep: the shortest route's own values, for flags, object states and items it never tracked
+  const outside = [];
+  if (route) {
+    const e = replayRoute(route);
+    if (e) {
+      const tracked = new Set(E.vals.keys());
+      const cand = [...Object.keys(e.flags).filter((f) => !FOLDED.has(f)).map((f) => ['flag:' + f, e.flags[f]]),
+        ...Object.keys(e.objectStates).map((o) => ['state:' + o, e.objectStates[o]]),
+        ...[...new Set([...e.inventory, ...fresh.inventory])].map((i) => ['item:' + i, e.inventory.includes(i)])];
+      for (const [name, val] of cand.sort(([a], [b]) => a.localeCompare(b))) {
+        if (tracked.has(name) || E.retired.has(name)) continue;
+        const eff = effectFor(name, val ?? null, fresh);
+        if (eff) outside.push({ name, value: val, effect: eff });
+      }
+    }
+  }
+  return { states: E.n, skip: { label: emitSkipLabel, effects: viewEff ? [...effects, viewEff] : effects }, varies, retired: [...E.retired].sort(),
+    folded: [...FOLDED.keys()], outside, unsettable };
+}
+function printEmitSkip(r) {
+  console.log(`\ndev_skip "${r.skip.label}": the tracked variables that hold one value in ${r.states === 1 ? 'the one state' : `all ${r.states.toLocaleString()} states`} where the goal is first met`);
+  // (one effect a line, ready to paste into setting.dev_skip, or into the generator that writes it)
+  console.log(`  {\n    "label": ${JSON.stringify(r.skip.label)},\n    "effects": [\n${r.skip.effects.map((x) => '      ' + JSON.stringify(x)).join(',\n')}\n    ]\n  }`);
+  if (r.varies.length) console.log(`  left out, route-specific (different on different routes): ${r.varies.map((x) => `${x.name} (${x.values.map((v) => JSON.stringify(v)).join(', ')})`).join('; ')}`);
+  if (r.retired.length) console.log(`  left out, retired (nothing reads them any more, so the search doesn't keep their value): ${r.retired.join(', ')}`);
+  if (r.folded.length) console.log(`  left out, first-time flags (folded: the search counts them as said): ${r.folded.join(', ')}`);
+  if (r.unsettable.length) console.log(`  left out, no effect can set them back: ${r.unsettable.map((x) => `${x.name} (${JSON.stringify(x.value)})`).join(', ')}`);
+  if (r.outside.length) {
+    console.log(`  left out, outside the search (the goal doesn't depend on them, so only the shortest route's values are known; add the ones the next segment needs):`);
+    for (const x of r.outside) console.log(`    ${JSON.stringify(x.effect)}`);
+  }
+}
+/** The move with this label in engine e. A combination is the same either way round: the search keeps the inventory
+ *  sorted, a replayed game keeps it in the order things were picked up (so the route's "COMBINE a + b" may be offered
+ *  there as "COMBINE b + a"). */
+function findAction(e, label) {
+  const all = actions(e), hit = all.find(([l]) => l === label);
+  if (hit || !label.startsWith('COMBINE ')) return hit;
+  const [a, b] = label.slice(8).split(' + ');
+  return all.find(([l]) => l === `COMBINE ${b} + ${a}`);
+}
+/** A fresh engine (the search's start) that has played these route labels, or null if the replay can't follow them. */
+function replayRoute(labels) {
+  const e = startEngine();
+  e.getCyclePhase = cyclePhase;
+  for (const label of labels) {
+    const act = findAction(e, label);
+    if (!act) return null;
+    e._messages = [];
+    act[1](e);
+  }
+  return e;
+}
+/** The route as tools/playthrough route.json steps; unknown: the labels play.cjs has no step for. */
+function routeSteps(labels) {
+  const steps = [], unknown = [];
+  for (const l of labels) {
+    let m;
+    if ((m = l.match(/^(LOOK|MOVE|HAND|TALK) (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: m[1].toLowerCase() });
+    else if ((m = l.match(/^USE (\S+) ON (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: 'use_item', item: m[1] });
+    else if ((m = l.match(/^COMBINE (\S+) \+ (\S+)$/))) steps.push({ do: 'combine', a: m[1], b: m[2] });
+    else if ((m = l.match(/^EXAMINE (\S+)$/))) steps.push({ do: 'examine', item: m[1] });
+    else if (l === 'BACK') steps.push({ do: 'back' });
+    else if ((m = l.match(/^CHOOSE "(.*)"$/s))) steps.push({ do: 'choose', label: m[1] });
+    else if ((m = l.match(/^ENTER (\S+) = /)) && !l.endsWith('(wrong)') && WIDGETS[m[1]]) steps.push({ do: 'keypad', keys: widgetSolution(WIDGETS[m[1]]) });
+    else if ((m = l.match(/^CLOSE (\S+)$/))) steps.push({ do: 'closewidget' });
+    else { unknown.push(l); steps.push({ do: 'note', text: `(no route step for "${l}": take it by hand)` }); }
+  }
+  return { steps, unknown };
+}
+
 // ---- the search ----------------------------------------------------------------
 const useLayers = !args.includes('--no-layers');
 // Dialogues and keypads: a dialogue (or keypad) the player opens is a state he can always leave (DISMISS, CLOSE), so it
@@ -1248,6 +1515,7 @@ function search(oneWay) {
   };
   const scratch = new Uint8Array(65536), inlineBuf = new Uint8Array(65536);
   let peakLayerBytes = 0, maxLayer = 0, total = 0, liveStates = 0, peakLive = 0;
+  const prof = PROFILE ? newProfile() : null, emit = emitSkipLabel ? newEmit() : null;
   const intern = (e, n, par, label, d, term, L) => {
     if (L > maxLayer) maxLayer = L;
     if (layers[L] === null) throw new Error(`internal: a move led back into finished layer ${L}`);
@@ -1265,6 +1533,8 @@ function search(oneWay) {
     newState(par, label, d, term); total++; liveStates++; if (liveStates > peakLive) peakLive = liveStates;
     const v = unpackBytes(scratch, 0); seen.views.add(v.view); v.inv.forEach(i => seen.items.add(i)); v.f.forEach((x, j) => seen.flags[j].add(x));
     if (goalFacts) goalFacts.forEach((f, j) => { if (!seen.facts[j] && factHolds(f, e)) seen.facts[j] = 1; });
+    if (prof) profileAdd(prof, v);
+    if (emit && term && goal(e)) emitAdd(emit, e, v);
     if (!term) pending(L, st.size - 1, d);
     return g;
   };
@@ -1277,7 +1547,7 @@ function search(oneWay) {
   }
   if (RET.candidates.length) { base.flags = { ...baseFlags0 }; base.objectStates = { ...baseStates0 }; base.inventory = [...baseInv0]; retire(base); }
   intern(base, encodeTo(base, scratch), -1, '', 0, false, layerOf(base));
-  let winId = -1, capped = false, nextProgress = progressEvery, expandedCount = 0;
+  let winId = -1, capped = false, timedOut = false, nextProgress = progressEvery, expandedCount = 0, stopLayer = -1;
   const deaths = new Map();
   const succ = [];
   outer:
@@ -1293,6 +1563,7 @@ function search(oneWay) {
         const local = bucket[bi], qi = st.gid.a[local];
         if (mark.a[qi] & EXPANDED || dist.a[qi] !== curD) continue;
         if (total > MAX) { capped = true; break outer; }
+        if ((expandedCount & 255) === 0 && Date.now() > DEADLINE) { capped = true; timedOut = true; stopLayer = L; break outer; }
         mark.a[qi] |= EXPANDED; expandedCount++;
         if (expandedCount >= nextProgress) { nextProgress += progressEvery; process.stderr.write(`  … expanded ${expandedCount.toLocaleString()} of ${total.toLocaleString()} states (layer ${L}), ${(process.memoryUsage().rss / 2 ** 30).toFixed(2)} GB, ${((Date.now() - t0) / 1000).toFixed(0)} s\n`); }
         const [bytes, off] = st.bytes(local);
@@ -1429,7 +1700,7 @@ function search(oneWay) {
     liveStates -= st.size; layers[L] = null; buckets = null;
   }
   const searchSeconds = (Date.now() - t0) / 1000;
-  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL, porSkipped, porChecked, moves };
+  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, timedOut, stopLayer, maxLayer, expandedCount, prof, emit, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL, porSkipped, porChecked, moves };
 }
 
 let oneWay = useLayers ? oneWayCandidates() : [];
@@ -1475,7 +1746,8 @@ let touchesFrontier = null;
 if (capped) { touchesFrontier = new Uint8Array(N); const fr = []; for (let i = 0; i < N; i++) if (!expanded(i) && !terminal(i)) fr.push(i); backward(fr, touchesFrontier); }
 const locked = []; for (let i = 0; i < N; i++) if (expanded(i) && !win[i] && !terminal(i) && !(touchesFrontier && touchesFrontier[i])) locked.push(i);
 
-console.log(`\nexplored ${N} states ${capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
+let frontier = 0; if (capped) for (let i = 0; i < N; i++) if (!expanded(i) && !terminal(i)) frontier++;
+console.log(`\nexplored ${N} states ${R.timedOut ? `(OUT OF TIME after the --time-budget of ${timeBudget} s, in layer ${R.stopLayer} (the highest seen: ${R.maxLayer}): ${R.expandedCount.toLocaleString()} expanded, ${frontier.toLocaleString()} still to expand — results are a lower bound)` : capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
 console.log(`start state can win: ${win[0] ? 'YES' : 'NO'}`);
 console.log(`SOFT-LOCKED states: ${locked.length}${capped ? ' (only states whose whole future was explored are counted)' : ''}`);
 const doom = new Map();
@@ -1516,6 +1788,32 @@ const mbPerMillion = N >= 100000 ? (peakBytes - rss0) / 2 ** 20 / (N / 1e6) : nu
 console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(peakBytes / 2 ** 30).toFixed(2)} GB` +
   (mbPerMillion !== null ? ` (${mbPerMillion.toFixed(0)} MB per million states above the ${(rss0 / 2 ** 20).toFixed(0)} MB start)` : ''));
 
+// ---- --profile, --compare, --emit-skip, --emit-route ---------------------------------------------------------------
+const profile = R.prof ? profileOf(R.prof) : null;
+if (profile) {
+  printProfile(profile);
+  if (compareFile) {
+    let old = null; try { old = JSON.parse(readFileSync(compareFile, 'utf8')); } catch (err) { console.log(`\n--compare: can't read ${compareFile}: ${err.message}`); }
+    if (old) { console.log(`\ncompared with ${compareFile}:`); console.log(compareProfiles(old.profile, profile).join('\n')); }
+  }
+}
+const emitted = R.emit ? emitSkipOf(R.emit, winPath) : null;
+if (emitted) {
+  if (!R.emit.n) console.log(`\n--emit-skip: no explored state meets the goal, so there is no shortcut to write`);
+  else printEmitSkip(emitted);
+  if (capped) console.log('  (the search did not finish: these values hold in the states explored, not necessarily in all)');
+}
+if (emitRouteFile) {
+  if (!winPath) console.log('\n--emit-route: no route reaches the goal, nothing written');
+  else {
+    const { steps, unknown } = routeSteps(winPath);
+    const head = [{ do: 'note', text: `The shortest route to ${goalExpr} (tools/softlock-search.mjs${fromDevSkip ? `, from setting.dev_skip ${arg('--dev-skip', '0')}` : ''})` }];
+    writeFileSync(emitRouteFile, JSON.stringify([...head, ...steps], null, 2) + '\n');
+    console.log(`\nroute: ${steps.length} steps → ${emitRouteFile}${unknown.length ? ` (${unknown.length} with no route step, left as notes: ${unknown.join('; ')})` : ''}` +
+      `${fromDevSkip ? '\n  note: it starts from a setting.dev_skip state; play.cjs plays from the scenario\'s start' : ''}`);
+  }
+}
+
 // ---- the hint trail along the shortest win ------------------------------------------
 const VOICED = voicedTexts(scenario);
 let trail = null;
@@ -1531,6 +1829,9 @@ if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
   routeUnvoiced: trail ? trail.unvoiced : null,
+  timedOut: R.timedOut, expanded: R.expandedCount, frontier, layers: R.maxLayer + 1, stopLayer: R.timedOut ? R.stopLayer : null,
+  statesPerSecond: R.searchSeconds > 0 ? Math.round(N / R.searchSeconds) : null,
+  ...(profile ? { profile } : {}), ...(emitted ? { emitSkip: emitted } : {}),
 }));
 
 /** A route found with folded first-time flags, replayed in a fresh engine: where a step only set a folded flag (a
@@ -1543,7 +1844,7 @@ function unfoldRoute(labels) {
   const out = [];
   for (const label of labels) {
     for (let tries = 0; tries < 3; tries++) {
-      const act = actions(e).find(([l]) => l === label);
+      const act = findAction(e, label);
       if (!act) return labels;   // the replay can't follow it: print the route as found
       const before = snap(e), folded = JSON.stringify([...FOLDED.keys()].map((f) => e.flags[f]));
       e._messages = [];
@@ -1588,7 +1889,7 @@ function hintTrailOf(labels) {
   for (const label of labels) {
     const view = e._currentViewId, busy = !!(e._dialoguePrompt || e._activeWidgetId);
     const hint = activeHint(e);
-    const act = actions(e).find(([l]) => l === label);
+    const act = findAction(e, label);
     if (!act) { diverged = label; break; }
     const before = snap(e);
     e._messages = [];
@@ -1716,13 +2017,40 @@ async function runMilestones() {
   }
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
-  for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
+  for (const f of ['--views', '--exclude', '--max', '--progress', '--time-budget']) if (arg(f) !== undefined) pass.push(f, arg(f));
   for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  if (PROFILE) pass.push('--profile');
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
   const jobs = Math.max(1, Number(arg('--jobs', '1')));
   const self = fileURLToPath(import.meta.url);
-  console.log(`${segs.length} segments, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
+  // --cache: a segment whose fingerprint matches a past exhaustive pass is not searched again
+  const cache = cacheFile ? readCache(cacheFile) : null;
+  if (cache) {
+    const words = args.includes('--fair-keypads');
+    const common = { logic: logicFingerprint(words), engine: engineHash(), tool: sha(readFileSync(self, 'utf8')),
+      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', '') })) };
+    const skipForm = (i) => sha(JSON.stringify(logicForm(DEV_SKIPS[i].effects || [], words)));
+    for (const s of segs) {
+      s.parts = { ...common, start: s.from === 'start' ? 'start' : skipForm(s.from), goal: s.to === null ? s.goal : `skip:${skipForm(s.to)}` };
+      s.key = sha(JSON.stringify(s.parts));
+      const hit = cache.segments[s.key];
+      if (hit && !hintTrail) { s.cached = hit; continue; }
+      if (hintTrail) continue;
+      // a miss: say what changed since this segment's last pass
+      const last = Object.values(cache.segments).filter((c) => c.label === s.label).sort((a, b) => String(b.proved).localeCompare(String(a.proved)))[0];
+      if (last?.parts) s.miss = Object.keys(s.parts).filter((p) => last.parts[p] !== s.parts[p]);
+    }
+    if (hintTrail) console.log('--cache: not used with --hint-trail (every trail needs its search, and the trail enters keypad codes only after their clues, a different proof)');
+  }
+  const todo = segs.filter((s) => !s.cached);
+  console.log(`${segs.length} segments${cache ? ` (${segs.length - todo.length} cached)` : ''}, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
+  for (const [k, s] of segs.entries()) {
+    if (s.cached) {
+      s.result = { ...s.cached.result, cached: true }; s.wall = 0;
+      process.stderr.write(`  [${k + 1}] ${s.label}: cached (proved ${String(s.cached.proved).slice(0, 10)})\n`);
+    } else if (s.miss) process.stderr.write(`  [${k + 1}] ${s.label}: not cached: ${s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean'}\n`);
+  }
   const runSeg = (s, k) => new Promise((done) => {
     const sum = join(tmp, `seg${k}.json`), md = join(tmp, `seg${k}.md`);
     const a = [...process.execArgv, self, scenarioPath, ...(s.from === 'start' ? [] : ['--from-dev-skip', '--dev-skip', String(s.from)]),
@@ -1742,12 +2070,15 @@ async function runMilestones() {
     });
   });
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(jobs, segs.length) }, async () => { while (next < segs.length) { const k = next++; await runSeg(segs[k], k); } }));
+  const queue = segs.map((s, k) => [s, k]).filter(([s]) => !s.cached);
+  await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => { while (next < queue.length) { const [s, k] = queue[next++]; await runSeg(s, k); } }));
   // the table
   const rows = segs.map((s, k) => {
     const r = s.result;
     if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', '-', `CRASHED (exit ${s.code})`];
-    const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE') : r.capped ? 'ok (capped)' : 'ok';
+    if (r.cached) return [k + 1, s.label, r.states.toLocaleString(), r.locked, 'yes', r.shortest ?? '-', '-', '-', '-', `cached (proved ${String(s.cached.proved).slice(0, 10)})`];
+    const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.timedOut ? 'not reached (out of time)' : r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE')
+      : r.timedOut ? 'ok so far (out of time)' : r.capped ? 'ok (capped)' : 'ok';
     return [k + 1, s.label, r.states.toLocaleString(), r.locked, r.capped ? 'no' : 'yes', r.shortest ?? '-', r.seconds.toFixed(1),
       r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), r.moves ? `${(100 * r.porSkipped / r.moves).toFixed(0)}%` : '-', verdict];
   });
@@ -1756,18 +2087,34 @@ async function runMilestones() {
   const line = (r) => '| ' + r.map((x, c) => String(x).padEnd(w[c])).join(' | ') + ' |';
   console.log(line(head)); console.log('|' + w.map((n) => '-'.repeat(n + 2)).join('|') + '|');
   for (const r of rows) console.log(line(r));
-  const total = segs.reduce((a, s) => a + (s.result?.states || 0), 0), secs = segs.reduce((a, s) => a + (s.result?.seconds || 0), 0);
-  const peak = Math.max(0, ...segs.map((s) => s.result?.peakBytes || 0));
-  console.log(`\n${total.toLocaleString()} states in all, ${secs.toFixed(0)} s of search, the biggest segment peaked at ${(peak / 2 ** 30).toFixed(2)} GB`);
+  const ran = segs.filter((s) => !s.result?.cached);
+  const total = ran.reduce((a, s) => a + (s.result?.states || 0), 0), secs = ran.reduce((a, s) => a + (s.result?.seconds || 0), 0);
+  const peak = Math.max(0, ...ran.map((s) => s.result?.peakBytes || 0));
+  const nCached = segs.length - ran.length;
+  console.log(`\n${total.toLocaleString()} states in all, ${secs.toFixed(0)} s of search, the biggest segment peaked at ${(peak / 2 ** 30).toFixed(2)} GB${nCached ? ` (${nCached} cached segment${nCached > 1 ? 's' : ''} not searched)` : ''}`);
+  // --profile and --compare, per segment
+  let older = null;
+  if (compareFile) { try { older = JSON.parse(readFileSync(compareFile, 'utf8')); } catch (err) { console.log(`\n--compare: can't read ${compareFile}: ${err.message}`); } }
+  if (PROFILE) for (const [k, s] of segs.entries()) {
+    const p = s.result?.profile;
+    if (!p) { if (!s.result?.cached) console.log(`\n--- segment ${k + 1}: ${s.label}: no profile ---`); continue; }
+    console.log(`\n--- segment ${k + 1}: ${s.label} ---`);
+    printProfile(p);
+    if (older) {
+      const o = (older.segments || []).find((x) => x.label === s.label);
+      console.log(o ? `compared with ${compareFile}:\n${compareProfiles(o.result?.profile, p).join('\n')}` : `(no segment "${s.label}" in ${compareFile})`);
+    }
+  }
   // what went wrong, per failing segment
-  let failed = 0;
+  let failed = 0, outOfTime = 0;
   for (const [k, s] of segs.entries()) {
-    const r = s.result, bad = !r || r.locked > 0 || !r.canWin;
+    const r = s.result, bad = !r || r.locked > 0 || (!r.canWin && !r.timedOut);
+    if (r && r.timedOut && !bad) outOfTime++;
     if (!bad) continue;
     failed++;
     console.log(`\n--- segment ${k + 1}: ${s.label} ---`);
     if (!r) { console.log((s.out + s.err).trim().split('\n').slice(-30).join('\n')); continue; }
-    if (r.capped && !r.canWin) console.log(`  capped at --max before reaching the goal: raise --max (and the heap), or add a shortcut in between`);
+    if (r.capped && !r.canWin) console.log(`  capped at --max before reaching the goal: run it with --profile and --compare to see which variable grew (name it before raising --max and the heap), or add a shortcut in between`);
     if (r.factsNeverMet?.length) console.log(`  goal facts never true in any explored state: ${r.factsNeverMet.join(', ')}`);
     const keep = s.out.split('\n').filter((l) => /^goal:|left out of the goal|dooming action|reachable via|GOAL UNREACHABLE|never entered|never obtained|never changed|ENGINE THREW/.test(l.trim()));
     console.log(keep.map((l) => '  ' + l.trim()).join('\n'));
@@ -1785,6 +2132,28 @@ async function runMilestones() {
     if (hintTrailFile) { writeFileSync(hintTrailFile, md); console.log(`\nhint trail → ${hintTrailFile} (warnings: ${summary})`); }
     else console.log('\n' + md + `\nhint warnings in all: ${summary}`);
   }
-  console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal` : `\nall ${segs.length} segments proven${segs.some((s) => s.result.capped) ? ' (some capped: see "exhaustive")' : ''}`);
-  process.exitCode = failed ? 1 : 0;
+  // --cache: record every segment that passed exhaustively now
+  if (cache && !hintTrail) {
+    let added = 0;
+    for (const s of segs) {
+      const r = s.result;
+      if (!s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) continue;
+      for (const [key, c] of Object.entries(cache.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete cache.segments[key];   // its older passes
+      const { states, shortest, seconds, locked, deaths, transitions } = r;
+      cache.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
+      added++;
+    }
+    if (added) { writeFileSync(cacheFile, JSON.stringify(cache, null, 2) + '\n'); console.log(`\n--cache: ${added} segment${added > 1 ? 's' : ''} recorded in ${cacheFile}`); }
+  }
+  if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ segments: segs.map((s) => ({ label: s.label, from: s.from, goal: s.goal, cached: !!s.result?.cached, result: s.result })) }));
+  console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal`
+    : outOfTime ? `\nOUT OF TIME: ${outOfTime} of ${segs.length} segments stopped at --time-budget before finishing (no soft-lock found so far; not proven)`
+      : `\nall ${segs.length} segments proven${segs.some((s) => s.result.capped) ? ' (some capped: see "exhaustive")' : ''}`);
+  process.exitCode = failed ? 1 : outOfTime ? 3 : 0;
+}
+/** The --cache file ({ segments: { key: record } }); a missing file is an empty cache. */
+function readCache(file) {
+  if (!existsSync(file)) return { about: 'tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool\'s header)', segments: {} };
+  try { const c = JSON.parse(readFileSync(file, 'utf8')); c.segments ||= {}; return c; }
+  catch (err) { console.error(`--cache: ${file} is not JSON (${err.message}); starting a new one`); return { segments: {} }; }
 }

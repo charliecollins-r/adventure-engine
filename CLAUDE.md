@@ -91,7 +91,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── images/
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-scenario.mjs     ← Referential/schema lint (run before every commit that touches a scenario)
-│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail (+ tools/test/)
+│   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache, --profile, --emit-skip (+ tools/test/)
 │   ├── pack-scenario.mjs         ← Scenario folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
 │   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
 │   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
@@ -432,7 +432,8 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Events run after every move, as in the game; whether each has fired is part of the state.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked; `--emit-skip` writes route-neutral ones).
+- A proof longer than one run: `--cache` skips segments whose logic is unchanged (rewording, voices and art re-prove nothing), `--time-budget` stops cleanly (no resume), and `--profile`/`--compare` name the variable that grew. Never raise a cap without naming it (agent guide → A proof bigger than one run).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
@@ -549,6 +550,13 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
 node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
+#   --cache <file>: skip a segment whose logic fingerprint matches a past exhaustive pass ("cached (proved <date>)"; make.py prove passes it)
+#   --time-budget <s>: stop each segment cleanly (partial report, stats in --summary-json; exit 3 if one ran out of time; no resume)
+#   --profile / --compare <old summary.json>: the variables with the most values, and which grew (name it before raising --max)
+
+# A big proof's helpers (agent guide → A proof bigger than one run)
+node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal flag:x=true --emit-skip "Skip: x"   # a route-neutral dev_skip entry for the goal
+node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win --emit-route route.json          # the shortest win as play.cjs route steps
 
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones

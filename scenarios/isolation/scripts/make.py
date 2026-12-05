@@ -135,9 +135,10 @@ def prove():
     # in play order (the start → met Preacher → kite read → plan sent → shower-day night → drop day → the win), two
     # segments at a time; every segment is exhaustive (Dec 5 2026: the first three 5.67, 5.68 and 5.75 M states, about an
     # hour each, peak 4.0-4.35 GB; then 2.53 M, 131 k, 56 k), so a 6 GB heap each and the 8 M cap only catches a change
-    # that blows the search up; about 2.5 hours in all
+    # that blows the search up; about 2.5 hours in all. --cache skips a segment whose logic (not its words, voices or
+    # art) is unchanged since it was last proven (scripts/proof-cache.json; commit it with the scenario)
     run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,4,2,1,5,0',
-         '--max', '8000000', '--jobs', '2'], ROOT)
+         '--max', '8000000', '--jobs', '2', '--cache', f'{REL}/scripts/proof-cache.json'], ROOT)
 
 PACK_BUDGET_MB = 24   # the packed zip is about 21 MB with compacted audio (was 41.8 MB with the sounds as recorded)
 
