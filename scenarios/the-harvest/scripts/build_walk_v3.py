@@ -19,6 +19,17 @@ references from build_walk_refs_v3.py): each two rows of three figures on pure b
                    px): two more far-leg reaches, the first half's pose. side_try7 changed nothing (cells 4 and 5 within 2-4
                    levels of side_try5). Five asks have now drawn the near leg as the standing one; the next ask copies the
                    good top-right reach and only swaps which trouser leg is which (the report's prompt).
+  side_try8.png    that copy-and-swap edit of the whole sheet: it came back as a back view; not used.
+  ref_frame5_guide.png  the one missing frame, 5' (on the darker far leg, the lighter knee-patched near leg swinging
+  ref_frame5_pair.png   forward low and drawn in front), asked for as ONE figure, not a sheet edit (Dec 2026). The guide
+                   is a rough code-made reference, never installed: side_try5's top-right figure (frame 2) in its own
+                   cell with the legs split by position, the standing leg darkened into the far band (trouser luminance
+                   about 56) and the swinging leg lightened into the near band (about 83), the old knee patch inpainted
+                   off the standing leg and a light patch drawn on the swinging knee, the swinging thigh carried over
+                   the standing one where they meet; on pure blue, boots on frame 2's floor line. The pair is frame 2
+                   beside the guide: "same pose, the other leg". Attach guide, pair, ref_model.png; the result is
+                   side_try9.png: key it, check the standing leg is the dark one, scale it to the idle's 276 px, then
+                   the side row becomes [0, 2, 3, 5'] and the front row [0, 1, 2, 5].
   front_try2.png   walking toward the camera ("down"); frames 2 and 5 came back with darker trousers: tone_like().
                    By the lower (planted or nearer) boot: 0 and 1 on screen-left, 2, 3 and 5 on screen-right, 4 on
                    screen-left again, so the stopgap's [0, 1, 3, 4] stands left, left, right, left; [0, 1, 2, 5] would
