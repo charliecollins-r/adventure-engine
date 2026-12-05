@@ -5,9 +5,14 @@
 
 Reads the owner's Gemini sheets in sprites/raw/walk_v3/ (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp;
 references from build_walk_refs_v3.py): each two rows of three figures on pure blue, read left to right, top row first.
-  side_try2.png    walking right: stride with the near (lighter, knee-patched) leg in front, pass, far leg reaching,
-                   stride with the far leg in front, pass, near leg reaching. The legs alternate; frames 0, 1, 3, 4 are used (see
-                   SHEETS), so sheet column 0 (near-leg stride) and column 2 (far-leg stride) are the foot plants.
+  side_try2.png    walking right, as drawn: stride with the near (lighter, knee-patched) leg in front, pass on the near leg,
+                   a second stride, stride with the far leg in front, pass on the near leg again, a second stride. Only the
+                   strides alternate: every in-between frame stands on the near leg (the stick guide asked for the far leg
+                   under frames 4 and 5). Frames 0, 1, 3, 4 are used (see SHEETS), so sheet column 0 (near-leg stride) and
+                   column 2 (far-leg stride) are the foot plants; column 3 is a near-leg pass where a far-leg one belongs.
+  side_try5.png    the owner's edit of side_try2 redrawing frames 2 and 5 as reaches (Dec 2026), not used yet: frame 2 is right
+                   (on the near leg, the far boot swinging forward low), frame 5 is not (on the near leg again, the far leg
+                   lifting behind), so the half cycle after the far-leg stride still has no frame standing on the far leg.
   front_try2.png   walking toward the camera ("down"); frames 2 and 5 came back with darker trousers: tone_like().
   back_try1.png    walking away ("up").
 Writes sprites/source/character_walk.png: 4 columns x 3 rows (right, down, up; left is the mirrored right) of 300x410
