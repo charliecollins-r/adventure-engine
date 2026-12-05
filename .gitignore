@@ -36,3 +36,6 @@ __pycache__/
 # Adventure packages built by tools/pack-scenario.mjs
 /packages/
 playthrough-out/
+
+# agent worktrees (temporary)
+.claude/worktrees/
