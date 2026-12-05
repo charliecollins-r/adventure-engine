@@ -41,6 +41,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── introTimeline.ts  ←   Intro cinematic timing
 │   │   │   ├── assetResolver.ts  ←   resolveAsset()/setAssetBase()/registerPackage(): every asset URL goes through here
 │   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
+│   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
 │   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
@@ -50,6 +51,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
 │   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx (+ glow), TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx, ObjectLineEl.tsx
 │   │   │   ├── CctvFeed.tsx         ← view.cctv feeds and object.screen_feed monitors
+│   │   │   ├── ParticleCanvas.tsx   ← view.particles (back and front canvases inside the camera)
 │   │   │   ├── DialogueOverlay.tsx, PortraitFrame.tsx, CloseupOverlay.tsx, Journal.tsx, EndScreen.tsx
 │   │   │   ├── KeypadWidget.tsx, RhythmWidget.tsx   ← Puzzle widget overlays
 │   │   │   ├── IntroCinematic.tsx, IntroSequence.tsx, EyeOpenTransition.tsx, TutorialCoach.tsx, VerbNudge.tsx
@@ -202,7 +204,7 @@ SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share 
 - **Game clock and patrols**: `setting.clock`, `patrols` with warnings, `warn_cue`, hiding, `on_caught` grace (→ Patrols and the game clock).
 - **Vent systems**: meters, cycles (`sync_cycle`, `frame_when`), checkpoints (Restart from…), pursuers, sensing patrols, player actions (→ Meters … Rhythm widget).
 - **Cinematics**: `setting.intro_scenes`, `setting.cutscenes`, `setting.prologue`, `setting.wake`, `enter_camera`, `camera_drift` (→ Intro Cinematic, Cutscenes and a playable prologue).
-- **Presentation**: ambient lighting and `lighting_variants`, `view.cctv` and `object.screen_feed` (`power_on`: a dark screen warms up, line, static, picture), portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
+- **Presentation**: ambient lighting and `lighting_variants`, `view.particles` (shooting stars, twinkles on the painting's own stars, drifting motes, sparks, flashes; regions, `when`, back/front layer, pixel-grid in pixel-art games, still under reduced motion), `view.cctv` and `object.screen_feed` (`power_on`: a dark screen warms up, line, static, picture), portraits, `setting.pixel_art`, subtitles (`subtitle_style` soft/band/box, `message.speaker`, `subtitle_max_lines` default 1, `subtitle_scale`, `subtitle_avoid`), journal, score (`max_score`, `score_format`), end-screen pictures, `exit_hints`, `item_tab_pulse`, tutorial (`style: "nudge"`) and `verb_nudge`, sounds and music (`setting.sounds`, `music`, `ambient_audio`).
 - **Hints**: per-view `hints`, progressive, optionally voiced (the top-level timed `hints` array is not read).
 - **Testing**: `setting.dev_skip` buttons under `?dev` only (left out of packages); the soft-lock search can start from them.
 - **Metadata for cards**: `cover` (rooms drawn as played: `advkit.cover.room_as_played`), `cover_video` (the hover loop), `tagline`, `difficulty_rating`, `play_time`, `made_*`, `credits`, `status: "under_construction"` + `status_note`, `generated_by`.
@@ -366,7 +368,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Time and danger**: game clock, timed events, patrols with warnings and grace, hiding, deaths with Undo and Restart from checkpoint, meters, cycles, pursuers, sensing (→ Patrols and the game clock; Meters … Rhythm widget).
 - **Cinematics**: intro scenes, cutscenes, playable prologue, wake staging (its black hold is sound only: no HUD, tips or clicks), camera moves (`enter_camera`, `camera_drift`, `camera_zoom`), `visual_cue` (→ Intro Cinematic; Cutscenes and a playable prologue).
 - **Puzzles**: items, combinations, keypad and rhythm widgets, close-ups, hints (→ Puzzle Widgets; Hints).
-- **Presentation**: ambient lighting and variants, CCTV feeds and live screens, pixel-art mode, score, end screens with pictures and confetti, music and room sound with fades, autoplay-safe audio (`audioBus.ts`).
+- **Presentation**: ambient lighting and variants, ambient particles (`view.particles`), CCTV feeds and live screens, pixel-art mode, score, end screens with pictures and confetti, music and room sound with fades, autoplay-safe audio (`audioBus.ts`).
 - **Quality tools**: validator, soft-lock search (layered, exact), puzzle graph, hotspot preview, visual editor (Floor tab save), shared playthrough harness, `new-scenario.mjs`, advkit (tools/README.md).
 
 ---

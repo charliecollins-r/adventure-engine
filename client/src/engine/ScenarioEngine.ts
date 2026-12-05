@@ -10,6 +10,7 @@ import type {
   View,
   ScenarioObject,
   ForegroundMask,
+  ParticleEmitter,
   Item,
   Condition,
   Effect,
@@ -554,6 +555,17 @@ export class ScenarioEngine {
   /** view.foreground: the masks drawn in front right now (their `when` holds). */
   getForeground(view: View = this.getCurrentView()): ForegroundMask[] {
     return (view.foreground ?? []).filter((m) => m.polygon?.length >= 3 && this.conditionsHold(m.when));
+  }
+
+  /** view.particles: for each emitter, whether it shows now (its `when` holds). */
+  particlesActive(view: View = this.getCurrentView()): boolean[] {
+    return (view.particles ?? []).map((e) => this.conditionsHold(e?.when));
+  }
+
+  /** view.particles: the emitters showing now. */
+  getParticles(view: View = this.getCurrentView()): ParticleEmitter[] {
+    const on = this.particlesActive(view);
+    return (view.particles ?? []).filter((_, i) => on[i]);
   }
 
   getEquippedOverlays(): { itemId: string; overlay: import('./types').WearableOverlay }[] {

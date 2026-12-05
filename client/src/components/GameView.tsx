@@ -5,6 +5,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
+import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject, markViewEntered } from './SpriteObject';
@@ -410,6 +411,14 @@ export function GameView({
 
       {/* Canvas-based ambient lighting */}
       <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+
+      {/* view.particles: shooting stars, twinkles, drifting motes, sparks, flashes ("back" behind sprites, "front" over them) */}
+      {view.particles?.length ? (
+        <ParticleCanvas key={`particles:${view.id}`} viewId={view.id} emitters={view.particles} active={engine.particlesActive(view)}
+          pixelWidth={engine.getScenario().setting.pixel_art?.width || null}
+          backgroundUrl={bgFile ? resolveAsset(scenarioId, bgFile) : null} backgroundFit={view.background_fit}
+          zBack={1} zFront={8} />
+      ) : null}
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}

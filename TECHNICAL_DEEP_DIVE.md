@@ -544,6 +544,7 @@ App
     │   └── GameView (960x540 picture; enter_camera / camera_drift / camera_zoom transforms around it)
     │       ├── Background image (view.background_fit, default cover) or labelled boxes when a view has no art
     │       ├── AmbientCanvas (view.ambient_lighting; lighting_variants)
+    │       ├── ParticleCanvas (view.particles: a "back" canvas over the painting, a "front" one over the sprites)
     │       ├── SpriteObject (sprite objects: sync_cycle, frame_when, fade_in/out, Mouth / TalkOverlayPatch) and hotspot divs
     │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
     │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
@@ -944,6 +945,12 @@ Views can have an `ambient_lighting` object that `AmbientCanvas.tsx` draws as so
 
 `AmbientCanvas` runs a `requestAnimationFrame` loop. For each light it sums two sine waves (`pulse_speed` and 1.7 × `pulse_speed`), scales `alpha` by `pulse_amount`, applies the flicker multiplier, and fills a radial gradient. The canvas has `pointerEvents: 'none'`. Views without `ambient_lighting` render no canvas.
 
+### Particles (view.particles)
+
+`engine/particles.ts` is the simulation, pure and seeded so it tests without a browser: `resolveEmitter()` fills each kind's defaults (`PARTICLE_DEFAULTS`), turns `region` into a polygon clamped to 960x720 and seeds the emitter from the view id and its index (FNV-1a + mulberry32) unless it sets `seed`. `ParticleSystem.step(dt, active)` advances every emitter (dt clamped to 0.25 s, so a stalled tab doesn't burst); an emitter whose `active[i]` is false (its `when` fails, from `engine.particlesActive(view)`) holds nothing and restarts from `first` when it turns on. A shooting star picks a start point and direction whose whole path, head and tail, stays inside the polygon (it marches along the ray until it leaves), runs `dist / speed` seconds, its tail growing to `length` and its alpha `sin(πp)^0.7`. Twinkles cycle `(0.5 − 0.5 cos)^2` and move while dark; drift motes fade in and out over their life and within 20 units of the region's edge; sparks fall under `gravity`; a flash is two triangle pulses. `anchor: "bright"` emitters wait for `setAnchors(i, points)`: `brightPoints()` keeps a painting's local luminance peaks above `threshold`, and only those inside the region are used (at most 600). Reduced motion: no shooting stars, sparks or flashes; half the twinkles and motes, still (`animates` false, so the renderer draws one frame).
+
+`components/ParticleCanvas.tsx` draws it inside `GameView`, right after `AmbientCanvas`, so the camera transforms carry it: a `back` canvas at z 1 (over the painting, under sprites and the layered depth div at z 4) and a `front` canvas at z 8 (over the sprites and `view.foreground`), each only if some emitter uses that layer. Painted games draw at 1920x1080 (gradients for streaks, halos and flashes, a cross glint on bright twinkles); `setting.pixel_art` games draw on a canvas of the game's own size (one canvas pixel per game pixel, scaled up pixelated by `PIXEL_ART_CSS`) in whole cells with alpha in quarter steps. It reads the painting once (drawn `cover` into 960x540 on an offscreen canvas) for anchored emitters, runs one `requestAnimationFrame` loop for both layers, and stops it on `visibilitychange` while the tab is hidden. Tests: `engine/particles.test.ts`.
+
 ---
 
 ## Vite Configuration and Asset Serving
@@ -1116,6 +1123,7 @@ cd server && mvn spring-boot:run
 | `client/src/components/CharacterSprite.tsx` | Player sprite sheet renderer + shadow + wearable overlays |
 | `client/src/components/SpriteObject.tsx` | Animated sprite sheets on world objects. `roomFilter` (the view's `sprite_filter`) or the sprite's own `filter` is applied as a CSS filter; `CharacterSprite` takes the same `roomFilter` |
 | `client/src/components/AmbientCanvas.tsx` | Canvas ambient lighting (`ambient_lighting`) |
+| `client/src/components/ParticleCanvas.tsx`, `client/src/engine/particles.ts` | Ambient particles (`view.particles`): the renderer and the seeded simulation |
 | `client/src/components/InventoryPanel.tsx` | Inventory item display |
 | `client/src/components/ItemIcon.tsx` | Built-in SVG item icons (by `icon` keyword) |
 | `client/src/components/CloseupOverlay.tsx` | `show_closeup` image overlay |

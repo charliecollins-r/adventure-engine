@@ -562,6 +562,7 @@ Views are the screens/locations in your game. A room, a close-up of a desk, a zo
 | `hints` | array | No | Progressive hints (see [View Hints](#view-hints)). |
 | `ambient_audio` | string \| string[] | No | Overrides the scenario's ambient track(s) for this view; `[]` is silence (see [Audio](#audio)). |
 | `ambient_lighting` | object | No | Pulsing light glows drawn over the background (see [Ambient Lighting](#ambient-lighting)). |
+| `particles` | array | No | Shooting stars, twinkles, drifting motes, sparks, flashes (see [Particles](#particles)). |
 
 ### Close-up Views
 
@@ -1176,6 +1177,19 @@ Give a static background life with soft, pulsing light glows drawn over it. Add 
 `"flicker": true` adds a faint shared flicker, good for failing overhead lights. Put lights on the painted light sources (screens, lamps, glowing growths). The canvas is non-interactive and sits between the background and hotspots.
 
 (Older scenarios use a `room_animation` field on views. It is no longer rendered; use `ambient_lighting`.)
+
+### Particles
+
+Shooting stars, twinkling stars, drifting dust, snow or embers, sparks and a flicker of lightning in a cloud, all drawn by the engine with no art: add `particles` (a list of emitters) to a view. Draw each emitter's `region` around open sky or air, so nothing crosses a planet, a ship or a figure in the painting; `anchor: "bright"` makes twinkles sit on the painting's own stars and lights. Keep it restrained (a shooting star every 6-12 s, a dozen twinkles, a few faint motes) so it adds life without pulling the eye from the hotspots.
+
+```json
+"particles": [
+  { "kind": "shooting_star", "region": { "x": 20, "y": 20, "width": 450, "height": 240 }, "first": 4, "every": [6, 12] },
+  { "kind": "twinkle", "region": { "x": 0, "y": 0, "width": 960, "height": 300 }, "anchor": "bright", "count": 12 }
+]
+```
+
+Every field, kind and default: SCENARIO_SCHEMA → Particles. Pixel-art games get hard-edged particles on their own pixel grid; players who prefer reduced motion get them still.
 
 ---
 

@@ -618,6 +618,9 @@ export interface View {
   lighting_variants?: { when: Condition[]; lighting: AmbientLighting }[];
   /** Parts of the painting drawn again in front of sprites and the hero (a rail a hook hangs behind). */
   foreground?: ForegroundMask[];
+  /** Ambient particles drawn over the painting: shooting stars, twinkling stars, drifting dust or snow, sparks.
+   *  Several emitters per view; each follows the camera with the picture. See ParticleEmitter. */
+  particles?: ParticleEmitter[];
   ambient_audio?: string | string[];
   /** Music for this view (overrides setting.music; null = no music here). The same track carries on across rooms. */
   music?: string | null;
@@ -1019,6 +1022,59 @@ export interface ForegroundMask {
   baseline?: number;
   /** Only while these hold (a door that swings shut). Default: always. */
   when?: Condition[];
+}
+
+/** A box in 960x720 coordinates (top-left corner, like a hotspot). */
+export interface RegionBox { x: number; y: number; width: number; height: number }
+
+/** view.particles: one emitter of ambient particles. All lengths are in 960x720 units, angles in screen degrees
+ *  (0 = right, 90 = down), times in seconds. Defaults depend on `kind` (SCENARIO_SCHEMA → Particles). */
+export interface ParticleEmitter {
+  /** shooting_star: an occasional streak with a fading tail; twinkle: stars brightening and dimming in place;
+   *  drift: dust, motes, embers, snow or bubbles drifting; sparks: little bursts that fly out and fall;
+   *  flash: a soft glow that flickers up and dies away now and then (lightning inside a cloud, a distant blast). */
+  kind: 'shooting_star' | 'twinkle' | 'drift' | 'sparks' | 'flash';
+  /** Where the particles live: a box, or a polygon [[x, y], ...] (3+ points). Default: the whole picture.
+   *  A shooting star starts and ends inside it. */
+  region?: RegionBox | [number, number][];
+  /** twinkle, drift: how many at once; sparks: how many per burst. */
+  count?: number;
+  /** shooting_star, sparks, flash: seconds between one and the next, [min, max]. */
+  every?: [number, number];
+  /** shooting_star, sparks, flash: seconds after the view appears (or `when` turns true) for the first one. Default: one `every` gap. */
+  first?: number;
+  /** Direction of travel in degrees (0 = right, 90 = down, 180 = left, -90 = up). */
+  angle?: number;
+  /** Random variation of `angle`, ± degrees. */
+  spread?: number;
+  /** 960x720 units per second. */
+  speed?: number;
+  /** shooting_star: the tail's length. */
+  length?: number;
+  /** Diameter (a dot), the streak's head width, or a flash's radius; [min, max] picks one per particle. */
+  size?: number | [number, number];
+  /** [r, g, b]. */
+  color?: [number, number, number];
+  /** Peak opacity 0-1. */
+  opacity?: number;
+  /** twinkle, flash: "bright" places them only on the painting's own bright pixels inside the region (painted stars,
+   *  city lights, lit windows), so the painting itself seems to twinkle. Default: anywhere in the region. */
+  anchor?: 'bright';
+  /** anchor "bright": how bright a pixel must be, 0-255 luminance (default 150). */
+  threshold?: number;
+  /** twinkle: seconds per brighten-and-dim cycle; drift, sparks: a particle's lifetime; flash: how long one lasts. [min, max]. */
+  period?: [number, number];
+  /** drift: side-to-side sway in 960x720 units (snow, bubbles). */
+  sway?: number;
+  /** sparks: downward pull in units per second². */
+  gravity?: number;
+  /** "back" (default): over the painting, behind sprites and the hero; "front": in front of everything, like
+   *  view.foreground (dust near the camera). */
+  layer?: 'back' | 'front';
+  /** Only while these hold. Default: always. */
+  when?: Condition[];
+  /** A number that fixes this emitter's randomness (default: from the view id and the emitter's place in the list). */
+  seed?: number;
 }
 
 export interface ScenarioObject {

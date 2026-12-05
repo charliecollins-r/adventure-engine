@@ -63,6 +63,7 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
     node('view', v, v.id);
     for (const h of v.hints || []) { node('view_hint', h, `${v.id} hint`); conds(h.when, `${v.id} hint`); }
     if (v.walk_area) node('walk_area', v.walk_area, `${v.id}.walk_area`);
+    (v.particles || []).forEach((pe, i) => { node('particle_emitter', pe, `${v.id}.particles #${i + 1}`); conds(pe?.when, `${v.id}.particles #${i + 1}`); });
     for (const wv of v.walk_area_variants || []) { node('walk_area', wv.walk_area, `${v.id}.walk_area_variants`); conds(wv.when, v.id); }
     if (v.character) node('view_character', v.character, `${v.id}.character`);
     effs(v.on_enter, `${v.id} on_enter`);

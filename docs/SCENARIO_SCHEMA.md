@@ -25,7 +25,7 @@
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
 17. [Win & Lose Conditions](#win--lose-conditions)
-18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art)
+18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art) · [Particles](#particles)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
 21. [Design Patterns](#design-patterns)
@@ -278,6 +278,7 @@ Views define what the player sees. The main view is always the room. Closeup vie
 | `map_xy` | [col, row] | no | The view's square on a grid map (row 0 = north). The `sense` effect uses it to name directions. |
 | `ambient_lighting` | object | no | Per-view ambient lighting: `{ "lights": [...], "flicker": bool }`. Each light is `{ x, y, radius, color, pulse_speed, pulse_amount, alpha, phase? }`: `x`/`y` are 0-1 fractions of the viewport, `radius` is a fraction of its larger side, `color` is `[r, g, b]`, `pulse_speed`/`pulse_amount` (both required numbers) shape a slow breathing glow. Drawn on a canvas over the background. |
 | `foreground` | `[{polygon, baseline?, when?}]` | no | Painted scenery that stands in front of sprites: each entry cuts `polygon` ([[x, y], …], 960x720) out of the background painting and draws it over the character and object sprites, so a rail, a pipe or a table edge in the painting covers whatever passes behind it. With `baseline` (a 960x720 y) it sorts like a sprite standing there: in front of anything whose feet are above it, behind anything nearer the camera; without one it is in front of everything. `when`: only while those conditions hold. No art needed: the painting is its own mask. The Harvest's morgue: the rail in front of the carcass hook's ring, `{"polygon": [[353, 163], …], "baseline": 300}`. |
+| `particles` | ParticleEmitter[] | no | Ambient particles over the painting: shooting stars, twinkling stars, drifting dust or snow, sparks, a flash in a cloud. Several emitters per view, each with its own region, timing and `when`. See [Particles](#particles). |
 
 ### View Hints
 
@@ -1930,6 +1931,51 @@ The subtitle's portrait is about 30% of the picture's height; the dialogue's abo
 What it does: backgrounds, close-ups, object and character sprites, item icons and portraits render nearest-neighbour (`image-rendering: pixelated`); sprites snap to the game-pixel grid (their left and bottom edges land on whole game pixels), so they line up with the painting. At 1920x1080 a 480x270 game gets exactly 4 screen pixels per game pixel; at 1440x900 it fills the window at 3 (a 384x216 game would get 5 and 3.75: columns of 3 and 4 pixels, still hard-edged).
 
 Make the art for it: backgrounds a whole multiple of the game size (Isolation's are 480 x 270 drawn 4x into 1920 x 1080), and every sprite at one sprite pixel per game pixel with `scale` = `960 / width` (2 for 480), or at the backgrounds' density with `scale` = `960 / background width` (0.5 for a 1920-wide picture). Generated pixel art already sits on its own grid: read each cell at its centre on that grid, never average it onto a new one (Isolation's `scripts/pixgrid.py`). Any other scale draws pixels of a different size from the room's. See ART_GUIDE → Pixel-Art Games.
+
+---
+
+## Particles
+
+`view.particles` brings a still painting to life with code, no art: a shooting star now and then, the painted stars twinkling, dust in a sunbeam, snow, embers, a storm flickering in a cloud. It is a list of emitters, so one view can have several. They are drawn on one canvas per layer inside the picture, so they follow every camera move (`enter_camera`, `camera_drift`, `camera_zoom`) and never slide against the painting.
+
+```json
+"particles": [
+  { "kind": "shooting_star", "region": [[20, 20], [470, 20], [470, 250], [300, 270], [20, 380]], "first": 15, "every": [6, 12], "angle": 158 },
+  { "kind": "twinkle", "region": { "x": 0, "y": 0, "width": 800, "height": 300 }, "anchor": "bright", "threshold": 105, "count": 14 },
+  { "kind": "drift", "layer": "front", "count": 6, "speed": 7, "opacity": 0.2 }
+]
+```
+
+| Kind | What it does | Defaults |
+|---|---|---|
+| `shooting_star` | A streak with a fading tail, at a random spot and a random interval. It starts and ends inside `region`, so it never crosses what the region leaves out (a planet, a ship, a roof). | `every` [6, 12], `angle` 155, `spread` 12, `speed` 620, `length` 110, `size` 2, `opacity` 0.9, warm white |
+| `twinkle` | `count` stars brightening and dimming in place; each moves to a new spot while it is dark. With `anchor: "bright"` they sit only on the painting's own bright pixels (its painted stars, city lights, lit windows), so the painting itself seems to twinkle. | `count` 12, `period` [2.5, 6] s a cycle, `size` [1.2, 2.4], `opacity` 0.85, cool white |
+| `drift` | `count` motes drifting in `angle` with a little `sway`, each fading in and out over its lifetime (`period`) and at the region's edges: dust, motes, embers (angle -90), snow (90), bubbles (-90 with sway). | `count` 20, `angle` 90, `spread` 25, `speed` 14, `sway` 5, `period` [7, 13], `size` [1, 2.5], `opacity` 0.35 |
+| `sparks` | Bursts of `count` sparks from one spot in the region, flying out along `angle` and falling under `gravity`, every `every` seconds: a shorting cable, a grinder, a fire. | `count` 8, `every` [1.5, 4], `angle` -90, `spread` 45, `speed` 150, `gravity` 320, `period` [0.5, 1.1], orange |
+| `flash` | A soft round glow that flickers up twice and dies away, every `every` seconds: lightning inside a cloud, a distant blast, a faulty lamp. `size` is its radius. Takes `anchor` too. | `count` 1, `every` [8, 16], `period` [0.3, 0.6] s, `size` [18, 34], `opacity` 0.22, pale blue |
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | string | `shooting_star`, `twinkle`, `drift`, `sparks` or `flash` (required). |
+| `region` | box or polygon | Where they live, in 960x720: `{x, y, width, height}` (top-left, like a hotspot) or `[[x, y], …]`. Default: the whole picture. Draw it around open sky or air, leaving out anything a particle must not cross. |
+| `count` | number | How many at once (`twinkle`, `drift`), per burst (`sparks`) or per flash. At most 200. |
+| `every` | [min, max] | Seconds between one shooting star, burst or flash and the next. |
+| `first` | number | Seconds after the view appears (or the emitter's `when` turns true) for the first one, so the player sees one early. Default: one `every` gap. |
+| `angle`, `spread` | degrees | Direction of travel (0 = right, 90 = down, 180 = left, -90 = up) and its random ± variation. |
+| `speed` | number | 960x720 units a second. |
+| `length` | number | A shooting star's tail. |
+| `size` | number or [min, max] | A dot's diameter, a streak's width, a flash's radius (960x720 units). |
+| `color`, `opacity` | [r, g, b], 0-1 | The colour and the peak opacity. |
+| `period` | [min, max] | Seconds: a twinkle's cycle, a mote's or spark's lifetime, a flash's length. |
+| `sway`, `gravity` | number | A drifting mote's side-to-side sway; a spark's fall (units/s²). |
+| `anchor`, `threshold` | `"bright"`, 0-255 | `twinkle` and `flash` only: place them on the painting's bright pixels inside the region (local peaks brighter than `threshold` luminance, default 150). Preview the points first: they must land on stars or lights, not on a lit hull or a planet's rim; shape the region to leave those out. |
+| `layer` | `"back"` or `"front"` | `back` (default): over the painting, behind sprites and the hero. `front`: in front of everything, like `view.foreground` (dust near the camera). |
+| `when` | Condition[] | Only while these hold (snow after a flag, sparks while a cable is cut). It starts afresh, from `first`, each time it turns on. |
+| `seed` | number | Fixes this emitter's randomness. Default: from the view id and its place in the list, so a view plays the same each time. |
+
+Restraint makes it beautiful: a shooting star every 6-12 seconds, a dozen twinkles, a handful of faint motes. More reads as a screensaver and pulls the eye from the hotspots. Pixel-art games (`setting.pixel_art`) draw particles in whole game pixels on the game's own grid, hard-edged, with opacity in four steps; painted games draw soft glows at twice the picture's size, sharp at 1920x1080. Players who ask for reduced motion (`prefers-reduced-motion`) get no shooting stars, sparks or flashes, and half the twinkles and motes, held still. The canvas runs on `requestAnimationFrame` and stops while the tab is hidden.
+
+The Harvest's spacewalk (`intro_spacewalk`, declared in `scripts/build_intro_v2.py`): a shooting star across the open sky at the upper left, the first 15 s in (after the opening fade), then every 6-12 s; the painted stars twinkle (`anchor: "bright"`); the night side's city lights shimmer warm and very faintly; a cloud at the terminator lights up now and then; six faint ice specks drift past in front.
 
 ---
 
