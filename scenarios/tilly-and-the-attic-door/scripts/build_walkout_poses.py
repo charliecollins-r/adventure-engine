@@ -12,6 +12,11 @@
   Every Biscuit frame is graded toward the pouf's shade (advkit.sprites.shade_to), easing off as she trots away.
   tilly_raisin.png      Tilly kneeling at the crack: reaching in, pinching the raisin, sitting back holding it up in
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
+  tilly_pet.png         Tilly kneeling against Biscuit's pouf, her fingers behind Biscuit's ear (3 frames: a smile, eyes
+                        shut, a laugh), tilly_fish's kneeling size at the pouf's depth (its place under `pet`).
+  tilly_reach_shelf.png Tilly on the closed toy chest taking the magnet off the high shelf (4 frames: reaching, on
+                        tiptoe, the magnet in her hand, held to her chest), her standing size in front of the chest
+                        (under `reach_shelf`; the magnet leaves the shelf at `magnet_gone` seconds).
 Run from the scenario folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
 import json, os, sys
 import cv2
@@ -193,4 +198,60 @@ S.save(sheet, 'sprites/biscuit_peek.png')
 out['peek'] = {'file': 'sprites/biscuit_peek.png', 'frame_width': W, 'frame_height': H, 'columns': len(PEEK),
                'fps': 4, 'position': [round(pos[0], 1), round(pos[1], 1)]}
 print('biscuit_peek', len(PEEK), 'steps', W, 'x', H, 'position', round(pos[0], 1), round(pos[1], 1))
+
+# ── Tilly pets Biscuit ───────────────────────────────────────────────────────────────────────────────────────────
+# tilly_pet_raw (the owner's sheet, Dec 5 2026): kneeling, turned to the right, one hand up scratching; a smile, a
+# giggle with her eyes shut, a laugh. Sized like the other kneeling poses (head to knees, as tilly_fish), drawn at
+# the pouf's depth, and placed so her scratching fingers land behind Biscuit's left ear: the floor stops at the
+# pouf's left side, so she kneels against its front, a short step right of where she stood.
+pet = figures('tilly_pet_raw')
+k = height_of_body(fish0) / np.median([height_of_body(f) for f in pet])
+pet = [resize(f, k) for f in pet]                                    # now in tilly_fish's pixels
+def fingers(f):
+    """Her scratching fingertips: the rightmost opaque point in the top half (the raised hand)."""
+    a = f[..., 3] > 128; top = a[:a.shape[0] // 2]; ys, xs = np.nonzero(top)
+    i = int(np.argmax(xs)); return xs[i], ys[i]
+def knees(f):
+    """The bottom centre of her body (knees and shoes on the floor): the point the pose stays put on."""
+    ys, xs = np.nonzero(body(f)); return (xs.min() + xs.max()) / 2, ys.max() + 1
+PET_S = FISH_S * depth(700) / depth(FISH_AT[1])                     # tilly_fish's size, at the pouf's depth
+EAR = (55, 75)                                                       # behind her left ear, in the loaf frame's pixels
+ear = (LOAF_AT[0] + (EAR[0] - LOAF_W / 2) * LOAF_S, LOAF_AT[1] * 0.75 - (LOAF_H - EAR[1]) * LOAF_S)
+fx_, fy_ = fingers(pet[0]); kx, ky = knees(pet[0])
+base = (ear[0] - (fx_ - kx) * PET_S, ear[1] + (ky - fy_) * PET_S)    # frame 0's knees, in the 960x540 picture
+sheet, W, H, pos = S.place_at(pet, [knees(f) for f in pet], [base] * len(pet), PET_S)
+# 2 fps over her line (5.7 s): reaching in with a smile, eyes shut as the purr starts (1.4 s in), laughing at the
+# "tiny motorboat", eyes shut again as she lets go
+PET = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1]
+S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in PET], 1), 'sprites/tilly_pet.png')
+out['pet'] = {'file': 'sprites/tilly_pet.png', 'frame_width': W, 'frame_height': H, 'columns': len(PET), 'fps': 2,
+              'scale': round(PET_S, 4), 'position': [round(pos[0], 1), round(pos[1], 1)]}
+print('tilly_pet', len(PET), 'steps', W, 'x', H, 'scale', round(PET_S, 4), 'position', round(pos[0], 1), round(pos[1], 1))
+
+# ── Tilly takes the magnet off the high shelf ────────────────────────────────────────────────────────────────────
+# tilly_reach_shelf_raw (the owner's sheet, Dec 5 2026): standing, both arms up (a smile), both arms up (oh!), one
+# hand up with the red magnet, holding it at her chest with a grin. She stands on the closed toy chest under the shelf:
+# her size is her standing size on the floor in front of the chest (the last frame, standing straight, as tall as
+# tilly_idle there), her feet on the lid (REACH_AT, where the runbook's true-size reference stood her).
+idle0 = np.asarray(Image.open('sprites/tilly_idle.png'))[:, :307]
+IDLE_S = _SCN['character']['sprite_sets']['idle']['scale']
+REACH_AT, REACH_FLOOR = (190, 404), (176, 566)                     # her feet on the lid (right of centre: the magnet in her hand where it lay); the floor in front of the chest
+reach = figures('tilly_reach_shelf_raw')
+k = height(idle0) / height(reach[3])                                # in tilly_idle's pixels
+reach = [resize(f, k) for f in reach]
+REACH_S = IDLE_S * depth(REACH_FLOOR[1])
+def feet(f):
+    """The bottom centre of her shoes (the lowest band of the figure)."""
+    a = f[..., 3] > 128; ys, xs = np.nonzero(a); low = ys > ys.max() - 12
+    return (xs[low].min() + xs[low].max()) / 2, ys.max() + 1
+sheet, W, H, pos = S.place_at(reach, [feet(f) for f in reach], [(REACH_AT[0], REACH_AT[1] * 0.75)] * 4, REACH_S)
+# 2 fps over her line (4.3 s): reaching (1 s), on tiptoe (oh!), the magnet in her hand (it leaves the shelf at 2 s),
+# then held to her chest with a grin
+REACH = [0, 0, 1, 1, 2, 2, 3, 3, 3]
+S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/tilly_reach_shelf.png')
+out['reach_shelf'] = {'file': 'sprites/tilly_reach_shelf.png', 'frame_width': W, 'frame_height': H,
+                      'columns': len(REACH), 'fps': 2, 'scale': round(REACH_S, 4), 'magnet_gone': 2.0,
+                      'position': [round(pos[0], 1), round(pos[1], 1)]}
+print('tilly_reach_shelf', len(REACH), 'steps', W, 'x', H, 'scale', round(REACH_S, 4),
+      'position', round(pos[0], 1), round(pos[1], 1))
 json.dump(out, open('scripts/biscuit_trot.json', 'w'), indent=1)

@@ -100,6 +100,12 @@ TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 # (biscuit_peek, 8 steps at 4 fps, build_walkout_poses.py). Shown in her loaf's place, then the loaf again.
 PEEK = TROT["peek"]
 PEEK_S = round(PEEK["columns"] / PEEK["fps"], 2)
+# Tilly petting Biscuit (build_walkout_poses.py): kneeling against the pouf, her fingers behind Biscuit's ear
+PET = TROT["pet"]
+PET_S = round(PET["columns"] / PET["fps"], 2)
+# Tilly on the toy chest taking the magnet off the shelf (build_walkout_poses.py)
+REACH = TROT["reach_shelf"]
+REACH_S = round(REACH["columns"] / REACH["fps"], 2)
 def BISCUIT_PEEKS(after=0.0):
     return [DELAY(after, [HIDE("biscuit_loaf"), SHOW("biscuit_peek"), DELAY(0.3, [SOUND("audio/sfx/mrrp.mp3")]),
                           DELAY(PEEK_S, [SHOW("biscuit_loaf"), HIDE("biscuit_peek")])])]
@@ -156,13 +162,16 @@ round_door = obj(
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
     34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
-    walk_to=(285, 530, "left"), look_range=160, interactions=[   # she reaches up to the shelf from the back floor, right of the chest (owner, Dec 2026)
+    walk_to=(190, 600), look_range=160, interactions=[   # she steps up onto the chest under the shelf to reach it (tilly_reach_shelf)
         # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
         I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
            [ST("toy_shelf", "has_magnet")]),
         I("look", SAY("Toy soldiers and a spinning top. The soldiers are guarding nothing. Good job, soldiers.")),
-        I("hand", [SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1"), ADD("magnet"),
-                    SS("toy_shelf", "empty"), ANIM("toy_shelf"), HIDE("magnet_on_shelf"), SCORE("magnet", 2)],
+        # on the chest, on tiptoe: the magnet leaves the shelf as her hand closes on it (the owner's sheet,
+        # build_walkout_poses.py), then she holds it to her chest
+        I("hand", [SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1"),
+                    play_pose("tilly_reach_shelf", REACH_S), DELAY(REACH["magnet_gone"], [HIDE("magnet_on_shelf")]),
+                    ADD("magnet"), SS("toy_shelf", "empty"), ANIM("toy_shelf"), SCORE("magnet", 2)],
            [ST("toy_shelf", "has_magnet")]),
         I("hand", [SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"), SOUND("audio/sfx/top_spin.mp3")]),
         I("talk", SAY("\"At ease, soldiers.\" They look very relieved.")),
@@ -282,12 +291,14 @@ toy_chest = obj(
 biscuit_cat = obj(
     "biscuit_cat", "Biscuit the Cat", "Biscuit's squashy cushion, with Biscuit curled up on top.",
     818, 560, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
-    walk_to=(728, 652), interactions=[   # she goes to the pouf's side to pet her (the floor's right edge)
+    walk_to=(730, 690), interactions=[   # she goes to the pouf's side to pet her (the floor's right front corner)
         I("look", SAY("Biscuit, curled up like a loaf of bread on her cushion. She won hide-and-seek... then she took "
                        "a nap.", "biscuit_cat_1")),
         # the purr under her "Purrrrrrr" (a mark in the recording)
+        # she kneels against the pouf and scratches behind Biscuit's ear (tilly_pet: a smile, eyes shut at the purr,
+        # a laugh at the motorboat; the owner's sheet, build_walkout_poses.py)
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
-                               "biscuit_cat_2")),
+                               "biscuit_cat_2"), play_pose("tilly_pet", PET_S)),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
         I("talk", SAY("\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.", "biscuit_cat_3")),
         U("yoyo", SAY("I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. "
@@ -392,6 +403,12 @@ attic_art = [
     prop("biscuit_peek", "Biscuit lifting her head to look", *PEEK["position"], visible=False,
          spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
                  scale=TROT["scale"], loop=False)),
+    prop("tilly_reach_shelf", "Tilly on the toy chest, reaching up to the shelf", *REACH["position"], visible=False,
+         spr=art("tilly_reach_shelf", REACH["frame_width"], REACH["frame_height"], REACH["columns"], REACH["fps"],
+                 scale=REACH["scale"], loop=False)),
+    prop("tilly_pet", "Tilly scratching Biscuit behind the ears", *PET["position"], visible=False,
+         spr=art("tilly_pet", PET["frame_width"], PET["frame_height"], PET["columns"], PET["fps"],
+                 scale=PET["scale"], loop=False)),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
          spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
@@ -601,7 +618,7 @@ attic = {
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
-                "door_rim_front", "lantern", "wall_lamp", "biscuit_peek"],
+                "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     # Every first press points at something concrete, and almost every answer is spoken: a child who can't read
@@ -722,8 +739,8 @@ metadata = {
     ],
     "play_time": "5–15 min",
     "difficulty_rating": 2,
-    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: Nursery Rhyme by PMBROWNE "
-               "(freesound.org/s/221674), CC BY 4.0. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
+    "credits": "Voice by ElevenLabs (elevenlabs.io), recorded on a paid plan for the licence. Music: \"Attic Door Adventure\" and \"The "
+               "Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
                "Footsteps and the other effects: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a "
                    "couple of items and a couple of puzzles.",
@@ -735,6 +752,8 @@ metadata = {
     "lint": {"clues": {"color_lock": "drawing_seen=true"}, "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
+        "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
+        "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she kneels a step right of her walk_to, where her hand reaches Biscuit's ear",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
         "tilly_climb_down": "the climb in reverse, on the armchair",
     }},
@@ -775,11 +794,13 @@ setting = {
     "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
-    "music": "audio/music_nursery_rhyme.mp3",
+    "music": "audio/music_attic.mp3",   # the owner's "Attic Door Adventure", looped (make_music.py)
     "music_volume": 0.2,   # owner: lower, under her voice
-    # owner: the nursery rhyme waits until she has fished the key out of the crack (the game's turn), not from the start
+    # owner: the music waits until she has fished the key out of the crack (the game's turn), not from the start; it
+    # fades as she walks out, so the win music (setting.sounds.win) plays on its own under the end card
     "music_when": [{"type": "any_of", "conditions": [{"type": "has_item", "item": "little_key"},
-                                                      {"type": "flag_is", "flag": "chest_visited"}]}],
+                                                      {"type": "flag_is", "flag": "chest_visited"}]},
+                   NF("walking_out")],
     "wake": {"hold_seconds": 0.2, "fade_seconds": 3.5},   # owner: the attic fades in slowly out of black (3-4 s)
     "simple_verbs": True,
     "verb_nudge": False,

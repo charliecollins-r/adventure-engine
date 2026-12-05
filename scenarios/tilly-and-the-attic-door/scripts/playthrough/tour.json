@@ -756,5 +756,79 @@
    "pose": "biscuit_peek"
   },
   "capture": "on_expect"
+ },
+ {
+  "name": "23-pose-pet",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "biscuit_cat",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1000,
+  "expect": {
+   "pose": "tilly_pet",
+   "line": "I scratch Biscuit",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "24-pose-pet-laugh",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "biscuit_cat",
+    "verb": "hand"
+   }
+  ],
+  "wait": 4000,
+  "expect": {
+   "pose": "tilly_pet",
+   "line": "tiny motorboat",
+   "heroes": 1
+  }
+ },
+ {
+  "name": "25-pose-reach-shelf",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_shelf",
+    "verb": "hand"
+   }
+  ],
+  "wait": 1200,
+  "expect": {
+   "pose": "tilly_reach_shelf",
+   "line": "I take the magnet",
+   "visible": [
+    "magnet_on_shelf"
+   ],
+   "heroes": 1
+  }
+ },
+ {
+  "name": "26-pose-reach-shelf-magnet",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_shelf",
+    "verb": "hand"
+   }
+  ],
+  "wait": 3600,
+  "expect": {
+   "pose": "tilly_reach_shelf",
+   "hidden": [
+    "magnet_on_shelf"
+   ],
+   "heroes": 1
+  }
  }
 ]

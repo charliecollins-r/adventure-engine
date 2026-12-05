@@ -48,5 +48,30 @@
    860.6,
    663.3
   ]
+ },
+ "pet": {
+  "file": "sprites/tilly_pet.png",
+  "frame_width": 267,
+  "frame_height": 330,
+  "columns": 12,
+  "fps": 2,
+  "scale": 0.3216,
+  "position": [
+   796.4,
+   698.3
+  ]
+ },
+ "reach_shelf": {
+  "file": "sprites/tilly_reach_shelf.png",
+  "frame_width": 297,
+  "frame_height": 607,
+  "columns": 9,
+  "fps": 2,
+  "scale": 0.2364,
+  "magnet_gone": 2.0,
+  "position": [
+   185.4,
+   404.6
+  ]
  }
 }
