@@ -336,6 +336,7 @@ function effRW(es, r, w) {
       case 'add_item': case 'remove_item': w.add('item:' + e.item); break;
       case 'transform_item': w.add('item:' + e.item); w.add('item:' + e.into); break;
       case 'show_object': case 'hide_object': w.add('vis:' + e.object); break;
+      case 'move_object': if (e.hide_at_end) w.add('vis:' + e.object); break;   // its run and `then` apply at once
       case 'set_view': w.add('view'); break;
       case 'meter_add': case 'meter_set': w.add('meter:' + e.meter); break;
       case 'meter_transfer': w.add('meter:' + e.meter); w.add('meter:' + e.to); break;
@@ -425,7 +426,7 @@ const coneStates = [...cone].filter(x => x.startsWith('state:')).map(x => x.slic
 const coneItems = new Set([...cone].filter(x => x.startsWith('item:')).map(x => x.slice(5)));
 // only visibilities something can change are state (the rest are constant)
 const visWritten = new Set(); for (const [, g] of groups) for (const x of g.w) if (x.startsWith('vis:')) visWritten.add(x);
-{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
+{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object' || (e.type === 'move_object' && e.hide_at_end)) && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
   for (const ev of scenario.events || []) scan(ev.effects); for (const m of scenario.meters || []) scan(m.on_empty); for (const v of scenario.views) scan(v.on_enter); }
 const coneVis = [...cone].filter(x => x.startsWith('vis:') && visWritten.has(x)).map(x => x.slice(4));
 if (verbose) console.log('cone:', [...cone].sort().join(' '), '\nobtainable items:', [...obtainable].sort().join(' '));
@@ -471,6 +472,7 @@ if (!args.includes('--no-fold')) {
       // hiding is not part of the search's state; only the poses it shows or puts away could be
       case 'start_hiding': case 'stop_hiding': return !heroPoseInCone;
       case 'play_pose': return !heroPoseInCone && (e.then || []).every(neutral);
+      case 'move_object': return (!e.hide_at_end || !coneVisSet.has(e.object)) && (e.then || []).every(neutral);
       default: return false;
     }
   };
@@ -1039,7 +1041,7 @@ function materialize(t) {
     e.inventory = t.inv.slice();
   }
   e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : [];
-  e.objectAnimations = {}; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
+  e.objectAnimations = {}; e.objectPositions = {}; e.objectFlips = {}; e._objectMoves = []; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
   e._dialoguePrompt = t.dlg ? t.dlg[0] : null; e._dialogueChoices = t.dlg ? t.dlg[1] : [];
   e._activeWidgetId = t.aw || null; e.widgetAttempts = {}; e.solvedWidgets = { ...t.solved };
   // meters from the state; cycles always on their in-breath (the player can wait for it); no patrols, pursuers or checkpoints
@@ -1165,6 +1167,7 @@ function oneWayCandidates() {
       case 'set_state': if (x.object && x.state) note(stateVals, x.object, x.state); break;
       case 'show_object': case 'play_animation': if (x.object) note(visDir, x.object, 1); break;
       case 'hide_object': if (x.object) note(visDir, x.object, 0); break;
+      case 'move_object': if (x.object && x.hide_at_end) note(visDir, x.object, 0); break;
       case 'add_item': if (x.item) note(itemDir, x.item, 1); break;
       case 'remove_item': if (x.item) note(itemDir, x.item, 0); break;
       case 'transform_item': if (x.item) note(itemDir, x.item, 0); if (x.into) note(itemDir, x.into, 1); break;

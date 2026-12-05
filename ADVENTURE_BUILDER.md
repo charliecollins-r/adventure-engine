@@ -821,6 +821,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
 | `show_object` | `object` | Make a hidden object visible |
 | `hide_object` | `object` | Make an object invisible |
+| `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
 | `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`? | End the game. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
@@ -835,7 +836,7 @@ Effects change the game world. They execute in order within a `then` array.
 |------|--------|-------------|
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
 | `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
-| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
+| `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. A `facing` alone turns him where he stands until his next walk (`{"type": "set_character", "facing": "down"}`: he turns to the camera). To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
 | `show_dialogue` | `prompt`, `choices`, `portrait`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box). See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads-implemented). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
@@ -1510,6 +1511,7 @@ Other staging tools:
 |---|---|---|
 | `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Isolation: lights out finds Gus in his bunk |
 | `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | The Harvest's rope across the gap; Tilly walking out |
+| `move_object` | Run a sprite object (an animal, a guard) along a path instead of popping it away; `hide_at_end` when it has gone out of the room | A cat that runs off through a doorway when petted |
 | `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by that rope) | The Harvest's Stasis Hold |
 | `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | The Harvest's Security Hub monitor |
 | `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Isolation: going to bed |

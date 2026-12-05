@@ -49,6 +49,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── AdventureCard.tsx    ← The one card every adventure is shown with (+ AdventureChip, ConstructionNotice; cover_video plays on hover)
 │   │   │   ├── BuildMatrix.tsx      ← Build page capability map (genres × building blocks × effects/conditions/patterns)
 │   │   │   ├── GameView.tsx         ← Background, hotspots, sprites, character, camera
+│   │   │   ├── ObjectRunner.tsx     ← move_object runs (a sprite object drawn along its path)
 │   │   │   ├── CharacterSprite.tsx, SpriteObject.tsx (+ glow), TalkOverlayPatch.tsx, Mouth.tsx, TetherLine.tsx, ObjectLineEl.tsx
 │   │   │   ├── CctvFeed.tsx         ← view.cctv feeds and object.screen_feed monitors
 │   │   │   ├── ParticleCanvas.tsx   ← view.particles (back and front canvases inside the camera)
@@ -189,13 +190,13 @@ No verb buttons. Right-click cycles **look → move → hand → talk** (default
 ### Conditions (26 types in the engine)
 `flag_is` (no `value` = `"true"`), `flag_not`, `object_state`, `has_item`, `not_has_item`, `item_count`, `view_is`, `not_in_view`, `phase_is`, `is_hiding`, `not_hiding`, `noise_above`, `noise_below`, `time_after`, `time_before` (game clock), `widget_solved`, `meter_below`, `meter_above`, `cycle_is`, `patrol_near`, `patrol_active`, `pursuer_near`, `checkpoint_is`, `killer_is` (**stub: always false**), and the composites `all_of`, `any_of`. SCENARIO_SCHEMA → Conditions has 23 table rows (meter_below/above share one) plus the two composites; 22 of them work.
 
-### Effects (43 types in the engine)
+### Effects (44 types in the engine)
 - **Words and story**: `message` (`style`: radio, comms, telepathic; `voice`, `spoken`, `lock_input`, `journal`, `portrait`, `position`), `random_message`, `show_dialogue`, `show_closeup`, `play_cutscene` (a named `setting.cutscenes` cinematic; `wake: true` ends a prologue).
 - **State**: `set_flag`, `set_state`, `add_item`, `remove_item`, `transform_item`, `equip_item`, `unequip_item`, `advance_phase`, `add_score`, `conditional_effect`, `delay_then` (`chain`), `sequence` (beats that wait for each other's voices, or fire `at_voice` seconds into one), `trigger_event` (**no-op**).
-- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
+- **World and staging**: `set_view` (`at`, `walk_in`, `sound`), `show_object`, `hide_object`, `move_object` (run a sprite object along a path: `seconds`/`speed`, `facing`, `hide_at_end`, `fade_out`, `then`; state jumps to the end, the player draws the run), `set_animation`, `play_animation`, `set_character`, `traverse` (carry the hero along a path; `front` occluder, `hide_at_end`, `then`), `play_pose` (poses in the hero's place: `object`+`seconds` or `steps`, `also`, `hide_player`, `then`), `start_hiding` (`object`, `at`), `stop_hiding`, `camera_zoom` (push the camera in on a point), `visual_cue` (`cue`: shake, red_pulse, flash, flicker, dim, and `fade_to_black` with `seconds`/`hold`/`fade_back`), `play_sound`, `open_widget`, `game_over` (`reason`, `title`, `sound`, `voice`, `image`, `celebrate`).
 - **Pressure**: `add_noise`, `set_noise`, `meter_add`, `meter_set`, `meter_transfer`, `set_checkpoint`, `clear_checkpoint`, `pursuer_divert`, `pursuer_reset`, `sense`.
 
-SCENARIO_SCHEMA → Effect Types has 42 rows (`equip_item`/`unequip_item` share one); 41 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
+SCENARIO_SCHEMA → Effect Types has 43 rows (`equip_item`/`unequip_item` share one); 42 work. The Build page's numbers (`BUILD_NUMBERS` in `ScenarioLoader.tsx`) and `BuildMatrix.tsx` must stay in step with these tables.
 
 ### Other systems (each one line; full spec in SCENARIO_SCHEMA)
 - **Puzzle widgets**: `keypad` (glyph, text or colour keys, `reference` picture, never locks) and `rhythm` overlays; other widget types are specified but not rendered.
@@ -237,7 +238,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, I = I
 | `play_pose` | Yes | T |
 | `sequence` | Yes | H |
 | `stop_hiding`, `random_message` | Yes | I |
-| `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item` | Yes | none |
+| `add_noise`, `set_noise` (noise was cut from The Harvest), `advance_phase`, `equip_item`, `unequip_item`, `move_object` (new Dec 2026, for The Harvest's black cat) | Yes | none |
 | `trigger_event` | No-op | none |
 
 ### Not built yet

@@ -272,6 +272,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | `remove_item` | `item` | Remove item from inventory | Implemented |
 | `show_object` | `object` | Make an object visible in its view | Implemented |
 | `hide_object` | `object` | Make an object invisible | Implemented |
+| `move_object` | `object`, `path`, `seconds`/`speed`, `facing`, `hide_at_end`, `fade_out`, `then` | Put the object at the path's end at once: `objectPositions`/`objectFlips` (in `snapshot()`/`restore()`, applied by `placed()` in `getVisibleObjects`, `getApproach`, `getObjectFocus`), and `objectVisibility` false with `hide_at_end`; record an `ObjectMove` (the object as it looks at the end, its view, the path from where it stood, seconds, fade, `startedAt`) unless the object was hidden or `immediateDelays` is on; `then` on `later(seconds)`. `getObjectMoves(viewId?)` lists runs not yet over (and `isBusy()` counts them); `GameView` draws each with `ObjectRunner` (`pointAlong`, `runnerAt`: steady speed, fading over the last `fadeOut` seconds, pass-through, depth-sorted by its feet) in place of the object's sprite, and skips the sprite's own `fade_out` ghost; prefers-reduced-motion draws no runs. The soft-lock search counts `hide_at_end` as a visibility write. Tests: `ScenarioEngine.moveobject.test.ts`, `tools/test/softlock-search.test.mjs` | Implemented |
 | `transform_item` | `item`, `into` | Replace one inventory item with another in-place | Implemented |
 | `equip_item` / `unequip_item` | `item` | Put a held item with a `wearable` definition into (or take it out of) its slot; `CharacterSprite` draws equipped overlays through `engine/wearables.ts` → `placeWearable()`: with `anchor` the overlay's `pivot` goes on the sprite set's `anchors[name][row][column]` point for the current frame (mirrored with him; `back` facing up; no point and no offset = not drawn), otherwise the fixed offset. `add_item` auto-equips when `wearable.auto_equip` is set, and `remove_item` unequips. The Harvest's helmet. Tests: `ScenarioEngine.engineart.test.ts`, `ScenarioEngine.helmet.test.ts` | Implemented |
 
@@ -282,7 +283,7 @@ Effects mutate game state. When an interaction matches, its `then[]` array execu
 | `set_view` | `view`, `at`?, `sound`? | Navigate to a different view (pushes current to history stack); applies `setting.noise_decay`; records `sound` for `takeTransitionSound()` | Implemented |
 | `add_score` | `points`, `id`? | Add to the score (`getScore()`); with `id` only once (`scoredIds`, in snapshots) | Implemented |
 | `play_animation` | `object` | Show the object and bump `getAnimationRun(id)`; GameView keys the sprite on it, so it restarts | Implemented |
-| `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` | Override the character placement for the rest of the session (e.g. swap to a helmet sprite set) | Implemented |
+| `set_character` | `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` | Override the character placement for the rest of the session (e.g. swap to a helmet sprite set). Where he stands (`_characterPos`, recorded at a walk's end) wins over the override in `getCharacterPlacement()`, so a `facing`, `x` or `y` is also written there: he turns at once without moving, until the next walk records a facing (tests: `ScenarioEngine.setcharacter.test.ts`) | Implemented |
 
 **Noise:**
 

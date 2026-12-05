@@ -141,6 +141,14 @@ function effs(es, ctx) {
       if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
       for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
     }
+    if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
+      const o = s.objects.find((x) => x.id === e.object);
+      if (!o) errors.push(`${ctx}: move_object on unknown object "${e.object}"`);
+      else if (!o.sprite) warnings.push(`${ctx}: move_object on "${e.object}", which has no sprite (only its hotspot moves, and nothing is drawn running)`);
+      if (!Array.isArray(e.path) || !e.path.length || !e.path.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number')))
+        errors.push(`${ctx}: move_object needs a "path" of [x, y] points`);
+      if (e.facing != null && !['left', 'right'].includes(e.facing)) errors.push(`${ctx}: move_object facing "${e.facing}" must be "left" or "right"`);
+    }
     if (e.type === 'set_view' && !viewIds.has(e.view)) errors.push(`${ctx}: set_view to unknown view "${e.view}"`);
     if (e.type === 'game_over' && !e.reason) errors.push(`${ctx}: game_over has no "reason" (the text shown${e.message || e.text ? `; it has "${e.message ? 'message' : 'text'}", which the engine ignores` : ''})`);
     if (e.type === 'set_flag') flagsSet.add(e.flag);
@@ -429,7 +437,7 @@ for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.characte
 const CONDITION_LIKE = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
   'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
   'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of', 'timer']);
-const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object',
+const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object', 'move_object',
   'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add', 'meter_transfer']);
 const effectLists = [];
 (function collect(x, ctx) {

@@ -756,8 +756,14 @@ export interface Effect {
   at?: StandPoint;
   /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
   walk_in?: boolean;
-  /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. */
+  /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. move_object: the
+   *  points a sprite object runs through (its bottom-centre feet, 960x720), starting from where it stands now. */
   path?: PointXY[];
+  /** move_object: 960x720 units a second, instead of `seconds` (default: character.walk_speed, else 150). */
+  speed?: number;
+  /** move_object: seconds the object fades out over at the end of its run (default: its sprite's `fade_out` when
+   *  `hide_at_end` is set, else none). */
+  fade_out?: number;
 
   text?: string;
   flag?: string;
@@ -802,7 +808,7 @@ export interface Effect {
   get_on?: PointXY[];
   get_off?: PointXY[];
   /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
-   *  him back. Default false. */
+   *  him back. move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
@@ -826,11 +832,13 @@ export interface Effect {
   celebrate?: boolean;
   messages?: string[];
   when?: Condition[];
-  /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse: effects when the
-   *  route ends (after its `seconds`). */
+  /** conditional_effect: effects when `when` holds. play_pose: effects once the pose ends. traverse and move_object:
+   *  effects when the route ends (after its `seconds`). */
   then?: Effect[];
   else?: Effect[];
   sprite_set?: string;
+  /** set_character, traverse: the hero's facing. move_object: "left" or "right", the way the running sprite faces
+   *  (its sheet is drawn facing right, as sprite.flip assumes; "left" mirrors it). It keeps that facing afterwards. */
   facing?: 'down' | 'left' | 'right' | 'up';
   x?: number;
   y?: number;

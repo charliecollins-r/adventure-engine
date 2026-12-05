@@ -171,3 +171,25 @@ test('the other goal kinds', () => {
   assert.equal(both(sc, '--goal', 'view:study').shortest, 2);
   assert.ok(both(sc, '--goal', 'state:key=default').canWin);
 });
+
+// move_object: the run and its `then` apply at once; hide_at_end hides the object in the state
+test('move_object: its then applies at once, and a run with hide_at_end can take away what is needed', () => {
+  const sc = (scared) => scenario({
+    views: [{ id: 'hall', objects: ['cat', 'gate'] }],
+    items: ['collar_key'],
+    objects: [
+      obj('cat', [
+        { verb: 'hand', then: [addItem('collar_key'), msg('A key on its collar.')] },
+        { verb: 'talk', then: [{ type: 'move_object', object: 'cat', path: [[900, 600]], seconds: 2, ...(scared ? { hide_at_end: true } : {}), then: [setFlag('cat_ran')] }] },
+      ]),
+      obj('gate', [{ verb: 'use_item', item: 'collar_key', when: [flagIs('cat_ran')], then: [win] }]),
+    ],
+  });
+  const ok = both(sc(false), '--goal', 'win');
+  assert.ok(ok.exhaustive); assert.ok(ok.canWin); assert.equal(ok.locked, 0);
+  assert.equal(ok.shortest, 3);   // take the key, shoo the cat (then: cat_ran), open the gate
+  const bad = both(sc(true), '--goal', 'win');
+  assert.ok(bad.canWin); assert.ok(bad.locked > 0, 'the cat ran off before its key was taken');
+  assert.equal(bad.dooming.length, 1);
+  assert.match(bad.dooming[0], /cat/);
+});
