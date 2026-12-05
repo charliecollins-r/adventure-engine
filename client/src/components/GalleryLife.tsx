@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react';
  * (client/public/menu/splash.webp): the lighthouse's turning beam and a rare flicker of lightning in its storm, the
  * galaxy's twinkling stars and slowly turning glow, glints on the sea and the oasis water, bubbles and light rays
  * underwater, the floating tower's clouds drifting, fireflies in the jungle, smoke from the factory's stacks, a cold
- * sparkle on the ice, and the candles and lanterns flickering, with a few dust motes in their light.
+ * sparkle on the ice, petals falling past the cherry-blossom temple, the volcano's glow and rising embers, the autumn
+ * cottage's lit windows and falling leaves, and the candles and lanterns flickering, with a few dust motes in their light.
  *
  * Everything is data (PAINTINGS, LIGHTS below), placed in the picture's own pixels (REF, the painting as authored) and
  * drawn through the same cover crop the picture gets (object-fit/background-size: cover at `position`), so each effect
@@ -37,7 +38,7 @@ type Effect =
   | { kind: 'fireflies'; area: Box; count: number }
   | { kind: 'smoke'; from: Pt[]; drift: Pt }
   | { kind: 'sparkle'; area: Box; every: [number, number] }
-  | { kind: 'motes'; area: Box; count: number; color: string };
+  | { kind: 'motes'; area: Box; count: number; color: string; fall?: boolean; size?: number };   // fall: petals and leaves drift down (motes and embers rise)
 
 interface Painting { name: string; frame: Pt[]; effects: Effect[] }
 
@@ -52,8 +53,8 @@ export const PAINTINGS: Painting[] = [
     { kind: 'glints', area: [252, 250, 302, 272], count: 2 },
     { kind: 'twinkle', area: [250, 112, 320, 170], count: 2, color: '255,236,210' },
   ] },
-  { name: 'oasis (low)', frame: [[240, 403], [330, 405], [330, 570], [241, 562]], effects: [
-    { kind: 'glints', area: [264, 506, 300, 526], count: 2 },
+  { name: 'cherry-blossom temple', frame: [[240, 403], [330, 405], [330, 570], [241, 562]], effects: [
+    { kind: 'motes', area: [242, 440, 328, 566], count: 7, color: '255,196,222', fall: true, size: 1.6 },
   ] },
   { name: 'underwater', frame: [[38, 418], [152, 428], [152, 604], [40, 626]], effects: [
     { kind: 'rays', from: [[64, 420], [86, 420], [108, 422]], to: 560, width: 9 },
@@ -62,8 +63,9 @@ export const PAINTINGS: Painting[] = [
   { name: 'ice caves', frame: [[380, 332], [380, 225], [392, 207], [404, 203], [416, 210], [427, 230], [428, 352]], effects: [
     { kind: 'sparkle', area: [384, 222, 424, 330], every: [2.5, 5] },
   ] },
-  { name: 'ice caves (low)', frame: [[382, 413], [430, 418], [430, 505], [382, 515]], effects: [
-    { kind: 'sparkle', area: [386, 425, 426, 505], every: [3, 6] },
+  { name: 'volcano', frame: [[382, 413], [430, 418], [430, 527], [382, 530]], effects: [
+    { kind: 'glow', at: [404, 458], radius: 12, color: '255,120,40', alpha: 0.3, period: 3.5 },
+    { kind: 'motes', area: [394, 418, 416, 458], count: 6, color: '255,150,60', size: 1.2 },
   ] },
   { name: 'moonlit castle', frame: [[460, 370], [460, 262], [464, 252], [470, 248], [476, 253], [480, 265], [480, 374]], effects: [
     { kind: 'glow', at: [470, 262], radius: 9, color: '220,235,255', alpha: 0.22, period: 7 },
@@ -87,8 +89,10 @@ export const PAINTINGS: Painting[] = [
   { name: 'jungle', frame: [[1238, 90], [1350, 55], [1352, 270], [1240, 300]], effects: [
     { kind: 'fireflies', area: [1248, 150, 1344, 285], count: 4 },
   ] },
-  { name: 'jungle (low)', frame: [[1083, 398], [1158, 395], [1158, 578], [1083, 560]], effects: [
-    { kind: 'fireflies', area: [1090, 470, 1152, 565], count: 3 },
+  { name: 'autumn cottage', frame: [[1083, 398], [1158, 395], [1158, 578], [1083, 560]], effects: [
+    { kind: 'glow', at: [1113, 463], radius: 7, color: '255,200,110', alpha: 0.28, period: 5 },
+    { kind: 'glow', at: [1145, 496], radius: 6, color: '255,200,110', alpha: 0.25, period: 6.5 },
+    { kind: 'motes', area: [1086, 402, 1156, 560], count: 5, color: '235,140,50', fall: true, size: 1.8 },
   ] },
   { name: 'tomb', frame: [[1245, 408], [1345, 400], [1345, 640], [1245, 612]], effects: [
     { kind: 'motes', area: [1255, 430, 1335, 600], count: 5, color: '255,226,150' },
@@ -336,12 +340,14 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: Effect, live: Live, t: num
     }
     case 'motes': {
       for (const p of live.p) {
-        p.y -= dt * (1 + p.b * 1.5);
-        p.x += Math.sin(t * 0.4 + p.a) * dt * 1.5;
-        if (p.y < e.area[1]) { p.y = e.area[3]; p.x = lerp(e.area[0], e.area[2], r()); }
-        const a = 0.5 * (0.5 + 0.5 * Math.sin(t * (0.7 + p.b) + p.a));
+        p.y += (e.fall ? 1 : -1) * dt * (1 + p.b * 1.5);
+        p.x += Math.sin(t * 0.4 + p.a) * dt * (e.fall ? 3 : 1.5);
+        if (!e.fall && p.y < e.area[1]) { p.y = e.area[3]; p.x = lerp(e.area[0], e.area[2], r()); }
+        if (e.fall && p.y > e.area[3]) { p.y = e.area[1]; p.x = lerp(e.area[0], e.area[2], r()); }
+        const a = (e.fall ? 0.75 : 0.5) * (0.5 + 0.5 * Math.sin(t * (0.7 + p.b) + p.a));
+        const z = e.size ?? 1;
         ctx.fillStyle = `rgba(${e.color},${a})`;
-        ctx.fillRect(p.x - 0.5, p.y - 0.5, 1, 1);
+        ctx.fillRect(p.x - z / 2, p.y - z / 2, z, z);
       }
       break;
     }
