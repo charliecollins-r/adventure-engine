@@ -105,7 +105,7 @@ def check():
     print('\n--- showcase bar, Act 1 without the v6 maze (errors fail; warnings are gaps to close) ---', flush=True)
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], ROOT)
     print('\n--- voice coverage ---', flush=True)
-    run([PY, 'tools/advkit/voice.py', '--report', JSON], ROOT)
+    run([PY, 'tools/advkit/voice.py', '--report', JSON, '--views', 'act1', '--exclude', 'act1_v6'], ROOT)
     pack()
 
 def pack():

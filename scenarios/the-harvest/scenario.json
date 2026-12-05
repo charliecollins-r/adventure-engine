@@ -21023,6 +21023,7 @@
     "lab_visited": "false",
     "lab_drag_marks_revealed": "false",
     "lab_growth_revealed": "false",
+    "growth_flinching": "false",
     "cat_petted": "false",
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
@@ -24635,7 +24636,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It flickers alien text at my touch and goes dark. It needs a crystal."
+              "text": "Alien text stirs under my palm, a line or two, then nothing. It needs a crystal."
             }
           ]
         },
@@ -26626,8 +26627,33 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "Warm and damp. It flinches at my touch, glows brighter, then settles. Disgusting, and I can't stop poking it."
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "growth_flinching",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Warm and damp. It flinches at my touch, glows brighter, then settles. Disgusting, and I can't stop poking it."
+                    }
+                  ]
+                },
+                {
+                  "wait": 2,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "growth_flinching",
+                      "value": "false"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -26641,8 +26667,33 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "growth_flinching",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."
+                    }
+                  ]
+                },
+                {
+                  "wait": 2,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "growth_flinching",
+                      "value": "false"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -26712,7 +26763,24 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.22,
-        "filter": "none"
+        "filter": "none",
+        "glow": {
+          "color": [
+            150,
+            255,
+            170
+          ],
+          "radius": 14,
+          "period": 0.9,
+          "brightness": 1.8,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "growth_flinching",
+              "value": "true"
+            }
+          ]
+        }
       }
     },
     {
@@ -27267,7 +27335,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The membrane door peels apart reluctantly, like wet tissue."
+              "text": "The membrane door quivers under my palm like wet tissue. It would part if I just walked through."
             }
           ]
         },

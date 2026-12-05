@@ -238,7 +238,7 @@ nav_act1_feeding_station_to_act1_morgue = obj("nav_act1_feeding_station_to_act1_
             SF("morgue_visited"),
             M("I duck through the low passage. Colder air, stronger chemicals."),
         ]),
-        I("hand", M("The membrane door peels apart reluctantly, like wet tissue.")),
+        I("hand", M("The membrane door quivers under my palm like wet tissue. It would part if I just walked through.")),
         I("talk", M("Cold, sterile air rolls out of the doorway. Chemicals, and something older under them.")),
     ])
 

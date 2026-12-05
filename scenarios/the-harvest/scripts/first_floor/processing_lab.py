@@ -209,14 +209,23 @@ corridor_drag_marks = obj("corridor_drag_marks", "Drag Marks",
         I("talk", M("Claw marks don't make conversation. Their message is clear enough anyway: don't get caught.")),
     ])
 
+def FLINCH(line):
+    """The growth's flinch: it flares (sprite.glow on growth_flinching) with the line, and settles 2 s later. The beats
+    follow him out of the room (in_view False), so the flag never stays set."""
+    return [SEQ(BEAT(SF("growth_flinching"), line), BEAT(SF("growth_flinching", "false"), wait=2), in_view=False)]
+
+
 corridor_organic_growth = obj("corridor_organic_growth", "Organic Wall Growth",
     "A patch of glowing growth that has spread across the lab wall since I was last here.",
     377, 542, 75, 161, visible=False, color="#1a3a1a", label="Growth",
-    sprite=sprite_file("sprites/organic_growth.png", columns=4, frame_rate=2, scale=0.22, filter=LIT_BY_ITSELF),
+    sprite=sprite_file("sprites/organic_growth.png", columns=4, frame_rate=2, scale=0.22, filter=LIT_BY_ITSELF,
+                       # it flares for a moment when he touches it (the Hand below): one quick pulse, then it settles
+                       glow={"color": [150, 255, 170], "radius": 14, "period": 0.9, "brightness": 1.8,
+                             "when": [F("growth_flinching")]}),
     interactions=[
         I("look", M("Glowing growth spreads where the wall was damaged. The ship is healing itself. I'm not in a ship so much as inside something.")),
-        I("hand", M("Warm and damp. It flinches at my touch, glows brighter, then settles. Disgusting, and I can't stop poking it."), when=[NHAS("pod_glass_shard")]),
-        I("hand", M("It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck."), when=[HAS("pod_glass_shard")]),
+        I("hand", FLINCH(M("Warm and damp. It flinches at my touch, glows brighter, then settles. Disgusting, and I can't stop poking it.")), when=[NHAS("pod_glass_shard")]),
+        I("hand", FLINCH(M("It flinches and glows. I could cut it with the glass shard, but that might rouse the ship's immune system, and whatever patrols the deck.")), when=[HAS("pod_glass_shard")]),
         I("talk", M("I murmur to the growth. It pulses back, or it was going to pulse anyway. Hard to tell with a living ship.")),
         I("use_item", [
             M("I slice the growth with the shard. Beneath, scratched in a shaking human hand: \"M. OKAFOR. RELAY CREW. DAY 3. THE TALL ONE WATCHES THE MONITORS.\" The growth closes over it again. Somebody else was here. Somebody with a name.", journal=True, voice=VO("okafor_scrawl")),

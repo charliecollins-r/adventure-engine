@@ -518,6 +518,7 @@ FLAGS = {
     "lab_visited": "false",
     "lab_drag_marks_revealed": "false",
     "lab_growth_revealed": "false",
+    "growth_flinching": "false",
     "cat_petted": "false",
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
