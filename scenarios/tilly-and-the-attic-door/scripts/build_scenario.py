@@ -40,6 +40,7 @@ from advkit.scenario import (  # noqa: E402
     LINE, THEN as _THEN, pocket, check_score, check_views,
 )
 from advkit import voice as voicekit  # noqa: E402
+from advkit import floors  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "scenario.json")
 # The ride's and the chair's talking mouths (sprite.talk_overlay): the patch size and anchors build_sprites.py measured
@@ -53,6 +54,9 @@ VOICE_DIR = os.path.join(os.path.dirname(HERE), "audio", "voice")
 # that is reworded simply goes silent until it is re-recorded. audio/voice/voices.json is written by `make.py audio`.
 with open(os.path.join(VOICE_DIR, "voices.json"), encoding="utf-8") as _f:
     VOICES = json.load(_f)
+# The attic's floor mask (scripts/build_floor.py): the walk_area is traced from it, 14 units inside the painted floor
+FLOOR_MASK = os.path.join(os.path.dirname(HERE), "backgrounds", "floor_masks", "attic.png")
+FLOOR_INSET = 14
 # Marks inside recorded lines (the CLINK as the key comes up): seconds into the clip, kept beside the clips
 MARK = voicekit.marks(VOICE_DIR)
 
@@ -243,7 +247,7 @@ floor_crack = obj(
 
 toy_chest = obj(
     "toy_chest", "Toy Chest", "A blue toy chest painted with stars. Its lock has a star on it.",
-    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(275, 566), look_range=100, interactions=[
+    46, 378, 236, 195, color="rgba(80, 120, 220, 0.3)", label="Chest", state="locked", walk_to=(282, 566), look_range=100, interactions=[
         I("look", SAY("Grandpa's toy chest, with stars painted all over. The lock has a little star on it. It's "
                        "locked.", "toy_chest_1"), [ST("toy_chest", "locked")]),
         I("look", VIEW("chest_closeup")),
@@ -275,7 +279,7 @@ toy_chest = obj(
 biscuit_cat = obj(
     "biscuit_cat", "Biscuit the Cat", "Biscuit's squashy cushion, with Biscuit curled up on top.",
     818, 560, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
-    walk_to=(738, 652), interactions=[   # she goes to the pouf's side to pet her (the floor's right edge)
+    walk_to=(728, 652), interactions=[   # she goes to the pouf's side to pet her (the floor's right edge)
         I("look", SAY("Biscuit, curled up like a loaf of bread on her cushion. She won hide-and-seek... then she took "
                        "a nap.", "biscuit_cat_1")),
         # the purr under her "Purrrrrrr" (a mark in the recording)
@@ -622,10 +626,10 @@ attic = {
     # lantern, lamp, the rainy window, and the key's glint in the crack (which goes out once she has the key)
     "ambient_lighting": {"flicker": True, "lights": [LANTERN, LAMP, WINDOW, KEY_GLINT]},
     "character": {"x": 488, "y": 640, "facing": "down", "sprite_set": "idle"},
-    # open floor only, with the crack cut out as a notch (318-462); she shrinks toward the door (depth)
+    # open floor only (rule 16): traced 14 units inside the floor mask build_floor.py flood-fills from the painting
+    # (the crack, the chest, Pepper, the armchair and the pouf cut out); she shrinks toward the door (depth)
     "walk_area": {
-        "floor": [[22, 610], [255, 578], [264, 524], [518, 520], [525, 550], [739, 550], [746, 584], [739, 712],
-                  [462, 712], [462, 552], [318, 552], [318, 712], [22, 712]],
+        **floors.walk_area_from_mask(FLOOR_MASK, inset=FLOOR_INSET),
         "depth_scale": {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1},
     },
     "lighting_variants": [
@@ -688,6 +692,9 @@ metadata = {
                  "Everything else, including the build scripts, was written by agents. Her voice used under 10,000 "
                  "ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
     "cover": "covers/cover.webp",
+    # the cover come alive on hover: filmed live by `node tools/cover-video.mjs scenarios/tilly-and-the-attic-door --width 800`
+    # (800 px keeps the package under its 10 MB budget)
+    "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
     # human time: an estimate from the git history (24 pictures delivered over about 4 sittings, ~5 min each, plus
     # about 8 feedback rounds); the voice credits are the ones logged per batch in CLAUDE.md (~4,200)
     "made_stats": [
@@ -787,21 +794,22 @@ character = {
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},
 }
 
-# The opening is the room itself: her three intro lines, voiced, chained one after another. The first two hold clicks
+# The opening is the room itself: her three intro lines, voiced, one sequence beat by beat. The first two hold clicks
 # (the premise must be heard); the third plays while she can already click.
 phases = [{
     "id": "attic",
     "name": "In the attic",
-    # a timed line waits until the line being said has finished, so each follows the last with a short beat (0.5 s)
-    # and nothing is timed to a clip's length
-    "on_enter": [DELAY(3.0, [   # her first line as the attic finishes fading in (wake fade 3.5 s)
-        SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
-        DELAY(0.5, [
-            SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
-                "intro_2", lock=True),
-            DELAY(0.5, [SAY("He hid clues all over the attic. Okay, Tilly. Think!", "intro_3")]),   # unlocked: play starts
-        ]),
-    ])],
+    # each line follows the last once its voice has finished (after_voice) plus a short breath (the 0.35 s a queued
+    # line would wait), so nothing is timed to a clip's length
+    "on_enter": [SEQ(
+        # her first line as the attic finishes fading in (wake fade 3.5 s)
+        BEAT(SAY("I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.", "intro_1", lock=True),
+             wait=3.0),
+        BEAT(SAY("Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
+                 "intro_2", lock=True), after_voice=True, wait=0.35),
+        BEAT(SAY("He hid clues all over the attic. Okay, Tilly. Think!", "intro_3"),   # unlocked: play starts
+             after_voice=True, wait=0.35),
+    )],
 }]
 
 IDEA = "Ooh! What if I tie my magnet to my yo-yo?"

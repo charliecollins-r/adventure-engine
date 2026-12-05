@@ -20,6 +20,10 @@
     "rooms": 1,
     "made_note": "An AI agent built the playable game from one sentence in about two minutes. Tilly was our first test, so a person helped polish it: feedback on poses and timing, and the Gemini pictures. Everything else, including the build scripts, was written by agents. Her voice used under 10,000 ElevenLabs credits, about one free month's allowance, recorded on a paid plan for the licence.",
     "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ],
     "made_stats": [
       {
         "n": "1",
@@ -43,7 +47,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,400 build-script lines written by a person"
+        "label": "of ~2,500 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -491,19 +495,38 @@
       },
       "walk_area": {
         "floor": [
-          [22, 610],
-          [255, 578],
-          [264, 524],
-          [518, 520],
-          [525, 550],
-          [739, 550],
-          [746, 584],
-          [739, 712],
-          [462, 712],
-          [462, 552],
-          [318, 552],
-          [318, 712],
-          [22, 712]
+          [24, 700],
+          [316, 700],
+          [324, 640],
+          [346, 563],
+          [354, 544],
+          [370, 536],
+          [460, 536],
+          [468, 538],
+          [478, 548],
+          [481, 564],
+          [475, 574],
+          [469, 604],
+          [456, 700],
+          [734, 700],
+          [731, 651],
+          [743, 606],
+          [751, 595],
+          [776, 578],
+          [736, 576],
+          [726, 565],
+          [725, 548],
+          [507, 547],
+          [495, 535],
+          [494, 515],
+          [276, 515],
+          [276, 573],
+          [272, 581],
+          [263, 588],
+          [142, 592],
+          [38, 584],
+          [27, 573],
+          [24, 574]
         ],
         "depth_scale": {
           "far_y": 440,
@@ -2275,7 +2298,7 @@
         }
       ],
       "walk_to": {
-        "x": 275,
+        "x": 282,
         "y": 566
       },
       "look_range": 100
@@ -2408,7 +2431,7 @@
         }
       ],
       "walk_to": {
-        "x": 738,
+        "x": 728,
         "y": 652
       }
     },
@@ -4268,39 +4291,44 @@
       "name": "In the attic",
       "on_enter": [
         {
-          "type": "delay_then",
-          "seconds": 3.0,
-          "effects": [
+          "type": "sequence",
+          "beats": [
             {
-              "type": "message",
-              "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
-              "voice": "audio/voice/intro_1.mp3",
-              "lock_input": true
+              "wait": 3.0,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "I'm Tilly, and this is Grandpa's attic. It's the best room in the whole house.",
+                  "voice": "audio/voice/intro_1.mp3",
+                  "lock_input": true
+                }
+              ]
             },
             {
-              "type": "delay_then",
-              "seconds": 0.5,
+              "wait": 0.35,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",
                   "text": "Grandpa turned the attic door into a puzzle! He says if I can open it, the first cocoa is mine.",
                   "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
-                },
+                }
+              ]
+            },
+            {
+              "wait": 0.35,
+              "after_voice": true,
+              "effects": [
                 {
-                  "type": "delay_then",
-                  "seconds": 0.5,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "He hid clues all over the attic. Okay, Tilly. Think!",
-                      "voice": "audio/voice/intro_3.mp3"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "He hid clues all over the attic. Okay, Tilly. Think!",
+                  "voice": "audio/voice/intro_3.mp3"
                 }
               ]
             }
-          ]
+          ],
+          "in_view": true
         }
       ]
     }

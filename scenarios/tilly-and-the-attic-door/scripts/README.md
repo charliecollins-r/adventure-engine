@@ -20,7 +20,7 @@ python3 scenarios/tilly-and-the-attic-door/scripts/make.py runbook          # th
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py all              # art, audio, scenario, check, prove, runbook
 ```
 
-`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.6 MB, under the 10 MB budget, from about 17 MB as
+`pack` makes the adventure package (`tools/pack-scenario.mjs`): about 9.9 MB (with the 800 px hover loop), under the 10 MB budget, from about 17 MB as
 the files are. The options are in the scenario's `pack.json`, which the tool reads on every pack, so running
 `node tools/pack-scenario.mjs scenarios/tilly-and-the-attic-door` by hand makes the same package. Only the packed copies change: her character sheets are quantized to 256 colours (`--lossy-match
 '^sprites/(tilly|biscuit)_'`: they are drawn at about a quarter of their size, where it doesn't show), the sprites
@@ -48,6 +48,7 @@ frame size or position they print changed.
 | --- | --- | --- |
 | `build_cover.py` | `backgrounds/attic.webp`, `sprites/tilly_idle.png` | `covers/cover.webp` (the Community card's cover: the attic with Tilly at her start spot; `tools/advkit/cover.py`) |
 | `build_paint_edits.py` | `backgrounds/source/attic_original.webp`, `backgrounds/edit_raw/` | `backgrounds/attic.webp` (yo-yo, magnet and glint painted out) and the state sprites cut from the owner's edits: `yoyo_on_horse`, `door_open`, `magnet_on_shelf`, `key_glint`, `chest_open`, `pepper_gone` (all advkit: `merge_edit(align=True)` lines each edit up, `state_sprite` cuts what changed) |
+| `build_floor.py` | `backgrounds/attic.webp` | `backgrounds/floor_masks/attic.png` (the open floor in magenta, flood-filled from seed points with `advkit.floors.floor_mask_from_painting`; walls, the crack and the furniture cut out top to base). `build_scenario.py` traces the `walk_area` from it (`walk_area_from_mask`, 14 units in); `make.py check` proves it with `preview-hotspots.mjs --check --mask` |
 | `build_chest_lift.py` | `sprites/chest_open.png` | `sprites/chest_lift.png`: the lid pops open in a puff of light (3 frames, played once: a bright puff, a fading glow, the open chest), so the shut and open lids are never seen through each other |
 | `build_door_rim.py` | `sprites/door_open.png` | `sprites/door_rim_front.png`: the open door's lower rim, drawn in front of Tilly as she steps through |
 | `build_lid_lining.py` | `backgrounds/chest_closeup.webp` | `sprites/lid_lining.png`: the chest lid with the drawing taken (prints its anchor and scale) |
