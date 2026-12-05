@@ -37,8 +37,8 @@
         "label": "voiced lines (ElevenLabs), the person chose the voices"
       },
       {
-        "n": "3",
-        "label": "review rounds by an AI panel (the 4th in progress)"
+        "n": "8",
+        "label": "review rounds by an AI panel"
       },
       {
         "n": "0",
@@ -362,14 +362,6 @@
           },
           {
             "type": "hide_object",
-            "object": "shoes_body"
-          },
-          {
-            "type": "hide_object",
-            "object": "tray_slot"
-          },
-          {
-            "type": "hide_object",
             "object": "toilet_paper_roll"
           },
           {
@@ -475,14 +467,6 @@
             "object": "tray"
           },
           {
-            "type": "hide_object",
-            "object": "shoes_body"
-          },
-          {
-            "type": "hide_object",
-            "object": "tray_slot"
-          },
-          {
             "type": "set_view",
             "view": "cell"
           }
@@ -545,14 +529,6 @@
           {
             "type": "hide_object",
             "object": "tray"
-          },
-          {
-            "type": "hide_object",
-            "object": "shoes_body"
-          },
-          {
-            "type": "hide_object",
-            "object": "tray_slot"
           },
           {
             "type": "set_view",
@@ -704,14 +680,6 @@
           {
             "type": "hide_object",
             "object": "tray"
-          },
-          {
-            "type": "hide_object",
-            "object": "shoes_body"
-          },
-          {
-            "type": "hide_object",
-            "object": "tray_slot"
           },
           {
             "type": "hide_object",
@@ -2820,7 +2788,48 @@
       "height": 270
     },
     "exit_hints": true,
-    "item_tab_pulse": "every"
+    "item_tab_pulse": "every",
+    "speakers": {
+      "Shoes": {
+        "portrait": {
+          "image": "portraits/shoes.png",
+          "name": "Shoes"
+        }
+      },
+      "Dunleavy": {
+        "portrait": {
+          "image": "portraits/dunleavy.png",
+          "name": "Officer Dunleavy"
+        }
+      },
+      "Kroll": {
+        "portrait": {
+          "image": "portraits/kroll.png",
+          "name": "Sgt. Kroll"
+        },
+        "variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "time",
+                "value": "night"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/kroll_night.png",
+              "name": "Sgt. Kroll"
+            }
+          }
+        ]
+      },
+      "Preacher": {
+        "portrait": {
+          "image": "portraits/preacher.png",
+          "name": "Preacher"
+        }
+      }
+    }
   },
   "character": {
     "name": "Gus",
@@ -2877,7 +2886,8 @@
         "audio/steps/sandal_4.mp3"
       ],
       "volume": 0.5
-    }
+    },
+    "talk_facing": "side"
   },
   "cycles": [
     {
@@ -4378,11 +4388,7 @@
                 {
                   "type": "message",
                   "text": "\"Twenty minutes. I smoke slow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
+                  "speaker": "Dunleavy"
                 }
               ]
             }
@@ -6551,10 +6557,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -6578,10 +6580,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -6640,14 +6639,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     },
                     {
                       "type": "set_state",
@@ -6706,10 +6697,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -6733,10 +6720,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -6795,14 +6779,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     },
                     {
                       "type": "set_state",
@@ -6861,10 +6837,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -6888,10 +6860,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -6952,14 +6921,6 @@
                       "object": "tray"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -7006,10 +6967,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7027,11 +6984,8 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_8.mp3"
+                      "voice": "audio/voice/c_cell_door_8.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7048,19 +7002,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7089,11 +7031,8 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_9.mp3"
+                      "voice": "audio/voice/c_cell_door_9.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7115,19 +7054,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7142,10 +7069,7 @@
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7174,10 +7098,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7195,11 +7115,8 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_8.mp3"
+                      "voice": "audio/voice/c_cell_door_8.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7216,19 +7133,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7257,11 +7162,8 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_9.mp3"
+                      "voice": "audio/voice/c_cell_door_9.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7283,19 +7185,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7310,10 +7200,7 @@
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7342,10 +7229,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7363,11 +7246,8 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_8.mp3"
+                      "voice": "audio/voice/c_cell_door_8.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7384,19 +7264,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7425,11 +7293,8 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_9.mp3"
+                      "voice": "audio/voice/c_cell_door_9.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -7451,19 +7316,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -7478,10 +7331,7 @@
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7515,10 +7365,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7607,19 +7453,13 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_11.mp3"
+                      "voice": "audio/voice/c_cell_door_11.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7653,10 +7493,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7745,19 +7581,13 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_11.mp3"
+                      "voice": "audio/voice/c_cell_door_11.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7791,10 +7621,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -7883,19 +7709,13 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_11.mp3"
+                      "voice": "audio/voice/c_cell_door_11.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -7912,10 +7732,6 @@
             {
               "type": "hide_object",
               "object": "shoes_face"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "show_object",
@@ -7935,11 +7751,8 @@
                     {
                       "type": "message",
                       "text": "\"Didn't think so.\"",
-                      "portrait": {
-                        "image": "portraits/kroll_night.png",
-                        "name": "Sgt. Kroll"
-                      },
-                      "voice": "audio/voice/c_cell_door_12.mp3"
+                      "voice": "audio/voice/c_cell_door_12.mp3",
+                      "speaker": "Kroll"
                     },
                     {
                       "type": "play_sound",
@@ -7967,11 +7780,8 @@
                         {
                           "type": "message",
                           "text": "\"That's what I thought.\"",
-                          "portrait": {
-                            "image": "portraits/kroll_night.png",
-                            "name": "Sgt. Kroll"
-                          },
-                          "voice": "audio/voice/c_cell_door_29.mp3"
+                          "voice": "audio/voice/c_cell_door_29.mp3",
+                          "speaker": "Kroll"
                         },
                         {
                           "type": "play_sound",
@@ -8016,10 +7826,7 @@
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/kroll_night.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             }
           ]
         },
@@ -8132,10 +7939,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -8152,11 +7955,8 @@
                     {
                       "type": "message",
                       "text": "\"Bribing an officer, Mulvaney? Put that away before I write it down.\"",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
-                      "voice": "audio/voice/c_cell_door_18.mp3"
+                      "voice": "audio/voice/c_cell_door_18.mp3",
+                      "speaker": "Kroll"
                     }
                   ]
                 },
@@ -8215,10 +8015,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "dunleavy_face"
                     },
@@ -8265,11 +8061,8 @@
                     {
                       "type": "message",
                       "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_20.mp3"
+                      "voice": "audio/voice/c_cell_door_20.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 },
@@ -8324,10 +8117,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "dunleavy_face"
                     },
@@ -8358,11 +8147,8 @@
                     {
                       "type": "message",
                       "text": "\"Ruiz... cleared it?\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_21.mp3"
+                      "voice": "audio/voice/c_cell_door_21.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -8389,11 +8175,8 @@
                     {
                       "type": "message",
                       "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_20.mp3"
+                      "voice": "audio/voice/c_cell_door_20.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 },
@@ -8433,10 +8216,6 @@
             {
               "type": "hide_object",
               "object": "shoes_face"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "show_object",
@@ -8603,10 +8382,6 @@
                       "type": "message",
                       "text": "\"Morning, D-14!\"",
                       "speaker": "Shoes",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
                       "voice": "audio/voice/c_door_window_1b.mp3"
                     }
                   ]
@@ -8733,11 +8508,8 @@
                     {
                       "type": "message",
                       "text": "\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_1.mp3"
+                      "voice": "audio/voice/c_shoes_face_1.mp3",
+                      "speaker": "Shoes"
                     },
                     {
                       "type": "play_sound",
@@ -8764,11 +8536,8 @@
                     {
                       "type": "message",
                       "text": "\"You owe me a whole band, D-14.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_2b.mp3"
+                      "voice": "audio/voice/c_shoes_face_2b.mp3",
+                      "speaker": "Shoes"
                     }
                   ]
                 }
@@ -8810,11 +8579,8 @@
             {
               "type": "message",
               "text": "\"Extra butter today, D-14. Don't ask. For the road. Whatever road.\"",
-              "portrait": {
-                "image": "portraits/shoes.png",
-                "name": "Shoes"
-              },
-              "voice": "audio/voice/c_shoes_face_3.mp3"
+              "voice": "audio/voice/c_shoes_face_3.mp3",
+              "speaker": "Shoes"
             },
             {
               "type": "play_sound",
@@ -8850,11 +8616,8 @@
             {
               "type": "message",
               "text": "\"You look like a man with weekend plans, D-14. For the road. Whatever road.\"",
-              "portrait": {
-                "image": "portraits/shoes.png",
-                "name": "Shoes"
-              },
-              "voice": "audio/voice/c_shoes_face_4.mp3"
+              "voice": "audio/voice/c_shoes_face_4.mp3",
+              "speaker": "Shoes"
             },
             {
               "type": "play_sound",
@@ -8898,11 +8661,8 @@
                     {
                       "type": "message",
                       "text": "\"For you? Writing your mama? Bring it back when you're famous.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_6.mp3"
+                      "voice": "audio/voice/c_shoes_face_6.mp3",
+                      "speaker": "Shoes"
                     },
                     {
                       "type": "play_sound",
@@ -8937,11 +8697,8 @@
                     {
                       "type": "message",
                       "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_7.mp3"
+                      "voice": "audio/voice/c_shoes_face_7.mp3",
+                      "speaker": "Shoes"
                     },
                     {
                       "type": "play_sound",
@@ -8979,6 +8736,11 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Here's your radio. Fixed.\"",
+                              "speaker": "Gus"
+                            },
+                            {
                               "type": "remove_item",
                               "item": "fixed_radio"
                             },
@@ -9000,40 +8762,47 @@
                               "type": "add_score",
                               "id": "stamps",
                               "points": 1
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
-                              "speaker": "Shoes",
-                              "portrait": {
-                                "image": "portraits/shoes.png",
-                                "name": "Shoes"
-                              },
-                              "voice": "audio/voice/c_food_slot_4.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "radio_sax"
                             }
                           ]
                         },
                         {
-                          "wait": 0.5,
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "\"Twenty stamps. Don't spend it all on soup.\"",
-                              "speaker": "Shoes",
-                              "portrait": {
-                                "image": "portraits/shoes.png",
-                                "name": "Shoes"
-                              },
-                              "voice": "audio/voice/c_food_slot_5.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "slot_clank"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
+                                      "speaker": "Shoes",
+                                      "voice": "audio/voice/c_food_slot_4.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "radio_sax"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
+                                      "speaker": "Shoes",
+                                      "voice": "audio/voice/c_food_slot_5.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "slot_clank"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -9069,11 +8838,8 @@
                         {
                           "type": "message",
                           "text": "\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"",
-                          "portrait": {
-                            "image": "portraits/shoes.png",
-                            "name": "Shoes"
-                          },
-                          "voice": "audio/voice/c_shoes_face_12.mp3"
+                          "voice": "audio/voice/c_shoes_face_12.mp3",
+                          "speaker": "Shoes"
                         }
                       ],
                       "else": [
@@ -9095,19 +8861,13 @@
                     {
                       "type": "message",
                       "text": "\"Keep your head up, D-14.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_8.mp3"
+                      "voice": "audio/voice/c_shoes_face_8.mp3",
+                      "speaker": "Shoes"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/shoes.png",
-                "name": "Shoes"
-              }
+              "speaker": "Shoes"
             }
           ]
         },
@@ -9156,10 +8916,6 @@
                       "type": "message",
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
                       "voice": "audio/voice/c_food_slot_4.mp3"
                     },
                     {
@@ -9176,10 +8932,6 @@
                       "type": "message",
                       "text": "\"Twenty stamps. Don't spend it all on soup.\"",
                       "speaker": "Shoes",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
                       "voice": "audio/voice/c_food_slot_5.mp3"
                     },
                     {
@@ -9213,11 +8965,8 @@
             {
               "type": "message",
               "text": "\"Still dead, man. Them contacts are green as a frog.\"",
-              "portrait": {
-                "image": "portraits/shoes.png",
-                "name": "Shoes"
-              },
-              "voice": "audio/voice/c_shoes_face_9.mp3"
+              "voice": "audio/voice/c_shoes_face_9.mp3",
+              "speaker": "Shoes"
             },
             {
               "type": "play_sound",
@@ -9238,11 +8987,8 @@
                     {
                       "type": "message",
                       "text": "\"Getting there? It still don't play.\"",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      },
-                      "voice": "audio/voice/c_shoes_face_10.mp3"
+                      "voice": "audio/voice/c_shoes_face_10.mp3",
+                      "speaker": "Shoes"
                     },
                     {
                       "type": "play_sound",
@@ -9365,10 +9111,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -9392,10 +9134,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -9456,14 +9195,6 @@
                       "object": "tray"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
                       "type": "set_state",
                       "object": "tray",
                       "state": "eaten"
@@ -9510,10 +9241,6 @@
               "object": "shoes_face"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
               "type": "show_object",
               "object": "dunleavy_face"
             },
@@ -9531,11 +9258,8 @@
                     {
                       "type": "message",
                       "text": "\"Hands through the slot.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_8.mp3"
+                      "voice": "audio/voice/c_cell_door_8.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -9552,19 +9276,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -9593,11 +9305,8 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_9.mp3"
+                      "voice": "audio/voice/c_cell_door_9.mp3",
+                      "speaker": "Dunleavy"
                     },
                     {
                       "type": "play_sound",
@@ -9619,19 +9328,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -9646,10 +9343,7 @@
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -9681,10 +9375,6 @@
             {
               "type": "hide_object",
               "object": "shoes_face"
-            },
-            {
-              "type": "hide_object",
-              "object": "shoes_body"
             },
             {
               "type": "show_object",
@@ -9775,19 +9465,13 @@
                     {
                       "type": "message",
                       "text": "\"Suit yourself. Knock before the bell if you change your mind.\"",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      },
-                      "voice": "audio/voice/c_cell_door_11.mp3"
+                      "voice": "audio/voice/c_cell_door_11.mp3",
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/dunleavy.png",
-                "name": "Officer Dunleavy"
-              }
+              "speaker": "Dunleavy"
             }
           ]
         },
@@ -9861,11 +9545,7 @@
                       "type": "message",
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -9881,11 +9561,7 @@
                       "type": "message",
                       "text": "\"Twenty stamps. Don't spend it all on soup.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_5.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_5.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -9950,7 +9626,8 @@
           "top",
           "right"
         ]
-      }
+      },
+      "visible_with": "tray"
     },
     {
       "id": "tray",
@@ -10033,14 +9710,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     }
                   ]
                 },
@@ -10084,14 +9753,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     }
                   ]
                 },
@@ -10173,7 +9834,15 @@
           "left",
           "right"
         ]
-      }
+      },
+      "visible_with": "shoes_face",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "tray",
+          "state": "full"
+        }
+      ]
     },
     {
       "id": "door_gap",
@@ -10742,11 +10411,7 @@
               "type": "message",
               "text": "\"I'll see it into the mail sack myself, son.\"",
               "speaker": "Preacher",
-              "voice": "audio/voice/c_door_gap_13.mp3",
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "voice": "audio/voice/c_door_gap_13.mp3"
             },
             {
               "type": "play_sound",
@@ -11128,10 +10793,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -11155,10 +10816,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -11217,14 +10875,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     },
                     {
                       "type": "set_state",
@@ -11469,19 +11119,7 @@
                                 },
                                 {
                                   "type": "hide_object",
-                                  "object": "shoes_body"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "tray_slot"
-                                },
-                                {
-                                  "type": "hide_object",
                                   "object": "shoes_face"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_body"
                                 },
                                 {
                                   "type": "set_state",
@@ -12114,32 +11752,12 @@
                           "object": "tray"
                         },
                         {
-                          "type": "show_object",
-                          "object": "tray_slot"
-                        },
-                        {
                           "type": "play_sound",
                           "sound": "slot_clank"
                         },
                         {
                           "type": "show_object",
                           "object": "shoes_face"
-                        },
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "object_state",
-                              "object": "tray",
-                              "state": "full"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "show_object",
-                              "object": "shoes_body"
-                            }
-                          ]
                         },
                         {
                           "type": "set_flag",
@@ -12276,11 +11894,8 @@
                                         {
                                           "type": "message",
                                           "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
-                                          "portrait": {
-                                            "image": "portraits/kroll.png",
-                                            "name": "Sgt. Kroll"
-                                          },
-                                          "voice": "audio/voice/c_bunk_20.mp3"
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
                                         }
                                       ]
                                     },
@@ -12351,11 +11966,7 @@
                                                       "type": "message",
                                                       "text": "\"Showers today, D-Block. That's not a question.\"",
                                                       "speaker": "Kroll",
-                                                      "voice": "audio/voice/c_bunk_16.mp3",
-                                                      "portrait": {
-                                                        "image": "portraits/kroll.png",
-                                                        "name": "Sgt. Kroll"
-                                                      }
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
                                                     }
                                                   ]
                                                 },
@@ -12644,8 +12255,8 @@
             {
               "type": "message",
               "text": "\"Stay asleep, pal. Whatever they ask, you're me.\"",
-              "voice": "audio/voice/c_dummy_in_bunk_2.mp3",
-              "speaker": "Gus"
+              "speaker": "Gus",
+              "voice": "audio/voice/c_dummy_in_bunk_2.mp3"
             }
           ]
         }
@@ -12977,10 +12588,6 @@
                       "object": "shoes_face"
                     },
                     {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
                       "type": "show_object",
                       "object": "kroll_day_face"
                     },
@@ -13004,10 +12611,7 @@
                       "type": "message",
                       "text": "\"Shower, Mulvaney. Hands through the slot.\"",
                       "lock_input": true,
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      },
+                      "speaker": "Kroll",
                       "voice": "audio/voice/shower_call_2.mp3"
                     }
                   ]
@@ -13066,14 +12670,6 @@
                     {
                       "type": "hide_object",
                       "object": "tray"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
                     },
                     {
                       "type": "set_state",
@@ -13318,19 +12914,7 @@
                                 },
                                 {
                                   "type": "hide_object",
-                                  "object": "shoes_body"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "tray_slot"
-                                },
-                                {
-                                  "type": "hide_object",
                                   "object": "shoes_face"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_body"
                                 },
                                 {
                                   "type": "set_state",
@@ -13963,32 +13547,12 @@
                           "object": "tray"
                         },
                         {
-                          "type": "show_object",
-                          "object": "tray_slot"
-                        },
-                        {
                           "type": "play_sound",
                           "sound": "slot_clank"
                         },
                         {
                           "type": "show_object",
                           "object": "shoes_face"
-                        },
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "object_state",
-                              "object": "tray",
-                              "state": "full"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "show_object",
-                              "object": "shoes_body"
-                            }
-                          ]
                         },
                         {
                           "type": "set_flag",
@@ -14125,11 +13689,8 @@
                                         {
                                           "type": "message",
                                           "text": "\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\"",
-                                          "portrait": {
-                                            "image": "portraits/kroll.png",
-                                            "name": "Sgt. Kroll"
-                                          },
-                                          "voice": "audio/voice/c_bunk_20.mp3"
+                                          "voice": "audio/voice/c_bunk_20.mp3",
+                                          "speaker": "Kroll"
                                         }
                                       ]
                                     },
@@ -14200,11 +13761,7 @@
                                                       "type": "message",
                                                       "text": "\"Showers today, D-Block. That's not a question.\"",
                                                       "speaker": "Kroll",
-                                                      "voice": "audio/voice/c_bunk_16.mp3",
-                                                      "portrait": {
-                                                        "image": "portraits/kroll.png",
-                                                        "name": "Sgt. Kroll"
-                                                      }
+                                                      "voice": "audio/voice/c_bunk_16.mp3"
                                                     }
                                                   ]
                                                 },
@@ -14342,8 +13899,8 @@
             {
               "type": "message",
               "text": "\"You and me, blanket. Sixty days.\"",
-              "voice": "audio/voice/c_blanket_2.mp3",
-              "speaker": "Gus"
+              "speaker": "Gus",
+              "voice": "audio/voice/c_blanket_2.mp3"
             }
           ]
         }
@@ -15232,11 +14789,7 @@
                       "type": "message",
                       "text": "\"...knight... bishop three...\"",
                       "speaker": "Preacher",
-                      "voice": "audio/voice/c_chess_set_5b.mp3",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
+                      "voice": "audio/voice/c_chess_set_5b.mp3"
                     }
                   ]
                 }
@@ -16629,10 +16182,7 @@
                                       "type": "message",
                                       "text": "\"Sleep tight, Mulvaney.\"",
                                       "lock_input": true,
-                                      "portrait": {
-                                        "image": "portraits/kroll_night.png",
-                                        "name": "Sgt. Kroll"
-                                      },
+                                      "speaker": "Kroll",
                                       "voice": "audio/voice/c_vent_grille_23.mp3"
                                     },
                                     {
@@ -17437,11 +16987,8 @@
                     {
                       "type": "message",
                       "text": "\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/pipe_preacher_1.mp3"
+                      "voice": "audio/voice/pipe_preacher_1.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 },
@@ -17452,11 +16999,8 @@
                     {
                       "type": "message",
                       "text": "\"That was my cell you're in, my first six years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/pipe_preacher_2.mp3"
+                      "voice": "audio/voice/pipe_preacher_2.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 },
@@ -17467,8 +17011,8 @@
                     {
                       "type": "message",
                       "text": "\"I need out, Preacher.\"",
-                      "voice": "audio/voice/pipe_gus_3.mp3",
-                      "speaker": "Gus"
+                      "speaker": "Gus",
+                      "voice": "audio/voice/pipe_gus_3.mp3"
                     }
                   ]
                 },
@@ -17479,11 +17023,8 @@
                     {
                       "type": "message",
                       "text": "\"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/pipe_preacher_3.mp3"
+                      "voice": "audio/voice/pipe_preacher_3.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 },
@@ -17558,11 +17099,8 @@
                             {
                               "type": "message",
                               "text": "\"Then what are you still doing talking to a toilet, son?\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_11.mp3"
+                              "voice": "audio/voice/c_toilet_11.mp3",
+                              "speaker": "Preacher"
                             },
                             {
                               "type": "show_dialogue",
@@ -17588,11 +17126,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_12.mp3"
+                                              "voice": "audio/voice/c_toilet_12.mp3",
+                                              "speaker": "Preacher"
                                             }
                                           ]
                                         },
@@ -17603,11 +17138,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"...Go on. Tell the river I said hello.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_13.mp3"
+                                              "voice": "audio/voice/c_toilet_13.mp3",
+                                              "speaker": "Preacher"
                                             },
                                             {
                                               "type": "play_sound",
@@ -17636,11 +17168,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_14.mp3"
+                                              "voice": "audio/voice/c_toilet_14.mp3",
+                                              "speaker": "Preacher"
                                             }
                                           ]
                                         },
@@ -17651,11 +17180,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"Go on.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_14b.mp3"
+                                              "voice": "audio/voice/c_toilet_14b.mp3",
+                                              "speaker": "Preacher"
                                             }
                                           ]
                                         },
@@ -17666,11 +17192,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"Tell the river I said hello.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_15.mp3"
+                                              "voice": "audio/voice/c_toilet_15.mp3",
+                                              "speaker": "Preacher"
                                             },
                                             {
                                               "type": "play_sound",
@@ -17755,11 +17278,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_16.mp3"
+                                  "voice": "audio/voice/c_toilet_16.mp3",
+                                  "speaker": "Preacher"
                                 }
                               ]
                             },
@@ -17770,11 +17290,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"And son. Take the white king off my old board. When you're out, hold it up for Birdie. He'll know the white side won.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_17.mp3"
+                                  "voice": "audio/voice/c_toilet_17.mp3",
+                                  "speaker": "Preacher"
                                 }
                               ]
                             },
@@ -17796,11 +17313,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"Go on.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_14b.mp3"
+                                  "voice": "audio/voice/c_toilet_14b.mp3",
+                                  "speaker": "Preacher"
                                 },
                                 {
                                   "type": "play_sound",
@@ -17831,11 +17345,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"Lord. All right. I'll flush every minute till my arm falls off. These pipes'll sing like Sunday.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_16.mp3"
+                                  "voice": "audio/voice/c_toilet_16.mp3",
+                                  "speaker": "Preacher"
                                 }
                               ]
                             },
@@ -17846,11 +17357,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"Go on.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_14b.mp3"
+                                  "voice": "audio/voice/c_toilet_14b.mp3",
+                                  "speaker": "Preacher"
                                 },
                                 {
                                   "type": "play_sound",
@@ -17927,11 +17435,8 @@
                         {
                           "type": "message",
                           "text": "\"A line, son. A long thread, a weight. Under your door. Then wait.\"",
-                          "portrait": {
-                            "image": "portraits/preacher.png",
-                            "name": "Preacher"
-                          },
-                          "voice": "audio/voice/c_toilet_19.mp3"
+                          "voice": "audio/voice/c_toilet_19.mp3",
+                          "speaker": "Preacher"
                         }
                       ],
                       "else": [
@@ -17948,11 +17453,8 @@
                             {
                               "type": "message",
                               "text": "\"Read my kite against the Good Book. Chapter, verse, word. You got time.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_20.mp3"
+                              "voice": "audio/voice/c_toilet_20.mp3",
+                              "speaker": "Preacher"
                             }
                           ],
                           "else": [
@@ -17969,11 +17471,8 @@
                                 {
                                   "type": "message",
                                   "text": "\"Write what you need, son. Know what's in your way first, and what's under it. And a man can borrow a pencil, if he's friendly with the cart.\"",
-                                  "portrait": {
-                                    "image": "portraits/preacher.png",
-                                    "name": "Preacher"
-                                  },
-                                  "voice": "audio/voice/c_toilet_21.mp3"
+                                  "voice": "audio/voice/c_toilet_21.mp3",
+                                  "speaker": "Preacher"
                                 }
                               ],
                               "else": [
@@ -17990,11 +17489,8 @@
                                     {
                                       "type": "message",
                                       "text": "\"My answer's in numbers, same as before. Count careful.\"",
-                                      "portrait": {
-                                        "image": "portraits/preacher.png",
-                                        "name": "Preacher"
-                                      },
-                                      "voice": "audio/voice/c_toilet_22.mp3"
+                                      "voice": "audio/voice/c_toilet_22.mp3",
+                                      "speaker": "Preacher"
                                     }
                                   ],
                                   "else": [
@@ -18011,11 +17507,8 @@
                                         {
                                           "type": "message",
                                           "text": "\"Dunleavy looks away for a living, son. Find out what he's short of. Guards gossip in the showers like old women.\"",
-                                          "portrait": {
-                                            "image": "portraits/preacher.png",
-                                            "name": "Preacher"
-                                          },
-                                          "voice": "audio/voice/c_toilet_23.mp3"
+                                          "voice": "audio/voice/c_toilet_23.mp3",
+                                          "speaker": "Preacher"
                                         }
                                       ],
                                       "else": [
@@ -18032,11 +17525,8 @@
                                             {
                                               "type": "message",
                                               "text": "\"Birdie's patient. That camera's lazy. And you're the clever one, son.\"",
-                                              "portrait": {
-                                                "image": "portraits/preacher.png",
-                                                "name": "Preacher"
-                                              },
-                                              "voice": "audio/voice/c_toilet_24.mp3"
+                                              "voice": "audio/voice/c_toilet_24.mp3",
+                                              "speaker": "Preacher"
                                             }
                                           ],
                                           "else": [
@@ -18048,11 +17538,8 @@
                                                     {
                                                       "type": "message",
                                                       "text": "\"You got the sock? Then it's a matter of nerve, son. And me, flushing like a fool. And when you're down there: left. Always left.\"",
-                                                      "portrait": {
-                                                        "image": "portraits/preacher.png",
-                                                        "name": "Preacher"
-                                                      },
-                                                      "voice": "audio/voice/c_toilet_25.mp3"
+                                                      "voice": "audio/voice/c_toilet_25.mp3",
+                                                      "speaker": "Preacher"
                                                     }
                                                   ]
                                                 },
@@ -18063,11 +17550,8 @@
                                                     {
                                                       "type": "message",
                                                       "text": "\"I stoked that boiler house as a trusty, years back. They never shut the right side off. Too cheap, and too scared.\"",
-                                                      "portrait": {
-                                                        "image": "portraits/preacher.png",
-                                                        "name": "Preacher"
-                                                      },
-                                                      "voice": "audio/voice/c_toilet_26.mp3"
+                                                      "voice": "audio/voice/c_toilet_26.mp3",
+                                                      "speaker": "Preacher"
                                                     }
                                                   ]
                                                 }
@@ -18111,11 +17595,8 @@
                             {
                               "type": "message",
                               "text": "\"Built 1911, for the madhouse. Steam tunnels under everything, boiler house to the river. Bricked up the doors in '58 and forgot.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/cell_1.mp3"
+                              "voice": "audio/voice/cell_1.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         },
@@ -18126,11 +17607,8 @@
                             {
                               "type": "message",
                               "text": "\"My fourth year in here I got the mortar soft round that grille with a spoon and a lot of spit. Then they moved me next door. Somebody ought to use my hole, son.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/cell_2.mp3"
+                              "voice": "audio/voice/cell_2.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         }
@@ -18157,11 +17635,8 @@
                             {
                               "type": "message",
                               "text": "\"A man hurt my sister, son. I was quicker than the law. Thirty-one years, and I'd still be quicker.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_27.mp3"
+                              "voice": "audio/voice/c_toilet_27.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         },
@@ -18172,11 +17647,8 @@
                             {
                               "type": "message",
                               "text": "\"The Hole? They keep me here 'cause I keep walking out of everywhere else. On paper.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_28.mp3"
+                              "voice": "audio/voice/c_toilet_28.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         }
@@ -18198,11 +17670,8 @@
                     {
                       "type": "message",
                       "text": "\"My sister's boy. Six when they put me in. Flies his little machine like it's a kite now. Patient boy.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/c_toilet_29.mp3"
+                      "voice": "audio/voice/c_toilet_29.mp3",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -18231,11 +17700,8 @@
                             {
                               "type": "message",
                               "text": "\"Thirty-one years. I'm too old to crawl and too stubborn to die in here without winning something.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_30.mp3"
+                              "voice": "audio/voice/c_toilet_30.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         },
@@ -18246,11 +17712,8 @@
                             {
                               "type": "message",
                               "text": "\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\"",
-                              "portrait": {
-                                "image": "portraits/preacher.png",
-                                "name": "Preacher"
-                              },
-                              "voice": "audio/voice/c_toilet_31.mp3"
+                              "voice": "audio/voice/c_toilet_31.mp3",
+                              "speaker": "Preacher"
                             }
                           ]
                         }
@@ -18272,11 +17735,8 @@
                     {
                       "type": "message",
                       "text": "\"Go with God, and go quiet.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/c_toilet_32.mp3"
+                      "voice": "audio/voice/c_toilet_32.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 }
@@ -18786,11 +18246,7 @@
                   "type": "message",
                   "text": "\"Use the phone, son. Bail your bowl.\"",
                   "speaker": "Preacher",
-                  "voice": "audio/voice/wall_knock.mp3",
-                  "portrait": {
-                    "image": "portraits/preacher.png",
-                    "name": "Preacher"
-                  }
+                  "voice": "audio/voice/wall_knock.mp3"
                 }
               ]
             },
@@ -18826,11 +18282,7 @@
                       "type": "message",
                       "text": "\"...bowl...\"",
                       "speaker": "Preacher",
-                      "voice": "audio/voice/c_left_wall_2b.mp3",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
+                      "voice": "audio/voice/c_left_wall_2b.mp3"
                     }
                   ]
                 }
@@ -18988,19 +18440,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -19025,11 +18465,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -19095,19 +18531,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -19132,11 +18556,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -19202,19 +18622,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -19239,11 +18647,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -20178,11 +19582,7 @@
             {
               "type": "message",
               "text": "\"New man in D-14? Bail your bowl, son. Pipes carry. We'll talk proper.\"",
-              "speaker": "Preacher",
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "speaker": "Preacher"
             }
           ]
         },
@@ -20211,11 +19611,8 @@
                     {
                       "type": "message",
                       "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_1.mp3"
+                      "voice": "audio/voice/r_preacher_yard_1.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 },
@@ -20225,11 +19622,8 @@
                     {
                       "type": "message",
                       "text": "\"In there. Patient boy. Gets it from his uncle.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_2.mp3"
+                      "voice": "audio/voice/r_preacher_yard_2.mp3",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -20246,11 +19640,8 @@
                     {
                       "type": "message",
                       "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_3.mp3"
+                      "voice": "audio/voice/r_preacher_yard_3.mp3",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -20272,18 +19663,12 @@
                     {
                       "type": "message",
                       "text": "\"Every day's a nice day you're still breathing, son.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
+                      "speaker": "Preacher"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "speaker": "Preacher"
             }
           ]
         },
@@ -20301,11 +19686,8 @@
                     {
                       "type": "message",
                       "text": "\"That camera's got a lazy eye, son. Spend a minute watching it, you'll see.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_1.mp3"
+                      "voice": "audio/voice/r_preacher_yard_1.mp3",
+                      "speaker": "Preacher"
                     }
                   ]
                 },
@@ -20315,11 +19697,8 @@
                     {
                       "type": "message",
                       "text": "\"In there. Patient boy. Gets it from his uncle.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_2.mp3"
+                      "voice": "audio/voice/r_preacher_yard_2.mp3",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -20336,11 +19715,8 @@
                     {
                       "type": "message",
                       "text": "\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      },
-                      "voice": "audio/voice/r_preacher_yard_3.mp3"
+                      "voice": "audio/voice/r_preacher_yard_3.mp3",
+                      "speaker": "Preacher"
                     }
                   ],
                   "when": [
@@ -20362,18 +19738,12 @@
                     {
                       "type": "message",
                       "text": "\"Every day's a nice day you're still breathing, son.\"",
-                      "portrait": {
-                        "image": "portraits/preacher.png",
-                        "name": "Preacher"
-                      }
+                      "speaker": "Preacher"
                     }
                   ]
                 }
               ],
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "speaker": "Preacher"
             }
           ]
         },
@@ -20385,10 +19755,7 @@
             {
               "type": "message",
               "text": "\"Not at me, son. At the trees. And not while that thing's looking.\"",
-              "portrait": {
-                "image": "portraits/preacher.png",
-                "name": "Preacher"
-              }
+              "speaker": "Preacher"
             }
           ]
         }
@@ -20601,11 +19968,7 @@
             {
               "type": "message",
               "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             },
             {
               "type": "delay_then",
@@ -20614,11 +19977,7 @@
                 {
                   "type": "message",
                   "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
+                  "speaker": "Dunleavy"
                 }
               ]
             },
@@ -20655,11 +20014,7 @@
             {
               "type": "message",
               "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             },
             {
               "type": "delay_then",
@@ -20668,11 +20023,7 @@
                 {
                   "type": "message",
                   "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
+                  "speaker": "Dunleavy"
                 }
               ]
             },
@@ -20705,11 +20056,7 @@
             {
               "type": "message",
               "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             }
           ]
         },
@@ -20758,19 +20105,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -20795,11 +20130,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -20842,19 +20173,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -20879,11 +20198,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -20926,19 +20241,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -20963,11 +20266,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -22223,17 +21522,32 @@
                   "seconds": 6,
                   "effects": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Free",
+                      "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                      "epilogue": [
                         {
-                          "type": "flag_is",
-                          "flag": "called_abel",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "called_abel",
+                              "value": "true"
+                            }
+                          ],
+                          "text": "Abel Tate won something. So did I."
+                        },
                         {
-                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "called_abel",
+                              "value": "true"
+                            }
+                          ],
+                          "text": "Preacher won something. So did I."
+                        },
+                        {
                           "when": [
                             {
                               "type": "flag_is",
@@ -22241,140 +21555,30 @@
                               "value": "true"
                             }
                           ],
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ],
-                      "else": [
+                          "text": "Danny's letter went out in the morning mail."
+                        },
                         {
-                          "type": "conditional_effect",
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "letter_sent",
+                              "flag": "radio_returned",
                               "value": "true"
                             }
                           ],
-                          "then": [
+                          "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                        },
+                        {
+                          "when": [
                             {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
+                              "type": "flag_not",
+                              "flag": "radio_returned",
+                              "value": "true"
                             }
                           ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ]
+                          "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
                         }
-                      ]
+                      ],
+                      "image": "backgrounds/ending_marsh.webp"
                     }
                   ]
                 }
@@ -22470,17 +21674,32 @@
                   "seconds": 6,
                   "effects": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
+                      "type": "game_over",
+                      "result": "win",
+                      "title": "Free",
+                      "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                      "epilogue": [
                         {
-                          "type": "flag_is",
-                          "flag": "called_abel",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "called_abel",
+                              "value": "true"
+                            }
+                          ],
+                          "text": "Abel Tate won something. So did I."
+                        },
                         {
-                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "called_abel",
+                              "value": "true"
+                            }
+                          ],
+                          "text": "Preacher won something. So did I."
+                        },
+                        {
                           "when": [
                             {
                               "type": "flag_is",
@@ -22488,140 +21707,30 @@
                               "value": "true"
                             }
                           ],
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Abel Tate won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ],
-                      "else": [
+                          "text": "Danny's letter went out in the morning mail."
+                        },
                         {
-                          "type": "conditional_effect",
                           "when": [
                             {
                               "type": "flag_is",
-                              "flag": "letter_sent",
+                              "flag": "radio_returned",
                               "value": "true"
                             }
                           ],
-                          "then": [
+                          "text": "On D-tier, a tinny saxophone played Shoes through the night shift."
+                        },
+                        {
+                          "when": [
                             {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Danny's letter went out in the morning mail. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
+                              "type": "flag_not",
+                              "flag": "radio_returned",
+                              "value": "true"
                             }
                           ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "radio_returned",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "Free",
-                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years, Preacher won something. So did I. Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                  "image": "backgrounds/ending_marsh.webp"
-                                }
-                              ]
-                            }
-                          ]
+                          "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band."
                         }
-                      ]
+                      ],
+                      "image": "backgrounds/ending_marsh.webp"
                     }
                   ]
                 }
@@ -22722,11 +21831,7 @@
                       "type": "message",
                       "text": "\"Sleep tight, Mulvaney.\"",
                       "speaker": "Kroll",
-                      "voice": "audio/voice/c_vent_grille_23.mp3",
-                      "portrait": {
-                        "image": "portraits/kroll_night.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "voice": "audio/voice/c_vent_grille_23.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -23575,11 +22680,7 @@
                       "type": "message",
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -23595,11 +22696,7 @@
                       "type": "message",
                       "text": "\"Twenty stamps. Don't spend it all on soup.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_5.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_5.mp3"
                     }
                   ]
                 }
@@ -25184,19 +24281,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -25221,11 +24306,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -25291,19 +24372,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -25328,11 +24397,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -25398,19 +24463,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -25435,11 +24488,7 @@
                     {
                       "type": "message",
                       "text": "\"Clock's running.\"",
-                      "speaker": "Dunleavy",
-                      "portrait": {
-                        "image": "portraits/dunleavy.png",
-                        "name": "Officer Dunleavy"
-                      }
+                      "speaker": "Dunleavy"
                     }
                   ]
                 }
@@ -25890,11 +24939,7 @@
                       "type": "message",
                       "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_4.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_4.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -25910,11 +24955,7 @@
                       "type": "message",
                       "text": "\"Twenty stamps. Don't spend it all on soup.\"",
                       "speaker": "Shoes",
-                      "voice": "audio/voice/c_food_slot_5.mp3",
-                      "portrait": {
-                        "image": "portraits/shoes.png",
-                        "name": "Shoes"
-                      }
+                      "voice": "audio/voice/c_food_slot_5.mp3"
                     }
                   ]
                 }
@@ -26358,11 +25399,7 @@
             {
               "type": "message",
               "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             },
             {
               "type": "delay_then",
@@ -26371,11 +25408,7 @@
                 {
                   "type": "message",
                   "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
+                  "speaker": "Dunleavy"
                 }
               ]
             },
@@ -26412,11 +25445,7 @@
             {
               "type": "message",
               "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             },
             {
               "type": "delay_then",
@@ -26425,11 +25454,7 @@
                 {
                   "type": "message",
                   "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
-                  "speaker": "Dunleavy",
-                  "portrait": {
-                    "image": "portraits/dunleavy.png",
-                    "name": "Officer Dunleavy"
-                  }
+                  "speaker": "Dunleavy"
                 }
               ]
             },
@@ -26462,11 +25487,7 @@
             {
               "type": "message",
               "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
-              "speaker": "Kroll",
-              "portrait": {
-                "image": "portraits/kroll.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             }
           ]
         },
@@ -26515,19 +25536,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -26552,11 +25561,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -26599,19 +25604,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -26636,11 +25629,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -26683,19 +25672,7 @@
                     },
                     {
                       "type": "hide_object",
-                      "object": "shoes_body"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray_slot"
-                    },
-                    {
-                      "type": "hide_object",
                       "object": "shoes_face"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_body"
                     },
                     {
                       "type": "set_state",
@@ -26720,11 +25697,7 @@
                     {
                       "type": "message",
                       "text": "\"Two minutes. Wash, don't talk.\"",
-                      "speaker": "Kroll",
-                      "portrait": {
-                        "image": "portraits/kroll.png",
-                        "name": "Sgt. Kroll"
-                      }
+                      "speaker": "Kroll"
                     }
                   ]
                 }
@@ -26829,14 +25802,6 @@
               "object": "tray"
             },
             {
-              "type": "hide_object",
-              "object": "shoes_body"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray_slot"
-            },
-            {
               "type": "play_sound",
               "sound": "slot_clank"
             }
@@ -26845,10 +25810,6 @@
         {
           "type": "hide_object",
           "object": "shoes_face"
-        },
-        {
-          "type": "hide_object",
-          "object": "shoes_body"
         },
         {
           "type": "show_object",
@@ -26861,10 +25822,7 @@
         {
           "type": "message",
           "text": "\"Yard's open, D-14. You get an hour outside today, but only if you go now. Knock on the door if you want it.\"",
-          "portrait": {
-            "image": "portraits/dunleavy.png",
-            "name": "Officer Dunleavy"
-          },
+          "speaker": "Dunleavy",
           "voice": "audio/voice/c_yard_call_1.mp3"
         },
         {
@@ -27215,10 +26173,7 @@
             {
               "type": "message",
               "text": "\"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
-              "portrait": {
-                "image": "portraits/kroll_night.png",
-                "name": "Sgt. Kroll"
-              }
+              "speaker": "Kroll"
             }
           ],
           "else": [

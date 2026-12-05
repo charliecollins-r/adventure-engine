@@ -3514,6 +3514,17 @@
           "prompt": "[low, dry] Preacher's Bible, open at the first page. Genesis 1:3, with Preacher's pencil line under it: [reading slowly] \"And God said, Let there be light: and there was light.\""
         }
       ]
+    },
+    "c_shoes_face_radio": {
+      "text": "\"Here's your radio. Fixed.\"",
+      "file": "audio/voice/c_shoes_face_radio.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "c_shoes_face_radio_1",
+          "prompt": "[quiet, pleased with himself, holding it up to the slot] \"Here's your radio. Fixed.\""
+        }
+      ]
     }
   }
 }
