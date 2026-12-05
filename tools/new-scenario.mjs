@@ -4,7 +4,7 @@
 //
 //   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
 //                                    [--audience young|all] [--prompt "the builder's one-line ask"] [--hero "who the hero is"]
-//                                    [--pronouns he|she|they]
+//                                    [--pronouns he|she|they] [--voice "how the hero sounds"] [--speaker "Name=how they sound"]...
 //
 //   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
 //   --title       the title on the menu (default: the id in title case)
@@ -34,6 +34,11 @@
 //   --hero        who the hero is, written into the runbook's art and voice prompts (default: a young adventurer)
 //   --pronouns    he, she or they (the default): the hero's pronouns in every prompt, stage note and comment the
 //                 template writes ("they stand", "their arms"); match it to --hero
+//   --voice       how the hero sounds, for the runbook's voice steps (default: made from --hero's first words and
+//                 --audience: "the hero, a young adventurer of about twenty: warm and curious, quietly wry, ...")
+//   --speaker     "Name=how they sound", once per other character who speaks (lines with speaker "Name"): scripts/
+//                 lines.py's SPEAKERS lists them with the hero, and runbook.json gets a voice step for each (the
+//                 generator refuses a speaker with no step; make.py check runs advkit.runbook --coverage)
 //   --template plain      (the default) the JSON, design doc and manifest entry only
 //   --out-dir     where the scenario folder goes (default: scenarios/). The manifest is updated only if <dir> has a
 //                 manifest.json (scenarios/ does); use a scratch dir to try the tool without touching the repo.
@@ -47,13 +52,13 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they]';
+const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they] [--voice "..."] [--speaker "Name=voice"]...';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (k) => args.includes(k);
 if (flag('-h') || flag('--help')) { console.log(USAGE); process.exit(0); }
-const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero', '--pronouns']);
+const valued = new Set(['--title', '--out-dir', '--template', '--audience', '--prompt', '--hero', '--pronouns', '--voice', '--speaker']);
 const id = args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
 if (!id) { console.error(USAGE); process.exit(1); }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) { console.error(`bad id "${id}": use lower case, digits and hyphens (the-haunted-lighthouse)`); process.exit(1); }
@@ -75,9 +80,19 @@ const pronouns = opt('--pronouns') || 'they';
 if (!PRONOUNS[pronouns]) { console.error(`unknown --pronouns "${pronouns}": he, she or they`); process.exit(1); }
 const PR = { ...PRONOUNS[pronouns], His: PRONOUNS[pronouns].his[0].toUpperCase() + PRONOUNS[pronouns].his.slice(1) };
 const vb = (one, many) => (pronouns === 'they' ? many : one);
-const heroVoice = audience === 'young'
-  ? 'the hero, a bright, curious child of about eight, warm and playful'
-  : `the hero, a young adult, warm and curious, quietly wry, speaking to ${PR.himself}`;
+// the hero's voice for the runbook's voice steps: --voice, else who --hero says the hero is (its first words, before the
+// clothes) in the tone the audience wants
+const heroWho = hero.split(/,|;| with | wearing | in a | in an /)[0].trim();
+const heroVoice = opt('--voice') || (audience === 'young'
+  ? `the hero, ${heroWho}: bright, warm and playful, clear enough for a young child to follow`
+  : `the hero, ${heroWho}: warm and curious, quietly wry, speaking to ${PR.himself}`);
+// every other character who speaks: --speaker "Name=voice", once each (their lines carry speaker "Name")
+const speakers = args.flatMap((a, i) => (a === '--speaker' && args[i + 1] ? [args[i + 1]] : [])).map((x) => {
+  const k = x.indexOf('=');
+  if (k <= 0 || !x.slice(k + 1).trim()) { console.error(`--speaker "${x}": give it as "Name=how they sound"`); process.exit(1); }
+  return { name: x.slice(0, k).trim(), voice: x.slice(k + 1).trim() };
+});
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const outRoot = path.resolve(opt('--out-dir') || path.join(ROOT, 'scenarios'));
 const dir = path.join(outRoot, id);
 if (fs.existsSync(dir) && fs.readdirSync(dir).length && !flag('--force')) {
@@ -285,6 +300,12 @@ DOOR_OPENS = ${JSON.stringify(PAYOFF[1][1])}
 WIN_LINE = ${JSON.stringify(WIN_LINE)}
 
 STANDIN = dict(OPENING + [('drawer_key', DRAWER_KEY), ('door_opens', DOOR_OPENS), ('win', WIN_LINE)])
+
+# Everyone who speaks, by the \`speaker\` their lines carry ("hero": the hero's lines, which carry none), and how they
+# sound. runbook.json needs a voice step for each (its "speaker"; build_scenario.py refuses one without), and
+# make.py check lists any speaker with silent lines and no step (tools/advkit/runbook.py --coverage). Add a character
+# here and a step there together.
+SPEAKERS = ${pyDict(Object.fromEntries([['hero', heroVoice], ...speakers.map((s) => [s.name, s.voice])]), 0)}
 `);
 
   write('scripts/build_scenario.py', `#!/usr/bin/env python3
@@ -306,7 +327,7 @@ ${ENGINE}
 import json
 from advkit.scenario import *
 from advkit import voice as voicekit, floors, walk
-from lines import OPENING, DRAWER_KEY, DOOR_OPENS, WIN_LINE, STANDIN, STANDIN_DIR
+from lines import OPENING, DRAWER_KEY, DOOR_OPENS, WIN_LINE, STANDIN, STANDIN_DIR, SPEAKERS
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
 
@@ -345,8 +366,14 @@ def AFTER_SAID(line, *effects):
     return THEN(line, *effects, voices=VOICES)
 
 def check_runbook_lines():
-    """scripts/runbook.json's hero_voice step must ask for exactly lines.py's words (until it is done)."""
+    """scripts/runbook.json's hero_voice step must ask for exactly lines.py's words (until it is done), and every
+    speaker in lines.py's SPEAKERS must have a voice step (its "speaker"; the hero's: hero_voice)."""
     rb = json.load(open(os.path.join(HERE, 'runbook.json'), encoding='utf-8'))
+    voiced = {s.get('speaker') or 'hero' for s in rb['steps'] if s.get('kind') in ('voice', 'unvoiced')}
+    missing = [n for n in SPEAKERS if n not in voiced]
+    if missing:
+        sys.exit(f'runbook.json has no voice step for {", ".join(missing)} (lines.py SPEAKERS): add one '
+                 '({"kind": "unvoiced", "speaker": <name>, "voice": <how they sound>, ...}) with the character')
     st = next((s for s in rb['steps'] if s['id'] == 'hero_voice'), None)
     if st is None or (st.get('done_when') and have(st['done_when'])):
         return
@@ -743,6 +770,8 @@ def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-scenario.mjs', JSON])
+    # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])
     if strict:
         with tempfile.TemporaryDirectory() as tmp:
             t = os.path.join(tmp, 'scenario.json')
@@ -1006,9 +1035,14 @@ opencv-python-headless>=4.8
     }, {
       id: 'other_lines', kind: 'unvoiced', title: 'The hero\'s other lines',
       why: 'Every line on the winning route should be heard in a voiced game.',
-      voice: heroVoice, model: 'Eleven v4', scenario: 'scenario.json', default_cue: 'curious, matter-of-fact', batch: 'hero_v2',
+      speaker: 'hero', voice: heroVoice, model: 'Eleven v4', scenario: 'scenario.json', default_cue: 'curious, matter-of-fact', batch: 'hero_v2',
       result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario).',
-    }],
+    }, ...speakers.map((s) => ({
+      id: `voice_${slug(s.name)}`, kind: 'unvoiced', speaker: s.name, title: `${s.name}'s voice`,
+      why: `${s.name} speaks; every line of theirs should be heard (lines with speaker "${s.name}"). The step drops out while they have no silent line.`,
+      voice: `${s.name}: ${s.voice}`, model: 'Eleven v4', scenario: 'scenario.json', default_cue: 'in character', batch: `${slug(s.name)}_v1`,
+      result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario).',
+    }))],
   }, null, 2) + '\n');
 
   write('scripts/playthrough/route.json', JSON.stringify([

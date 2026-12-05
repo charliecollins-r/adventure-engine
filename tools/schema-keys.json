@@ -526,7 +526,8 @@
         "scale",
         "talk",
         "talk_overlay",
-        "walk"
+        "walk",
+        "walk_stride"
       ],
       "unread": []
     },

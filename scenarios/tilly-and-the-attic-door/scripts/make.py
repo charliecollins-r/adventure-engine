@@ -87,6 +87,8 @@ def check():
     run(['node', 'tools/preview-hotspots.mjs', JSON, 'attic', '--check', '--mask',
          f'{REL}/backgrounds/floor_masks/attic.png', '--clean', '--ghosts', '--out',
          os.path.join(tempfile.gettempdir(), 'tilly-attic-floor.png')])
+    # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', 'scripts/runbook.json'], cwd=SCN)
 
 def readme_lists_every_script():
     """scripts/README.md's table must name every script in this folder (playthrough/ too) and every
@@ -155,6 +157,8 @@ def play(out=None):
     pt = f'{REL}/scripts/playthrough'
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), f'{pt}/route.json'])
     run(['node', f'{pt}/tour.cjs', os.path.join(out, 'tour')])
+    # every footstep against the walk frame on screen: exit 1 if one lands off a plant frame (0 or columns/2)
+    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'attic', os.path.join(out, 'footsteps')])
     run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
     run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     print(f'\n  playthrough written to {out}')

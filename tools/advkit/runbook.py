@@ -52,6 +52,18 @@ room's pixel size exactly" (a picture painted on another pixel size is refused a
 A step can opt out with "pixel_grid": false.
 
 Python: build(spec_path) -> (spec, steps); render_md / render_html / cards(steps). Needs Pillow (masks, refs).
+
+Coverage: coverage(scenario, runbook) lists what the generator declares that is still a stand-in (or missing) and that
+no step asks the owner for: an item with no icon picture of its own, a play_pose sprite, a speaker with lines but no
+voice step, a room still on a stand-in painting. A thing is real when its file exists and is not a stand-in (a path
+with "standin" or "placeholder" in it). A step owns a thing when its "covers" names it ("item:<id>", "pose:<object>",
+"voice:<speaker>", "painting:<view>"; "voice:hero" for the hero's lines), or when the step's text names it: the
+item's id or icon path, the pose object's id or file, the view's id or painting path; a voice step owns the hero's
+lines unless it has a "speaker" (then that speaker's), and also any speaker whose lines it lists or whose name its
+title or voice gives. Done steps count (the asset arrived; wiring it in is the agent's). A "voice" step can name its
+`speaker`; an "unvoiced" step with a `speaker` gathers only that speaker's lines (the hero: no `speaker`).
+
+    python3 tools/advkit/runbook.py --coverage scripts/runbook.json [scenario.json] [--strict]   # exit 1 under --strict
 """
 import base64
 import html
@@ -62,7 +74,7 @@ import re
 import sys
 
 __all__ = ["load", "make_assets", "open_steps", "pixel_grid", "step_prompt", "unvoiced_lines", "voice_lines", "render_md", "render_html", "cards",
-           "build", "magenta_mask"]
+           "build", "magenta_mask", "coverage", "format_coverage"]
 
 MAGENTA = (255, 0, 255)
 
@@ -125,10 +137,14 @@ def make_assets(spec, steps=None, log=print):
 
 
 def open_steps(spec):
-    """The steps still to do: not marked done, and whose done_when file doesn't exist yet."""
+    """The steps still to do: not marked done, whose done_when file doesn't exist yet, and (kind "unvoiced") with a
+    line left to record."""
     out = []
     for st in spec.get("steps", []):
         if st.get("done") or (st.get("done_when") and os.path.exists(_p(spec, st["done_when"]))):
+            continue
+        if st.get("kind") == "unvoiced" and os.path.exists(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json")))) \
+                and not voice_lines(spec, st):
             continue
         out.append(st)
     return out
@@ -171,11 +187,12 @@ def _slug(text, words=4):
     return "_".join(w) or "line"
 
 
-def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, reworded=True):
+def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, reworded=True, speaker=None):
     """Every unique spoken text in `scenario` (a dict or a path) with no recording: no `voice` of its own and not in
     `voices` (voices.json: text -> clip; read beside the scenario when None). With `reworded` (the default), also
     every line whose `voice` was recorded for other words (advkit.voice.report's "reworded": it says the old words,
-    so it needs a new take too). In the order the scenario has them.
+    so it needs a new take too). In the order the scenario has them. `speaker`: only that speaker's lines (a message's
+    `speaker`; "hero" for the lines with none, or with the hero's own `character.name`); None: every line.
     Returns [{"clip", "cue", "text"}] with a clip name made from the first words (made unique)."""
     from advkit.voice import _lines, stale
     root = None
@@ -193,6 +210,8 @@ def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, 
     for tk, vk, n in found:
         if n.get(vk) and isinstance(n.get(tk), str) and n[tk] not in redo:
             voiced.add(n[tk])
+    if speaker is not None:
+        found = [(tk, vk, n) for tk, vk, n in found if _speaker_of(n, scenario) == speaker]
     for tk, vk, n in found:
         t = n.get(tk)
         if (not isinstance(t, str) or not t.strip() or t in seen or t in skip or t in voiced
@@ -208,12 +227,19 @@ def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, 
     return out
 
 
+def _speaker_of(node, scenario):
+    """Who says a line: its `speaker`, or "hero" (no speaker, or the hero's own character.name)."""
+    sp = node.get("speaker")
+    return "hero" if not sp or sp == ((scenario or {}).get("character") or {}).get("name") else sp
+
+
 def voice_lines(spec, st):
-    """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines."""
+    """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines (only its `speaker`'s,
+    "hero" for the hero's, when it names one)."""
     if st.get("kind") == "unvoiced":
         return unvoiced_lines(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json"))),
                               skip=st.get("skip", ()), cues=st.get("cues"), default_cue=st.get("default_cue"),
-                              reworded=st.get("reworded", True))
+                              reworded=st.get("reworded", True), speaker=st.get("speaker"))
     return st.get("lines", [])
 
 
@@ -373,6 +399,111 @@ def cards(spec, steps):
     return out
 
 
+# ── coverage: what still needs the owner, and has no step ───────────────────────────────────────────────────────
+STANDIN_MARKS = ("standin", "placeholder")
+
+
+def _real(root, rel):
+    """A committed real asset: the file exists and its path is not a stand-in's."""
+    return bool(rel) and isinstance(rel, str) and not any(m in rel.lower() for m in STANDIN_MARKS) \
+        and os.path.exists(os.path.join(root, rel))
+
+
+def _pose_objects(scenario):
+    out, seen = [], set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("type") == "play_pose":
+                for o in [x.get("object")] + [s.get("object") for s in x.get("steps") or [] if isinstance(s, dict)]:
+                    if o and o not in seen:
+                        seen.add(o)
+                        out.append(o)
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk([scenario.get("objects"), scenario.get("views"), scenario.get("items"), scenario.get("combinations"),
+          scenario.get("events"), scenario.get("setting")])
+    return out
+
+
+def coverage(scenario, runbook):
+    """What the generator declares that is still a stand-in (or missing) and no runbook step owns (see the module
+    docstring). `scenario`: a dict or a path; `runbook`: a declaration dict (load()) or its path. Returns
+    [{"kind": "icon"|"pose"|"voice"|"painting", "id", "what", "covers"}] in that order; "covers" is the key a step can
+    name to own it."""
+    from advkit.voice import _lines
+    spec = load(runbook) if isinstance(runbook, str) else runbook
+    root = spec["root"]
+    if isinstance(scenario, str):
+        with open(scenario, encoding="utf-8") as f:
+            scenario = json.load(f)
+    steps = spec.get("steps", [])
+    text = [json.dumps({k: v for k, v in st.items() if k != "covers"}, ensure_ascii=False).lower() for st in steps]
+    covers = [set(st.get("covers") or []) for st in steps]
+
+    def owned(key, *names):
+        names = [n.lower() for n in names if n]
+        return any(key in c for c in covers) or any(any(n in tx for n in names) for tx in text)
+
+    gaps = []
+    for it in scenario.get("items") or []:
+        icon = it.get("icon_file")
+        if _real(root, icon) or owned(f"item:{it['id']}", it["id"], icon):
+            continue
+        gaps.append({"kind": "icon", "id": it["id"], "covers": f"item:{it['id']}",
+                     "what": f"item {it['id']} ({it.get('name', '')}): " + (f"icon {icon} is a stand-in or missing" if icon else "no icon picture (a built-in icon)")})
+    objs = {o["id"]: o for o in scenario.get("objects") or []}
+    for oid in _pose_objects(scenario):
+        f = ((objs.get(oid) or {}).get("sprite") or {}).get("file")
+        if _real(root, f) or owned(f"pose:{oid}", oid, f):
+            continue
+        gaps.append({"kind": "pose", "id": oid, "covers": f"pose:{oid}",
+                     "what": f"pose {oid}: " + (f"sprite {f} is a stand-in or missing" if f else "no sprite")})
+    # speakers: every line, by who says it; a speaker with an unrecorded line needs a voice step
+    lines = {}
+    for tk, vk, n in _lines(scenario, []):
+        if isinstance(n.get(tk), str) and n[tk].strip():
+            sp = _speaker_of(n, scenario)
+            lines.setdefault(sp, []).append((n[tk], n.get(vk)))
+    for sp, ls in lines.items():
+        silent = [t for t, v in ls if not _real(root, v)]
+        if not silent:
+            continue
+        texts = {t.lower() for t, _ in ls}
+        hit = False
+        for st, c in zip(steps, covers):
+            if st.get("kind") not in ("voice", "unvoiced"):
+                continue
+            who = st.get("speaker") or "hero"
+            listed = {str(l.get("text", "")).lower() for l in st.get("lines") or []}
+            named = sp != "hero" and any(sp.lower() in str(st.get(k, "")).lower() for k in ("title", "voice", "id"))
+            if f"voice:{sp}" in c or who == sp or (listed & texts) or named:
+                hit = True
+                break
+        if not hit:
+            gaps.append({"kind": "voice", "id": sp, "covers": f"voice:{sp}",
+                         "what": f"{'the hero' if sp == 'hero' else sp}: {len(silent)} of {len(ls)} line(s) unrecorded and no voice step"})
+    for v in scenario.get("views") or []:
+        bg = v.get("background_file") or v.get("background")
+        if not bg or _real(root, bg) or owned(f"painting:{v['id']}", f"backgrounds/{v['id']}.", bg):
+            continue
+        gaps.append({"kind": "painting", "id": v["id"], "covers": f"painting:{v['id']}",
+                     "what": f"view {v['id']}: painting {bg} is a stand-in or missing"})
+    return gaps
+
+
+def format_coverage(gaps):
+    if not gaps:
+        return "runbook coverage: every stand-in, silent speaker, icon and pose has an owner step or a real asset"
+    out = [f"runbook coverage: {len(gaps)} thing(s) with no owner step and no real asset (add a step to "
+           "scripts/runbook.json, or name them in a step's \"covers\"):"]
+    out += [f"  {g['kind']}: {g['what']}  [covers: {g['covers']}]" for g in gaps]
+    return "\n".join(out)
+
+
 def build(spec_path, md=None, html_out=None, cards_out=None, log=print):
     """Load the declaration, make its masks and references, and write what was asked. Returns (spec, open steps)."""
     spec = load(spec_path)
@@ -402,6 +533,13 @@ def main(argv):
         print(__doc__)
         return 2
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    if argv[1] == "--coverage":
+        spec = load(argv[2])
+        rest = [a for a in argv[3:] if not a.startswith("--")]
+        scn = rest[0] if rest else _p(spec, spec.get("scenario", "scenario.json"))
+        gaps = coverage(scn, spec)
+        print(format_coverage(gaps))
+        return 1 if gaps and "--strict" in argv else 0
     build(argv[1], md=opt("--md"), html_out=opt("--html"), cards_out=opt("--cards"))
     return 0
 

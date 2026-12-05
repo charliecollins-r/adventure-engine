@@ -145,5 +145,56 @@ class Runbook(unittest.TestCase):
         self.assertIn("320 x 200 game pixels", R.step_prompt(spec, st))
 
 
+
+class Coverage(unittest.TestCase):
+    """coverage(): what is still a stand-in and has no owner step."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        scn = scene(self.root)
+        os.makedirs(os.path.join(self.root, "items"))
+        Image.new("RGB", (8, 8)).save(os.path.join(self.root, "items", "key.png"))
+        scn["items"] = [{"id": "key", "name": "Key", "icon": "key", "icon_file": "items/key.png"},
+                        {"id": "rope", "name": "Rope", "icon": "rope"}]
+        scn["views"].append({"id": "cellar", "background_file": "backgrounds/standin/cellar.png", "objects": []})
+        scn["objects"].append(obj("pose_reach", "Reach", "", 0, 0, 10, 10, []))
+        scn["objects"][-1]["sprite"] = {"file": "sprites/standin/reach.png"}
+        scn["objects"][0]["interactions"].append(I("use_item", [M("Gull!", speaker="Gull"), {"type": "play_pose", "object": "pose_reach", "seconds": 1}], item="key"))
+        self.scn = scn
+        self.spec = {"root": self.root, "steps": []}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def kinds(self, steps):
+        return sorted((g["kind"], g["id"]) for g in R.coverage(self.scn, dict(self.spec, steps=steps)))
+
+    def test_lists_what_has_no_owner(self):
+        # the key has a real icon and the room a real painting: only the rest is listed
+        self.assertEqual(self.kinds([]), [("icon", "rope"), ("painting", "cellar"), ("pose", "pose_reach"),
+                                          ("voice", "Gull"), ("voice", "hero")])
+        self.assertIn("covers: item:rope", R.format_coverage(R.coverage(self.scn, self.spec)))
+
+    def test_steps_own_by_text_speaker_or_covers(self):
+        steps = [{"id": "icon_rope", "title": "The rope's icon", "prompt": "x"},              # the item id in its text
+                 {"id": "cellar_painting", "prompt": "x", "done_when": "backgrounds/cellar.webp"},
+                 {"id": "reach", "prompt": "x", "covers": ["pose:pose_reach"]},           # named in covers
+                 {"id": "lines", "kind": "unvoiced", "voice": "the hero"}]                # no speaker: the hero's
+        self.assertEqual(self.kinds(steps), [("voice", "Gull")])
+        steps.append({"id": "gull", "kind": "unvoiced", "speaker": "Gull", "voice": "a raspy gull"})
+        self.assertEqual(self.kinds(steps), [])
+        self.assertEqual(R.format_coverage([])[:17], "runbook coverage:")
+
+    def test_unvoiced_speaker_filter_and_empty_steps_drop_out(self):
+        json.dump(self.scn, open(os.path.join(self.root, "scenario.json"), "w"))
+        texts = lambda sp: [l["text"] for l in R.unvoiced_lines(os.path.join(self.root, "scenario.json"), speaker=sp)]
+        self.assertEqual(texts("Gull"), ["Gull!"])
+        self.assertNotIn("Gull!", texts("hero"))
+        self.assertIn("Locked tight.", texts("hero"))
+        spec = {"root": self.root, "steps": [{"id": "g", "kind": "unvoiced", "speaker": "Gull", "voice": "v"},
+                                             {"id": "nobody", "kind": "unvoiced", "speaker": "Crab", "voice": "v"}]}
+        self.assertEqual([s["id"] for s in R.open_steps(spec)], ["g"])                # no line left: not an ask
+
+
 if __name__ == "__main__":
     unittest.main()
