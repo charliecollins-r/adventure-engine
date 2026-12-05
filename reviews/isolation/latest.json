@@ -584,7 +584,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done (Dec 5 2026): tools/softlock-search.mjs has an exact partial-order reduction, on by default. Each move's reads and writes are recorded as the engine runs it. In a state first reached by move b, a move that commutes with b is not run again: its result is read off the sibling. Only the running is skipped, never an edge, so the output is the plain search's line for line. tools/test/softlock-search-por.test.mjs checks this, and --check-por re-ran all 524,748 skipped moves on drop day → win, every one landing where its sibling said. On the current scenario.json it skips 52-57% of moves in every segment. Same load: plan sent → shower-day night took 2,719 s against 3,471 s with --no-por (-22%); drop day → win took 30.7 s against 47.5 s (-35%). The answers matched --no-por and the original tool exactly: 2,534,944 and 56,385 states, 0 soft-locked, 14- and 20-step wins. Sleep sets keep every state, so state counts don't drop. The clock quotient can't be done exactly (bisimulation, Dec 4). The scenario has grown since Dec 4, and the first three segments now pass the 3 M cap. That is not caused by the tool: they need a higher --max or a shortcut between, which is the Isolation owner's call. Found and fixed along the way: events used to share one fired-record across the whole search, so a one_shot event fired in the first branch only. Events are now part of the state."
         },
         {
           "title": "A tour stop that misses its state must fail",

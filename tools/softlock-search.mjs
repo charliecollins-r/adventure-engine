@@ -33,7 +33,8 @@
  *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
  *                      last one to --goal (default win). Every segment is its own child process with this one's heap
  *                      (node --max-old-space-size=…) and the other options (--views, --exclude, --max, --ignore-meters,
- *                      --no-layers, --no-fold, --no-inline). Prints one table; exits 1 if any segment soft-locks or can't reach its goal.
+ *                      --no-layers, --no-fold, --no-inline, --no-retire, --no-por, --check-por). Prints one table; exits 1 if any
+ *                      segment soft-locks or can't reach its goal.
  *   --order <list>     With --milestones: the shortcuts in play order, e.g. "start,2,1,0" ("start" is the scenario's
  *                      start; a shortcut with no effects is the start too). Default: ordered by progress (a shortcut
  *                      whose state already holds more of the others' facts comes later), with the start first.
@@ -49,6 +50,9 @@
  *   --no-fold          Keep first-time flags in the state (see "Exact reductions" below)
  *   --no-inline        Keep open dialogues and keypads as states (see "Exact reductions" below)
  *   --no-retire        Keep retired variables in the state (see "Exact reductions" below)
+ *   --no-por           Run every move from every state (see "Partial-order reduction" below)
+ *   --check-por        Run the moves the reduction would skip too, and stop if one lands anywhere but where its commuting
+ *                      sibling said (a self-test of the reduction: slower than --no-por)
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -57,6 +61,11 @@
  * change whether the goal is reachable, so it is dropped from the state and those
  * actions are skipped. Deaths (game_over) are terminal and reported separately;
  * they are not soft-locks.
+ *
+ * Events (scenario.events) run after every move, as in the game. Whether each has fired (one_shot) and whether its
+ * trigger held after the last move are part of the state, and an event that changes what counts or ends the game (an
+ * alarm) makes what its trigger reads count too. (Before Dec 5 2026 every engine the search made shared one record of
+ * fired events, so a one_shot event fired in the first branch that reached it and never in any other.)
  *
  * Puzzle widgets (open_widget): while one is open the search tries the correct code, one
  * wrong code, and closing it. The search knows every solution, so it can't tell whether a
@@ -90,6 +99,18 @@
  * deaths either way). tools/test/softlock-search-reductions.test.mjs checks the answers match with them off.
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
  * same switches.
+ *
+ * Partial-order reduction (on by default; --no-por switches it off): most moves in a room touch different things (take
+ * the spoon, read the kite: either order lands in the same state), and most clicks change nothing at all, so the plain
+ * search runs each such move again in every state its siblings lead to. While a move runs, the engine's reads and writes
+ * of the tracked state are recorded. In a state s first reached by move b from p, a move x that commutes with b at p
+ * (neither writes what the other reads or writes, and neither changes the room, a dialogue, an event, a guard or a
+ * meter) is not run: s·x is p·x·b, which the search already has (b from p·x), or s itself if x changed nothing at p.
+ * Only the running is skipped, never an edge, so the states, edges, soft-locks, deaths and shortest win are exactly the
+ * plain search's: the output is the same line for line (tools/test/softlock-search-por.test.mjs checks it, and
+ * --check-por runs every skipped move to prove it on a real scenario). The state count doesn't drop (sleep sets keep
+ * every state); the time does: on Isolation's drop day → win segment it skips 54% of the moves and the search takes 35%
+ * less time. Off when meters are on (every move changes them; --ignore-meters lets moves commute).
  *
  * Memory: a state is stored as a few dozen bytes (each tracked variable as a small number, items and visibilities
  * as bit sets) in byte arenas with their own hash index; the graph is kept as typed arrays (parent, distance, edges).
@@ -346,6 +367,10 @@ for (const o of scenario.objects) if (scopeObjs.has(o.id)) {
 for (const it of scenario.items) if (it.examine?.length) addGroup('#' + it.id, it.examine, ['item:' + it.id]);
 // setting.actions (hold your breath, squeeze the lung-sac): buttons the player can press anywhere they are shown
 for (const a of scenario.setting.actions || []) { const r = new Set(), w = new Set(); condReads(a.when, r); effRW(a.effects, r, w); groups.set('!' + a.id, { r, w }); }
+// events (scenario.events): the engine runs them after every move, so one that changes what counts (or ends the game:
+// an alarm that kills) makes what its trigger reads count too. Not an action the player takes ('@' groups).
+const EVENTS = (scenario.events || []).filter((ev) => ev && ev.id && ev.trigger && typeof ev.trigger.type === 'string');
+for (const ev of EVENTS) { const r = new Set(), w = new Set(); condReads([ev.trigger], r); effRW(ev.effects, r, w); groups.set('@' + ev.id, { r, w }); }
 // meters are always part of the state (every move can cost them, and running out ends the game)
 if (ignoreMeters) for (const m of scenario.meters || []) { m.cost_per_move = 0; m.on_empty = []; }
 const METERS = ignoreMeters ? [] : (scenario.meters || []).map((m) => m.id);
@@ -384,7 +409,7 @@ while (grew) {
   grew = false;
   for (const [k, g] of groups) {
     if (relevant.has(k)) continue;
-    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:'))) {
+    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && k[0] === '@'))) {
       relevant.add(k); grew = true;
       for (const x of g.r) cone.add(x);
     }
@@ -535,7 +560,7 @@ if (!args.includes('--no-fold')) {
     console.log(`folded ${FOLDED.size} first-time flags (warnings and first lines; the search starts as if each was already said): ${[...FOLDED.keys()].join(', ')}`);
   }
 }
-console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} object states, ${coneItems.size} items, ${coneVis.length} visibilities; ${relevant.size}/${groups.size} interaction groups relevant`);
+console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} object states, ${coneItems.size} items, ${coneVis.length} visibilities; ${relevant.size}/${groups.size} interaction and event groups relevant`);
 
 // ---- compact state <-> engine ------------------------------------------
 // delayed effects (a line coming back, a guard catching you) happen in the same step; no patrols; a cutscene's `then`
@@ -813,6 +838,10 @@ const coneItemList = [...coneItems].sort();
 const coneItemBit = new Map(coneItemList.map((it, i) => [it, i]));
 const VIS_BYTES = (coneVis.length + 7) >> 3, INV_BYTES = (coneItemList.length + 7) >> 3;
 const dlgObjects = [];
+// events that count (see the cone): whether each has fired (one_shot) and whether its trigger held after the last move
+// (an event runs when its trigger has just become true) are part of the state, two bits each. The engine keeps these in
+// two Sets on itself; every engine the search makes gets its own, so no move sees another branch's events.
+const EV_REL = EVENTS.filter((ev) => relevant.has('@' + ev.id)), EV_BYTES = (EV_REL.length + 3) >> 2;
 viewI.id(''); widgetI.id(0); solvedI.id('');
 
 const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
@@ -825,11 +854,11 @@ function encodeTo(e, buf, t) {
   put(viewI.id(e._currentViewId));
   // the previous view only matters where the game shows a Back button (close-ups with a back_label)
   put(viewI.id((VIEWBACK.has(e._currentViewId) && e.viewHistory.at(-1)) || ''));
-  if (t && Object.getPrototypeOf(e.flags) === t.flags) {
+  if (t && (Object.getPrototypeOf(e.flags) === t.flags || Object.getPrototypeOf(e.flags) === t.flagsP)) {
     fcodes.set(t.fc);
     for (const k of Object.keys(e.flags)) { const i = coneFlagIdx.get(k); if (i !== undefined) fcodes[i] = flagI[i].id(e.flags[k]); }
   } else for (let i = 0; i < coneFlags.length; i++) fcodes[i] = flagI[i].id(e.flags[coneFlags[i]]);
-  if (t && Object.getPrototypeOf(e.objectStates) === t.objectStates) {
+  if (t && (Object.getPrototypeOf(e.objectStates) === t.objectStates || Object.getPrototypeOf(e.objectStates) === t.statesP)) {
     scodes.set(t.sc);
     for (const k of Object.keys(e.objectStates)) { const i = coneStateIdx.get(k); if (i !== undefined) scodes[i] = stateI[i].id(e.objectStates[k]); }
   } else for (let i = 0; i < coneStates.length; i++) scodes[i] = stateI[i].id(e.objectStates[coneStates[i]]);
@@ -850,6 +879,12 @@ function encodeTo(e, buf, t) {
   put(widgetI.id(e._activeWidgetId || 0));
   put(solvedI.id(Object.keys(e.solvedWidgets || {}).filter(k => e.solvedWidgets[k]).sort().join('\n')));
   for (let i = 0; i < METERS.length; i++) put(meterI[i].id(e.meterValues?.[METERS[i]] ?? 0));
+  for (let b = 0; b < EV_BYTES; b++) buf[p + b] = 0;
+  for (let i = 0; i < EV_REL.length; i++) {
+    if (e.eventsFired.has(EV_REL[i].id)) buf[p + (i >> 2)] |= 1 << ((i & 3) * 2);
+    if (e.eventsActive.has(EV_REL[i].id)) buf[p + (i >> 2)] |= 2 << ((i & 3) * 2);
+  }
+  p += EV_BYTES;
   return p;
 }
 function unpackBytes(bytes, p0) {
@@ -864,29 +899,127 @@ function unpackBytes(bytes, p0) {
   const aw = widgetI.vals[get()];
   const solvedStr = solvedI.vals[get()]; const solved = solvedStr ? solvedStr.split('\n') : [];
   const meters = METERS.map((_, i) => meterI[i].vals[get()]);
-  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc };
+  const ev = EV_REL.map((_, i) => (bytes[p + (i >> 2)] >> ((i & 3) * 2)) & 3);
+  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev };
 }
+// ---- partial-order reduction: what a move reads and writes -----------------------------------------------------------
+// Most moves in a room touch different things: the player can take the spoon, then read the kite, or read the kite,
+// then take the spoon, and land in the same state either way; most clicks (a Look, a door that's locked) change
+// nothing at all. The plain search runs every move from every state, so it runs each such move again in every state
+// its siblings lead to. Under the reduction, while a move runs, the engine reads and writes the state through
+// recorders: which tracked flags, object states, visibilities and items it read (a has_item asks about one item; a
+// filter over the whole inventory reads them all) and which it wrote. Two moves x and b from a state p commute when
+// neither writes anything the other reads or writes, and neither changes the room, the Back target, a dialogue, a
+// keypad, an event, a guard of a retired variable, or the meters (those count as read by every move). The engine is a
+// function of what it reads, so then x run after b reads the same values and does the same thing, and b after x too:
+// p·b·x = p·x·b. So in state s = p·b (b the move that first reached s), a move x that commutes with b at p is not run
+// again: its result is read off the sibling q = p·x, whose own move b already led to p·x·b (if x changed nothing at p,
+// x changes nothing at s either). The record of x (what it read and wrote) goes with s, so s's own children can skip it
+// too. Only the running is skipped: every edge is still there, every state is found from the same move as in a plain
+// search, so the states, soft-locks, deaths, distances and the shortest win are exactly those of a plain search
+// (a move whose sibling result isn't known yet, or that would find a state by a shorter way, simply runs).
+// --no-por runs every move; --check-por runs the skipped moves too and stops if one lands anywhere else.
+const POR = !args.includes('--no-por') && !METERS.length;   // meters change on every move: nothing would commute
+const CHECK_POR = POR && args.includes('--check-por');
+let REC = null;   // while a recorded move runs: { r: Set, w: Set, ai: reads the whole inventory }
+const S0 = coneFlags.length, V0 = S0 + coneStates.length, I0 = V0 + coneVis.length;
+// The tracked flags, object states and visibilities are read through one shared object each, with a getter and setter
+// per tracked name in front of the base engine's values: the getter notes the read and answers from the state the
+// engine was made from (CUR, set by materialize; engines are used one at a time), the setter notes the write and puts
+// the value on the engine's own table, as a plain write would.
+let CUR = null;
+function recorders(names, base, off, value) {
+  const o = Object.create(base);
+  names.forEach((name, i) => Object.defineProperty(o, name, {
+    enumerable: true, configurable: true,
+    get() { if (REC !== null) REC.r.add(off + i); return value(CUR, i); },
+    set(v) { if (REC !== null) REC.w.add(off + i); Object.defineProperty(this, name, { value: v, writable: true, enumerable: true, configurable: true }); },
+  }));
+  return o;
+}
+const INV_REC = {
+  get(raw, k) {
+    if (REC !== null) {
+      if (k === 'includes' || k === 'indexOf') return (it, ...more) => { const i = coneItemBit.get(it); if (i !== undefined) REC.r.add(I0 + i); return raw[k](it, ...more); };
+      if (k === 'push') return (...its) => { for (const it of its) { const i = coneItemBit.get(it); if (i !== undefined) REC.w.add(I0 + i); } return raw.push(...its); };
+      // the engine's filters remove items by id (remove_item, a combination that uses its items up): each item the
+      // test turns away is written, held or not; the items it keeps stay as they were
+      if (k === 'filter') return (cb) => { REC.filt = true; for (const [it, i] of coneItemBit) if (!cb(it)) REC.w.add(I0 + i); return raw.filter(cb); };
+      REC.ai = true;   // anything else (length, an index, a filter, a loop) reads the whole inventory
+    }
+    return raw[k];
+  },
+  set(raw, k, v) {
+    if (REC !== null) { REC.ai = true; for (const it of [raw[k], v]) { const i = coneItemBit.get(it); if (i !== undefined) REC.w.add(I0 + i); } }
+    raw[k] = v; return true;
+  },
+};
+const recI = new Interner(), RECS = [];
+/** Whether a move that ran from template t (the state it started in) into engine c changed something every move reads:
+ *  the room, the Back target, a dialogue or keypad left open, a solved widget, an event, a guard of a retired variable;
+ *  or swapped a whole table the recorders can't follow. Such a move is never reused, and nothing is reused after it. */
+function changesAll(c, t, guardsMoved) {
+  if (guardsMoved || c._currentViewId !== t.view || ((VIEWBACK.has(c._currentViewId) && c.viewHistory.at(-1)) || '') !== t.back) return true;
+  if (c._dialoguePrompt || c._activeWidgetId) return true;
+  if (Object.keys(c.solvedWidgets || {}).filter((k) => c.solvedWidgets[k]).length !== Object.keys(t.solved).length) return true;
+  for (let i = 0; i < EV_REL.length; i++) if ((c.eventsFired.has(EV_REL[i].id) ? 1 : 0) !== (t.ev[i] & 1) || (c.eventsActive.has(EV_REL[i].id) ? 2 : 0) !== (t.ev[i] & 2)) return true;
+  return Object.getPrototypeOf(c.flags) !== ACC_F || Object.getPrototypeOf(c.objectStates) !== ACC_S || Object.getPrototypeOf(c.objectVisibility) !== ACC_V;
+}
+/** The record id of a move's reads and writes. */
+function recordOf(rw) {
+  const r = [...rw.r].sort((a, b) => a - b), w = [...rw.w].sort((a, b) => a - b);
+  const key = r.join(',') + '|' + w.join(',') + '|' + (rw.ai ? 1 : 0);
+  const before = recI.vals.length, id = recI.id(key);
+  if (id === before) RECS[id] = { r: new Set(r), w, ai: rw.ai, wi: w.some((x) => x >= I0) };
+  return id;
+}
+const indepMemo = new Map();
+/** Whether two recorded moves commute: neither writes what the other reads or writes. */
+function indep(a, b) {
+  const k = a < b ? a * 1048576 + b : b * 1048576 + a;
+  let v = indepMemo.get(k);
+  if (v === undefined) {
+    const A = RECS[a], B = RECS[b];
+    v = !(A.ai && B.wi) && !(B.ai && A.wi) && !A.w.some((x) => B.r.has(x) || B.w.includes(x)) && !B.w.some((x) => A.r.has(x));
+    indepMemo.set(k, v);
+  }
+  return v;
+}
+
 // Engines are built from a prototype holding the base engine's fields (scenario, tables, settings), so making one per
 // action costs only the few fields that differ. The journal is display-only, so it is switched off.
 base.journalLog = null;
 const proto = Object.create(ScenarioEngine.prototype); Object.assign(proto, base);
 const baseFlags = { ...base.flags }, baseStates = { ...base.objectStates }, baseVis = { ...base.objectVisibility };
+const ACC_F = POR ? recorders(coneFlags, baseFlags, 0, (t, i) => t.f[i]) : null;
+const ACC_S = POR ? recorders(coneStates, baseStates, S0, (t, i) => t.s[i]) : null;
+const ACC_V = POR ? recorders(coneVis, baseVis, V0, (t, i) => !!t.v[i]) : null;
 const cyclePhase = (id) => ((scenario.cycles || []).find((c) => c.id === id)?.phases?.[0]?.id ?? '');
 const pursuerJson = JSON.stringify(base.pursuerState || {});
 /** What a state's engines share: built once per state; each action's engine reads through it (prototype chains), so
  * making one copies nothing but the few fields an action replaces. */
 const pursuerEmpty = pursuerJson === '{}';
-function template({ view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc }) {
+const baseFired = [...(base.eventsFired || [])], baseActive = [...(base.eventsActive || [])];
+function template({ view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev }) {
   const flags = Object.create(baseFlags), objectStates = Object.create(baseStates), objectVisibility = Object.create(baseVis);
   coneFlags.forEach((n, i) => { flags[n] = f[i]; });
   coneStates.forEach((n, i) => { objectStates[n] = s[i]; });
   coneVis.forEach((n, i) => { objectVisibility[n] = !!v[i]; });
-  return { view, back, flags, objectStates, objectVisibility, fc, sc, inv, dlg, aw, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
+  // under the partial-order reduction a move's engine reads the state through recorders (see "partial-order reduction")
+  const P = POR ? { flagsP: ACC_F, statesP: ACC_S, visP: ACC_V, f, s, v } : null;
+  return { view, back, flags, objectStates, objectVisibility, fc, sc, inv, dlg, aw, ev, ...P, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
 }
 function materialize(t) {
   const e = Object.create(proto);
-  e.flags = Object.create(t.flags); e.objectStates = Object.create(t.objectStates); e.objectVisibility = Object.create(t.objectVisibility);
-  e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : []; e.inventory = t.inv.slice();
+  if (POR) {
+    CUR = t;
+    e.flags = Object.create(t.flagsP); e.objectStates = Object.create(t.statesP); e.objectVisibility = Object.create(t.visP);
+    e.inventory = e._porInv = new Proxy(t.inv.slice(), INV_REC);
+  } else {
+    e.flags = Object.create(t.flags); e.objectStates = Object.create(t.objectStates); e.objectVisibility = Object.create(t.objectVisibility);
+    e.inventory = t.inv.slice();
+  }
+  e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : [];
   e.objectAnimations = {}; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
   e._dialoguePrompt = t.dlg ? t.dlg[0] : null; e._dialogueChoices = t.dlg ? t.dlg[1] : [];
   e._activeWidgetId = t.aw || null; e.widgetAttempts = {}; e.solvedWidgets = { ...t.solved };
@@ -895,6 +1028,14 @@ function materialize(t) {
   e.pursuerState = pursuerEmpty ? {} : JSON.parse(pursuerJson); e._checkpoint = null; e.patrolsEnabled = false;
   e.getCyclePhase = cyclePhase;
   e._closeupImage = null; e._closeupLayers = [];
+  if (EVENTS.length) {
+    e.eventsFired = new Set(baseFired); e.eventsActive = new Set(baseActive);
+    for (let i = 0; i < EV_REL.length; i++) {
+      const id = EV_REL[i].id;
+      if (t.ev[i] & 1) e.eventsFired.add(id); else e.eventsFired.delete(id);
+      if (t.ev[i] & 2) e.eventsActive.add(id); else e.eventsActive.delete(id);
+    }
+  }
   return e;
 }
 // The relevant interactions per object, worked out once (labels included).
@@ -930,10 +1071,11 @@ function actions(e) {
     const uses = OBJ_USES.get(o.id);
     if (uses) for (const it of e.inventory) { const label = uses.get(it); if (label) out.push([label, x => x.interact(o.id, 'use_item', it)]); }
   }
-  const inv = e.inventory;
+  const inv = [...e.inventory];   // (a copy: the moves below must not read this engine's inventory when they run)
   for (let i = 0; i < inv.length; i++) {
-    if (relevant.has('#' + inv[i])) out.push([`EXAMINE ${inv[i]}`, x => x.examineItem(inv[i], 'look')]);
-    for (let j = i + 1; j < inv.length; j++) if (COMBOS.has(inv[i] + '+' + inv[j])) out.push([`COMBINE ${inv[i]} + ${inv[j]}`, x => x.combineItems(inv[i], inv[j])]);
+    const a = inv[i];
+    if (relevant.has('#' + a)) out.push([`EXAMINE ${a}`, x => x.examineItem(a, 'look')]);
+    for (let j = i + 1; j < inv.length; j++) { const b = inv[j]; if (COMBOS.has(a + '+' + b)) out.push([`COMBINE ${a} + ${b}`, x => x.combineItems(a, b)]); }
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
   for (const a of e.getActions ? e.getActions() : []) if (relevant.has('!' + a.id)) out.push([`ACTION ${a.id}`, x => x.runAction(a.id)]);
@@ -1059,7 +1201,29 @@ function search(oneWay) {
   const layers = [];            // layer number -> LayerStore (null once finished and freed)
   const layerMask = [];         // a mask of each state's done bits is only kept while its layer is open
   const seen = { views: new Set(), items: new Set(), flags: coneFlags.map(() => new Set()), facts: new Uint8Array(goalFacts?.length || 0) };
-  const newState = (par, label, d, term) => { parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0); return parent.n - 1; };
+  // partial-order reduction (see "partial-order reduction" above). Per state: the move that first reached it (its
+  // record, its action, and which branch: a move that opens a conversation goes on into each choice; -1 when it can't
+  // be reused), and what each of its own moves did: the move's action and record, and per branch its label and the
+  // state it led to (-1: back to this state).
+  const arrRec = new Vec(Int32Array), arrAct = new Vec(Int32Array), arrBr = new Vec(Int32Array), exStart = new Vec(Float64Array), exLen = new Vec(Uint16Array);
+  const exAct = new Vec(Int32Array, 1 << 16), exRec = new Vec(Int32Array, 1 << 16), exB0 = new Vec(Float64Array, 1 << 16), exBn = new Vec(Uint16Array, 1 << 16);
+  const brLab = new Vec(Int32Array, 1 << 16), brTgt = new Vec(Int32Array, 1 << 16);
+  const actI = new Interner(), labLen = [];
+  const lenOf = (lab) => (labLen[lab] ??= labelI.vals[lab].split('\n').length);
+  let porSkipped = 0, porChecked = 0, moves = 0;
+  const newState = (par, label, d, term) => {
+    parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0);
+    if (POR) { arrRec.push(-1); arrAct.push(-1); arrBr.push(-1); exStart.push(0); exLen.push(0); }
+    return parent.n - 1;
+  };
+  /** The state move `act` (branch `lab`) led to from expanded state q, as recorded; -2 if it isn't recorded. */
+  const resultOf = (q, act, lab) => {
+    for (let k = exStart.a[q], k2 = k + exLen.a[q]; k < k2; k++) if (exAct.a[k] === act) {
+      for (let b = exB0.a[k], b2 = b + exBn.a[k]; b < b2; b++) if (brLab.a[b] === lab) return brTgt.a[b] === -1 ? q : brTgt.a[b];
+      return -2;
+    }
+    return -2;
+  };
   const scratch = new Uint8Array(65536), inlineBuf = new Uint8Array(65536);
   let peakLayerBytes = 0, maxLayer = 0, total = 0, liveStates = 0, peakLive = 0;
   const intern = (e, n, par, label, d, term, L) => {
@@ -1070,7 +1234,10 @@ function search(oneWay) {
     const local = st.find(scratch, n, g);
     if (local >= 0) {
       const id = st.gid.a[local];
-      if (d < dist.a[id] && !(mark.a[id] & EXPANDED)) { dist.a[id] = d; parent.a[id] = par; via.a[id] = labelI.id(label); if (!(mark.a[id] & TERMINAL)) pending(L, local, d); }
+      if (d < dist.a[id] && !(mark.a[id] & EXPANDED)) {
+        dist.a[id] = d; parent.a[id] = par; via.a[id] = labelI.id(label); if (POR) arrRec.a[id] = -1;   // (set again once the move is recorded)
+        if (!(mark.a[id] & TERMINAL)) pending(L, local, d);
+      }
       return id;
     }
     newState(par, label, d, term); total++; liveStates++; if (liveStates > peakLive) peakLive = liveStates;
@@ -1111,37 +1278,122 @@ function search(oneWay) {
         if (W) layerOf(materialize(vals), pBits);
         succ.length = 0;
         // One move, and (inlined) the dialogue or keypad it opens: see "Dialogues and keypads" below
-        const expand = (tmpl, fn, labels, open) => {
-          const c = materialize(tmpl);
-          try { fn(c); } catch (err) { console.log('ENGINE THREW on', labels.join(' → '), '-', err.message); return; }
+        // `X`: the record of the move this is (a branch of), under the partial-order reduction: what it read and wrote, the
+        // state it started in, whether it can be reused (ok), and each branch's label and result
+        const expand = (tmpl, fn, labels, open, X) => {
+          let c = materialize(tmpl);
+          REC = X ? X.rw : null;
+          try { fn(c); } catch (err) {
+            REC = null;
+            let threw = err;
+            if (POR) {
+              // a move that copies the whole state (set_checkpoint's snapshot) can't copy the recording inventory: run it
+              // again with a plain one, and never reuse it
+              if (X) X.ok = false;
+              c = materialize(tmpl); c.inventory = c._porInv = [...tmpl.inv];
+              try { fn(c); threw = null; } catch (err2) { threw = err2; }
+            }
+            if (threw) { if (X) X.ok = false; console.log('ENGINE THREW on', labels.join(' → '), '-', threw.message); return; }
+          }
+          REC = null;
+          if (X && c.inventory !== c._porInv) {
+            // the engine put a new inventory in place (a filter that removes something): what changed was written
+            const was = new Set(tmpl.inv), now = new Set(c.inventory);
+            for (const [it, i] of coneItemBit) if (was.has(it) !== now.has(it)) X.rw.w.add(I0 + i);
+            if (!X.rw.ai && !X.rw.filt) for (let i = 0; i < coneItemList.length; i++) X.rw.w.add(I0 + i);
+          }
           const guardsMoved = RET.candidates.length && checkGuards(c);
           const label = labels.join('\n'), d = curD + labels.length;
           if (c._gameOver && WIN_GOAL && c._gameOver.won) {
             // the winning action: one shared goal state
             if (winId < 0) { winId = newState(qi, label, d, true); total++; }
             else if (d < dist.a[winId]) { dist.a[winId] = d; parent.a[winId] = qi; via.a[winId] = labelI.id(label); }
+            if (X) X.br.push(labelI.id(label), winId);
             succ.push(winId); return;
           }
+          // a death: the same death from wherever the move is reused (it reads the same), so it doesn't stop a reuse
           if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, labels.join(' → ')]); return; }
+          if (X && guardsMoved) X.ok = false;
           if (RET.candidates.length) retire(c, guardsMoved ? RET.retired(c) : (tmpl.retired ||= RET.retired(materialize(tmpl))));
           const term = goal(c) || !inScope(c._currentViewId);
           if (INLINE && !term && (c._dialoguePrompt || c._activeWidgetId) && labels.length < 8) {
+            REC = X ? X.rw : null;   // which choices are offered is part of what the move reads
             const k = (c._activeWidgetId || '') + '\u0001' + (c._dialoguePrompt || '') + '\u0001' + (c._dialoguePrompt ? c.getDialogue().choices.map((ch) => ch.label).join('\u0002') : '');
+            REC = null;
             if (!open.has(k)) {
               // go on from the conversation as the search would from a kept state (its tracked variables), without keeping it
               const n = encodeTo(c, inlineBuf, tmpl);
               const sub = template(unpackBytes(inlineBuf, 0));
               if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               open.add(k);
-              for (const [l2, f2] of actions(materialize(sub))) expand(sub, f2, [...labels, l2], open);
+              const m = materialize(sub);
+              REC = X ? X.rw : null;
+              const more = actions(m);
+              REC = null;
+              for (const [l2, f2] of more) expand(sub, f2, [...labels, l2], open, X);
               open.delete(k);
               return void n;
             }
           }
+          if (X && X.ok && changesAll(c, X.t0, guardsMoved)) X.ok = false;
           const id = intern(c, encodeTo(c, scratch, tmpl), qi, label, d, term, W ? layerOf(c, null, pBits) : 0);
+          if (X) X.br.push(labelI.id(label), id === qi ? -1 : id);
           if (id !== qi) succ.push(id);
         };
-        for (const [label, fn] of actions(materialize(vals))) expand(vals, fn, [label], new Set());
+        // partial-order reduction: the moves of the state s was reached from (p), and the move that reached s (b)
+        let pEx = null, bRec = -1, bAct = -1, bBr = -1;
+        if (POR) {
+          bRec = arrRec.a[qi]; bAct = arrAct.a[qi]; bBr = arrBr.a[qi];
+          const p = parent.a[qi];
+          if (bRec >= 0 && p >= 0 && mark.a[p] & EXPANDED) { pEx = new Map(); for (let j = exStart.a[p], j2 = j + exLen.a[p]; j < j2; j++) pEx.set(exAct.a[j], j); }
+          exStart.a[qi] = exAct.n;
+        }
+        let exCount = 0;
+        const keep = (act, rec, br) => {   // what move `act` did here, for the moves after it
+          exAct.push(act); exRec.push(rec); exB0.push(brLab.n); exBn.push(br.length >> 1); exCount++;
+          for (let i = 0; i < br.length; i += 2) { brLab.push(br[i]); brTgt.push(br[i + 1]); }
+        };
+        for (const [label, fn] of actions(materialize(vals))) {
+          if (!POR) { expand(vals, fn, [label], new Set(), null); continue; }
+          moves++;
+          const act = actI.id(label);
+          // x = this move. If x commutes with b at p, each branch of x here leads where b led from x's branch at p
+          let reuse = null, xRec = -1;
+          const j = pEx && pEx.get(act);
+          if (j !== undefined && j !== null && indep(exRec.a[j], bRec)) {
+            xRec = exRec.a[j]; reuse = [];
+            for (let b = exB0.a[j], b2 = b + exBn.a[j]; b < b2; b++) {
+              const q = brTgt.a[b];
+              const t = q === -1 ? qi : mark.a[q] & EXPANDED ? resultOf(q, bAct, bBr) : -2;
+              // not known yet, or found by a shorter way than the plain search found it: let the move run
+              if (t < 0 || (t !== qi && !(mark.a[t] & EXPANDED) && curD + lenOf(brLab.a[b]) < dist.a[t])) { reuse = null; break; }
+              reuse.push(brLab.a[b], t === qi ? -1 : t);
+            }
+          }
+          if (reuse && !CHECK_POR) {
+            porSkipped++;
+            for (let i = 1; i < reuse.length; i += 2) if (reuse[i] !== -1) succ.push(reuse[i]);
+            keep(act, xRec, reuse);
+            continue;
+          }
+          const X = { rw: { r: new Set(), w: new Set(), ai: false, filt: false }, t0: vals, ok: true, br: [] };
+          expand(vals, fn, [label], new Set(), X);
+          if (reuse) {
+            porChecked++;
+            const show = (br) => { const o = []; for (let i = 0; i < br.length; i += 2) o.push(`${labelI.vals[br[i]].split('\n').join(' → ')}: ${br[i + 1]}`); return o.sort().join('; '); };
+            if (!X.ok || show(X.br) !== show(reuse)) throw new Error(`--check-por: ${label} after ${labelI.vals[via.a[qi]].split('\n').join(' → ')} ran to [${X.ok ? show(X.br) : 'a move that changes everything'}], but its commuting sibling says [${show(reuse)}]`);
+          }
+          if (X.ok) {
+            const rec = recordOf(X.rw);
+            keep(act, rec, X.br);
+            // the states this move reached first: b, for their own moves
+            for (let i = 0; i < X.br.length; i += 2) {
+              const t = X.br[i + 1];
+              if (t >= 0 && parent.a[t] === qi && via.a[t] === X.br[i]) { arrRec.a[t] = rec; arrAct.a[t] = act; arrBr.a[t] = X.br[i]; }
+            }
+          }
+        }
+        if (POR) exLen.a[qi] = exCount;
         succ.sort((a, b) => a - b);
         estart.a[qi] = edges.n;
         let k = 0;
@@ -1155,7 +1407,7 @@ function search(oneWay) {
     liveStates -= st.size; layers[L] = null; buckets = null;
   }
   const searchSeconds = (Date.now() - t0) / 1000;
-  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL };
+  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL, porSkipped, porChecked, moves };
 }
 
 let oneWay = useLayers ? oneWayCandidates() : [];
@@ -1172,6 +1424,8 @@ for (;;) {
     oneWay = oneWay.filter((v) => v !== err.v);
   }
 }
+if (POR) console.log(`partial-order reduction: ${R.porSkipped.toLocaleString()} of ${R.moves.toLocaleString()} moves (${(100 * R.porSkipped / Math.max(1, R.moves)).toFixed(0)}%) read off a commuting sibling instead of run${CHECK_POR ? ` (--check-por: ${R.porChecked.toLocaleString()} run anyway, every one landed where its sibling said)` : ''}`);
+else if (METERS.length && !args.includes('--no-por')) console.log('partial-order reduction: off (meters change on every move; --ignore-meters lets moves commute)');
 if (useLayers) console.log(`layers: ${oneWay.length} one-way variables${verbose ? ' (' + oneWay.map((v) => v.name).join(' ') + ')' : ''}; at most ${R.peakLive.toLocaleString()} states held in memory at once`);
 
 // ---- analysis ------------------------------------------------------------------
@@ -1250,7 +1504,7 @@ if (hintTrail) {
 }
 if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   states: N, exhaustive: !capped, capped, locked: locked.length, canWin: !!win[0], shortest: best >= 0 ? dist.a[best] : null,
-  seconds: R.searchSeconds, transitions: edgeCount, peakBytes, startBytes: rss0, mbPerMillion,
+  seconds: R.searchSeconds, transitions: edgeCount, moves: R.moves, porSkipped: R.porSkipped, peakBytes, startBytes: rss0, mbPerMillion,
   dooming: [...doom.keys()], deaths: deaths.size,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
@@ -1441,7 +1695,7 @@ async function runMilestones() {
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
   for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
   const jobs = Math.max(1, Number(arg('--jobs', '1')));
@@ -1470,12 +1724,12 @@ async function runMilestones() {
   // the table
   const rows = segs.map((s, k) => {
     const r = s.result;
-    if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', `CRASHED (exit ${s.code})`];
+    if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', '-', `CRASHED (exit ${s.code})`];
     const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE') : r.capped ? 'ok (capped)' : 'ok';
     return [k + 1, s.label, r.states.toLocaleString(), r.locked, r.capped ? 'no' : 'yes', r.shortest ?? '-', r.seconds.toFixed(1),
-      r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), verdict];
+      r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), r.moves ? `${(100 * r.porSkipped / r.moves).toFixed(0)}%` : '-', verdict];
   });
-  const head = ['#', 'segment', 'states', 'soft-locked', 'exhaustive', 'shortest', 'seconds', 'MB/1M states', 'result'];
+  const head = ['#', 'segment', 'states', 'soft-locked', 'exhaustive', 'shortest', 'seconds', 'MB/1M states', 'moves reused', 'result'];
   const w = head.map((h, c) => Math.max(h.length, ...rows.map((r) => String(r[c]).length)));
   const line = (r) => '| ' + r.map((x, c) => String(x).padEnd(w[c])).join(' | ') + ' |';
   console.log(line(head)); console.log('|' + w.map((n) => '-'.repeat(n + 2)).join('|') + '|');
