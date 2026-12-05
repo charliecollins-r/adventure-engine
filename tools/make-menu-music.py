@@ -3,9 +3,9 @@
 
     python3 tools/make-menu-music.py      # writes client/public/menu/music/invitation_to_adventure.mp3, prints its loudness
 
-The source is a 60 s cue in 12 s phrases (80 bpm) that stops at full strength on a phrase end and starts quietly:
-looped as is, it would cut from the climax straight to the soft opening, about 4 dB down, mid-sound. So it is not
-looped seamlessly: the last phrase's final 6 s fade out, 2.5 s of silence follow, and the menu's <audio loop> starts
+The source (the owner's second take, Dec 5 2026; the first is kept as invitation_to_adventure_v1.mp3) is a 120 s cue
+that already fades out on its own over its last ~8 s and starts at full strength. Its natural fade is kept; a short
+2 s tail fade catches the very end, 2.5 s of silence follow, and the menu's <audio loop> starts
 it again (a 30 ms fade-in keeps the restart click-free).
 
 Level: music under the UI sounds (tools/advkit/audio.py TARGETS["music"] is -38 to -28 as heard). The file is
@@ -27,7 +27,7 @@ SRC = os.path.join(MENU, 'source', 'invitation_to_adventure.mp3')
 DST = os.path.join(MENU, 'music', 'invitation_to_adventure.mp3')
 FILE_LUFS = -20.0
 VOLUME = 0.28          # keep in step with MENU_MUSIC_VOLUME in client/src/components/ScenarioLoader.tsx
-FADE_OUT = 6.0         # seconds, the last phrase's final bars
+FADE_OUT = 2.0         # seconds: the cue fades out on its own; this only catches the tail
 GAP = 2.5              # seconds of silence before it starts again
 
 
