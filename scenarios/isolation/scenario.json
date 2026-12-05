@@ -2807,6 +2807,9 @@
       "kroll_round": "audio/kroll_round.mp3",
       "door_clunk": "audio/door_clunk.mp3",
       "valve_roar": "audio/valve_roar.mp3",
+      "bunk_sit": "audio/bunk_sit.mp3",
+      "bunk_creak": "audio/bunk_creak.mp3",
+      "bunk_rise": "audio/bunk_rise.mp3",
       "radio_sax": "audio/radio_sax.mp3",
       "cuffs": "audio/cuffs.mp3",
       "lighter": "audio/lighter.mp3",
@@ -10835,14 +10838,14 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -10853,12 +10856,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -10901,6 +10908,10 @@
                       "type": "message",
                       "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little.",
                       "voice": "audio/voice/c_bunk_3.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
                     }
                   ]
                 }
@@ -11059,7 +11070,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [395, 615],
+                        [350, 660],
                         [750, 645]
                       ],
                       "seconds": 1.4,
@@ -11158,14 +11169,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11176,12 +11191,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -11195,7 +11214,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.0,
+                      "seconds": 2.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -11206,7 +11225,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.8,
+                      "seconds": 3.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -11219,7 +11238,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.4,
+                      "seconds": 4.8,
                       "effects": [
                         {
                           "type": "sequence",
@@ -11279,18 +11298,18 @@
                                   "type": "start_hiding",
                                   "object": "gus_lie_back",
                                   "at": {
-                                    "x": 395,
-                                    "y": 615,
-                                    "facing": "left"
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
                                   }
                                 },
                                 {
                                   "type": "start_hiding",
                                   "object": "gus_lie_back",
                                   "at": {
-                                    "x": 395,
-                                    "y": 615,
-                                    "facing": "left"
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
                                   }
                                 },
                                 {
@@ -11446,14 +11465,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11464,12 +11487,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -11538,14 +11565,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11556,12 +11587,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -11575,7 +11610,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.0,
+                      "seconds": 2.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -11586,7 +11621,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.8,
+                      "seconds": 3.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -11599,7 +11634,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.4,
+                      "seconds": 4.8,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -12009,9 +12044,9 @@
                           "type": "start_hiding",
                           "object": "gus_lie_back",
                           "at": {
-                            "x": 395,
-                            "y": 615,
-                            "facing": "left"
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
                           }
                         },
                         {
@@ -12135,9 +12170,9 @@
         }
       ],
       "walk_to": {
-        "x": 395,
-        "y": 615,
-        "facing": "left"
+        "x": 350,
+        "y": 660,
+        "facing": "down"
       }
     },
     {
@@ -12317,14 +12352,14 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12335,12 +12370,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -12383,6 +12422,10 @@
                       "type": "message",
                       "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little.",
                       "voice": "audio/voice/c_bunk_3.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
                     }
                   ]
                 }
@@ -12476,7 +12519,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [395, 615],
+                        [350, 660],
                         [750, 645]
                       ],
                       "seconds": 1.4,
@@ -12575,14 +12618,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12593,12 +12640,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -12612,7 +12663,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.0,
+                      "seconds": 2.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -12623,7 +12674,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.8,
+                      "seconds": 3.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -12636,7 +12687,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.4,
+                      "seconds": 4.8,
                       "effects": [
                         {
                           "type": "sequence",
@@ -12696,18 +12747,18 @@
                                   "type": "start_hiding",
                                   "object": "gus_lie_back",
                                   "at": {
-                                    "x": 395,
-                                    "y": 615,
-                                    "facing": "left"
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
                                   }
                                 },
                                 {
                                   "type": "start_hiding",
                                   "object": "gus_lie_back",
                                   "at": {
-                                    "x": 395,
-                                    "y": 615,
-                                    "facing": "left"
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
                                   }
                                 },
                                 {
@@ -12863,14 +12914,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12881,12 +12936,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -12955,14 +13014,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 395,
-                        "y": 615,
-                        "facing": "left"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_sit"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12973,12 +13036,16 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_creak"
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
-                                "x": 395,
-                                "y": 615,
-                                "facing": "left"
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
                               }
                             }
                           ]
@@ -12992,7 +13059,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.0,
+                      "seconds": 2.4,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -13003,7 +13070,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.8,
+                      "seconds": 3.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -13016,7 +13083,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.4,
+                      "seconds": 4.8,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -13426,9 +13493,9 @@
                           "type": "start_hiding",
                           "object": "gus_lie_back",
                           "at": {
-                            "x": 395,
-                            "y": 615,
-                            "facing": "left"
+                            "x": 350,
+                            "y": 660,
+                            "facing": "down"
                           }
                         },
                         {
@@ -25823,9 +25890,9 @@
                   "type": "start_hiding",
                   "object": "gus_lie_back",
                   "at": {
-                    "x": 372,
-                    "y": 612,
-                    "facing": "right"
+                    "x": 350,
+                    "y": 660,
+                    "facing": "down"
                   }
                 }
               ]
@@ -25869,14 +25936,18 @@
                       "type": "start_hiding",
                       "object": "gus_sit_edge",
                       "at": {
-                        "x": 372,
-                        "y": 612,
-                        "facing": "right"
+                        "x": 350,
+                        "y": 660,
+                        "facing": "down"
                       }
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "bunk_creak"
+                    },
+                    {
                       "type": "delay_then",
-                      "seconds": 0.8,
+                      "seconds": 1.4,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -25887,18 +25958,28 @@
                           ],
                           "then": [
                             {
+                              "type": "play_sound",
+                              "sound": "bunk_rise"
+                            },
+                            {
                               "type": "stop_hiding"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [372, 612],
-                                [440, 640],
-                                [510, 660]
-                              ],
-                              "seconds": 1.6,
-                              "sprite_set": "walk",
-                              "facing": "right"
+                              "type": "delay_then",
+                              "seconds": 0.6,
+                              "effects": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [350, 660],
+                                    [430, 662],
+                                    [510, 660]
+                                  ],
+                                  "seconds": 1.5,
+                                  "sprite_set": "walk",
+                                  "facing": "right"
+                                }
+                              ]
                             }
                           ]
                         }

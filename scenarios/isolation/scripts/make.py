@@ -12,6 +12,8 @@
     python3 scenarios/isolation/scripts/make.py pack       # packages/isolation.zip (validator-gated; voices mono 64 kbps,
                                                            # music 128 kbps; fails over a 24 MB budget; about 21 MB)
     python3 scenarios/isolation/scripts/make.py play [dir] # playthrough + tour + audio facts (dev server must be running)
+    python3 scenarios/isolation/scripts/make.py runbook    # the owner's runbooks (scripts/runbooks/*.json → .md): their
+                                                           # true-size references remade, finished steps dropped
 
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
 Dependencies: scenarios/isolation/requirements.txt, ffmpeg, Node 20+, and Playwright for `play` (see scripts/README.md).
@@ -32,7 +34,7 @@ def run(cmd, cwd):
 
 def art():
     # order matters: state sprites read the rebuilt backgrounds; props composite onto the state sprites
-    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_idle_life.py', 'build_cover.py'):
+    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_bed_poses.py', 'build_people.py', 'build_props.py', 'build_sunbar.py', 'build_idle_life.py', 'build_cover.py'):
         run([sys.executable, f'scripts/{script}'], SCN)
 
 def audio():
@@ -157,7 +159,14 @@ def play(out=None):
     run([sys.executable, 'tools/playthrough/script_dump.py', 'isolation', os.path.join(out, 'script.md')], ROOT)
     run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', os.path.join(out, 'play', 'log.md')], ROOT)
 
-STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play}
+def runbook():
+    run([sys.executable, 'scripts/build_bed_poses.py', 'refs'], SCN)   # the bunk poses' true-size references
+    for spec in sorted(f for f in os.listdir(os.path.join(SCRIPTS, 'runbooks')) if f.endswith('.json')):
+        name = spec[:-5]
+        run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), f'scripts/runbooks/{spec}',
+             '--md', f'scripts/runbooks/{name}.md'], SCN)
+
+STEPS = {'art': art, 'audio': audio, 'scenario': scenario, 'check': check, 'prove': prove, 'pack': pack, 'play': play, 'runbook': runbook}
 ALL = ['art', 'audio', 'scenario', 'check', 'prove']
 
 if __name__ == '__main__':

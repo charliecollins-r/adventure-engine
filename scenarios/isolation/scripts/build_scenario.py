@@ -123,13 +123,49 @@ INTRO_DANNY = "Twelve years for a robbery my kid brother Danny pulled. He was ni
 INTRO_DAY = "Day one of sixty in the Hole. Cell D-14: seven feet by ten, a bunk, a steel toilet, a shelf and a door. Breakfast just came through the slot."
 INTRO_COUGH = "Somebody on the other side of my left wall is coughing, slow and patient."
 FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera where he stands
-BUNKSIDE = {"x": 395, "y": 615, "facing": "left"}
-# Lying down goes through sitting on the edge (sprites/gus_sit_edge.png, build_bunk_sit.py): he sits, then lies back.
-# A start_hiding with a new pose swaps the one shown; the lie only follows if he's still there (no click walked him off).
-SIT_SECONDS = 0.8
-SIT = {"type": "start_hiding", "object": "gus_sit_edge", "at": BUNKSIDE}
-LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BUNKSIDE}
-IN_BED = [SIT, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [LIE])])]
+# ── The bunk: getting in and out of it, one declared sequence (the owner: "not enough frames") ──
+# He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
+# click to walk gets him up from where he sat), facing us, his back to the bunk.
+BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
+# The in-between poses are the owner's Gemini edits (scripts/runbooks/bed_poses.md), cut out by build_bed_poses.py,
+# which lists the ones that exist in sprites/bed_poses.json: a pose that isn't there yet is simply skipped, so a new
+# picture goes in by dropping its edit in sprites/raw/ and running make.py art.
+BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+# (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
+# with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end).
+BED_UP = [("gus_bunk_elbow", 0.5, "bunk_creak"),   # up on one elbow
+          ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
+          ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
+          ("gus_bunk_push", 0.4, "bunk_rise"),     # leans forward and pushes up off the mattress
+          ("gus_bunk_rise", 0.3, None)]            # nearly up
+BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_push", 0.35, None),
+            ("gus_sit_edge", 1.2, "bunk_sit"),     # the weight going down onto a two-inch mattress on steel
+            ("gus_bunk_swing", 0.4, "bunk_creak"), ("gus_bunk_elbow", 0.45, None)]
+STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
+def _bed_steps(steps):
+    """The declared steps whose pose exists, each with the sound it makes (a skipped pose's sound moves on)."""
+    out, carry = [], None
+    for pose_id, secs, sound in steps:
+        carry = sound or carry
+        if pose_id == "gus_sit_edge" or pose_id in BED_POSES:
+            out.append((pose_id, secs, carry)); carry = None
+    return out, carry
+def _bed_chain(steps, end):
+    """Each pose in his place (start_hiding with BED_SPOT), held its seconds, then the next; it goes on only while he
+    is still there (a click to walk gets him up and ends it), then `end`."""
+    steps, carry = _bed_steps(steps)
+    tail = [*([SOUND(carry)] if carry else []), *end]
+    for pose_id, secs, sound in reversed(steps):
+        tail = [{"type": "start_hiding", "object": pose_id, "at": BED_SPOT}, *([SOUND(sound)] if sound else []),
+                DELAY(secs, [IF([{"type": "is_hiding"}], tail)])]
+    return tail
+LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BED_SPOT}
+IN_BED = _bed_chain(BED_DOWN, [LIE])
+IN_BED_SECONDS = sum(secs for _, secs, _ in _bed_steps(BED_DOWN)[0])   # how long until he is lying
+def get_up(then=()):
+    """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
+    lying there: a click to walk gets him up sooner, and then this does nothing."""
+    return [IF([{"type": "is_hiding"}], _bed_chain(BED_UP, [dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])]))]
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -162,8 +198,9 @@ def BEAT(m, seconds, sound=None):
     return m
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
 def fall_asleep(then):
-    return [*IN_BED, SF("eyes_shut", "false"), DELAY(SIT_SECONDS + 1.2, [SF("eyes_shut")]), DELAY(SIT_SECONDS + 2.0, [FADE]),
-            DELAY(SIT_SECONDS + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
+    T = IN_BED_SECONDS
+    return [*IN_BED, SF("eyes_shut", "false"), DELAY(T + 1.2, [SF("eyes_shut")]), DELAY(T + 2.0, [FADE]),
+            DELAY(T + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
 TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, VIEW("yard", **DOOR)]
@@ -451,7 +488,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("look", M("The bunk, with a lumpy someone asleep under the blanket. He looks peaceful. He looks like me, if I was made of soap."), [ST("bunk", "dummy")]),
     I("look", M("My bunk, striped by the floodlight. Sleep is the only thing in here that makes time go faster.")),
     # day
-    I("hand", forced_shower((395, 615)), [MORNING, SHOWER_DAY, NOT_OUT]),   # the bunk's walk_to
+    I("hand", forced_shower((BED_SPOT["x"], BED_SPOT["y"])), [MORNING, SHOWER_DAY, NOT_OUT]),   # the bunk's walk_to
     I("hand", DLG("The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.", [
         CH("Sleep till lights out.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
@@ -482,7 +519,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
                    REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3)], [INV("cell_night")], item="dummy_head"),
     I("use_item", M("In daylight Kroll would spot that in one look. It waits for lights out."), item="dummy_head"),
     I("use_item", M("Halfway there. A bald paper head in a bunk looks less like a sleeping man and more like a crime scene. It needs hair."), item="blank_head"),
-], state="empty", walk_to=(395, 615, "left")))
+], state="empty", walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 
 add(obj("dummy_in_bunk", "Dummy", "A lumpy someone asleep under the blanket.", 210, 581.3, 317, 160, [
     I("look", M("He's got my hair. Well, somebody's hair. He'll do.")),
@@ -798,7 +835,7 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
 
 # Hints: the last match wins, so they run from the least to the most urgent.
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw",
-             "gus_lie_back", "gus_lie_side", "gus_sit_edge", "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
+             "gus_lie_back", "gus_lie_side", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
@@ -1456,7 +1493,9 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
         ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
         ("gus_mirror", AT_PINES[0], AT_PINES[1], 63, 145, 2, 2, 2.0, {}),
-        ("gus_hook", 465, 600, 60, 138, 2, 2, 2.0, {})]:
+        ("gus_hook", 465, 600, 60, 138, 2, 2, 2.0, {}),
+        # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
+        *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
     if oid == "gus_crawl":
@@ -1825,7 +1864,7 @@ scenario["setting"]["music_volume"] = 0.35
 scenario["setting"]["sounds"] = {
     "item_pickup": "audio/pickup.mp3", "combine": "audio/combine.mp3", "score": "audio/score.mp3", "death": "audio/death.mp3", "win": "audio/win_applause.mp3",
     **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
-                                      "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
+                                      "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar", "bunk_sit", "bunk_creak", "bunk_rise",
                                       "radio_sax", "cuffs", "lighter", "paper_tear")}}
 
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
@@ -2063,9 +2102,9 @@ _no_beats(scenario)
 # two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
 # through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).
 # (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
-# getting up goes back through sitting on the edge, then he stands and walks off
-GETUP = [IF([{"type": "is_hiding"}], [{**SIT, "at": {"x": 372, "y": 612, "facing": "right"}}, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [dict(STOP_HIDING),
-         {"type": "traverse", "path": [[372, 612], [440, 640], [510, 660]], "seconds": 1.6, "sprite_set": "walk", "facing": "right"}])])])]
+# getting up goes through the bunk poses (BED_UP), he stands a moment where he sat, then walks off
+GETUP = get_up([{"type": "traverse", "path": [[BED_SPOT["x"], BED_SPOT["y"]], [430, 662], [510, 660]], "seconds": 1.5,
+                 "sprite_set": "walk", "facing": "right"}])
 _cough = M(INTRO_COUGH)
 if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
 _lights, _danny, *_day = _OPENING
@@ -2074,7 +2113,7 @@ assert _lights["text"] == INTRO_LIGHTS and _danny["text"] == INTRO_DANNY and _da
 # so an early click can't put a room description ahead of the opening (the panel's round 8)
 for _m in (_lights, _danny, _day[0]): _m["lock_input"] = True
 scenario["phases"][0]["on_enter"] = [SEQ(
-    BEAT_({"type": "start_hiding", "object": "gus_lie_back", "at": {"x": 372, "y": 612, "facing": "right"}}),
+    BEAT_(LIE),
     BEAT_(_lights, wait=WAKE_HOLD),                  # as the wake starts to fade the room up, after the music's beat alone
     BEAT_(_danny, after_voice=True, wait=GAP),
     BEAT_(GETUP, after_voice=True, wait=0.1),        # up off the bunk as the third line comes

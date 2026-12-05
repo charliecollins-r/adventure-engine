@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Gus getting into and out of his bunk: the in-between poses (the owner's Gemini edits) and their references.
+
+The bunk moves are a declared sequence in build_scenario.py (BED_UP, BED_DOWN): lying, sitting on the edge, standing,
+and between them the poses below. Each is ONE Gemini edit of the empty bunk crop of the raw day painting with Gus
+painted in (the method gus_lie_back and gus_sit_edge were made with: an edit of the painting itself lines up with the
+room by construction). The runbook that asks for them is scripts/runbooks/bed_poses.md (its declaration
+bed_poses.json, rendered by tools/advkit/runbook.py).
+
+    python3 scripts/build_bed_poses.py refs    # the runbook's pictures: the empty bunk crop and Gus at true size
+                                               # lying, sitting and standing on it (scripts/runbooks/bed_poses/)
+    python3 scripts/build_bed_poses.py         # every pose whose edit is in sprites/raw/: lined up on the painting
+                                               # (SIFT, scale + shift only: no rotation, no resampling), read on the
+                                               # room's own pixel grid at the cell centres, and only the cells that
+                                               # changed (Gus) kept → sprites/<name>.png (one frame, scale 2.0), and
+                                               # sprites/bed_poses.json (each pose's frame size and anchor), which the
+                                               # generator reads: a pose that isn't there yet is skipped.
+At night the view's sprite_filter tints them, as it does gus_lie_back and gus_sit_edge. Run from scenarios/isolation.
+"""
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.pixgrid import grid_of, sample
+
+RAW = 'backgrounds/raw/cell_day_raw.webp'
+CROP = (0, 280, 720, 768)        # the bunk crop of the raw painting (build_bunk_refs.py's), room enough to stand beside it
+REFS = 'scripts/runbooks/bed_poses'
+INDEX = 'sprites/bed_poses.json'
+
+# The poses, in the order he gets up (lying down plays them backwards). `raw`: the owner's edit; `keep`: where in
+# raw-painting px Gus can be (x0, y0, x1, y1), so a re-toned wall or a second figure Gemini adds can't be taken for him.
+POSES = [
+    {"name": "gus_bunk_elbow", "raw": "sprites/raw/gus_bunk_elbow_raw.webp", "keep": (40, 330, 600, 700),
+     "pose": "up on one elbow, head and shoulders off the pillow, legs still along the bunk"},
+    {"name": "gus_bunk_swing", "raw": "sprites/raw/gus_bunk_swing_raw.webp", "keep": (40, 300, 600, 768),
+     "pose": "sitting up, legs swinging off the edge, feet not yet on the floor"},
+    {"name": "gus_bunk_push", "raw": "sprites/raw/gus_bunk_push_raw.webp", "keep": (60, 290, 620, 768),
+     "pose": "leaning forward over his knees, pushing up off the mattress"},
+    {"name": "gus_bunk_rise", "raw": "sprites/raw/gus_bunk_rise_raw.webp", "keep": (80, 280, 640, 768),
+     "pose": "nearly standing, knees still bent, one hand leaving his knee"},
+]
+
+# true-size references: where each existing pose stands, in 960x720 (bottom-centre anchors, as the game places them)
+LIE = ('sprites/gus_lie_back.png', 113, 70, 0, (197, 570.7))     # frame 0, eyes open
+SIT = ('sprites/gus_sit_edge.png', 74, 123, 0, (318, 661.3))
+STAND = ('sprites/gus_idle.png', 80, 124, 0, (350, 660))          # row 0: facing us, where his feet were sitting (BED_SPOT)
+
+
+def paste(panel, spr, anchor, grid):
+    """Put a sprite (sprite px = game px) on a raw-crop panel, bottom-centre at a 960x720 anchor, at true size."""
+    sx, sy, ox, oy = grid
+    gx, gy = anchor[0] / 2, anchor[1] * 270 / 720
+    w, h = spr.size
+    big = spr.resize((round(w * sx), round(h * sy)), Image.NEAREST)
+    panel.alpha_composite(big, (round(ox + (gx - w / 2) * sx) - CROP[0], round(oy + (gy - h) * sy) - CROP[1]))
+
+
+def frame(spec):
+    f, fw, fh, row, at = spec
+    im = Image.open(f).convert('RGBA').crop((0, row * fh, fw, (row + 1) * fh))
+    return im, at
+
+
+def refs():
+    os.makedirs(REFS, exist_ok=True)
+    raw = Image.open(RAW).convert('RGBA')
+    grid = grid_of(np.asarray(raw.convert('RGB')))
+    crop = raw.crop(CROP)
+    crop.convert('RGB').save(f'{REFS}/bunk_empty.png')
+    for name, spec in (('lying', LIE), ('sitting', SIT), ('standing', STAND)):
+        p = crop.copy()
+        im, at = frame(spec)
+        paste(p, im, at, grid)
+        p.convert('RGB').save(f'{REFS}/gus_{name}.png')
+    # the model sheet: his idle front and side frames on pure blue, 4x, for his face, build and outfit
+    idle = Image.open('sprites/gus_idle.png').convert('RGBA')
+    sheet = Image.new('RGBA', (2 * 80 + 24, 124 + 16), (0, 0, 255, 255))
+    for k, row in enumerate((0, 1)):
+        sheet.alpha_composite(idle.crop((0, row * 124, 80, (row + 1) * 124)), (8 + k * 88, 8))
+    sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).convert('RGB').save(f'{REFS}/gus_model_sheet.png')
+    print('wrote', ', '.join(sorted(os.listdir(REFS))), 'in', REFS)
+
+
+def fit(ref, pic):
+    """Scale + shift that puts `pic` onto `ref` (SIFT matches, RANSAC, then least squares on the inliers)."""
+    g1, g2 = (cv2.cvtColor(np.ascontiguousarray(x), cv2.COLOR_RGB2GRAY) for x in (ref, pic))
+    sift = cv2.SIFT_create(6000)
+    k1, d1 = sift.detectAndCompute(g1, None)
+    k2, d2 = sift.detectAndCompute(g2, None)
+    good = [a for a, b in cv2.BFMatcher().knnMatch(d2, d1, k=2) if a.distance < 0.75 * b.distance]
+    src = np.float32([k2[m.queryIdx].pt for m in good])
+    dst = np.float32([k1[m.trainIdx].pt for m in good])
+    _, inl = cv2.estimateAffinePartial2D(src, dst, ransacReprojThreshold=3)
+    s_, d_ = src[inl.ravel() == 1], dst[inl.ravel() == 1]
+    n = len(s_)
+    A = np.concatenate([np.stack([s_[:, 0], np.ones(n), np.zeros(n)], 1), np.stack([s_[:, 1], np.zeros(n), np.ones(n)], 1)])
+    s, tx, ty = np.linalg.lstsq(A, np.concatenate([d_[:, 0], d_[:, 1]]), rcond=None)[0]
+    err = float(np.median(np.hypot(s * s_[:, 0] + tx - d_[:, 0], s * s_[:, 1] + ty - d_[:, 1])))
+    return s, tx, ty, err, n
+
+
+def extract(raw, edit, keep):
+    """Gus from an edit of the painting: (sprite RGBA, anchor in 960x720). The edit is lined up on the painting, read on
+    the room's grid, and the cells that changed inside `keep` are his: a strong core (jumpsuit, skin and sandals against
+    grey steel and green wall), grown out over cells that changed clearly, holes filled, the biggest piece."""
+    s, tx, ty, err, n = fit(raw, edit)
+    print(f'  edit → painting: scale {s:.4f}, shift ({tx:.1f}, {ty:.1f}), median error {err:.2f} px over {n} matches')
+    if err >= 3:
+        raise SystemExit('  the edit does not line up with the painting: ask for the edit again (runbook step)')
+    H, W = raw.shape[:2]
+    warped = cv2.warpAffine(np.ascontiguousarray(edit), np.float32([[s, 0, tx], [0, s, ty]]), (W, H),
+                            flags=cv2.INTER_NEAREST, borderValue=(255, 0, 255))
+    covered = (warped != [255, 0, 255]).any(2)
+    full = raw.copy()
+    full[covered] = warped[covered]
+    sx, sy, ox, oy = grid_of(raw)
+    room = sample(raw, sx, sy, ox, oy).astype(int)
+    new = sample(full, sx, sy, ox, oy).astype(int)
+    diff = np.abs(room - new).sum(2)
+    box = np.zeros(diff.shape, bool)
+    kx0, ky0, kx1, ky1 = keep
+    box[max(int((ky0 - oy) / sy), 0):int((ky1 - oy) / sy), max(int((kx0 - ox) / sx), 0):int((kx1 - ox) / sx)] = True
+    core = box & (diff > 160)
+    core = ndimage.binary_opening(ndimage.binary_closing(core, iterations=1), iterations=1)
+    lab, k = ndimage.label(core)
+    if not k:
+        raise SystemExit('  no figure found in the edit')
+    big = 1 + int(np.argmax(ndimage.sum(core, lab, range(1, k + 1))))
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(lab == big, iterations=2))
+    ys, xs = np.nonzero(m)
+    near = np.zeros(diff.shape, bool)
+    near[max(ys.min() - 16, 0):ys.max() + 2, max(xs.min() - 4, 0):xs.max() + 5] = True
+    for _ in range(16):                     # out over what changed clearly, never far from the body
+        m = ndimage.binary_fill_holes(m | (ndimage.binary_dilation(m) & box & near & (diff > 55)))
+    lum = new.mean(2)
+    for _ in range(4):                      # his dark outline
+        m = m | (ndimage.binary_dilation(m) & box & near & (lum < 75) & (diff > 40))
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2))
+    m = ndimage.binary_opening(m, iterations=1)   # no one-cell lines along re-toned edges
+    lab, k = ndimage.label(m)
+    m = lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, k + 1))))
+    ys, xs = np.nonzero(m)
+    t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    spr = np.zeros((b - t, r - l, 4), np.uint8)
+    spr[..., :3] = new[t:b, l:r]
+    spr[..., 3] = m[t:b, l:r] * 255
+    return spr, (round((l + r) / 2 * 2, 1), round(b * 720 / 270, 1))
+
+
+def build(poses=POSES, out_dir='sprites', index=INDEX):
+    raw = np.asarray(Image.open(RAW).convert('RGB'))
+    found = {}
+    for p in poses:
+        if not os.path.exists(p['raw']):
+            print(f'{p["name"]}: waiting for {p["raw"]} (runbook scripts/runbooks/bed_poses.md)')
+            continue
+        print(f'{p["name"]}: {p["raw"]}')
+        spr, anchor = extract(raw, np.asarray(Image.open(p['raw']).convert('RGB')), p['keep'])
+        out = os.path.join(out_dir, p['name'] + '.png')
+        Image.fromarray(spr).save(out)
+        h, w = spr.shape[:2]
+        found[p['name']] = {"file": out, "frame_width": w, "frame_height": h, "anchor": list(anchor)}
+        print(f'  wrote {out} {w}x{h}; anchor (bottom centre, 960x720): {anchor[0]}, {anchor[1]}')
+    with open(index, 'w') as f:
+        json.dump(found, f, indent=2)
+        f.write('\n')
+    print(f'wrote {index}: {len(found)} of {len(poses)} in-between poses')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['refs']:
+        refs()
+    elif sys.argv[1:] == ['test']:
+        # the extractor against a pose already in the game: the lying edit must give back gus_lie_back's frame 0
+        import tempfile
+        tmp = tempfile.mkdtemp(prefix='bed_poses_')
+        build([{"name": "lie_check", "raw": "sprites/raw/gus_lie_bunk_raw.webp", "keep": (0, 380, 560, 768)}],
+              tmp, os.path.join(tmp, 'index.json'))
+        a = np.asarray(Image.open(os.path.join(tmp, 'lie_check.png')))
+        ref = np.asarray(Image.open(LIE[0]))[:, :LIE[1]]
+        print('lie check: got', a.shape[1::-1], 'game has', ref.shape[1::-1], 'in', tmp)
+    else:
+        build()
