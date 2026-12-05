@@ -72463,7 +72463,7 @@
     {
       "id": "v6_keth",
       "name": "The Keth-Vari",
-      "description": "The four-armed prisoner from upstairs, perched on a rib.",
+      "description": "The long-limbed prisoner from upstairs, perched on a rib.",
       "position": {
         "x": 800,
         "y": 470
@@ -72505,7 +72505,7 @@
             },
             {
               "type": "message",
-              "text": "Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court."
+              "text": "Long hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court."
             },
             {
               "type": "message",
@@ -72539,7 +72539,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It clasps my hand in two of its four."
+              "text": "It clasps my hand in both of its long ones."
             },
             {
               "type": "message",
