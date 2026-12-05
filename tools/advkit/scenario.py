@@ -22,14 +22,14 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "play_pose",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
+    "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
-    "design_prompt", "check_painted_keypad",
+    "design_prompt", "check_painted_keypad", "check_painted_hotspots",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
     "EFFECT_TYPES", "CONDITION_TYPES",
@@ -41,7 +41,7 @@ message random_message set_flag set_state add_item remove_item set_view open_wid
 hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding play_pose transform_item
 trigger_event visual_cue play_sound delay_then conditional_effect set_character equip_item unequip_item add_score
 play_animation play_cutscene camera_zoom traverse meter_add meter_set meter_transfer set_checkpoint clear_checkpoint
-pursuer_divert pursuer_reset sense sequence
+pursuer_divert pursuer_reset sense sequence move_object
 """.split())
 CONDITION_TYPES = frozenset("""
 flag_is flag_not object_state has_item not_has_item view_is not_in_view noise_above noise_below phase_is time_after
@@ -183,6 +183,27 @@ def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=No
     d.update(kw)
     return d
 
+def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=()):
+    """move_object: run a sprite object (an animal, a guard; not the hero) from where it stands along `path`
+    ([(x, y), ...] its bottom-centre feet, 960x720) in `seconds` (or at `speed` units a second). facing "left"/"right";
+    hide_at_end=True: gone when it arrives, fading over `fade_out` seconds. A cat running off through a doorway:
+    [HIDE("cat_sitting"), SHOW("cat_running"), MOVE_OBJ("cat_running", [(740, 610), (775, 585)], 1.2, facing="right",
+    hide_at_end=True, fade_out=0.3)]."""
+    d = {"type": "move_object", "object": obj_id, "path": [list(p) for p in path]}
+    if seconds is not None:
+        d["seconds"] = seconds
+    if speed is not None:
+        d["speed"] = speed
+    if facing:
+        d["facing"] = facing
+    if hide_at_end:
+        d["hide_at_end"] = True
+    if fade_out is not None:
+        d["fade_out"] = fade_out
+    if then:
+        d["then"] = list(then)
+    return d
+
 def PLAY_ANIM(obj_id):
     """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing)."""
     return {"type": "play_animation", "object": obj_id}
@@ -244,8 +265,35 @@ def DLG(prompt, choices, **kw):
     d.update(kw)
     return d
 
-def CH(label, then, when=None):
-    """One dialogue choice. when= hides it until the conditions hold."""
+# Effects that belong in the answer beat of a spoken choice (words, sounds, staging); everything else is state.
+_ANSWER_TYPES = frozenset({"message", "random_message", "show_dialogue", "play_sound", "sequence", "visual_cue",
+                           "camera_zoom", "play_animation", "set_animation", "show_closeup", "delay_then"})
+
+def CH(label, then, when=None, say=None, words=None):
+    """One dialogue choice. when= hides it until the conditions hold.
+
+    A choice is something the hero says. Give say= (his recorded clip, or a voice tag) or words= (what he says, first
+    person, when the label isn't it: "[Just nod]" -> "I just nod.") and the choice's `then` becomes a SEQ:
+      beat 1: the hero says `words` (else the label, without its quotes) with voice=say, plus every state effect in
+              `then` (flags, items, score, views...), so leaving the room never undoes the deed;
+      beat 2 (after_voice): the rest of `then` (the other character's answer, sounds, staging), once his line ends.
+    say=None with words= is a spoken line whose clip is not recorded yet (it picks up its voice when it is).
+
+        CH("Is there a way out?", [SF("asked_way"), M("Down, where the walls are scratched.", style="telepathic",
+           voice="audio/voice/keth_way.mp3")], say="audio/voice/pilot_way_out.mp3")
+    """
+    if say is not None or words is not None:
+        if words is None:
+            if label.lstrip().startswith("["):
+                raise ValueError(f"CH: {label!r} is an action, not words: give words= (first person: 'I just nod.')")
+            words = label.strip().strip('"\u201c\u201d')
+        effects = list(then) if isinstance(then, (list, tuple)) else [then]
+        state = [e for e in effects if e.get("type") not in _ANSWER_TYPES]
+        answer = [e for e in effects if e.get("type") in _ANSWER_TYPES]
+        beats = [BEAT(M(words, voice=say), *state)]
+        if answer:
+            beats.append(BEAT(*answer, after_voice=True))
+        then = [SEQ(*beats)]
     d = {"label": label, "then": list(then) if isinstance(then, (list, tuple)) else [then]}
     if when:
         d["when"] = list(when)
@@ -450,6 +498,23 @@ def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, sca
          "frame_rate": frame_rate, "scale": scale}
     d.update(kw)
     return d
+
+def sprite_file(path, columns=1, rows=1, frame_rate=0, scale=1.0, root=None, **kw):
+    """sprite() with the frame size read from the picture: frame_width = image width // columns, frame_height = image
+    height // rows (floor, as the engine cuts a sheet whose width isn't a whole multiple). path is relative to the
+    scenario folder ("sprites/hunter_drone.png"); root is that folder (default: the current directory). So a sheet that
+    is re-keyed or re-cut never leaves stale, hand-copied sizes in the generator. Same output shape as sprite()."""
+    from PIL import Image
+    full = path if os.path.isabs(path) else os.path.join(root or os.getcwd(), path)
+    if not os.path.exists(full):
+        raise FileNotFoundError(f"sprite_file: {full} not found (pass root= the scenario folder)")
+    if columns < 1 or rows < 1:
+        raise ValueError(f"sprite_file: columns and rows must be >= 1 ({path}: {columns}x{rows})")
+    with Image.open(full) as im:
+        w, h = im.size
+    if w < columns or h < rows:
+        raise ValueError(f"sprite_file: {path} is {w}x{h}, too small for {columns}x{rows} frames")
+    return sprite(path, w // columns, h // rows, columns=columns, rows=rows, frame_rate=frame_rate, scale=scale, **kw)
 
 def depth_at(area, y, x=0.0):
     """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's
@@ -675,6 +740,50 @@ def check_painted_keypad(prompt, widget):
         raise AssertionError(f"the prompt doesn't describe {widget.get('id')} as built: missing {', '.join(missing)}"
                              " (rewrite the prompt in design.md to what was painted)")
     return n
+
+def _thing_words(x):
+    x = re.sub(r"[_\-]+", " ", str(x).lower())
+    x = re.sub(r"[^a-z0-9' ]+", " ", x)
+    return " ".join(w for w in x.split() if w not in ("the", "a", "an"))
+
+def check_painted_hotspots(painted, scenario, view):
+    """Raise unless every painted thing has an object in the view (review panels found painted things the player
+    could click but nothing answered: Tilly round 6). `painted` lists what the painting shows (from its prompt in
+    design.md): each entry is a name ("toy boat"), or a tuple/list of names for one thing ("toy chest", "chest").
+    A thing matches an object listed in `view` when its words equal the object's id or name, or appear as whole words
+    in either ("lantern" matches "Old Lantern" and "lantern_hook"); case, underscores and "the" don't matter.
+    Returns {thing: object id}."""
+    v = next((x for x in scenario.get("views", []) if x.get("id") == view), None)
+    if v is None:
+        raise AssertionError(f"no view {view!r} in the scenario")
+    objs = {o["id"]: o for o in scenario.get("objects", [])}
+    shown = [objs[i] for i in v.get("objects", []) if i in objs]
+    found, missing = {}, []
+    for thing in painted:
+        names = [thing] if isinstance(thing, str) else list(thing)
+        hit = None
+        for n in names:
+            w = _thing_words(n)
+            if not w:
+                continue
+            for o in shown:
+                for k in (o["id"], o.get("name", "")):
+                    kw = _thing_words(k)
+                    if kw == w or re.search(rf"(^| ){re.escape(w)}( |$)", kw):
+                        hit = o["id"]
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        if hit:
+            found[names[0]] = hit
+        else:
+            missing.append(" / ".join(map(str, names)))
+    if missing:
+        raise AssertionError(f"{view}: painted but no hotspot for {', '.join(missing)} (give each an obj() with a look"
+                             " line, or take it out of the painting's prompt)")
+    return found
 
 # ── a day loop: parts of the day, a rotating schedule, nights ──────────────────────────────────────────────────
 class DayLoop:

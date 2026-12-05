@@ -1,6 +1,7 @@
 """The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
 
-The side row is [side_try2 0, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026): stride with the near leg in front,
+The side row is [side_stride_a, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026, later: side_try2 0's lunge, the
+front heel two boot-lengths ahead and the hips behind, replaced by the owner's short-step redraw): stride with the near leg in front,
 pass, stride with the far leg in front, the same pass. The reach frames (side_try5 2 and 5') are out: in both the
 swinging boot is kicked high and far in front (its sole 22 cell px off the floor, its toe 73 px ahead of the head line,
 shin nearly level), and the owner saw it at once ("that leg sweeps out way too in front of him to look natural"). The
@@ -11,7 +12,7 @@ planted boot moves back 28.6, 28.1, 28.5 and 27.8 cell px over the four frames w
 units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The owner ask for real passing frames on
 each leg: ref_pass_pose.png (build_walk_refs_v3.py --pass) and docs/HISTORY.md (Dec 5 2026). The front and back rows are unchanged (the owner: "looks great").
 
-Pace (first_floor/game.py): walk_speed 160 at 12 fps, 6 s across the 960-wide screen at depth 1 (where he walks on
+Pace (first_floor/game.py): walk_speed 107 at 6.7 fps (Dec 5 2026: 160 at 12, then 145 at 10, were "a little too fast"; the owner asked for 2/3, then the movement 10% faster), 9 s across the 960-wide screen at depth 1 (where he walks on
 every first-floor floor), against 19 s at 50 and 5 fps ("wayyy too slow") and 8 s at 120 and 9 fps ("little too slow").
 The drawn stride is short (a footfall of 19.8 units, a fifth of his 97-unit height; Gus's is a quarter, Tilly's a third),
 so a Sierra pace means quick feet: at 12 fps, 6 steps a second, the footfall is 160 x 2 / 12 = 26.7 units, 6.9 more than
@@ -24,6 +25,10 @@ down the screen, where a slide hardly shows).
 
 Reads the owner's Gemini sheets in sprites/raw/walk_v3/ (runbook https://claude.ai/artifact/NPyztc3jJ9auecQ44Q2ufp;
 references from build_walk_refs_v3.py): each two rows of three figures on pure blue, read left to right, top row first.
+  side_stride_a.png the owner's one-figure redraw of side_try2 frame 0 with a short step (front heel one boot-length
+                   ahead, hips centred over the feet); its front boot lands where frame 0's did, so SIDE_SHIFT holds.
+  side_stride_b.png the same ask for frame 3; not used: the feet came back almost together (a pass, not a stride)
+                   and the trailing leg washed out. try2 frame 3 already has the short, centred step.
   side_try2.png    walking right, as drawn: stride with the near (lighter, knee-patched) leg in front, pass on the near leg,
                    a second stride, stride with the far leg in front, pass on the near leg again, a second stride. Only the
                    strides alternate: every in-between frame stands on the near leg (the stick guide asked for the far leg
@@ -103,10 +108,11 @@ FRAME5 = 'frame5'      # side_try9 with side_try10's legs merged in and graded (
 # swinging boot high and far forward and are left out (see the docstring). The front row stands left, left, right,
 # right by the lower boot.
 ROWS = [
-    (276, [('side_try2', 0), ('side_try2', 1), ('side_try2', 3), ('side_try2', 1)]),
+    (276, [('side_stride_a', 0), ('side_try2', 1), ('side_try2', 3), ('side_try2', 1)]),
     (281, [('front_try2', i) for i in (0, 1, 2, 5)]),
     (281, [('back_try1', i) for i in (0, 1, 3, 4)]),
 ]
+SINGLE = {'side_stride_a'}   # one figure per picture: the owner's short-step stride on the near leg (Dec 5 2026)
 STRAY = {'front_try2': [2, 5]}     # frames drawn with darker trousers than the rest of their sheet: tone_like()
 # The side frames, shifted in their cells (cell px, + is forward) so the planted boot moves back evenly. Measured at
 # the sole (each boot's lowest 6 rows: the heel as it strikes, the toe as it pushes off), the stance boot moves back
@@ -257,6 +263,8 @@ def sheet_figures(name):
     """A source's keyed figures: a 3 x 2 sheet's six (stray frames tone-matched), or frame 5' alone."""
     if name == FRAME5:
         return [figure(key(frame5()))]
+    if name in SINGLE:
+        return [figure(key(RAW + name + '.png'))]
     figs = figures(key(RAW + name + '.png'))
     stray = STRAY.get(name, [])
     good = [f for i, f in enumerate(figs) if i not in stray]

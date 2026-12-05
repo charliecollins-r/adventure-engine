@@ -63,7 +63,7 @@ const GROUPS: Group[] = [
   ] },
   { title: 'A living world', color: '#7fd67f', glyph: '❀', blocks: [
     { name: 'Rooms, exits and walking', eg: 'Click the floor and he walks there, round the table.', effects: ['set_view', 'traverse', 'set_character'], conditions: ['view_is', 'not_in_view'], json: ['walk_area', 'line', 'foreground'], genres: ALL },
-    { name: 'A world that changes', eg: 'After the alarm, every light in the ship turns red.', effects: ['advance_phase', 'show_object', 'hide_object', 'set_animation', 'play_animation', 'trigger_event', 'visual_cue'], conditions: ['phase_is'], patterns: [4, 5, 29], json: ['events', 'lighting_variants'], genres: 'GMHFLZCA' },
+    { name: 'A world that changes', eg: 'After the alarm, every light in the ship turns red.', effects: ['advance_phase', 'show_object', 'hide_object', 'move_object', 'set_animation', 'play_animation', 'trigger_event', 'visual_cue'], conditions: ['phase_is'], patterns: [4, 5, 29], json: ['events', 'lighting_variants'], genres: 'GMHFLZCA' },
     { name: 'Rhythms and cycles', eg: 'Leave on the in-breath, or the duct blows you back.', conditions: ['cycle_is'], json: ['cycles'], genres: 'MHLZ' },
     { name: 'Sound, music and light', eg: 'Footsteps on metal, a hum that fades from room to room, a shooting star.', effects: ['play_sound', 'random_message', 'delay_then', 'sequence'], json: ['ambient_audio', 'ambient_lighting', 'glow', 'particles'], genres: ALL },
   ] },
@@ -81,6 +81,7 @@ const EFFECTS: [string, string][] = [
   ['add_item', 'Put something in the inventory.'], ['remove_item', 'Take an item away: used up, or given.'],
   ['transform_item', 'Turn one item into another.'], ['equip_item', 'Wear an item, drawn on the hero.'],
   ['show_object', 'Make something appear in a room.'], ['hide_object', 'Make something disappear.'],
+  ['move_object', 'Send something running along a path: a cat off through a door.'],
   ['set_animation', 'Make an object glimmer, pulse, or stop.'], ['play_animation', 'Play a one-shot animation on a sprite.'],
   ['set_view', 'Go to another room or close-up.'], ['show_closeup', 'Show a detail picture in a frame.'],
   ['show_dialogue', 'Open a conversation with choices.'], ['open_widget', 'Open a keypad or rhythm lock.'],

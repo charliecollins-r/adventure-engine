@@ -21,6 +21,10 @@ The pipeline, in the order a build script uses it:
                   motes(), orbit() (a moth at a lamp), steam(), glow(), passing_shadow() (boots past a lit
                   door gap), all drawn a pixel at a time; idle_loop(kind, ...) picks one by name; idle_sheet():
                   sheet, sprite block and position in one call
+   12. runs       run_sheet(): a generated run or gallop sheet → keyed, cut, sized to the still sprite of the same
+                  creature (by head size or height), aligned on the nose (or feet), feet on one row, saved + sidecar
+   13. stand-in   standin_hero(): a plain hero drawn by code (idle, walk on the standard cycle, talk with four
+                  mouths) so a new scenario walks and talks before its art exists; replaced by the real sheets
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -47,7 +51,7 @@ __all__ = [
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
     "talk_overlay", "blend_mouths", "mouths_onto", "mouth_mask", "face_box", "room_colour", "shade_to",
     "pulse", "flicker", "FLICKER", "drip", "motes", "orbit", "steam", "glow", "passing_shadow", "idle_loop",
-    "IDLE_KINDS", "idle_sheet",
+    "IDLE_KINDS", "idle_sheet", "nose_xy", "run_sheet", "standin_hero", "STANDIN_COLOURS",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1078,3 +1082,241 @@ def decal(flat, quad, nearest=True):
     out = img.transform((int(right - left), int(bottom - top)), Image.PERSPECTIVE, tuple(coeffs),
                         Image.NEAREST if nearest else Image.BICUBIC)
     return np.asarray(out), (int(left), int(top))
+
+
+# ── 12. run sheets ───────────────────────────────────────────────────────────────────────────────────────────────
+def nose_xy(img, top=0.4, facing="right"):
+    """(x, y) of a running animal's nose: the frontmost opaque column in the top `top` of the figure (the stretched
+    frames' paws reach further, but lower down) and the row under its lowest pixel (the ground). head_x() is no use
+    for a run: in the stretched frames the tail tip is as high as the ears, so the top rows' centre falls between."""
+    al = img[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    band = al[ys[0]: ys[0] + max(1, int((ys[-1] - ys[0] + 1) * top))]
+    xs = np.nonzero(band.any(0))[0]
+    x = xs.max() + 1 if facing == "right" else xs.min()
+    return float(x), float(ys[-1] + 1)
+
+
+def run_sheet(raw, like, measure="head", order=None, anchor="nose", out=None, sidecar=None, file=None, count=None,
+              min_px=3000, row_height=None, frame_rate=12, pad=2, trim=True, facing="right", key=None):
+    """A creature running, from one generated sheet (figures on pure blue) to a game sheet that matches its still sprite.
+
+    raw      the raw sheet: a path or an (h, w, 3) array. Figures are keyed (advkit.keying.screen_key, or key(rgb) ->
+             (rgb, alpha 0..1)), cut out in reading order (frames(); count= checks how many, row_height= groups rows).
+    like     how big: the still sprite of the same creature, so the run is drawn at the same sprite scale.
+               measure="head": like = (still_px, raw_px), the head (ear tip to chin) measured on the still sheet and on
+                 the raw run. A runner is lower and longer than a sitter, so match the head, not the height.
+               measure="h": like = the still's height in pixels, or the still sprite's path (its content height); the
+                 raw side is the median figure height.
+               measure="k": like = the shrink factor itself.
+    order    the loop: indices into the raw frames in reading order (default: as drawn). Alternate the gallop's shapes
+             so no two neighbouring frames are alike.
+    anchor   "nose" (nose_xy: the head at one x, the feet on one row, so the body doesn't lurch as it loops), "feet"
+             (feet_xy), or a function frame -> (x, y).
+    trim     drop the columns no frame uses (align() sizes the cell for the farthest reach either side of the anchor),
+             so the sprite's bottom-centre is the middle of the runner.
+    out, sidecar  where to write the sheet (one row, a column per frame) and its JSON: {file, frame_width,
+             frame_height, columns, frame_rate, order}; file= is the sheet's path in the scenario ("sprites/x.png",
+             default "sprites/<out's name>"). A generator reads the sidecar instead of copying the size by hand.
+
+    Returns {"cells": [...], "frame_width", "frame_height", "columns", "frame_rate", "order", "scale", "sheet"}."""
+    from . import keying
+    rgb = np.asarray(Image.open(raw).convert("RGB")) if isinstance(raw, (str, bytes)) or hasattr(raw, "__fspath__") \
+        else np.asarray(raw)
+    rgb, alpha = (key or keying.screen_key)(rgb)
+    figs = frames(rgb, alpha > 0.5, min_px=min_px, row_height=row_height)
+    if count is not None and len(figs) != count:
+        raise ValueError(f"run_sheet: expected {count} figures on the sheet, found {len(figs)}")
+    if measure == "head":
+        still_px, raw_px = like
+        k = still_px / raw_px
+    elif measure == "h":
+        if isinstance(like, (int, float)):
+            target = float(like)
+        else:
+            target = float(crop_to_content(load_rgba(like)).shape[0])
+        k = target / float(np.median([crop_to_content(f).shape[0] for f in figs]))
+    elif measure == "k":
+        k = float(like)
+    else:
+        raise ValueError(f"run_sheet: measure must be 'head', 'h' or 'k', not {measure!r}")
+    small = [shrink(f, k) for f in figs]
+    order = list(range(len(small))) if order is None else list(order)
+    ordered = [crop_to_content(small[i]) for i in order]
+    pick = {"nose": lambda f: nose_xy(f, facing=facing), "feet": feet_xy}.get(anchor, anchor)
+    if not callable(pick):
+        raise ValueError(f"run_sheet: anchor must be 'nose', 'feet' or a function, not {anchor!r}")
+    placed, W, H, _ = align(ordered, [pick(f) for f in ordered], pad=pad)
+    if trim:
+        used = np.nonzero(np.any([c[..., 3].any(0) for c in placed], axis=0))[0]
+        x0, x1 = max(0, int(used.min()) - pad), min(W, int(used.max()) + 1 + pad)
+        placed, W = [c[:, x0:x1] for c in placed], x1 - x0
+    sheet = loop(placed, list(range(len(placed))))
+    meta = {"frame_width": W, "frame_height": H, "columns": len(placed), "frame_rate": frame_rate, "order": order}
+    if out:
+        save(sheet, out)
+        if sidecar:
+            import json, os
+            with open(sidecar, "w") as fh:
+                json.dump({"file": file or f"sprites/{os.path.basename(out)}", **meta}, fh, indent=2)
+                fh.write("\n")
+    return {"cells": placed, **meta, "scale": k, "sheet": sheet}
+
+
+# ── 13. a stand-in hero ──────────────────────────────────────────────────────────────────────────────────────────
+STANDIN_COLOURS = {"skin": (226, 182, 142), "hair": (92, 62, 40), "tunic": (156, 74, 52), "tunic_far": (118, 54, 38),
+                   "legs": (92, 80, 66), "legs_far": (64, 56, 46), "boots": (54, 38, 28), "outline": (28, 28, 32),
+                   "eye": (30, 26, 30), "mouth": (110, 40, 44)}
+
+
+def standin_hero(height=240, out_dir=None, columns=6, head_frac=0.2, stride_frac=0.25, lift_frac=0.05,
+                 colours=None, prefix="hero"):
+    """A plain hero drawn by code, so a new scenario walks, idles and talks before any art exists (the scaffold's
+    tools/new-scenario.mjs --template showcase uses it). Three sheets on a transparent background, every frame
+    `height` px tall with the soles on the bottom row and the body centred (the engine's bottom-centre anchor):
+
+      idle  4 frames, facing the player: a slow breath, a blink on the last frame (frame_rate about 2)
+      walk  `columns` frames in profile walking right, the standard cycle (advkit.refs.gait: strides on 0 and
+            columns / 2, the near leg in front on 0; settle, pass between), so the engine's footsteps land on the
+            planted frames; the planted foot moves back exactly stride_frac x height per half cycle
+      talk  4 frames facing the player, the idle frame with four mouths: closed, oo, oh, ah (frame_rate 0: the
+            voice drives them)
+
+    With `out_dir`, writes <prefix>_idle.png, <prefix>_walk.png, <prefix>_talk.png and <prefix>.json (the sidecar a
+    generator reads: frame size, columns, `stride_px`, `plants`). Returns that sidecar dict plus "sheets" (name ->
+    RGBA array). Size it in the game with scale = desired_units / height; set frame_rate so the footfall
+    walk_speed x (columns / 2) / frame_rate equals stride_px x scale. Needs Pillow."""
+    from PIL import ImageDraw
+    from .refs import gait, body_rise, _leg_points
+    if columns < 4 or columns % 2:
+        raise ValueError("standin_hero: columns must be even and at least 4")
+    C = {**STANDIN_COLOURS, **(colours or {})}
+    H = int(height)
+    if H < 48:
+        raise ValueError("standin_hero: height must be at least 48 px")
+    W = int(round(H * 0.62)) // 2 * 2
+    SS = 3                                              # drawn 3x and box-filtered down: soft, clean edges
+    H0, w = H * SS, W * SS
+    cx = w / 2
+    stride = stride_frac * H0
+    frames_ = gait(columns, stride, lift_frac * H0)
+    # headroom for the body riding up over the standing leg: the figure is `h` tall, `T` below the frame's top
+    T = math.ceil(max(body_rise(nx, nl, fx, fl, stride, H0, foot_frac=0.04)[0] for (nx, nl), (fx, fl), _ in frames_)) + SS
+    h = H0 - T
+    head_h = head_frac * h
+    head_w = head_h * 0.78
+    hip = T + 0.53 * h
+    sole = H0 - 1
+    ol = max(1, round(h / 160))
+
+    def canvas():
+        im = Image.new("RGBA", (w, H0), (0, 0, 0, 0))
+        return im, ImageDraw.Draw(im)
+
+    def shrink_(im):
+        return np.asarray(im.resize((W, H), Image.BOX))
+
+    def box(d, xy, fill, r=None):
+        x0, y0, x1, y1 = xy
+        if r:
+            d.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=fill, outline=C["outline"], width=ol)
+        else:
+            d.rectangle([x0, y0, x1, y1], fill=fill, outline=C["outline"], width=ol)
+
+    def front(breath=0, eyes="open", mouth="closed"):
+        im, d = canvas()
+        top = T + breath * 0.004 * h                    # the body drops a hair on the out-breath
+        lw, lgap = 0.075 * h, 0.012 * h
+        for sx in (-1, 1):                              # legs and boots
+            x0 = cx + (lgap if sx > 0 else -lgap - lw)
+            box(d, (x0, hip, x0 + lw, sole - 0.05 * h), C["legs"])
+            bx = x0 - 0.01 * h if sx < 0 else x0
+            box(d, (bx, sole - 0.055 * h, bx + lw + 0.01 * h, sole), C["boots"], r=0.012 * h)
+        sh = head_h + 0.02 * h + top                    # shoulders
+        for sx in (-1, 1):                              # arms
+            ax = cx + sx * 0.125 * h
+            box(d, (min(ax, ax + sx * 0.05 * h), sh + 0.01 * h, max(ax, ax + sx * 0.05 * h), 0.56 * h + top),
+                C["tunic_far"], r=0.02 * h)
+            d.ellipse([ax + sx * 0.025 * h - 0.028 * h, 0.55 * h + top, ax + sx * 0.025 * h + 0.028 * h,
+                       0.6 * h + top], fill=C["skin"], outline=C["outline"], width=ol)
+        box(d, (cx - 0.12 * h, sh, cx + 0.12 * h, hip + 0.05 * h), C["tunic"], r=0.04 * h)
+        d.line([(cx - 0.12 * h, hip), (cx + 0.12 * h, hip)], fill=C["legs_far"], width=max(1, round(0.012 * h)))
+        hx0, hy0 = cx - head_w / 2, top + 0.005 * h
+        d.rectangle([cx - 0.03 * h, hy0 + head_h * 0.9, cx + 0.03 * h, sh + 0.005 * h], fill=C["skin"])
+        d.ellipse([hx0, hy0, hx0 + head_w, hy0 + head_h], fill=C["skin"], outline=C["outline"], width=ol)
+        d.chord([hx0, hy0, hx0 + head_w, hy0 + head_h * 0.75], 180, 360, fill=C["hair"])
+        ey = hy0 + head_h * 0.52
+        for sx in (-1, 1):
+            ex = cx + sx * head_w * 0.2
+            if eyes == "open":
+                d.ellipse([ex - 0.012 * h, ey - 0.016 * h, ex + 0.012 * h, ey + 0.016 * h], fill=C["eye"])
+            else:
+                d.line([(ex - 0.014 * h, ey), (ex + 0.014 * h, ey)], fill=C["eye"], width=max(1, round(0.008 * h)))
+        my = hy0 + head_h * 0.78
+        mw = {"closed": 0.04, "oo": 0.018, "oh": 0.026, "ah": 0.036}[mouth] * h
+        mh = {"closed": 0.0, "oo": 0.02, "oh": 0.03, "ah": 0.042}[mouth] * h
+        if mouth == "closed":
+            d.line([(cx - mw / 2, my), (cx + mw / 2, my)], fill=C["mouth"], width=max(1, round(0.008 * h)))
+        else:
+            d.ellipse([cx - mw / 2, my - mh / 2, cx + mw / 2, my + mh / 2], fill=C["mouth"])
+        return shrink_(im)
+
+    def side(frame):
+        (nx, nl), (fx, fl), _ = frame
+        im, d = canvas()
+        rise, hip_y, seg = body_rise(nx, nl, fx, fl, stride, h, foot_frac=0.04)
+        hip_y += T                                      # the figure's top is T below the frame's
+        bx = cx - 0.01 * h
+        leg_w = max(2, round(0.07 * h))
+        foot_l, foot_h = 0.1 * h, 0.04 * h
+
+        def leg(x, lift, col, boot):
+            ax, ay = bx + x, sole - foot_h - lift
+            p = _leg_points((bx, hip_y), (ax, ay), seg)
+            d.line(list(p), fill=C["outline"], width=leg_w + 2 * ol, joint="curve")
+            d.line(list(p), fill=col, width=leg_w, joint="curve")
+            d.rounded_rectangle([ax - foot_l * 0.35, ay - 0.01 * h, ax + foot_l * 0.75, ay + foot_h], radius=0.012 * h,
+                                fill=boot, outline=C["outline"], width=ol)
+
+        def arm(swing, col):
+            sx, sy = bx, T + head_h + 0.06 * h - rise
+            ang = math.radians(swing)
+            ex, ey = sx + math.sin(ang) * 0.27 * h, sy + math.cos(ang) * 0.27 * h
+            d.line([(sx, sy), (ex, ey)], fill=C["outline"], width=round(0.05 * h) + 2 * ol)
+            d.line([(sx, sy), (ex, ey)], fill=col, width=round(0.05 * h))
+            d.ellipse([ex - 0.026 * h, ey - 0.026 * h, ex + 0.026 * h, ey + 0.026 * h], fill=C["skin"],
+                      outline=C["outline"], width=ol)
+
+        swing = 24 * (nx / (stride / 2))                # the arms swing against the legs
+        arm(swing, C["tunic_far"])                      # far arm (forward when the near leg is forward)
+        leg(fx, fl, C["legs_far"], C["boots"])
+        sh = T + head_h + 0.02 * h - rise
+        box(d, (bx - 0.075 * h, sh, bx + 0.075 * h, hip_y + 0.05 * h), C["tunic"], r=0.035 * h)
+        leg(nx, nl, C["legs"], C["boots"])
+        hx0, hy0 = bx - head_w * 0.45, T + 0.005 * h - rise
+        d.rectangle([bx - 0.025 * h, hy0 + head_h * 0.9, bx + 0.025 * h, sh + 0.005 * h], fill=C["skin"])
+        d.ellipse([hx0, hy0, hx0 + head_w, hy0 + head_h], fill=C["skin"], outline=C["outline"], width=ol)
+        d.chord([hx0 - 0.01 * h, hy0, hx0 + head_w, hy0 + head_h * 0.75], 160, 330, fill=C["hair"])
+        ex, ey = hx0 + head_w * 0.75, hy0 + head_h * 0.52
+        d.ellipse([ex - 0.011 * h, ey - 0.015 * h, ex + 0.011 * h, ey + 0.015 * h], fill=C["eye"])
+        arm(-swing, C["tunic"])                         # near arm, in front of the body
+        return shrink_(im)
+
+    idle = [front(b, "closed" if i == 3 else "open") for i, b in enumerate((0, 1, 2, 1))]
+    walk = [side(f) for f in frames_]
+    talk = [front(0, "open", m) for m in ("closed", "oo", "oh", "ah")]
+    sheets = {"idle": np.concatenate(idle, axis=1), "walk": np.concatenate(walk, axis=1),
+              "talk": np.concatenate(talk, axis=1)}
+    meta = {"frame_width": W, "frame_height": H, "columns": {"idle": len(idle), "walk": columns, "talk": len(talk)},
+            "stride_px": round(stride_frac * H, 2), "plants": [0, columns // 2], "head_frac": head_frac,
+            "files": {k: f"{prefix}_{k}.png" for k in sheets}, "standin": True}
+    if out_dir:
+        import json
+        import os
+        os.makedirs(out_dir, exist_ok=True)
+        for k, sh in sheets.items():
+            save(sh, os.path.join(out_dir, meta["files"][k]))
+        with open(os.path.join(out_dir, f"{prefix}.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2)
+            f.write("\n")
+    return {**meta, "sheets": sheets}

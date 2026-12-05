@@ -430,16 +430,17 @@ DEV_SKIP += [
 HEAD = sidecar("helmet_wearable.json")["anchors"]
 # The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
 # cycle (side: stride on the near leg, pass, stride on the far leg, the same pass; see ROWS there), a footstep on frame
-# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 160 units a second crosses the 960-wide
-# screen in 6 s at depth 1, where he walks on every first-floor floor (at 50 it took 19 s, "wayyy too slow"; at 120,
+# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 107 units a second crosses the 960-wide
+# screen in 9 s at depth 1 (at 160 and 12 fps, 6 s, then 145 and 10 fps, 6.6 s, still "a little weirdly fast":
+# the owner asked for 2/3 of both, 97 at 6.7 fps, then the movement 10% faster, Dec 5 2026), where he walks on every first-floor floor (at 50 it took 19 s, "wayyy too slow"; at 120,
 # 8 s, "little too slow", owner). Then the legs: the boot moves back 10.0 units a frame as drawn, a short stride (19.8
-# units a footfall, a fifth of his 97-unit height), so holding it still at 160 would take 16 fps. 12 fps (6 steps a
-# second, 0.083 s a pose) gives 160 x 2 / 12 = 26.7 units a footfall: the planted boot slides forward about 7 units a
-# step (35%), the owner's call (pace before planted feet). The front and back rows share the rate.
+# units a footfall, a fifth of his 97-unit height), so holding it still at 107 would take 10.7 fps. 6.7 fps (3.35 steps a
+# second, 0.15 s a pose) gives 107 x 2 / 6.7 = 32 units a footfall: the planted boot slides forward about 9 units a
+# step, the owner's call (an unhurried step before planted feet). The front and back rows share the rate.
 # depth_scale shrinks his speed with his size, so the ratio holds across the floor. The walk areas' own `speed`
 # multipliers (the Warren's 3-3.4, the spacewalk's 0.85) were tuned at walk_speed 125.
 CHARACTER = {
-    "walk_speed": 160,
+    "walk_speed": 107,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -455,7 +456,7 @@ CHARACTER = {
             "anchors": {"head": HEAD["walk"]},
             "columns": 4,
             "rows": 3,
-            "frame_rate": 12,
+            "frame_rate": 6.7,
             "directions": ["right", "down", "up"],
         },
         "standup": {
@@ -495,7 +496,7 @@ CHARACTER = {
             "audio/steps/metal_step_3.mp3",
             "audio/steps/metal_step_4.mp3",
         ],
-        "volume": 0.45,
+        "volume": 0.225,
     },
     "walk_in": True,
 }

@@ -97,7 +97,9 @@
           "needs_owner": false,
           "summary": "The first leg every player plays (dev_skip 3 to 6) still doesn't finish: 4.6M states at layer 18 after 42 minutes; the two legs after it are exhaustive.",
           "where": "tools/softlock-search.mjs; scenarios/the-harvest/scripts/make.py MILESTONES",
-          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove."
+          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
+          "status": "fixed",
+          "status_note": "Fixed Dec 5 2026: proven under the corrected event model (events part of the state). The search now keeps only the event bit the engine reads ('fired' for a one_shot event, 'trigger held' for a repeatable one; exact, cross-checked with --keep-event-bits: the gap → override leg 181,610 states against 93,322 with the same answers). dev_skip 3 → skip:4 (the wake-up to across the gap, past the scalpel) is one exhaustive leg in make.py prove: 1,675,016 states, 0 soft-locked, a 15-action win, 2,452 s. The gap → override (93,322) and override → shaft (36) legs are exhaustive too, 0 soft-locked."
         },
         {
           "title": "Make the maze's Keth-Vari match the first floor's",
@@ -220,7 +222,9 @@
           "needs_owner": false,
           "summary": "The first leg every player plays (dev_skip 3 to 6) still doesn't finish: 4.6M states at layer 18 after 42 minutes; the two legs after it are exhaustive.",
           "where": "tools/softlock-search.mjs; scenarios/the-harvest/scripts/make.py MILESTONES",
-          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove."
+          "fix": "Let the search drop flags that only change words (read only by message conditions and hints) from the state, or split the leg once more (a dev_skip after the tag and shard), then add it to make.py prove.",
+          "status": "fixed",
+          "status_note": "Fixed Dec 5 2026: proven under the corrected event model (events part of the state). The search now keeps only the event bit the engine reads ('fired' for a one_shot event, 'trigger held' for a repeatable one; exact, cross-checked with --keep-event-bits: the gap → override leg 181,610 states against 93,322 with the same answers). dev_skip 3 → skip:4 (the wake-up to across the gap, past the scalpel) is one exhaustive leg in make.py prove: 1,675,016 states, 0 soft-locked, a 15-action win, 2,452 s. The gap → override (93,322) and override → shaft (36) legs are exhaustive too, 0 soft-locked."
         },
         {
           "title": "Lint a character's description across rooms",

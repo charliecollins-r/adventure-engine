@@ -31,7 +31,7 @@ DEATH_SOUNDS = {'Toxic Death': 'gas.mp3', 'Sliced': 'fan.mp3', 'Purged': 'purged
                 'Taken by a Warden': 'warden.mp3', 'Seen': 'seen.mp3', 'Out of air': 'out_of_air.mp3', 'Recovered': 'recovered.mp3'}
 # the Gut (zone 2, slimy floor under green growth) walks on soft steps ("Rug Doll Footsteps" by IENBA, CC0, as in
 # Tilly); the metal Outer Ducts, the Purge Core and the ship keep character.footsteps
-GUT_STEPS = wiring.step_set('audio/steps/soft_step_{}.mp3', 6, volume=0.5)
+GUT_STEPS = wiring.step_set('audio/steps/soft_step_{}.mp3', 6, volume=0.25)
 
 P = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'scenario.json')
 s = json.load(open(P))

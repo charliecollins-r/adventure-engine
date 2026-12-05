@@ -33,7 +33,8 @@
  *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
  *                      last one to --goal (default win). Every segment is its own child process with this one's heap
  *                      (node --max-old-space-size=…) and the other options (--views, --exclude, --max, --ignore-meters,
- *                      --no-layers, --no-fold, --no-inline). Prints one table; exits 1 if any segment soft-locks or can't reach its goal.
+ *                      --no-layers, --no-fold, --no-inline, --no-retire, --no-por, --check-por). Prints one table; exits 1 if any
+ *                      segment soft-locks or can't reach its goal.
  *   --order <list>     With --milestones: the shortcuts in play order, e.g. "start,2,1,0" ("start" is the scenario's
  *                      start; a shortcut with no effects is the start too). Default: ordered by progress (a shortcut
  *                      whose state already holds more of the others' facts comes later), with the start first.
@@ -45,10 +46,41 @@
  *                      file if one is given. With --milestones: one trail per segment.
  *                      In a voiced game it also lists the lines said on the route that have no voice ("Unvoiced lines on
  *                      the route"; the validator warns on them for metadata.audience "young").
- *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced)
+ *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced; with
+ *                      --milestones: every segment's, for a later --compare)
  *   --no-fold          Keep first-time flags in the state (see "Exact reductions" below)
  *   --no-inline        Keep open dialogues and keypads as states (see "Exact reductions" below)
  *   --no-retire        Keep retired variables in the state (see "Exact reductions" below)
+ *   --no-por           Run every move from every state (see "Partial-order reduction" below)
+ *   --check-por        Run the moves the reduction would skip too, and stop if one lands anywhere but where its commuting
+ *                      sibling said (a self-test of the reduction: slower than --no-por)
+ *   --keep-event-bits  Keep both of every event's bits (fired, trigger held) in the state, read or not (see "Events"
+ *                      below; the same answers, more states: a cross-check)
+ *
+ * A proof bigger than one run (see the agent guide, "A proof bigger than one run"):
+ *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past exhaustive,
+ *                      soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every segment that
+ *                      passes now. The fingerprint is the scenario with what can't change a move left out (the words,
+ *                      voices, names and sounds kept only as "the same as / different from" each other; sprite pictures,
+ *                      positions, floors, lighting, music, metadata but metadata.lint), plus every engine source file
+ *                      the search bundles, this tool's own source, the segment's two setting.dev_skip entries and the
+ *                      options that change what is proved (--views, --exclude, --ignore-meters, --fair-keypads, --clue;
+ *                      with --fair-keypads the words count too: the clue guess reads them). A miss says which part
+ *                      changed. Not used with --hint-trail (the trail needs the run).
+ *   --time-budget <s>  Stop a search cleanly <s> seconds after the tool starts (per segment with --milestones): the
+ *                      report is a lower bound like a capped run's ("OUT OF TIME"), and --summary-json gets the stats
+ *                      (states, expanded, frontier, layers, states per second). --milestones exits 3 when a segment ran
+ *                      out of time and none failed. Resuming where it stopped is not supported (--resume says so): run
+ *                      the segment again with a bigger budget, or split it with a shortcut in between (--emit-skip).
+ *   --profile          After the search, the ~10 state variables with the most distinct values among the stored states
+ *                      (and the pairs that multiply most, from a sample); into --summary-json too.
+ *   --compare <f>      With --profile: compare against an older --summary-json (one search's, or --milestones's, segment
+ *                      by segment): which variables grew. Run it before raising --max.
+ *   --emit-skip <label> With a state goal (flag:, state:, item:, view:, skip:): print a setting.dev_skip entry that sets
+ *                      every tracked variable holding the same value in every reachable state where the goal is first
+ *                      met; the ones that differ between routes, retired, folded or outside the search are listed as
+ *                      left out.
+ *   --emit-route <f>   Write the shortest route to the goal as tools/playthrough route.json steps (play.cjs plays it).
  *
  * Soundness: only variables in the goal's "cone of influence" are tracked — flags,
  * object states, item possession and object visibility that (transitively) gate an
@@ -57,6 +89,14 @@
  * change whether the goal is reachable, so it is dropped from the state and those
  * actions are skipped. Deaths (game_over) are terminal and reported separately;
  * they are not soft-locks.
+ *
+ * Events (scenario.events) run after every move, as in the game. Whether each has fired (one_shot) and whether its
+ * trigger held after the last move are part of the state, and an event that changes what counts or ends the game (an
+ * alarm) makes what its trigger reads count too. (Before Dec 5 2026 every engine the search made shared one record of
+ * fired events, so a one_shot event fired in the first branch that reached it and never in any other.) Only the bit the
+ * engine reads is kept: "fired" for a one_shot event (its "held" bit always equals it), "held" for a repeatable one (its
+ * "fired" bit is never read). Exact: states that differ only in a bit nothing reads behave the same move for move;
+ * --keep-event-bits keeps both to cross-check (tools/test/softlock-search-events.test.mjs).
  *
  * Puzzle widgets (open_widget): while one is open the search tries the correct code, one
  * wrong code, and closing it. The search knows every solution, so it can't tell whether a
@@ -91,6 +131,18 @@
  * The counts of states and soft-locked states are of the smaller graph, so compare them only between runs with the
  * same switches.
  *
+ * Partial-order reduction (on by default; --no-por switches it off): most moves in a room touch different things (take
+ * the spoon, read the kite: either order lands in the same state), and most clicks change nothing at all, so the plain
+ * search runs each such move again in every state its siblings lead to. While a move runs, the engine's reads and writes
+ * of the tracked state are recorded. In a state s first reached by move b from p, a move x that commutes with b at p
+ * (neither writes what the other reads or writes, and neither changes the room, a dialogue, an event, a guard or a
+ * meter) is not run: s·x is p·x·b, which the search already has (b from p·x), or s itself if x changed nothing at p.
+ * Only the running is skipped, never an edge, so the states, edges, soft-locks, deaths and shortest win are exactly the
+ * plain search's: the output is the same line for line (tools/test/softlock-search-por.test.mjs checks it, and
+ * --check-por runs every skipped move to prove it on a real scenario). The state count doesn't drop (sleep sets keep
+ * every state); the time does: on Isolation's drop day → win segment it skips 54% of the moves and the search takes 35%
+ * less time. Off when meters are on (every move changes them; --ignore-meters lets moves commute).
+ *
  * Memory: a state is stored as a few dozen bytes (each tracked variable as a small number, items and visibilities
  * as bit sets) in byte arenas with their own hash index; the graph is kept as typed arrays (parent, distance, edges).
  * On top of that the search goes layer by layer: a "one-way" variable (a flag or object state only ever set to one
@@ -101,7 +153,8 @@
  * back is dropped and the search restarts without it). What stays in memory for every state is about 25 bytes plus
  * 4 per transition; only the layers being worked on keep their states' bytes.
  */
-import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
+import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'fs';
+import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import { tmpdir } from 'os';
 import { join, dirname, resolve } from 'path';
@@ -125,13 +178,33 @@ const hintTrail = hintTrailAt >= 0;
 const hintTrailFile = hintTrail && args[hintTrailAt + 1] && !args[hintTrailAt + 1].startsWith('--') ? args[hintTrailAt + 1] : '';
 const summaryJson = arg('--summary-json', '');
 if (!goalExpr && !milestonesMode) { console.error('--goal is required'); process.exit(1); }
+// a proof bigger than one run (see the header)
+const T_START = Date.now();
+const timeBudget = Number(arg('--time-budget', 0));
+const DEADLINE = timeBudget > 0 ? T_START + timeBudget * 1000 : Infinity;
+const compareFile = arg('--compare', '');
+const PROFILE = args.includes('--profile') || !!compareFile;
+const emitSkipLabel = arg('--emit-skip', '');
+const emitRouteFile = arg('--emit-route', '');
+const cacheFile = arg('--cache', '');
+if (args.includes('--resume')) {
+  console.error('--resume is not supported: a search stopped by --time-budget can\'t be continued (its graph is not saved). Run the segment again with a bigger --time-budget, or split it with a shortcut in between (--emit-skip writes one).');
+  process.exit(2);
+}
+if (cacheFile && !milestonesMode) { console.error('--cache works with --milestones (it skips proven segments)'); process.exit(2); }
+if (emitSkipLabel && (milestonesMode || goalExpr === 'win')) { console.error('--emit-skip needs one search with a state goal (flag:, state:, item:, view:, skip:): a win ends the game, so it has no state to set up'); process.exit(2); }
+if (emitRouteFile && milestonesMode) { console.error('--emit-route works on one search (give --goal, and --from-dev-skip for a later start)'); process.exit(2); }
+const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 // ---- bundle the real engine --------------------------------------------
 const require = createRequire(join(root, 'client', 'package.json'));
 const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'softlock-')), 'engine.cjs');
-esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+const built = esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error', metafile: true });
 const { ScenarioEngine } = createRequire(out)(out);
+/** The engine as the search runs it: every source file the bundle was built from (path and contents). */
+const engineHash = () => sha(Object.keys(built.metafile.inputs).map((p) => resolve(process.cwd(), p)).sort()
+  .map((p) => `${p.startsWith(root) ? p.slice(root.length) : p}\0${readFileSync(p, 'utf8')}`).join('\0'));
 
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'));
 const DEV_SKIPS = [].concat(scenario.setting?.dev_skip ?? []);
@@ -225,6 +298,42 @@ function factHolds(f, e) {
 }
 const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
 
+// ---- the logic fingerprint (--cache) -----------------------------------------------------------------------------
+// What the search can see of a scenario: conditions, effects, views, objects, items, events, widgets, meters, cycles.
+// Left out, because no move can depend on them (the search never walks, draws or plays a sound): where things are
+// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards. Words, voices,
+// names and sound ids are kept only as "the same as / different from" each other (the engine compares a line's text
+// and voice, e.g. a sequence waits for a voice by id, so two lines becoming one text must still count): rewording a
+// line keeps the fingerprint, making two lines say the same thing changes it. Anything not named here counts.
+const FP_DROP = new Set(['position', 'size', 'walk_to', 'walk_area', 'walk_area_variants', 'depth_scale', 'shadow', 'ambient_lights',
+  'lighting_variants', 'particles', 'cctv', 'screen_feed', 'foreground', 'camera_drift', 'enter_camera', 'cover', 'cover_video', 'credits',
+  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds']);
+const FP_CLASS = new Set(['text', 'voice', 'nudge', 'nudge_voice', 'response', 'name', 'description', 'speaker', 'portrait', 'image',
+  'background', 'background_key', 'sound', 'title', 'reason', 'tagline', 'prompt', 'label', 'back_label', 'status_note']);
+/** x with what can't change a move left out (see above); `words`: keep every word as it is. */
+function logicForm(x, words = false) {
+  const classes = new Map();
+  const cls = (k, v) => { const m = classes.get(k) || classes.set(k, new Map()).get(k); if (!m.has(v)) m.set(v, m.size); return '#' + m.get(v); };
+  const walk = (y) => {
+    if (Array.isArray(y)) return y.map(walk);
+    if (!y || typeof y !== 'object') return y;
+    const o = {};
+    for (const k of Object.keys(y).sort()) {
+      const v = y[k];
+      if (!words && FP_DROP.has(k)) continue;
+      if (!words && k === 'sprite' && v && typeof v === 'object') { o[k] = { sync_cycle: v.sync_cycle ?? null }; continue; }   // (the engine asks only this)
+      o[k] = !words && FP_CLASS.has(k) && typeof v === 'string' ? cls(k, v) : walk(v);
+    }
+    return o;
+  };
+  return walk(x);
+}
+/** The scenario's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), metadata but
+ *  metadata.lint (the clue flags) left out. */
+function logicFingerprint(words = false) {
+  return sha(JSON.stringify(logicForm({ ...scenario, metadata: { lint: scenario.metadata?.lint ?? null }, setting: { ...scenario.setting, dev_skip: null } }, words)));
+}
+
 if (milestonesMode) {
   await runMilestones();
   process.exit(process.exitCode ?? 0);
@@ -310,6 +419,7 @@ function effRW(es, r, w) {
       case 'add_item': case 'remove_item': w.add('item:' + e.item); break;
       case 'transform_item': w.add('item:' + e.item); w.add('item:' + e.into); break;
       case 'show_object': case 'hide_object': w.add('vis:' + e.object); break;
+      case 'move_object': if (e.hide_at_end) w.add('vis:' + e.object); break;   // its run and `then` apply at once
       case 'set_view': w.add('view'); break;
       case 'meter_add': case 'meter_set': w.add('meter:' + e.meter); break;
       case 'meter_transfer': w.add('meter:' + e.meter); w.add('meter:' + e.to); break;
@@ -346,6 +456,10 @@ for (const o of scenario.objects) if (scopeObjs.has(o.id)) {
 for (const it of scenario.items) if (it.examine?.length) addGroup('#' + it.id, it.examine, ['item:' + it.id]);
 // setting.actions (hold your breath, squeeze the lung-sac): buttons the player can press anywhere they are shown
 for (const a of scenario.setting.actions || []) { const r = new Set(), w = new Set(); condReads(a.when, r); effRW(a.effects, r, w); groups.set('!' + a.id, { r, w }); }
+// events (scenario.events): the engine runs them after every move, so one that changes what counts (or ends the game:
+// an alarm that kills) makes what its trigger reads count too. Not an action the player takes ('@' groups).
+const EVENTS = (scenario.events || []).filter((ev) => ev && ev.id && ev.trigger && typeof ev.trigger.type === 'string');
+for (const ev of EVENTS) { const r = new Set(), w = new Set(); condReads([ev.trigger], r); effRW(ev.effects, r, w); groups.set('@' + ev.id, { r, w }); }
 // meters are always part of the state (every move can cost them, and running out ends the game)
 if (ignoreMeters) for (const m of scenario.meters || []) { m.cost_per_move = 0; m.on_empty = []; }
 const METERS = ignoreMeters ? [] : (scenario.meters || []).map((m) => m.id);
@@ -384,7 +498,7 @@ while (grew) {
   grew = false;
   for (const [k, g] of groups) {
     if (relevant.has(k)) continue;
-    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:'))) {
+    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && k[0] === '@'))) {
       relevant.add(k); grew = true;
       for (const x of g.r) cone.add(x);
     }
@@ -395,7 +509,7 @@ const coneStates = [...cone].filter(x => x.startsWith('state:')).map(x => x.slic
 const coneItems = new Set([...cone].filter(x => x.startsWith('item:')).map(x => x.slice(5)));
 // only visibilities something can change are state (the rest are constant)
 const visWritten = new Set(); for (const [, g] of groups) for (const x of g.w) if (x.startsWith('vis:')) visWritten.add(x);
-{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object') && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
+{ const scan = (es) => { for (const e of es || []) { if ((e.type === 'show_object' || e.type === 'hide_object' || (e.type === 'move_object' && e.hide_at_end)) && e.object) visWritten.add('vis:' + e.object); scan(e.then); scan(e.else); scan(e.effects); for (const b of e.beats || []) scan(b.effects); for (const ch of e.choices || []) scan(ch.then); } };
   for (const ev of scenario.events || []) scan(ev.effects); for (const m of scenario.meters || []) scan(m.on_empty); for (const v of scenario.views) scan(v.on_enter); }
 const coneVis = [...cone].filter(x => x.startsWith('vis:') && visWritten.has(x)).map(x => x.slice(4));
 if (verbose) console.log('cone:', [...cone].sort().join(' '), '\nobtainable items:', [...obtainable].sort().join(' '));
@@ -441,6 +555,7 @@ if (!args.includes('--no-fold')) {
       // hiding is not part of the search's state; only the poses it shows or puts away could be
       case 'start_hiding': case 'stop_hiding': return !heroPoseInCone;
       case 'play_pose': return !heroPoseInCone && (e.then || []).every(neutral);
+      case 'move_object': return (!e.hide_at_end || !coneVisSet.has(e.object)) && (e.then || []).every(neutral);
       default: return false;
     }
   };
@@ -535,7 +650,7 @@ if (!args.includes('--no-fold')) {
     console.log(`folded ${FOLDED.size} first-time flags (warnings and first lines; the search starts as if each was already said): ${[...FOLDED.keys()].join(', ')}`);
   }
 }
-console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} object states, ${coneItems.size} items, ${coneVis.length} visibilities; ${relevant.size}/${groups.size} interaction groups relevant`);
+console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} object states, ${coneItems.size} items, ${coneVis.length} visibilities; ${relevant.size}/${groups.size} interaction and event groups relevant`);
 
 // ---- compact state <-> engine ------------------------------------------
 // delayed effects (a line coming back, a guard catching you) happen in the same step; no patrols; a cutscene's `then`
@@ -813,6 +928,27 @@ const coneItemList = [...coneItems].sort();
 const coneItemBit = new Map(coneItemList.map((it, i) => [it, i]));
 const VIS_BYTES = (coneVis.length + 7) >> 3, INV_BYTES = (coneItemList.length + 7) >> 3;
 const dlgObjects = [];
+// events that count (see the cone): whether each has fired (one_shot) and whether its trigger held after the last move
+// (an event runs when its trigger has just become true) are part of the state. The engine keeps these in two Sets on
+// itself; every engine the search makes gets its own, so no move sees another branch's events.
+// Only what the engine reads is kept (exact; --keep-event-bits keeps both bits of every event to cross-check it):
+//  - a one_shot event: whether it has fired. Its "trigger held" bit is set only together with "fired" and never read
+//    once it has fired (the engine skips a fired one_shot first), so it always equals "fired" (checked on every move).
+//  - a repeatable event: whether its trigger held. Its "fired" bit is never read (only a one_shot event asks whether it
+//    has fired), so two states that differ only in it behave the same move for move; keeping it split every state
+//    after the first time a repeatable event ran (the Keth-Vari's talk dropped, an alarm room entered) into two.
+const EV_REL = EVENTS.filter((ev) => relevant.has('@' + ev.id)), EV_BYTES = (EV_REL.length + 3) >> 2;
+const EV_ONCE = EV_REL.map((ev) => !!ev.one_shot), EV_CANON = !args.includes('--keep-event-bits');
+/** Event i's two bits in engine e as the state keeps them: 1 = fired, 2 = trigger held (see above). */
+function evCode(e, i) {
+  const id = EV_REL[i].id, fired = e.eventsFired.has(id), held = e.eventsActive.has(id);
+  if (!EV_CANON) return (fired ? 1 : 0) | (held ? 2 : 0);
+  if (EV_ONCE[i]) {
+    if (fired !== held) throw new Error(`internal: one_shot event ${id} ${fired ? 'fired without its trigger held' : 'held without having fired'}`);
+    return fired ? 3 : 0;
+  }
+  return held ? 2 : 0;
+}
 viewI.id(''); widgetI.id(0); solvedI.id('');
 
 const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
@@ -825,11 +961,11 @@ function encodeTo(e, buf, t) {
   put(viewI.id(e._currentViewId));
   // the previous view only matters where the game shows a Back button (close-ups with a back_label)
   put(viewI.id((VIEWBACK.has(e._currentViewId) && e.viewHistory.at(-1)) || ''));
-  if (t && Object.getPrototypeOf(e.flags) === t.flags) {
+  if (t && (Object.getPrototypeOf(e.flags) === t.flags || Object.getPrototypeOf(e.flags) === t.flagsP)) {
     fcodes.set(t.fc);
     for (const k of Object.keys(e.flags)) { const i = coneFlagIdx.get(k); if (i !== undefined) fcodes[i] = flagI[i].id(e.flags[k]); }
   } else for (let i = 0; i < coneFlags.length; i++) fcodes[i] = flagI[i].id(e.flags[coneFlags[i]]);
-  if (t && Object.getPrototypeOf(e.objectStates) === t.objectStates) {
+  if (t && (Object.getPrototypeOf(e.objectStates) === t.objectStates || Object.getPrototypeOf(e.objectStates) === t.statesP)) {
     scodes.set(t.sc);
     for (const k of Object.keys(e.objectStates)) { const i = coneStateIdx.get(k); if (i !== undefined) scodes[i] = stateI[i].id(e.objectStates[k]); }
   } else for (let i = 0; i < coneStates.length; i++) scodes[i] = stateI[i].id(e.objectStates[coneStates[i]]);
@@ -850,6 +986,9 @@ function encodeTo(e, buf, t) {
   put(widgetI.id(e._activeWidgetId || 0));
   put(solvedI.id(Object.keys(e.solvedWidgets || {}).filter(k => e.solvedWidgets[k]).sort().join('\n')));
   for (let i = 0; i < METERS.length; i++) put(meterI[i].id(e.meterValues?.[METERS[i]] ?? 0));
+  for (let b = 0; b < EV_BYTES; b++) buf[p + b] = 0;
+  for (let i = 0; i < EV_REL.length; i++) buf[p + (i >> 2)] |= evCode(e, i) << ((i & 3) * 2);
+  p += EV_BYTES;
   return p;
 }
 function unpackBytes(bytes, p0) {
@@ -861,33 +1000,131 @@ function unpackBytes(bytes, p0) {
   const v = coneVis.map((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += VIS_BYTES;
   const inv = coneItemList.filter((_, i) => (bytes[p + (i >> 3)] >> (i & 7)) & 1); p += INV_BYTES;
   const d = get(); const dlg = d ? dlgObjects[d - 1] : 0;
-  const aw = widgetI.vals[get()];
-  const solvedStr = solvedI.vals[get()]; const solved = solvedStr ? solvedStr.split('\n') : [];
-  const meters = METERS.map((_, i) => meterI[i].vals[get()]);
-  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc };
+  const awc = get(), aw = widgetI.vals[awc];
+  const svc = get(), solvedStr = solvedI.vals[svc]; const solved = solvedStr ? solvedStr.split('\n') : [];
+  const mc = METERS.map(() => get()), meters = mc.map((c, i) => meterI[i].vals[c]);
+  const ev = EV_REL.map((_, i) => (bytes[p + (i >> 2)] >> ((i & 3) * 2)) & 3);
+  return { view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev, dc: d, awc, svc, mc };
 }
+// ---- partial-order reduction: what a move reads and writes -----------------------------------------------------------
+// Most moves in a room touch different things: the player can take the spoon, then read the kite, or read the kite,
+// then take the spoon, and land in the same state either way; most clicks (a Look, a door that's locked) change
+// nothing at all. The plain search runs every move from every state, so it runs each such move again in every state
+// its siblings lead to. Under the reduction, while a move runs, the engine reads and writes the state through
+// recorders: which tracked flags, object states, visibilities and items it read (a has_item asks about one item; a
+// filter over the whole inventory reads them all) and which it wrote. Two moves x and b from a state p commute when
+// neither writes anything the other reads or writes, and neither changes the room, the Back target, a dialogue, a
+// keypad, an event, a guard of a retired variable, or the meters (those count as read by every move). The engine is a
+// function of what it reads, so then x run after b reads the same values and does the same thing, and b after x too:
+// p·b·x = p·x·b. So in state s = p·b (b the move that first reached s), a move x that commutes with b at p is not run
+// again: its result is read off the sibling q = p·x, whose own move b already led to p·x·b (if x changed nothing at p,
+// x changes nothing at s either). The record of x (what it read and wrote) goes with s, so s's own children can skip it
+// too. Only the running is skipped: every edge is still there, every state is found from the same move as in a plain
+// search, so the states, soft-locks, deaths, distances and the shortest win are exactly those of a plain search
+// (a move whose sibling result isn't known yet, or that would find a state by a shorter way, simply runs).
+// --no-por runs every move; --check-por runs the skipped moves too and stops if one lands anywhere else.
+const POR = !args.includes('--no-por') && !METERS.length;   // meters change on every move: nothing would commute
+const CHECK_POR = POR && args.includes('--check-por');
+let REC = null;   // while a recorded move runs: { r: Set, w: Set, ai: reads the whole inventory }
+const S0 = coneFlags.length, V0 = S0 + coneStates.length, I0 = V0 + coneVis.length;
+// The tracked flags, object states and visibilities are read through one shared object each, with a getter and setter
+// per tracked name in front of the base engine's values: the getter notes the read and answers from the state the
+// engine was made from (CUR, set by materialize; engines are used one at a time), the setter notes the write and puts
+// the value on the engine's own table, as a plain write would.
+let CUR = null;
+function recorders(names, base, off, value) {
+  const o = Object.create(base);
+  names.forEach((name, i) => Object.defineProperty(o, name, {
+    enumerable: true, configurable: true,
+    get() { if (REC !== null) REC.r.add(off + i); return value(CUR, i); },
+    set(v) { if (REC !== null) REC.w.add(off + i); Object.defineProperty(this, name, { value: v, writable: true, enumerable: true, configurable: true }); },
+  }));
+  return o;
+}
+const INV_REC = {
+  get(raw, k) {
+    if (REC !== null) {
+      if (k === 'includes' || k === 'indexOf') return (it, ...more) => { const i = coneItemBit.get(it); if (i !== undefined) REC.r.add(I0 + i); return raw[k](it, ...more); };
+      if (k === 'push') return (...its) => { for (const it of its) { const i = coneItemBit.get(it); if (i !== undefined) REC.w.add(I0 + i); } return raw.push(...its); };
+      // the engine's filters remove items by id (remove_item, a combination that uses its items up): each item the
+      // test turns away is written, held or not; the items it keeps stay as they were
+      if (k === 'filter') return (cb) => { REC.filt = true; for (const [it, i] of coneItemBit) if (!cb(it)) REC.w.add(I0 + i); return raw.filter(cb); };
+      REC.ai = true;   // anything else (length, an index, a filter, a loop) reads the whole inventory
+    }
+    return raw[k];
+  },
+  set(raw, k, v) {
+    if (REC !== null) { REC.ai = true; for (const it of [raw[k], v]) { const i = coneItemBit.get(it); if (i !== undefined) REC.w.add(I0 + i); } }
+    raw[k] = v; return true;
+  },
+};
+const recI = new Interner(), RECS = [];
+/** Whether a move that ran from template t (the state it started in) into engine c changed something every move reads:
+ *  the room, the Back target, a dialogue or keypad left open, a solved widget, an event, a guard of a retired variable;
+ *  or swapped a whole table the recorders can't follow. Such a move is never reused, and nothing is reused after it. */
+function changesAll(c, t, guardsMoved) {
+  if (guardsMoved || c._currentViewId !== t.view || ((VIEWBACK.has(c._currentViewId) && c.viewHistory.at(-1)) || '') !== t.back) return true;
+  if (c._dialoguePrompt || c._activeWidgetId) return true;
+  if (Object.keys(c.solvedWidgets || {}).filter((k) => c.solvedWidgets[k]).length !== Object.keys(t.solved).length) return true;
+  for (let i = 0; i < EV_REL.length; i++) if (evCode(c, i) !== t.ev[i]) return true;
+  return Object.getPrototypeOf(c.flags) !== ACC_F || Object.getPrototypeOf(c.objectStates) !== ACC_S || Object.getPrototypeOf(c.objectVisibility) !== ACC_V;
+}
+/** The record id of a move's reads and writes. */
+function recordOf(rw) {
+  const r = [...rw.r].sort((a, b) => a - b), w = [...rw.w].sort((a, b) => a - b);
+  const key = r.join(',') + '|' + w.join(',') + '|' + (rw.ai ? 1 : 0);
+  const before = recI.vals.length, id = recI.id(key);
+  if (id === before) RECS[id] = { r: new Set(r), w, ai: rw.ai, wi: w.some((x) => x >= I0) };
+  return id;
+}
+const indepMemo = new Map();
+/** Whether two recorded moves commute: neither writes what the other reads or writes. */
+function indep(a, b) {
+  const k = a < b ? a * 1048576 + b : b * 1048576 + a;
+  let v = indepMemo.get(k);
+  if (v === undefined) {
+    const A = RECS[a], B = RECS[b];
+    v = !(A.ai && B.wi) && !(B.ai && A.wi) && !A.w.some((x) => B.r.has(x) || B.w.includes(x)) && !B.w.some((x) => A.r.has(x));
+    indepMemo.set(k, v);
+  }
+  return v;
+}
+
 // Engines are built from a prototype holding the base engine's fields (scenario, tables, settings), so making one per
 // action costs only the few fields that differ. The journal is display-only, so it is switched off.
 base.journalLog = null;
 const proto = Object.create(ScenarioEngine.prototype); Object.assign(proto, base);
 const baseFlags = { ...base.flags }, baseStates = { ...base.objectStates }, baseVis = { ...base.objectVisibility };
+const ACC_F = POR ? recorders(coneFlags, baseFlags, 0, (t, i) => t.f[i]) : null;
+const ACC_S = POR ? recorders(coneStates, baseStates, S0, (t, i) => t.s[i]) : null;
+const ACC_V = POR ? recorders(coneVis, baseVis, V0, (t, i) => !!t.v[i]) : null;
 const cyclePhase = (id) => ((scenario.cycles || []).find((c) => c.id === id)?.phases?.[0]?.id ?? '');
 const pursuerJson = JSON.stringify(base.pursuerState || {});
 /** What a state's engines share: built once per state; each action's engine reads through it (prototype chains), so
  * making one copies nothing but the few fields an action replaces. */
 const pursuerEmpty = pursuerJson === '{}';
-function template({ view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc }) {
+const baseFired = [...(base.eventsFired || [])], baseActive = [...(base.eventsActive || [])];
+function template({ view, back, f, s, v, inv, dlg, aw, solved, meters, fc, sc, ev }) {
   const flags = Object.create(baseFlags), objectStates = Object.create(baseStates), objectVisibility = Object.create(baseVis);
   coneFlags.forEach((n, i) => { flags[n] = f[i]; });
   coneStates.forEach((n, i) => { objectStates[n] = s[i]; });
   coneVis.forEach((n, i) => { objectVisibility[n] = !!v[i]; });
-  return { view, back, flags, objectStates, objectVisibility, fc, sc, inv, dlg, aw, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
+  // under the partial-order reduction a move's engine reads the state through recorders (see "partial-order reduction")
+  const P = POR ? { flagsP: ACC_F, statesP: ACC_S, visP: ACC_V, f, s, v } : null;
+  return { view, back, flags, objectStates, objectVisibility, fc, sc, inv, dlg, aw, ev, ...P, solved: Object.fromEntries(solved.map(id => [id, true])), meters: Object.fromEntries(METERS.map((m, i) => [m, meters[i] ?? 0])) };
 }
 function materialize(t) {
   const e = Object.create(proto);
-  e.flags = Object.create(t.flags); e.objectStates = Object.create(t.objectStates); e.objectVisibility = Object.create(t.objectVisibility);
-  e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : []; e.inventory = t.inv.slice();
-  e.objectAnimations = {}; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
+  if (POR) {
+    CUR = t;
+    e.flags = Object.create(t.flagsP); e.objectStates = Object.create(t.statesP); e.objectVisibility = Object.create(t.visP);
+    e.inventory = e._porInv = new Proxy(t.inv.slice(), INV_REC);
+  } else {
+    e.flags = Object.create(t.flags); e.objectStates = Object.create(t.objectStates); e.objectVisibility = Object.create(t.objectVisibility);
+    e.inventory = t.inv.slice();
+  }
+  e._currentViewId = t.view; e.viewHistory = t.back ? [t.back] : [];
+  e.objectAnimations = {}; e.objectPositions = {}; e.objectFlips = {}; e._objectMoves = []; e._gameOver = null; e._messages = []; e._pendingSounds = []; e._noiseLevel = 0; e._characterOverride = null; e.equippedItems = new Map();
   e._dialoguePrompt = t.dlg ? t.dlg[0] : null; e._dialogueChoices = t.dlg ? t.dlg[1] : [];
   e._activeWidgetId = t.aw || null; e.widgetAttempts = {}; e.solvedWidgets = { ...t.solved };
   // meters from the state; cycles always on their in-breath (the player can wait for it); no patrols, pursuers or checkpoints
@@ -895,6 +1132,14 @@ function materialize(t) {
   e.pursuerState = pursuerEmpty ? {} : JSON.parse(pursuerJson); e._checkpoint = null; e.patrolsEnabled = false;
   e.getCyclePhase = cyclePhase;
   e._closeupImage = null; e._closeupLayers = [];
+  if (EVENTS.length) {
+    e.eventsFired = new Set(baseFired); e.eventsActive = new Set(baseActive);
+    for (let i = 0; i < EV_REL.length; i++) {
+      const id = EV_REL[i].id;
+      if (t.ev[i] & 1) e.eventsFired.add(id); else e.eventsFired.delete(id);
+      if (t.ev[i] & 2) e.eventsActive.add(id); else e.eventsActive.delete(id);
+    }
+  }
   return e;
 }
 // The relevant interactions per object, worked out once (labels included).
@@ -930,10 +1175,11 @@ function actions(e) {
     const uses = OBJ_USES.get(o.id);
     if (uses) for (const it of e.inventory) { const label = uses.get(it); if (label) out.push([label, x => x.interact(o.id, 'use_item', it)]); }
   }
-  const inv = e.inventory;
+  const inv = [...e.inventory];   // (a copy: the moves below must not read this engine's inventory when they run)
   for (let i = 0; i < inv.length; i++) {
-    if (relevant.has('#' + inv[i])) out.push([`EXAMINE ${inv[i]}`, x => x.examineItem(inv[i], 'look')]);
-    for (let j = i + 1; j < inv.length; j++) if (COMBOS.has(inv[i] + '+' + inv[j])) out.push([`COMBINE ${inv[i]} + ${inv[j]}`, x => x.combineItems(inv[i], inv[j])]);
+    const a = inv[i];
+    if (relevant.has('#' + a)) out.push([`EXAMINE ${a}`, x => x.examineItem(a, 'look')]);
+    for (let j = i + 1; j < inv.length; j++) { const b = inv[j]; if (COMBOS.has(a + '+' + b)) out.push([`COMBINE ${a} + ${b}`, x => x.combineItems(a, b)]); }
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
   for (const a of e.getActions ? e.getActions() : []) if (relevant.has('!' + a.id)) out.push([`ACTION ${a.id}`, x => x.runAction(a.id)]);
@@ -1004,6 +1250,7 @@ function oneWayCandidates() {
       case 'set_state': if (x.object && x.state) note(stateVals, x.object, x.state); break;
       case 'show_object': case 'play_animation': if (x.object) note(visDir, x.object, 1); break;
       case 'hide_object': if (x.object) note(visDir, x.object, 0); break;
+      case 'move_object': if (x.object && x.hide_at_end) note(visDir, x.object, 0); break;
       case 'add_item': if (x.item) note(itemDir, x.item, 1); break;
       case 'remove_item': if (x.item) note(itemDir, x.item, 0); break;
       case 'transform_item': if (x.item) note(itemDir, x.item, 0); if (x.into) note(itemDir, x.into, 1); break;
@@ -1021,6 +1268,190 @@ function oneWayCandidates() {
   const force = process.env.SOFTLOCK_TEST_FORCE_ONE_WAY;
   if (force) { const [f, v] = force.slice(5).split('='); out.unshift({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); }
   return out;
+}
+
+// ---- --profile: which variables make the states --------------------------------------------------------------------
+// Every stored state's variables as codes: the distinct values of each (and how evenly they split, in bits), and a
+// sample of whole states for the pairs: two variables that move independently multiply the states (a day clock and a
+// schedule), two that move together don't.
+const PVARS = PROFILE ? ['view', 'back target', ...coneFlags.map((f) => 'flag:' + f), ...coneStates.map((o) => 'state:' + o), ...coneVis.map((o) => 'shown:' + o),
+  ...coneItemList.map((i) => 'item:' + i), 'dialogue', 'keypad', 'solved widgets', ...METERS.map((m) => 'meter:' + m), ...EV_REL.map((ev) => 'event:' + ev.id)] : [];
+const PSAMPLE = 50000;
+const newProfile = () => ({ counts: PVARS.map(() => new Map()), n: 0, sample: [], rng: 12345 });
+function profileAdd(P, v) {
+  const codes = new Int32Array(PVARS.length);
+  let k = 0;
+  codes[k++] = viewI.id(v.view); codes[k++] = viewI.id(v.back);
+  for (const c of v.fc) codes[k++] = c;
+  for (const c of v.sc) codes[k++] = c;
+  for (const b of v.v) codes[k++] = b;
+  const inv = new Set(v.inv); for (const it of coneItemList) codes[k++] = inv.has(it) ? 1 : 0;
+  codes[k++] = v.dc; codes[k++] = v.awc; codes[k++] = v.svc;
+  for (const c of v.mc) codes[k++] = c;
+  for (const c of v.ev) codes[k++] = c;
+  for (let i = 0; i < codes.length; i++) { const m = P.counts[i]; m.set(codes[i], (m.get(codes[i]) || 0) + 1); }
+  P.n++;
+  if (P.sample.length < PSAMPLE) P.sample.push(codes);
+  else { P.rng = (Math.imul(P.rng, 1103515245) + 12345) >>> 0; const j = P.rng % P.n; if (j < PSAMPLE) P.sample[j] = codes; }   // (a fixed seed: the same run, the same sample)
+}
+/** { states, top: [{name, values, bits}], pairs: [{a, b, combinations, values: [va, vb]}], all: {name: {values, bits}} } */
+function profileOf(P) {
+  const bits = (m) => { let h = 0; for (const c of m.values()) { const p = c / P.n; h -= p * Math.log2(p); } return Math.round(h * 100) / 100; };
+  const vars = PVARS.map((name, i) => ({ name, i, values: P.counts[i].size, bits: bits(P.counts[i]) }));
+  const all = Object.fromEntries(vars.map((x) => [x.name, { values: x.values, bits: x.bits }]));
+  const top = vars.filter((x) => x.values > 1).sort((a, b) => b.values - a.values || b.bits - a.bits).slice(0, 10).map(({ name, values, bits: b }) => ({ name, values, bits: b }));
+  // pairs: among the 12 variables that carry the most information, those whose combinations most outnumber either alone
+  const cand = vars.filter((x) => x.values > 1).sort((a, b) => b.bits - a.bits || b.values - a.values).slice(0, 12);
+  const inSample = (i) => new Set(P.sample.map((s) => s[i])).size;
+  const pairs = [];
+  for (let a = 0; a < cand.length; a++) for (let b = a + 1; b < cand.length; b++) {
+    const seen = new Set(); for (const s of P.sample) seen.add(s[cand[a].i] * 67108864 + s[cand[b].i]);
+    const most = Math.max(inSample(cand[a].i), inSample(cand[b].i));
+    if (seen.size > most) pairs.push({ a: cand[a].name, b: cand[b].name, combinations: seen.size, values: [cand[a].values, cand[b].values], factor: Math.round((seen.size / most) * 100) / 100 });
+  }
+  pairs.sort((x, y) => y.factor - x.factor || y.combinations - x.combinations);
+  return { states: P.n, sample: P.sample.length, top, pairs: pairs.slice(0, 5), all };
+}
+function printProfile(p) {
+  console.log(`\nprofile (${p.states.toLocaleString()} stored states): the variables with the most distinct values`);
+  const w = Math.max(8, ...p.top.map((x) => x.name.length));
+  for (const x of p.top) console.log(`  ${x.name.padEnd(w)}  ${String(x.values).padStart(5)} values, ${x.bits.toFixed(2)} bits`);
+  if (!p.top.length) console.log('  (every variable holds one value)');
+  if (p.pairs.length) {
+    console.log(`pairs that multiply most (in a sample of ${p.sample.toLocaleString()} states):`);
+    for (const x of p.pairs) console.log(`  ${x.a} × ${x.b}: ${x.combinations} combinations of ${x.values[0]} × ${x.values[1]} values (${x.factor}× either alone)`);
+  }
+}
+/** Lines comparing two --profile results (an older summary's and this one's): which variables grew. */
+function compareProfiles(old, now, indent = '  ') {
+  if (!old) return [`${indent}(the older summary has no profile: run it with --profile)`];
+  const out = [`${indent}states ${old.states.toLocaleString()} → ${now.states.toLocaleString()} (${(now.states / Math.max(1, old.states)).toFixed(2)}×)`];
+  const rows = [];
+  for (const name of new Set([...Object.keys(old.all), ...Object.keys(now.all)])) {
+    const a = old.all[name]?.values ?? 0, b = now.all[name]?.values ?? 0;
+    if (a !== b) rows.push({ name, a, b, g: a ? b / a : Infinity });
+  }
+  rows.sort((x, y) => y.g - x.g || y.b - x.b);
+  const grew = rows.filter((r) => r.b > r.a), shrank = rows.filter((r) => r.b < r.a);
+  for (const r of grew.slice(0, 10)) out.push(`${indent}grew: ${r.name}: ${r.a ? `${r.a} → ${r.b} values` : `new in the state (${r.b} values)`}`);
+  if (grew.length > 10) out.push(`${indent}… and ${grew.length - 10} more grew`);
+  for (const r of shrank.slice(0, 5)) out.push(`${indent}shrank: ${r.name}: ${r.a} → ${r.b ? `${r.b} values` : 'no longer in the state'}`);
+  if (!grew.length && !shrank.length) out.push(`${indent}no variable changed its number of values`);
+  return out;
+}
+
+// ---- --emit-skip: the state every route reaches the goal in ----------------------------------------------------------
+const newEmit = () => ({ n: 0, vals: new Map(), retired: new Set() });
+function emitAdd(E, e, v) {
+  E.n++;
+  const ret = RET.candidates.length ? new Set(RET.retired(e).map((c) => (c.kind === 'f' ? 'flag:' : c.kind === 's' ? 'state:' : 'item:') + c.name)) : null;
+  const note = (name, val) => {
+    if (ret && ret.has(name)) { E.retired.add(name); return; }
+    (E.vals.get(name) || E.vals.set(name, new Set()).get(name)).add(JSON.stringify(val ?? null));
+  };
+  note('view', v.view);
+  coneFlags.forEach((f, i) => note('flag:' + f, v.f[i]));
+  coneStates.forEach((o, i) => note('state:' + o, v.s[i]));
+  coneVis.forEach((o, i) => note('shown:' + o, !!v.v[i]));
+  const inv = new Set(v.inv); coneItemList.forEach((it) => note('item:' + it, inv.has(it)));
+  METERS.forEach((m, i) => note('meter:' + m, v.meters[i]));
+}
+/** The effect that sets a variable to a value in a fresh game (null: the fresh game already has it; undefined: no effect can). */
+function effectFor(name, val, fresh) {
+  const k = name.indexOf(':'), kind = k < 0 ? name : name.slice(0, k), id = name.slice(k + 1);
+  switch (kind) {
+    case 'view': return fresh._currentViewId === val ? null : { type: 'set_view', view: val };
+    case 'flag': return fresh.flags[id] === val ? null : val === null ? undefined : { type: 'set_flag', flag: id, value: val };
+    case 'state': return fresh.objectStates[id] === val ? null : val === null ? undefined : { type: 'set_state', object: id, state: val };
+    case 'shown': return (fresh.objectVisibility[id] !== false) === val ? null : { type: val ? 'show_object' : 'hide_object', object: id };
+    case 'item': return fresh.inventory.includes(id) === val ? null : { type: val ? 'add_item' : 'remove_item', item: id };
+    case 'meter': return (fresh.meterValues?.[id] ?? 0) === val ? null : { type: 'meter_set', meter: id, amount: val };
+    default: return undefined;
+  }
+}
+/** The --emit-skip report: { skip: {label, effects}, varies, retired, folded, outside, unsettable, states }. */
+function emitSkipOf(E, route) {
+  const fresh = newEngine();
+  const effects = [], varies = [], unsettable = [];
+  let viewEff = null;
+  for (const [name, set] of [...E.vals].sort(([a], [b]) => a.localeCompare(b))) {
+    if (E.retired.has(name)) continue;
+    const vals = [...set].map((s) => JSON.parse(s));
+    if (vals.length > 1) { varies.push({ name, values: vals.slice(0, 6) }); continue; }
+    const eff = effectFor(name, vals[0], fresh);
+    if (eff === undefined) unsettable.push({ name, value: vals[0] });
+    else if (eff && eff.type === 'set_view') viewEff = eff;
+    else if (eff) effects.push(eff);
+  }
+  // what the search doesn't keep: the shortest route's own values, for flags, object states and items it never tracked
+  const outside = [];
+  if (route) {
+    const e = replayRoute(route);
+    if (e) {
+      const tracked = new Set(E.vals.keys());
+      const cand = [...Object.keys(e.flags).filter((f) => !FOLDED.has(f)).map((f) => ['flag:' + f, e.flags[f]]),
+        ...Object.keys(e.objectStates).map((o) => ['state:' + o, e.objectStates[o]]),
+        ...[...new Set([...e.inventory, ...fresh.inventory])].map((i) => ['item:' + i, e.inventory.includes(i)])];
+      for (const [name, val] of cand.sort(([a], [b]) => a.localeCompare(b))) {
+        if (tracked.has(name) || E.retired.has(name)) continue;
+        const eff = effectFor(name, val ?? null, fresh);
+        if (eff) outside.push({ name, value: val, effect: eff });
+      }
+    }
+  }
+  return { states: E.n, skip: { label: emitSkipLabel, effects: viewEff ? [...effects, viewEff] : effects }, varies, retired: [...E.retired].sort(),
+    folded: [...FOLDED.keys()], outside, unsettable };
+}
+function printEmitSkip(r) {
+  console.log(`\ndev_skip "${r.skip.label}": the tracked variables that hold one value in ${r.states === 1 ? 'the one state' : `all ${r.states.toLocaleString()} states`} where the goal is first met`);
+  // (one effect a line, ready to paste into setting.dev_skip, or into the generator that writes it)
+  console.log(`  {\n    "label": ${JSON.stringify(r.skip.label)},\n    "effects": [\n${r.skip.effects.map((x) => '      ' + JSON.stringify(x)).join(',\n')}\n    ]\n  }`);
+  if (r.varies.length) console.log(`  left out, route-specific (different on different routes): ${r.varies.map((x) => `${x.name} (${x.values.map((v) => JSON.stringify(v)).join(', ')})`).join('; ')}`);
+  if (r.retired.length) console.log(`  left out, retired (nothing reads them any more, so the search doesn't keep their value): ${r.retired.join(', ')}`);
+  if (r.folded.length) console.log(`  left out, first-time flags (folded: the search counts them as said): ${r.folded.join(', ')}`);
+  if (r.unsettable.length) console.log(`  left out, no effect can set them back: ${r.unsettable.map((x) => `${x.name} (${JSON.stringify(x.value)})`).join(', ')}`);
+  if (r.outside.length) {
+    console.log(`  left out, outside the search (the goal doesn't depend on them, so only the shortest route's values are known; add the ones the next segment needs):`);
+    for (const x of r.outside) console.log(`    ${JSON.stringify(x.effect)}`);
+  }
+}
+/** The move with this label in engine e. A combination is the same either way round: the search keeps the inventory
+ *  sorted, a replayed game keeps it in the order things were picked up (so the route's "COMBINE a + b" may be offered
+ *  there as "COMBINE b + a"). */
+function findAction(e, label) {
+  const all = actions(e), hit = all.find(([l]) => l === label);
+  if (hit || !label.startsWith('COMBINE ')) return hit;
+  const [a, b] = label.slice(8).split(' + ');
+  return all.find(([l]) => l === `COMBINE ${b} + ${a}`);
+}
+/** A fresh engine (the search's start) that has played these route labels, or null if the replay can't follow them. */
+function replayRoute(labels) {
+  const e = startEngine();
+  e.getCyclePhase = cyclePhase;
+  for (const label of labels) {
+    const act = findAction(e, label);
+    if (!act) return null;
+    e._messages = [];
+    act[1](e);
+  }
+  return e;
+}
+/** The route as tools/playthrough route.json steps; unknown: the labels play.cjs has no step for. */
+function routeSteps(labels) {
+  const steps = [], unknown = [];
+  for (const l of labels) {
+    let m;
+    if ((m = l.match(/^(LOOK|MOVE|HAND|TALK) (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: m[1].toLowerCase() });
+    else if ((m = l.match(/^USE (\S+) ON (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: 'use_item', item: m[1] });
+    else if ((m = l.match(/^COMBINE (\S+) \+ (\S+)$/))) steps.push({ do: 'combine', a: m[1], b: m[2] });
+    else if ((m = l.match(/^EXAMINE (\S+)$/))) steps.push({ do: 'examine', item: m[1] });
+    else if (l === 'BACK') steps.push({ do: 'back' });
+    else if ((m = l.match(/^CHOOSE "(.*)"$/s))) steps.push({ do: 'choose', label: m[1] });
+    else if ((m = l.match(/^ENTER (\S+) = /)) && !l.endsWith('(wrong)') && WIDGETS[m[1]]) steps.push({ do: 'keypad', keys: widgetSolution(WIDGETS[m[1]]) });
+    else if ((m = l.match(/^CLOSE (\S+)$/))) steps.push({ do: 'closewidget' });
+    else { unknown.push(l); steps.push({ do: 'note', text: `(no route step for "${l}": take it by hand)` }); }
+  }
+  return { steps, unknown };
 }
 
 // ---- the search ----------------------------------------------------------------
@@ -1059,9 +1490,32 @@ function search(oneWay) {
   const layers = [];            // layer number -> LayerStore (null once finished and freed)
   const layerMask = [];         // a mask of each state's done bits is only kept while its layer is open
   const seen = { views: new Set(), items: new Set(), flags: coneFlags.map(() => new Set()), facts: new Uint8Array(goalFacts?.length || 0) };
-  const newState = (par, label, d, term) => { parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0); return parent.n - 1; };
+  // partial-order reduction (see "partial-order reduction" above). Per state: the move that first reached it (its
+  // record, its action, and which branch: a move that opens a conversation goes on into each choice; -1 when it can't
+  // be reused), and what each of its own moves did: the move's action and record, and per branch its label and the
+  // state it led to (-1: back to this state).
+  const arrRec = new Vec(Int32Array), arrAct = new Vec(Int32Array), arrBr = new Vec(Int32Array), exStart = new Vec(Float64Array), exLen = new Vec(Uint16Array);
+  const exAct = new Vec(Int32Array, 1 << 16), exRec = new Vec(Int32Array, 1 << 16), exB0 = new Vec(Float64Array, 1 << 16), exBn = new Vec(Uint16Array, 1 << 16);
+  const brLab = new Vec(Int32Array, 1 << 16), brTgt = new Vec(Int32Array, 1 << 16);
+  const actI = new Interner(), labLen = [];
+  const lenOf = (lab) => (labLen[lab] ??= labelI.vals[lab].split('\n').length);
+  let porSkipped = 0, porChecked = 0, moves = 0;
+  const newState = (par, label, d, term) => {
+    parent.push(par); via.push(labelI.id(label)); dist.push(d); mark.push(term ? TERMINAL : 0); estart.push(0); elen.push(0);
+    if (POR) { arrRec.push(-1); arrAct.push(-1); arrBr.push(-1); exStart.push(0); exLen.push(0); }
+    return parent.n - 1;
+  };
+  /** The state move `act` (branch `lab`) led to from expanded state q, as recorded; -2 if it isn't recorded. */
+  const resultOf = (q, act, lab) => {
+    for (let k = exStart.a[q], k2 = k + exLen.a[q]; k < k2; k++) if (exAct.a[k] === act) {
+      for (let b = exB0.a[k], b2 = b + exBn.a[k]; b < b2; b++) if (brLab.a[b] === lab) return brTgt.a[b] === -1 ? q : brTgt.a[b];
+      return -2;
+    }
+    return -2;
+  };
   const scratch = new Uint8Array(65536), inlineBuf = new Uint8Array(65536);
   let peakLayerBytes = 0, maxLayer = 0, total = 0, liveStates = 0, peakLive = 0;
+  const prof = PROFILE ? newProfile() : null, emit = emitSkipLabel ? newEmit() : null;
   const intern = (e, n, par, label, d, term, L) => {
     if (L > maxLayer) maxLayer = L;
     if (layers[L] === null) throw new Error(`internal: a move led back into finished layer ${L}`);
@@ -1070,12 +1524,17 @@ function search(oneWay) {
     const local = st.find(scratch, n, g);
     if (local >= 0) {
       const id = st.gid.a[local];
-      if (d < dist.a[id] && !(mark.a[id] & EXPANDED)) { dist.a[id] = d; parent.a[id] = par; via.a[id] = labelI.id(label); if (!(mark.a[id] & TERMINAL)) pending(L, local, d); }
+      if (d < dist.a[id] && !(mark.a[id] & EXPANDED)) {
+        dist.a[id] = d; parent.a[id] = par; via.a[id] = labelI.id(label); if (POR) arrRec.a[id] = -1;   // (set again once the move is recorded)
+        if (!(mark.a[id] & TERMINAL)) pending(L, local, d);
+      }
       return id;
     }
     newState(par, label, d, term); total++; liveStates++; if (liveStates > peakLive) peakLive = liveStates;
     const v = unpackBytes(scratch, 0); seen.views.add(v.view); v.inv.forEach(i => seen.items.add(i)); v.f.forEach((x, j) => seen.flags[j].add(x));
     if (goalFacts) goalFacts.forEach((f, j) => { if (!seen.facts[j] && factHolds(f, e)) seen.facts[j] = 1; });
+    if (prof) profileAdd(prof, v);
+    if (emit && term && goal(e)) emitAdd(emit, e, v);
     if (!term) pending(L, st.size - 1, d);
     return g;
   };
@@ -1088,7 +1547,7 @@ function search(oneWay) {
   }
   if (RET.candidates.length) { base.flags = { ...baseFlags0 }; base.objectStates = { ...baseStates0 }; base.inventory = [...baseInv0]; retire(base); }
   intern(base, encodeTo(base, scratch), -1, '', 0, false, layerOf(base));
-  let winId = -1, capped = false, nextProgress = progressEvery, expandedCount = 0;
+  let winId = -1, capped = false, timedOut = false, nextProgress = progressEvery, expandedCount = 0, stopLayer = -1;
   const deaths = new Map();
   const succ = [];
   outer:
@@ -1104,6 +1563,7 @@ function search(oneWay) {
         const local = bucket[bi], qi = st.gid.a[local];
         if (mark.a[qi] & EXPANDED || dist.a[qi] !== curD) continue;
         if (total > MAX) { capped = true; break outer; }
+        if ((expandedCount & 255) === 0 && Date.now() > DEADLINE) { capped = true; timedOut = true; stopLayer = L; break outer; }
         mark.a[qi] |= EXPANDED; expandedCount++;
         if (expandedCount >= nextProgress) { nextProgress += progressEvery; process.stderr.write(`  … expanded ${expandedCount.toLocaleString()} of ${total.toLocaleString()} states (layer ${L}), ${(process.memoryUsage().rss / 2 ** 30).toFixed(2)} GB, ${((Date.now() - t0) / 1000).toFixed(0)} s\n`); }
         const [bytes, off] = st.bytes(local);
@@ -1111,37 +1571,122 @@ function search(oneWay) {
         if (W) layerOf(materialize(vals), pBits);
         succ.length = 0;
         // One move, and (inlined) the dialogue or keypad it opens: see "Dialogues and keypads" below
-        const expand = (tmpl, fn, labels, open) => {
-          const c = materialize(tmpl);
-          try { fn(c); } catch (err) { console.log('ENGINE THREW on', labels.join(' → '), '-', err.message); return; }
+        // `X`: the record of the move this is (a branch of), under the partial-order reduction: what it read and wrote, the
+        // state it started in, whether it can be reused (ok), and each branch's label and result
+        const expand = (tmpl, fn, labels, open, X) => {
+          let c = materialize(tmpl);
+          REC = X ? X.rw : null;
+          try { fn(c); } catch (err) {
+            REC = null;
+            let threw = err;
+            if (POR) {
+              // a move that copies the whole state (set_checkpoint's snapshot) can't copy the recording inventory: run it
+              // again with a plain one, and never reuse it
+              if (X) X.ok = false;
+              c = materialize(tmpl); c.inventory = c._porInv = [...tmpl.inv];
+              try { fn(c); threw = null; } catch (err2) { threw = err2; }
+            }
+            if (threw) { if (X) X.ok = false; console.log('ENGINE THREW on', labels.join(' → '), '-', threw.message); return; }
+          }
+          REC = null;
+          if (X && c.inventory !== c._porInv) {
+            // the engine put a new inventory in place (a filter that removes something): what changed was written
+            const was = new Set(tmpl.inv), now = new Set(c.inventory);
+            for (const [it, i] of coneItemBit) if (was.has(it) !== now.has(it)) X.rw.w.add(I0 + i);
+            if (!X.rw.ai && !X.rw.filt) for (let i = 0; i < coneItemList.length; i++) X.rw.w.add(I0 + i);
+          }
           const guardsMoved = RET.candidates.length && checkGuards(c);
           const label = labels.join('\n'), d = curD + labels.length;
           if (c._gameOver && WIN_GOAL && c._gameOver.won) {
             // the winning action: one shared goal state
             if (winId < 0) { winId = newState(qi, label, d, true); total++; }
             else if (d < dist.a[winId]) { dist.a[winId] = d; parent.a[winId] = qi; via.a[winId] = labelI.id(label); }
+            if (X) X.br.push(labelI.id(label), winId);
             succ.push(winId); return;
           }
+          // a death: the same death from wherever the move is reused (it reads the same), so it doesn't stop a reuse
           if (c._gameOver) { const t = String(c._gameOver.text || c._gameOver.conditionId).replace(/\s+/g, ' '); if (!deaths.has(t)) deaths.set(t, [qi, labels.join(' → ')]); return; }
+          if (X && guardsMoved) X.ok = false;
           if (RET.candidates.length) retire(c, guardsMoved ? RET.retired(c) : (tmpl.retired ||= RET.retired(materialize(tmpl))));
           const term = goal(c) || !inScope(c._currentViewId);
           if (INLINE && !term && (c._dialoguePrompt || c._activeWidgetId) && labels.length < 8) {
+            REC = X ? X.rw : null;   // which choices are offered is part of what the move reads
             const k = (c._activeWidgetId || '') + '\u0001' + (c._dialoguePrompt || '') + '\u0001' + (c._dialoguePrompt ? c.getDialogue().choices.map((ch) => ch.label).join('\u0002') : '');
+            REC = null;
             if (!open.has(k)) {
               // go on from the conversation as the search would from a kept state (its tracked variables), without keeping it
               const n = encodeTo(c, inlineBuf, tmpl);
               const sub = template(unpackBytes(inlineBuf, 0));
               if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               open.add(k);
-              for (const [l2, f2] of actions(materialize(sub))) expand(sub, f2, [...labels, l2], open);
+              const m = materialize(sub);
+              REC = X ? X.rw : null;
+              const more = actions(m);
+              REC = null;
+              for (const [l2, f2] of more) expand(sub, f2, [...labels, l2], open, X);
               open.delete(k);
               return void n;
             }
           }
+          if (X && X.ok && changesAll(c, X.t0, guardsMoved)) X.ok = false;
           const id = intern(c, encodeTo(c, scratch, tmpl), qi, label, d, term, W ? layerOf(c, null, pBits) : 0);
+          if (X) X.br.push(labelI.id(label), id === qi ? -1 : id);
           if (id !== qi) succ.push(id);
         };
-        for (const [label, fn] of actions(materialize(vals))) expand(vals, fn, [label], new Set());
+        // partial-order reduction: the moves of the state s was reached from (p), and the move that reached s (b)
+        let pEx = null, bRec = -1, bAct = -1, bBr = -1;
+        if (POR) {
+          bRec = arrRec.a[qi]; bAct = arrAct.a[qi]; bBr = arrBr.a[qi];
+          const p = parent.a[qi];
+          if (bRec >= 0 && p >= 0 && mark.a[p] & EXPANDED) { pEx = new Map(); for (let j = exStart.a[p], j2 = j + exLen.a[p]; j < j2; j++) pEx.set(exAct.a[j], j); }
+          exStart.a[qi] = exAct.n;
+        }
+        let exCount = 0;
+        const keep = (act, rec, br) => {   // what move `act` did here, for the moves after it
+          exAct.push(act); exRec.push(rec); exB0.push(brLab.n); exBn.push(br.length >> 1); exCount++;
+          for (let i = 0; i < br.length; i += 2) { brLab.push(br[i]); brTgt.push(br[i + 1]); }
+        };
+        for (const [label, fn] of actions(materialize(vals))) {
+          if (!POR) { expand(vals, fn, [label], new Set(), null); continue; }
+          moves++;
+          const act = actI.id(label);
+          // x = this move. If x commutes with b at p, each branch of x here leads where b led from x's branch at p
+          let reuse = null, xRec = -1;
+          const j = pEx && pEx.get(act);
+          if (j !== undefined && j !== null && indep(exRec.a[j], bRec)) {
+            xRec = exRec.a[j]; reuse = [];
+            for (let b = exB0.a[j], b2 = b + exBn.a[j]; b < b2; b++) {
+              const q = brTgt.a[b];
+              const t = q === -1 ? qi : mark.a[q] & EXPANDED ? resultOf(q, bAct, bBr) : -2;
+              // not known yet, or found by a shorter way than the plain search found it: let the move run
+              if (t < 0 || (t !== qi && !(mark.a[t] & EXPANDED) && curD + lenOf(brLab.a[b]) < dist.a[t])) { reuse = null; break; }
+              reuse.push(brLab.a[b], t === qi ? -1 : t);
+            }
+          }
+          if (reuse && !CHECK_POR) {
+            porSkipped++;
+            for (let i = 1; i < reuse.length; i += 2) if (reuse[i] !== -1) succ.push(reuse[i]);
+            keep(act, xRec, reuse);
+            continue;
+          }
+          const X = { rw: { r: new Set(), w: new Set(), ai: false, filt: false }, t0: vals, ok: true, br: [] };
+          expand(vals, fn, [label], new Set(), X);
+          if (reuse) {
+            porChecked++;
+            const show = (br) => { const o = []; for (let i = 0; i < br.length; i += 2) o.push(`${labelI.vals[br[i]].split('\n').join(' → ')}: ${br[i + 1]}`); return o.sort().join('; '); };
+            if (!X.ok || show(X.br) !== show(reuse)) throw new Error(`--check-por: ${label} after ${labelI.vals[via.a[qi]].split('\n').join(' → ')} ran to [${X.ok ? show(X.br) : 'a move that changes everything'}], but its commuting sibling says [${show(reuse)}]`);
+          }
+          if (X.ok) {
+            const rec = recordOf(X.rw);
+            keep(act, rec, X.br);
+            // the states this move reached first: b, for their own moves
+            for (let i = 0; i < X.br.length; i += 2) {
+              const t = X.br[i + 1];
+              if (t >= 0 && parent.a[t] === qi && via.a[t] === X.br[i]) { arrRec.a[t] = rec; arrAct.a[t] = act; arrBr.a[t] = X.br[i]; }
+            }
+          }
+        }
+        if (POR) exLen.a[qi] = exCount;
         succ.sort((a, b) => a - b);
         estart.a[qi] = edges.n;
         let k = 0;
@@ -1155,7 +1700,7 @@ function search(oneWay) {
     liveStates -= st.size; layers[L] = null; buckets = null;
   }
   const searchSeconds = (Date.now() - t0) / 1000;
-  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL };
+  return { parent, via, dist, mark, estart, elen, edges, labelI, winId, capped, timedOut, stopLayer, maxLayer, expandedCount, prof, emit, deaths, seen, searchSeconds, peakLive, peakLayerBytes, EXPANDED, TERMINAL, porSkipped, porChecked, moves };
 }
 
 let oneWay = useLayers ? oneWayCandidates() : [];
@@ -1172,6 +1717,8 @@ for (;;) {
     oneWay = oneWay.filter((v) => v !== err.v);
   }
 }
+if (POR) console.log(`partial-order reduction: ${R.porSkipped.toLocaleString()} of ${R.moves.toLocaleString()} moves (${(100 * R.porSkipped / Math.max(1, R.moves)).toFixed(0)}%) read off a commuting sibling instead of run${CHECK_POR ? ` (--check-por: ${R.porChecked.toLocaleString()} run anyway, every one landed where its sibling said)` : ''}`);
+else if (METERS.length && !args.includes('--no-por')) console.log('partial-order reduction: off (meters change on every move; --ignore-meters lets moves commute)');
 if (useLayers) console.log(`layers: ${oneWay.length} one-way variables${verbose ? ' (' + oneWay.map((v) => v.name).join(' ') + ')' : ''}; at most ${R.peakLive.toLocaleString()} states held in memory at once`);
 
 // ---- analysis ------------------------------------------------------------------
@@ -1199,7 +1746,8 @@ let touchesFrontier = null;
 if (capped) { touchesFrontier = new Uint8Array(N); const fr = []; for (let i = 0; i < N; i++) if (!expanded(i) && !terminal(i)) fr.push(i); backward(fr, touchesFrontier); }
 const locked = []; for (let i = 0; i < N; i++) if (expanded(i) && !win[i] && !terminal(i) && !(touchesFrontier && touchesFrontier[i])) locked.push(i);
 
-console.log(`\nexplored ${N} states ${capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
+let frontier = 0; if (capped) for (let i = 0; i < N; i++) if (!expanded(i) && !terminal(i)) frontier++;
+console.log(`\nexplored ${N} states ${R.timedOut ? `(OUT OF TIME after the --time-budget of ${timeBudget} s, in layer ${R.stopLayer} (the highest seen: ${R.maxLayer}): ${R.expandedCount.toLocaleString()} expanded, ${frontier.toLocaleString()} still to expand — results are a lower bound)` : capped ? '(CAPPED — results are a lower bound)' : '(exhaustive)'}; ${goals.length} reach the goal`);
 console.log(`start state can win: ${win[0] ? 'YES' : 'NO'}`);
 console.log(`SOFT-LOCKED states: ${locked.length}${capped ? ' (only states whose whole future was explored are counted)' : ''}`);
 const doom = new Map();
@@ -1240,6 +1788,32 @@ const mbPerMillion = N >= 100000 ? (peakBytes - rss0) / 2 ** 20 / (N / 1e6) : nu
 console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(peakBytes / 2 ** 30).toFixed(2)} GB` +
   (mbPerMillion !== null ? ` (${mbPerMillion.toFixed(0)} MB per million states above the ${(rss0 / 2 ** 20).toFixed(0)} MB start)` : ''));
 
+// ---- --profile, --compare, --emit-skip, --emit-route ---------------------------------------------------------------
+const profile = R.prof ? profileOf(R.prof) : null;
+if (profile) {
+  printProfile(profile);
+  if (compareFile) {
+    let old = null; try { old = JSON.parse(readFileSync(compareFile, 'utf8')); } catch (err) { console.log(`\n--compare: can't read ${compareFile}: ${err.message}`); }
+    if (old) { console.log(`\ncompared with ${compareFile}:`); console.log(compareProfiles(old.profile, profile).join('\n')); }
+  }
+}
+const emitted = R.emit ? emitSkipOf(R.emit, winPath) : null;
+if (emitted) {
+  if (!R.emit.n) console.log(`\n--emit-skip: no explored state meets the goal, so there is no shortcut to write`);
+  else printEmitSkip(emitted);
+  if (capped) console.log('  (the search did not finish: these values hold in the states explored, not necessarily in all)');
+}
+if (emitRouteFile) {
+  if (!winPath) console.log('\n--emit-route: no route reaches the goal, nothing written');
+  else {
+    const { steps, unknown } = routeSteps(winPath);
+    const head = [{ do: 'note', text: `The shortest route to ${goalExpr} (tools/softlock-search.mjs${fromDevSkip ? `, from setting.dev_skip ${arg('--dev-skip', '0')}` : ''})` }];
+    writeFileSync(emitRouteFile, JSON.stringify([...head, ...steps], null, 2) + '\n');
+    console.log(`\nroute: ${steps.length} steps → ${emitRouteFile}${unknown.length ? ` (${unknown.length} with no route step, left as notes: ${unknown.join('; ')})` : ''}` +
+      `${fromDevSkip ? '\n  note: it starts from a setting.dev_skip state; play.cjs plays from the scenario\'s start' : ''}`);
+  }
+}
+
 // ---- the hint trail along the shortest win ------------------------------------------
 const VOICED = voicedTexts(scenario);
 let trail = null;
@@ -1250,11 +1824,14 @@ if (hintTrail) {
 }
 if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   states: N, exhaustive: !capped, capped, locked: locked.length, canWin: !!win[0], shortest: best >= 0 ? dist.a[best] : null,
-  seconds: R.searchSeconds, transitions: edgeCount, peakBytes, startBytes: rss0, mbPerMillion,
+  seconds: R.searchSeconds, transitions: edgeCount, moves: R.moves, porSkipped: R.porSkipped, peakBytes, startBytes: rss0, mbPerMillion,
   dooming: [...doom.keys()], deaths: deaths.size,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
   routeUnvoiced: trail ? trail.unvoiced : null,
+  timedOut: R.timedOut, expanded: R.expandedCount, frontier, layers: R.maxLayer + 1, stopLayer: R.timedOut ? R.stopLayer : null,
+  statesPerSecond: R.searchSeconds > 0 ? Math.round(N / R.searchSeconds) : null,
+  ...(profile ? { profile } : {}), ...(emitted ? { emitSkip: emitted } : {}),
 }));
 
 /** A route found with folded first-time flags, replayed in a fresh engine: where a step only set a folded flag (a
@@ -1267,7 +1844,7 @@ function unfoldRoute(labels) {
   const out = [];
   for (const label of labels) {
     for (let tries = 0; tries < 3; tries++) {
-      const act = actions(e).find(([l]) => l === label);
+      const act = findAction(e, label);
       if (!act) return labels;   // the replay can't follow it: print the route as found
       const before = snap(e), folded = JSON.stringify([...FOLDED.keys()].map((f) => e.flags[f]));
       e._messages = [];
@@ -1312,7 +1889,7 @@ function hintTrailOf(labels) {
   for (const label of labels) {
     const view = e._currentViewId, busy = !!(e._dialoguePrompt || e._activeWidgetId);
     const hint = activeHint(e);
-    const act = actions(e).find(([l]) => l === label);
+    const act = findAction(e, label);
     if (!act) { diverged = label; break; }
     const before = snap(e);
     e._messages = [];
@@ -1440,13 +2017,40 @@ async function runMilestones() {
   }
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
-  for (const f of ['--views', '--exclude', '--max', '--progress']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--views', '--exclude', '--max', '--progress', '--time-budget']) if (arg(f) !== undefined) pass.push(f, arg(f));
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  if (PROFILE) pass.push('--profile');
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
   const jobs = Math.max(1, Number(arg('--jobs', '1')));
   const self = fileURLToPath(import.meta.url);
-  console.log(`${segs.length} segments, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
+  // --cache: a segment whose fingerprint matches a past exhaustive pass is not searched again
+  const cache = cacheFile ? readCache(cacheFile) : null;
+  if (cache) {
+    const words = args.includes('--fair-keypads');
+    const common = { logic: logicFingerprint(words), engine: engineHash(), tool: sha(readFileSync(self, 'utf8')),
+      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', '') })) };
+    const skipForm = (i) => sha(JSON.stringify(logicForm(DEV_SKIPS[i].effects || [], words)));
+    for (const s of segs) {
+      s.parts = { ...common, start: s.from === 'start' ? 'start' : skipForm(s.from), goal: s.to === null ? s.goal : `skip:${skipForm(s.to)}` };
+      s.key = sha(JSON.stringify(s.parts));
+      const hit = cache.segments[s.key];
+      if (hit && !hintTrail) { s.cached = hit; continue; }
+      if (hintTrail) continue;
+      // a miss: say what changed since this segment's last pass
+      const last = Object.values(cache.segments).filter((c) => c.label === s.label).sort((a, b) => String(b.proved).localeCompare(String(a.proved)))[0];
+      if (last?.parts) s.miss = Object.keys(s.parts).filter((p) => last.parts[p] !== s.parts[p]);
+    }
+    if (hintTrail) console.log('--cache: not used with --hint-trail (every trail needs its search, and the trail enters keypad codes only after their clues, a different proof)');
+  }
+  const todo = segs.filter((s) => !s.cached);
+  console.log(`${segs.length} segments${cache ? ` (${segs.length - todo.length} cached)` : ''}, ${jobs} at a time${process.execArgv.length ? ' (node ' + process.execArgv.join(' ') + ')' : ''}\n`);
+  for (const [k, s] of segs.entries()) {
+    if (s.cached) {
+      s.result = { ...s.cached.result, cached: true }; s.wall = 0;
+      process.stderr.write(`  [${k + 1}] ${s.label}: cached (proved ${String(s.cached.proved).slice(0, 10)})\n`);
+    } else if (s.miss) process.stderr.write(`  [${k + 1}] ${s.label}: not cached: ${s.miss.length ? `${s.miss.join(', ')} changed since its last pass` : 'its last pass did not finish clean'}\n`);
+  }
   const runSeg = (s, k) => new Promise((done) => {
     const sum = join(tmp, `seg${k}.json`), md = join(tmp, `seg${k}.md`);
     const a = [...process.execArgv, self, scenarioPath, ...(s.from === 'start' ? [] : ['--from-dev-skip', '--dev-skip', String(s.from)]),
@@ -1466,32 +2070,51 @@ async function runMilestones() {
     });
   });
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(jobs, segs.length) }, async () => { while (next < segs.length) { const k = next++; await runSeg(segs[k], k); } }));
+  const queue = segs.map((s, k) => [s, k]).filter(([s]) => !s.cached);
+  await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => { while (next < queue.length) { const [s, k] = queue[next++]; await runSeg(s, k); } }));
   // the table
   const rows = segs.map((s, k) => {
     const r = s.result;
-    if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', `CRASHED (exit ${s.code})`];
-    const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE') : r.capped ? 'ok (capped)' : 'ok';
+    if (!r) return [k + 1, s.label, '-', '-', '-', '-', s.wall.toFixed(0), '-', '-', `CRASHED (exit ${s.code})`];
+    if (r.cached) return [k + 1, s.label, r.states.toLocaleString(), r.locked, 'yes', r.shortest ?? '-', '-', '-', '-', `cached (proved ${String(s.cached.proved).slice(0, 10)})`];
+    const verdict = r.locked > 0 ? `SOFT-LOCK (${r.locked})` : !r.canWin ? (r.timedOut ? 'not reached (out of time)' : r.capped ? 'not reached (capped)' : 'GOAL UNREACHABLE')
+      : r.timedOut ? 'ok so far (out of time)' : r.capped ? 'ok (capped)' : 'ok';
     return [k + 1, s.label, r.states.toLocaleString(), r.locked, r.capped ? 'no' : 'yes', r.shortest ?? '-', r.seconds.toFixed(1),
-      r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), verdict];
+      r.mbPerMillion === null ? '-' : r.mbPerMillion.toFixed(0), r.moves ? `${(100 * r.porSkipped / r.moves).toFixed(0)}%` : '-', verdict];
   });
-  const head = ['#', 'segment', 'states', 'soft-locked', 'exhaustive', 'shortest', 'seconds', 'MB/1M states', 'result'];
+  const head = ['#', 'segment', 'states', 'soft-locked', 'exhaustive', 'shortest', 'seconds', 'MB/1M states', 'moves reused', 'result'];
   const w = head.map((h, c) => Math.max(h.length, ...rows.map((r) => String(r[c]).length)));
   const line = (r) => '| ' + r.map((x, c) => String(x).padEnd(w[c])).join(' | ') + ' |';
   console.log(line(head)); console.log('|' + w.map((n) => '-'.repeat(n + 2)).join('|') + '|');
   for (const r of rows) console.log(line(r));
-  const total = segs.reduce((a, s) => a + (s.result?.states || 0), 0), secs = segs.reduce((a, s) => a + (s.result?.seconds || 0), 0);
-  const peak = Math.max(0, ...segs.map((s) => s.result?.peakBytes || 0));
-  console.log(`\n${total.toLocaleString()} states in all, ${secs.toFixed(0)} s of search, the biggest segment peaked at ${(peak / 2 ** 30).toFixed(2)} GB`);
+  const ran = segs.filter((s) => !s.result?.cached);
+  const total = ran.reduce((a, s) => a + (s.result?.states || 0), 0), secs = ran.reduce((a, s) => a + (s.result?.seconds || 0), 0);
+  const peak = Math.max(0, ...ran.map((s) => s.result?.peakBytes || 0));
+  const nCached = segs.length - ran.length;
+  console.log(`\n${total.toLocaleString()} states in all, ${secs.toFixed(0)} s of search, the biggest segment peaked at ${(peak / 2 ** 30).toFixed(2)} GB${nCached ? ` (${nCached} cached segment${nCached > 1 ? 's' : ''} not searched)` : ''}`);
+  // --profile and --compare, per segment
+  let older = null;
+  if (compareFile) { try { older = JSON.parse(readFileSync(compareFile, 'utf8')); } catch (err) { console.log(`\n--compare: can't read ${compareFile}: ${err.message}`); } }
+  if (PROFILE) for (const [k, s] of segs.entries()) {
+    const p = s.result?.profile;
+    if (!p) { if (!s.result?.cached) console.log(`\n--- segment ${k + 1}: ${s.label}: no profile ---`); continue; }
+    console.log(`\n--- segment ${k + 1}: ${s.label} ---`);
+    printProfile(p);
+    if (older) {
+      const o = (older.segments || []).find((x) => x.label === s.label);
+      console.log(o ? `compared with ${compareFile}:\n${compareProfiles(o.result?.profile, p).join('\n')}` : `(no segment "${s.label}" in ${compareFile})`);
+    }
+  }
   // what went wrong, per failing segment
-  let failed = 0;
+  let failed = 0, outOfTime = 0;
   for (const [k, s] of segs.entries()) {
-    const r = s.result, bad = !r || r.locked > 0 || !r.canWin;
+    const r = s.result, bad = !r || r.locked > 0 || (!r.canWin && !r.timedOut);
+    if (r && r.timedOut && !bad) outOfTime++;
     if (!bad) continue;
     failed++;
     console.log(`\n--- segment ${k + 1}: ${s.label} ---`);
     if (!r) { console.log((s.out + s.err).trim().split('\n').slice(-30).join('\n')); continue; }
-    if (r.capped && !r.canWin) console.log(`  capped at --max before reaching the goal: raise --max (and the heap), or add a shortcut in between`);
+    if (r.capped && !r.canWin) console.log(`  capped at --max before reaching the goal: run it with --profile and --compare to see which variable grew (name it before raising --max and the heap), or add a shortcut in between`);
     if (r.factsNeverMet?.length) console.log(`  goal facts never true in any explored state: ${r.factsNeverMet.join(', ')}`);
     const keep = s.out.split('\n').filter((l) => /^goal:|left out of the goal|dooming action|reachable via|GOAL UNREACHABLE|never entered|never obtained|never changed|ENGINE THREW/.test(l.trim()));
     console.log(keep.map((l) => '  ' + l.trim()).join('\n'));
@@ -1509,6 +2132,28 @@ async function runMilestones() {
     if (hintTrailFile) { writeFileSync(hintTrailFile, md); console.log(`\nhint trail → ${hintTrailFile} (warnings: ${summary})`); }
     else console.log('\n' + md + `\nhint warnings in all: ${summary}`);
   }
-  console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal` : `\nall ${segs.length} segments proven${segs.some((s) => s.result.capped) ? ' (some capped: see "exhaustive")' : ''}`);
-  process.exitCode = failed ? 1 : 0;
+  // --cache: record every segment that passed exhaustively now
+  if (cache && !hintTrail) {
+    let added = 0;
+    for (const s of segs) {
+      const r = s.result;
+      if (!s.key || !r || r.cached || r.capped || r.locked > 0 || !r.canWin) continue;
+      for (const [key, c] of Object.entries(cache.segments)) if (c.label === s.label && c.parts?.options === s.parts.options) delete cache.segments[key];   // its older passes
+      const { states, shortest, seconds, locked, deaths, transitions } = r;
+      cache.segments[s.key] = { label: s.label, goal: s.goal, proved: new Date().toISOString(), parts: s.parts, result: { states, shortest, seconds, locked, deaths, transitions, canWin: true, capped: false } };
+      added++;
+    }
+    if (added) { writeFileSync(cacheFile, JSON.stringify(cache, null, 2) + '\n'); console.log(`\n--cache: ${added} segment${added > 1 ? 's' : ''} recorded in ${cacheFile}`); }
+  }
+  if (summaryJson) writeFileSync(summaryJson, JSON.stringify({ segments: segs.map((s) => ({ label: s.label, from: s.from, goal: s.goal, cached: !!s.result?.cached, result: s.result })) }));
+  console.log(failed ? `\nFAILED: ${failed} of ${segs.length} segments soft-lock or can't reach their goal`
+    : outOfTime ? `\nOUT OF TIME: ${outOfTime} of ${segs.length} segments stopped at --time-budget before finishing (no soft-lock found so far; not proven)`
+      : `\nall ${segs.length} segments proven${segs.some((s) => s.result.capped) ? ' (some capped: see "exhaustive")' : ''}`);
+  process.exitCode = failed ? 1 : outOfTime ? 3 : 0;
+}
+/** The --cache file ({ segments: { key: record } }); a missing file is an empty cache. */
+function readCache(file) {
+  if (!existsSync(file)) return { about: 'tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool\'s header)', segments: {} };
+  try { const c = JSON.parse(readFileSync(file, 'utf8')); c.segments ||= {}; return c; }
+  catch (err) { console.error(`--cache: ${file} is not JSON (${err.message}); starting a new one`); return { segments: {} }; }
 }

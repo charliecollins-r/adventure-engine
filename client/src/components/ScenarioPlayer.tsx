@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
 import { capLines, bandTopFraction, bandAvoids } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
-import type { CharacterPlacement, DevSkip, Facing, Scenario, TutorialTrigger, WalkArea } from '../engine/types';
+import type { CharacterPlacement, DevSkip, Facing, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -266,6 +266,11 @@ const styles: Record<string, CSSProperties> = {
 };
 
 /** Seconds of play as m:ss (or h:mm:ss). */
+/** prefers-reduced-motion: a hiding pose's exit steps are skipped (he walks off at once, as without them). */
+const prefersReducedMotion = () => {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
+
 function formatClock(seconds: number): string {
   const t = Math.floor(seconds);
   const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = String(t % 60).padStart(2, '0');
@@ -1247,7 +1252,11 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const walkRef = useRef<WalkJob | null>(null);
   // for the playthrough harness's idle(): the player is still animating something (a walk, a traverse, a lock_input
   // line, a cinematic); with engine.isBusy() it says when the game has come to rest
-  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || inputLockedRef.current || cinematicUp;
+  // Getting out of a hiding pose before a walk (object.exit_steps): the pose shown in his place right now, and the
+  // walk the last click asked for, which starts when the steps end. Presentation only: the engine ended the hiding.
+  const [standIn, setStandIn] = useState<ScenarioObject | null>(null);
+  const exitRef = useRef<{ target: Pt; pending: WalkJob['pending']; finalFacing?: Facing; timer: number } | null>(null);
+  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -1378,7 +1387,35 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (walkRef.current?.locked) return true;   // crossing a rope: ignore clicks until he's across
       const area = walkableNow();
       if (!area) return false;
-      engine.stopHiding(); // walking brings him out of hiding
+      // getting out of a hiding pose: the walk waits for the steps and goes where the last click says
+      if (exitRef.current) { Object.assign(exitRef.current, { target, pending, finalFacing }); return true; }
+      const exit = !walkRef.current && !prefersReducedMotion() ? engine.getHidingExit() : null;
+      engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
+      if (exit) {
+        const job = { target, pending, finalFacing, timer: 0 };
+        exitRef.current = job;
+        const viewId = engine.getCurrentView().id, epoch = engine.getEpoch();
+        const step = (i: number) => {
+          if (exitRef.current !== job) return;
+          // something else took over (a new hiding, another room, a restart or undo, the end): no walk
+          const over = engine.isHiding() || engine.isGameOver() || engine.getCurrentView().id !== viewId || engine.getEpoch() !== epoch;
+          if (over || i >= exit.steps.length) {
+            exitRef.current = null;
+            setStandIn(null);
+            if (!over) startWalkRef.current(job.target, job.pending, job.finalFacing);
+            bump();
+            return;
+          }
+          const st = exit.steps[i];
+          setStandIn(st.object);
+          if (st.sound) playSound(st.sound);
+          job.timer = window.setTimeout(() => step(i + 1), st.seconds * 1000);
+        };
+        step(0);
+        engine.dismissMessages();
+        if (!pending) tutorialEvent('walked');
+        return true;
+      }
       const placed = engine.getCharacterPlacement()!;
       const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : { x: placed.x, y: placed.y };
       cancelAnimationFrame(rafRef.current);
@@ -1400,8 +1437,12 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
       return true;
     },
-    [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent],
+    [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent, playSound, bump],
   );
+  const startWalkRef = useRef(startWalk);
+  startWalkRef.current = startWalk;
+  // leaving the game: no exit step fires after it
+  useEffect(() => () => { if (exitRef.current) window.clearTimeout(exitRef.current.timer); }, []);
 
   /** Carry him along a traverse route (the engine has already put him at its end). */
   traverseRef.current = (route) => {
@@ -2293,6 +2334,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
           onNavigateBack={handleNavigateBack}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           characterPose={pose}
+          heroStandIn={standIn}
           fadeRooms={!seamlessCut}
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}

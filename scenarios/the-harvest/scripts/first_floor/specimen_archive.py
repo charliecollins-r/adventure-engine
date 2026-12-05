@@ -70,7 +70,7 @@ crystal_rack = obj("crystal_rack", "Data Crystal Archive",
 personal_log_crystal = obj("personal_log_crystal", "Misplaced Data Crystal",
     "A crystal unlike the others: personal records, not specimen data.",
     103, 346, 26, 68, visual={"color": "#5a6a7a", "label": "Crystal", "animation": "glimmer"},
-    sprite=sprite("sprites/personal_log_crystal.png", 32, 64, columns=4, frame_rate=2, scale=0.8, filter=LIT_BY_ITSELF),
+    sprite=sprite_file("sprites/personal_log_crystal.png", columns=4, frame_rate=2, scale=0.8, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("Smaller than the rest, a different hue, misfiled among the specimens. Its pulse is more complex. Personal data: a Choir officer's private log, maybe.")),
         I("hand", [
@@ -111,7 +111,7 @@ reading_device = obj("reading_device", "Crystal Reading Device",
 holographic_display = obj("holographic_display", "Holographic Planet Display",
     "Holograms of catalogued worlds drift above the archive, most marked in red.",
     521, 335, 383, 511, visual={"color": "#2a1a3a", "label": "Holograms", "animation": "pulse"},
-    sprite=sprite("sprites/holographic_planets.png", 322, 322, columns=4, frame_rate=2, scale=0.4, filter=LIT_BY_ITSELF),
+    sprite=sprite_file("sprites/holographic_planets.png", columns=4, frame_rate=2, scale=0.4, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", [
             M("Planets drift overhead: lush worlds, ice worlds, gas giants with inhabited moons. Nearly all marked with the red consumption symbol. Not dozens. Thousands, going back billions of years."),
@@ -167,7 +167,7 @@ alarm_hunter_specimen_archive = obj("alarm_hunter_specimen_archive", "Hunter Dro
     "A hunter drone, answering the alarm.",
     250, 625, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
-    sprite=sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.25),
+    sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
         I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
     ])

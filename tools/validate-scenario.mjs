@@ -141,6 +141,14 @@ function effs(es, ctx) {
       if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
       for (const o of ps) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
     }
+    if (e.type === 'move_object') {   // a sprite object running along a path (feet points, 960x720; off-canvas is fine)
+      const o = s.objects.find((x) => x.id === e.object);
+      if (!o) errors.push(`${ctx}: move_object on unknown object "${e.object}"`);
+      else if (!o.sprite) warnings.push(`${ctx}: move_object on "${e.object}", which has no sprite (only its hotspot moves, and nothing is drawn running)`);
+      if (!Array.isArray(e.path) || !e.path.length || !e.path.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number')))
+        errors.push(`${ctx}: move_object needs a "path" of [x, y] points`);
+      if (e.facing != null && !['left', 'right'].includes(e.facing)) errors.push(`${ctx}: move_object facing "${e.facing}" must be "left" or "right"`);
+    }
     if (e.type === 'set_view' && !viewIds.has(e.view)) errors.push(`${ctx}: set_view to unknown view "${e.view}"`);
     if (e.type === 'game_over' && !e.reason) errors.push(`${ctx}: game_over has no "reason" (the text shown${e.message || e.text ? `; it has "${e.message ? 'message' : 'text'}", which the engine ignores` : ''})`);
     if (e.type === 'set_flag') flagsSet.add(e.flag);
@@ -331,6 +339,18 @@ for (const o of s.objects) {
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
+  // a hiding pose's way out (exit_steps): sprite objects in the pose's rooms, each with its seconds and an optional sound
+  (o.exit_steps || []).forEach((st, i) => {
+    const ctx = `object ${o.id} exit_steps #${i + 1}`;
+    const so = s.objects.find((x) => x.id === st.object);
+    if (!so) { errors.push(`${ctx}: unknown object "${st.object}"`); return; }
+    if (!(st.seconds > 0)) errors.push(`${ctx}: needs "seconds" above 0`);
+    if (!so.sprite) warnings.push(`${ctx}: "${st.object}" has no sprite, so the step is skipped`);
+    const rooms = s.views.filter((v) => (v.objects || []).includes(o.id));
+    const missing = rooms.filter((v) => !(v.objects || []).includes(st.object)).map((v) => v.id);
+    if (missing.length) warnings.push(`${ctx}: "${st.object}" is not in ${missing.join(', ')} (where ${o.id} shows), so the step is skipped there`);
+    if (st.sound && !s.setting?.sounds?.[st.sound]) asset(st.sound, `${ctx} sound`);
+  });
   for (const it of o.interactions || []) {
     const ctx = `object ${where(o.id, it)}`;
     if (it.verb === 'use_item' && !it.item) errors.push(`object ${o.id}: use_item interaction has no "item" — it can never match`);
@@ -429,7 +449,7 @@ for (const v of scopeViews) if (v.character?.object_id && !objIds.has(v.characte
 const CONDITION_LIKE = new Set(['flag_is', 'flag_not', 'object_state', 'has_item', 'not_has_item', 'item_count', 'view_is', 'not_in_view',
   'phase_is', 'is_hiding', 'not_hiding', 'noise_above', 'noise_below', 'time_after', 'time_before', 'widget_solved', 'meter_below',
   'meter_above', 'cycle_is', 'patrol_near', 'patrol_active', 'pursuer_near', 'checkpoint_is', 'killer_is', 'all_of', 'any_of', 'timer']);
-const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object',
+const STATE_EFFECTS = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object', 'move_object',
   'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add', 'meter_transfer']);
 const effectLists = [];
 (function collect(x, ctx) {
@@ -584,7 +604,7 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
 // (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
 // exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
 // don't fit where they play, look ranges (small details without one, big things with one)
-for (const w of lint(s, { prefix, file })) warnings.push(w);
+for (const w of lint(s, { prefix, file, showcase })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {
@@ -619,6 +639,7 @@ if (showcase) {
   const fb = st.fallbacks || {};
   const fbMissing = ['hand', 'talk', 'move', 'use_item', 'empty', 'self'].filter((k) => !fb[k]);
   if (fbMissing.length) warnings.push(`showcase: setting.fallbacks has no ${fbMissing.join(', ')}: write them in the hero's voice (Ground Rule 6; SKILL → The Showcase Recipe → Words)`);
+  { const ic = await import('./lint/item-coverage.mjs'); console.log(ic.format(ic.coverage(s, { prefix }))); warnings.push(...ic.check(s, { prefix })); }   // items answered only by the fallback (tools/lint/item-coverage.mjs)
   const sMissing = ['item_pickup', 'combine', 'score', 'win'].filter((k) => !snd[k]);
   if (sMissing.length) warnings.push(`showcase: setting.sounds has no ${sMissing.join(', ')} (Ground Rule 13)`);
   if (!st.music && !s.views.some((v) => v.music)) warnings.push('showcase: no music (setting.music); stand-in music from tools/chiptune.py is fine until a real track exists');

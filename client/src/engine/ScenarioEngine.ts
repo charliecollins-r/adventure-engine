@@ -36,10 +36,23 @@ export interface PatrolSighting {
   id: string; sprite?: ObjectSprite; shadow?: CharacterShadow; x: number; y: number; flip: boolean; opacity: number;
 }
 
+/** A sprite object running along a path (move_object), for the UI to animate. The engine has already put it at the
+ *  end (and hidden it, with hide_at_end); `object` is how it looks there (its facing applied). */
+export interface ObjectMove {
+  object: ScenarioObject; view: string; path: { x: number; y: number }[]; seconds: number;
+  /** Seconds it fades out over at the end of the run (0: it doesn't). */
+  fadeOut: number;
+  /** It is hidden when the run ends. */
+  hidden: boolean;
+  /** Date.now() when the run began. */
+  startedAt: number;
+}
+
 /** Opaque engine state from ScenarioEngine.snapshot(). */
 export interface EngineSnapshot {
   view: string; flags: Record<string, string>; objectStates: Record<string, string>; objectVisibility: Record<string, boolean>;
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
+  objectPositions?: Record<string, { x: number; y: number }>; objectFlips?: Record<string, boolean>;
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; poseOnly?: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
@@ -86,6 +99,11 @@ export class ScenarioEngine {
   private objectStates: Record<string, string>;
   private objectVisibility: Record<string, boolean>;
   private objectAnimations: Record<string, string>;
+  /** move_object: where moved sprite objects stand now (their feet), and the way they face (true = mirrored). */
+  private objectPositions: Record<string, { x: number; y: number }> = {};
+  private objectFlips: Record<string, boolean> = {};
+  /** move_object runs the UI is animating (or about to): dropped once their seconds are over. */
+  private _objectMoves: ObjectMove[] = [];
   private inventory: string[];
   private _noiseLevel: number;
   /** The lines on screen now (read and written through `_messages`, which logs new lines in the journal). */
@@ -337,7 +355,7 @@ export class ScenarioEngine {
     const objects: ScenarioObject[] = [];
     for (const objId of view.objects) {
       if (this.objectVisibility[objId] !== false) {
-        const obj = this.objectIndex.get(objId);
+        const obj = this.placed(this.objectIndex.get(objId));
         if (obj) {
           const animOverride = this.objectAnimations[objId];
           if (animOverride !== undefined) {
@@ -352,6 +370,32 @@ export class ScenarioEngine {
       }
     }
     return objects;
+  }
+
+  /** The object where it stands now: moved by move_object (its position and facing), else as the scenario places it. */
+  private placed(obj: ScenarioObject | undefined): ScenarioObject | undefined {
+    if (!obj) return obj;
+    const pos = this.objectPositions[obj.id], flip = this.objectFlips[obj.id];
+    if (!pos && flip === undefined) return obj;
+    return {
+      ...obj,
+      ...(pos ? { position: { ...obj.position, x: pos.x, y: pos.y } } : {}),
+      ...(flip !== undefined && obj.sprite ? { sprite: { ...obj.sprite, flip } } : {}),
+    };
+  }
+
+  /** Where a sprite object's feet are now (move_object), or its scenario position. */
+  getObjectPosition(objectId: string): { x: number; y: number } | null {
+    const obj = this.placed(this.objectIndex.get(objectId));
+    return obj ? { x: obj.position.x, y: obj.position.y } : null;
+  }
+
+  /** move_object runs still under way in the current view (or `viewId`): the UI draws each along its path. */
+  getObjectMoves(viewId?: string): ObjectMove[] {
+    const now = Date.now();
+    this._objectMoves = this._objectMoves.filter((m) => m.startedAt + m.seconds * 1000 > now);
+    const view = viewId ?? this._currentViewId;
+    return this._objectMoves.filter((m) => m.view === view);
   }
 
   getCharacterPlacement(): CharacterPlacement | null {
@@ -456,7 +500,7 @@ export class ScenarioEngine {
 
   /** The point to face when looking at or using an object: the centre of its sprite or hotspot. */
   getObjectFocus(objectId: string): { x: number; y: number } | null {
-    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    const obj = this.placed(this.objectIndex.get(objectId));
     if (!obj) return null;
     if (obj.sprite) {
       const h = (obj.sprite.frame_height * (obj.sprite.scale ?? 1)) / 0.75; // screen px -> 720-space
@@ -471,7 +515,7 @@ export class ScenarioEngine {
    */
   getApproach(objectId: string): StandPoint | null {
     const area = this.getWalkArea();
-    const obj = this.scenario.objects.find((o) => o.id === objectId);
+    const obj = this.placed(this.objectIndex.get(objectId));
     if (!area || !obj || obj.walk_to === false) return null;
     let stand: { x: number; y: number };
     let facing: Facing | undefined;
@@ -638,6 +682,10 @@ export class ScenarioEngine {
   }
 
   /** Cancel every delay_then still waiting (leaving a prologue, skipping a scene). */
+  /** Counts restarts, undos and cutscenes (everything cancelDelays() and finishCutscene() cut off): the player's own
+   *  timed presentation (a hiding pose's exit steps) stops when it changes. */
+  getEpoch(): number { return this.epoch; }
+
   cancelDelays(): void {
     this.epoch++;
   }
@@ -1365,6 +1413,19 @@ export class ScenarioEngine {
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this.endHiding(); }
 
+  /** The hiding pose's way out (object.exit_steps) for the player to show before a walk: its steps whose sprite
+   *  objects are in this room, or null (not hiding, no pose, no steps). Read it before stopHiding(); it changes
+   *  nothing, the steps are presentation only (the hiding still ends at once). */
+  getHidingExit(): { steps: { object: ScenarioObject; seconds: number; sound?: string }[] } | null {
+    if (!this._isHiding || !this._hidePose) return null;
+    const here = new Set(this.getCurrentView().objects ?? []);
+    const steps = (this.objectIndex.get(this._hidePose)?.exit_steps ?? []).flatMap((st) => {
+      const o = here.has(st.object) ? this.placed(this.objectIndex.get(st.object)) : undefined;
+      return o?.sprite && st.seconds > 0 ? [{ object: o, seconds: st.seconds, ...(st.sound ? { sound: this.scenario.setting.sounds?.[st.sound] ?? st.sound } : {}) }] : [];
+    });
+    return steps.length ? { steps } : null;
+  }
+
   /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
   private endHiding(): void {
     this._isHiding = false;
@@ -1420,7 +1481,8 @@ export class ScenarioEngine {
    */
   isBusy(opts: { lines?: boolean } = {}): boolean {
     const words = opts.lines !== false && (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0);
-    return words || this.pendingWork > 0 || !!this._pendingCutscene || !!this._traverse || !!this._walkIn || this._lineRider !== null;
+    return words || this.pendingWork > 0 || !!this._pendingCutscene || !!this._traverse || !!this._walkIn || this._lineRider !== null
+      || this.getObjectMoves().length > 0;
   }
 
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
@@ -2357,6 +2419,35 @@ export class ScenarioEngine {
           }
           break;
         }
+        case 'move_object': {
+          // Run a sprite object (an animal, a figure) along a path. State moves to the end at once (its feet, its
+          // facing, hidden with hide_at_end), so undo and the soft-lock search stay exact; the UI animates the run
+          // from getObjectMoves(). `then` comes when it arrives, on later() (at once under immediateDelays).
+          const obj = e.object ? this.objectIndex.get(e.object) : undefined;
+          if (!obj || !e.path?.length) break;
+          const start = this.placed(obj)!.position;
+          const path = [{ x: start.x, y: start.y }, ...e.path.map(([x, y]) => ({ x, y }))];
+          const total = path.slice(1).reduce((a, p, i) => a + Math.hypot(p.x - path[i].x, p.y - path[i].y), 0);
+          const speed = e.speed && e.speed > 0 ? e.speed : (this.scenario.character?.walk_speed ?? 150);
+          const secs = Math.max(0, e.seconds ?? total / speed);
+          const shown = this.objectVisibility[obj.id] !== false;
+          const end = path[path.length - 1];
+          this.objectPositions[obj.id] = { x: end.x, y: end.y };
+          if (e.facing === 'left' || e.facing === 'right') this.objectFlips[obj.id] = e.facing === 'left';
+          if (e.hide_at_end) this.objectVisibility[obj.id] = false;
+          if (shown && obj.sprite && secs > 0 && !this.immediateDelays) {
+            const view = this.scenario.views.find((v) => v.objects.includes(obj.id))?.id ?? this._currentViewId;
+            const fadeOut = e.fade_out ?? (e.hide_at_end ? obj.sprite.fade_out ?? 0 : 0);
+            this._objectMoves = [...this._objectMoves.filter((m) => m.object.id !== obj.id), {
+              object: this.placed(obj)!, view, path, seconds: secs, fadeOut: Math.min(fadeOut, secs), hidden: !!e.hide_at_end, startedAt: Date.now(),
+            }];
+          }
+          if (e.then?.length) {
+            const then = e.then;
+            this.later(secs, () => this.asTimed(null, () => this.applyEffects(then)));
+          }
+          break;
+        }
         case 'play_animation':
           if (e.object) {
             if (this.heroPoses.has(e.object)) this.showHeroPose(e.object);
@@ -2515,6 +2606,14 @@ export class ScenarioEngine {
           if (e.frame !== undefined) overrides.frame = e.frame;
           if (e.flip_h !== undefined) overrides.flip_h = e.flip_h;
           this._characterOverride = { ...this._characterOverride, ...overrides };
+          // where he stands (a walk's end) wins over the override in getCharacterPlacement, so a facing (or a spot)
+          // goes there too: he turns at once where he stands, until his next walk sets it again
+          if (this._characterPos && (e.facing || e.x !== undefined || e.y !== undefined)) {
+            this._characterPos = {
+              x: e.x ?? this._characterPos.x, y: e.y ?? this._characterPos.y,
+              ...((e.facing ?? this._characterPos.facing) ? { facing: e.facing ?? this._characterPos.facing } : {}),
+            };
+          }
           break;
         }
 
@@ -2651,6 +2750,7 @@ export class ScenarioEngine {
     return structuredClone({
       view: this._currentViewId, flags: this.flags, objectStates: this.objectStates, objectVisibility: this.objectVisibility,
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
+      objectPositions: this.objectPositions, objectFlips: this.objectFlips,
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, poseOnly: this._poseOnly, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
@@ -2668,6 +2768,7 @@ export class ScenarioEngine {
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
+    this.objectPositions = s.objectPositions ?? {}; this.objectFlips = s.objectFlips ?? {}; this._objectMoves = [];
     this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._poseOnly = !!s.poseOnly; this._characterOverride = s.characterOverride;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);

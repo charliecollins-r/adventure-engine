@@ -2,13 +2,14 @@ import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
 import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
-import type { CharacterPlacement } from '../engine/types';
+import type { CharacterPlacement, ScenarioObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
 import { SpriteObject, markViewEntered } from './SpriteObject';
+import { ObjectRunner } from './ObjectRunner';
 import { ObjectLineEl } from './ObjectLineEl';
 import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
@@ -32,6 +33,8 @@ interface GameViewProps {
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** While walking: position, facing and sprite set that override the engine's placement. */
   characterPose?: Partial<CharacterPlacement> | null;
+  /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
+  heroStandIn?: ScenarioObject | null;
   /** False: the next room change appears at once, without the fade from black (a cinematic cutting straight into play). */
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
@@ -63,6 +66,10 @@ function preloadViewSprites(engine: ScenarioEngine, viewId: string) {
 }
 
 /** z-index in the walking depth layer: things whose base is lower on screen are drawn in front. */
+/** prefers-reduced-motion: move_object runs jump to their end (the engine has already put the object there). */
+const reducedMotion = () => {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
 const depthZ = (baseY720: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, baseY720)) * (540 / 720));
 /** Above every sorted sprite (depthZ tops out near 1090), below objects with layer "front". */
 const CHAR_FRONT_Z = 1500;
@@ -194,6 +201,7 @@ export function GameView({
   onNavigateBack,
   onClickPoint,
   characterPose,
+  heroStandIn = null,
   fadeRooms = true,
   labelTop = 6,
   labelRight = 8,
@@ -223,7 +231,19 @@ export function GameView({
   }, [currentViewId]);
 
   const view = engine.getCurrentView();
-  const objects = engine.getVisibleObjects();
+  const shown = engine.getVisibleObjects();
+  const objects = heroStandIn && !shown.some((o) => o.id === heroStandIn.id) ? [...shown, heroStandIn] : shown;
+  const heroHidden = engine.isHiding() || !!heroStandIn;   // a pose in his place: he isn't drawn beside it
+  // move_object: sprite objects running along a path (the engine already has them at the end); drawn by ObjectRunner
+  const moves = reducedMotion() ? [] : engine.getObjectMoves();
+  const running = new Set(moves.map((m) => m.object.id));
+  const [, setMoveTick] = useState(0);
+  const nextMoveEnd = moves.length ? Math.min(...moves.map((m) => m.startedAt + m.seconds * 1000)) : 0;
+  useEffect(() => {
+    if (!nextMoveEnd) return;
+    const t = setTimeout(() => setMoveTick((n) => n + 1), Math.max(0, nextMoveEnd - Date.now()) + 20);
+    return () => clearTimeout(t);
+  }, [nextMoveEnd]);
   // sprite.fade_out: an object hidden while the player is in the room keeps drawing, fading, for that many seconds.
   const seenRef = useRef<{ view: string; objs: Map<string, (typeof objects)[number]> }>({ view: '', objs: new Map() });
   const fadingRef = useRef<Map<string, { obj: (typeof objects)[number]; until: number; seconds: number; run: number }>>(new Map());
@@ -233,7 +253,7 @@ export function GameView({
     const visibleIds = new Set(objects.map((o) => o.id));
     if (seenRef.current.view !== currentViewId) fadingRef.current.clear();
     else for (const [id, o] of seenRef.current.objs) {
-      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id))
+      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id) && !running.has(id))
         fadingRef.current.set(id, { obj: o, until: now + o.sprite.fade_out * 1000, seconds: o.sprite.fade_out, run: engine.getAnimationRun(id) });
     }
     for (const [id, f] of fadingRef.current) if (visibleIds.has(id) || f.until <= now) fadingRef.current.delete(id);
@@ -303,28 +323,33 @@ export function GameView({
       roomFilter={roomFilter}
     />
   ) : null;
-  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number) => (
+  // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
+  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject
-      key={`${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
+      key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
       sprite={obj.sprite!}
       shadow={obj.shadow}
       scenarioId={scenarioId}
-      x={obj.position.x}
-      y={obj.position.y}
+      x={at?.x ?? obj.position.x}
+      y={at?.y ?? obj.position.y}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
       cursor={cursor}
       onClick={() => onObjectClick(obj.id)}
-      glint={obj.visual?.animation === 'glimmer'}
-      passThrough={!!obj.sprite!.pass_through}
+      glint={!at && obj.visual?.animation === 'glimmer'}
+      passThrough={!!at || !!obj.sprite!.pass_through}
+      opacity={at?.opacity}
       roomFilter={roomFilter}
-      layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(obj.position.y)) : undefined}
+      layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
     />
   );
+  const runnerEls = moves.map((m) => (
+    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity) => spriteEl(m.object, undefined, undefined, { x, y, opacity })} />
+  ));
 
   // object.line: ropes and straps the engine draws; the one he is on (traverse.along) sinks under him
   const rider = engine.getLineRider();
@@ -422,17 +447,18 @@ export function GameView({
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}
-      {!layered && !engine.isHiding() && characterEl}
+      {!layered && !heroHidden && characterEl}
       {!layered && patrolEls}
       {!layered && foregroundEls}
 
       {/* Walking views: sprite objects + character, sorted by base. The layer itself takes no clicks. */}
       {layered && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
-          {objects.filter((o) => o.sprite).map((o) => spriteEl(o))}
+          {objects.filter((o) => o.sprite && !running.has(o.id)).map((o) => spriteEl(o))}
           {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
+          {runnerEls}
           {lineEls}
-          {!engine.isHiding() && characterEl}
+          {!heroHidden && characterEl}
           {patrolEls}
           {foregroundEls}
         </div>
@@ -520,8 +546,9 @@ export function GameView({
 
       {/* Object hotspots */}
       {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
+      {!layered && runnerEls}
       {objects.map((obj) => {
-        if (obj.sprite) return layered ? null : spriteEl(obj);
+        if (obj.sprite) return layered || running.has(obj.id) ? null : spriteEl(obj);
         const isHovered = hoveredObject === obj.id;
         const isNav = obj.id.startsWith('nav_');
         const animation = obj.visual.animation;
