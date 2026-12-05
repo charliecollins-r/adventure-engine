@@ -18,7 +18,9 @@ The pipeline, in the order a build script uses it:
                   talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
    10. light      room_colour(painting, box) + shade_to(frame, colour): grade a figure toward the shade it sits in
    11. idle life  pulse(), flicker() (a painted light breathing or stuttering, cut from the painting), drip(),
-                  motes() (drawn a pixel at a time) + idle_sheet(): sheet, sprite block and position in one call
+                  motes(), orbit() (a moth at a lamp), steam(), glow(), passing_shadow() (boots past a lit
+                  door gap), all drawn a pixel at a time; idle_loop(kind, ...) picks one by name; idle_sheet():
+                  sheet, sprite block and position in one call
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -31,6 +33,8 @@ soft_key. Every function is pure (returns a new array) unless its docstring says
     apply = palette(cells_, 32)
     save(loop([apply(c) for c in cells_], [0, 1, 2, 3, 4, 5]), "sprites/hero_walk.png")
 """
+import math
+
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -42,7 +46,8 @@ __all__ = [
     "align", "place_at", "paste", "grid", "loop", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
     "upscale", "behind", "lattice", "merge_edit", "changed_only", "align_edit", "feather_box", "state_sprite",
     "talk_overlay", "blend_mouths", "mouths_onto", "mouth_mask", "face_box", "room_colour", "shade_to",
-    "pulse", "flicker", "FLICKER", "drip", "motes", "idle_sheet",
+    "pulse", "flicker", "FLICKER", "drip", "motes", "orbit", "steam", "glow", "passing_shadow", "idle_loop",
+    "IDLE_KINDS", "idle_sheet",
 ]
 
 # ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -882,26 +887,152 @@ def drip(height, frames=16, colour=(150, 170, 182), highlight=(215, 228, 235), w
     return out
 
 
-def motes(size, count=7, frames=16, colour=(255, 244, 214), alpha=150, seed=0, orbit=(3, 3)):
+def motes(size, count=7, frames=16, colour=(255, 244, 214), alpha=150, seed=0, orbit=(3, 3), specks=None):
     """Dust turning in a shaft of light (or snow at a window, spores, embers: pick `colour`): `count` single-pixel
     specks in a box of `size` (w, h), each circling slowly on its own small orbit (up to `orbit` px) and winking out
-    one frame in eight. Seeded, so a rebuild makes the same sheet."""
-    rng = np.random.default_rng(seed)
+    one frame in eight. Seeded, so a rebuild makes the same sheet. `specks` places them by hand instead: a list of
+    (x, y, orbit_x, orbit_y, phase, twinkle offset 0-7) (Isolation's cell dust)."""
     w, h = size
-    specks = [(rng.uniform(orbit[0], w - orbit[0]), rng.uniform(orbit[1], h - orbit[1]), rng.integers(1, orbit[0] + 1),
-               rng.integers(1, orbit[1] + 1), rng.uniform(0, 2 * np.pi), rng.integers(0, 8)) for _ in range(count)]
+    if specks is None:
+        rng = np.random.default_rng(seed)
+        specks = [(rng.uniform(orbit[0], w - orbit[0]), rng.uniform(orbit[1], h - orbit[1]),
+                   rng.integers(1, orbit[0] + 1), rng.integers(1, orbit[1] + 1), rng.uniform(0, 2 * np.pi),
+                   rng.integers(0, 8)) for _ in range(count)]
     out = []
     for i in range(frames):
         f = np.zeros((h, w, 4), np.uint8)
-        t = 2 * np.pi * i / frames
+        t = 2 * math.pi * i / frames
         for x, y, rx, ry, ph, tw in specks:
             if (i + tw) % 8 == 0:
                 continue
-            px, py = int(round(x + rx * np.cos(t + ph))), int(round(y + ry * np.sin(t + ph)))
+            px, py = int(round(x + rx * math.cos(t + ph))), int(round(y + ry * math.sin(t + ph)))
             if 0 <= px < w and 0 <= py < h:
                 f[py, px] = (*colour[:3], alpha)
         out.append(f)
     return out
+
+
+def _put(f, x, y, rgb, a=255):
+    if 0 <= x < f.shape[1] and 0 <= y < f.shape[0]:
+        f[y, x] = (*[int(v) for v in rgb[:3]], a)
+
+
+def orbit(size, centre, radius, frames=12, body=(70, 64, 52), wing=(150, 140, 112), squash=0.8, wobble=2.0,
+          wobble_turns=3):
+    """A moth circling a lamp (or a fly, a spark): one body pixel on an ellipse of `radius` (rx, ry) round `centre`
+    in a box of `size` (w, h), the vertical squashed by `squash` and wobbling `wobble` px `wobble_turns` times a lap;
+    its two wing pixels beat up and out on alternate frames. Run it at frame_rate 8-10."""
+    w, h = size
+    cx, cy = centre
+    rx, ry = radius
+    out = []
+    for i in range(frames):
+        f = np.zeros((h, w, 4), np.uint8)
+        t = 2 * math.pi * i / frames
+        x = int(round(cx + rx * math.cos(t)))
+        y = int(round(cy + ry * math.sin(t) * squash + wobble * math.sin(wobble_turns * t)))
+        _put(f, x, y, body)
+        if i % 2:                                  # wings up: one pixel each side, a row above
+            _put(f, x - 1, y - 1, wing); _put(f, x + 1, y - 1, wing)
+        else:                                      # wings out
+            _put(f, x - 1, y, wing); _put(f, x + 1, y, wing)
+        out.append(f)
+    return out
+
+
+def steam(size, puffs, frames=12, colour=(255, 214, 168), alpha=150, bottom=8, top=24, radius=(3, 7), sway=6,
+          min_alpha=20):
+    """Puffs of steam (or smoke) rising from the floor of a box of `size` (w, h) and thinning out: `puffs` is a list
+    of (x, phase 0-1); each rises from `bottom` px above the box's foot to `top` px below its head over one loop,
+    growing from radius[0] to radius[0] + radius[1], swaying `sway` px and fading from `alpha`. Drawn dithered
+    (every other pixel), so it stays pixel art over any background."""
+    w, h = size
+    out = []
+    for i in range(frames):
+        f = np.zeros((h, w, 4), np.uint8)
+        for px, ph in puffs:
+            t = (i / frames + ph) % 1.0            # 0 at the floor, 1 gone at the top
+            cy = int(h - bottom - t * (h - top))
+            cx = int(px + sway * math.sin(2 * math.pi * (t + ph)))
+            r = radius[0] + int(t * radius[1])
+            a = int(alpha * (1 - t))
+            if a < min_alpha:
+                continue
+            for dy in range(-r, r + 1):
+                for dx in range(-r - 2, r + 3):
+                    if (dx / (r + 2)) ** 2 + (dy / r) ** 2 <= 1 and (dx + dy + i) % 2 == 0:
+                        _put(f, cx + dx, cy + dy, colour, a)
+        out.append(f)
+    return out
+
+
+def glow(size, frames=8, colour=(255, 120, 40), centre=(0.5, 0.75), spread=(0.5, 0.6), base=40, swing=60, floor=8,
+         dither=True):
+    """A light breathing on the floor or a wall (a boiler's mouth, a fire, a screen): an ellipse in a box of `size`
+    (w, h) centred at `centre` (fractions of the box) with half-axes `spread` (fractions of the box), its alpha
+    (1 - distance) x (base + swing x a sine 0..1), pixels under `floor` alpha left out; `dither` draws every other
+    pixel (pixel art)."""
+    w, h = size
+    out = []
+    for i in range(frames):
+        f = np.zeros((h, w, 4), np.uint8)
+        k = 0.5 + 0.5 * math.sin(2 * math.pi * i / frames)
+        for y in range(h):
+            for x in range(w):
+                d = ((x - w * centre[0]) / (w * spread[0])) ** 2 + ((y - h * centre[1]) / (h * spread[1])) ** 2
+                if d > 1 or (dither and (x + y) % 2):
+                    continue
+                a = int((1 - d) * (base + swing * k))
+                if a > floor:
+                    f[y, x] = (*colour[:3], a)
+        out.append(f)
+    return out
+
+
+def passing_shadow(crop, lit, frames=24, walk=6, half_width=5, gaps=(1,), darken=0.35):
+    """A lit strip from the painting (the line of light under a door, a window's edge) held steady, then something
+    passing outside darkens it from left to right over the last `walk` frames: boots in a corridor. `crop` is the
+    painting's pixels in the strip's box (h, w, 3), `lit` the bool mask of the lit pixels in it (only those are
+    drawn). The shadow is 2 x `half_width` + 1 px wide, with the columns `gaps` px from its middle left lit (two
+    boots, a little apart), and darkens to `darken` of the painted colour."""
+    crop = np.asarray(crop)
+    lit = np.asarray(lit, bool)
+    h, w = lit.shape
+    out = []
+    for i in range(frames):
+        f = np.zeros((h, w, 4), np.uint8)
+        f[lit, :3] = crop[lit]
+        f[lit, 3] = 255
+        if i >= frames - walk:
+            k = i - (frames - walk)
+            mid = int((k + 0.5) / walk * w)
+            for dx in range(-half_width, half_width + 1):
+                c = mid + dx
+                if 0 <= c < w and abs(dx) not in gaps:
+                    col = lit[:, c]
+                    f[col, c, :3] = (crop[col, c] * darken).astype(np.uint8)
+        out.append(f)
+    return out
+
+
+IDLE_KINDS = {"pulse": pulse, "flicker": flicker, "drip": drip, "motes": motes, "dust": motes, "orbit": orbit,
+              "moth": orbit, "steam": steam, "smoke": steam, "glow": glow, "passing_shadow": passing_shadow,
+              "footsteps_past": passing_shadow}
+
+
+def idle_loop(kind, *args, **kw):
+    """One idle-life loop by name, the frames of the function it names (same arguments): "pulse" or "flicker"
+    (a painted light, from the painting), "drip", "motes"/"dust", "orbit"/"moth", "steam"/"smoke", "glow",
+    "passing_shadow"/"footsteps_past". Save it with idle_sheet().
+
+        frames = idle_loop("drip", 146)                                  # 9 x 146 px, 16 frames
+        frames = idle_loop("moth", (50, 34), centre=(25, 17), radius=(21, 13))
+    """
+    try:
+        fn = IDLE_KINDS[kind]
+    except KeyError:
+        raise ValueError(f"idle_loop: unknown kind {kind!r}; one of {sorted(IDLE_KINDS)}") from None
+    return fn(*args, **kw)
 
 
 def idle_sheet(frames, out, box, image_size, frame_rate=6, file=None, **kw):
