@@ -61,8 +61,9 @@ export function ParticleCanvas({ viewId, emitters, active, pixelWidth, backgroun
         if (pixelWidth) drawPixel(ctx, ps, W / 960); else drawPainted(ctx, ps);
       }
     };
-    const frame = (now: number) => {
+    const frame = () => {
       if (stopped) return;
+      const now = performance.now();
       const dt = last ? (now - last) / 1000 : 0;
       last = now;
       system.step(dt, activeRef.current);
