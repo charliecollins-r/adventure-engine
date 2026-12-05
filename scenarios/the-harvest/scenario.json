@@ -2501,7 +2501,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 97,
+    "walk_speed": 107,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
