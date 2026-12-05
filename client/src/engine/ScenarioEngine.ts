@@ -354,7 +354,7 @@ export class ScenarioEngine {
     if (!view) return [];
     const objects: ScenarioObject[] = [];
     for (const objId of view.objects) {
-      if (this.objectVisibility[objId] !== false) {
+      if (this.isObjectShown(objId)) {
         const obj = this.placed(this.objectIndex.get(objId));
         if (obj) {
           const animOverride = this.objectAnimations[objId];
@@ -370,6 +370,14 @@ export class ScenarioEngine {
       }
     }
     return objects;
+  }
+
+  /** Is this object shown now? Its own show/hide state, or (object.visible_with) its leader's; and visible_when. */
+  isObjectShown(id: string, depth = 0): boolean {
+    const o = this.objectIndex.get(id);
+    if (o?.visible_with && depth < 8) { if (!this.isObjectShown(o.visible_with, depth + 1)) return false; }
+    else if (this.objectVisibility[id] === false) return false;
+    return !o?.visible_when || this.evaluateConditions(o.visible_when);
   }
 
   /** The object where it stands now: moved by move_object (its position and facing), else as the scenario places it. */
@@ -898,9 +906,13 @@ export class ScenarioEngine {
     if (!e.text) return;
     if (timed && e.voice && !this.immediateDelays) this._lines = [];
     if (e.lock_input && this.talkChain) this.stagedChains.add(this.talkChain);
-    if (e.portrait) this.linePortraits.set(e.text, typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait);
-    else this.linePortraits.delete(e.text);
-    if (e.speaker) this.lineSpeakers.set(e.text, e.speaker); else this.lineSpeakers.delete(e.text);
+    // a line with a speaker and no portrait of its own gets the speaker's (setting.speakers), and is named by it
+    const own = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
+    const theirs = own ? null : this.speakerPortrait(e.speaker);
+    if (own ?? theirs) this.linePortraits.set(e.text, (own ?? theirs)!); else this.linePortraits.delete(e.text);
+    const named = theirs ? theirs.name ?? e.speaker : e.speaker;
+    if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
+    this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
@@ -908,6 +920,29 @@ export class ScenarioEngine {
     }
     this.say(e.text, e.journal);
     if (e.voice) { this._pendingSounds.push(e.voice); this.talkVoice = e.voice; }
+  }
+
+  /** setting.speakers: a speaker's portrait now (the first variant whose `when` holds, else the default), named by
+   *  the speaker unless the portrait has its own name. Null for no speaker, or one with no portrait. */
+  speakerPortrait(speaker?: string | null): Portrait | null {
+    const def = speaker ? this.scenario.setting.speakers?.[speaker] : undefined;
+    if (!def) return null;
+    const p = def.variants?.find((v) => this.evaluateConditions(v.when))?.portrait ?? def.portrait;
+    if (!p) return null;
+    const pic = typeof p === 'string' ? { image: p } : p;
+    return { ...pic, name: pic.name ?? speaker! };
+  }
+
+  /** character.talk_facing: he says his own line facing the camera or side-on instead of with his back to us. */
+  private turnToTalk(e: Effect): void {
+    const how = this.scenario.character?.talk_facing;
+    if (!how || how === 'as_is' || !this._characterPos || this._characterPos.facing !== 'up') return;
+    if (this._isHiding || this._posing.size || e.style === 'radio' || e.style === 'telepathic') return;
+    const hero = this.scenario.character?.name?.trim().toLowerCase();
+    const who = e.speaker ?? (e.portrait === undefined ? undefined : typeof e.portrait === 'string' ? '' : e.portrait.name ?? '');
+    if (who !== undefined && (!hero || who.trim().toLowerCase() !== hero)) return;
+    const facing = how === 'camera' ? 'down' : this._characterPos.x < 480 ? 'right' : 'left';
+    this._characterPos = { ...this._characterPos, facing };
   }
 
   private logLine(text: string, pin?: boolean): void {
@@ -2496,7 +2531,9 @@ export class ScenarioEngine {
           this._gameOver = {
             won: e.result === 'win',
             conditionId: 'effect_triggered',
-            text: e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
+            // epilogue: the parts whose conditions hold, after the reason (an ending that remembers what he did)
+            text: [e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
+              ...(e.epilogue ?? []).filter((p) => p.text && this.evaluateConditions(p.when)).map((p) => p.text)].join(' '),
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.scenario.setting.sounds?.[e.sound] ?? e.sound } : {}),
             // the end screen's line, said out loud: the player plays it when the end screen appears, so it never
@@ -2628,7 +2665,7 @@ export class ScenarioEngine {
           if (e.prompt && e.choices) {
             this._dialoguePrompt = e.prompt;
             this._dialogueChoices = e.choices;
-            this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
+            this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : this.speakerPortrait(e.speaker);
           }
           break;
 

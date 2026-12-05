@@ -2,13 +2,16 @@
 // character who speaks with a portrait on some lines and none on others, or who never has one while the others do
 // (a bookie talking through a door slit, a face a few pixels wide), leaves the player guessing who said it. A line's
 // speaker is its `speaker`, else its portrait's `name`. The hero, a voice on a tannoy or a narrator may speak without
-// one by design: name them in metadata.lint.no_portrait (e.g. ["Gus"]). Warnings only.
+// one by design: name them in metadata.lint.no_portrait (e.g. ["Gus"]). A speaker's setting.speakers portrait counts.
+// Warnings only.
 import { deep } from './util.mjs';
 
 /** Every speaker's lines: { lines: Map(speaker -> { with, without, where }), anyPortrait }. */
 export function speakerLines(s) {
   const lines = new Map();   // speaker -> { with, without, where }
-  let anyPortrait = false;
+  let anyPortrait = !!Object.values(s.setting?.speakers || {}).some((d) => d?.portrait || d?.variants?.length);
+  // setting.speakers: a line with a speaker and no portrait of its own is framed with the speaker's
+  const framed = (e) => !!e.portrait || !!(e.speaker && (s.setting?.speakers?.[e.speaker]?.portrait || s.setting?.speakers?.[e.speaker]?.variants?.length));
   const visit = (list, where) => {
     for (const e of deep(list)) {
       if (e.type !== 'message') continue;
@@ -16,7 +19,7 @@ export function speakerLines(s) {
       const who = e.speaker || (typeof e.portrait === 'object' ? e.portrait?.name : null);
       if (!who) continue;
       const r = lines.get(who) || lines.set(who, { with: 0, without: 0, where: [] }).get(who);
-      if (e.portrait) r.with++; else { r.without++; if (r.where.length < 3) r.where.push(where); }
+      if (framed(e)) r.with++; else { r.without++; if (r.where.length < 3) r.where.push(where); }
     }
   };
   for (const o of s.objects || []) for (const it of o.interactions || []) visit(it.then, `${o.id} › ${it.verb}`);

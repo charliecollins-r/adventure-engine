@@ -90,8 +90,48 @@ class Talk(unittest.TestCase):
         self.assertTrue(beats[1]["after_voice"] and beats[2]["after_voice"])
         self.assertEqual(beats[1]["effects"][0]["text"], "Two.")
         self.assertEqual(beats[1]["effects"][1]["then"], [{"type": "message", "text": "Four."}])
-        self.assertTrue(a["lock_input"] and b["lock_input"])
-        self.assertNotIn("lock_input", c)
+        # ordinary talk is skippable: nothing locks unless asked
+        self.assertFalse(any("lock_input" in m for m in (a, b, c)))
+
+    def test_lock_is_for_staged_moments(self):
+        a, b = M("One.", voice="audio/voice/a.mp3"), M("Two.", voice="audio/voice/b.mp3")
+        voice.talk(a, b, lock=True)
+        self.assertTrue(a["lock_input"])
+        self.assertNotIn("lock_input", b)
+
+    def test_beat_and_held_pose(self):
+        a = M("Psst.", voice="audio/voice/a.mp3")
+        b = voice.beat(M("Who?", voice="audio/voice/b.mp3"), 1.5, "cough")
+        c = voice.beat(M("Me.", voice="audio/voice/c.mp3"), 0.6)
+        up = {"type": "delay_then", "seconds": 3, "effects": [{"type": "stop_hiding"}]}
+        seq = voice.talk(a, up, b, c, gap=0.5, hold_pose_until_end=True)[0]
+        beats = seq["beats"]
+        self.assertNotIn("in_view", seq)                              # the pose must end wherever he is
+        self.assertEqual(beats[1], {"after_voice": True, "wait": 0.5, "effects": [{"type": "play_sound", "sound": "cough"}]})
+        self.assertEqual(beats[2]["wait"], 1.5)
+        self.assertNotIn("after_voice", beats[2])
+        self.assertEqual(beats[3]["wait"], 1.1)
+        self.assertEqual(beats[-1], {"after_voice": True, "effects": [{"type": "stop_hiding"}]})
+        self.assertFalse(any(k.startswith("_beat") for m in (a, b, c) for k in m))
+
+
+class StampSpeakers(unittest.TestCase):
+    def test_names_from_the_cues(self):
+        cues = {"lines": {
+            "k1": {"file": "audio/voice/k1.mp3", "parts": [{"voice": "kroll"}]},
+            "g1": {"file": "audio/voice/g1.mp3", "parts": [{"voice": "gus"}]},
+            "mix": {"file": "audio/voice/mix.mp3", "parts": [{"voice": "gus"}, {"voice": "kroll"}]}}}
+        k, g, mix = (M("x", voice="audio/voice/k1.mp3"), M("y", voice="audio/voice/g1.mp3"),
+                     M("z", voice="audio/voice/mix.mp3"))
+        own = M("w", voice="audio/voice/k1.mp3", speaker="CO")
+        tree = {"objects": [{"interactions": [{"then": [k, g, mix, own, M("unvoiced")]}]}]}
+        self.assertEqual(voice.stamp_speakers(tree, cues, {"kroll": "Kroll", "gus": None}), 1)
+        self.assertEqual(k["speaker"], "Kroll")
+        self.assertNotIn("speaker", g)
+        self.assertEqual(mix.get("lip_sync"), False)
+        self.assertEqual(own["speaker"], "CO")
+        with self.assertRaises(KeyError):
+            voice.stamp_speakers({"m": [M("x", voice="audio/voice/k1.mp3")]}, cues, {"gus": None})
 
     def test_one_voiced_line_is_left_alone(self):
         effs = [M("One.", voice="audio/voice/a.mp3"), M("Two.")]

@@ -61,6 +61,18 @@ export interface Metadata {
     /** A character → phrases its lines must never use (tools/lint/characters.mjs): a line is about it when it names
      *  it (the key or one of `names`), sits on one of its `objects`, or is spoken by it. */
     characters?: Record<string, { names?: string[]; objects?: string[]; forbid: string[] }>;
+    /** An object id → why its Hand/use stand spot is right as it is (tools/lint/stand-spot.mjs skips it). */
+    stand_spot?: Record<string, string>;
+    /** An animated sprite object id → why a click may hide it with nothing to carry it off (tools/lint/vanish.mjs). */
+    vanish?: Record<string, string>;
+    /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
+     *  "open", "gone"…), replacing its default list; false turns the check off (tools/lint/words-picture.mjs). */
+    change_words?: string[] | false;
+    /** A flag → why such a line may name it with nothing in the room's picture reading it (tools/lint/words-picture.mjs). */
+    words_picture?: Record<string, string>;
+    /** An item id → the object ids it should answer with its own use_item, not the generic fallback
+     *  (tools/lint/item-coverage.mjs warns on a pair with none), e.g. {"magnet": ["lantern"]}. */
+    item_affinity?: Record<string, string[]>;
   };
 }
 
@@ -197,6 +209,10 @@ export interface Setting {
    *  box) or "box" (a Sierra-style talk box: a translucent dark panel with a thin double border, sized to the words,
    *  the speaker's name at its top left). */
   subtitle_style?: 'band' | 'soft' | 'box';
+  /** Who speaks, by name (message.speaker, show_dialogue.speaker) → their portrait. A line with a `speaker` and no
+   *  `portrait` of its own is framed with its speaker's portrait: the first `variants` entry whose `when` holds, else
+   *  `portrait`. The box names the speaker by the portrait's `name` (default: the key). See SCENARIO_SCHEMA → Portraits. */
+  speakers?: Record<string, SpeakerDef>;
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
   subtitle_max_lines?: number;
@@ -734,6 +750,13 @@ export interface Condition {
 }
 
 /** A talking head (Sierra style) beside a line or a conversation: a picture of who is speaking. */
+/** setting.speakers: one character's talking head. */
+export interface SpeakerDef {
+  portrait?: string | Portrait;
+  /** Other faces for this speaker, by condition (a night face): the first whose `when` holds wins. */
+  variants?: { when?: Condition[]; portrait: string | Portrait }[];
+}
+
 export interface Portrait {
   /** The picture (relative to the scenario folder). */
   image: string;
@@ -781,6 +804,9 @@ export interface Effect {
   reason?: string;
   /** game_over: heading for the end screen. */
   title?: string;
+  /** game_over: parts added after `reason` on the end card, each where its `when` holds (in order, joined with a space):
+   *  an ending that remembers what the player did, in one effect instead of a tree of endings. `voice` stays on `reason`. */
+  epilogue?: { when?: Condition[]; text: string }[];
   seconds?: number;
   effects?: Effect[];
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
@@ -896,7 +922,8 @@ export interface Effect {
    *  cutting off the line being said: an urgent warning. Lines the player's click brings always say at once.
    *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
   interrupt?: boolean;
-  /** message: who says the line. The "box" subtitle style names them at the top left of the talk box (a portrait's
+  /** message and show_dialogue: who says the line (or asks the question). With no `portrait` of its own, the line is
+   *  framed with the speaker's `setting.speakers` portrait. The "box" subtitle style names them at the top left of the talk box (a portrait's
    *  `name` is used when this is unset). A line with a `speaker` (or a `portrait`) other than `character.name` is
    *  someone else's: the player's mouth stays still on it. */
   speaker?: string;
@@ -1095,6 +1122,13 @@ export interface ScenarioObject {
   initial_state: string;
   initially_visible: boolean;
   hiding_spot?: boolean;
+  /** Derived visibility: the object is shown exactly while the object with this id is shown (and `visible_when`
+   *  holds). show_object/hide_object on it do nothing; it follows its leader (a body that goes with a face, the open
+   *  slot that goes with the tray). */
+  visible_with?: string;
+  /** With `visible_with`: shown only while these conditions hold too. Without it: shown while the object itself is
+   *  shown (show_object/hide_object) and these hold. */
+  visible_when?: Condition[];
   sprite?: ObjectSprite;
   shadow?: CharacterShadow;
   interactions: Interaction[];
@@ -1430,6 +1464,10 @@ export interface CharacterConfig {
    *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a
    *  line someone else says (a `speaker` or `portrait` that isn't `name`) never moves it; `message.lip_sync` overrides. */
   lip_sync?: 'spoken' | 'always';
+  /** Which way he turns to say his own line while he stands with his back to us (facing up, after walking to a
+   *  thing): "side" (toward the middle of the room), "camera" (down), or "as_is" (default: he stays as he stands).
+   *  A pose, hiding or a set_character facing in the same click win. */
+  talk_facing?: 'side' | 'camera' | 'as_is';
 }
 
 export interface Footsteps {

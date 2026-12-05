@@ -308,6 +308,16 @@ if (s.setting?.prologue) {
   if (st.prologue && !['only', 'if_skipped'].includes(st.prologue)) errors.push(`tutorial tip #${i + 1}: prologue must be "only" or "if_skipped"`);
   if (st.prologue && !s.setting?.prologue) warnings.push(`tutorial tip #${i + 1}: marked prologue "${st.prologue}" but the scenario has no setting.prologue`);
 });
+// object.visible_with / visible_when: derived visibility follows a real object, and show/hide on it does nothing
+for (const o of s.objects) {
+  if (o.visible_with !== undefined && !objIds.has(o.visible_with)) errors.push(`object ${o.id}: visible_with unknown object "${o.visible_with}"`);
+  if (o.visible_when) conds(o.visible_when, `object ${o.id} visible_when`);
+}
+// setting.speakers: each portrait's picture, and each variant's conditions
+for (const [who, d] of Object.entries(s.setting?.speakers || {})) {
+  for (const p of [d?.portrait, ...(d?.variants || []).map((x) => x.portrait)]) if (p) asset(typeof p === 'string' ? p : p.image, `setting.speakers.${who}`);
+  (d?.variants || []).forEach((x, i) => conds(x.when, `setting.speakers.${who} variant #${i + 1}`));
+}
 for (const v of scopeViews) {
   for (const o of v.objects) if (!objIds.has(o)) errors.push(`view ${v.id}: lists unknown object "${o}"`);
   asset(v.background_file, `view ${v.id}`);
@@ -503,9 +513,10 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     const norm = (t) => String(t).replace(/[“”"]/g, '"').replace(/\s+/g, ' ').trim();
     const reworded = [], attachable = [];
     // a game_over card may say more than its voice: the clip reads the card's opening words, the rest is read on screen
-    const line = (text, clip, ctx, head = false) => {
+    // (an epilogue card: the clip may read the reason and one of its parts)
+    const line = (text, clip, ctx, head = false, alts = []) => {
       if (typeof text !== 'string') return;
-      const same = (t) => norm(t) === norm(text) || (head && norm(text).startsWith(norm(t) + ' '));
+      const same = (t) => [text, ...alts].some((x) => norm(t) === norm(x) || (head && norm(x).startsWith(norm(t) + ' ')));
       if (clip && byClip.has(clip) && !byClip.get(clip).some(same)) reworded.push(`${ctx}: "${text.slice(0, 60)}" plays ${clip}, recorded as "${byClip.get(clip)[0].slice(0, 50)}"`);
       if (!clip && vmap[text]) attachable.push(text);
     };
@@ -514,7 +525,7 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       if (!x || typeof x !== 'object') return;
       const c = x.id ? `${ctx ? ctx + ' › ' : ''}${x.id}` : ctx;
       if (x.type === 'message') line(x.text, x.voice, c);
-      else if (x.type === 'game_over') line(x.reason, x.voice, c, true);
+      else if (x.type === 'game_over') line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
       else if (!x.type && typeof x.text === 'string' && ('nudge' in x || 'voice' in x)) { line(x.text, x.voice, `${c} hint`); line(x.nudge, x.nudge_voice, `${c} hint nudge`); }
       for (const v of Object.values(x)) walk(v, c);
     })(s, '');

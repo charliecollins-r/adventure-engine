@@ -20,10 +20,14 @@ out), optional `end` (seconds into the take) keeps only what comes before it (th
 cut in a pause), optional `fx` adds ffmpeg filters (a muffled voice through a door). An installed clip is left alone unless `force=True`, so running it again is a
 no-op (a scenario's `make.py audio` can call it every time).
 
+Who speaks (`stamp_speakers`): `message.speaker` from the voice cues' parts (the voice each clip is spoken in), so
+the engine frames the line with that speaker's `setting.speakers` portrait; no guessing from quotation marks.
+
 Lines that follow each other (`talk`, `queue_lines`): one clip plays at a time, so where one click says several voiced
 lines, the later ones must wait for the clip before them. Never hand-time that from clip lengths: `talk()` builds one
 `sequence` effect whose beats wait for the previous voice (`after_voice`), so a re-recorded take re-times itself and an
-unvoiced line waits its reading time. `queue_lines(scenario)` does it for every effect list with two or more voiced
+unvoiced line waits its reading time; ordinary talk stays skippable (lock=False; lock=True for a staged moment).
+`queue_lines(scenario)` does it for every effect list with two or more voiced
 lines (the pass Isolation's generator wrote by hand as _chain). State changes run when the talk starts; only words,
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
@@ -223,22 +227,51 @@ def _split(e):
     return None, e
 
 
-def talk(*effects, gap=0.4, in_view=True, lock=True):
+def beat(line, seconds, sound=None):
+    """Mark a voiced line for talk(): a real silence of `seconds` before it (after the line before it ends), with
+    `sound` (a setting.sounds key: a cough down the pipe) played in that silence. Returns the line. Build-only keys,
+    removed by talk()."""
+    line["_beat"] = seconds
+    if sound:
+        line["_beat_sound"] = sound
+    return line
+
+
+def _pose_end(e):
+    """A delay_then that ends a pose (its effects stop hiding): held until the last line instead (hold_pose_until_end)."""
+    return isinstance(e, dict) and e.get("type") == "delay_then" and any(
+        isinstance(x, dict) and x.get("type") == "stop_hiding" for x in e.get("effects", []))
+
+
+def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False):
     """One `sequence` effect that says `effects` in order, each voiced line after the clip before it ends (plus `gap`
     seconds). Unvoiced lines and sounds ride with the voiced line before them. Every state change (flags, items,
     states, objects shown or hidden, score, a room change) runs in the first beat, so a talk cut short by leaving the
-    room (in_view=True) drops only words. lock=True sets lock_input on every voiced line but the last, so the exchange
-    is heard. Returns a list of effects (one sequence, or the effects as they are when fewer than two lines are voiced).
+    room (in_view=True) drops only words. Returns a list of effects (one sequence, or the effects as they are when
+    fewer than two lines are voiced).
+
+    lock=False (the default since Dec 2026): ordinary talk is skippable, a click skips a line and a new action drops
+    the rest (the engine keeps every deed). lock=True sets lock_input on every voiced line but the last, for a staged
+    moment the player must hear whole.
+    beat(line, seconds, sound): a later line waits that much longer, with a sound in the silence (a cough).
+    hold_pose_until_end=True: a delay_then that ends a pose (stop_hiding: kneeling at the pipe) moves to a last beat
+    after the final line, and the talk follows him out of the room (in_view off) so the pose always ends.
 
         talk(M("Psst. Pipe's open.", voice="audio/voice/p1.mp3"),
              M("Who's there?", voice="audio/voice/g1.mp3"), SF("met_preacher"),
-             M("A friend.", voice="audio/voice/p2.mp3"))
+             beat(M("A friend.", voice="audio/voice/p2.mp3"), 1.5, "cough_pipe"))
     """
     effects = [e for e in effects for e in (e if isinstance(e, (list, tuple)) else [e])]
     if sum(_voiced(e) for e in effects) < 2:
+        for e in effects:
+            if isinstance(e, dict):
+                e.pop("_beat", None), e.pop("_beat_sound", None)
         return list(effects)
+    pose_end = [e for e in effects if hold_pose_until_end and _pose_end(e)]
     beats, deeds = [[]], []
     for e in effects:
+        if any(e is x for x in pose_end):
+            continue
         if _voiced(e) and any(_voiced(x) for x in beats[-1]):
             beats.append([])
         words, deed = _split(e)
@@ -250,20 +283,32 @@ def talk(*effects, gap=0.4, in_view=True, lock=True):
     if lock:
         for m in voiced[:-1]:
             m["lock_input"] = True
+    for m in voiced[:1]:
+        m.pop("_beat", None), m.pop("_beat_sound", None)
     out = [{"effects": deeds + beats[0]}]
     for b in beats[1:]:
-        beat = {"after_voice": True}
-        if gap:
-            beat["wait"] = gap
-        beat["effects"] = b
-        out.append(beat)
+        line = next(x for x in b if _voiced(x))
+        wait, sound = line.pop("_beat", 0), line.pop("_beat_sound", None)
+        if sound:   # the silence, with its sound in it, then the line
+            out.append({"after_voice": True, **({"wait": gap} if gap else {}),
+                        "effects": [{"type": "play_sound", "sound": sound}]})
+            out.append({"wait": wait, "effects": b})
+            continue
+        beat_ = {"after_voice": True}
+        if gap or wait:
+            beat_["wait"] = round(gap + wait, 2)
+        beat_["effects"] = b
+        out.append(beat_)
+    if pose_end:
+        out.append({"after_voice": True, "effects": [x for d in pose_end for x in d["effects"]]})
+        in_view = False
     seq = {"type": "sequence", "beats": out}
     if in_view:
         seq["in_view"] = in_view
     return [seq]
 
 
-def queue_lines(node, gap=0.4, in_view=True, lock=True):
+def queue_lines(node, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False):
     """Run talk() on every effect list in a scenario (or part of one) that says two or more voiced lines at once,
     in place. Lists already inside a sequence are left alone. Returns how many lists it turned into a talk."""
     n = 0
@@ -273,13 +318,64 @@ def queue_lines(node, gap=0.4, in_view=True, lock=True):
         for k, v in list(node.items()):
             if isinstance(v, list) and v and all(isinstance(x, dict) for x in v) and any("type" in x for x in v) \
                     and sum(_voiced(x) for x in v) >= 2 and k not in ("when", "conditions"):
-                node[k] = talk(*v, gap=gap, in_view=in_view, lock=lock)
+                node[k] = talk(*v, gap=gap, in_view=in_view, lock=lock, hold_pose_until_end=hold_pose_until_end)
                 n += 1
-            n += queue_lines(node[k], gap, in_view, lock)
+            n += queue_lines(node[k], gap, in_view, lock, hold_pose_until_end)
     elif isinstance(node, list):
         for v in node:
-            n += queue_lines(v, gap, in_view, lock)
+            n += queue_lines(v, gap, in_view, lock, hold_pose_until_end)
     return n
+
+
+# ── who is speaking ───────────────────────────────────────────────────────────────────────────────────────────────
+def speakers_by_clip(cues, voice_dir="audio/voice"):
+    """clip path -> the set of voices its parts are spoken in, from a voice cues file's lines (each {"file" or
+    "clip", "parts": [{"voice": ...}]})."""
+    lines = cues.get("lines", cues) if isinstance(cues, dict) else cues
+    lines = lines.values() if isinstance(lines, dict) else lines
+    out = {}
+    for l in lines:
+        f = l.get("file") or (f"{voice_dir}/{l['clip']}.mp3" if l.get("clip") else None)
+        if f:
+            out[f] = {pt["voice"] for pt in l.get("parts", []) if pt.get("voice")}
+    return out
+
+
+def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
+    """Set `speaker` on every voiced message from who speaks its clip in the voice cues (no guessing from the text):
+    `names` maps a cue voice to the speaker's name (setting.speakers key), or None for the hero narrating (left
+    unnamed). A clip spoken in one voice gets that voice's name; a clip with several voices gets no speaker and
+    `lip_sync: false` when any of them isn't the hero's (`names` value None), so his mouth stays still while someone
+    else talks. A line that already has a `speaker` or `portrait` is left alone. Returns how many lines it named."""
+    by_clip = speakers_by_clip(cues, voice_dir)
+    hero = {v for v, n in names.items() if n is None}
+    n = 0
+    for m in _messages(scenario, []):
+        vs = by_clip.get(m.get("voice"))
+        if not vs or "speaker" in m or m.get("portrait"):
+            continue
+        if len(vs) == 1:
+            v = next(iter(vs))
+            if v not in names:
+                raise KeyError(f"stamp_speakers: voice {v!r} (in {m['voice']}) has no entry in names")
+            if names[v]:
+                m["speaker"] = names[v]
+                n += 1
+        elif vs - hero:
+            m["lip_sync"] = False
+    return n
+
+
+def _messages(node, out):
+    if isinstance(node, dict):
+        if node.get("type") == "message":
+            out.append(node)
+        for v in node.values():
+            _messages(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _messages(v, out)
+    return out
 
 
 # ── what is voiced, and what lost its voice ───────────────────────────────────────────────────────────────────────
@@ -327,7 +423,9 @@ def report(scenario, voices):
         if clip:
             voiced += 1
             used.add(clip)
-            if clip in by_clip and text not in by_clip[clip] and not _head_of(text, by_clip[clip]):
+            # an epilogue card (game_over.epilogue): the clip may read the reason and one of its parts
+            alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] if n.get("type") == "game_over" else []
+            if clip in by_clip and not any(t in by_clip[clip] or _head_of(t, by_clip[clip]) for t in [text] + alts):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:
             unvoiced += 1

@@ -532,7 +532,8 @@ Gemini never hands back a sprite that drops straight into a room: every sheet is
 - `advkit.sprites`: the pipeline below as functions with parameters (`keyed`, `soft_key`, `drop_ground_line`, `strip_thin`, `split_touching`, `frames`, `shrink`, `scale_to`, `cells`, `align`, `place_at`, `loop`, `grid`, `palette`, `pixelate`, `snap_to_grid`, `behind`, `lattice`, `merge_edit`, `changed_only`, `decal`: a flat thing (scratches, a rug, a puddle) laid on the floor in the room's perspective from four floor points, so it lies flat the first time).
 - `advkit.pixgrid`: pixel-art games read every picture on its own grid (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`), never averaged; `tools/check-pixel-art.py` proves the result.
 - `advkit.floors`: floor masks made by script (`floor_mask_from_painting`) or painted, `walk_area` floors traced from them (`walk_area_from_mask`), and `check_floor`.
-- `advkit.voice`: install takes, attach by exact text, `talk()` lines that wait for each other, `report()`.
+- `advkit.voice`: install takes, attach by exact text, `talk()` lines that wait for each other, `report()`; `stamp_speakers(scenario, cues, names)` names every recorded line's speaker from the voice it was recorded in.
+- Say it in the schema, not in a post-pass (Isolation, Dec 2026: ~400 lines of guessing passes went): who speaks and their face is `message.speaker` + `setting.speakers` (a night face is a `variants` entry), never a portrait copied onto each line or guessed from quotation marks; an ending that remembers choices is one `game_over` with `epilogue` parts, not a tree of cards; a part that goes with another (a body with a face, an open slot with its tray) is `visible_with`/`visible_when`, not show/hide pairs inserted everywhere; and `character.talk_facing: "side"` keeps his back from the player when he talks after walking up to something.
 - `advkit.sfx`, `advkit.chiptune`: `tools/sfx.py` and `tools/chiptune.py`.
 
 ```python

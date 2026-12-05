@@ -8,7 +8,7 @@
 //       included) whose feet are at his depth (he stands on the cat);
 //   (b) reaching from afar: his figure is more than REACH hero widths from the hotspot's nearest edge;
 //   (c) back to us: he arrives facing up and the interaction speaks a line, with no set_character facing in it
-//       (nor a view change, a pose that hides him, or another speaker).
+//       (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
 // A spot that is right as it is goes in metadata.lint.stand_spot: object id -> why. See every spot drawn with:
 //   node tools/preview-hotspots.mjs <scenario.json> <view> --stands
 // The floor geometry is ported line for line from client/src/engine/walkable.ts (nearestFloorPoint, facingFromDelta,
@@ -192,7 +192,9 @@ export function viewStands(s, v, file) {
     const on = sprites.filter((p) => Math.abs(p.position.y - spot.y) <= DEPTH && overlap(spot.figure, objectBox(p)) > COVER * area(objectBox(p))).map((p) => p.id);
     const g = backdrop(objectBox(o)) ? 0 : reachGap(spot.figure, objectBox(o));
     const reach = spot.heroW > 0 && g > REACH * spot.heroW ? g / spot.heroW : 0;
-    const back = spot.facing === 'up' && o.walk_to?.facing !== 'up' && its.some((i) => backToUs(i.then, heroName));
+    // character.talk_facing "side"/"camera": the engine turns him round for his own lines, so his back is never to us
+    const turnsToTalk = ['side', 'camera'].includes(s.character?.talk_facing);
+    const back = !turnsToTalk && spot.facing === 'up' && o.walk_to?.facing !== 'up' && its.some((i) => backToUs(i.then, heroName));
     out.push({ id: o.id, spot, on, reach, back });
   }
   return out;
