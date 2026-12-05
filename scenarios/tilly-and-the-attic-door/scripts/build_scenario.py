@@ -173,6 +173,9 @@ toy_shelf = obj(
                         "key.")),
         U("magnet_on_string", SAY("I dangle my fishing rod at the soldiers. One leans over to look. At ease, "
                                   "soldiers!")),
+        U("little_key", SAY("The soldiers don't have a keyhole. But this key has a star on it... just like my toy "
+                            "chest!")),
+        U("grandpas_drawing", SAY("I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!")),
     ])
 
 rocking_horse = obj(
@@ -305,6 +308,8 @@ round_window = obj(
         U("magnet", SAY("The window frame is wood. My magnet just slides right off.")),
         U("yoyo", SAY("No yo-yo tricks near the glass. That's Grandpa's rule.")),
         U("grandpas_drawing", SAY("Rainy-day balloons! If I opened the window they'd float right away.")),
+        U("magnet_on_string", SAY("I dangle my fishing rod at the window. The raindrops race right past it. No fish "
+                                  "in the rain!")),
     ])
 
 armchair = obj(
@@ -324,9 +329,17 @@ armchair = obj(
         U("magnet", SAY("I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal.")),
         U("yoyo", SAY("I yo-yo off the armrest. Up, down, up, down. Fun, but no clue.")),
         U("grandpas_drawing", SAY("Grandpa will want to see this! But first, his door.")),
+        # fishing in the cushion: the cushion's own sound under her line
+        U("magnet_on_string", [SAY("I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I "
+                                   "put it back."), DELAY(0.6, [SOUND("audio/sfx/cushion.mp3")])]),
     ])
 
 # Big painted things that aren't puzzles still answer (round 6): the hanging lantern and the little wall lamp.
+# The items a child tries on both lights get one line each, shared by the two (round 12: item coverage)
+LIGHT_KEY = SAY("Lights don't have keyholes. And that's way too high up, anyway!")
+LIGHT_YOYO = SAY("Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.")
+LIGHT_DRAWING = SAY("I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the "
+                    "back...")
 lantern = obj(
     "lantern", "Hanging Lantern", "An old oil lantern hanging from the rafters.",
     370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", interactions=[
@@ -336,6 +349,7 @@ lantern = obj(
         U("magnet", SAY("I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!")),
         U("magnet_on_string", SAY("I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for "
                                   "looking at. Grandpa's rule.")),
+        U("little_key", LIGHT_KEY), U("yoyo", LIGHT_YOYO), U("grandpas_drawing", LIGHT_DRAWING),
     ])
 
 wall_lamp = obj(
@@ -346,6 +360,7 @@ wall_lamp = obj(
         I("talk", SAY("\"Hi, little lamp.\" It just keeps glowing.")),
         U("magnet", SAY("A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.")),
         U("magnet_on_string", SAY("I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!")),
+        U("little_key", LIGHT_KEY), U("yoyo", LIGHT_YOYO), U("grandpas_drawing", LIGHT_DRAWING),
     ])
 
 # The art over the attic painting. The painting has no magnet, yo-yo, key glint or open door: each is a sprite here,

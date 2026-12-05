@@ -1479,6 +1479,28 @@
               "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -2528,6 +2550,17 @@
               "text": "Rainy-day balloons! If I opened the window they'd float right away."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!"
+            }
+          ]
         }
       ]
     },
@@ -2662,6 +2695,27 @@
               "text": "Grandpa will want to see this! But first, his door."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "magnet_on_string",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back."
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/cushion.mp3"
+                }
+              ]
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -2740,6 +2794,39 @@
               "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
+            }
+          ]
         }
       ]
     },
@@ -2811,6 +2898,39 @@
             {
               "type": "message",
               "text": "I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "little_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "yoyo",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "grandpas_drawing",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
             }
           ]
         }
