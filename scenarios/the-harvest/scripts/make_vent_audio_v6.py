@@ -83,3 +83,23 @@ write_mp3('audio/music_gut.mp3', g + clicks(48, 0.7, far=True)[:len(g)] * 0.3)
 write_mp3('audio/music_core.mp3', drone(40, 46, [1, 1.06, 2.0], wet=0.5))
 write_mp3('audio/music_court.mp3', drone(48, 49, [1, 1.5, 2.0], wet=0.2, choir=True))
 print('vent audio written (existing files kept)')
+
+# ── levels: every clip onto the loudness table (tools/advkit/audio.py TARGETS), as heard. write_mp3 only peak-normalises,
+# which left the Curator's hum and the scald at -12 and -14 LUFS (louder than a voice), the drones at -15 to -16 and the
+# Warden's clicks under the floor. A clip already inside the table is left as it is (its place in the mix kept, and a
+# rerun changes nothing); one outside is mastered in place to its target. A real recording dropped in gets the same.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import audio as _audio
+import glob, subprocess, tempfile
+# file LUFS: effects play at 0.5 (heard = file - 6; table -29 to -21), music at 0.28 (heard = file - 11; -38 to -28)
+LEVELS = {f: (-19, (-22.5, -15.5)) for f in sorted(glob.glob(f'{OUT}/*.mp3'))}
+LEVELS.update({f'{OUT}/{n}.mp3': (-22, (-22.5, -15.5)) for n in ('heartbeat', 'warden_click', 'warden_click_far')})  # felt more than heard
+LEVELS[f'{OUT}/warden_click_far.mp3'] = (-22, (-24.5, -15.5))   # all clicks: the limiter holds it at -23.9 (heard -29.9)
+LEVELS.update({f'audio/music_{n}.mp3': (-20, (-26.5, -17.5)) for n in ('gut', 'core', 'court')})
+for path, (target, (lo, hi)) in LEVELS.items():
+    if not os.path.exists(path) or lo <= _audio.lufs(path) <= hi:
+        continue
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, 'src.wav')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', path, src], check=True)
+        print(f'{path}: {_audio.lufs(src):6.1f} -> {_audio.master(src, path, target, limit=0.89, bitrate="128k"):6.1f} LUFS')

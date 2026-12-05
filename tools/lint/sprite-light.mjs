@@ -12,7 +12,7 @@ const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'sprite_light.py');
 
 export function check(s, ctx = {}) {
   if (!ctx.file) return [];
-  const r = spawnSync('python3', [SCRIPT, ctx.file, ...(ctx.prefix ? ['--views', ctx.prefix] : []), '--json'], { encoding: 'utf8', maxBuffer: 16 * 2 ** 20 });
+  const r = spawnSync('python3', [SCRIPT, ctx.file, ...(ctx.prefix ? ['--views', ctx.prefix] : []), ...(ctx.exclude?.length ? ['--exclude', ctx.exclude.join(',')] : []), '--json'], { encoding: 'utf8', maxBuffer: 16 * 2 ** 20 });
   if (r.status !== 0 || r.error) return r.error?.code === 'ENOENT' ? [] : [`sprite-light: could not read the pictures (${(r.stderr || '').trim().split('\n').pop()})`];
   let found;
   try { found = JSON.parse(r.stdout); } catch { return []; }

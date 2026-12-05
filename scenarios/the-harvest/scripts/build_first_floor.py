@@ -59,6 +59,7 @@ def game(s):
     s['character'] = {**G.CHARACTER, 'sprite_sets': {**G.CHARACTER['sprite_sets'], **eva}}
     s['flags'] = G.FLAGS
     s['phases'] = G.PHASES
+    s.setdefault('metadata', {}).setdefault('lint', {})['stand_spot'] = G.STAND_SPOT
     # the old "goblin_self" placeholder the hand-owned maze views still named (no such object exists)
     for v in s['views']:
         if (v.get('character') or {}).get('object_id') == 'goblin_self':

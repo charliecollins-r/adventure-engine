@@ -8,7 +8,7 @@
     python3 scenarios/the-harvest/scripts/make.py opening      # build_intro_v2.py into scenario.json (its lines wait for each voice: no clip lengths)
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json (words, death sounds, Gut steps), arrival spots
     python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + opening + maze: every step that writes scenario.json
-    python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, the validator (Act 1), the showcase bar
+    python3 scenarios/the-harvest/scripts/make.py check        # first floor matches scripts/first_floor/, the validator (Act 1), the showcase bar (fails on its errors)
                                                                # (first floor), voice coverage, and the package under its budget
     python3 scenarios/the-harvest/scripts/make.py idempotence  # the scenario steps twice on a COPY: the 2nd run must change nothing
     python3 scenarios/the-harvest/scripts/make.py prove        # the soft-lock milestones (each exhaustive; the maze zones)
@@ -108,9 +108,10 @@ PACK_BUDGET_MB = 41   # the act1 package (voices mono 64 kbps; pack.json holds t
 def check():
     run([PY, 'scripts/build_first_floor.py', '--check'], SCN)   # no hand edits to the first floor in scenario.json
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
-    # the showcase bar on the first floor (the maze is out of this check's scope): listed, not failed on
-    print('\n--- showcase bar, first floor (warnings are gaps to close, not failures) ---', flush=True)
-    subprocess.run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], cwd=ROOT)
+    # the showcase bar on Act 1 without the v6 maze (--exclude scopes every check: the lints, the loudness pass, the
+    # checklist): its errors fail the check (warnings are gaps to close, listed)
+    print('\n--- showcase bar, Act 1 without the v6 maze (errors fail; warnings are gaps to close) ---', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], ROOT)
     print('\n--- voice coverage ---', flush=True)
     run([PY, 'tools/advkit/voice.py', '--report', JSON], ROOT)
     pack()

@@ -340,7 +340,7 @@ EVENTS = [
         "effects": [
             SHOW("alarm_hunter_morgue"),
             SOUND("alarm"),
-            M("Something is bent over the open drawers, sorting. A hunter drone lifts from the slab and turns its lens on me."),
+            M("Something is bent over the drawers, sorting. A hunter drone lifts from the slab and turns its lens on me."),
             DELAY(1.6, [DIE("Caught", "A hunter drone was sorting the morgue drawers. It sorted you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.", sound="audio/deaths/caught_drone.mp3")]),
         ],
     },

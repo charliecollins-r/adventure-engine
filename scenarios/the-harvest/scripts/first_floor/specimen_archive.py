@@ -140,7 +140,7 @@ right_crystal_wall = obj("right_crystal_wall", "Dark Crystal Rack",
 
 archive_benches = obj("archive_benches", "Stone Benches",
     "Two worn benches flanking the central pedestal.",
-    650, 496, 68, 97, color="#3a3a4a", label="Benches", hiding_spot=True,
+    650, 496, 68, 97, walk_to=(420, 585, "right"), color="#3a3a4a", label="Benches", hiding_spot=True,
     interactions=[
         I("hand", [M("I drop flat behind the benches, cheek to the cold floor. Don't breathe."), START_HIDING], when=[
             NEAR("hunter_patrol"),

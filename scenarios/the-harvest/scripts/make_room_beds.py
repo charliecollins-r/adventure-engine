@@ -4,7 +4,7 @@
 Run from scenarios/the-harvest:  python3 scripts/make_room_beds.py
 Idempotent: originals are kept in audio/source/ (copied there the first time) and every output is rebuilt from them.
 
-  audio/door_open_close.mp3   the room-change door, mastered to -24 LUFS with its tail cut to 1.1 s (it was -12.9 LUFS,
+  audio/door_open_close.mp3   the room-change door, mastered to -22.5 LUFS (the loudness table's effect floor) with its tail cut to 1.1 s (it was -12.9 LUFS,
                               as loud as a voice line on every room change). Source: audio/source/door_open_close.wav.
   audio/alarm.mp3             the ship alarm, mastered to -20 LUFS (was -13.6). Source: audio/source/alarm.mp3.
   audio/music_stasis.mp3      the Stasis Hold's music, 3.9 dB quieter (the 0.18 the review asked for, at the global
@@ -24,16 +24,20 @@ Idempotent: originals are kept in audio/source/ (copied there the first time) an
                               cooling metal and a far drip. -24 LUFS, a 45 s loop.
   audio/ambient_archive.mp3   the Specimen Archive: a low drone under a crystalline shimmer (slowly beating high partials).
                               -21 LUFS, a 40 s loop.
-  audio/curator_steps.mp3     the distant footsteps, mastered to -26 LUFS with the top cut and a long tail, so they are felt
+  audio/curator_steps.mp3     the distant footsteps, mastered to -22.5 LUFS with the top cut and a long tail, so they are felt
                               through the hull (they were -40.8 LUFS, 20 dB under the room). Source: audio/source/curator_steps.mp3.
   audio/score.mp3, audio/death_sting.mp3   mastered to -20 LUFS (they were -16.7 and -25.4: the score sting was louder than
                               the pickup it follows, the generic death sting quieter than the per-death clips).
+  audio/alarm_hunt.mp3, audio/noise_clang.mp3, audio/item_pickup.wav   onto the loudness table (-21, -20, -21 LUFS;
+                              they were -24.4, -23.8, -23.3, heard under the effect floor). Sources in audio/source/.
+Every level goes through advkit.audio.master, so `python3 tools/advkit/audio.py --check` passes on what this writes.
 All synthesised here with tools/sfx.py; CC0 (made for this project).
 """
 import os, shutil, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
 import sfx
+from advkit import audio
 
 SR = sfx.SR
 os.makedirs('audio/source', exist_ok=True)
@@ -48,14 +52,21 @@ def keep(name):
 
 
 def ff_master(src, out, lufs, extra=''):
-    """Gain a recording to an exact loudness with ffmpeg, keeping its channels (measure, gain, limiter)."""
+    """Gain a recording to an exact loudness with ffmpeg, keeping its channels (measure, gain, limiter), then measure
+    again (advkit.audio.lufs) and correct the gain until it lands within 0.4 LUFS: the limiter shaves a little, and a
+    single pass fell up to 2 dB short, under the loudness table."""
     tmp = out + '.tmp.wav'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src] + (['-af', extra] if extra else []) + [tmp], check=True)
     gain = lufs - sfx.loudness(tmp)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false',
-                    '-ar', str(SR), '-c:a', 'libmp3lame', '-q:a', '2', out], check=True)
+    for _ in range(4):
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false',
+                        '-ar', str(SR)] + (['-c:a', 'libmp3lame', '-q:a', '2'] if out.endswith('.mp3') else []) + [out], check=True)
+        got = audio.lufs(out)
+        if abs(got - lufs) <= 0.4:
+            break
+        gain += lufs - got
     os.remove(tmp)
-    print(f'{out}: {sfx.loudness(out):.1f} LUFS')
+    print(f'{out}: {got:.1f} LUFS')
 
 
 def save_loop(x, out, lufs):
@@ -82,7 +93,7 @@ def seamless(x, secs, xf=2.0):
 
 
 # ── levels ──
-ff_master(keep('door_open_close.wav'), 'audio/door_open_close.mp3', -24, 'atrim=0:1.1,afade=t=out:st=0.7:d=0.4')
+ff_master(keep('door_open_close.wav'), 'audio/door_open_close.mp3', -22.5, 'atrim=0:1.1,afade=t=out:st=0.7:d=0.4')
 ff_master(keep('alarm.mp3'), 'audio/alarm.mp3', -20)
 src = keep('music_stasis.mp3')
 ff_master(src, 'audio/music_stasis.mp3', sfx.loudness(src) - 3.9)
@@ -141,10 +152,15 @@ save_loop(bed, 'audio/ambient_feeding.mp3', -20)
 
 
 # ── levels (round 2) ──
-ff_master(keep('curator_steps.mp3'), 'audio/curator_steps.mp3', -26,
+ff_master(keep('curator_steps.mp3'), 'audio/curator_steps.mp3', -22.5,
           'lowpass=f=1400,aecho=0.8:0.6:180|420:0.35|0.2,apad=pad_dur=1.2')
 ff_master(keep('score.mp3'), 'audio/score.mp3', -20)
 ff_master(keep('death_sting.mp3'), 'audio/death_sting.mp3', -20)
+
+# ── levels (round 9: the loudness table, effects heard -29 to -21 at 0.5, i.e. files -23 to -15 LUFS) ──
+ff_master(keep('alarm_hunt.mp3'), 'audio/alarm_hunt.mp3', -21)       # the hunt alarm, under the ship alarm (-20)
+ff_master(keep('noise_clang.mp3'), 'audio/noise_clang.mp3', -20)
+ff_master(keep('item_pickup.wav'), 'audio/item_pickup.wav', -21)     # on every pickup: under the score sting (-20)
 
 
 def load_stereo(path, start, secs):

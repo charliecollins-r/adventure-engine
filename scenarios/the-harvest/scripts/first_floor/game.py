@@ -590,4 +590,16 @@ PHASES = [
 RETIRED_SETTING = ['intro_text']
 # the helmeted duplicate sheets: the helmet is the item's wearable now (it follows the head's anchors)
 RETIRED_SPRITE_SETS = ['idle_helmet', 'walk_helmet']
+# Hand/use stand spots that are right as they are, though the stand-spot lint (tools/lint/stand-spot.mjs) finds him more
+# than two figure widths from the thing: the floor (rule 16: open floor only) stops short of it, so he stands at the
+# nearest open floor beside it, facing it (each one's walk_to). Written to metadata.lint.stand_spot.
+STAND_SPOT = {
+    "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
+    "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
+    "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
+    "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
+    "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
+    "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
+}
+
 RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']

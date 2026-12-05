@@ -63,7 +63,7 @@ act1_morgue = {
 
 morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
     "Walls of drawers holding failed specimens. Most are sealed. One is partly open.",
-    187, 153, 139, 176, color="#2a2a2a", label="Drawers", hiding_spot=True,
+    187, 153, 139, 176, walk_to=(492, 600, "left"), color="#2a2a2a", label="Drawers", hiding_spot=True,
     interactions=[
         I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.")),
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
@@ -96,7 +96,7 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
 
 morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabinet",
     "A wall cabinet with bio-organic seals and alien hazard symbols.",
-    482, 182, 38, 150, state="sealed", color="#2a3a2a", label="Cabinet",
+    482, 182, 38, 150, walk_to=(500, 592, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
         I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
         I("hand", M("The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."), when=[ST("morgue_chemical_cabinet", "sealed")]),

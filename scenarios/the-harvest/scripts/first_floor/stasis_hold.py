@@ -241,7 +241,7 @@ gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
 
 cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
     "A spider-legged machine among the pods, cataloguing specimens.",
-    795, 480, 68, 150, state="scanning", visual={"color": "#4a6a3a", "label": "Cataloguer", "animation": "glimmer"},
+    795, 480, 68, 150, state="scanning", walk_to=(436, 704, "right"), visual={"color": "#4a6a3a", "label": "Cataloguer", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": 4, "opacity": 1, "width": 86, "height": 23},
     sprite=sprite_file("sprites/cataloguer_robot.png", columns=4, frame_rate=2, scale=0.2, filter="saturate(0.6) sepia(0.3) hue-rotate(25deg) brightness(0.88) contrast(1.05)"),
     interactions=[

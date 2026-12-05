@@ -126,7 +126,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
     "Shelves of preserved biological samples in sealed jars.",
     23, 116, 155, 330, visual={"color": "#3a4a3a", "label": "Jars", "animation": "glimmer"},
     interactions=[
-        I("look", M("Sealed jars of tissue and organs. I spot a heart and an eye and stop looking. One jar on the lower shelf is empty, its seal cracked open."), when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected")]),
+        I("look", M("Sealed jars of tissue and organs. I spot a heart and an eye and stop looking. One jar on the lower shelf has a cracked seal, its contents dried to a crust."), when=[NHAS("empty_sample_jar"), NF("stasis_fluid_collected")]),
         I("look", M("Sealed jars of tissue and organs. I spot a heart and an eye and stop looking.")),
         I("hand", [
             M("One jar on the lower shelf is cracked open, its contents dried to a crust. I pry it free. The jar itself is intact: good for collecting samples."),
@@ -141,7 +141,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
 
 lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
     "Screens cycling through biological data and procedures.",
-    222, 173, 124, 209, visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
+    222, 173, 124, 209, walk_to=(240, 584, "right"), visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
     interactions=[
         I("look", M("Not with the hunter drone hanging right beside it. I'll leave the lab and come back when it's gone."), when=[F("hunter_in_lab")]),
         I("hand", [

@@ -557,6 +557,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     O['vent_fan']['size'] = {'width': 360, 'height': 500}
     O['fan_mechanism']['position'] = {'x': 830, 'y': 220}
     O['fan_mechanism']['size'] = {'width': 120, 'height': 200}
+    O['fan_mechanism']['walk_to'] = {'x': 565, 'y': 620, 'facing': 'right'}   # the duct floor's right edge, facing the drive
     for x in O['vent_fan']['interactions']:
         if x['verb'] == 'look' and x['when'] and x['when'][0].get('state') == 'spinning':
             x['then'] = [msg("The Purge Heart: a duct-sized fan, five blades spinning, Choir gas canisters strapped to its hub. It drives the purges and blows the gas. Its drive is on the right wall, where muscle meets axle.")]
@@ -585,6 +586,7 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
     # the collapsed section's way back
     coll = tuple(G['rooms']['collapsed'][0])
     V['act1_vent_collapsed']['map_xy'] = [coll[0], 14 - coll[1]]
+    O['collapse_scratches']['walk_to'] = {'x': 425, 'y': 630, 'facing': 'left'}   # the floor's left edge, facing the wall
     cn = O['nav_act1_vent_collapsed_to_act1_vent_junction']
     for x in cn['interactions']:
         for e in x.get('then', []):

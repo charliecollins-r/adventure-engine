@@ -11,7 +11,7 @@ moments: `wiring.py`, wearable anchors: `anchors.py`); these scripts call them.
 
 ```bash
 python3 scenarios/the-harvest/scripts/make.py scenario      # every step that writes scenario.json, in the right order
-python3 scenarios/the-harvest/scripts/make.py check         # the validator
+python3 scenarios/the-harvest/scripts/make.py check         # the validator, and the showcase bar on Act 1 without the v6 maze (fails on its errors)
 python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
 python3 scenarios/the-harvest/scripts/make.py prove         # the soft-lock milestones (the vent maze zone by zone, three first-floor legs)
 python3 scenarios/the-harvest/scripts/make.py play          # every browser suite (dev server on :5173)
@@ -89,10 +89,10 @@ By hand (they take arguments or a manual step, so `make.py art` leaves them out)
 | `make_placeholder_assets.py` | nothing | stand-in music, sounds and two icons where no real file exists (`--force` overwrites) |
 | `make_intro_placeholders.py` | nothing | the opening's stand-in effects (`intro/audio/*`) where no real clip exists |
 | `make_radio_rock.py` | `intro/audio/source/radio_rock.mp3`, `fm_tuning.wav` | `intro/audio/radio_rock.mp3`, `radio_rock_out.mp3` |
-| `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` stand-ins (never overwrites; `--force`) |
+| `make_vent_audio_v6.py` | nothing (imports `make_placeholder_assets.py`) | `audio/vents/*.mp3` and the maze music stand-ins (never overwrites; `--force`); then masters in place any clip off the loudness table (effects -19 LUFS, music -20; a clip already on it is left as is) |
 | `make_crt_power_on.py` | nothing (`tools/sfx.py`) | `audio/crt_power_on.mp3`: the hub's monitors warming up (stand-in; never overwrites; `--force`) |
-| `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting) |
-| `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip: intro, voices (-16 LUFS), deaths, menu beds |
+| `make_room_beds.py` | `audio/source/` (originals, copied there once) | the first floor's room beds (ship drone, Feeding Station, Stasis Hold, morgue, archive, the lab's 90 s loop) and levels (door, alarm, Stasis music, Curator steps, score, death sting, hunt alarm, clang, pickup), each measured again until it lands (`advkit.audio`) |
+| `master_intro_audio.py` | the untouched originals in `**/source/` | every mastered clip, through `advkit.audio.master` (measured again until it lands): intro, voices (-16 LUFS), deaths, menu beds; leaves `make_radio_rock.py`'s song, outro and squelch alone |
 | `install_voice_takes.py name=take.mp3 ...` | new raw takes | `audio/voice/<name>.mp3` (old take backed up, silence trimmed, mastered) |
 | `tts_intro_lines.py` | `build_intro_v2.py`'s texts, `voice_cues_intro.json`, `ELEVENLABS_API_KEY` | the opening's pilot lines (or `--install <dir>` for takes made elsewhere) |
 

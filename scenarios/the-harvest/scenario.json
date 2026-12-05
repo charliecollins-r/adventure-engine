@@ -89,6 +89,14 @@
             "of its four"
           ]
         }
+      },
+      "stand_spot": {
+        "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
+        "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
+        "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
+        "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
+        "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
+        "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him"
       }
     }
   },
@@ -2522,18 +2530,18 @@
               [170.2, 127]
             ],
             [
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125]
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125]
             ]
           ]
         },
@@ -2553,18 +2561,18 @@
             [
               [169.5, 130],
               [171.5, 130],
-              [170.0, 131],
+              [170, 131],
               [171.5, 130]
             ],
             [
               [159.5, 126],
-              [159.0, 125],
+              [159, 125],
               [158.8, 126],
               [158.2, 127]
             ],
             [
-              [158.0, 125],
-              [159.0, 126],
+              [158, 125],
+              [159, 126],
               [158.2, 125],
               [158.2, 125]
             ]
@@ -2610,10 +2618,10 @@
               [170.5, 129]
             ],
             [
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125],
-              [172.0, 125]
+              [172, 125],
+              [172, 125],
+              [172, 125],
+              [172, 125]
             ]
           ]
         },
@@ -4243,7 +4251,7 @@
             [368.4, 178.1],
             [365.6, 177.2],
             [362.8, 177.2],
-            [360.0, 176.2],
+            [360, 176.2],
             [357.2, 176.2],
             [354.4, 176.2]
           ],
@@ -21349,7 +21357,7 @@
           "sprite_file": "sprites/helmet_worn_back.png",
           "frame_width": 88,
           "frame_height": 77,
-          "pivot": [44.0, 4.3]
+          "pivot": [44, 4.3]
         }
       }
     },
@@ -22553,7 +22561,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Sealed jars of tissue and organs. I spot a heart and an eye and stop looking. One jar on the lower shelf is empty, its seal cracked open."
+              "text": "Sealed jars of tissue and organs. I spot a heart and an eye and stop looking. One jar on the lower shelf has a cracked seal, its contents dried to a crust."
             }
           ]
         },
@@ -22758,6 +22766,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 240,
+        "y": 584,
+        "facing": "right"
+      },
       "look_range": 160
     },
     {
@@ -23291,6 +23304,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 492,
+        "y": 600,
+        "facing": "left"
+      },
       "hiding_spot": true
     },
     {
@@ -24196,7 +24214,7 @@
             30
           ],
           "radius": 16,
-          "period": 1.0,
+          "period": 1,
           "brightness": 1.8,
           "low": 0.3,
           "when": [
@@ -24977,6 +24995,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 436,
+        "y": 704,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/cataloguer_robot.png",
         "frame_width": 339,
@@ -26778,6 +26801,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 500,
+        "y": 592,
+        "facing": "right"
+      },
       "look_range": 120
     },
     {
@@ -29576,6 +29604,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 420,
+        "y": 585,
+        "facing": "right"
+      },
       "hiding_spot": true
     },
     {
@@ -31907,7 +31940,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 565,
+        "y": 620,
+        "facing": "right"
+      }
     },
     {
       "id": "nav_act1_vent_fan_to_act1_vent_gas_chamber",
@@ -32259,7 +32297,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 425,
+        "y": 630,
+        "facing": "left"
+      }
     },
     {
       "id": "nav_act1_vent_collapsed_to_act1_vent_junction",
@@ -32630,7 +32673,7 @@
       "name": "Your Grappling Line",
       "description": "My grappling line, hooked onto the far railing and spanning the gap.",
       "position": {
-        "x": 664.0,
+        "x": 664,
         "y": 592
       },
       "size": {
@@ -32800,7 +32843,7 @@
       },
       "line": {
         "from": [553, 550.7],
-        "to": [755.0, 486.0],
+        "to": [755, 486],
         "sag": 13.3,
         "width": 2,
         "color": [
@@ -76182,7 +76225,7 @@
         },
         {
           "type": "message",
-          "text": "Something is bent over the open drawers, sorting. A hunter drone lifts from the slab and turns its lens on me."
+          "text": "Something is bent over the drawers, sorting. A hunter drone lifts from the slab and turns its lens on me."
         },
         {
           "type": "delay_then",
