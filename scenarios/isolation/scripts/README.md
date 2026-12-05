@@ -56,13 +56,13 @@ The whole game is too big for one search (time, not memory, is the limit now), s
 `setting.dev_skip` shortcuts, in one command (`make.py prove`):
 
 ```bash
-node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 3000000 --jobs 3
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
 ```
 
 The segments run in play order (the start → 4: met Preacher → 2: kite read → 1: plan sent → 5: shower-day night → 0: drop
 day, Dunleavy paid → the win), each from one shortcut to the state the next one sets (`--goal skip:N`), the last to the
 win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
-after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 4 2026, 3 M cap, 45 minutes with three at a time): every segment exhaustive, 0 soft-locked: the start → met Preacher 1.81 M states, → kite read 1.82 M, → plan sent 1.72 M, → shower-day night 0.82 M, → drop day 65 k, → the win 37.5 k (6.26 M states and 7,134 s of search in all; the biggest segment peaked at 1.48 GB). The search's exact reductions (folded first-time flags and first lines, inlined dialogues) keep the day loop's free branches from multiplying, so the 3 M cap only catches a change that blows the search up.
+after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 5 2026, with events in the state; each segment searched on its own, the first three with a 4.5 GB heap): every segment exhaustive, 0 soft-locked: the start → met Preacher 5.67 M states (3,472 s, peak 4.03 GB), → kite read 5.68 M (3,585 s, 4.35 GB), → plan sent 5.75 M (3,599 s, 4.34 GB), → shower-day night 2.53 M, → drop day 131 k, → the win 56 k. The game grew since Dec 4 (the first three were 1.7-1.8 M then), so `make.py prove` gives each segment a 6 GB heap and an 8 M cap, two at a time (about 2.5 hours); the cap only catches a change that blows the search up. The search's exact reductions (folded first-time flags and first lines, inlined dialogues, retired variables) keep the day loop's free branches from multiplying.
 
 If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.

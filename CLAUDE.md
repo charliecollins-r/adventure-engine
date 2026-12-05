@@ -344,7 +344,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
 - **Art and sound:** `setting.pixel_art` 480x270; chiptune music and `sfx.py` beds.
 - **Voices:** Gus ("Jerry B.") and Preacher, first minutes only. Dialogue lines hold only the speaker's words (with `speaker` and portrait; the narration became sounds); one take to re-record (Gus's whisper to Dunleavy).
 - **Source of truth:** the generator `scripts/build_scenario.py`.
-- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`); 0 soft-locked states found. Re-run Dec 5 2026: the last three segments are exhaustive (2.53 M, 131 k, 56 k states), but the first three now pass the 3 M cap (the game grew: the plan-sent segment was 818 k on Dec 4), so they need a higher `--max` or new shortcuts to be exhaustive again.
+- **Proof:** `make.py prove` runs six `dev_skip` milestones (`--milestones`, 6 GB heap and an 8 M cap per segment, two at a time, about 2.5 hours); every segment exhaustive, 0 soft-locked states (Dec 5 2026, events in the state): the start → met Preacher 5.67 M states, → kite read 5.68 M, → plan sent 5.75 M (about an hour each, peak 4.0-4.35 GB), then 2.53 M, 131 k, 56 k. The game grew since Dec 4 (the first three were 1.7-1.8 M), so the cap went from 3 M to 8 M; no new shortcuts.
 - **Panel round 8 (independent, six separate reviewers):** red, average 7.58 (Critic 7.8, Veteran 8.1 ready, Casual 7.6, Builder 7.6, Art and Sound 7.6, AI Agent 6.8; round 7 was self-scored, 7.75).
 - **Round 8 agent fixes (awaiting the panel's re-review):**
   - One hero at a time: every pose names its sprite as the hiding pose (`_one_hero`), so lying on the bunk then talking into the bowl no longer shows him twice; Kroll's torch kneels him in the dark beside the bowl, as the line says.
@@ -431,7 +431,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
   - Events run after every move, as in the game; whether each has fired is part of the state.
   - It knows every keypad code, so prove the clue separately with `--goal flag:<clue>=true`.
 - Goals need a value (`flag:x=true`), or they are met at once. `--goal win` takes any win.
-- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's last three segments are exhaustive under `--max 3000000` with `--jobs 3`; its first three now pass that cap (Dec 5 2026; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
+- Big games are proved in milestones from `setting.dev_skip`: `--milestones` runs every segment with one command (agent guide → Validate and Prove Solvable). Isolation's six segments are exhaustive under `--max 8000000` with a 6 GB heap and `--jobs 2` (the first three 5.7 M states each, peak 4.35 GB; `make.py prove`). Shortcuts must be route-neutral (a milestone holding one route's payment makes the other route look soft-locked).
 - `--hint-trail` checks the hints along the shortest win (off-route, stale, missing); it enters keypad codes only after their clue.
 - Type-check with `cd client && npx tsc -b`. Plain `tsc --noEmit` checks nothing (project references).
 - Browser suites built on `lib.cjs` load with `?noPatrols` and the framed layout; `intro.cjs` and `regression.cjs` test full screen.
@@ -547,7 +547,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/<id>/scenario
 #   --goal skip:N (the state dev_skip N sets up)  --fair-keypads (a code only after its clue)  --summary-json <file>
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
-node --max-old-space-size=4500 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 3000000 --jobs 3
+node --max-old-space-size=6000 tools/softlock-search.mjs scenarios/isolation/scenario.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
 
 # Hint trail: the hint the engine shows before each step of the shortest win; warns on off-route, stale and missing hints
 node tools/softlock-search.mjs scenarios/tilly-and-the-attic-door/scenario.json --goal win --hint-trail [out.md]   # also with --milestones
