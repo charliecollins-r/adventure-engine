@@ -10,6 +10,7 @@ describe('menu UI sounds', () => {
     expect(chooseSound(control('data-menu-back'))).toBe('back');
     expect(chooseSound(control('data-menu-exit'))).toBe('back');
     expect(chooseSound(control('data-construction-back'))).toBe('back');
+    expect(chooseSound(control('data-prompt-close'))).toBe('back');
     expect(chooseSound(control('data-play-community'))).toBe('select');
     expect(chooseSound(control())).toBe('select');
   });

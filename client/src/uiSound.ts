@@ -113,7 +113,7 @@ export function setUiSoundMuted(on: boolean): void { muted = on; }
 export function chooseSound(is: (selector: string) => boolean): UiSound | null {
   if (is('[disabled], [aria-disabled="true"], [data-splash]')) return null;   // the splash plays 'begin' itself
   if (is('[data-door]')) return 'open';
-  if (is('[data-menu-back], [data-menu-exit], [data-construction-back], [data-made-close], [data-package-error-close]')) return 'back';
+  if (is('[data-menu-back], [data-menu-exit], [data-construction-back], [data-made-close], [data-package-error-close], [data-prompt-close]')) return 'back';
   return 'select';
 }
 

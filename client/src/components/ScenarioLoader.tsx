@@ -384,7 +384,13 @@ const styles: Record<string, CSSProperties> = {
   genreChip: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', color: '#f0e2b8', background: 'rgba(10,9,7,0.62)', border: '1px solid rgba(217,181,74,0.42)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap' },
   genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
   genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
-  copyBtn: { position: 'absolute', top: '8px', right: '14px', fontFamily: MONO, fontSize: '11px', letterSpacing: '1px', padding: '6px 10px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)' },
+  promptBox: { display: 'grid', gap: '10px', padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(180,140,255,0.35)', borderRadius: '6px' },
+  promptPreview: { display: 'block', width: '100%', padding: 0, margin: 0, background: 'none', border: 'none', textAlign: 'left', cursor: 'zoom-in', color: 'inherit', WebkitMaskImage: 'linear-gradient(180deg, #000 45%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 45%, transparent 100%)' },
+  promptPreviewText: { margin: 0, fontFamily: MONO, fontSize: '12px', lineHeight: 1.5, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '10.5em', overflow: 'hidden' },
+  promptActions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' },
+  copyBig: { fontFamily: MONO, fontSize: '13px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '9px 18px', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.5)', minWidth: '10.5em', transition: 'background 0.25s ease' },
+  showPrompt: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: 'rgba(180,140,255,0.1)', color: '#cdb6ff', border: '1px solid rgba(180,140,255,0.55)', borderRadius: '4px', cursor: 'pointer' },
+  promptMeta: { fontFamily: MONO, fontSize: '11px', color: '#7d7058', marginLeft: 'auto' },
   doorNumbers: { display: 'flex', flexWrap: 'wrap', gap: '6px 13px', margin: '2px 0' },
   doorNumber: { display: 'grid', gap: '2px' },
   doorNumberN: { fontSize: 'clamp(22px, 2vw, 30px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 12px rgba(240,210,122,0.4), 0 1px 3px #000' },
@@ -400,7 +406,7 @@ const styles: Record<string, CSSProperties> = {
   twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' },
   panelHead: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#b8a472', textTransform: 'uppercase' },
   guide: { display: 'grid', gap: '2px' },
-  panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', backdropFilter: 'blur(4px)' },
+  panel: { background: 'rgba(10,9,7,0.82)', border: '1px solid rgba(120,100,60,0.5)', borderRadius: '8px', padding: '20px 22px', display: 'grid', gap: '14px', alignContent: 'start', backdropFilter: 'blur(4px)' },
   step: { display: 'grid', gridTemplateColumns: '28px 1fr', gap: '10px', alignItems: 'start' },
   stepN: { width: '26px', height: '26px', borderRadius: '50%', border: '1px solid #d9b54a', color: '#d9b54a', display: 'grid', placeItems: 'center', fontFamily: MONO, fontSize: '13px' },
   stepTitle: { color: '#e8dcc0', fontSize: '16px' },
@@ -432,6 +438,87 @@ const sideStyles: Record<string, CSSProperties> = {
   tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
 };
 
+/** Copies text: the Clipboard API where the page may use it (https, localhost), else a hidden textarea and
+ *  execCommand (a game served over plain http on a LAN). Resolves true when the text reached the clipboard. */
+async function copyText(text: string): Promise<boolean> {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
+
+/** The window's width, kept current: phones scroll the Build page at full size instead of shrinking it. */
+function useViewportWidth(): number {
+  const [w, setW] = useState(() => (typeof window === 'undefined' ? 1280 : window.innerWidth));
+  useEffect(() => { const on = () => setW(window.innerWidth); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  return w;
+}
+
+/** The agent prompt's first lines, shown on the Build page; the whole prompt opens in PromptDialog. */
+const PROMPT_PREVIEW = AGENT_PROMPT.split('\n').slice(0, 6).join('\n');
+const PROMPT_LINES = AGENT_PROMPT.split('\n').filter((l) => l.trim()).length;
+const PROMPT_WORDS = AGENT_PROMPT.split(/\s+/).filter(Boolean).length;
+
+/**
+ * The whole agent prompt on one screen: a full-window dialog whose text is set in columns and scaled (FitBox) until it
+ * fits, so it reads without scrolling on a desktop (a phone scrolls it at full size). Its own Copy button; Esc, the
+ * close button or a click outside closes it, and focus goes back to the button that opened it. Tab stays inside.
+ */
+function PromptDialog({ onClose, copied, onCopy, narrow }: { onClose: () => void; copied: boolean; onCopy: () => void; narrow: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    box.current?.querySelector<HTMLElement>('[data-prompt-copy]')?.focus();
+    return () => { opener?.focus?.(); };
+  }, []);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab' || !box.current) return;
+    const f = Array.from(box.current.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'));
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  return (
+    <div data-prompt-backdrop style={promptStyles.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) { playUiSound('back'); onClose(); } }}>
+      <div ref={box} data-prompt-dialog role="dialog" aria-modal="true" aria-labelledby="kq-prompt-title" style={promptStyles.dialog} onKeyDown={onKey}>
+        <div style={promptStyles.head}>
+          <div style={{ display: 'grid', gap: '4px', flex: '1 1 260px' }}>
+            <div style={{ ...promptStyles.kicker }}>❦ Generate it with your AI agent</div>
+            <div id="kq-prompt-title" style={promptStyles.title}>The agent prompt</div>
+          </div>
+          <div style={promptStyles.meta}>{PROMPT_WORDS.toLocaleString('en')} words · paste it whole into your agent</div>
+          <button data-prompt-copy style={{ ...promptStyles.copy, ...(copied ? promptStyles.copyDone : null) }} onClick={onCopy}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+          <button data-prompt-close aria-label="Close the prompt" title="Close (Esc)" style={promptStyles.close} onClick={onClose}>✕</button>
+        </div>
+        <span aria-live="polite" style={promptStyles.sr}>{copied ? 'Prompt copied to the clipboard' : ''}</span>
+        <FitBox min={narrow ? 1 : 0.5} max={2}>
+          <pre data-prompt-full tabIndex={0} aria-label="The full agent prompt" style={{ ...promptStyles.text, columnWidth: narrow ? 'auto' : '58ch' }}>{AGENT_PROMPT}</pre>
+        </FitBox>
+      </div>
+    </div>
+  );
+}
+
+const promptStyles: Record<string, CSSProperties> = {
+  backdrop: { position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(5,5,4,0.78)', backdropFilter: 'blur(3px)', display: 'flex', padding: 'clamp(8px, 2.2vh, 28px) max(8px, 2vw)', boxSizing: 'border-box' },
+  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #b48cff55', borderTop: '2px solid #b48cff', background: 'linear-gradient(180deg, #b48cff1f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #b48cff1a', color: '#e8dcc0' },
+  head: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px' },
+  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#b48cff', textTransform: 'uppercase' },
+  title: { fontFamily: SERIF, fontSize: 'clamp(20px, 1.8vw, 34px)', color: '#f0d27a', letterSpacing: '1px' },
+  meta: { fontFamily: MONO, fontSize: 'clamp(11px, 0.75vw, 15px)', color: '#9a8c6c' },
+  copy: { fontFamily: MONO, fontSize: 'clamp(13px, 0.9vw, 18px)', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '0.7em 1.3em', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '5px', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.5)', minWidth: '11em' },
+  copyDone: { background: '#7fd67f' },
+  close: { fontFamily: MONO, fontSize: 'clamp(15px, 1vw, 20px)', width: '2.4em', height: '2.4em', display: 'grid', placeItems: 'center', background: 'rgba(10,9,7,0.6)', color: '#f0d27a', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '5px', cursor: 'pointer' },
+  text: { margin: 0, fontFamily: MONO, fontSize: '13px', lineHeight: 1.55, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', columnGap: '36px', columnRule: '1px solid rgba(180,140,255,0.22)', outline: 'none' },
+  sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
+};
+
 /** The menu doors' words grow with the window: 1x up to ~1050x620, about 2x on a 2000-wide screen (owner: at 100%
  *  zoom on a big monitor the door text was much too small). CSS zoom keeps the layout honest (it lays out at that size). */
 function useDoorZoom(): number {
@@ -454,6 +541,18 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
   const [copied, setCopied] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
+  const vw = useViewportWidth();
+  const narrow = vw < 700;   // a phone: the Build page scrolls at full size rather than shrinking to fit
+  const copyTimer = useRef<number | undefined>(undefined);
+  const copyPrompt = () => {
+    void copyText(AGENT_PROMPT).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2200);
+    });
+  };
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(null);
@@ -660,6 +759,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (notice) return;   // the under-construction notice has the keys
+      if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'BUTTON') return;
@@ -700,6 +800,13 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     },
   };
 
+  // the Build page's three panels: side by side on a desktop (so scaling to fit never folds them into a column), equal
+  // heights filling the page; stacked on a narrow window
+  // the Build page's header grows with a big screen too (CSS zoom lays it out at that size): 1x to 1500 wide, 1.6x at 2400
+  const headZoom = Math.max(1, Math.min(1.6, vw / 1500));
+  const buildCols: CSSProperties = vw >= 900
+    ? { ...styles.threeCol, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'stretch', flex: 1 }
+    : { ...styles.threeCol, alignItems: 'stretch' };
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
     <div style={styles.screen} data-title-screen {...uiHandlers}>
@@ -807,7 +914,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         <div data-menu-page="build" data-palette-in style={styles.page}>
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
-            <div style={styles.frameHead}>
+            <div style={{ ...styles.frameHead, zoom: headZoom }}>
               <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
               <div style={styles.frameTitle}>Build your own</div>
               <div data-build-formula style={styles.headFormula} aria-label="scenario.json plus images plus audio equals a whole adventure. That's it.">
@@ -817,7 +924,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 <span style={{ color: '#f0d27a' }}>a whole adventure. That's it.</span>
               </div>
             </div>
-            <div data-build-tabs style={styles.tabs} role="tablist">
+            <div data-build-tabs style={{ ...styles.tabs, zoom: headZoom }} role="tablist">
               {BUILD_TABS.map((t) => (
                 <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
                   style={{ ...styles.tab, borderColor: 'transparent', borderTop: '2px solid transparent', background: 'transparent', textShadow: 'none', ...(buildTab === t.id ? { ...styles.tabOn, color: t.color, borderColor: `${t.color}88`, borderTop: `2px solid ${t.color}`, textShadow: `0 0 12px ${t.color}55` } : null) }}>
@@ -829,19 +936,28 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                 ))}
               </div>
             </div>
-            <FitBox key={buildTab}>
+            {/* each tab fills the screen: laid out, then scaled up (or down) until it fills the height; a phone scrolls */}
+            <FitBox key={buildTab} max={narrow ? 1 : 2.4} min={narrow ? 1 : 0.55}>
               {buildTab === 'make' && <BuildMatrix />}
               {buildTab === 'ways' && (
-                <div data-build-routes style={styles.threeCol}>
+                <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
                     <div style={styles.routeTitle}>An adventure in minutes</div>
                     <div style={styles.stepText}>Copy the prompt below into your AI agent. It asks you a few questions, then designs the puzzles, writes the JSON and the art prompts, then checks its own work with the validator and the soft-lock search. In our tests, an agent that had never seen the engine built a provably winnable one-room escape in under two minutes.</div>
-                    <div style={{ position: 'relative' }}>
-                      <pre data-agent-prompt style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '430px', overflowY: 'auto', margin: 0, paddingTop: '36px', fontSize: '11.5px', lineHeight: 1.5 }}>{AGENT_PROMPT}</pre>
-                      <button data-copy-prompt style={styles.copyBtn} onClick={() => { void navigator.clipboard?.writeText(AGENT_PROMPT).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => {}); }}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+                    {/* the prompt, collapsed: its first lines (a click opens it whole) and a big Copy button */}
+                    <div data-agent-prompt-box style={styles.promptBox}>
+                      <button data-agent-prompt data-show-prompt-preview aria-label="Show the full prompt" title="Show the full prompt" style={styles.promptPreview} onClick={() => setPromptOpen(true)}>
+                        <pre style={styles.promptPreviewText}>{PROMPT_PREVIEW}</pre>
+                      </button>
+                      <div style={styles.promptActions}>
+                        <button data-copy-prompt style={{ ...styles.copyBig, ...(copied ? { background: ACCENT.green } : null) }} onClick={copyPrompt}>{copied ? 'Copied ✓' : 'Copy prompt'}</button>
+                        <button data-show-prompt style={styles.showPrompt} aria-haspopup="dialog" onClick={() => setPromptOpen(true)}>Show full prompt ⤢</button>
+                        <span style={styles.promptMeta}>{PROMPT_LINES} lines · {PROMPT_WORDS.toLocaleString('en')} words</span>
+                        <span aria-live="polite" style={promptStyles.sr}>{copied && !promptOpen ? 'Prompt copied to the clipboard' : ''}</span>
+                      </div>
                     </div>
-                    <div style={{ ...styles.stepText, fontSize: '12.5px' }}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
+                    <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then walks you through the art and the voices one step at a time.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/scenario-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
@@ -859,15 +975,16 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     {HAND_TOOLS.map((t) => <div key={t} style={styles.get}><span style={{ color: ACCENT.teal }}>✦</span> {t}</div>)}
                     <a data-doc-link style={styles.docLink} href={GH('ADVENTURE_BUILDER.md')} target="_blank" rel="noopener">The builder's guide →</a>
                   </div>
-                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', alignContent: 'start' }}>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.gold), gap: '10px', containerType: 'inline-size' }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.gold) }}>✧ The whole idea, in one interaction</div>
-                    <pre data-build-example style={{ ...styles.code, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON_EXAMPLE}</pre>
+                    {/* sized to the panel so the JSON keeps its shape (wrapped JSON reads badly) */}
+                    <pre data-build-example style={{ ...styles.code, fontSize: 'clamp(9px, 2.45cqi, 13px)' }}>{JSON_EXAMPLE}</pre>
                     <div style={styles.stepText}>Use the rope on something, if you have it: say a line, remember it happened, show the bridge. Every puzzle, door and death in an adventure is built this way.</div>
                   </div>
                 </div>
               )}
               {buildTab === 'guides' && (
-                <div style={styles.threeCol}>
+                <div data-build-guides style={buildCols}>
                   <div data-guides="human" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
@@ -886,7 +1003,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                       </div>
                     ))}
                   </div>
-                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.green), alignContent: 'start' }}>
+                  <div style={{ ...styles.panel, ...accentPanel(ACCENT.green) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
                     <div style={{ display: 'grid', gap: '10px' }}>
                       <a data-doc-link style={styles.docLink} href={REPO} target="_blank" rel="noopener">Adventure Engine on GitHub →</a>
@@ -898,6 +1015,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               )}
             </FitBox>
           </div>
+          {promptOpen && <PromptDialog narrow={narrow} copied={copied} onCopy={copyPrompt} onClose={() => setPromptOpen(false)} />}
         </div>
       )}
     </div>
