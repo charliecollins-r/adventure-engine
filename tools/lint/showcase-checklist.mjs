@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { deep, list } from './util.mjs';
+import { SMALL, boxOf } from './look-range.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
 /** Every effect list in the scenario (any array of objects with a `type`), flattened through nested lists. */
@@ -36,23 +37,38 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   // 2. Poses: every physical action shows something; a talking hero moves his mouth
   const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));
   row(poses.length > 0, 'The hero has poses for his physical actions (play_pose, a hiding pose, traverse)', 'give the hero a pose for each physical interaction (riding, sitting, tugging, climbing)');
-  const flat = [];
+  const flat = [], people = [];
   const inScope = new Set((s.views || []).filter((v) => !prefix || v.id.startsWith(prefix)).flatMap((v) => v.objects || []));
   for (const o of s.objects || []) {
     if (!inScope.has(o.id) || (o.interactions || []).some((it) => deep(it.then || []).some((e) => e.type === 'set_view'))) continue;   // in scope, not a door
     const frames = o.sprite ? (o.sprite.frames || (o.sprite.columns || 1) * (o.sprite.rows || 1)) : 0;
     if (frames < 2 || o.pass_through || o.sprite.pass_through) continue;   // a creature or a thing that moves (an animated sprite)
+    // a person (someone who speaks with a portrait or a speaker name) answers a Hand with a line plus a sound or a
+    // pose (a nudge, a shove, a handshake: play_sound, play_pose, traverse) or a conversation; a creature or a thing
+    // that moves needs anything besides words (an animation, a sound, a pose)
+    const person = deep((o.interactions || []).flatMap((it) => it.then || [])).some((e) => e.type === 'message' && (e.speaker || e.portrait));
     for (const it of o.interactions || []) {
       if (it.verb !== 'hand') continue;
       const d = deep(it.then || []);
-      if (d.length && d.every((e) => SAYS.has(e.type))) { flat.push(o.id); break; }
+      if (!d.length) continue;
+      if (person ? !d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character'].includes(e.type) || (e.type === 'message' && e.sfx))
+        : d.every((e) => SAYS.has(e.type))) { (person ? people : flat).push(o.id); break; }
     }
   }
-  row(!flat.length, 'A Hand on an animated sprite (a creature, a thing that moves) does something you see or hear, not only a line', `give these a play_pose, a play_sound or a play_animation: ${list(flat, 6)}`);
+  const handFix = [flat.length && `give these a play_pose, a play_sound or a play_animation: ${list(flat, 6)}`,
+    people.length && `people: a line plus a play_sound or a pose (a nudge, a handshake), or a conversation: ${list(people, 6)}`].filter(Boolean).join('; ');
+  row(!flat.length && !people.length, 'A Hand on an animated sprite (a person, a creature, a thing that moves) does something you see or hear, not only a line', handFix);
   if (ch.lip_sync) {
     const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay)) || !!ch.talk_overlay || Object.values(objOf).some((o) => o.sprite?.mouth) || Object.values(sets).some((ss) => ss?.mouth);
     row(talks, 'character.lip_sync has mouths to move (a talk set, talk_overlay patches or a mouth)', 'add a talk sheet cut to talk_overlay patches (advkit.sprites.talk_overlay), or mouth points');
   }
+
+  // The hero walks, idles and talks: an idle set, a walk on the standard cycle (an even number of frames, at least
+  // four, playing), and something for his voice to move (a talk set, talk_overlay patches or mouth points)
+  const walkSet = sets.walk, idleSet = sets.idle || sets.standup;
+  const talks = Object.values(sets).some((ss) => ss && (ss.talk || ss.talk_overlay || ss.mouth)) || !!ch.talk_overlay;
+  const heroMiss = [!idleSet && 'an idle set', !(walkSet && (walkSet.columns || 0) >= 4 && (walkSet.columns % 2 === 0) && walkSet.frame_rate > 0) && 'a walk set (columns even, at least 4, with a frame_rate)', !talks && 'a talk set or mouths'].filter(Boolean);
+  row(!heroMiss.length, 'The hero walks, idles and talks (idle, walk on the standard cycle, a talk set or mouths)', `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)`);
 
   // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
   for (const w of s.puzzle_widgets || []) {
@@ -68,7 +84,39 @@ export function checklist(s, { dir = '.', prefix = '' } = {}) {
   // 4. The ending: a walk-out, a title, a first-person line with its voice
   const wins = effects.filter((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
   row(wins.some((e) => e.title && e.voice), 'The win has a title and a voiced first-person line (Ground Rule 15)', 'give the winning game_over a title, a reason in the hero\'s words and its voice');
-  row(effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front)) || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')), 'The hero walks out at the end (traverse with front / hide_at_end, the win in its then)', 'walk him out through the doorway before the win card');
+  // the win follows a traverse that leaves: one with hide_at_end or front, or one followed (in its own then or the
+  // same effect list) by a set_view to the ending, in an action that wins (Isolation's gate: traverse, then the tunnel)
+  const winsIn = (es) => deep(es).some((e) => e.type === 'game_over' && /win/i.test(String(e.result ?? '')));
+  const leaves = (es) => {
+    const d = deep(es);
+    const i = d.findIndex((e) => e.type === 'traverse');
+    return i >= 0 && winsIn(es) && (d[i].hide_at_end || d[i].front || d.slice(i + 1).some((e) => e.type === 'set_view'));
+  };
+  const lists = [...(s.objects || []).flatMap((o) => (o.interactions || []).map((it) => it.then || [])),
+    ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || [])];
+  row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
+    || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')),
+  'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)', 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
+
+  // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
+  // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
+  // purpose. Checked here whether or not the scenario uses look_range yet (the lint only once it does).
+  const walking = (v) => !!(v.walk_area && Array.isArray(v.walk_area.floor) && v.walk_area.floor.length >= 3 && v.character);
+  const walkViews = (s.views || []).filter((v) => (!prefix || v.id.startsWith(prefix)) && walking(v));
+  const isExit = (o) => (o.interactions || []).some((i) => i.verb === 'move' && deep(i.then || []).some((e) => e.type === 'set_view' || e.type === 'game_over'));
+  const farLooks = [];
+  const seenSmall = new Set();
+  for (const v of walkViews) for (const id of v.objects || []) {
+    const o = objOf[id];
+    if (!o || seenSmall.has(id) || o.look_range !== undefined || o.walk_to === false || isExit(o) || !(o.interactions || []).some((i) => i.verb === 'look')) continue;
+    seenSmall.add(id);
+    const { w, h } = boxOf(o);
+    if (w <= SMALL && h <= SMALL && typeof (v.look_range ?? st.look_range) !== 'number') farLooks.push(`${id} (${v.id})`);
+  }
+  row(!farLooks.length, 'Small details make the hero walk closer to look (look_range on small things, or a setting/view default)', `${farLooks.length} small detail(s) can be read from across the room: ${list(farLooks, 6)}; give each a look_range (about 100-160), or set setting.look_range (SCENARIO_SCHEMA → Look range)`);
+  // Every walking floor is traced from a floor mask (CLAUDE.md rule 16): backgrounds/floor_masks/<view>.png
+  const noMask = walkViews.filter((v) => !existsSync(join(dir, 'backgrounds', 'floor_masks', `${v.id}.png`))).map((v) => v.id);
+  if (walkViews.length) row(!noMask.length, 'Every walking view has a floor mask (backgrounds/floor_masks/<view>.png; advkit.floors)', `${noMask.length} walking view(s) without one: ${list(noMask, 6)} (advkit.floors.floor_mask_from_painting, then walk_area_from_mask)`);
 
   // 5. Sound
   row(!!st.music || (s.views || []).some((v) => v.music), 'Music (setting.music; tools/chiptune.py stands in)', 'add setting.music');

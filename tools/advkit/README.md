@@ -22,12 +22,12 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | Module | What it is |
 | --- | --- |
 | `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness; `same_grid(raw, reference_raw, tol=0.03)` -> `(ok, period, ref_period)`, the install gate (a picture painted at another pixel size gets a re-prompt, never a grid override) |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
 | `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly") |
-| `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
-| `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
+| `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt; `walk_guide(height_px)`, the guide attached to a walk ask (head, chin and sole lines, one cell per frame with the feet of the standard cycle from `gait()`) |
+| `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `stamp_speakers()` (`message.speaker` from who each clip is recorded in, so `setting.speakers` frames it), `talk()` lines that wait for each other (skippable by default; `lock=True` for a staged moment, `beat()` a silence with a sound before a line, `hold_pose_until_end`), `report()` what lost its voice, clip `seconds()` |
 | `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
 | `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
 | `advkit/keying.py` | Soft chroma keys for painterly sheets on a flat blue or green screen: `screen_key(rgb, screen=, soft=(lo, width) or hard=, despill=, despill_where="all"/"edge", despill_lead=)` returns despilled colour and a 0..1 alpha; `rgba()`, `key_file(path)`, `drop_specks(img, min_px)` (`sprites.key_blue` stays the hard mask for pixel art) |
@@ -438,6 +438,16 @@ img.save("sprites/raw/ref_door_walkout.png")
 refs.true_size("scenario.json", "attic", at=(176, 404), scale_at=(176, 566), layers=["magnet_on_shelf"],
                crop=(0, 120, 340, 600)).save("sprites/raw/ref_shelf_reach.png")
 refs.hero_height(scenario, "attic", (392, 462))                      # his drawn height there, viewport px
+```
+
+A walk ask attaches the walk guide too: the frames to draw, at the size to draw them, with the feet where the
+engine's footsteps expect them (strides on 0 and columns / 2, the planted foot moving back evenly, the swing foot
+lowest on the settle and highest on the pass). The scaffold's stand-in hero (`sprites.standin_hero`) walks the same
+cycle, so a new scenario walks, idles and talks before any art exists.
+
+```python
+refs.walk_guide(480, head_frac=0.21, columns=6, out="sprites/raw/walk_guide.png")
+sprites.standin_hero(240, out_dir="sprites/standin")    # hero_{idle,walk,talk}.png + hero.json (stride_px, plants)
 ```
 
 Pixel-art games are pasted with nearest-neighbour at whole factors. To check a finished pose in place, use
