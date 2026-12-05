@@ -65,7 +65,7 @@ TETHER = {'color': [225, 205, 150], 'width': 2}
 def tether_fx(sprite_index, waist, sag=40, **extra):
     """The tether in a cinematic shot: a rope effect from the hardpoint to a sprite's waist (offset in sprite pixels from its feet)."""
     return {'type': 'rope', 'from': TETHER_AT, 'to_sprite': sprite_index, 'offset': [0, -waist], 'sag': sag, **TETHER, **extra}
-PANEL_SPOT = [482, 505]     # where he works the panel: his stand point by LUMEN-7's gold body, and where the stars scene finds him
+PANEL_SPOT = [555, 488]     # where he works the panel: beside the service door on LUMEN-7's gold body (owner: Hand floats him there, not left of the box), and where the stars scene finds him
 EVA_SCALE = 0.2    # the v3 float sheet (709 px cells): about the same height on screen as the old drift art
 # Perspective on the spacewalk (walk_area.depth_scale along a line): drifting toward LUMEN-7 (right and up) he gets
 # smaller, down to ~0.74x by the satellite and the docked Outrider (half the height of its gold body; they are at the same depth); toward the left of the
