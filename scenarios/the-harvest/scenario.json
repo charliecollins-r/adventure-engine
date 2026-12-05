@@ -2501,7 +2501,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 50,
+    "walk_speed": 160,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2552,9 +2552,9 @@
           "head": [
             [
               [169, 131],
-              [170, 130],
-              [171, 131],
-              [169.5, 130]
+              [171.5, 130],
+              [170, 131],
+              [171.5, 130]
             ],
             [
               [159.5, 126],
@@ -2572,7 +2572,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 5,
+        "frame_rate": 12,
         "directions": [
           "right",
           "down",
@@ -21340,15 +21340,15 @@
       "wearable": {
         "slot": "head",
         "sprite_file": "sprites/helmet_worn.png",
-        "frame_width": 91,
-        "frame_height": 103,
+        "frame_width": 92,
+        "frame_height": 104,
         "anchor": "head",
-        "pivot": [42.8, 13.4],
+        "pivot": [43.2, 13.5],
         "back": {
           "sprite_file": "sprites/helmet_worn_back.png",
-          "frame_width": 87,
+          "frame_width": 88,
           "frame_height": 77,
-          "pivot": [43.5, 4.2]
+          "pivot": [44, 4.3]
         }
       }
     },

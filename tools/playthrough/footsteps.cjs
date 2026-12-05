@@ -199,7 +199,7 @@ function floorRows(area) {
         requestAnimationFrame(look);
       }), { file: path.basename(walkSet.file), plants, ms: Math.max(0, until - Date.now()) });
       if (!r) break;
-      if ((seen[r.frame] || 0) >= 2) continue;
+      if ((seen[r.frame] || 0) >= 2) { await page.evaluate(() => window.__fsThaw()); continue; }   // held on a frame already shot: let it go
       const b = await page.locator('[data-character]').boundingBox();
       const file = path.join(out, `plant-${r.frame}-${shots.length + 1}.png`);
       await page.screenshot({ path: file, clip: { x: b.x - 40, y: b.y - 20, width: b.width + 80, height: b.height + 40 } });

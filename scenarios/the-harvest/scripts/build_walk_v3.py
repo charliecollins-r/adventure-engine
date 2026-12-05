@@ -1,4 +1,23 @@
-"""The pilot's walk (four frames a direction: stride, reach, stride, reach on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
+"""The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Isolation)").
+
+The side row is [side_try2 0, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026): stride with the near leg in front,
+pass, stride with the far leg in front, the same pass. The reach frames (side_try5 2 and 5') are out: in both the
+swinging boot is kicked high and far in front (its sole 22 cell px off the floor, its toe 73 px ahead of the head line,
+shin nearly level), and the owner saw it at once ("that leg sweeps out way too in front of him to look natural"). The
+pass (try2 frame 1: the swinging boot tucked under him beside the standing one, knee bent) is the natural mid-swing
+pose; both halves share it, as Tilly's do. It stands on the lighter near leg, so in the far-leg half the wrong trouser
+leg carries him for one frame (at his size, about 75 px tall on a 1080p screen, it reads by outline, not colour). The
+planted boot moves back 28.6, 28.1, 28.5 and 27.8 cell px over the four frames with SIDE_SHIFT [-1, 1, 0, 1] (10.0
+units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The owner ask for real passing frames on
+each leg: ref_pass_pose.png (build_walk_refs_v3.py --pass) and docs/HISTORY.md (Dec 5 2026). The front and back rows are unchanged (the owner: "looks great").
+
+Pace (first_floor/game.py): walk_speed 160 at 12 fps, 6 s across the 960-wide screen at depth 1 (where he walks on
+every first-floor floor), against 19 s at 50 and 5 fps ("wayyy too slow") and 8 s at 120 and 9 fps ("little too slow").
+The drawn stride is short (a footfall of 19.8 units, a fifth of his 97-unit height; Gus's is a quarter, Tilly's a third),
+so a Sierra pace means quick feet: at 12 fps, 6 steps a second, the footfall is 160 x 2 / 12 = 26.7 units, 6.9 more than
+the boot travels as drawn (a 35% slide, about 5 screen px a step at 960x540; the owner put pace first). Keeping the boot
+still at 160 needs 16 fps. The front and back rows play at the same rate and look right at it (their feet move up and
+down the screen, where a slide hardly shows).
 
     cd scenarios/the-harvest && python3 scripts/build_walk_v3.py
     python3 scripts/clean_player_sprites.py && python3 scripts/build_talk_sheet.py && python3 scripts/build_helmet_anchors.py
@@ -8,9 +27,10 @@ references from build_walk_refs_v3.py): each two rows of three figures on pure b
   side_try2.png    walking right, as drawn: stride with the near (lighter, knee-patched) leg in front, pass on the near leg,
                    a second stride, stride with the far leg in front, pass on the near leg again, a second stride. Only the
                    strides alternate: every in-between frame stands on the near leg (the stick guide asked for the far leg
-                   under frames 4 and 5). Its two strides, frames 0 and 3, are used (see ROWS): the foot plants, columns 0
-                   and 2. (The stopgap before 5' used frames 0, 1, 3, 4, with a near-leg pass where a far-leg one belongs.)
-  side_try5.png    the owner's edit of side_try2 redrawing frames 2 and 5 as reaches (Dec 2026); frame 2 is used: it is right
+                   under frames 4 and 5). Its two strides, frames 0 and 3, and its pass, frame 1, are used (see ROWS): the
+                   strides are the foot plants, columns 0 and 2. (Its frame 4, the other pass, stands its planted boot
+                   11 cell px further back than frame 1's, so frame 1 serves both halves and no shift is needed.)
+  side_try5.png    the owner's edit of side_try2 redrawing frames 2 and 5 as reaches (Dec 2026); frame 2 was used: it is right
                    (on the near leg, the far boot swinging forward low), frame 5 is not (on the near leg again, the far leg
                    lifting behind), so the half cycle after the far-leg stride still has no frame standing on the far leg.
   side_try6.png    the owner's one-figure edits asking for far-leg (darker) stances (Dec 2026), aligned to side_try5 with
@@ -41,9 +61,9 @@ references from build_walk_refs_v3.py): each two rows of three figures on pure b
                    (already the near leg's patch colour). Its whole trousers then average luma 61, the other three
                    side frames 60-61. Its upper body is about 3% longer than the sheet's at the idle's height (head to
                    belt 133 px against 128-130): under 1.5 units on screen.
-                   The side row is [side_try2 0, side_try5 2, side_try2 3, 5']: stride on the near leg, reach on the
-                   near leg, stride on the far leg, reach on the far leg, so the standing leg alternates light, light,
-                   dark, dark and every half cycle has its own reach.
+                   From b771301 to Dec 5 2026 the side row was [side_try2 0, side_try5 2, side_try2 3, 5'] (stride,
+                   reach, stride, reach, the standing leg alternating); the owner found the reaches a kick, so 5' and
+                   frame5() stay only for reference.
   front_try2.png   walking toward the camera ("down"); frames 2 and 5 came back with darker trousers: tone_like().
                    By the lower (planted or nearer) boot: 0 and 1 on screen-left, 2, 3 and 5 on screen-right, 4 on
                    screen-left again, so the old [0, 1, 3, 4] stood left, left, right, left; the row is now [0, 1, 2, 5]
@@ -76,23 +96,23 @@ RAW = 'sprites/raw/walk_v3/'
 FW, FH, GROUND = 300, 410, 405
 UPPER_X = 159          # the idle frames' head-and-shoulders centre, in cell px
 COLUMNS = 4
-FRAME5 = 'frame5'      # side_try9 with side_try10's legs merged in and graded (frame5() below)
+FRAME5 = 'frame5'      # side_try9 with side_try10's legs merged in and graded (frame5() below); not in ROWS since Dec 5 2026
 # Each row: (the idle figure height it matches in cell px, its four frames as (raw sheet, figure index)). Column 0 and
-# column 2 are the foot plants (a footstep on each). The side row is stride on the near leg, reach on the near leg,
-# stride on the far leg, reach on the far leg: try2's strides (the originals; try5 re-rendered them softer), try5's
-# top-right reach, and frame 5'. The front row stands left, left, right, right by the lower boot.
+# column 2 are the foot plants (a footstep on each). The side row is stride on the near leg, pass, stride on the far
+# leg, the same pass (try2's originals; try5 re-rendered them softer). The reach frames (side_try5 2, frame 5') kick the
+# swinging boot high and far forward and are left out (see the docstring). The front row stands left, left, right,
+# right by the lower boot.
 ROWS = [
-    (276, [('side_try2', 0), ('side_try5', 2), ('side_try2', 3), (FRAME5, 0)]),
+    (276, [('side_try2', 0), ('side_try2', 1), ('side_try2', 3), ('side_try2', 1)]),
     (281, [('front_try2', i) for i in (0, 1, 2, 5)]),
     (281, [('back_try1', i) for i in (0, 1, 3, 4)]),
 ]
 STRAY = {'front_try2': [2, 5]}     # frames drawn with darker trousers than the rest of their sheet: tone_like()
-# The side frames, shifted in their cells (cell px, + is forward) so the planted boot holds still at an even pace.
-# Measured at the sole (the boot's lowest 6 rows: the heel as it strikes, the toe as it pushes off), the stance boot
-# moves back 29.1, 29.2, 27.2 and 28.0 cell px over the four frames (28.4 on average, 10.0 units at the walk's 0.35
-# units a cell px); these shifts take up the difference (o[k+1] - o[k] = travel - 28.4), leaving every frame's travel
-# between 28.1 and 29.0 px and the head within 2 px of still.
-SIDE_SHIFT = [-1, 0, 1, 0]
+# The side frames, shifted in their cells (cell px, + is forward) so the planted boot moves back evenly. Measured at
+# the sole (each boot's lowest 6 rows: the heel as it strikes, the toe as it pushes off), the stance boot moves back
+# 28.6, 28.1, 28.5 and 27.8 cell px over the four frames with these shifts (28.25 on average, 10.0 units at the walk's
+# 0.35 units a cell px), the head within 2 px of still.
+SIDE_SHIFT = [-1, 1, 0, 1]
 # Frame 5' (Dec 2026): side_try9 is the right pose (on the darker far leg, the near leg swinging forward low) with the
 # legs' colours wrong; side_try10 is Nano Banana's colour-only edit of it, softer everywhere. Only try10's legs (below
 # the hem: not tunic, not skin, from row 572) are merged into try9 (advkit.edits), then each leg is graded to the
