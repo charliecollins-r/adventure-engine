@@ -290,7 +290,7 @@ Every room the hero walks in gets one more mask: the painting with **every bit o
 3. **A dark copy of a room** (night, lights out) reuses the lit room's mask: `save_floor_mask(day_mask, night_painting, path)`; a dark painting is too dark to tell floor from wall by colour.
 4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask the owner in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
 
-Isolation's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`.
+Isolation's `scripts/build_floors.py` is the worked example: seven rooms, the seeds and excludes for each with a comment, masks in `backgrounds/floor_masks/`, floors in `scripts/floors.json`. A painterly game in dark, close colours (The Harvest) floods up the walls on colour alone: there each room also gives `bounds`, the floor's outline where it meets wall, pit, railing or furniture base, read off the painting, and the fill decides inside it (`scenarios/the-harvest/scripts/build_floor_masks.py`, fourteen rooms and a ledge).
 
 ## Painted Facts: Reconcile the Painting With the Script
 

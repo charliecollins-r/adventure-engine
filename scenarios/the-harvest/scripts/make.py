@@ -7,7 +7,7 @@
     python3 scenarios/the-harvest/scripts/make.py first_floor  # scripts/first_floor/ (the opening, every first-floor room, the whole-game parts) into scenario.json
     python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json (words, death sounds, Gut steps), arrival spots
     python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + maze: every step that writes scenario.json
-    python3 scenarios/the-harvest/scripts/make.py check        # first floor and opening match scripts/first_floor/, the validator (Act 1), the showcase bar (fails on its errors)
+    python3 scenarios/the-harvest/scripts/make.py check        # first floor and opening match scripts/first_floor/, every floor against its mask, the validator (Act 1), the showcase bar (fails on its errors)
                                                                # (first floor), voice coverage, and the package under its budget
     python3 scenarios/the-harvest/scripts/make.py idempotence  # the scenario steps twice on a COPY: the 2nd run must change nothing
     python3 scenarios/the-harvest/scripts/make.py prove        # the soft-lock milestones (each exhaustive; the maze zones)
@@ -61,6 +61,8 @@ ART = [
     'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
     # the Community card's cover: three paintings side by side
     'build_cover.py',
+    # the walking floors: each room's floor mask from its painting, traced into floors.json (the generators read it)
+    'build_floor_masks.py',
 ]
 
 def art():
@@ -97,8 +99,20 @@ def scenario():
 
 PACK_BUDGET_MB = 41   # the act1 package (voices mono 64 kbps; pack.json holds the options); lower it as the art shrinks
 
+def floors_check():
+    """The floors still match their masks, and every floor is proved against its mask (CLAUDE.md rule 16)."""
+    run([PY, 'scripts/build_floor_masks.py', '--check'], SCN)
+    sys.path.insert(0, SCRIPTS)
+    import build_floor_masks
+    out = tempfile.mkdtemp(prefix='harvest-floors-')
+    for view in build_floor_masks.ROOMS:
+        run(['node', 'tools/preview-hotspots.mjs', JSON, view, '--check', '--mask', f'{REL}/backgrounds/floor_masks/{view}.png',
+             '--clean', '--ghosts', '--out', os.path.join(out, f'{view}.png')], ROOT)
+    print(f'  ghosts pictures (look once after a floor change): {out}', flush=True)
+
 def check():
     run([PY, 'scripts/build_first_floor.py', '--check'], SCN)   # no hand edits to the first floor or the opening in scenario.json
+    floors_check()
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
     # the showcase bar on Act 1 without the v6 maze (--exclude scopes every check: the lints, the loudness pass, the
     # checklist): its errors fail the check (warnings are gaps to close, listed)

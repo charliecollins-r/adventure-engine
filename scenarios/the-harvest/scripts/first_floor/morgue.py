@@ -53,9 +53,7 @@ act1_morgue = {
     "character": {"x": 726, "y": 604, "facing": "right", "sprite_set": "idle"},
     "ambient_lighting": MORGUE_LIGHTS,
     "ambient_audio": "audio/ambient_morgue.mp3",
-    "walk_area": {
-        "floor": [[836, 601], [759, 574], [759, 419], [696, 419], [696, 575], [474, 578], [474, 720], [836, 720]],
-    },
+    "walk_area": FLOOR("act1_morgue"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(MORGUE_LIGHTS, alarm=False),
 }
 
@@ -63,7 +61,7 @@ act1_morgue = {
 
 morgue_drawers = obj("morgue_drawers", "Specimen Drawers",
     "Walls of drawers holding failed specimens. Most are sealed. One is partly open.",
-    187, 153, 139, 176, walk_to=(492, 600, "left"), color="#2a2a2a", label="Drawers", hiding_spot=True,
+    187, 153, 139, 176, walk_to=(492, 613, "left"), color="#2a2a2a", label="Drawers", hiding_spot=True,
     interactions=[
         I("look", M("Drawers floor to ceiling, each big enough for a body. Most are sealed and frosted. One hangs open, and I'm trying not to look at who's in it.")),
         I("hand", M("The sealed ones are cold. Through one frosted window, something scaled and grey-green, built much like me. Different species. Same drawer.")),
@@ -96,7 +94,7 @@ recycling_vats = obj("recycling_vats", "Recycling Vats",
 
 morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabinet",
     "A wall cabinet with bio-organic seals and alien hazard symbols.",
-    482, 182, 38, 150, walk_to=(500, 592, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
+    482, 182, 38, 150, walk_to=(500, 613, "right"), state="sealed", color="#2a3a2a", label="Cabinet",
     interactions=[
         I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Whatever's inside bites.")),
         I("hand", M("The seals are made for broad Choir appendages, not fingers. I'd need something sharp and thin to pry them open."), when=[ST("morgue_chemical_cabinet", "sealed")]),
@@ -148,7 +146,7 @@ human_body = obj("human_body", "Open Drawer",
 
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
-    373, 237, 33, 60, visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
+    373, 237, 33, 60, walk_to=(480, 615, "left"), visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
     sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.")),
@@ -169,7 +167,7 @@ nav_act1_morgue_to_act1_feeding_station = obj("nav_act1_morgue_to_act1_feeding_s
     interactions=[
         I("look", M("Back to the feeding station. I can hear the energy barriers humming.")),
         I("move", [
-            VIEW("act1_feeding_station", at={"x": 134, "y": 640, "facing": "right"}),
+            VIEW("act1_feeding_station", at={"x": 139, "y": 642, "facing": "right"}),
             SF("feeding_station_visited"),
             M("I head back to the feeding station."),
         ]),

@@ -48,10 +48,10 @@ act1_specimen_archive = {
         H("You've uncovered the Choir's records and the Convergence's history. It will matter deeper in.", when=[F("archive_accessed"), F("convergence_history_known")]),
         H("The drone is coming! Drop behind the stone benches (Hand on them), now.", when=[NEAR("hunter_patrol")]),
     ],
-    "character": {"x": 432, "y": 601, "facing": "left", "sprite_set": "idle"},
+    "character": {"x": 430, "y": 590, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SPECIMEN_ARCHIVE_LIGHTS,
     "ambient_audio": "audio/ambient_archive.mp3",
-    "walk_area": {"floor": [[58, 639], [299, 603], [434, 603], [434, 559], [314, 559], [314, 488], [72, 556]]},
+    "walk_area": FLOOR("act1_specimen_archive"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(SPECIMEN_ARCHIVE_LIGHTS, alarm=False),
 }
 
@@ -155,7 +155,7 @@ nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archi
     interactions=[
         I("look", M("The heavy door back to the feeding station.")),
         I("move", [
-            VIEW("act1_feeding_station", at={"x": 675, "y": 647, "facing": "left"}),
+            VIEW("act1_feeding_station", at={"x": 712, "y": 669, "facing": "left"}),
             SF("feeding_station_visited"),
             M("I push back through into the warm, humid feeding station."),
         ]),

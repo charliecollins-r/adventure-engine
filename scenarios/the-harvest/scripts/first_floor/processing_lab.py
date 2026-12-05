@@ -62,11 +62,7 @@ act1_processing_lab = {
     "character": {"x": 440, "y": 650, "facing": "down", "sprite_set": "idle"},
     "ambient_lighting": PROCESSING_LAB_LIGHTS,
     "walk_area": {
-        "floor": [
-            [124, 663], [154, 720], [504, 720], [504, 703], [499, 680], [493, 662], [478, 633], [474, 561],
-            [474, 511], [574, 506], [618, 373], [587, 405], [544, 418], [560, 453], [459, 458], [455, 554],
-            [409, 567], [348, 606], [312, 602], [237, 570], [150, 559], [120, 564], [109, 596],
-        ],
+        **FLOOR("act1_processing_lab"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 367, "far": 0.3, "near_y": 544, "near": 1},
     },
     "lighting_variants": deck_lighting(PROCESSING_LAB_LIGHTS),
@@ -141,7 +137,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
 
 lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
     "Screens cycling through biological data and procedures.",
-    222, 173, 124, 209, walk_to=(240, 584, "right"), visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
+    222, 173, 124, 209, walk_to=(240, 603, "right"), visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
     interactions=[
         I("look", M("Not with the hunter drone hanging right beside it. I'll leave the lab and come back when it's gone."), when=[F("hunter_in_lab")]),
         I("hand", [
@@ -250,7 +246,7 @@ nav_act1_processing_lab_to_act1_containment_corridor = obj("nav_act1_processing_
             ]),
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
-            VIEW("act1_containment_corridor", at={"x": 217, "y": 554, "facing": "right"}),
+            VIEW("act1_containment_corridor", at={"x": 230, "y": 554, "facing": "right"}),
             M("I pass under the archway into the containment corridor."),
         ]),
         I("hand", M("The doorframe contracts slightly under my palm. The ship knows I'm here.")),

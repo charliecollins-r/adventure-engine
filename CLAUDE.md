@@ -322,6 +322,7 @@ Each is reviewed by the six-persona panel (results in `reviews/<id>/latest.json`
   - voices for new and reworded lines: the Okafor thread (lab scrawl, both morgue looks, the shaft's bones) and the Stasis patrol warning are voiced (`VO()`/`warn_voice` in `scripts/first_floor/`); still silent: Relay's star count (needs the Relay Control voice id: "Emily" matches many library voices), the hint nudges, Dana; glimpse line 3 is one of the takes awaiting the owner's go;
   - the owner's paintings (the open corridor vent, the lab glyph screen);
   - the side walk is four honest frames (Dec 5 2026: frame 5', the reach on the far leg, from side_try9 + side_try10); a six-frame cycle (a settle on each leg) is the next step up, not a blocker; the front row's frames 2 and 5 lack the knee patch (Gemini's drawing);
+  - floors (Dec 5 2026): every Act 1 walking room outside the v6 grid walks on a floor traced from its floor mask (`scripts/build_floor_masks.py` → `backgrounds/floor_masks/`, `scripts/floors.json`; painterly rooms declare `bounds` where the floor meets wall, pit or furniture base, since colour alone floods up the walls), proved in `make.py check`;
   - look ranges (Dec 4 2026): 23 first-floor details walk him closer before a Look (`look_range=` in `scripts/first_floor/`, tuned so no usual spot gives a shuffle), the spacewalk and three Warren creatures are `false`;
   - a keep-or-delete call on unreferenced files.
 

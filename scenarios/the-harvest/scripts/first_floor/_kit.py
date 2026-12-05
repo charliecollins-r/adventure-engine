@@ -24,6 +24,16 @@ PAINTED = round(960 / 1376, 4)      # a sprite cut from a 1376-wide room paintin
 LIT_BY_ITSELF = "none"              # sprite.filter for cut-outs and things that give off light: never darkened by the room
 
 
+# ── floors: traced from each room's floor mask (scripts/build_floor_masks.py → scripts/floors.json; CLAUDE.md rule 16)
+def FLOOR(view_id, variant=None):
+    """walk_area {"floor": [...], "blocked": [...]} for a view (or one of its walk_area_variants), as
+    scripts/build_floor_masks.py traced it from backgrounds/floor_masks/<view>.png. Never type a floor by hand: change
+    the room's seeds, bounds or excludes there and re-run it."""
+    import json
+    with open(os.path.join(_SCN, 'scripts', 'floors.json')) as f:
+        return json.load(f)[f'{view_id}@{variant}' if variant else view_id]
+
+
 SOFT_STEPS = {"sounds": [f"audio/steps/soft_step_{i}.mp3" for i in range(1, 7)], "volume": 0.225}   # organic floors
 
 

@@ -59,13 +59,7 @@ act1_security_hub = {
     "character": {"x": 231, "y": 697, "facing": "left", "sprite_set": "idle"},
     "ambient_lighting": SECURITY_HUB_LIGHTS,
     "ambient_audio": "audio/ambient_ship_drone.mp3",
-    "walk_area": {
-        "floor": [
-            [155, 717], [284, 720], [333, 633], [622, 633], [703, 671], [707, 713], [775, 717], [837, 643],
-            [858, 527], [801, 661], [735, 669], [617, 613], [509, 601], [370, 627], [278, 621], [185, 631],
-            [129, 662],
-        ],
-    },
+    "walk_area": FLOOR("act1_security_hub"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "lighting_variants": deck_lighting(SECURITY_HUB_LIGHTS),
 }
 
@@ -353,7 +347,7 @@ nav_act1_security_hub_to_act1_containment_corridor = obj("nav_act1_security_hub_
         I("move", [
             IF([F("corridor_visited"), NF("cat_petted")], [SHOW("black_cat"), SF("cat_seen")]),
             SF("corridor_visited"),
-            VIEW("act1_containment_corridor", at={"x": 772, "y": 558, "facing": "left"}),
+            VIEW("act1_containment_corridor", at={"x": 769, "y": 572, "facing": "left"}),
             M("I step back through the translucent panels into the corridor."),
         ]),
         I("hand", M("I push aside a curtain of dangling neural fibres and step into the corridor.")),

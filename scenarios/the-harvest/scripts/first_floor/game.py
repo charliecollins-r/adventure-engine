@@ -186,7 +186,7 @@ DEV_SKIP = [
             {"type": "set_flag", "flag": "promised_freedom", "value": "true"},
             {"type": "hide_object", "object": "vent_cover"},
             {"type": "show_object", "object": "vent_cover_open"},
-            {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 720, "facing": "down"}},
+            {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 718, "facing": "down"}},
             {
                 "type": "message",
                 "text": "Skipped to the maze (testing only): you carry the Act 1 items, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",

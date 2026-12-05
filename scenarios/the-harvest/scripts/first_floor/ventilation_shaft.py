@@ -41,9 +41,7 @@ act1_ventilation_shaft = {
         "flicker": True,
     },
     "ambient_audio": "audio/ambient_industrial.mp3",
-    "walk_area": {
-        "floor": [[297, 720], [724, 720], [703, 646], [579, 646], [579, 521], [644, 521], [583, 399], [428, 399]],
-    },
+    "walk_area": FLOOR("act1_ventilation_shaft"),   # traced from its floor mask (scripts/build_floor_masks.py)
     "music": "audio/music_ducts.mp3",
     "enter_sound": "crawl",
 }
@@ -94,7 +92,7 @@ nav_act1_ventilation_shaft_to_act1_containment_corridor = obj("nav_act1_ventilat
     interactions=[
         I("look", M("The opening behind me leads back up to the containment corridor.")),
         I("move", [
-            VIEW("act1_containment_corridor", at={"x": 480, "y": 592, "facing": "down"}),
+            VIEW("act1_containment_corridor", at={"x": 480, "y": 578, "facing": "down"}),
             M("I haul myself back up into the containment corridor."),
         ]),
         I("hand", M("I brace against the walls and pull myself back toward the corridor.")),
@@ -113,7 +111,7 @@ nav_act1_vent_entry_to_act1_vent_junction = {
         I(
             "move",
             [
-                VIEW("act1_vent_junction", at={"x": 480, "y": 685, "facing": "down"}),
+                VIEW("act1_vent_junction", at={"x": 480, "y": 681, "facing": "down"}),
                 M("I crawl forward. The walls pulse faintly. Ahead, the tunnel opens into a junction."),
                 SF("in_vents"),
                 IF([ANY(F("promised_freedom"), F("prisoner_fed"))], [SF("keth_path", "ally")], [

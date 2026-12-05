@@ -72,10 +72,7 @@ act1_containment_corridor = {
     "ambient_lighting": CONTAINMENT_CORRIDOR_LIGHTS,
     "ambient_audio": "audio/ambient_industrial.mp3",
     "walk_area": {
-        "floor": [
-            [217, 554], [309, 546], [435, 459], [587, 394], [641, 387], [634, 505], [780, 548], [698, 654],
-            [819, 714], [701, 715], [639, 594], [295, 594], [223, 715], [145, 711], [229, 613], [203, 574],
-        ],
+        **FLOOR("act1_containment_corridor"),   # traced from its floor mask (scripts/build_floor_masks.py)
         "depth_scale": {"far_y": 383, "far": 0.3, "near_y": 546, "near": 1},
     },
     "lighting_variants": deck_lighting(CONTAINMENT_CORRIDOR_LIGHTS, alarm_extra=[light(0.49, 0.8, 0.09, [255, 50, 30], 1, 0.35, 0.45)]),
@@ -210,7 +207,7 @@ nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_co
         I("look", M("The archway back to the Stasis Hold, where I woke up.")),
         I("look", M("Behind me, the corridor opens back into the stasis hold. Amber pod-light spills out.")),
         I("move", [
-            VIEW("act1_stasis_hold", at={"x": 231, "y": 451, "facing": "down"}),
+            VIEW("act1_stasis_hold", at={"x": 243, "y": 466, "facing": "down"}),
             M("I head back into the stasis hold."),
         ]),
         I("hand", M("The archway is warm and damp, like the inside of a throat.")),
@@ -230,7 +227,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
         I("look", M("The left door: the Processing Lab, with its straps and its terminal."), when=[F("lab_visited")]),
         I("look", M("A heavy armored door on the left wall. Through its viewport: examination tables and specimen jars.")),
         I("move", [
-            VIEW("act1_processing_lab", at={"x": 618, "y": 373, "facing": "left"}),
+            VIEW("act1_processing_lab", at={"x": 589, "y": 457, "facing": "left"}),
             M("The heavy door grinds open. The chemical stink hits me at once."),
             IF([F("lab_visited"), NF("lab_drag_marks_revealed")], [
                 SHOW("corridor_drag_marks"),
@@ -255,7 +252,7 @@ nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containmen
         I("look", M("The far end: the Feeding Station and its cages, with the morgue and the archive beyond."), when=[F("feeding_station_visited")]),
         I("look", M("The corridor runs on into darkness. A purple glow pulses at the far end.")),
         I("move", [
-            VIEW("act1_feeding_station", at={"x": 517, "y": 720, "facing": "down"}),
+            VIEW("act1_feeding_station", at={"x": 517, "y": 719, "facing": "down"}),
             SF("feeding_station_visited"),
             M("I walk on down the corridor, into the purple glow."),
             IF([F("prisoner_freed"), NF("prisoner_absence_seen")], [
@@ -280,7 +277,7 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         I("look", M("The right door: the Security Hub, with the console and the big red button."), when=[F("hub_visited")]),
         I("look", M("A door with translucent panels on the right wall. Screens glow faintly beyond it.")),
         I("move", [
-            VIEW("act1_security_hub", at={"x": 495, "y": 633, "facing": "down"}),
+            VIEW("act1_security_hub", at={"x": 497, "y": 620, "facing": "down"}),
             # the first time, the three big screens are dark: the Curator sighting wakes them (shared.py curator_glimpse)
             IF([NF("hub_screens_on")], [M("The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console.")],
                [M("The panels part with a wet hiss. The control room, its three big screens still watching.")]),
@@ -299,7 +296,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("look", M("The grate's bio-locks have released. It can be lifted now. Warm air and red emergency light rise from the shaft."), when=[F("security_locks_overridden")]),
         I("move", M("It won't budge. The bio-bolts are part of the lockdown. I'd need to override the security system first."), when=[NF("security_locks_overridden")]),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 720, "facing": "down"}),
+            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I heave the grate aside and squeeze down into the shaft. Below, everything is red."),
         ], when=[F("security_locks_overridden")]),
         I("hand", M("The bio-locks hold firm. Whatever seals the doors keeps this shut too."), when=[NF("security_locks_overridden")]),
@@ -317,7 +314,7 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.")),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 720, "facing": "down"}),
+            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."),
         ]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light.")),
