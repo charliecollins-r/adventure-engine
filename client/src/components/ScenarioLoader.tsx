@@ -637,6 +637,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   }, [splash]);
   const leaveSplash = () => {
     if (splash !== 'on') return;
+    // a browser goes full screen only on a click or key, so the splash's first one takes it (not under ?dev or ?framed)
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has('dev') && !q.has('framed')) enterFullscreen();
     if (reveal === 'playing') { setReveal('done'); setSkipped(true); return; }
     playUiSound('begin');   // the first click or key after the reveal: the menu's first sound
     splashSeen = true;
