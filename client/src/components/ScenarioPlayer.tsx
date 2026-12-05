@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, type CSSProperties } from 'react';
 import { capLines, bandTopFraction, bandAvoids } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
-import type { CharacterPlacement, DevSkip, Facing, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
+import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -28,12 +28,24 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { PasswordReveal, PasswordScreen, wrongCodeLine, type ReachedCode } from './PasswordScreen';
+import { findPassword, loadReachedCodes, passwordList, saveReachedCodes } from '../engine/passwords';
 import { EndScreen } from './EndScreen';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
   scenario: Scenario;
   onExit: () => void;
+  /** Start from this password (setting.passwords id): a fresh game in its state, past the opening. */
+  startPassword?: string;
+}
+
+/** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
+function freshEngine(scenario: Scenario, password?: Password | null): ScenarioEngine {
+  if (!password) return new ScenarioEngine(scenario);
+  const e = new ScenarioEngine(scenario, { begin: false });
+  e.startFromPassword(password);
+  return e;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -64,6 +76,11 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: '"Georgia", serif',
     color: '#c0a030',
     letterSpacing: '2px',
+  },
+  codeToast: {
+    position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: 55, padding: '8px 18px', borderRadius: '4px',
+    background: 'rgba(16,26,72,0.94)', border: '2px solid #9fb4ff', color: '#fff6d0', fontSize: '14px', letterSpacing: '0.5px',
+    boxShadow: '0 6px 20px rgba(0,0,0,0.5)', pointerEvents: 'none', maxWidth: '90vw', textAlign: 'center',
   },
   chromeButton: {
     padding: '4px 16px',
@@ -294,8 +311,10 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
-  const engineRef = useRef<ScenarioEngine>(new ScenarioEngine(scenario));
+export function ScenarioPlayer({ scenario, onExit, startPassword }: ScenarioPlayerProps) {
+  const startPw = useRef(startPassword ? passwordList(scenario).find((p) => p.id === startPassword) ?? null : null).current;
+  const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
+  if (!engineRef.current) engineRef.current = freshEngine(scenario, startPw);
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -304,7 +323,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const isDev = params.has('dev');
     return {
       startView: params.get('view'),
-      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev,
+      // a game started from a password (setting.passwords) is past the opening too: no intro, prologue or wake-up
+      skipIntro: params.has('skipIntro') || !!params.get('view') || isDev || !!startPassword,
       debug: params.has('debug') || isDev,
       isDev,
       forceTutorial: params.has('tutorial'),
@@ -347,6 +367,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     return () => { tag.remove(); delete document.body.dataset.pixelArt; };
   }, [scenario.setting.pixel_art]);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // Passwords (setting.passwords): the codes revealed and waiting to be shown, the password screen, and the line that
+  // says which code a game started from
+  const hasPasswords = passwordList(scenario).length > 0;
+  const [revealQueue, setRevealQueue] = useState<Password[]>([]);
+  const revealing = revealQueue[0];
+  const [codeScreenOpen, setCodeScreenOpen] = useState(false);
+  const codeScreenOpenRef = useRef(false);
+  codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
+  const [codeToast, setCodeToast] = useState<string | null>(() => startPw?.title ?? null);
+  useEffect(() => { if (!codeToast) return; const t = window.setTimeout(() => setCodeToast(null), 4500); return () => window.clearTimeout(t); }, [codeToast]);
+  /** Every code this player has reached in this adventure: this game's and earlier games' (browser storage). */
+  const reachedCodes = (): ReachedCode[] => {
+    const got = new Set([...loadReachedCodes(scenario.metadata.id), ...engineRef.current.getRevealedPasswords()]);
+    return passwordList(scenario).filter((p) => got.has(p.id)).map(({ id, title, code }) => ({ id, title, code }));
+  };
   // The journal (setting.journal, default on): every line shown this game, so a faded subtitle can be read again.
   const journalOn = scenario.setting.journal !== false;
   const [journalOpen, setJournalOpen] = useState(false);
@@ -561,6 +596,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   // Delayed effects (delay_then) change state between clicks: redraw when they fire.
   // A delayed traverse (a fall, a second leg of a stunt) starts here too, and delayed sounds play.
   useEffect(() => { engine.setChangeListener(() => onEngineChangeRef.current()); return () => engine.setChangeListener(null); }, [engine]);
+  const savedCodes = useRef('');
+  // A password reached (reveal_when came true after a move): show it, and remember it for this adventure's Codes.
+  // A game started from a password remembers the codes it starts past, without showing them.
+  useEffect(() => {
+    if (!hasPasswords) return;
+    const fresh = engine.takePasswordReveals();
+    const ids = engine.getRevealedPasswords();
+    if (ids.join() !== savedCodes.current) { savedCodes.current = ids.join(); saveReachedCodes(scenario.metadata.id, ids); }
+    if (fresh.length) setRevealQueue((q) => [...q, ...fresh]);
+  });
 
   const hasIntroVoice = !!scenario.setting.sounds?.intro_voice;
   const voiceDurationValid = introVoiceDurationMs != null && introVoiceDurationMs > 0;
@@ -1056,7 +1101,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     const step = (now: number) => {
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
-      const paused = document.hidden || journalOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = document.hidden || journalOpenRef.current || codeScreenOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
       if (scenario.setting.clock?.hold_for_voice) {
         const a = voiceRef.current;
@@ -1719,7 +1764,8 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     bump();
   }, [engine, bump]);
 
-  const handleRestart = useCallback(() => {
+  /** A new game: from the start, or from a password's state (setting.passwords). */
+  const restartFrom = useCallback((password: Password | null) => {
     undoRef.current = null;
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
@@ -1731,13 +1777,16 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
     prevAudioKey.current = '';
     if (musicRef.current) { musicRef.current.src = ''; musicRef.current = null; }
     setAudioRun((n) => n + 1);
-    engineRef.current = new ScenarioEngine(scenario);
-    engineRef.current.beginGame();   // a restart starts in the ship, past any prologue
+    engineRef.current = freshEngine(scenario, password);
+    engineRef.current.beginGame();   // a restart starts in the ship, past any prologue (a password's game has begun already)
     setActiveVerb(simpleVerbs ? 'auto' : 'look');
     setSelectedItem(null);
     setInventoryOpen(false);
+    setRevealQueue([]);
+    if (password) setCodeToast(password.title);
     bump();
   }, [scenario, bump]);
+  const handleRestart = useCallback(() => restartFrom(null), [restartFrom]);
 
   const handleNavigateBack = useCallback(() => {
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
@@ -2053,7 +2102,7 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   const activeWidget = engine.getActiveWidget();
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
-  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen);
+  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen);
   const ambientText = engine.getCurrentView().ambient_text ?? scenario.setting.ambient_text;
 
   // A click on a close-up while something is being said skips the line; once all is said it closes the close-up
@@ -2115,6 +2164,21 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
 
   const overlays = (
     <>
+      {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
+      {codeToast && !revealing && (
+        <div data-code-started role="status" style={styles.codeToast}>Code accepted · {codeToast}</div>
+      )}
+      {revealing && <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} onDone={() => setRevealQueue((q) => q.slice(1))} />}
+      {codeScreenOpen && (
+        <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)}
+          onTry={(code) => {
+            const p = findPassword(scenario, code);
+            if (!p) return wrongCodeLine(code, scenario.metadata.title);
+            setCodeScreenOpen(false);
+            restartFrom(p);
+            return null;
+          }} />
+      )}
       {/* The journal: lines shown this game, key lines pinned first */}
       {journalOpen && journalOn && (() => { const j = engine.getJournal(); return <Journal pinned={j.pinned} recent={j.recent} onClose={closeJournal} />; })()}
 
@@ -2224,6 +2288,13 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
               {a.label}
             </button>
           ))}
+          {/* passwords (setting.passwords): the password screen, players' too */}
+          {hasPasswords && !cinematicUp && !prologueActive && (
+            <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setCodeScreenOpen(true); }}>
+              Enter a code
+            </button>
+          )}
           {/* testing shortcuts only under ?dev: players never see them */}
           {dev.isDev && scenario.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(scenario.setting.dev_skip).map((skip, i) => (
             <button
@@ -2609,6 +2680,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
                   Journal (J)
                 </button>
               )}
+              {hasPasswords && (() => {
+                const got = reachedCodes();
+                return (
+                  <div data-codes-list style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+                    <div style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#9a8c6c' }}>Codes</div>
+                    {got.length ? got.map((c) => (
+                      <div key={c.id} data-code-reached-item={c.id} style={{ display: 'grid', gap: 1, padding: '4px 6px', border: '1px solid rgba(154,140,108,0.35)', borderRadius: 3 }}>
+                        <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, letterSpacing: 2, color: '#f0d27a' }}>{c.code}</span>
+                        <span style={{ fontSize: 11, color: '#c8b88a' }}>{c.title}</span>
+                      </div>
+                    )) : <div style={{ fontSize: 11, color: '#9a8c6c', maxWidth: 200 }}>None yet: the game shows you a code at each milestone.</div>}
+                  </div>
+                );
+              })()}
               {titleRight}
             </div>
           )}

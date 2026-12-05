@@ -32,6 +32,24 @@ const vaultGame = ({ well = false, cheat = false } = {}) => scenario({
 const table = (out) => [...out.matchAll(/^\| (\d+) +\| (.+?) +\| ([\d,]+) +\| (\d+) +\| (yes|no) +\| (\S+) +\|.*\| (.+?) +\|$/gm)]
   .map((m) => ({ seg: m[2], states: Number(m[3].replace(/,/g, '')), locked: Number(m[4]), exhaustive: m[5] === 'yes', shortest: m[6] === '-' ? null : Number(m[6]), result: m[7] }));
 
+test('--from-password starts from a password state, built as the player gets it (from_dev_skip and its own effects)', () => {
+  const sc = vaultGame({ well: true });
+  sc.setting.passwords = [
+    { id: 'study', title: 'In the study', code: 'STUDY', from_dev_skip: 1, effects: [go('study')], reveal_when: [{ type: 'view_is', view: 'study' }] },
+    { id: 'lost', title: 'Key lost', code: 'WELL', effects: [hide('key'), go('hall')] },
+  ];
+  const r = run(sc, '--from-password', 'study', '--goal', 'win');
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /starting from setting.passwords "study": study/);
+  assert.match(r.out, /SOFT-LOCKED states: [1-9]/);   // he can still go back and drop the key down the well
+  assert.match(r.out, /shortest win \(3 goal-relevant actions\)/);   // the lever, through, the chest
+  const lost = run(sc, '--from-password', 'lost', '--goal', 'win');
+  assert.match(lost.out, /start state can win: NO/);   // a password whose state can't win shows up at once
+  const none = run(sc, '--from-password', 'nope', '--goal', 'win');
+  assert.equal(none.code, 1);
+  assert.match(none.err, /no setting.passwords entry "nope" \(ids: study, lost\)/);
+});
+
 test('the shortcuts are put in play order and every segment is proven', () => {
   const r = run(vaultGame(), '--milestones');
   assert.equal(r.code, 0, r.out + r.err);

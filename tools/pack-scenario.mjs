@@ -17,7 +17,8 @@
  * The validator (tools/validate-scenario.mjs, passed --views if given) runs first; if it finds errors, nothing is
  * written. --list prints every packed file. --report lists the asset files in the folder that scenario.json
  * references and those it doesn't (left out of the package unless --with-sources), grouped by folder, with the
- * raw/ and source/ folders counted apart as source art. setting.dev_skip (testing shortcuts) is left out of the packed scenario.json.
+ * raw/ and source/ folders counted apart as source art. setting.dev_skip (testing shortcuts) is left out of the packed scenario.json;
+ * setting.passwords ship, with any from_dev_skip copied into the password's effects.
  * Default output: packages/<id>.zip at the repository root.
  *
  * PNGs are shrunk in the PACKED COPIES only (the scenario's own files are never touched): tools/optimize-png.py
@@ -145,6 +146,10 @@ const packed = new Map();   // rel -> Buffer to pack instead of the file on disk
 // the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed scenario.json goes without them
 if (devSkips) {
   const shipped = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  // passwords (setting.passwords) do ship: one built on a shortcut (from_dev_skip) gets the shortcut's effects copied in
+  const skips = [].concat(shipped.setting.dev_skip ?? []);
+  if (Array.isArray(shipped.setting.passwords)) shipped.setting.passwords = shipped.setting.passwords.map(({ from_dev_skip, ...p }) =>
+    (from_dev_skip == null ? p : { ...p, effects: [...(skips[from_dev_skip]?.effects ?? []), ...(p.effects ?? [])] }));
   delete shipped.setting.dev_skip;
   packed.set('scenario.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
 }

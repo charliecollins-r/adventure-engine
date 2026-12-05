@@ -59,6 +59,7 @@ def game(s):
     st.setdefault('cutscenes', {}).update(G.CUTSCENES)
     st['cutscenes'].update(O.CUTSCENES)
     st['dev_skip'] = G.DEV_SKIP
+    st['passwords'] = G.PASSWORDS
     sets = {**G.CHARACTER['sprite_sets'], **O.SPRITE_SETS}
     # a sprite set nobody declares stays (none today); retired ones go
     others = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items()

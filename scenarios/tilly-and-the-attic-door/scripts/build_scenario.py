@@ -806,6 +806,27 @@ setting = {
     "verb_nudge": False,
 }
 
+# Passwords (SCENARIO_SCHEMA → Passwords): friendly toy words a child can type, shown when she gets there. Each state is
+# the game as played to that point (the shortest win, replayed in the engine and read back: flags, object states,
+# shown and hidden things, glints off, the stars with their ids so none can be earned twice). Proven to the win:
+# softlock-search --from-password <id> --goal win (make.py prove).
+_FISHED = [SF("idea_said"), SS("toy_shelf", "empty"), SS("rocking_horse", "no_yoyo"), SS("floor_crack", "empty"),
+           HIDE("yoyo_on_horse"), HIDE("magnet_on_shelf"), HIDE("key_glint"),
+           *[{"type": "set_animation", "object": o, "value": ""} for o in ("toy_shelf", "rocking_horse", "floor_crack")],
+           *[{"type": "add_score", "id": i, "points": n} for i, n in (("magnet", 2), ("yoyo", 2), ("rod", 3), ("key", 3))]]
+PASSWORDS = [
+    {"id": "key", "title": "I fished the little key out of the crack!", "code": "PEPPER",
+     "effects": [*_FISHED, ADD("little_key"), {"type": "set_view", "view": "attic"}],
+     "reveal_when": [{"type": "object_state", "object": "floor_crack", "state": "empty"}]},
+    {"id": "drawing", "title": "The chest is open, and Grandpa's drawing is in my pocket!", "code": "BISCUIT",
+     "effects": [*_FISHED, SF("drawing_seen"), SF("chest_visited"), SS("toy_chest", "open"), SHOW("chest_open"), SHOW("lid_lining"),
+                 *[{"type": "set_animation", "object": o, "value": ""} for o in ("toy_chest", "balloon_drawing")],
+                 *[{"type": "add_score", "id": i, "points": n} for i, n in (("chest", 2), ("drawing", 2))],
+                 ADD("grandpas_drawing"), {"type": "set_view", "view": "attic"}],
+     "reveal_when": [{"type": "has_item", "item": "grandpas_drawing"}]},
+]
+setting["passwords"] = PASSWORDS
+
 TILLY = {"frame_width": 307, "frame_height": 545, "scale": 0.293}
 character = {
     "sprite_sets": {

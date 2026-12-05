@@ -70,7 +70,7 @@ The game opens on a splash (the title in a talk box over a painted gallery of ad
 - **Play an adventure** opens the Play an adventure page: one card per adventure (cover, difficulty, play time, points, **Play** and **About**); hover a card and its cover comes alive, filmed from live play. You can also open an adventure package someone sent you (`.zip` or `scenario.json`) with **Load an adventure file**, or drop it on the page.
 - **Build your own** shows what the engine can make, the two ways to build (with your AI agent, or by hand), and the guides.
 
-Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint (a nudge first, the answer if you ask again), hold **Tab** to see everything you can click, **J** opens the journal, **F** toggles full screen.
+Playing: **right-click** cycles the verb (Look, Move, Hand, Talk) and the cursor shows which one is active. Click an item in the Items strip, then something in the room, to use it; click it on another item to combine them. **?** gives a hint (a nudge first, the answer if you ask again), hold **Tab** to see everything you can click, **J** opens the journal, **F** toggles full screen. Each game shows you a **password** at its milestones: type it under **Code** on the adventure's card (or **Enter a code** in the ☰ menu) to start again from there.
 
 <p align="center">
   <img src="docs/images/readme-menu-community.webp" width="860" alt="The Community page: one card per adventure" />
@@ -241,7 +241,7 @@ Fourteen early scenario designs from the project's first weeks are in [`archive/
 The goal: a development platform for point-and-click adventures, distributed through **Steam with Steam Workshop**, where players subscribe to community adventures and builders publish them.
 
 - [x] One JSON schema for a whole adventure, with 40 effects, 22 working conditions and 30 puzzle patterns
-- [x] Walking, voices and lip movement, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal
+- [x] Walking, voices and lip movement, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal, passwords
 - [x] Validator and exhaustive soft-lock search; the playthrough harness and review panel
 - [x] Agent guide good enough for a fresh agent to build a winnable adventure from one sentence
 - [x] Adventure packages that play from a single `.zip`

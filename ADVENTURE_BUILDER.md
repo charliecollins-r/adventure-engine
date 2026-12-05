@@ -1868,7 +1868,7 @@ node tools/pack-scenario.mjs scenarios/my-first-escape
 - **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
 - **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
 - **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing).
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing); `setting.passwords` ship, with any `from_dev_skip` copied into the password's effects.
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Isolation: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
 - **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
@@ -2204,6 +2204,23 @@ reach, and its proof means nothing. Fix the shortcut in the generator. The short
 game, but **only under `?dev`**: players never see them. Keep them: `pack-scenario.mjs` leaves `dev_skip` out of the
 package, so a published adventure never carries them.
 
+**Give players a password at each milestone.** Like an old console game's codes, `setting.passwords` lets a player type
+a short code (on the adventure's card, or **Enter a code** in the ☰ menu) and start a fresh game at that milestone; the
+game shows him each code when he gets there ("Password · YARD BIRD · write it down"), pins it in the journal and lists
+it under **Codes** in the ☰ menu. One line per milestone, from the shortcut you already prove:
+
+```python
+"passwords": [{"id": "drop_day", "title": "Drop day, and Dunleavy's been paid", "code": "YARD BIRD", "from_dev_skip": 0,
+               "effects": [{"type": "add_score", "id": "bribe", "points": 3}, ...],   # the points earned by then, with their ids
+               "reveal_when": [F("bribed"), F("shakedown_done")]}],
+```
+
+Codes are 4 to 12 letters and digits 2-9 (no 0 or 1), matched without case, spaces or hyphens; theme them to the game.
+Unlike `dev_skip`, passwords ship in the package (a `from_dev_skip` is copied in). If a shortcut says tester lines
+("Skipped to … (testing only)"), copy its effects without the messages instead of `from_dev_skip` (the validator warns).
+Prove a code's own state with `softlock-search.mjs --from-password <id> --goal win` (it builds the state exactly as the
+game does). Full reference: SCENARIO_SCHEMA → Passwords.
+
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 
 ```bash
@@ -2316,6 +2333,7 @@ longer be enough: Gus must use the hook line.
 - [ ] `make.py all` rebuilds everything from scratch, in a fixed order.
 - [ ] `make.py check --strict` reports no drift, and the validator shows 0 errors and 0 warnings.
 - [ ] Each milestone has a `dev_skip` shortcut, and each stage of `make.py prove` says `exhaustive` with 0 soft-locked.
+- [ ] Each milestone has a player password (`setting.passwords`, shown when he gets there), and each code's state is proved (`--from-password`, or the milestone proof it copies).
 - [ ] `route.json` wins with 0 route errors; `tour.json` covers every room in every state, every pose, death and the win.
 - [ ] `walkthrough.md` and `puzzle-graph.md` are regenerated and committed with the change.
 - [ ] `pack-scenario.mjs --report` shows no leftovers worth deleting.

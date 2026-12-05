@@ -70,6 +70,7 @@ const GROUPS: Group[] = [
   { title: 'Help, built in', color: '#f0c95a', glyph: '✧', blocks: [
     { name: 'Hints that sharpen', eg: 'A nudge first; the answer only if you ask again.', json: ['view.hints'], genres: ALL },
     { name: 'Teaching by doing', eg: 'The opening scene is the tutorial.', json: ['setting.tutorial'], genres: 'FSEKV' },
+    { name: 'Passwords', eg: 'Reach the drop day and the game hands you YARD BIRD: type it on the card next time.', json: ['setting.passwords'], genres: ALL },
   ] },
 ];
 const groupOf = new Map<Block, Group>(GROUPS.flatMap((g) => g.blocks.map((b) => [b, g] as [Block, Group])));
