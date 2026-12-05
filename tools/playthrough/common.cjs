@@ -40,15 +40,21 @@ async function load(page, base, id, patrols, settle) {
  * Wait until the game has come to rest instead of sleeping a fixed time: the engine has nothing scheduled
  * (engine.isBusy(): lines being said or waiting, delays, sequence beats, a cutscene or traverse to start) and the
  * player is animating nothing (window.__uiBusy(): a walk, a traverse, a lock_input line, a cinematic).
- * `lines: false` doesn't wait for the words (read a line while it is still on screen). Resolves true once it has been
+ * `lines: false` doesn't wait for the words (read a line while it is still on screen); `lines: 'last'` waits for the
+ * lines still waiting their turn but not the one being said (the screenshot after a step keeps the last line up).
+ * Resolves true once it has been
  * at rest for `still` ms, false if `maxMs` passes first (a looping delay, a long cutscene): the caller decides.
+ * `onPoll` (async) runs at every poll, e.g. to collect the lines said meanwhile.
  */
-async function idle(page, { maxMs = 15000, lines = true, still = 200 } = {}) {
+async function idle(page, { maxMs = 15000, lines = true, still = 200, onPoll = null } = {}) {
   const t0 = Date.now(); let restSince = 0;
   while (Date.now() - t0 < maxMs) {
+    if (onPoll) await onPoll();
     const busy = await page.evaluate((lines) => {
       const e = window.__engine;
-      return !e || e.isBusy({ lines }) || !!(window.__uiBusy && window.__uiBusy());
+      if (!e) return true;
+      const engineBusy = lines === 'last' ? e.isBusy({ lines: false }) || e.getQueuedLines().length > 0 : e.isBusy({ lines });
+      return engineBusy || !!(window.__uiBusy && window.__uiBusy());
     }, lines);
     if (busy) restSince = 0;
     else if (!restSince) restSince = Date.now();
@@ -58,4 +64,18 @@ async function idle(page, { maxMs = 15000, lines = true, still = 200 } = {}) {
   return false;
 }
 
-module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle };
+/** What keeps the game from resting (for a log line when idle() gives up). */
+function busyReasons(page) {
+  return page.evaluate(() => {
+    const e = window.__engine; const r = [];
+    if (!e) return ['no engine'];
+    if (e.isTalking && e.isTalking()) r.push('a line is being said');
+    if (e.getQueuedLines && e.getQueuedLines().length) r.push(`${e.getQueuedLines().length} line(s) waiting their turn`);
+    if (e.isBusy({ lines: false })) r.push('timed work (a delay, a sequence beat, a pose, a cutscene or traverse)');
+    if (window.__inputLocked && window.__inputLocked()) r.push('input locked');
+    if (window.__uiBusy && window.__uiBusy()) r.push('the player is animating (a walk, a traverse, a cinematic)');
+    return r;
+  });
+}
+
+module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons };

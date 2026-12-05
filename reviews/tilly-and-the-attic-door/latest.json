@@ -393,7 +393,8 @@
           "needs_owner": false,
           "summary": "Two tour stops for the raisin gag show nothing (no line, no pose), and the win stop shows 2 of 20 stars, yet the tour reports no errors.",
           "where": "tools/playthrough/tour.cjs; scenarios/tilly-and-the-attic-door/scripts/playthrough/tour.json (stops 21-raisin-line, 22-raisin-gag, 20-win)",
-          "fix": "- Add a per-stop `expect` (line substring, pose object, visible ids), asserted at capture time; a miss counts as a step error and the run exits 1.\n- Add `capture: \"on_line\"` to take the shot as soon as the expected line starts.\n- Let a stop set `score` so the win card shows a real total.\n- Give Tilly's raisin and win stops an `expect`."
+          "fix": "- Add a per-stop `expect` (line substring, pose object, visible ids), asserted at capture time; a miss counts as a step error and the run exits 1.\n- Add `capture: \"on_line\"` to take the shot as soon as the expected line starts.\n- Let a stop set `score` so the win card shows a real total.\n- Give Tilly's raisin and win stops an `expect`.",
+          "status": "fixed"
         },
         {
           "title": "Write painted facts back into the prompts (and check them)",

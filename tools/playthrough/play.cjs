@@ -22,27 +22,18 @@
 //   {"do": "closewidget", "within": 5000}                                      close an open puzzle widget the way a player
 //                                                                              does (its Step away button, else Escape);
 //                                                                              waits up to `within` ms for one to open first
-// Optional on any step: "wait" (ms after it, default 900; poses and delays need more), "shot": false.
+// Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
+// "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons } = require('./common.cjs');
 
-/** Wait until the player could act: no line holding the picture (lock_input), no timed line waiting its turn, no walk,
- *  traverse or cinematic, for 300 ms running (a lock that starts a moment after load is caught). Returns false if
- *  `maxMs` passes first. Unlike common.idle it ignores pending delays (a looping event would never let it rest). */
-async function inputFree(page, maxMs) {
-  const t0 = Date.now(); let freeSince = 0;
-  while (Date.now() - t0 < maxMs) {
-    const busy = await page.evaluate(() => {
-      const e = window.__engine;
-      return !e || !!(window.__inputLocked && window.__inputLocked()) || (e.getQueuedLines ? e.getQueuedLines().length > 0 : false)
-        || !!(window.__uiBusy && window.__uiBusy());
-    });
-    if (busy) freeSince = 0;
-    else if (!freeSince) freeSince = Date.now();
-    else if (Date.now() - freeSince >= 300) return true;
-    await page.waitForTimeout(50);
-  }
+/** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
+ *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
+ *  it busy if `maxMs` passes first (a looping delay), and carries on. */
+async function rest(page, log, maxMs, onPoll = null) {
+  if (await idle(page, { maxMs, lines: 'last', onPoll })) return true;
+  log.push(`*(still busy after ${Math.round(maxMs / 1000)} s: ${(await busyReasons(page)).join(', ') || 'unknown'}; acting anyway)*`, '');
   return false;
 }
 
@@ -96,7 +87,7 @@ async function main(argv) {
     // Never act before the player could: the opening (or the step before) may still hold the picture with a line
     // that locks input, have timed lines waiting, or be walking. Wait until the game is at rest before every step
     // (the first one too: an opening's lock_input sequence can start a moment after load).
-    if (!(await inputFree(page, step.maxWait ?? 45000))) log.push(`*(still busy after ${Math.round((step.maxWait ?? 45000) / 1000)} s: input locked or lines waiting; acting anyway)*`, '');
+    await rest(page, log, step.maxWait ?? 45000);
     // A real player can't act while a dialogue is open (it is modal): answer it from the map, else the step is a
     // route error, so a conversation that opened in the wrong room, or was never answered, can't pass unnoticed.
     if (ACTS.has(step.do) || step.do === 'keypad') {
@@ -213,15 +204,11 @@ async function main(argv) {
       const e = window.__engine;
       return { locked: !!(window.__inputLocked && window.__inputLocked()), queued: e.getQueuedLines ? e.getQueuedLines().length : 0, lines: e.getMessages() };
     }).then((b) => { for (const m of b.lines) if (!heard.includes(m)) heard.push(m); return b; });
-    for (let t0 = Date.now(); Date.now() - t0 < (step.wait ?? 900);) { await listen(); await page.waitForTimeout(250); }
-    // Wait like a player: while a line the player must hear holds the picture (lock_input) or timed lines are still
-    // waiting their turn, a real player can't act (or would hear them first), so neither does the route. Every line
-    // said meanwhile is collected for the log. (Capped, so a stuck lock is a slow step, not a hung run.)
-    for (let t0 = Date.now(); Date.now() - t0 < (step.maxWait ?? 45000);) {
-      const busy = await listen();
-      if (!busy.locked && !busy.queued) break;
-      await page.waitForTimeout(250);
-    }
+    for (let t0 = Date.now(); Date.now() - t0 < (step.wait ?? 300);) { await listen(); await page.waitForTimeout(100); }
+    // Wait like a player, until the game has come to rest (no fixed sleep): delays, sequence beats and poses have run,
+    // no lock_input line holds the picture and no timed line waits its turn. Every line said meanwhile is collected
+    // for the log. (Capped, so a stuck lock or a looping delay is a slow step, not a hung run.)
+    await rest(page, log, step.maxWait ?? 45000, listen);
     const st = await state();
     st.heard = heard;
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`

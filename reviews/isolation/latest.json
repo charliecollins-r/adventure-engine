@@ -598,7 +598,8 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed"
         },
         {
           "title": "Shared day-loop helper (or schema) in place of a 2,000-line hand generator",
@@ -644,7 +645,8 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed"
         },
         {
           "title": "Lint the readability of characters who speak",

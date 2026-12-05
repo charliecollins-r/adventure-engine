@@ -54,7 +54,14 @@ export interface Metadata {
    *  `clues`: a keypad widget id → the "flag=value" that means its clue has been seen, e.g. {"color_lock":
    *  "drawing_seen=true"}: the soft-lock search's fair keypads and hint trail (and the validator's route checks) enter
    *  the code only after it, the way a player must. */
-  lint?: { reveals?: Record<string, string>; pose_fit?: Record<string, string>; clues?: Record<string, string> };
+  lint?: {
+    reveals?: Record<string, string>; pose_fit?: Record<string, string>; clues?: Record<string, string>;
+    /** Speakers who talk with no portrait by design (the hero, a tannoy): tools/lint/speaker-portraits.mjs skips them. */
+    no_portrait?: string[];
+    /** A character → phrases its lines must never use (tools/lint/characters.mjs): a line is about it when it names
+     *  it (the key or one of `names`), sits on one of its `objects`, or is spoken by it. */
+    characters?: Record<string, { names?: string[]; objects?: string[]; forbid: string[] }>;
+  };
 }
 
 export interface RoomStyle {

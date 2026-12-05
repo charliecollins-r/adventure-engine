@@ -25,20 +25,23 @@
 //   "capture": "on_expect" (shoot as soon as `expect` holds, instead of after the whole `wait`: the paused game is
 //   stepped 100 ms at a time and checked after each step, up to `wait` of game time),
 //   "dev_skip": N (stage the state setting.dev_skip N sets up first, then the stop's own effects),
-//   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" (or a list): wait, up to
+//   "wait_for": "sprite:<object>" | "widget" | "dialogue" | "closeup" | "game_over" | "idle" (or a list): wait, up to
 //   "wait_for_ms" (default 10000), until it is drawn on screen before the `wait` and the shot; never drawn is a step
-//   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card) }
+//   error, so a keypad stop can't shoot an empty room or a death stop the room behind its card; "idle": until the
+//   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done) }
 // Every id in expect.pose / expect.visible that has a sprite must also be drawn in the shot: in the page, inside the
 // picture, not see-through (an object the engine shows but the screen doesn't, a cat behind a fade, is a miss).
 // A stop named for a death, a pose or the win (death-*, pose-*, win-*, also after a number: 06-pose-ride; or with "kind": "death" | "pose" | "win") must
-// say what it expects: without an `expect` it is a warning, and with --strict a step error.
+// say what it expects: without an `expect` it is a step error (the tour exits 1); --lenient makes it a warning.
+// Every stop starts from a fresh load with the lines dismissed, and a line already on screen before the stop's state
+// is set never counts as its expect (so a line left over from the opening or another stop can't match).
 // The game's clock is paused for every shot, so the expect, the picture and the drawn check see one moment.
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load } = require('./common.cjs');
+const { parseArgs, scenarioInfo, defaultFile, load, idle } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
 const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
@@ -72,6 +75,16 @@ async function drawn(page, selector) {
 const WAIT_FOR = { widget: '[data-keypad-look], [data-rhythm-stage]', dialogue: '[data-dialogue]', closeup: '[data-closeup-layer]', game_over: '[data-game-over]' };
 /** Wait until a stop's wait_for is drawn; returns why not after `ms` ('' once it is). */
 async function waitDrawn(page, what, ms, paused) {
+  if (what === 'idle') {
+    if (!paused) return (await idle(page, { maxMs: ms, lines: false })) ? '' : `the game was still busy after ${ms} ms`;
+    // the clock is held for the stop: step it on until nothing timed is left (the UI's walks run on that clock too)
+    for (const until = Date.now() + ms; Date.now() < until;) {
+      if (!(await page.evaluate(() => window.__engine.isBusy({ lines: false }) || !!(window.__uiBusy && window.__uiBusy())))) return '';
+      await page.clock.runFor(100);
+      await page.waitForTimeout(30);
+    }
+    return `the game was still busy after ${ms} ms`;
+  }
   const m = /^sprite:(.+)$/.exec(what);
   const sel = m ? `[data-frame][data-object-id="${m[1]}"], [data-sprite-object="${m[1]}"]` : WAIT_FOR[what];
   if (!sel) return `unknown (use sprite:<object>, ${Object.keys(WAIT_FOR).join(', ')})`;
@@ -95,8 +108,9 @@ async function main(argv) {
     viewport = { width: Number(m[1]), height: Number(m[2]) };
     argv = argv.slice(0, vi).concat(argv.slice(vi + 2));
   }
-  const strict = argv.includes('--strict');
-  argv = argv.filter((a) => a !== '--strict');
+  // a death, pose or win stop with no expect fails the tour unless --lenient (--strict, the old switch, is now the default)
+  const strict = !argv.includes('--lenient');
+  argv = argv.filter((a) => a !== '--strict' && a !== '--lenient');
   const hm = argv.indexOf('--hero-match');
   const heroMatch = hm >= 0 ? argv[hm + 1] : '';
   if (hm >= 0) argv = argv.slice(0, hm).concat(argv.slice(hm + 2));
@@ -257,7 +271,7 @@ async function main(argv) {
   for (const w of warnings) console.log(`warning: ${w}`);
   index.push('', `Page errors: ${errors.length ? errors.join(' | ') : 'none'}. Step errors: ${stepErrors.length}.${warnings.length ? ` Warnings: ${warnings.join('; ')}.` : ''}`);
   fs.writeFileSync(path.join(out, 'index.md'), index.join('\n') + '\n');
-  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}${warnings.length ? `, ${warnings.length} warning(s) (stops with no expect; --strict makes them errors)` : ''}`);
+  console.log(`${id} tour: ${tour.length} stops, page errors ${errors.length}, step errors ${stepErrors.length}${warnings.length ? `, ${warnings.length} warning(s) (stops with no expect, allowed by --lenient)` : ''}`);
   for (const m of stepErrors) console.log(`  step error: ${m}`);
   await browser.close();
   return { pageErrors: errors.length, stepErrors: stepErrors.length };

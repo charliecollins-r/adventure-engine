@@ -209,7 +209,8 @@
           "needs_owner": false,
           "summary": "Seven Harvest suites broke on one engine change (timed lines wait their turn) because each test waits fixed milliseconds; the fixes added more fixed waits.",
           "where": "client/src/engine/ScenarioEngine.ts; tools/playthrough/common.cjs; scenarios/the-harvest/scripts/playthrough/lib.cjs",
-          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action."
+          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action.",
+          "status": "fixed"
         },
         {
           "title": "Prove the wake-up to the scalpel",
