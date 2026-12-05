@@ -144,6 +144,34 @@ describe('isBusy: the game has come to rest', () => {
     vi.advanceTimersByTime(2100);
     expect(e.isBusy({ lines: false })).toBe(false);
   });
+  it('is busy while a cutscene waits for the UI, and idle once it has played', () => {
+    const e = new ScenarioEngine(scenario());
+    e.runEffects([{ type: 'play_cutscene', cutscene: 'glimpse', then: [{ type: 'set_flag', flag: 'open', value: 'true' }] }]);
+    expect(e.getCutscene()?.id).toBe('glimpse');
+    expect(e.isBusy({ lines: false })).toBe(true);
+    e.finishCutscene();
+    expect(e.getFlags().open).toBe('true');
+    expect(e.isBusy({ lines: false })).toBe(false);
+  });
+  it('counts a sequence beat waiting for a voice (after_voice, at_voice) even without the words', () => {
+    vi.useFakeTimers();
+    const e = new ScenarioEngine(scenario());
+    e.runEffects([{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'One.', voice: 'a.mp3' }] },
+      { after_voice: true, effects: [{ type: 'message', text: 'Two.', voice: 'b.mp3' }] },
+      { at_voice: 0.5, effects: [{ type: 'set_flag', flag: 'open', value: 'true' }] }] }]);
+    expect(e.isBusy()).toBe(true);
+    expect(e.isBusy({ lines: false })).toBe(true);   // the second beat waits for clip a
+    e.voiceEnded('a.mp3');
+    expect(e.isBusy({ lines: false })).toBe(true);   // the mark half a second into clip b
+    e.voiceStarted('b.mp3');
+    vi.advanceTimersByTime(600);
+    expect(e.getFlags().open).toBe('true');
+    expect(e.isBusy({ lines: false })).toBe(false);
+    e.voiceEnded('b.mp3');
+    vi.advanceTimersByTime(20000);
+    expect(e.isBusy()).toBe(false);
+  });
   it('counts sequence beats that are still to come', () => {
     vi.useFakeTimers();
     const e = new ScenarioEngine(scenario());

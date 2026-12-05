@@ -8,6 +8,11 @@ Writes sprites/raw/walk_v3/ref_model.png       the pilot from the side, front an
        sprites/raw/walk_v3/ref_legs_back.png   the same six, seen from behind (walking away)
        sprites/raw/walk_v3/ref_swap_side.png   Step 1b, from the owner's first side sheet (side_try1.png): its good frames kept in
                                                slots 1, 2 and 6, stick legs for the far-leg-forward frames in slots 3, 4 and 5
+       sprites/raw/walk_v3/ref_pass_pose.png   (--pass only) the pass to copy for the far-leg pass ask (Dec 5 2026):
+                                               side_try2's frame 1 (the swinging boot tucked beside the standing one,
+                                               knee a little bent), keyed and put on pure blue on a canvas the size of
+                                               side_try9.png, the figure as tall as try9's and its standing boot where
+                                               try9's is
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -164,5 +169,32 @@ def swap_side(src, keep=(0, 1, 5), sticks=(2, 3, 4)):
     p.convert("RGB").save(OUT / "ref_swap_side.png")
 
 
+def pass_ref():
+    """The pose to copy for the far-leg pass: side_try2's pass (figure 1) on blue, matched to side_try9's figure (its
+    height, its standing boot's heel, its floor line), so the two can be compared at a glance."""
+    import sys
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_walk_v3 as B
+    try9 = np.asarray(Image.open(OUT / "side_try9.png").convert("RGB"))
+    t9 = B.figure(B.key(try9))
+    a9 = B.key(try9)[..., 3] > 128
+    ys, xs = np.nonzero(a9)
+    top9, bot9 = ys.min(), ys.max()
+    heel9 = xs[ys >= bot9 - 5].min()                    # the standing boot's heel on the floor line
+    fig = B.figures(B.key(str(OUT / "side_try2.png")))[1]
+    im = Image.fromarray(fig, "RGBA")
+    k = t9.shape[0] / im.height
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    a = np.asarray(im)[..., 3] > 128
+    ys, xs = np.nonzero(a)
+    heel = xs[ys >= ys.max() - 5].min()
+    out = Image.new("RGBA", (try9.shape[1], try9.shape[0]), BLUE)
+    out.alpha_composite(im, (int(heel9 - heel), int(bot9 - ys.max())))
+    out.convert("RGB").save(OUT / "ref_pass_pose.png")
+    print(OUT / "ref_pass_pose.png", out.size, f"figure {top9}-{bot9}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    pass_ref() if "--pass" in sys.argv else main()

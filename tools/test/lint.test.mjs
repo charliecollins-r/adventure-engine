@@ -319,3 +319,40 @@ test('look range: quiet until used; then a small detail with no range, a big thi
   assert.equal(ignored.length, 1);
   assert.match(ignored[0], /ignores look_range on door \(an exit\), dial \(shown only in views that don't walk\)/);
 });
+
+test('characters: a line about a character that uses a forbidden phrase warns; opt-in, and other characters are free', async () => {
+  const ch = await import('../lint/characters.mjs');
+  const sc = clone(BASE);
+  const say = (text, extra = {}) => ({ type: 'message', text, ...extra });
+  sc.views[0].objects.push('cage', 'v6_keth', 'statue');
+  sc.objects.push(
+    obj('cage', [{ verb: 'look', when: [], then: [say('Four hands grip the bars.')] }], { name: 'Caged Creature' }),
+    obj('v6_keth', [{ verb: 'hand', when: [], then: [say('It clasps my hand in two of its four.')] }], { description: 'The four-armed prisoner.' }),
+    obj('statue', [{ verb: 'look', when: [], then: [say('A four-armed god in stone.'), say('The Keth-Vari, FOUR-ARMED, waves.')] }]));
+  assert.deepEqual(ch.check(sc), []);   // quiet until declared
+  sc.metadata.lint = { characters: { keth: { names: ['Keth-Vari'], objects: ['cage'], forbid: ['four-armed', 'four hands', 'of its four'] } } };
+  const ws = ch.check(sc);
+  assert.ok(has(ws, /"four-armed".*v6_keth description/));
+  assert.ok(has(ws, /"four-armed".*statue \[look\]: "The Keth-Vari, FOUR-ARMED/));   // named in the line, any case
+  assert.ok(!has(ws, /A four-armed god/));                                          // another character
+  assert.ok(has(ws, /"four hands".*cage \[look\]/));                                 // on its listed object
+  assert.ok(has(ws, /"of its four".*v6_keth \[hand\]/));                             // on the object its id names
+});
+
+test('face size: a tiny face warns unless every line of its character has a portrait', async () => {
+  const fs = await import('../lint/face-size.mjs');
+  const sc = clone(BASE);
+  const sprite = { file: 'sprites/face.png', frame_width: 5, frame_height: 47, scale: 2 };
+  const line = (portrait) => ({ type: 'message', text: 'Lights out.', speaker: 'Sgt. Kroll', ...(portrait ? { portrait: { image: 'p.png', name: 'Sgt. Kroll' } } : {}) });
+  sc.views[0].objects.push('kroll_face', 'big_face');
+  sc.objects.push(obj('kroll_face', [{ verb: 'talk', when: [], then: [line(true), line(false)] }], { name: 'Kroll', sprite }),
+    obj('big_face', [], { name: 'Moon face', sprite: { ...sprite, frame_width: 20, frame_height: 20 } }));
+  let ws = fs.check(sc);
+  assert.ok(has(ws, /kroll_face \(Kroll\) is a face 10x94 units.*1 of their lines have no portrait/));
+  assert.ok(!has(ws, /big_face/));   // 40x40: readable
+  sc.objects.find((o) => o.id === 'kroll_face').interactions[0].then = [line(true)];
+  assert.deepEqual(fs.check(sc), []);   // the portrait says who it is
+  sc.objects.find((o) => o.id === 'kroll_face').interactions[0].then = [];
+  assert.ok(has(fs.check(sc), /no line of theirs has a portrait/));
+  assert.deepEqual(fs.check(sc, { prefix: 'yard' }), []);   // out of the --views scope
+});

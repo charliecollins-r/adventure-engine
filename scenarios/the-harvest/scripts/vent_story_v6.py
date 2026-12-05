@@ -323,15 +323,15 @@ def build(s, O, V, G, vid, links, exit_obj, msg, flag, is_, not_, over, obj, it,
                                                 "Warden is felt. Walk with the wind, freeze in the still, use the pillar and alcove shadows. You "
                                                 "start again from the ledge.")]})
     # the Keth-Vari in the dwellings (ally), or seen once on a far perch (indifferent); the enemy has left false marks
-    add(obj('v6_keth', 'The Keth-Vari', 'The four-armed prisoner from upstairs, perched on a rib.', (800, 470, 90, 80),
+    add(obj('v6_keth', 'The Keth-Vari', 'The long-limbed prisoner from upstairs, perched on a rib.', (800, 470, 90, 80),
             [it('look', [msg('The Keth-Vari, perched among the honeycomb homes, as at ease here as anywhere.'),
                          tele('Wall-mothers. They took me in. They will take you in too, if you are polite.')]),
              it('talk', [tele('You came down after all.'),
-                         msg('Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court.'),
+                         msg('Long hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court.'),
                          tele('She wants three things. Speak her way. Give up the Choir\'s mark. A promise.'),
                          msg('It taps my tag.'), tele('That, first.'),
                          flag('keth_marks'), {'type': 'add_score', 'points': 2, 'id': 'v6_keth_marks'}]),
-             it('hand', [msg('It clasps my hand in two of its four.'), tele('Go on. They are watching you.')])],
+             it('hand', [msg('It clasps my hand in both of its long ones.'), tele('Go on. They are watching you.')])],
             visible=True, walk_to={'x': 820, 'y': 660}), vid(warren[2]))
     s['events'].append({'id': 'v6_keth_show', 'one_shot': False, 'trigger': {'type': 'view_is', 'view': vid(warren[2])},
                         'effects': [{'type': 'conditional_effect', 'when': [is_('keth_path', 'ally')], 'then': [{'type': 'show_object', 'object': 'v6_keth'}],

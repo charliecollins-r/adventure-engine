@@ -3,7 +3,8 @@
 One shared step for every scenario (it replaces each showcase's own installer):
 
     takes (raw files, one take per line, kept untouched in audio/voice/source/)
-      -> trim the silence at both ends, master to -16 LUFS under a limiter        install()
+      -> trim the silence at both ends, master to -16 LUFS under a limiter,      install()
+         re-measured until within ±0.5 LU (level())
       -> audio/voice/<clip>.mp3, plus audio/voice/voices.json (exact text -> clip)
       -> the generator puts `voice` on every message whose text matches        attach()
 
@@ -58,24 +59,40 @@ def lufs(path):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1])
 
 
-def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0, end=None):
+TOLERANCE = 0.5   # LU: a mastered clip lands within this of its target, or level() says so
+
+
+def level(src, dst, target=-16.0, tol=TOLERANCE, tries=6, limit=0.84, bitrate="128k", log=None):
+    """Level the (trimmed, mono 44.1 kHz) file `src` to `target` LUFS under a limiter (`limit` linear: 0.84 is about
+    -1.5 dBTP) into `dst`: measure, gain, limit, encode, then MEASURE THE RESULT and re-gain until it is within
+    `tol` LU of the target (the limiter and the encoder each shave a little, most on short or peaky takes: one pass
+    left clips up to 2 LU under). At most `tries` passes. Returns the measured loudness of `dst`; if it never got
+    within `tol` (a take so peaky the limiter eats every gain), `log` (default: print) says so."""
+    gain = target - lufs(src)
+    got = None
+    for _ in range(tries):
+        _ff("-i", src, "-af", f"volume={gain:.2f}dB,alimiter=limit={limit}:level=false", "-ar", "44100",
+            "-ac", "1", "-b:a", bitrate, dst)
+        got = lufs(dst)
+        if abs(got - target) <= tol:
+            return got
+        gain += target - got
+    (log or print)(f"{os.path.basename(dst)}: {got:.1f} LUFS after {tries} passes, not within {tol} of {target} "
+                   "(the limiter holds it down: a quieter, less peaky take, or a lower limiter ceiling)")
+    return got
+
+
+def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0, end=None, tol=TOLERANCE):
     """Skip the first `start` seconds (a spoken performance cue to cut), stop at `end` seconds into `src` (optional), trim (optional), apply extra ffmpeg filters `fx` (optional), and level `src` to `target` LUFS with a
-    -1.5 dBTP-ish limiter, mono 44.1 kHz, written to `dst`. Returns the measured loudness of `dst`."""
+    -1.5 dBTP-ish limiter, mono 44.1 kHz, written to `dst`, re-measured until within `tol` LU (level()). Returns the
+    measured loudness of `dst`."""
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "a.wav")
         chain = [TRIM] if trim else []
         if fx:
             chain.append(fx)
         _ff(*(["-ss", f"{start:.3f}"] if start else []), *(["-to", f"{end:.3f}"] if end else []), "-i", src, *(["-af", ",".join(chain)] if chain else []), "-ar", "44100", "-ac", "1", wav)
-        gain = target - lufs(wav)
-        for _ in range(3):   # the limiter shaves a little loudness: measure again and make up for it
-            _ff("-i", wav, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=false", "-ar", "44100",
-                "-ac", "1", "-b:a", bitrate, dst)
-            got = lufs(dst)
-            if abs(got - target) <= 0.4:
-                break
-            gain += target - got
-    return got
+        return level(wav, dst, target, tol=tol, bitrate=bitrate)
 
 
 def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file="voices.json", log=print):
@@ -285,10 +302,20 @@ def _lines(node, out):
     return out
 
 
+def _head_of(text, recorded):
+    """The clip says the line's first words exactly (a win card's first sentence voiced, the rest read): not reworded."""
+    return isinstance(text, str) and any(text.startswith(r.rstrip()) and len(r.strip()) >= 12 for r in recorded)
+
+
+def stale(scenario, voices):
+    """The texts of lines whose `voice` is a clip recorded for other words (report()'s "reworded"): they need a new take."""
+    return [r["text"] for r in report(scenario, voices)["reworded"]]
+
+
 def report(scenario, voices):
     """What is voiced. `voices` is the text -> clip map (audio/voice/voices.json). Returns a dict:
     voiced / unvoiced (line counts), reworded (lines whose `voice` is a clip recorded for other words: they say the
-    old words), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
+    old words; a clip that says the line's first words exactly is a voiced head, not reworded), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
     Missing files are the validator's job."""
     by_clip = {}
     for text, clip in voices.items():
@@ -300,7 +327,7 @@ def report(scenario, voices):
         if clip:
             voiced += 1
             used.add(clip)
-            if clip in by_clip and text not in by_clip[clip]:
+            if clip in by_clip and text not in by_clip[clip] and not _head_of(text, by_clip[clip]):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:
             unvoiced += 1

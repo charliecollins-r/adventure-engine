@@ -31,6 +31,7 @@ export const KINDS = {
   item: 'Item', combination: 'Combination',
   character: 'CharacterConfig', sprite_set: 'SpriteSet',
   patrol: 'Patrol', patrol_stop: 'PatrolStop',
+  particle_emitter: 'ParticleEmitter',
 };
 
 /** Keys a tool (not the engine) reads: the validator, the packer, the generators. Documented in SCENARIO_SCHEMA. */

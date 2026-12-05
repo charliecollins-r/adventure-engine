@@ -598,7 +598,8 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed"
         },
         {
           "title": "Shared day-loop helper (or schema) in place of a 2,000-line hand generator",
@@ -612,7 +613,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: advkit.scenario.day_loop() returns the flags, the bunk's clock-moving interactions, per-room gates and the status chip (DayLoop.bunk/gates/status_entries, tested); Isolation's generator declares its loop with DayLoop and scenario.json is byte-identical. Its bunk stays its own (a dialogue, the forced shower, the dummy)."
         },
         {
           "title": "Showcase gate: art grid and loudness must block, and voices are mastered on install",
@@ -626,7 +629,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: --showcase runs check-pixel-art.py and audio.py --check as errors; advkit.voice.level masters, re-measures and re-gains to within 0.5 LU (install_voice.py uses it); the voices and cough_pipe are on the table. The marsh painting stays an owner re-prompt (it fails the gate, as it should)."
         },
         {
           "title": "Show one hero at a time, enforced by the engine and checked in play",
@@ -640,7 +645,8 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed"
         },
         {
           "title": "Lint the readability of characters who speak",
@@ -654,7 +660,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: speaker-portraits.mjs (portraits on some lines only: Ruiz, CO, Tank warn), face-size.mjs (a face under about 24 units warns unless every line of its character has a portrait), and the ART_GUIDE rule."
         },
         {
           "title": "A helper for idle life in still rooms",
@@ -668,7 +676,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: advkit.sprites.idle_loop(kind, ...) (drip, motes/dust, orbit/moth, steam, glow, passing_shadow, pulse, flicker; tested); scripts/build_idle_life.py only places them and all six sheets rebuild byte-identical."
         }
       ]
     }

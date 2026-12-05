@@ -20,11 +20,11 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`); a day loop (`DayLoop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`pulse`, `flicker`, `drip`, `motes`, `idle_sheet`) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
-| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines into one batch of takes, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards |
+| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
@@ -121,6 +121,25 @@ setting["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knoc
 does whichever comes next, `cycle()` lists every (slot, day) the loop visits. The soft-lock property it keeps (and its
 test proves): from any point, every slot-and-day gate opens again within one cycle, provided every slot has a way on
 and nothing else writes the two flags.
+
+The pieces a generator wires, each tested: `bunk(verb="hand", lines={slot: effects}, stage=fn)` gives the
+clock-moving interactions, one per slot (the last sleeps; `stage` wraps the move: lie down, fade to black);
+`gates({room: (slot, day)})` gives each room's conditions; `status_entries(slots, extra=, tomorrow=, fallback=)` gives
+one block of status-chip entries in an order you can splice between your own (Isolation puts its chow entries between
+the morning and the evening ones); `wake_order=("time", "daily", "rotate")` orders the wake's first effects. Or all
+in one call:
+
+```python
+day = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
+               gates={"yard": ("morning", "yard"), "showers": ("morning", "showers"), "chow_hall": "evening"},
+               bunk={"stage": fall_asleep}, hud={"tomorrow_from": "evening"})
+# day["loop"], day["flags"], day["bunk"], day["gates"]["yard"], day["hud"]
+```
+
+Isolation declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
+`LIGHTS_OUT`, the initial flags and the status chip's day plan), with a byte-identical `scenario.json`. Its bunk stays
+its own (a dialogue with a choice, the forced shower day, the dummy), so it uses `when()`, `to()` and `sleep()` rather
+than `bunk()`.
 
 ### The cue pass: sounds in one table
 
@@ -238,10 +257,16 @@ glow = S.pulse(room, (276, 150, 376, 230), frames=8, amount=0.25)       # a pain
 tube = S.flicker(room, (224, 4, 258, 30), pattern=S.FLICKER)            # a stuttering tube: one frame per letter
 drop = S.drip(146, colour=S.room_colour(painting, (250, 210, 262, 218)))  # swell, fall, splash: one-pixel art
 dust = S.motes((44, 60), count=7, seed=1)                                # specks turning in a shaft of light
+moth = S.idle_loop("moth", (50, 34), centre=(25, 17), radius=(21, 13))  # a moth round a lamp, wings beating
+puff = S.idle_loop("steam", (104, 130), [(28, 0.0), (62, 0.33)])          # dithered puffs rising and thinning
+warm = S.idle_loop("glow", (100, 80), colour=(255, 120, 40))              # a light breathing on the floor
+boots = S.idle_loop("footsteps_past", crop, lit, frames=24, walk=6)       # a lit door gap, boots going past
 spr, (x, y) = S.idle_sheet(glow, "sprites/chase_glow.png", (276, 150), room_size, frame_rate=6, pass_through=True)
 ```
 `idle_sheet` saves the row and returns the object `sprite` block (scale = 960 / painting width) and its position
-(the box's bottom-centre, 960x720); give the object `prop(id, name, x, y, spr)`.
+(the box's bottom-centre, 960x720); give the object `prop(id, name, x, y, spr)`. `idle_loop(kind, ...)` calls any of
+them by name (`IDLE_KINDS`: pulse, flicker, drip, motes/dust, orbit/moth, steam/smoke, glow,
+passing_shadow/footsteps_past). Isolation's `scripts/build_idle_life.py` makes all six of its loops this way.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
 `build_scenario.py`.
@@ -331,10 +356,12 @@ line's exact text as the game shows it (no acting cues):
 ```
 
 `python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each
-take to -16 LUFS under a limiter (measure, gain, limit: never one-pass loudnorm), writes `audio/voice/<clip>.mp3` and
+take to -16 LUFS under a limiter (measure, gain, limit, then measure the result and re-gain until it is within
+±0.5 LU: `voice.level`, which says so if a peaky take never gets there; never one-pass loudnorm), writes `audio/voice/<clip>.mp3` and
 merges `audio/voice/voices.json` (exact text → clip). Installed clips are left alone unless `--force`; optional
 `start` cuts a spoken cue off the head, `fx` adds ffmpeg filters (a voice through a door). In Python:
-`voice.install(takes)`, `voice.master(src, dst, target=-16)`, `voice.lufs(path)`.
+`voice.install(takes)`, `voice.master(src, dst, target=-16)`, `voice.level(wav, dst, target, tol=0.5)`,
+`voice.lufs(path)`, `voice.stale(scenario, voices)` (the reworded lines' texts).
 
 **2. Attach by exact text** in the generator, after the JSON is built:
 

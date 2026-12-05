@@ -85,6 +85,8 @@ const page = (g) => g.p.evaluate(() => document.body.innerText);
   if (!/ticking up from the Stasis Hold/.test(await page(g))) fail('no corridor warning'); else ok('corridor warning');
   await L.dismiss(g);
   await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_processing_lab');
+  // he walks to the door first: be through it before the clock jumps (on a busy machine the walk starts late)
+  await g.p.waitForFunction(() => window.__engine.currentViewId === 'act1_processing_lab', null, { timeout: 30000 }).catch(() => {});
   await setClock(g, 71);
   await g.p.waitForTimeout(1500);
   const v = await g.p.evaluate(() => window.__engine.currentViewId);

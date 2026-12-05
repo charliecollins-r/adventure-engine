@@ -21,9 +21,9 @@ Pillow (SciPy for advkit, OpenCV for `advkit.floors`), and ffmpeg for anything t
 
 | Tool | What it does | Usual command |
 | --- | --- | --- |
-| `new-scenario.mjs` | Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry; `--generated` scaffolds a showcase generator where Tilly ended: `build_scenario.py` on advkit (`LINE`, `THEN`, a score `check_score` proves, `check_views`, voices attached by text, stand-in sounds wired in), `make.py` (art, audio, scenario, check, check --strict with the scripts-README check, prove, runbook, play, pack), `runbook.json` (the first ask: the room's painting), `voice_takes.json`, `pack.json`, and a route and tour (with expects) that validate and win `play.cjs` | `node tools/new-scenario.mjs <id> --title "My Adventure" [--generated]` |
-| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers (with Tilly's showcase conventions and a `DayLoop`), the sprite pipeline (talking mouths `blend_mouths`/`mouths_onto`, idle life `pulse`/`flicker`/`drip`/`motes`), pixel-art grid reading (`pixgrid`), floor masks from a painting and floors from a mask (`floors`), voices (`voice`), covers drawn as played (`cover.room_as_played`, `collage`), the owner's runbook (`runbook`); see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
-| `advkit/runbook.py` | The owner's art and voice runbook from one declaration: every mask and true-size reference made fresh, done steps dropped, unvoiced lines gathered into one batch of takes; `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, one Copy-ready prompt per step) and dashboard cards | `python3 tools/advkit/runbook.py scripts/runbook.json --md RUNBOOK.md --html out.html --cards cards.json` (a showcase's `make.py runbook`) |
+| `new-scenario.mjs` | Scaffolds `scenarios/<id>/` with a winnable one-room adventure, `design.md` and the manifest entry; `--template showcase` (or `--generated`) scaffolds a showcase generator where Tilly ended: `build_scenario.py` on advkit (`LINE`, `THEN`, a score `check_score` proves, `check_views`, voices attached by text, stand-in sounds wired in), `make.py` (art, audio, scenario, check, check --strict with the scripts-README check, prove, runbook, play, pack), `runbook.json` (the first ask: the room's painting), `voice_takes.json`, `pack.json`, and a route and tour (with expects) that validate and win `play.cjs` | `node tools/new-scenario.mjs <id> --title "My Adventure" [--template showcase]` |
+| `advkit/` | The shared, tested Python build kit for scenario scripts: JSON helpers (with Tilly's showcase conventions and a day loop, `DayLoop`/`day_loop`), the sprite pipeline (talking mouths `blend_mouths`/`mouths_onto`, idle life `idle_loop(kind)`: `pulse`/`flicker`/`drip`/`motes`/`orbit`/`steam`/`glow`/`passing_shadow`), pixel-art grid reading (`pixgrid`), floor masks from a painting and floors from a mask (`floors`), voices (`voice`), covers drawn as played (`cover.room_as_played`, `collage`), the owner's runbook (`runbook`); see `advkit/README.md`. Tests: `python3 -m pytest tools/advkit` | `from advkit.scenario import *` in `scenarios/<id>/scripts/build_scenario.py` |
+| `advkit/runbook.py` | The owner's art and voice runbook from one declaration: every mask and true-size reference made fresh, done steps dropped, unvoiced and reworded lines (`voice.py --report`) gathered into one batch of takes with cues; `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, one Copy-ready prompt per step) and dashboard cards | `python3 tools/advkit/runbook.py scripts/runbook.json --md RUNBOOK.md --html out.html --cards cards.json` (a showcase's `make.py runbook`) |
 | `pack-scenario.mjs` | Packs a scenario into an adventure package (`packages/<id>.zip`): scenario.json, every file it uses, design.md and credits; validator-gated, PNG copies shrunk without changing a pixel, size budget. A scenario keeps its packing options in `<scenario>/pack.json` (`{"args": ["--compact-audio", ...]}`, added after the command line's, which win; never packed); `--no-pack-json` ignores it | `node tools/pack-scenario.mjs scenarios/<id>` |
 | `optimize-png.py` | The PNG shrinker `pack-scenario.mjs` runs on the packed copies (never on the repo's files) | run by `pack-scenario.mjs` |
 | `scenario-files.mjs` | Library: which files a scenario references or leaves unused (shared by the packer and the validator) | imported, not run |
@@ -55,25 +55,14 @@ See [docs/ART_GUIDE.md](../docs/ART_GUIDE.md) for prompts, sizing and placement.
 | `generate-intro-speech.mjs` | Voices unvoiced `setting.intro_scenes` lines with ElevenLabs (API key) and writes the paths back | `node tools/generate-intro-speech.mjs scenarios/<id> --voice <voice_id> --dry-run` |
 
 The agent guide, `.claude/skills/scenario-builder/SKILL.md` → Sound and Voices, describes the method. Isolation's
-`scripts/install_voice.py` and The Harvest's installers predate `advkit.voice`.
+`scripts/install_voice.py` (multi-part lines and the pipe effect) and The Harvest's installers predate
+`advkit.voice`; Isolation's masters through `advkit.voice.level` (re-measured until within ±0.5 LU).
 
-## Migration note: Isolation onto `advkit.scenario.DayLoop`
+## Isolation's day loop is on `advkit.scenario.DayLoop`
 
-`DayLoop` is Isolation's day loop (`scenarios/isolation/scripts/build_scenario.py`, section 1) declared once and
-tested. Isolation still wires it by hand; to adopt it, without changing what the game does:
-
-1. Declare `day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"), daily={"went_out":
-   "false", "cover": "false", "ate_chow": "false"}, on_wake=[...], labels=..., day_labels={"yard": "Yard day",
-   "showers": "Shower day"})`. The flag names (`time`, `sched`) are the defaults, so saves and the soft-lock
-   milestones keep working.
-2. Replace the conditions `MORNING`, `EVENING`, `NIGHT`, `YARD_DAY`, `SHOWER_DAY` with `day.when("morning")`,
-   `day.when("morning", "yard")` and so on (each returns a list: splice it into `when`).
-3. `WAKE`'s first lines (`SF("time", "morning")`, the daily flags, the `sched` flip) become `day.sleep(...)`, with
-   the rest of `WAKE` (the grille, the tray, `VIEW("cell")`, the shakedown and the morning lines) as its `on_wake`
-   effects and extra lines, in the same order. `TO_EVENING` and `LIGHTS_OUT` start with `day.to("evening")` and
-   `day.to("night")`; their other effects stay as they are.
-4. The status chip: `day.status_line(extra=[([NF("went_out")], "knock to go out")], tomorrow_from="evening",
-   tomorrow_labels={"yard": "yard", "showers": "showers"}, goals=GOALS)` replaces the hand list and the GOALS expansion at the end; keep the chow entries and the
-   `escaped` entry in front of it (`[*chow, *day.status_line(...)]`).
-5. Prove it is the same game: `make.py scenario`, then diff the old and new `scenario.json` (only effect order inside
-   the wake may move), `make.py check --strict`, the `play` route, and `make.py prove` (same verdicts per milestone).
+Isolation's generator declares its loop once (`DAY` in `scenarios/isolation/scripts/build_scenario.py`): the
+`MORNING`…`SHOWER_DAY` conditions are `DAY.when(...)`, `WAKE` is `DAY.sleep(...)` (`wake_order=("time", "daily",
+"rotate")` keeps its effect order), `TO_EVENING` and `LIGHTS_OUT` start with `DAY.to(...)`, the initial flags come from
+`DAY.flags()` and the status chip's day plan from `DAY.status_entries(...)`, and `scenario.json` is byte-identical
+(`make.py check --strict`). The bunk stays Isolation's own (a dialogue with a choice, the forced shower day, the
+dummy); a simpler game takes `DayLoop.bunk()` or all of it from `day_loop()` (advkit/README.md → A day loop).

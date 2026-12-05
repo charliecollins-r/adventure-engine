@@ -5,7 +5,8 @@
 // one by design: name them in metadata.lint.no_portrait (e.g. ["Gus"]). Warnings only.
 import { deep } from './util.mjs';
 
-export function check(s) {
+/** Every speaker's lines: { lines: Map(speaker -> { with, without, where }), anyPortrait }. */
+export function speakerLines(s) {
   const lines = new Map();   // speaker -> { with, without, where }
   let anyPortrait = false;
   const visit = (list, where) => {
@@ -24,6 +25,11 @@ export function check(s) {
   for (const v of s.views || []) visit(v.on_enter, `${v.id} › on_enter`);
   for (const ph of s.phases || []) visit(ph.on_enter, `phase ${ph.id}`);
   for (const p of s.patrols || []) visit(p.on_caught, `patrol ${p.id}`);
+  return { lines, anyPortrait };
+}
+
+export function check(s) {
+  const { lines, anyPortrait } = speakerLines(s);
   if (!anyPortrait) return [];
   const exempt = new Set(s.metadata?.lint?.no_portrait || []);
   const withOne = [...lines].filter(([, r]) => r.with > 0).map(([n]) => n);

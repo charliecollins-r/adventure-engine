@@ -7,6 +7,7 @@ try:
 except ImportError:
     import _path  # noqa: F401
 from advkit import runbook as R
+from advkit import voice
 from advkit.scenario import M, I, obj, H
 
 
@@ -106,6 +107,19 @@ class Runbook(unittest.TestCase):
         scn = {"objects": [{"interactions": [I("look", M("Hello there friend.")), I("hand", M("Hello there friend!"))]}]}
         lines = R.unvoiced_lines(scn, voices={})
         self.assertEqual([l["clip"] for l in lines], ["hello_there_friend", "hello_there_friend_2"])
+
+
+    def test_reworded_lines_join_the_batch(self):
+        # voice.py --report folded in: a line whose clip was recorded for other words needs a new take too
+        scn = {"objects": [{"interactions": [
+            I("look", M("The new words.", voice="audio/voice/a.mp3")),
+            I("hand", M("Kept as recorded.", voice="audio/voice/b.mp3")),
+            I("talk", M("Cocoa time! Down the stairs. And the rest is read.", voice="audio/voice/c.mp3"))]}]}
+        voices = {"The old words.": "audio/voice/a.mp3", "Kept as recorded.": "audio/voice/b.mp3",
+                  "Cocoa time! Down the stairs.": "audio/voice/c.mp3"}
+        self.assertEqual([l["text"] for l in R.unvoiced_lines(scn, voices=voices)], ["The new words."])
+        self.assertEqual(R.unvoiced_lines(scn, voices=voices, reworded=False), [])
+        self.assertEqual(voice.stale(scn, voices), ["The new words."])   # a voiced head (c) is not reworded
 
 
 if __name__ == "__main__":

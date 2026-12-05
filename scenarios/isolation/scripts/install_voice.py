@@ -10,10 +10,13 @@ A part may take only `start`..`end` seconds of its take (when a line that held t
 Per part: silence trimmed from both ends; Preacher's pipe parts (voice `preacher`; `preacher_yard` is him face to
 face in the yard, left dry) get the pipe treatment (heard up a steel pipe: band-pass
 250-3500 Hz, a 25 ms metallic slap and a little room). Parts are joined with a short pause, mastered to -16 LUFS
-with a -1 dBFS limiter, and written to audio/voice/<id>.mp3. Then audio/voice/voices.json (exact line text -> clip)
+with a -1 dBFS limiter (re-measured until within ±0.5 LU: advkit.voice.level), and written to audio/voice/<id>.mp3. Then audio/voice/voices.json (exact line text -> clip)
 is rewritten; build_scenario.py reads it to put `voice` on every matching message.
 """
-import json, os, re, subprocess, tempfile
+import json, os, re, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit import voice as voicekit  # noqa: E402
 
 VOICE = 'audio/voice'
 TARGET = -16.0
@@ -72,11 +75,10 @@ def main():
                 for p in seq:
                     args += ['-i', p]
                 run(*args, '-filter_complex', ''.join(f'[{i}:a]' for i in range(len(seq))) + f'concat=n={len(seq)}:v=0:a=1', joined)
-            gain = TARGET - lufs(joined)
             clip = f'{VOICE}/{lid}.mp3'
-            for _ in range(2):   # the limiter shaves a little loudness off: measure again and make up for it once
-                run('-i', joined, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ar', '44100', '-b:a', '160k', clip)
-                gain += TARGET - lufs(clip)
+            # measure, gain, limit, then re-measure and re-gain until within ±0.5 LU (advkit.voice.level; the old two
+            # fixed passes left short takes up to 2 LU under the floor)
+            voicekit.level(joined, clip, TARGET, limit=0.89, bitrate='160k')
             voices[line['text']] = clip
             print(f'{lid}: {lufs(clip):.1f} LUFS')
     with open(f'{VOICE}/voices.json', 'w') as f:

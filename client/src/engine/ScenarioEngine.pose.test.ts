@@ -150,6 +150,14 @@ function nightCell(): Scenario {
   } as unknown as Scenario;
 }
 
+/** The night cell with a kneel pose at the bowl (so the kneel is one of his poses) and a play_pose of it. */
+function nightCellKneel(): Scenario {
+  const s = nightCell() as unknown as { views: { objects: string[] }[]; objects: unknown[] };
+  s.views[0].objects.push('bowl');
+  s.objects.push(obj('bowl', [{ verb: 'talk', when: [], then: [{ type: 'play_pose', object: 'kneel', seconds: 1 }] }]));
+  return s as unknown as Scenario;
+}
+
 describe('one hero on screen at a time', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
@@ -177,6 +185,47 @@ describe('one hero on screen at a time', () => {
     vi.advanceTimersByTime(2000);
     expect(e.getHeroPosesShown()).toEqual([]);
     expect(e.isHiding()).toBe(false);
+  });
+
+  /** Heroes drawn: the character unless he hides (the UI's rule), plus every pose of his that shows. */
+  const heroes = (e: ScenarioEngine) => (e.isHiding() ? 0 : 1) + e.getHeroPosesShown().length;
+
+  it('pose -> show_dialogue -> pose: exactly one hero at every point', () => {
+    const e = new ScenarioEngine(nightCellKneel());
+    expect(heroes(e)).toBe(1);
+    e.runEffects([{ type: 'play_pose', object: 'sawing', seconds: 5 }]);
+    expect(e.getHeroPosesShown()).toEqual(['sawing']);
+    expect(heroes(e)).toBe(1);
+    // a dialogue opens over the pose (the kneel at the bowl stays while he talks): still one hero
+    e.runEffects([{ type: 'show_dialogue', prompt: 'Go on, son.', choices: [{ label: 'Bye.', then: [] }] }]);
+    expect(e.getDialogue()).not.toBeNull();
+    expect(heroes(e)).toBe(1);
+    // a second pose while the first is still running: the first is put away
+    e.runEffects([{ type: 'start_hiding', object: 'lie' }]);
+    expect(e.getHeroPosesShown()).toEqual(['lie']);
+    expect(heroes(e)).toBe(1);
+    e.runEffects([{ type: 'play_pose', object: 'kneel', seconds: 1 }]);
+    expect(e.getHeroPosesShown()).toEqual(['kneel']);
+    expect(heroes(e)).toBe(1);
+    vi.advanceTimersByTime(6000);                    // both timers run out: he stands, no pose left behind
+    expect(e.getHeroPosesShown()).toEqual([]);
+    expect(heroes(e)).toBe(1);
+  });
+
+  it('a bare show_object of a pose takes his place until it is hidden, so he is never drawn beside it', () => {
+    const e = new ScenarioEngine(nightCellKneel());
+    e.runEffects([{ type: 'show_object', object: 'kneel' }]);
+    expect(e.isHiding()).toBe(true);
+    expect(heroes(e)).toBe(1);
+    e.runEffects([{ type: 'show_object', object: 'lie' }]);    // another pose replaces it
+    expect(e.getHeroPosesShown()).toEqual(['lie']);
+    expect(heroes(e)).toBe(1);
+    e.runEffects([{ type: 'hide_object', object: 'lie' }]);
+    expect(e.isHiding()).toBe(false);
+    expect(heroes(e)).toBe(1);
+    // a real hiding is not ended by hiding its pose (he stays out of sight), as before
+    e.runEffects([{ type: 'start_hiding', object: 'lie' }, { type: 'hide_object', object: 'lie' }]);
+    expect(e.isHiding()).toBe(true);
   });
 
   it('a pose that keeps the hero drawn (hide_player: false) is not one of his poses', () => {

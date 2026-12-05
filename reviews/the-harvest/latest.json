@@ -209,7 +209,8 @@
           "needs_owner": false,
           "summary": "Seven Harvest suites broke on one engine change (timed lines wait their turn) because each test waits fixed milliseconds; the fixes added more fixed waits.",
           "where": "client/src/engine/ScenarioEngine.ts; tools/playthrough/common.cjs; scenarios/the-harvest/scripts/playthrough/lib.cjs",
-          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action."
+          "fix": "An engine isBusy() (input locked, a sequence running, lines queued or being said, a cutscene) and a harness L.idle(g, maxMs) that polls it; use it after every action.",
+          "status": "fixed"
         },
         {
           "title": "Prove the wake-up to the scalpel",
@@ -229,7 +230,9 @@
           "needs_owner": false,
           "summary": "The Keth-Vari is long-handed upstairs and four-armed in the Warren; no check notices a character's words drifting between rooms.",
           "where": "tools/lint/ (new module)",
-          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase."
+          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase.",
+          "status": "fixed",
+          "status_note": "Done (Dec 5 2026): tools/lint/characters.mjs with opt-in metadata.lint.characters; The Harvest declares the Keth-Vari's in build_intro_v2.py and the validator now flags the three Warren lines in vent_story_v6.py (v6_keth's description, Talk and Hand)."
         }
       ]
     }

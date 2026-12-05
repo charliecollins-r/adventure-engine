@@ -175,7 +175,7 @@ const AI_GUIDES = [
  * The splash's reveal, in the manner of a late-80s/early-90s adventure title screen (generic techniques only): the
  * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the box's gold
  * double border draws itself round, the title is unveiled left to right behind a glint, the rules grow out and the
- * gems sparkle, the line under it types out, and "Click anywhere to begin" comes in last. Faint scanlines fade away
+ * gems sparkle, the line under it types out, and "Click anywhere to begin" fades in last. Faint scanlines fade away
  * over it (the modern touch). About 3.6 s; a click or key finishes it at once (the next one begins). Silent: no
  * sound may play before the first gesture. prefers-reduced-motion: no reveal at all.
  */
@@ -185,6 +185,7 @@ const SPLASH_CSS = `
 @property --kq-wipe { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
 @keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0) blur(2px); } 45% { filter: brightness(0.22) saturate(0.3) blur(2px); } 100% { filter: brightness(0.45) saturate(0.9) blur(2px); } }
 @keyframes kq-step-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kq-go-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kq-step-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes kq-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes kq-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -213,7 +214,10 @@ const SPLASH_CSS = `
 [data-reveal="playing"] [data-rule="l"] { transform-origin: right; animation: kq-rule-l 0.3s steps(6, end) 2.2s both; }
 [data-reveal="playing"] [data-rule="r"] { transform-origin: center; animation: kq-rule-r 0.3s steps(6, end) 2.2s both; }
 [data-reveal="playing"] [data-gem] { display: inline-block; animation: kq-gem-spark 0.5s ease-out 2.35s both; }
-[data-reveal="playing"] [data-splash-go] { animation: kq-step-in 0.3s steps(3, end) 3.45s both, kq-splash-blink 2.4s ease-in-out 3.9s infinite !important; }
+/* the prompt keeps one clock from the splash's first frame (so the reveal ending never restarts it); a click that
+   finishes the reveal early fades it in at once */
+[data-splash-go] { animation: kq-go-in 1s ease-out 2.6s both, kq-splash-blink 2.4s ease-in-out 5s infinite; }
+[data-skipped] [data-splash-go] { animation: kq-go-in 0.4s ease-out both, kq-splash-blink 2.4s ease-in-out 1.6s infinite; }
 [data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
 [data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 [data-splash-cursor] { color: #f0d27a; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
@@ -252,7 +256,7 @@ function SplashDissolve({ ms = 1300, delay = 100, block = 22 }: { ms?: number; d
 }
 
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
-function Splash({ reveal, leaving, art, onClick }: { reveal: 'playing' | 'done'; leaving: boolean; art: string; onClick: () => void }) {
+function Splash({ reveal, skipped, leaving, art, onClick }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void }) {
   // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
   const [typed, setTyped] = useState(reveal === 'done' ? MENU_SUBTITLE.length : 0);
   useEffect(() => {
@@ -266,7 +270,7 @@ function Splash({ reveal, leaving, art, onClick }: { reveal: 'playing' | 'done';
   }, [reveal]);
   const typing = reveal === 'playing' && typed < MENU_SUBTITLE.length;
   return (
-    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
+    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
       <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art }} />
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
@@ -342,7 +346,7 @@ const styles: Record<string, CSSProperties> = {
     padding: 'clamp(22px, 5vh, 56px) clamp(16px, 4vw, 56px)', background: 'rgba(8,7,5,0.72)', border: '3px double rgba(217,181,74,0.75)', borderRadius: '10px',
     boxShadow: '0 20px 80px rgba(0,0,0,0.7), inset 0 0 60px rgba(217,181,74,0.06)', backdropFilter: 'blur(3px)',
   },
-  splashGo: { marginTop: 'clamp(4px, 1vh, 12px)', fontFamily: MONO, fontSize: 'clamp(11px, 1vw, 14px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', animation: 'kq-splash-blink 2.4s ease-in-out infinite' },
+  splashGo: { marginTop: 'clamp(4px, 1vh, 12px)', fontFamily: MONO, fontSize: 'clamp(11px, 1vw, 14px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a' },
   // a door opened: its painting fills the screen, with the page over it
   page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
   // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
@@ -621,17 +625,19 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // the reveal plays each time the splash shows (the first load, and after Exit); a click or key during it finishes
   // it at once, and the next one begins (so a click never lands on a half-drawn screen)
   const [reveal, setReveal] = useState<'playing' | 'done'>(() => (reducedMotion() ? 'done' : 'playing'));
+  const [skipped, setSkipped] = useState(false);   // the reveal was finished early by a click or key
   const [doorsIn, setDoorsIn] = useState(false);
   useEffect(() => {
     if (splash !== 'on') return;
     if (reducedMotion()) { setReveal('done'); return; }
     setReveal('playing');
+    setSkipped(false);
     const t = window.setTimeout(() => setReveal('done'), REVEAL_MS);
     return () => clearTimeout(t);
   }, [splash]);
   const leaveSplash = () => {
     if (splash !== 'on') return;
-    if (reveal === 'playing') { setReveal('done'); return; }
+    if (reveal === 'playing') { setReveal('done'); setSkipped(true); return; }
     playUiSound('begin');   // the first click or key after the reveal: the menu's first sound
     splashSeen = true;
     // the splash steps down to black, then the doors step up out of it (a palette fade, both ways)
@@ -753,7 +759,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         {featured?.credits && <div data-credits style={styles.credits}>{featured.title}: {featured.credits}</div>}
       </div>
 
-      {splash !== 'gone' && <Splash reveal={reveal} leaving={splash === 'leaving'} art={bg(ART.community)} onClick={leaveSplash} />}
+      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.community)} onClick={leaveSplash} />}
 
       {section === 'community' && (
         <div data-menu-page="community" data-palette-in style={styles.page} {...dropHandlers}>

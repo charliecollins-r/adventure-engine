@@ -71,7 +71,26 @@
         "n": "123",
         "label": "points to earn"
       }
-    ]
+    ],
+    "lint": {
+      "characters": {
+        "keth": {
+          "names": [
+            "Keth-Vari"
+          ],
+          "objects": [
+            "caged_prisoner"
+          ],
+          "forbid": [
+            "four-armed",
+            "four arms",
+            "four hands",
+            "four-handed",
+            "of its four"
+          ]
+        }
+      }
+    }
   },
   "setting": {
     "dev_skip": [
@@ -1566,7 +1585,7 @@
             },
             "to": {
               "zoom": 1.14,
-              "x": 42,
+              "x": 115,
               "y": 40
             },
             "seconds": 14
@@ -1605,8 +1624,8 @@
               "frames": [
                 0
               ],
-              "scale": 0.148,
-              "at": [482, 505],
+              "scale": 0.144,
+              "at": [555, 488],
               "bob": {
                 "amount": 4,
                 "period": 4.5
@@ -1630,8 +1649,8 @@
               "frames": [
                 1
               ],
-              "scale": 0.148,
-              "at": [482, 505],
+              "scale": 0.144,
+              "at": [555, 488],
               "bob": {
                 "amount": 4,
                 "period": 4.5
@@ -1658,8 +1677,8 @@
               "frames": [
                 1
               ],
-              "scale": 0.148,
-              "at": [482, 510],
+              "scale": 0.144,
+              "at": [555, 493],
               "bob": {
                 "amount": 4,
                 "period": 4
@@ -1798,7 +1817,7 @@
           "camera": {
             "from": {
               "zoom": 1.14,
-              "x": 42,
+              "x": 115,
               "y": 40
             },
             "to": {
@@ -1827,8 +1846,8 @@
               "frames": [
                 1
               ],
-              "scale": 0.148,
-              "at": [482, 510],
+              "scale": 0.144,
+              "at": [555, 493],
               "bob": {
                 "amount": 4,
                 "period": 4
@@ -1989,8 +2008,8 @@
                 2
               ],
               "loop": false,
-              "scale": 0.148,
-              "at": [482, 540],
+              "scale": 0.144,
+              "at": [555, 523],
               "rotate": 8,
               "spin": 22,
               "move": {
@@ -2482,7 +2501,7 @@
     "subtitle_avoid": false
   },
   "character": {
-    "walk_speed": 54,
+    "walk_speed": 160,
     "sprite_sets": {
       "idle": {
         "file": "sprites/character_idle.png",
@@ -2532,16 +2551,16 @@
         "anchors": {
           "head": [
             [
-              [159, 131],
-              [173.5, 130],
-              [167, 131],
-              [182, 130]
+              [169, 131],
+              [171.5, 130],
+              [170, 131],
+              [171.5, 130]
             ],
             [
               [159.5, 126],
               [159, 125],
-              [160, 127],
-              [159.5, 126]
+              [158.8, 126],
+              [158.2, 127]
             ],
             [
               [158, 125],
@@ -2553,7 +2572,7 @@
         },
         "columns": 4,
         "rows": 3,
-        "frame_rate": 5,
+        "frame_rate": 12,
         "directions": [
           "right",
           "down",
@@ -20630,6 +20649,117 @@
           }
         ]
       },
+      "particles": [
+        {
+          "kind": "shooting_star",
+          "region": [
+            [20, 20],
+            [470, 20],
+            [470, 190],
+            [20, 300]
+          ],
+          "first": 15,
+          "every": [6, 12],
+          "angle": 158,
+          "spread": 14,
+          "speed": 460,
+          "length": 150,
+          "size": 2.8,
+          "color": [
+            255,
+            246,
+            228
+          ],
+          "opacity": 0.9
+        },
+        {
+          "kind": "twinkle",
+          "region": [
+            [0, 0],
+            [800, 0],
+            [800, 60],
+            [700, 95],
+            [640, 110],
+            [540, 110],
+            [540, 60],
+            [505, 60],
+            [505, 110],
+            [475, 120],
+            [475, 280],
+            [310, 285],
+            [300, 420],
+            [0, 495]
+          ],
+          "anchor": "bright",
+          "threshold": 105,
+          "count": 14,
+          "size": [1.4, 2.6],
+          "period": [2.5, 5.5],
+          "color": [
+            228,
+            236,
+            255
+          ],
+          "opacity": 0.8
+        },
+        {
+          "kind": "twinkle",
+          "region": [
+            [0, 620],
+            [150, 575],
+            [330, 560],
+            [350, 720],
+            [0, 720]
+          ],
+          "anchor": "bright",
+          "threshold": 140,
+          "count": 10,
+          "size": [1, 1.8],
+          "period": [3, 7],
+          "color": [
+            255,
+            206,
+            130
+          ],
+          "opacity": 0.32
+        },
+        {
+          "kind": "flash",
+          "region": [
+            [330, 575],
+            [470, 545],
+            [490, 720],
+            [345, 720]
+          ],
+          "first": 22,
+          "every": [10, 20],
+          "size": [16, 26],
+          "period": [0.45, 0.7],
+          "color": [
+            214,
+            228,
+            255
+          ],
+          "opacity": 0.3
+        },
+        {
+          "kind": "drift",
+          "layer": "front",
+          "count": 6,
+          "angle": 200,
+          "spread": 20,
+          "speed": 7,
+          "sway": 3,
+          "size": [1.2, 2.4],
+          "period": [10, 16],
+          "color": [
+            220,
+            235,
+            255
+          ],
+          "opacity": 0.2
+        }
+      ],
       "ambient_audio": [
         "intro/audio/v2/breath_loop.mp3",
         "intro/audio/bed_space_ambience.mp3"
@@ -21210,15 +21340,15 @@
       "wearable": {
         "slot": "head",
         "sprite_file": "sprites/helmet_worn.png",
-        "frame_width": 91,
-        "frame_height": 103,
+        "frame_width": 92,
+        "frame_height": 104,
         "anchor": "head",
-        "pivot": [42.8, 13.4],
+        "pivot": [43.2, 13.5],
         "back": {
           "sprite_file": "sprites/helmet_worn_back.png",
-          "frame_width": 87,
+          "frame_width": 88,
           "frame_height": 77,
-          "pivot": [43.5, 4.2]
+          "pivot": [44, 4.3]
         }
       }
     },
@@ -34567,8 +34697,8 @@
         }
       ],
       "walk_to": {
-        "x": 482,
-        "y": 505,
+        "x": 555,
+        "y": 488,
         "facing": "right"
       }
     },
@@ -72444,7 +72574,7 @@
     {
       "id": "v6_keth",
       "name": "The Keth-Vari",
-      "description": "The four-armed prisoner from upstairs, perched on a rib.",
+      "description": "The long-limbed prisoner from upstairs, perched on a rib.",
       "position": {
         "x": 800,
         "y": 470
@@ -72486,7 +72616,7 @@
             },
             {
               "type": "message",
-              "text": "Four hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court."
+              "text": "Long hands scratch the torn half of the Gut onto my map: folds, ducts, a curl for the court."
             },
             {
               "type": "message",
@@ -72520,7 +72650,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It clasps my hand in two of its four."
+              "text": "It clasps my hand in both of its long ones."
             },
             {
               "type": "message",

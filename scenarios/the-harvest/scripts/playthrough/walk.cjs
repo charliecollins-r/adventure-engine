@@ -39,6 +39,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
   for (const v of views) {
     const area = v.walk_area; const r = rng(v.id.length * 7919);
     await L.go(g, v.id); await g.p.waitForTimeout(400); await L.dismiss(g);
+    await L.refreshVp(g);   // the bar above the picture wraps onto more rows in the vents and moves the picture down
     const f0 = await feet(); if (!f0) { fail(`${v.id}: no character`); continue; }
     if (!off) off = { x: f0.x - v.character.x, y: f0.y - v.character.y };
     await L.setVerb(g, 'move');
@@ -69,7 +70,7 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
   const engineFeet = async () => { const f = await feet(); return { x: f.x - off.x, y: f.y - off.y, set: f.set, flip: f.flip, z: f.z, h: f.h }; };
 
   // 1. Hand walks first, message only on arrival
-  await L.go(g, 'act1_security_hub'); await L.dismiss(g); await L.setVerb(g, 'hand');
+  await L.go(g, 'act1_security_hub'); await L.dismiss(g); await L.refreshVp(g); await L.setVerb(g, 'hand');
   { const [x, y] = await at('key_card_drawer'); await g.p.mouse.click(x, y); await g.p.waitForTimeout(150);
     const early = await g.p.evaluate(() => !!document.body.innerText.match(/key card out of the jammed drawer/i) && !!document.body.innerText.includes('click to dismiss'));
     await track(); const m = await L.msg(g); const f = await engineFeet();

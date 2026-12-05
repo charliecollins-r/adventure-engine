@@ -2,7 +2,11 @@ const { chromium } = require('playwright');
 const VERBS = ['look', 'move', 'hand', 'talk'];
 async function start(opts = {}) {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+  // tall enough for the framed layout's whole column: in the vents the bar above the picture wraps onto many rows
+  // (player actions, meters, eight dev skips; in the Purge Core it pushes the picture about 470 px down), and at
+  // 900 px the item tray below it covered the picture's bottom, so a click on a low exit (the Warren ledge's east
+  // duct, the Core's floor vents) landed on the tray or off the page
+  const p = await b.newPage({ viewport: { width: 1400, height: 1400 } });
   p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ERR', m.text()); });
   p.on('pageerror', e => console.log('PAGE ERR', e.message));
   // patrols (scenario.patrols) are off unless a suite asks for them: long suites would get caught
@@ -13,8 +17,18 @@ async function start(opts = {}) {
   return g;
 }
 const sp = (g, x, y) => ({ x: g.vp.x + x, y: g.vp.y + y * 0.75 });
-/** Wait until the character has stopped walking (walking views animate before an action runs). */
-async function settle(g, maxMs = 10000) {
+/** Where the picture is now: the bar above it wraps onto more rows as buttons come and go (the vents' player actions,
+ *  the dev skips), which moves the picture down, so a position read once at the start goes stale and a right-click
+ *  meant for the picture lands on a button (the verb never changes and the next click runs the wrong verb). */
+async function refreshVp(g) {
+  const r = await g.p.evaluate(() => { const v = document.querySelector('[data-game-view]'); if (!v) return null; const b = v.getBoundingClientRect(); return { x: b.x, y: b.y }; });
+  if (r) g.vp = r;
+  return g.vp;
+}
+/** Wait until the character has stopped walking (walking views animate before an action runs). The cap is long: at his
+ *  walk pace (walk_speed 54, the far floor's depth_scale 0.3) crossing the corridor from the lab door to the Security
+ *  Hub's takes about 11 s, and a 10 s cap read the door's line before he got there (alarm.cjs, "no warning (null)"). */
+async function settle(g, maxMs = 30000) {
   const t0 = Date.now(); let still = 0;
   while (Date.now() - t0 < maxMs) {
     const walking = await g.p.evaluate(() => [...document.querySelectorAll('div')].some((d) => /_walk/.test(d.style.backgroundImage)));
@@ -39,6 +53,7 @@ async function dismiss(g) {
 async function setVerb(g, v) {
   await dismiss(g);
   while (g.verb !== v) {
+    await refreshVp(g);
     const pt = sp(g, 950, 10);
     await g.p.mouse.click(pt.x, pt.y, { button: 'right' });
     g.verb = VERBS[(VERBS.indexOf(g.verb) + 1) % 4];
@@ -47,6 +62,7 @@ async function setVerb(g, v) {
 }
 async function act(g, verb, x, y, label) {
   await setVerb(g, verb);
+  await refreshVp(g);
   const pt = sp(g, x, y);
   await g.p.mouse.click(pt.x, pt.y);
   const t = await msg(g);
@@ -72,6 +88,7 @@ async function selectItem(g, name) {
 async function useOn(g, name, x, y, label) {
   await selectItem(g, name);
   await dismiss(g);
+  await refreshVp(g);
   const pt = sp(g, x, y);
   await g.p.mouse.click(pt.x, pt.y);
   const t = await msg(g); g.log.push(`[use ${name} on ${label}] ${t}`); return t;
@@ -93,7 +110,7 @@ async function shotFull(g, name) { await g.p.screenshot({ path: name + '.png' })
  *  animating in the player) instead of a fixed sleep. `lines: false` doesn't wait for the words to be said. */
 const { idle: idlePage } = require('../../../../tools/playthrough/common.cjs');
 async function idle(g, maxMs = 15000, opts = {}) { return idlePage(g.p, { maxMs, ...opts }); }
-module.exports = { start, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
+module.exports = { start, refreshVp, settle, idle, act, useOn, combine, go, shot, shotFull, dismiss, openInv, setVerb, msg, sp };
 module.exports.hint = async (g, label) => {
   await module.exports.dismiss(g);
   await g.p.click('button:text-is("?")');
@@ -157,20 +174,35 @@ async function closeups(g) {
 async function cur(g) { return g.p.evaluate(() => window.__engine.currentViewId); }
 async function flag(g, f) { return g.p.evaluate((f) => window.__engine.getFlags()[f], f); }
 
-/** Click the exit in this view that leads to `view`, after its breathing duct's in-breath if it has one. */
+/** Click the exit in this view that leads to `view`. An exit whose way through hangs on a cycle (a breathing duct's
+ *  in-breath, the gas pipe's lull) is clicked early in the phase that lets him through, so he gets there before it
+ *  turns. It waits until the first of the exit's Move answers that holds is one that leads to `view` (first match wins),
+ *  so a cycle that is off (the gas pipe once he wears the helmet) or another way past is never waited for. */
 async function goTo(g, view) {
-  const info = await g.p.evaluate((view) => {
+  const ready = (view) => {
     const e = window.__engine;
     const targets = (effs, out = []) => { for (const x of effs || []) { if (x.type === 'set_view' && x.view) out.push(x.view); targets(x.then, out); targets(x.else, out); targets(x.effects, out); } return out; };
     const o = e.getVisibleObjects().find((o) => o.interactions.some((x) => x.verb === 'move' && targets(x.then).includes(view)));
     if (!o) return null;
-    const cyc = o.interactions.flatMap((x) => x.when || []).find((c) => c.type === 'cycle_is');
-    return { id: o.id, cycle: cyc ? cyc.cycle : null };
-  }, view);
+    const first = o.interactions.find((x) => x.verb === 'move' && e.conditionsHold(x.when));
+    let go = !!first && targets(first.then).includes(view);
+    // early in the phase: less than 40% of it gone
+    for (const c of (go ? first.when || [] : []).filter((c) => c.type === 'cycle_is')) {
+      const def = e.getScenario().cycles.find((x) => x.id === c.cycle);
+      const period = def.phases.reduce((a, ph) => a + ph.seconds, 0);
+      let u = e.getCycleProgress(c.cycle) * period;
+      for (const ph of def.phases) { if (ph.id === c.phase) { go = go && u < ph.seconds * 0.4; break; } u -= ph.seconds; }
+    }
+    return { id: o.id, go };
+  };
   await closeups(g);
+  const info = await g.p.evaluate(ready, view);
   if (!info) { g.log.push(`[no exit from ${await cur(g)} to ${view}]`); return false; }
-  if (info.cycle) await g.p.waitForFunction((c) => window.__engine.getCyclePhase(c) === 'in' && window.__engine.getCycleProgress(c) < 0.4, info.cycle, { timeout: 20000 });
+  for (let t0 = Date.now(), r = info; !r?.go && Date.now() - t0 < 30000; r = await g.p.evaluate(ready, view)) await g.p.waitForTimeout(100);
   await module.exports.A(g, 'move', info.id);
+  // he walks to the exit first: across a Warren ledge at its slow pace that can take longer than any settle, so wait
+  // for the room to change (or the game to end), not for a time
+  await g.p.waitForFunction((view) => window.__engine.currentViewId === view || window.__engine.isGameOver(), view, { timeout: 60000 }).catch(() => {});
   await module.exports.settle(g);
   await g.p.waitForTimeout(150);
   return (await cur(g)) === view;
@@ -182,7 +214,10 @@ async function answerQueen(g) {
   const panel = await g.p.$('[data-rhythm-widget] > div');
   const b = await panel.boundingBox();
   await g.p.click('[data-rhythm-start]');
-  for (const pattern of setup.phrases) {
+  // A press off the beat (a busy machine can delay one) makes her breathe the phrase again, as it does for a player:
+  // answer that phrase again rather than moving on to the next and falling out of step
+  for (let k = 0, tries = 0; k < setup.phrases.length && tries < 8; tries++) {
+    const pattern = setup.phrases[k];
     await g.p.waitForSelector('[data-rhythm-stage="answer"]', { timeout: 20000 });
     const t0 = Date.now();
     let due = 0;
@@ -194,8 +229,11 @@ async function answerQueen(g) {
       await g.p.waitForTimeout(beat === 'L' ? 480 : 110);
       await g.p.mouse.up();
       due += setup.beatMs * (beat === 'L' ? 2 : 1);
+      if (/wanted a|Off the beat/.test((await g.p.textContent('[data-rhythm-stage]').catch(() => '')) || '')) break;
     }
     await g.p.waitForTimeout(400);
+    const note = (await g.p.textContent('[data-rhythm-stage]').catch(() => '')) || '';
+    if (!/wanted a|Off the beat/.test(note)) k++;
   }
   await g.p.waitForSelector('[data-rhythm-widget]', { state: 'detached', timeout: 8000 });
 }
@@ -234,9 +272,10 @@ module.exports.talkChoose = async (g, id, text, tries = 30) => {
 };
 // Wait for a line that may be queued behind the one being said (timed and sequence lines wait their turn): read the
 // message, and if it isn't the one, wait and look again (dismissing moves the queue on). Returns every line seen.
-module.exports.waitLine = async (g, re, tries = 16) => {
-  const seen = [];
-  for (let i = 0; i < tries; i++) {
+module.exports.waitLine = async (g, re, tries = 16, maxMs = 30000) => {
+  // at least `tries` looks, and on a busy machine (a line's reading time, a walk) keep looking until `maxMs` has passed
+  const seen = []; const t0 = Date.now();
+  for (let i = 0; i < tries || Date.now() - t0 < maxMs; i++) {
     const t = await module.exports.msg(g);
     if (t && !seen.includes(t)) seen.push(t);
     if (re.test(t || '')) return seen.join('\n');

@@ -456,6 +456,51 @@ class IdleLife(unittest.TestCase):
         self.assertTrue(all(np.array_equal(a, b) for a, b in zip(m1, m2)))
         self.assertTrue(all(0 < (f[..., 3] > 0).sum() <= 7 for f in m1))
 
+    def test_motes_by_hand(self):
+        fr = S.motes((20, 20), frames=8, specks=[(10, 10, 2, 2, 0.0, 0)])
+        self.assertEqual(fr[0][..., 3].sum(), 0)        # twinkle offset 0: out on frame 0
+        self.assertEqual(tuple(np.argwhere(fr[2][..., 3])[0]), (12, 10))   # a quarter turn: (10, 10 + 2)
+
+    def test_orbit_circles_and_beats(self):
+        fr = S.orbit((50, 34), (25, 17), (21, 13), frames=12)
+        self.assertEqual(len(fr), 12)
+        self.assertTrue(all((f[..., 3] > 0).sum() == 3 for f in fr))         # body and two wings
+        xs = [int(np.argwhere(f[..., 3])[:, 1].mean()) for f in fr]
+        self.assertGreater(max(xs) - min(xs), 30)                              # goes round
+        up = np.argwhere(fr[1][..., 3]); out = np.argwhere(fr[0][..., 3])
+        self.assertEqual(len(set(up[:, 0])), 2); self.assertEqual(len(set(out[:, 0])), 1)
+
+    def test_steam_rises_and_thins(self):
+        fr = S.steam((60, 100), [(30, 0.0)], frames=10)
+        def centre_y(f):
+            ys = np.nonzero(f[..., 3])[0]
+            return ys.mean() if len(ys) else None
+        self.assertGreater(centre_y(fr[0]), centre_y(fr[5]))                 # higher later
+        self.assertGreater(fr[0][..., 3].max(), fr[5][..., 3].max())          # and fainter
+        self.assertTrue(all(not ((f[:, 1:, 3] > 0) & (f[:, :-1, 3] > 0)).any() for f in fr))   # dithered
+
+    def test_glow_breathes(self):
+        fr = S.glow((40, 30), frames=8, colour=(255, 120, 40))
+        self.assertGreater(fr[2][..., 3].max(), fr[6][..., 3].max())
+        self.assertEqual(fr[0][0, 0, 3], 0)                                   # outside the ellipse
+
+    def test_passing_shadow(self):
+        crop = np.full((3, 20, 3), 200, np.uint8)
+        lit = np.zeros((3, 20), bool); lit[1] = True
+        fr = S.passing_shadow(crop, lit, frames=8, walk=4, half_width=2, gaps=(1,))
+        self.assertTrue(all((f[1, :, 0] == 200).all() for f in fr[:4]))      # steady first
+        self.assertEqual(fr[0][0, 0, 3], 0)                                   # unlit pixels stay clear
+        dark = [np.nonzero(f[1, :, 0] < 200)[0] for f in fr[4:]]
+        self.assertTrue(all(len(d) for d in dark))
+        self.assertEqual([int(d.mean()) for d in dark], sorted(int(d.mean()) for d in dark))   # left to right
+        self.assertEqual(fr[4][1, 2, 0], 70)                                  # 200 * 0.35 at the middle
+
+    def test_idle_loop_names(self):
+        self.assertTrue(all(np.array_equal(a, b) for a, b in zip(S.idle_loop("drip", 40), S.drip(40))))
+        self.assertIs(S.IDLE_KINDS["moth"], S.orbit)
+        with self.assertRaises(ValueError):
+            S.idle_loop("fireflies", (10, 10))
+
     def test_idle_sheet(self):
         fr = S.drip(40, frames=4)
         with tempfile.TemporaryDirectory() as d:

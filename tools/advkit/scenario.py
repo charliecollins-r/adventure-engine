@@ -28,7 +28,7 @@ __all__ = [
     # interactions, objects, items, hints, sprites, lights
     "I", "U", "same_as", "obj", "prop", "item", "combo", "H", "sprite", "light", "depth_at",
     # showcase conventions and checks
-    "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop",
+    "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "design_prompt", "check_painted_keypad",
     # passes and output
     "Cues", "says", "shows", "effect_is", "walk_effects", "patch", "dumps", "write_json",
@@ -703,7 +703,8 @@ class DayLoop:
     """
 
     def __init__(self, slots=("morning", "evening", "night"), schedule=("odd", "even"), time_flag="time",
-                 sched_flag="sched", daily=None, on_enter=None, on_wake=(), labels=None, day_labels=None):
+                 sched_flag="sched", daily=None, on_enter=None, on_wake=(), labels=None, day_labels=None,
+                 wake_order=("daily", "rotate", "time")):
         if len(set(slots)) != len(slots) or not slots:
             raise ValueError("DayLoop: slots must be distinct and not empty")
         if len(set(schedule)) != len(schedule) or not schedule:
@@ -718,6 +719,9 @@ class DayLoop:
         self.on_wake = list(on_wake)
         self.labels = {s: s.capitalize() for s in self.slots} | dict(labels or {})
         self.day_labels = {d: d.capitalize() for d in self.schedule} | dict(day_labels or {})
+        if sorted(wake_order) != ["daily", "rotate", "time"]:
+            raise ValueError("DayLoop: wake_order is an order of 'daily', 'rotate' and 'time'")
+        self.wake_order = tuple(wake_order)
 
     # conditions
     def when(self, slot=None, day=None):
@@ -765,13 +769,52 @@ class DayLoop:
         return chain
 
     def _wake(self):
-        return [*[SF(k, v) for k, v in self.daily.items()], *self._rotate(), *self.to(self.slots[0])[:1],
-                *self.on_wake, *self.on_enter.get(self.slots[0], [])]
+        parts = {"daily": [SF(k, v) for k, v in self.daily.items()], "rotate": self._rotate(),
+                 "time": self.to(self.slots[0])[:1]}
+        return [*[e for k in self.wake_order for e in parts[k]], *self.on_wake, *self.on_enter.get(self.slots[0], [])]
 
     def sleep(self, *extra):
         """Effects: the night is over: the daily flags are put back, the schedule turns to the next day, the clock
         goes to the first slot (its on_enter, after the `on_wake` effects), then `extra` (the morning's lines)."""
         return [*self._wake(), *_flat(extra)]
+
+    # interactions
+    def bunk(self, verb="hand", lines=None, stage=None, when=(), **kw):
+        """Interactions that move the clock on, one per slot (put them on the bunk, a clock, a door home): from each
+        slot to the next, from the last to the next morning (sleep()). `lines` ({slot: effects}) go first, `stage`
+        (a function: effects -> effects) wraps the move (lie down, fade to black, then the move), `when` is added to
+        every one. Spread them into the object's interactions after its special cases (the first match wins)."""
+        lines = lines or {}
+        out = []
+        for i, s in enumerate(self.slots):
+            step = self.to(self.slots[i + 1]) if i + 1 < len(self.slots) else self.sleep()
+            step = stage(step) if stage else step
+            out.append(I(verb, [*_flat([lines.get(s, [])]), *step], [*self.when(s), *when], **kw))
+        return out
+
+    def gates(self, rooms):
+        """Per-room conditions: {room: (slot, day)} (either may be None: any; a tuple of names: any of them) ->
+        {room: conditions}. Use them on the door that leads there and on the room's own events."""
+        return {room: self.when(*(spec if isinstance(spec, (list, tuple)) else (spec,)))
+                for room, spec in rooms.items()}
+
+    # the status chip, piece by piece
+    def status_entries(self, slots=None, extra=(), tomorrow=False, fallback=False, sep=" · ", tomorrow_labels=None):
+        """setting.status_line entries for some slots (a name or a tuple; None: all), in an order a generator can
+        splice between its own entries: first every `extra` entry ((conditions, text) pairs, "Morning · Yard day:
+        knock to go out"), then "Morning · Yard day" for each slot and day (with `tomorrow`: "Evening · Tomorrow:
+        showers", so a wait never looks like a mistake), then, with `fallback`, a bare "Evening" per slot.
+        `tomorrow_labels` ({day: text}) words the "Tomorrow:" part (default: the day label in lower case)."""
+        slots = self.slots if slots is None else ((slots,) if isinstance(slots, str) else tuple(slots))
+        tl = {d: self.day_labels[d].lower() for d in self.schedule} | dict(tomorrow_labels or {})
+        text = {(s, d): (f"{self.labels[s]}{sep}Tomorrow: {tl[self.tomorrow(d)]}" if tomorrow
+                         else f"{self.labels[s]}{sep}{self.day_labels[d]}") for s in slots for d in self.schedule}
+        out = [{"when": self.when(s, d) + list(conds), "text": f"{text[s, d]}: {more}"}
+               for conds, more in extra for s in slots for d in self.schedule]
+        out += [{"when": self.when(s, d), "text": text[s, d]} for s in slots for d in self.schedule]
+        if fallback:
+            out += [{"when": self.when(s), "text": self.labels[s]} for s in slots]
+        return out
 
     # the plan
     def cycle(self):
@@ -803,6 +846,29 @@ class DayLoop:
         base.sort(key=lambda e: 0 if len(e["when"]) > 2 else 1)
         out = [{"when": list(g) + e["when"], "text": f"{e['text']}{sep}{t}"} for g, t in goals for e in base]
         return out + base
+
+def day_loop(slots=("morning", "evening", "night"), schedule=("odd", "even"), gates=None, bunk=None, hud=None,
+             **loop_kw):
+    """A day loop in one call: the DayLoop (loop_kw: time_flag, sched_flag, daily, on_enter, on_wake, labels,
+    day_labels, wake_order) and what a generator wires from it. Returns a dict:
+
+        "loop"   the DayLoop (when(), to(), next(), sleep(), status_entries() for anything more)
+        "flags"  the initial flags (setting.flags): the first slot of the first day, the daily flags
+        "bunk"   the clock-moving interactions, one per slot (DayLoop.bunk(**bunk); bunk=False: none)
+        "gates"  {room: conditions} from gates={room: (slot, day)} (DayLoop.gates)
+        "hud"    setting.status_line entries (DayLoop.status_line(**hud))
+
+        day = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
+                       gates={"yard": ("morning", "yard"), "showers": ("morning", "showers"), "chow_hall": "evening"},
+                       bunk={"stage": fall_asleep}, hud={"tomorrow_from": "evening"})
+        setting["flags"].update(day["flags"]); setting["status_line"] = day["hud"]
+        bunk_obj["interactions"] += day["bunk"]
+        door["interactions"].insert(0, I("hand", VIEW("yard"), day["gates"]["yard"]))
+    """
+    loop = DayLoop(slots, schedule, **loop_kw)
+    return {"loop": loop, "flags": loop.flags(), "bunk": [] if bunk is False else loop.bunk(**(bunk or {})),
+            "gates": loop.gates(gates or {}), "hud": loop.status_line(**(hud or {}))}
+
 
 def _flat(effects):
     out = []

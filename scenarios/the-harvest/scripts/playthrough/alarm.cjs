@@ -27,7 +27,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await give(['surgical_probe', 'containment_key_card']);   // no helmet: it comes from the Keth-Vari in the vents
   const press = await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g);
   if (!/every lock on this level lets go/.test(press || '')) fail(`override: ${press}`); else ok('with the gear, the override fires');
-  await g.p.waitForTimeout(5000); await L.dismiss(g);   // the set piece holds input while its beats play (they wait for each other's lines)
+  await L.idle(g, 20000); await L.dismiss(g);   // the set piece holds input while its beats play (they wait for each other's lines): wait until it rests
 
   // 3. Back through the real doors: the grate opens in the corridor
   await L.go(g, 'act1_security_hub'); await L.dismiss(g);
@@ -45,7 +45,7 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
     const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
     if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_containment_corridor') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
     await L.dismiss(g);
-    await L.A(g, 'move', nav); await g.p.waitForTimeout(2600);
+    await L.A(g, 'move', nav); await g.p.waitForSelector('[data-undo]', { timeout: 15000 }).catch(() => {});   // the hunter's catch, then the death screen
     if (OUT && room === 'processing_lab') await g.p.screenshot({ path: `${OUT}/alarm_caught.png` });
     const body = await g.p.evaluate(() => document.body.innerText);
     if (!/caught/i.test(body)) fail(`${room}: not caught`); else ok(`${room}: a hunter is waiting (caught)`);
@@ -56,14 +56,14 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   }
 
   // 5. The Feeding Station stays open (the escaped prisoner's route waits there); the rooms beyond it are guarded
-  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_feeding_station'); await L.clearCutaways(g); await g.p.waitForTimeout(2600);
+  await L.A(g, 'move', 'nav_act1_containment_corridor_to_act1_feeding_station'); await L.clearCutaways(g); await L.idle(g, 15000, { lines: false });
   if (/caught/i.test(await g.p.evaluate(() => document.body.innerText)) || (await view()) !== 'act1_feeding_station') fail('feeding station should be safe'); else ok('feeding station: open, no hunter');
   await L.dismiss(g);
   for (const [nav, room] of [['nav_act1_feeding_station_to_act1_morgue', 'morgue'], ['nav_act1_feeding_station_to_act1_specimen_archive', 'specimen_archive']]) {
     const warn = await L.A(g, 'move', nav); await g.p.waitForTimeout(600);
     if (!/Not that way/.test(warn || '') || (await view()) !== 'act1_feeding_station') fail(`${room}: no warning at the door (${warn})`); else ok(`${room}: the first try stops at the door with a warning`);
     await L.dismiss(g);
-    await L.A(g, 'move', nav); await g.p.waitForTimeout(2600);
+    await L.A(g, 'move', nav); await g.p.waitForSelector('[data-undo]', { timeout: 15000 }).catch(() => {});   // the hunter's catch, then the death screen
     if (!/caught/i.test(await g.p.evaluate(() => document.body.innerText))) fail(`${room}: not caught`); else ok(`${room}: a hunter is waiting (caught)`);
     const undo = await g.p.$('[data-undo]'); if (!undo) { fail(`${room}: no undo`); break; }
     await undo.click(); await g.p.waitForTimeout(900); await L.dismiss(g);

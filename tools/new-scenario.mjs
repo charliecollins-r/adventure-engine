@@ -2,11 +2,11 @@
 // Start a new scenario package: a one-room adventure that already validates and can be won, a design doc to fill in,
 // and the manifest entry, so the main menu lists it at once.
 //
-//   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--generated] [--out-dir <dir>] [--force]
+//   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
 //
 //   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
 //   --title       the title on the menu (default: the id in title case)
-//   --generated   a showcase generator, not just a JSON (where Tilly ended, not from scratch): also writes
+//   --template showcase   (or --generated, the same) a showcase generator, not just a JSON (where Tilly ended, not from scratch): also writes
 //                 scripts/build_scenario.py (on tools/advkit, with Tilly's conventions: LINE, THEN, pocket, a score
 //                 that check_score() proves, check_views()), scripts/make.py (art, audio, scenario, check,
 //                 check --strict, prove, runbook, play, pack, all; Tilly's steps), scripts/make_audio.py
@@ -16,6 +16,7 @@
 //                 requirements.txt and scripts/playthrough/route.json + tour.json (with expects) for the shared
 //                 harness in tools/playthrough/. scenario.json is then built by running build_scenario.py (Python 3
 //                 with NumPy, SciPy and Pillow); it validates, and play.cjs wins it.
+//   --template plain      (the default) the JSON, design doc and manifest entry only
 //   --out-dir     where the scenario folder goes (default: scenarios/). The manifest is updated only if <dir> has a
 //                 manifest.json (scenarios/ does); use a scratch dir to try the tool without touching the repo.
 //   --force       write into an existing folder (files are overwritten)
@@ -28,18 +29,20 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--generated] [--out-dir <dir>] [--force]';
+const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force]';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (k) => args.includes(k);
 if (flag('-h') || flag('--help')) { console.log(USAGE); process.exit(0); }
-const valued = new Set(['--title', '--out-dir']);
+const valued = new Set(['--title', '--out-dir', '--template']);
 const id = args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
 if (!id) { console.error(USAGE); process.exit(1); }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) { console.error(`bad id "${id}": use lower case, digits and hyphens (the-haunted-lighthouse)`); process.exit(1); }
 const title = opt('--title') || id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
-const generated = flag('--generated');
+const template = opt('--template') || (flag('--generated') ? 'showcase' : 'plain');
+if (!['plain', 'showcase'].includes(template)) { console.error(`unknown --template "${template}": plain or showcase`); process.exit(1); }
+const generated = template === 'showcase';
 const outRoot = path.resolve(opt('--out-dir') || path.join(ROOT, 'scenarios'));
 const dir = path.join(outRoot, id);
 if (fs.existsSync(dir) && fs.readdirSync(dir).length && !flag('--force')) {

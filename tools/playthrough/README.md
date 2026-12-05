@@ -13,7 +13,7 @@ Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Pla
 | Tool | Command | Writes |
 | --- | --- | --- |
 | `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors (a step that leaves two heroes on screen, the character and a pose of his or two poses, is one) |
-| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--strict] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; `--strict`: a death, pose or win stop with no `expect` fails) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
+| `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; a death, pose or win stop with no `expect` fails, `--lenient` makes it a warning; `--strict` is still accepted and is the default) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
 | `footsteps.cjs` | `node tools/playthrough/footsteps.cjs <id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--viewport WxH] [--base url]` (default: the start view, the clear floor points furthest left and right, 3 crossings, 1920x1080 full screen; picks the Move verb in games without `simple_verbs`) | `<out-dir>/footsteps.md` (every step sound: time, the walk frame painted with it, units since the last step; the footfall against the drawn height) and `plant-<frame>-<n>.png`, default out-dir `playthrough-out/<id>/footsteps`; exits 1 if a step lands off frame 0 or `columns/2`, or none plays |
 | `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
 | `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind |
@@ -24,10 +24,12 @@ at another server. `--settle` is how long the game runs after loading before the
 (play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
 The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
 
-`common.cjs` exports `idle(page, {maxMs, lines, still})`: it waits until the game is at rest (`window.__engine.isBusy()`:
+`common.cjs` exports `idle(page, {maxMs, lines, still, onPoll})`: it waits until the game is at rest (`window.__engine.isBusy()`:
 no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBusy()`: no walk, no locked input, no
-cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said. The Harvest's suites use it
-through `lib.cjs` → `L.idle(g, maxMs)`.
+cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said; `lines: 'last'` waits for
+lines still waiting their turn but not the one being said (so a screenshot keeps it). `busyReasons(page)` says what
+keeps the game busy. `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
+The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`.
 
 ## route.json: the winning route
 
@@ -48,11 +50,12 @@ call it. Each step's lines go in the log; a screenshot is taken after it. Write 
 | `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
 | `note` | `text` | a heading in the log and the walkthrough (not a step) |
 
-On any step: `"wait"` (ms after it before the state is read, default 900; poses and `delay_then` effects need more),
+On any step: `"wait"` (ms at least after it, default 300; then the route waits until the game is at rest, `idle()` with
+`lines: 'last'`, so poses, delays and sequences need no longer wait), `"maxWait"` (the cap on that rest, default 45000),
 `"shot": false` (no screenshot), and for the walkthrough only `"say"` (its wording there; `""` leaves it out).
 A step that can't be taken (no such choice, no dialogue open, no keypad button) is a **route error**, logged and
 counted; a death stops the run. If the page reloads mid-run (the dev server hot-reloads when another file in
-`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again. Before every step (the first one too) `play.cjs` waits until a player could act: no line holding the picture with `lock_input`, no timed line waiting its turn, no walk, traverse or cinematic, for 300 ms running (an opening's locked sequence can start a moment after load).
+`client/` changes), the game restarts under the route: `play.cjs` says so and fails the run, so run it again. Before and after every step (the first one too) `play.cjs` waits until the game is at rest (`idle()`): nothing timed still to run (a delay, a sequence beat, a pose, a cutscene or traverse), no line holding the picture with `lock_input`, no timed line waiting its turn, no walk or cinematic (an opening's locked sequence can start a moment after load). If the cap passes first (a looping delay), the log says what kept it busy and the route carries on.
 
 ```json
 [
@@ -83,9 +86,9 @@ steps, and takes one screenshot named after the stop.
 | `settle` | ms after load before the state is set (overrides `--settle`; `0` catches the opening itself) |
 | `until_end_card` | `true` waits (up to 30 s) for the end card before the shot; full screen holds it back until the last line has been read |
 | `expect` | what the shot must show: `{ "line": "substring of the subtitle on screen", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" \| "lose" \| true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" }`. Checked at the moment of the shot; a miss is a step error (exit 1), so a stop can never claim a moment its picture missed (an agent can't look at every picture). A `line` must be said by the stop: one already on screen from the load is a miss. `heroes` counts the character (unless he hides) plus every pose of his that shows (`start_hiding` objects, `play_pose` steps, and visible objects whose id matches `hero_match` or `--hero-match`): `1` catches a double hero. Every `pose` and `visible` id that has a sprite must also be drawn in the shot (in the page, inside the window, not see-through): an object the engine shows but the screen doesn't is a miss |
-| `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one the tour warns; with `--strict` it is a step error |
+| `kind` | `"death"`, `"pose"` or `"win"` (or a name starting `death-`, `pose-`, `win-`): such a stop needs an `expect` (`game_over`/`reason` for a death or the win, `pose` and `heroes` for a pose). Without one it is a step error (the tour exits 1); `--lenient` makes it a warning |
 | `dev_skip` | `N`: stage the state `setting.dev_skip` N sets up first, then the stop's own `effects` (any milestone, without copying its effects) |
-| `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"` or `"game_over"` (the end card), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
+| `wait_for` | `"sprite:<object>"`, `"widget"` (a keypad or rhythm widget), `"dialogue"`, `"closeup"`, `"game_over"` (the end card) or `"idle"` (the game has come to rest: `idle()` with the words left on screen), or a list: wait, up to `wait_for_ms` (default 10000), until it is drawn before the `wait` and the shot; never drawn is a step error (a keypad stop that shot an empty room, a death stop shot behind its card) |
 | `capture` | `"on_expect"`: shoot as soon as `expect` holds instead of after the whole `wait` (a line or pose that comes and goes): the game is paused from before the stop's steps and stepped 100 ms of game time at a time, checked after each step, up to `wait`, so no moment of 100 ms or more is missed however slow the machine (`wait_for` steps it too; not with `until_end_card`) |
 | `wait` | ms before the screenshot (default 1500: let a pose or a fade play) |
 

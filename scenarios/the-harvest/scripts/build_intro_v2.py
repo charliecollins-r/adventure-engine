@@ -65,7 +65,7 @@ TETHER = {'color': [225, 205, 150], 'width': 2}
 def tether_fx(sprite_index, waist, sag=40, **extra):
     """The tether in a cinematic shot: a rope effect from the hardpoint to a sprite's waist (offset in sprite pixels from its feet)."""
     return {'type': 'rope', 'from': TETHER_AT, 'to_sprite': sprite_index, 'offset': [0, -waist], 'sag': sag, **TETHER, **extra}
-PANEL_SPOT = [482, 505]     # where he works the panel: his stand point by LUMEN-7's gold body, and where the stars scene finds him
+PANEL_SPOT = [555, 488]     # where he works the panel: beside the service door on LUMEN-7's gold body (owner: Hand floats him there, not left of the box), and where the stars scene finds him
 EVA_SCALE = 0.2    # the v3 float sheet (709 px cells): about the same height on screen as the old drift art
 # Perspective on the spacewalk (walk_area.depth_scale along a line): drifting toward LUMEN-7 (right and up) he gets
 # smaller, down to ~0.74x by the satellite and the docked Outrider (half the height of its gold body; they are at the same depth); toward the left of the
@@ -374,6 +374,27 @@ PILOT_SELF = {'self': {
     'talk': ['"Easy job," I tell myself. "In and out."'],
 }}
 
+# Ambient life over the painting (view.particles, the engine's; regions in 960x720, fitted to intro_orbit.webp):
+# shooting stars only across the open sky at the upper left, never over Earth, LUMEN-7 or the sun; the painting's own
+# stars twinkle (anchor "bright": only its bright pixels), the night side's city lights shimmer warm and very faintly,
+# a cloud at the terminator lights from inside now and then, and a few ice specks drift past near the camera. All of it
+# behind him ("back") except the specks. The first shooting star comes once the opening fade (hold + 12 s) has ended.
+SKY = [[0, 0], [800, 0], [800, 60], [700, 95], [640, 110], [540, 110], [540, 60], [505, 60], [505, 110], [475, 120],
+       [475, 280], [310, 285], [300, 420], [0, 495]]   # the starfield: above Earth's rim, around the dish's antenna, short of the sun
+SPACE_PARTICLES = [
+    {'kind': 'shooting_star', 'region': [[20, 20], [470, 20], [470, 190], [20, 300]],
+     'first': 15, 'every': [6, 12], 'angle': 158, 'spread': 14, 'speed': 460, 'length': 150, 'size': 2.8,
+     'color': [255, 246, 228], 'opacity': 0.9},
+    {'kind': 'twinkle', 'region': SKY, 'anchor': 'bright', 'threshold': 105, 'count': 14, 'size': [1.4, 2.6],
+     'period': [2.5, 5.5], 'color': [228, 236, 255], 'opacity': 0.8},
+    {'kind': 'twinkle', 'region': [[0, 620], [150, 575], [330, 560], [350, 720], [0, 720]], 'anchor': 'bright',
+     'threshold': 140, 'count': 10, 'size': [1, 1.8], 'period': [3, 7], 'color': [255, 206, 130], 'opacity': 0.32},
+    {'kind': 'flash', 'region': [[330, 575], [470, 545], [490, 720], [345, 720]], 'first': 22, 'every': [10, 20],
+     'size': [16, 26], 'period': [0.45, 0.7], 'color': [214, 228, 255], 'opacity': 0.3},
+    {'kind': 'drift', 'layer': 'front', 'count': 6, 'angle': 200, 'spread': 20, 'speed': 7, 'sway': 3,
+     'size': [1.2, 2.4], 'period': [10, 16], 'color': [220, 235, 255], 'opacity': 0.2},
+]
+
 SPACE_VIEW = {
     'id': SPACE, 'name': 'LUMEN-7, High Orbit',
     'fallbacks': PILOT_SELF,
@@ -392,6 +413,7 @@ SPACE_VIEW = {
     'walk_area': {'floor': [[40, 270], [260, 225], [520, 110], [930, 70], [930, 700], [40, 700]],
                   'motion': 'smooth', 'speed': 0.85, 'footsteps': False, 'depth_scale': DEPTH},
     'ambient_lighting': {'lights': [SUN]},
+    'particles': SPACE_PARTICLES,
     'ambient_audio': [A + 'breath_loop.mp3', 'intro/audio/bed_space_ambience.mp3'],   # his breathing and the space bed
     'ambient_text': 'Four hundred kilometres up. The only sound is my own breathing, and LUMEN-7 saying nothing at all.',
     'music': 'intro/audio/radio_rock.mp3',   # his helmet radio: easy rock while he works (scripts/make_radio_rock.py)
@@ -550,6 +572,12 @@ def main():
     s['metadata']['description'] = ("A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. "
                                     "He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.")
     s['metadata']['difficulty'] = 'Hard'
+    # One character reads the same in every room (tools/lint/characters.mjs): the Keth-Vari is drawn with two arms
+    # (sprites/caged_prisoner.png) and described upstairs by its "long hands" and "long limbs", so no line may give
+    # it four. Its cage object is "Caged Creature", so it is named here; v6_keth names it by its id.
+    s['metadata'].setdefault('lint', {})['characters'] = {
+        'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
+                 'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
     st['narration'] = 'first_person'   # the engine's own lines in his voice too ("I can't go that way.")
     st['tutorial'] = {'style': 'nudge', 'steps': TUTORIAL}   # a quiet right-click badge; the tip boxes broke the mood
     # The wake-up line is his own thought once its clip is recorded: the first phase's opening message and the wake voice.

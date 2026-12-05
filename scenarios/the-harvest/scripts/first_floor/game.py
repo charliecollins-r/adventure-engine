@@ -429,13 +429,17 @@ DEV_SKIP += [
 # in gives the head's point per frame (scripts/build_helmet_anchors.py → helmet_wearable.json).
 HEAD = sidecar("helmet_wearable.json")["anchors"]
 # The walk is on the standard method (the agent guide, "Walking: the standard method"): build_walk_v3.py's four-frame
-# cycle (stride, pass, stride, pass; Gemini's side sheet has no clean reach frames, see SHEETS there), a footstep on
-# frame 0 and frame 2 (the two foot plants). Each pose holds 0.2 s (5 fps; at 8.5 fps, 0.12 s, the owner found the
-# legs too quick; Gus holds 0.15 s), 2.5 steps a second. The planted boot moves back 10.7 units a frame as drawn, so
-# walk_speed = 10.7 x 5 = 54 and the foot holds still: 54 x 2 / 5 = 22 units a footfall, a fifth of his 97-unit
-# height at depth 1. depth_scale shrinks his speed with his size, so the ratio holds across the floor.
+# cycle (side: stride on the near leg, pass, stride on the far leg, the same pass; see ROWS there), a footstep on frame
+# 0 and frame 2 (the two foot plants). The pace is set first, for the room: 160 units a second crosses the 960-wide
+# screen in 6 s at depth 1, where he walks on every first-floor floor (at 50 it took 19 s, "wayyy too slow"; at 120,
+# 8 s, "little too slow", owner). Then the legs: the boot moves back 10.0 units a frame as drawn, a short stride (19.8
+# units a footfall, a fifth of his 97-unit height), so holding it still at 160 would take 16 fps. 12 fps (6 steps a
+# second, 0.083 s a pose) gives 160 x 2 / 12 = 26.7 units a footfall: the planted boot slides forward about 7 units a
+# step (35%), the owner's call (pace before planted feet). The front and back rows share the rate.
+# depth_scale shrinks his speed with his size, so the ratio holds across the floor. The walk areas' own `speed`
+# multipliers (the Warren's 3-3.4, the spacewalk's 0.85) were tuned at walk_speed 125.
 CHARACTER = {
-    "walk_speed": 54,
+    "walk_speed": 160,
     "sprite_sets": {
         "idle": {
             "file": "sprites/character_idle.png",
@@ -451,7 +455,7 @@ CHARACTER = {
             "anchors": {"head": HEAD["walk"]},
             "columns": 4,
             "rows": 3,
-            "frame_rate": 5,
+            "frame_rate": 12,
             "directions": ["right", "down", "up"],
         },
         "standup": {

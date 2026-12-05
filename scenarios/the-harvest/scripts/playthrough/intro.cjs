@@ -75,14 +75,18 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     const g = { p, vp: await viewport(p), verb: 'look' };
     await setVerb(g, 'move');
     await click(g, 200, 500);
-    await p.waitForTimeout(2500);
+    // he drifts at his walk pace (walk_speed 54 since the four-frame walk: about 2.6 s for this 120 units), so wait for
+    // him to get there rather than a fixed time
+    await waitFor(p, () => (window.__engine.getCharacterPlacement()?.x ?? 999) < 300, 10000);
     const pos = await p.evaluate(() => window.__engine.getCharacterPlacement());
     check(pos && pos.x < 300, `he drifts where you click (x ${pos && Math.round(pos.x)})`);
     await setVerb(g, 'look');
     await click(g, 150, 90);
     check(await waitFor(p, () => /Billions of them/.test(document.body.innerText), 8000), 'Look at the empty stars: he answers (sw_space)');
-    const me = await p.evaluate(() => { const c = window.__engine.getCharacterPosition?.() ?? window.__engine.getCharacterPlacement(); return { x: c.x, y: c.y }; });
-    await click(g, me.x, me.y - 40);
+    // click where he is drawn: the spacewalk's camera drifts (view camera_drift), so his engine position mapped
+    // without the camera can be 20+ px off his figure, and the click then lands on open space behind him
+    const me = await (await p.$('[data-character]')).boundingBox();
+    await p.mouse.click(me.x + me.width / 2, me.y + me.height * 0.45);
     check(await waitFor(p, () => /Beard's regrettable/.test(document.body.innerText), 8000), 'Look at the pilot himself: his own line (view fallbacks.self), not the hotspot behind him');
     await setVerb(g, 'hand');
     await click(g, 607, 338);

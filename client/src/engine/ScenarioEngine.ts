@@ -10,6 +10,7 @@ import type {
   View,
   ScenarioObject,
   ForegroundMask,
+  ParticleEmitter,
   Item,
   Condition,
   Effect,
@@ -39,7 +40,7 @@ export interface PatrolSighting {
 export interface EngineSnapshot {
   view: string; flags: Record<string, string>; objectStates: Record<string, string>; objectVisibility: Record<string, boolean>;
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
-  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; characterOverride: Partial<CharacterPlacement> | null;
+  gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; poseOnly?: boolean; characterOverride: Partial<CharacterPlacement> | null;
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
@@ -103,6 +104,8 @@ export class ScenarioEngine {
   private _isHiding: boolean;
   /** start_hiding.object: the pose shown in his place while he hides (put away when hiding ends). */
   private _hidePose: string | null = null;
+  /** The hiding is only a pose shown by show_object/play_animation (he wasn't hiding): hiding that pose ends it. */
+  private _poseOnly = false;
   /** The play_pose step objects being shown right now (getPoseFeet: the subtitles keep clear of them). */
   private _posing = new Set<string>();
   /** Every object the scenario ever shows in the hero's place (start_hiding.object, play_pose steps without
@@ -552,6 +555,17 @@ export class ScenarioEngine {
   /** view.foreground: the masks drawn in front right now (their `when` holds). */
   getForeground(view: View = this.getCurrentView()): ForegroundMask[] {
     return (view.foreground ?? []).filter((m) => m.polygon?.length >= 3 && this.conditionsHold(m.when));
+  }
+
+  /** view.particles: for each emitter, whether it shows now (its `when` holds). */
+  particlesActive(view: View = this.getCurrentView()): boolean[] {
+    return (view.particles ?? []).map((e) => this.conditionsHold(e?.when));
+  }
+
+  /** view.particles: the emitters showing now. */
+  getParticles(view: View = this.getCurrentView()): ParticleEmitter[] {
+    const on = this.particlesActive(view);
+    return (view.particles ?? []).filter((_, i) => on[i]);
   }
 
   getEquippedOverlays(): { itemId: string; overlay: import('./types').WearableOverlay }[] {
@@ -1354,16 +1368,20 @@ export class ScenarioEngine {
   /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
   private endHiding(): void {
     this._isHiding = false;
+    this._poseOnly = false;
     if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
   }
 
   /** Show one of the hero's poses (a start_hiding object, a play_pose step, or a show_object/play_animation of
    *  either): every other hero pose still showing is put away first, so the hero is never drawn twice (lying on the
-   *  bunk and kneeling at the bowl at once). While he hides, the new pose becomes the one shown in his place. */
+   *  bunk and kneeling at the bowl at once). While he hides, the new pose becomes the one shown in his place; if he
+   *  isn't hiding (a bare show_object of a pose), the pose takes his place until it is hidden again, so the character
+   *  and the pose are never both drawn. */
   private showHeroPose(o: string): void {
     for (const p of this.heroPoses) if (p !== o && this.objectVisibility[p]) { this.objectVisibility[p] = false; this._posing.delete(p); }
     if (this._hidePose && this._hidePose !== o) this.objectVisibility[this._hidePose] = false;
-    if (this._isHiding) this._hidePose = o;
+    if (!this._isHiding) { this._isHiding = true; this._poseOnly = true; }
+    this._hidePose = o;
     this.objectVisibility[o] = true;
   }
 
@@ -2365,6 +2383,8 @@ export class ScenarioEngine {
         case 'hide_object':
           if (e.object) {
             this.objectVisibility[e.object] = false;
+            // a pose that stood in for him without hiding (showHeroPose): put away, he is drawn again
+            if (this._poseOnly && this._hidePose === e.object) this.endHiding();
           }
           break;
 
@@ -2411,6 +2431,8 @@ export class ScenarioEngine {
 
         case 'start_hiding':
           this._isHiding = true;
+          this._poseOnly = false;
+          if (e.object) this.heroPoses.add(e.object);
           if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
           // a new hiding replaces the last one: its pose, or (no object: he is out of sight) the pose he was in
           if (e.object) this.showHeroPose(e.object);
@@ -2454,6 +2476,7 @@ export class ScenarioEngine {
 
         case 'play_pose': {
           const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
+          if (e.hide_player !== false) for (const st of steps) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
           if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [] }));
           break;
         }
@@ -2628,7 +2651,7 @@ export class ScenarioEngine {
     return structuredClone({
       view: this._currentViewId, flags: this.flags, objectStates: this.objectStates, objectVisibility: this.objectVisibility,
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
-      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, characterOverride: this._characterOverride,
+      gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, poseOnly: this._poseOnly, characterOverride: this._characterOverride,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
@@ -2645,7 +2668,7 @@ export class ScenarioEngine {
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
-    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._characterOverride = s.characterOverride;
+    this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._poseOnly = !!s.poseOnly; this._characterOverride = s.characterOverride;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
