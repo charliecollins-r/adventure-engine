@@ -2701,7 +2701,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 |-------|------|---------|
 | `background` | string | Painting (any 16:9 size, cover-fitted). Omit for a black card: lines are then shown large and centred. |
 | `feed` | `{view, filter?, label?, sprites?}` | Cutscenes: instead of a painting, a room of the game **live** through the CCTV look (see A cutscene on the monitors, under Cutscenes). |
-| `camera` | `{from, to, seconds}` | `zoom` (1 = whole picture) and `x`/`y` offsets in 960x720 units, eased from `from` to `to`. |
+| `camera` | `{from, to, seconds}` | `zoom` (1 = whole picture) and `x`/`y` offsets in 960x720 units, eased from `from` to `to`. The player never shows past the painting: zoom stays at 1 or more and a pan is clamped to `480*(1-1/zoom)` across and `360*(1-1/zoom)` up or down (less while a `shake` runs, which also zooms in by `amount/360` to hide it). Keep moves inside those limits so what you write is what plays. |
 | `sprites` | IntroSprite[] | Animated figures (below). Drawn pixel-crisp. |
 | `ambient_lighting` | AmbientLighting | Same format as views: pulsing glows (veins, beams, lamps). |
 | `effects` | IntroEffect[] | Procedural effects (below). |

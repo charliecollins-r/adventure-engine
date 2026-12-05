@@ -12,7 +12,7 @@ import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from
 import { resolveAsset } from '../engine/assetResolver';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
 import { CutsceneFeedEl } from './CctvFeed';
-import { cameraAt, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
+import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
   scenes: IntroScene[];
@@ -399,15 +399,17 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
 function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, images: Map<string, HTMLImageElement>, cueTimes: CueTimes) {
   /** Seconds since this thing's cue, or null if the cue hasn't happened. */
   const since = (cue?: string) => { const c = cueSeconds(cue, cueTimes); return c == null ? null : t - c; };
-  const cam = cameraAt(scene.camera, t);
-  let shakeX = 0, shakeY = 0;
+  let shakeX = 0, shakeY = 0, shakeMax = 0;
   for (const e of scene.effects ?? []) {
     const et = since(e.cue);
     if (e.type === 'shake' && et != null && et >= (e.delay ?? 0) && et < (e.until ?? Infinity)) {
       shakeX += (Math.random() * 2 - 1) * e.amount * SX;
       shakeY += (Math.random() * 2 - 1) * e.amount * SY;
+      shakeMax += e.amount;
     }
   }
+  // the camera never shows past the painting's edges, shake included
+  const cam = coverCamera(cameraAt(scene.camera, t), shakeMax);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
   ctx.scale(cam.zoom, cam.zoom);

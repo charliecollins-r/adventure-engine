@@ -28,6 +28,20 @@ export function cameraAt(camera: IntroCamera | undefined, t: number): CameraStat
   return { zoom: lerp(from.zoom, to.zoom, k), x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) };
 }
 
+/**
+ * The camera as drawn: never past the picture's edges. A scene's painting covers the 960x720 frame at zoom 1, so a
+ * zoom under 1 or a pan wider than the zoom leaves room for would show the canvas behind it (a black band). `shake`
+ * (960x720 units, the most a shake effect moves the picture this frame) is covered too: the zoom grows just enough
+ * to hide it, and the pan keeps that much clear of each edge.
+ */
+export function coverCamera(cam: CameraState, shake = 0): CameraState {
+  const sh = Math.max(0, shake);
+  const zoom = Math.max(1, cam.zoom, 1 + sh / 360);   // the shake (unscaled) fits inside the overscan on both axes
+  const limX = Math.max(0, 480 * (1 - 1 / zoom) - sh / zoom);
+  const limY = Math.max(0, 360 * (1 - 1 / zoom) - sh / zoom);
+  return { zoom, x: Math.max(-limX, Math.min(limX, cam.x)), y: Math.max(-limY, Math.min(limY, cam.y)) };
+}
+
 export interface SpriteState {
   visible: boolean;
   /** Feet, 960x720 coordinates. */
