@@ -1447,13 +1447,18 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
   /** Carry him along a traverse route (the engine has already put him at its end). */
   traverseRef.current = (route) => {
     const area = engine.getWalkArea();
-    if (!area || route.path.length < 2) return;
+    const len = pathLength(route.path);
+    // no route to speak of (the engine sends a still traverse as one point): no walk frames, he stands where it ends
+    if (!area || route.path.length < 2 || len < 1) {
+      if (walkRef.current?.locked) { cancelAnimationFrame(rafRef.current); walkRef.current = null; setPose(null); }
+      bump();
+      return;
+    }
     cancelAnimationFrame(rafRef.current);
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
     const walkSet = route.sprite_set ?? sets[idle]?.walk ?? (sets.walk ? 'walk' : idle);
-    const len = pathLength(route.path);
     const job: WalkJob = {
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,

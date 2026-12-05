@@ -241,27 +241,32 @@ def fall_asleep(then, lying=False):
             DELAY(T + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
 TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
-TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, VIEW("yard", **DOOR)]
+def walk_out(then):
+    """He walks to the door from wherever he stands (traverse from_here: the floor's own path at his walk pace, no walk
+    at all if he's already there, and the walk frames stop the moment he arrives), then `then` (the room change).
+    Owner, Dec 5 2026: the walk-out "never stops if I'm already on the right side of the room"."""
+    walk = {"type": "traverse", "from_here": True, "path": [list(AT_DOOR[:2])], "sprite_set": "walk", "facing": AT_DOOR[2], "then": list(then)}
+    # lying in the bunk (he wakes there): he gets up first, frame by frame, then walks
+    return [IF([{"type": "is_hiding"}], _bed_chain(BED_UP, [dict(STOP_HIDING), DELAY(STAND_HOLD, [copy.deepcopy(walk)])]), [walk])]
+TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, *walk_out([VIEW("yard", **DOOR)])]
 
-def forced_shower(start):
+def forced_shower():
     """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
     to the bunk just "sent me to the shower"). Staged so the player sees and hears why: the slot bangs, Kroll's face
-    fills the window and he calls it, the door clunks open and Gus walks to it, and the picture fades while Kroll marches
-    him off. Input stays locked from the bang to the showers. `start`: where Gus stands when it begins (the clicked
-    thing's walk_to spot), so the walk to the door starts from there. One sequence: each beat waits for the line before
-    it, and it follows him (in_view false) because its last beat is the walk to the showers."""
-    walk = 1.4 if abs(start[0] - AT_DOOR[0]) > 60 else 0.5
+    fills the window and he calls it, the door clunks open and Gus walks to it from wherever he is (walk_out: no walk
+    if he's already there), and once he's there the picture fades while Kroll marches him off. Input stays locked from
+    the bang to the showers. It follows him (in_view false) because its last beat is the walk to the showers."""
+    arrive = SEQ(
+        BEAT_(M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True)),
+        BEAT_({"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": 0.8, "fade_back": 1.2}, after_voice=True, wait=0.2),
+        BEAT_(HIDE("tray"), *MORNING_OVER, VIEW("showers", **DOOR), wait=1.4),   # the showers come up out of the black
+        in_view=False)
     return [SEQ(
         BEAT_(SF("went_out", "true"),   # at once: a click in a gap between the lines can't call him twice
               HIDE("shoes_face"), SHOW("kroll_day_face"), M("The door bangs.", sfx="slot_clank", lock_input=True)),
         BEAT_(M("\"Shower, Mulvaney. Hands through the slot.\"", lock_input=True, speaker="Kroll"),
               after_voice=True, wait=0.3),
-        BEAT_(HIDE("kroll_day_face"), SOUND("door_clunk"),
-              {"type": "traverse", "path": [list(start[:2]), list(AT_DOOR[:2])], "seconds": walk, "sprite_set": "walk", "facing": "right"},
-              after_voice=True, wait=0.4),
-        BEAT_(M("Cuffs on, and Kroll walks me down the tier himself.", lock_input=True), wait=round(walk + 0.2, 2)),
-        BEAT_({"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.2, "hold": 0.8, "fade_back": 1.2}, after_voice=True, wait=0.2),
-        BEAT_(HIDE("tray"), *MORNING_OVER, VIEW("showers", **DOOR), wait=1.4),   # the showers come up out of the black
+        BEAT_(HIDE("kroll_day_face"), SOUND("door_clunk"), *walk_out([arrive]), after_voice=True, wait=0.4),
         in_view=False)]
 
 # ── Gus at the door: guards' faces fill the window while they talk ──
@@ -394,7 +399,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     I("look", M("Steel, a window, a slot, and a gap under it."), [INV("cell")]),
     I("look", M("In the dark the door is just a black slab with a thin yellow line under it. Footsteps go past every hour, on the hour.")),
     # morning: the hour out
-    *same_as(I("hand", forced_shower(AT_DOOR), [MORNING, SHOWER_DAY, NOT_OUT]), "talk", "move"),
+    *same_as(I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", "\"Yard, Mulvaney. You want your hour or not?\"", [
         CH("Yard. Yes. Fresh air.", [M("\"Hands through the slot.\"", sfx="cuffs"), *TO_YARD]),
         CH("Not today.", [M("\"Suit yourself.\"", sfx="slot_clank"), *TO_EVENING]),
@@ -403,7 +408,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     *same_as(I("hand", at_window("dunleavy_face", "\"Chow, Mulvaney. Step-down. You coming or not?\"", [
         CH("Coming.", [M("Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.", sfx="slot_clank"),
             IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
-            SF("ate_chow"), VIEW("chow_hall", **DOOR)]),
+            SF("ate_chow"), *walk_out([VIEW("chow_hall", **DOOR)])]),
         CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
@@ -568,7 +573,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("look", M("The bunk, with a lumpy someone asleep under the blanket. He looks peaceful. He looks like me, if I was made of soap."), [ST("bunk", "dummy")]),
     I("look", M("My bunk, striped by the floodlight. Sleep is the only thing in here that makes time go faster.")),
     # day
-    I("hand", forced_shower((BED_SPOT["x"], BED_SPOT["y"])), [MORNING, SHOWER_DAY, NOT_OUT]),   # the bunk's walk_to
+    I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]),
     I("hand", DLG("The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.", [
         CH("Sleep, and wake up in the night.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",

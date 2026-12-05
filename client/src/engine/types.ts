@@ -842,6 +842,10 @@ export interface Effect {
    *  onto the far ledge). */
   get_on?: PointXY[];
   get_off?: PointXY[];
+  /** traverse: he walks from wherever he stands to the route's last point, by the floor's own shortest path (the
+   *  rest of `path` is not used), at the walk speed unless `seconds` is given: a scripted walk to a door that looks
+   *  right from any spot. Already there (under 4 units): no walk frames, he turns to `facing` and `then` comes at once. */
+  from_here?: boolean;
   /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
    *  him back. move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
