@@ -121,6 +121,29 @@ class Runbook(unittest.TestCase):
         self.assertEqual(R.unvoiced_lines(scn, voices=voices, reworded=False), [])
         self.assertEqual(voice.stale(scn, voices), ["The new words."])   # a voiced head (c) is not reworded
 
+    def test_pixel_art_prompts_state_the_grid(self):
+        line = "480 x 270 game pixels, each a clean square block; match the attached room's pixel size exactly."
+        spec = R.load(self.decl)
+        self.assertIsNone(R.pixel_grid(spec))                                        # a painted game: no grid line
+        self.assertNotIn("game pixels", R.step_prompt(spec, spec["steps"][0]))
+        scn_path = os.path.join(self.root, "scenario.json")
+        scn = json.load(open(scn_path)); scn["setting"]["pixel_art"] = {"width": 480, "height": 270}
+        json.dump(scn, open(scn_path, "w"))
+        spec = R.load(self.decl)
+        self.assertEqual(R.pixel_grid(spec), (480, 270))
+        st = spec["steps"][0]
+        self.assertTrue(R.step_prompt(spec, st).endswith("Pixel grid: " + line))
+        steps = R.open_steps(spec)
+        R.make_assets(spec, steps, log=lambda *_: None)
+        self.assertIn(line, R.render_md(spec, steps)); self.assertIn("pixel size exactly", R.render_html(spec, steps))
+        self.assertIn(line, R.cards(spec, steps)[0]["prompt"])
+        self.assertNotIn("game pixels", R.cards(spec, steps)[1]["prompt"])            # voice steps are left alone
+        said = dict(st, prompt="A cell, 480 x 270 game pixels, square.")               # already says it: not twice
+        self.assertEqual(R.step_prompt(spec, said), said["prompt"])
+        self.assertEqual(R.step_prompt(spec, dict(st, pixel_grid=False)), st["prompt"])
+        spec["pixel_art"] = {"width": 320, "height": 200}                              # the declaration's own wins
+        self.assertIn("320 x 200 game pixels", R.step_prompt(spec, st))
+
 
 if __name__ == "__main__":
     unittest.main()

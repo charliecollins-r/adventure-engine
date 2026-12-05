@@ -72,7 +72,7 @@ act1_feeding_station = {
 nutrient_dispenser = obj("nutrient_dispenser", "Nutrient Dispenser",
     "A dispenser that drips grey nutrient paste into the troughs on a timer.",
     544, 429, 52, 120, visual={"color": "#4a4a3a", "label": "Dispenser", "animation": "glimmer"},
-    sprite=sprite("sprites/nutrient_dispenser.png", 444, 744, scale=0.12),
+    sprite=sprite_file("sprites/nutrient_dispenser.png", scale=0.12),
     interactions=[
         I("look", M("An arm squirts grey slurry into the troughs on a timer. It smells like wet cardboard and pennies. Sustenance, barely.")),
         I("hand", [
@@ -138,7 +138,7 @@ def FEED_PASTE():
 caged_prisoner = obj("caged_prisoner", "Caged Creature",
     "A creature pacing behind the nearest energy barrier, watching me with clever, sad eyes.",
     242, 448, 75, 69, state="pacing", color="#3a2a4a", label="Prisoner",
-    sprite=sprite("sprites/caged_prisoner.png", 248, 173, columns=4, frame_rate=3, scale=0.275),
+    sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=3, scale=0.275),
     interactions=[
         I("look", M("A lean, lilac-grey creature with three eyes and long, shackled hands crouches behind the nearest barrier, tracking me. Its monitor shows a little mouth and an open hand. Someone here thinks it talks. Maybe we can."), when=[NF("prisoner_spoken"), NF("prisoner_freed")]),
         I("look", M("The Keth-Vari watches me, long hands folded. Two prisoners, both a long way from home."), when=[F("prisoner_spoken"), NF("prisoner_freed")]),
@@ -280,7 +280,7 @@ prisoner_cage_scratches = obj("prisoner_cage_scratches", "Scratches in the Empty
     "Fresh scratches on the floor of the open cage.",
     246, 462, 80, 50, visible=False,
     visual={"color": "rgba(200, 180, 120, 0.15)", "label": "Scratches", "animation": "glimmer"},
-    sprite=sprite("sprites/cage_scratches.png", 64, 22, scale=1, filter=LIT_BY_ITSELF, fade_in=0.8),
+    sprite=sprite_file("sprites/cage_scratches.png", scale=1, filter=LIT_BY_ITSELF, fade_in=0.8),
     interactions=[
         I("look", M("Frantic gouges round and round the cage floor, long-fingered. Whatever it scratched, it meant nothing to anyone but itself."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),
         I("hand", M("Just marks. Whatever this was, it wasn't for me."), when=[ALL(NF("promised_freedom"), NF("prisoner_fed"))]),

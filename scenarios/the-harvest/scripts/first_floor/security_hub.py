@@ -232,7 +232,7 @@ hub_cover_open = {
     "position": {"x": 454.9, "y": 453.8},
     "size": {"width": 10, "height": 10},
     "visual": {"color": "transparent", "label": ""},
-    "sprite": sprite("sprites/hub_cover_open.png", 160, 161, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
+    "sprite": sprite_file("sprites/hub_cover_open.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     "initial_state": "default",
     "initially_visible": False,
     "interactions": [],
@@ -365,7 +365,7 @@ security_black_cat = obj("security_black_cat", "Black Cat",
     660, 412, 60, 70, visible=False, color="rgba(0,0,0,0)", walk_to=False,
     shadow={"offset_x": 0, "offset_y": -1, "opacity": 0.55, "width": 30, "height": 6, "color": "rgba(20,6,6,0.9)"},
     layer="front",
-    sprite=sprite("sprites/black-cat.png", 119, 184, columns=10, frame_rate=2, scale=0.23),
+    sprite=sprite_file("sprites/black-cat.png", columns=10, frame_rate=2, scale=0.23),
     interactions=[
         I("look", M("The black cat has followed me and taken the console like it owns the place. Maybe it does. Nothing here bothers it.")),
         I("hand", [
@@ -380,7 +380,7 @@ alarm_hunter_security_hub = obj("alarm_hunter_security_hub", "Hunter Drone",
     "A hunter drone, answering the alarm.",
     560, 645, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
-    sprite=sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.25),
+    sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[
         I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
     ])

@@ -90,3 +90,29 @@ class Crispness(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SameGrid(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(11)
+        self.low = rng.choice(np.array([[20, 30, 40], [200, 60, 50], [240, 220, 90], [60, 160, 80], [90, 90, 200]]),
+                              size=(40, 60)).astype(np.uint8)
+
+    def test_same_pixel_size_passes_a_coarser_one_is_refused(self):
+        room = gemini_like(self.low, 2.87, offset=0.6)
+        twin = gemini_like(self.low[::-1], 2.90, offset=1.1)     # another room, 1% off: the same grid
+        ok, p, ref = P.same_grid(twin, room)
+        self.assertTrue(ok)
+        self.assertAlmostEqual(ref, 2.87, delta=0.03)
+        marsh = gemini_like(self.low, 3.58, offset=0.2)          # Isolation's marsh: painted on a coarser grid
+        ok, p, ref = P.same_grid(marsh, room)
+        self.assertFalse(ok)
+        self.assertAlmostEqual(p, 3.58, delta=0.03)
+        ok, _, _ = P.same_grid(marsh, room, tol=0.3)             # a looser tolerance lets it through
+        self.assertTrue(ok)
+
+    def test_one_axis(self):
+        room = gemini_like(self.low, 2.87)
+        ok, p, _ = P.same_grid(room, room, axes=(0,))
+        self.assertTrue(ok)
+        self.assertAlmostEqual(p, 2.87, delta=0.03)
