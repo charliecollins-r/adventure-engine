@@ -1113,6 +1113,21 @@ export interface ScenarioObject {
   /** setting.hotspot_reveal: false keeps this thing out of the "show me what I can click" markers (a secret the player
    *  should find by looking). Default true. */
   reveal?: boolean;
+  /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
+   *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
+   *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
+   *  SCENARIO_SCHEMA → Getting out of a hiding pose. */
+  exit_steps?: ExitStep[];
+}
+
+/** object.exit_steps: one pose on the way out of a hiding pose (sitting up, standing). */
+export interface ExitStep {
+  /** A hidden pass_through sprite object in the same room, shown in his place. */
+  object: string;
+  /** How long it shows. */
+  seconds: number;
+  /** A sound as it shows (a setting.sounds key or a file path). */
+  sound?: string;
 }
 
 /** object.screen_feed: a small live feed of another room, fitted into a painted screen. */

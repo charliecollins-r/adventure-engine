@@ -29,7 +29,7 @@
         "label": "prompt from a person"
       },
       {
-        "n": "64",
+        "n": "68",
         "label": "Gemini pictures a person made, from the agents' runbooks"
       },
       {
@@ -2945,14 +2945,18 @@
         "gus_lie_back",
         "gus_lie_side",
         "gus_sit_edge",
-        "wall_shelf",
-        "cell_door",
-        "door_window",
-        "food_slot",
+        "gus_bunk_elbow",
+        "gus_bunk_swing",
+        "gus_bunk_push",
+        "gus_bunk_rise",
         "tray_slot",
         "tray",
         "shoes_body",
         "shoes_face",
+        "wall_shelf",
+        "cell_door",
+        "door_window",
+        "food_slot",
         "door_gap",
         "bunk",
         "blanket",
@@ -3953,6 +3957,10 @@
         "gus_lie_back",
         "gus_lie_side",
         "gus_sit_edge",
+        "gus_bunk_elbow",
+        "gus_bunk_swing",
+        "gus_bunk_push",
+        "gus_bunk_rise",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -10836,7 +10844,7 @@
                   "effects": [
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -10845,7 +10853,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -10856,17 +10864,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -10908,10 +11020,6 @@
                       "type": "message",
                       "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little.",
                       "voice": "audio/voice/c_bunk_3.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
                     }
                   ]
                 }
@@ -11167,7 +11275,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -11175,12 +11283,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11191,17 +11295,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -11214,7 +11422,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 3.9000000000000004,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -11225,7 +11433,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 3.2,
+                      "seconds": 4.7,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -11238,7 +11446,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.8,
+                      "seconds": 6.300000000000001,
                       "effects": [
                         {
                           "type": "sequence",
@@ -11463,7 +11671,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -11471,12 +11679,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11487,17 +11691,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -11563,7 +11871,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -11571,12 +11879,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -11587,17 +11891,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -11610,7 +12018,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 3.9000000000000004,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -11621,7 +12029,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 3.2,
+                      "seconds": 4.7,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -11634,7 +12042,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.8,
+                      "seconds": 6.300000000000001,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -12350,7 +12758,7 @@
                   "effects": [
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -12359,7 +12767,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12370,17 +12778,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -12422,10 +12934,6 @@
                       "type": "message",
                       "text": "I'm under the blanket before the keys reach my door. Breathe slow. Snore a little.",
                       "voice": "audio/voice/c_bunk_3.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
                     }
                   ]
                 }
@@ -12616,7 +13124,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -12624,12 +13132,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12640,17 +13144,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -12663,7 +13271,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 3.9000000000000004,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -12674,7 +13282,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 3.2,
+                      "seconds": 4.7,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -12687,7 +13295,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.8,
+                      "seconds": 6.300000000000001,
                       "effects": [
                         {
                           "type": "sequence",
@@ -12912,7 +13520,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -12920,12 +13528,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -12936,17 +13540,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -13012,7 +13720,7 @@
                     },
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_rise",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -13020,12 +13728,8 @@
                       }
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "bunk_sit"
-                    },
-                    {
                       "type": "delay_then",
-                      "seconds": 1.2,
+                      "seconds": 0.3,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -13036,17 +13740,121 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_creak"
-                            },
-                            {
                               "type": "start_hiding",
-                              "object": "gus_lie_back",
+                              "object": "gus_bunk_push",
                               "at": {
                                 "x": 350,
                                 "y": 660,
                                 "facing": "down"
                               }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.35,
+                              "effects": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "bunk_sit"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.2,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_swing",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_creak"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_elbow",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.45,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "start_hiding",
+                                                              "object": "gus_lie_back",
+                                                              "at": {
+                                                                "x": 350,
+                                                                "y": 660,
+                                                                "facing": "down"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -13059,7 +13867,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 2.4,
+                      "seconds": 3.9000000000000004,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -13070,7 +13878,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 3.2,
+                      "seconds": 4.7,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -13083,7 +13891,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 4.8,
+                      "seconds": 6.300000000000001,
                       "effects": [
                         {
                           "type": "set_flag",
@@ -23721,7 +24529,31 @@
             "frame": 1
           }
         ]
-      }
+      },
+      "exit_steps": [
+        {
+          "object": "gus_bunk_elbow",
+          "seconds": 0.4,
+          "sound": "bunk_creak"
+        },
+        {
+          "object": "gus_bunk_swing",
+          "seconds": 0.4
+        },
+        {
+          "object": "gus_sit_edge",
+          "seconds": 0.4
+        },
+        {
+          "object": "gus_bunk_push",
+          "seconds": 0.4,
+          "sound": "bunk_rise"
+        },
+        {
+          "object": "gus_bunk_rise",
+          "seconds": 0.3
+        }
+      ]
     },
     {
       "id": "gus_lie_side",
@@ -23784,7 +24616,18 @@
         "edge_ok": [
           "right"
         ]
-      }
+      },
+      "exit_steps": [
+        {
+          "object": "gus_bunk_push",
+          "seconds": 0.4,
+          "sound": "bunk_rise"
+        },
+        {
+          "object": "gus_bunk_rise",
+          "seconds": 0.3
+        }
+      ]
     },
     {
       "id": "gus_slot",
@@ -23934,6 +24777,166 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_bunk_elbow",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 204.0,
+        "y": 573.3
+      },
+      "size": {
+        "width": 240,
+        "height": 218
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_bunk_elbow.png",
+        "frame_width": 120,
+        "frame_height": 82,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "exit_steps": [
+        {
+          "object": "gus_bunk_swing",
+          "seconds": 0.4
+        },
+        {
+          "object": "gus_sit_edge",
+          "seconds": 0.4
+        },
+        {
+          "object": "gus_bunk_push",
+          "seconds": 0.4,
+          "sound": "bunk_rise"
+        },
+        {
+          "object": "gus_bunk_rise",
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "id": "gus_bunk_swing",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 297.0,
+        "y": 656.0
+      },
+      "size": {
+        "width": 150,
+        "height": 320
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_bunk_swing.png",
+        "frame_width": 75,
+        "frame_height": 120,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "exit_steps": [
+        {
+          "object": "gus_sit_edge",
+          "seconds": 0.4
+        },
+        {
+          "object": "gus_bunk_push",
+          "seconds": 0.4,
+          "sound": "bunk_rise"
+        },
+        {
+          "object": "gus_bunk_rise",
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "id": "gus_bunk_push",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 313.0,
+        "y": 674.7
+      },
+      "size": {
+        "width": 138,
+        "height": 330
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_bunk_push.png",
+        "frame_width": 69,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "exit_steps": [
+        {
+          "object": "gus_bunk_rise",
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "id": "gus_bunk_rise",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 354.0,
+        "y": 661.3
+      },
+      "size": {
+        "width": 120,
+        "height": 301
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_bunk_rise.png",
+        "frame_width": 60,
+        "frame_height": 113,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
       }
@@ -25934,7 +26937,7 @@
                   "then": [
                     {
                       "type": "start_hiding",
-                      "object": "gus_sit_edge",
+                      "object": "gus_bunk_elbow",
                       "at": {
                         "x": 350,
                         "y": 660,
@@ -25947,7 +26950,7 @@
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 1.4,
+                      "seconds": 0.5,
                       "effects": [
                         {
                           "type": "conditional_effect",
@@ -25958,26 +26961,126 @@
                           ],
                           "then": [
                             {
-                              "type": "play_sound",
-                              "sound": "bunk_rise"
-                            },
-                            {
-                              "type": "stop_hiding"
+                              "type": "start_hiding",
+                              "object": "gus_bunk_swing",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
                             },
                             {
                               "type": "delay_then",
-                              "seconds": 0.6,
+                              "seconds": 0.45,
                               "effects": [
                                 {
-                                  "type": "traverse",
-                                  "path": [
-                                    [350, 660],
-                                    [430, 662],
-                                    [510, 660]
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "is_hiding"
+                                    }
                                   ],
-                                  "seconds": 1.5,
-                                  "sprite_set": "walk",
-                                  "facing": "right"
+                                  "then": [
+                                    {
+                                      "type": "start_hiding",
+                                      "object": "gus_sit_edge",
+                                      "at": {
+                                        "x": 350,
+                                        "y": 660,
+                                        "facing": "down"
+                                      }
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 1.4,
+                                      "effects": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "is_hiding"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "start_hiding",
+                                              "object": "gus_bunk_push",
+                                              "at": {
+                                                "x": 350,
+                                                "y": 660,
+                                                "facing": "down"
+                                              }
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "bunk_rise"
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.4,
+                                              "effects": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "is_hiding"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "start_hiding",
+                                                      "object": "gus_bunk_rise",
+                                                      "at": {
+                                                        "x": 350,
+                                                        "y": 660,
+                                                        "facing": "down"
+                                                      }
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.3,
+                                                      "effects": [
+                                                        {
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "is_hiding"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "stop_hiding"
+                                                            },
+                                                            {
+                                                              "type": "delay_then",
+                                                              "seconds": 0.6,
+                                                              "effects": [
+                                                                {
+                                                                  "type": "traverse",
+                                                                  "path": [
+                                                                    [350, 660],
+                                                                    [430, 662],
+                                                                    [510, 660]
+                                                                  ],
+                                                                  "seconds": 1.5,
+                                                                  "sprite_set": "walk",
+                                                                  "facing": "right"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }

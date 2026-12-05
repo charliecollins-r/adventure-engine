@@ -682,6 +682,10 @@ export class ScenarioEngine {
   }
 
   /** Cancel every delay_then still waiting (leaving a prologue, skipping a scene). */
+  /** Counts restarts, undos and cutscenes (everything cancelDelays() and finishCutscene() cut off): the player's own
+   *  timed presentation (a hiding pose's exit steps) stops when it changes. */
+  getEpoch(): number { return this.epoch; }
+
   cancelDelays(): void {
     this.epoch++;
   }
@@ -1408,6 +1412,19 @@ export class ScenarioEngine {
 
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this.endHiding(); }
+
+  /** The hiding pose's way out (object.exit_steps) for the player to show before a walk: its steps whose sprite
+   *  objects are in this room, or null (not hiding, no pose, no steps). Read it before stopHiding(); it changes
+   *  nothing, the steps are presentation only (the hiding still ends at once). */
+  getHidingExit(): { steps: { object: ScenarioObject; seconds: number; sound?: string }[] } | null {
+    if (!this._isHiding || !this._hidePose) return null;
+    const here = new Set(this.getCurrentView().objects ?? []);
+    const steps = (this.objectIndex.get(this._hidePose)?.exit_steps ?? []).flatMap((st) => {
+      const o = here.has(st.object) ? this.placed(this.objectIndex.get(st.object)) : undefined;
+      return o?.sprite && st.seconds > 0 ? [{ object: o, seconds: st.seconds, ...(st.sound ? { sound: this.scenario.setting.sounds?.[st.sound] ?? st.sound } : {}) }] : [];
+    });
+    return steps.length ? { steps } : null;
+  }
 
   /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
   private endHiding(): void {

@@ -10,7 +10,7 @@ bed_poses.json, rendered by tools/advkit/runbook.py).
     python3 scripts/build_bed_poses.py refs    # the runbook's pictures: the empty bunk crop and Gus at true size
                                                # lying, sitting and standing on it (scripts/runbooks/bed_poses/)
     python3 scripts/build_bed_poses.py         # every pose whose edit is in sprites/raw/: lined up on the painting
-                                               # (SIFT, scale + shift only: no rotation, no resampling), read on the
+                                               # (SIFT, a scale per axis + shift only: no rotation, no resampling), read on the
                                                # room's own pixel grid at the cell centres, and only the cells that
                                                # changed (Gus) kept → sprites/<name>.png (one frame, scale 2.0), and
                                                # sprites/bed_poses.json (each pose's frame size and anchor), which the
@@ -89,7 +89,9 @@ def refs():
 
 
 def fit(ref, pic):
-    """Scale + shift that puts `pic` onto `ref` (SIFT matches, RANSAC, then least squares on the inliers)."""
+    """Scale per axis + shift that puts `pic` onto `ref` (SIFT matches, RANSAC, then least squares on the inliers).
+    Each axis gets its own scale: Gemini sometimes hands an edit back stretched a few percent wider than tall (three
+    of the four bunk poses, Dec 5 2026), and one scale for both left a 5-6 px error. No rotation, no shear."""
     g1, g2 = (cv2.cvtColor(np.ascontiguousarray(x), cv2.COLOR_RGB2GRAY) for x in (ref, pic))
     sift = cv2.SIFT_create(6000)
     k1, d1 = sift.detectAndCompute(g1, None)
@@ -97,25 +99,24 @@ def fit(ref, pic):
     good = [a for a, b in cv2.BFMatcher().knnMatch(d2, d1, k=2) if a.distance < 0.75 * b.distance]
     src = np.float32([k2[m.queryIdx].pt for m in good])
     dst = np.float32([k1[m.trainIdx].pt for m in good])
-    _, inl = cv2.estimateAffinePartial2D(src, dst, ransacReprojThreshold=3)
+    _, inl = cv2.estimateAffine2D(src, dst, ransacReprojThreshold=2)
     s_, d_ = src[inl.ravel() == 1], dst[inl.ravel() == 1]
-    n = len(s_)
-    A = np.concatenate([np.stack([s_[:, 0], np.ones(n), np.zeros(n)], 1), np.stack([s_[:, 1], np.zeros(n), np.ones(n)], 1)])
-    s, tx, ty = np.linalg.lstsq(A, np.concatenate([d_[:, 0], d_[:, 1]]), rcond=None)[0]
-    err = float(np.median(np.hypot(s * s_[:, 0] + tx - d_[:, 0], s * s_[:, 1] + ty - d_[:, 1])))
-    return s, tx, ty, err, n
+    sx, tx = np.polyfit(s_[:, 0], d_[:, 0], 1)
+    sy, ty = np.polyfit(s_[:, 1], d_[:, 1], 1)
+    err = float(np.median(np.hypot(sx * s_[:, 0] + tx - d_[:, 0], sy * s_[:, 1] + ty - d_[:, 1])))
+    return sx, sy, tx, ty, err, len(s_)
 
 
 def extract(raw, edit, keep):
     """Gus from an edit of the painting: (sprite RGBA, anchor in 960x720). The edit is lined up on the painting, read on
     the room's grid, and the cells that changed inside `keep` are his: a strong core (jumpsuit, skin and sandals against
     grey steel and green wall), grown out over cells that changed clearly, holes filled, the biggest piece."""
-    s, tx, ty, err, n = fit(raw, edit)
-    print(f'  edit → painting: scale {s:.4f}, shift ({tx:.1f}, {ty:.1f}), median error {err:.2f} px over {n} matches')
+    s, s_y, tx, ty, err, n = fit(raw, edit)
+    print(f'  edit → painting: scale {s:.4f} x {s_y:.4f}, shift ({tx:.1f}, {ty:.1f}), median error {err:.2f} px over {n} matches')
     if err >= 3:
         raise SystemExit('  the edit does not line up with the painting: ask for the edit again (runbook step)')
     H, W = raw.shape[:2]
-    warped = cv2.warpAffine(np.ascontiguousarray(edit), np.float32([[s, 0, tx], [0, s, ty]]), (W, H),
+    warped = cv2.warpAffine(np.ascontiguousarray(edit), np.float32([[s, 0, tx], [0, s_y, ty]]), (W, H),
                             flags=cv2.INTER_NEAREST, borderValue=(255, 0, 255))
     covered = (warped != [255, 0, 255]).any(2)
     full = raw.copy()

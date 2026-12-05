@@ -826,7 +826,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `set_noise` | `amount` | Set noise to exact value |
 | `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`? | End the game. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
 | `advance_phase` | `phase` | Jump to a named game phase |
-| `start_hiding` | `object`, `at` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up, `at` where he gets up |
+| `start_hiding` | `object`, `at` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up |
 | `stop_hiding` | — | Player leaves hiding |
 | `play_pose` | `object` + `seconds`, or `steps`; `also`, `hide_player`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot |
 
@@ -1644,7 +1644,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 
 ### Hiding Spots
 
-A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`).
+A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`). Give the pose object `exit_steps` to show how he gets out of it when the player clicks to walk away, instead of popping from lying into a stride: `"exit_steps": [{"object": "gus_sit_edge", "seconds": 0.4, "sound": "bunk_creak"}, {"object": "gus_bunk_rise", "seconds": 0.3}]`, each a hidden `pass_through` pose sprite in the same room, shown in his place in turn before he walks to the click. Clicks meanwhile only change where he walks; the hiding itself ends at once (presentation only, like `traverse`), and reduced motion skips the steps. A scripted get-up whose in-between poses are hiding poses gives each of them the rest of the way. Full rule: SCENARIO_SCHEMA → Getting out of a hiding pose; Isolation's bunk (`BED_UP` in its generator).
 
 ```json
 {

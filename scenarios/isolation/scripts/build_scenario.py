@@ -159,6 +159,18 @@ def _bed_chain(steps, end):
         tail = [{"type": "start_hiding", "object": pose_id, "at": BED_SPOT}, *([SOUND(sound)] if sound else []),
                 DELAY(secs, [IF([{"type": "is_hiding"}], tail)])]
     return tail
+# A click to walk while he lies there (or sits, mid-way up or down) gets him up first: each bunk pose declares the rest
+# of BED_UP from where it is as its exit_steps (SCENARIO_SCHEMA → Getting out of a hiding pose), the engine shows them
+# and then he walks to the click. Quicker than the scripted get-up (he was asked to go somewhere): at most
+# EXIT_STEP_MAX seconds a pose. New poses in sprites/bed_poses.json drop in by themselves.
+EXIT_STEP_MAX = 0.4
+def _exit_steps(after=None):
+    order = [pose_id for pose_id, _, _ in BED_UP]
+    rest = BED_UP[order.index(after) + 1:] if after in order else BED_UP
+    return [{"object": pose_id, "seconds": min(secs, EXIT_STEP_MAX), **({"sound": sound} if sound else {})}
+            for pose_id, secs, sound in _bed_steps(rest)[0]]
+BED_EXIT = {"gus_lie_back": _exit_steps(), **{pose_id: _exit_steps(pose_id) for pose_id, _, _ in _bed_steps(BED_UP)[0]}}
+BED_EXIT = {k: v for k, v in BED_EXIT.items() if v}
 LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BED_SPOT}
 IN_BED = _bed_chain(BED_DOWN, [LIE])
 IN_BED_SECONDS = sum(secs for _, secs, _ in _bed_steps(BED_DOWN)[0])   # how long until he is lying
@@ -1500,6 +1512,8 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
                 sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
     if oid == "gus_crawl":
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
+    if oid in BED_EXIT:
+        o["exit_steps"] = BED_EXIT[oid]   # how he gets up from this bunk pose when a click walks him off
 
 # ── the guards' faces at the door window ──
 # Sierra style: only the painted slit shows them (5 x 47 game px, build_people.py); in conversation their talking head

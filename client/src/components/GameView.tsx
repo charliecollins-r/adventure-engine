@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
 import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
-import type { CharacterPlacement } from '../engine/types';
+import type { CharacterPlacement, ScenarioObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { AmbientCanvas } from './AmbientCanvas';
 import { ParticleCanvas } from './ParticleCanvas';
@@ -33,6 +33,8 @@ interface GameViewProps {
   onClickPoint?: (point: { x: number; y: number }) => void;
   /** While walking: position, facing and sprite set that override the engine's placement. */
   characterPose?: Partial<CharacterPlacement> | null;
+  /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
+  heroStandIn?: ScenarioObject | null;
   /** False: the next room change appears at once, without the fade from black (a cinematic cutting straight into play). */
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
@@ -199,6 +201,7 @@ export function GameView({
   onNavigateBack,
   onClickPoint,
   characterPose,
+  heroStandIn = null,
   fadeRooms = true,
   labelTop = 6,
   labelRight = 8,
@@ -228,7 +231,9 @@ export function GameView({
   }, [currentViewId]);
 
   const view = engine.getCurrentView();
-  const objects = engine.getVisibleObjects();
+  const shown = engine.getVisibleObjects();
+  const objects = heroStandIn && !shown.some((o) => o.id === heroStandIn.id) ? [...shown, heroStandIn] : shown;
+  const heroHidden = engine.isHiding() || !!heroStandIn;   // a pose in his place: he isn't drawn beside it
   // move_object: sprite objects running along a path (the engine already has them at the end); drawn by ObjectRunner
   const moves = reducedMotion() ? [] : engine.getObjectMoves();
   const running = new Set(moves.map((m) => m.object.id));
@@ -442,7 +447,7 @@ export function GameView({
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}
-      {!layered && !engine.isHiding() && characterEl}
+      {!layered && !heroHidden && characterEl}
       {!layered && patrolEls}
       {!layered && foregroundEls}
 
@@ -453,7 +458,7 @@ export function GameView({
           {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
           {runnerEls}
           {lineEls}
-          {!engine.isHiding() && characterEl}
+          {!heroHidden && characterEl}
           {patrolEls}
           {foregroundEls}
         </div>
