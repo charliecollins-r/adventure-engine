@@ -5,7 +5,7 @@ try:
 except ImportError:
     import _path  # noqa: F401
 from advkit.scenario import *  # noqa: F401,F403
-from advkit.scenario import DayLoop
+from advkit.scenario import DayLoop, day_loop
 
 
 def holds(cond, flags):
@@ -91,6 +91,66 @@ class Loop(unittest.TestCase):
             DayLoop(slots=("a", "a"))
         with self.assertRaises(ValueError):
             DayLoop(on_enter={"noon": []})
+
+
+class DayLoopPieces(unittest.TestCase):
+    """The parts a generator wires: bunk interactions, room gates, status entries, wake order, day_loop()."""
+
+    def setUp(self):
+        self.day = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
+                           daily={"went_out": "false"}, day_labels={"yard": "Yard day", "showers": "Shower day"})
+
+    def test_bunk_moves_the_clock_from_every_slot(self):
+        staged = []
+        inters = self.day.bunk(lines={"night": [M("Lights out.")]}, stage=lambda e: staged.append(1) or [*e, M("z")])
+        self.assertEqual([i["verb"] for i in inters], ["hand"] * 3)
+        self.assertEqual(len(staged), 3)
+        flags = self.day.flags()
+        for want in [("evening", "yard"), ("night", "yard"), ("morning", "showers"), ("evening", "showers")]:
+            hit = [i for i in inters if all(holds(c, flags) for c in i["when"])]
+            self.assertEqual(len(hit), 1)                       # exactly one answers in each slot
+            run(hit[0]["then"], flags)
+            self.assertEqual((flags["time"], flags["sched"]), want)
+        night = inters[2]["then"]
+        self.assertEqual((night[0]["text"], night[-1]["text"]), ("Lights out.", "z"))   # lines first, staging last
+
+    def test_gates_per_room(self):
+        g = self.day.gates({"yard": ("morning", "yard"), "chow": "evening", "anywhere": (None, None)})
+        self.assertEqual(g["yard"], [F("time", "morning"), F("sched", "yard")])
+        self.assertEqual(g["chow"], [F("time", "evening")])
+        self.assertEqual(g["anywhere"], [])
+
+    def test_status_entries_in_splice_order(self):
+        m = self.day.status_entries("morning", extra=[([NF("went_out")], "knock to go out")])
+        self.assertEqual([e["text"] for e in m], ["Morning · Yard day: knock to go out",
+                                                  "Morning · Shower day: knock to go out",
+                                                  "Morning · Yard day", "Morning · Shower day"])
+        self.assertEqual(m[0]["when"], [F("time", "morning"), F("sched", "yard"), NF("went_out")])
+        later = self.day.status_entries(("evening", "night"), tomorrow=True, fallback=True,
+                                        tomorrow_labels={"yard": "yard", "showers": "showers"})
+        self.assertEqual([e["text"] for e in later], ["Evening · Tomorrow: showers", "Evening · Tomorrow: yard",
+                                                      "Night · Tomorrow: showers", "Night · Tomorrow: yard",
+                                                      "Evening", "Night"])
+        self.assertEqual(later[-1]["when"], [F("time", "night")])
+
+    def test_wake_order(self):
+        d = DayLoop(schedule=("yard", "showers"), daily={"went_out": "false"}, wake_order=("time", "daily", "rotate"))
+        w = d.sleep()
+        self.assertEqual(w[0], SF("time", "morning")); self.assertEqual(w[1], SF("went_out", "false"))
+        self.assertEqual(w[2]["type"], "conditional_effect")
+        self.assertEqual(self.day.sleep()[0], SF("went_out", "false"))       # the default: daily flags first
+        with self.assertRaises(ValueError):
+            DayLoop(wake_order=("time", "daily"))
+
+    def test_day_loop_in_one_call(self):
+        out = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
+                       gates={"yard": ("morning", "yard")}, hud={"tomorrow_from": "evening"})
+        self.assertEqual(out["flags"], {"time": "morning", "sched": "yard", "went_out": "false"})
+        self.assertEqual(len(out["bunk"]), 3)
+        self.assertEqual(out["gates"]["yard"], [F("time", "morning"), F("sched", "yard")])
+        self.assertTrue(any(e["text"] == "Evening · Tomorrow: showers" for e in out["hud"]))
+        self.assertIsInstance(out["loop"], DayLoop)
+        self.assertEqual(day_loop(bunk=False)["bunk"], [])
 
 
 class ShowcaseConventions(unittest.TestCase):

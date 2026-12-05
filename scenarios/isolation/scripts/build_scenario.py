@@ -66,8 +66,13 @@ NAV = "rgba(100,150,255,0.30)"
 PERSON = "rgba(230,140,90,0.40)"
 ITEMC = "rgba(240,220,120,0.50)"
 
-MORNING, EVENING, NIGHT = F("time", "morning"), F("time", "evening"), F("time", "night")
-YARD_DAY, SHOWER_DAY = F("sched", "yard"), F("sched", "showers")
+# the day loop (advkit.scenario.DayLoop): the time and sched flags, the clock moves, the status chip's day plan.
+# The went_out and cover flags are put back each morning; the rest of the wake is WAKE's own (below).
+DAY = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"),
+              daily={"went_out": "false", "cover": "false"}, wake_order=("time", "daily", "rotate"),
+              day_labels={"yard": "Yard day", "showers": "Shower day"})
+MORNING, EVENING, NIGHT = (DAY.when(s)[0] for s in DAY.slots)
+YARD_DAY, SHOWER_DAY = (DAY.when(day=d)[0] for d in DAY.schedule)
 NOT_OUT = NF("went_out")
 WATCHING = {"type": "cycle_is", "cycle": "camera_sweep", "phase": "watching"}
 KROLL_NEAR = {"type": "patrol_near", "patrol": "kroll_round"}
@@ -124,9 +129,7 @@ SIT_SECONDS = 0.8
 SIT = {"type": "start_hiding", "object": "gus_sit_edge", "at": BUNKSIDE}
 LIE = {"type": "start_hiding", "object": "gus_lie_back", "at": BUNKSIDE}
 IN_BED = [SIT, DELAY(SIT_SECONDS, [IF([{"type": "is_hiding"}], [LIE])])]
-WAKE = [
-    SF("time", "morning"), SF("went_out", "false"), SF("cover", "false"),
-    IF([F("sched", "yard")], [SF("sched", "showers")], [SF("sched", "yard")]),
+WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
     VIEW("cell"),
@@ -134,14 +137,14 @@ WAKE = [
     IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
        [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
        _MORNING_LINES),
-]
+)
 # When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
 # matter in the morning are put back, so a day's leftovers never split the rest of it in two (the soft-lock proof
 # counts every combination of flags; this halves it more than once). ate_chow likewise only matters in the evening,
 # and at lights out the door is done for the day whether he went out or not (went_out).
 MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old")]
 LIGHTS_OUT = [
-    SF("time", "night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
+    *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
     VIEW("cell_night"), LIE,   # the room comes up with him already lying there
     M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
     IF([F("mirror_taken"), NF("shakedown_done")], [
@@ -160,7 +163,7 @@ FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.
 def fall_asleep(then):
     return [*IN_BED, SF("eyes_shut", "false"), DELAY(SIT_SECONDS + 1.2, [SF("eyes_shut")]), DELAY(SIT_SECONDS + 2.0, [FADE]),
             DELAY(SIT_SECONDS + 3.6, [*then, LIE, DELAY(2.5, [SF("eyes_shut", "false")])])]
-TO_EVENING = [SF("time", "evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
+TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, VIEW("yard", **DOOR)]
 
@@ -1418,7 +1421,7 @@ combinations = [
 flags = {f: "false" for f in ["eyes_shut", "went_out", "cover", "knocked", "met_preacher", "kite_received", "kite_read", "order_sent", "pencil_given",
          "radio_given", "radio_returned", "knows_debt", "bribed", "signal_sent", "drone_dropped", "sock_got", "tray_kept", "thread_taken",
          "strip_taken", "soap_taken", "pawn_taken", "hair_taken", "mirror_taken", "chase_lit"]}
-flags["time"] = "morning"; flags["sched"] = "yard"
+flags.update(DAY.flags())   # time and sched (went_out and cover are already in, false)
 flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "tank_told", "shoes_heard", "shoes_bye")})
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "tank_fed": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
@@ -1722,19 +1725,12 @@ scenario = {
         },
         # what time it is (the engine's status line)
         "status_line": [
-            {"when": [MORNING, YARD_DAY, NOT_OUT], "text": "Morning · Yard day: knock to go out"},
-            {"when": [MORNING, SHOWER_DAY, NOT_OUT], "text": "Morning · Shower day: knock to go out"},
-            {"when": [MORNING, YARD_DAY], "text": "Morning · Yard day"},
-            {"when": [MORNING, SHOWER_DAY], "text": "Morning · Shower day"},
+            *DAY.status_entries("morning", extra=[([NOT_OUT], "knock to go out")]),
             {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], "text": "Evening · Chow: knock, {flag:chow_left} left"},
             {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
             # the day plan, so a wait never looks like a mistake (the panel's round 8): today's sched flips at the wake
-            {"when": [EVENING, YARD_DAY], "text": "Evening · Tomorrow: showers"},
-            {"when": [EVENING, SHOWER_DAY], "text": "Evening · Tomorrow: yard"},
-            {"when": [NIGHT, YARD_DAY], "text": "Night · Tomorrow: showers"},
-            {"when": [NIGHT, SHOWER_DAY], "text": "Night · Tomorrow: yard"},
-            {"when": [EVENING], "text": "Evening"},
-            {"when": [NIGHT], "text": "Night"},
+            *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True,
+                                tomorrow_labels={"yard": "yard", "showers": "showers"}),
         ],
     },
     "character": {
