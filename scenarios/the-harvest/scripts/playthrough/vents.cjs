@@ -83,7 +83,7 @@ async function routePart() {
   check(lowest > 0, `never ran out of breath on the route (lowest ${lowest})`);
   check((await cur(g)) === 'act1_vent_fan_room', 'reached the Purge Heart');
   await L.dismiss(g); await closeups(g);
-  await L.U(g, 'Surgical Probe', 'fan_mechanism');
+  await L.U(g, 'Surgical Scalpel', 'fan_mechanism');   // the item surgical_probe, named Surgical Scalpel since cef2947
   check((await flag(g, 'purge_stopped')) === 'true', 'jammed the Purge Heart');
   await L.A(g, 'move', 'vent_fan');
   await L.A(g, 'move', 'exit_hatch');

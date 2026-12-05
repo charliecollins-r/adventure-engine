@@ -75,7 +75,9 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     const g = { p, vp: await viewport(p), verb: 'look' };
     await setVerb(g, 'move');
     await click(g, 200, 500);
-    await p.waitForTimeout(2500);
+    // he drifts at his walk pace (walk_speed 54 since the four-frame walk: about 2.6 s for this 120 units), so wait for
+    // him to get there rather than a fixed time
+    await waitFor(p, () => (window.__engine.getCharacterPlacement()?.x ?? 999) < 300, 10000);
     const pos = await p.evaluate(() => window.__engine.getCharacterPlacement());
     check(pos && pos.x < 300, `he drifts where you click (x ${pos && Math.round(pos.x)})`);
     await setVerb(g, 'look');
