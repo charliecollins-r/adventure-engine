@@ -403,7 +403,9 @@
           "needs_owner": false,
           "summary": "The design doc's attic prompt asks for six buttons, but the game's lock has eight, so the doc no longer describes the game a next agent would copy.",
           "where": "scenarios/tilly-and-the-attic-door/design.md section 1; .claude/skills/scenario-builder/SKILL.md (Traps that cost the most time on Tilly); docs/ART_GUIDE.md (Painted Facts)",
-          "fix": "- Rewrite the attic prompt to eight buttons in four rows (red, orange; yellow, yellow; green, blue; blue, purple).\n- Add the rule 'rewrite the prompt to what was painted' to the agent guide and the art guide.\n- Have make.py check --strict compare the keypad's keys with the panel prompt."
+          "fix": "- Rewrite the attic prompt to eight buttons in four rows (red, orange; yellow, yellow; green, blue; blue, purple).\n- Add the rule 'rewrite the prompt to what was painted' to the agent guide and the art guide.\n- Have make.py check --strict compare the keypad's keys with the panel prompt.",
+          "status": "fixed",
+          "status_note": "Done: design.md's attic prompt paints eight buttons in four rows; the rule is in SKILL.md (Traps) and ART_GUIDE (Painted Facts); make.py check --strict runs advkit.scenario.check_painted_keypad (8 keys, every colour)."
         },
         {
           "title": "Move mouth blending into advkit",
@@ -423,7 +425,9 @@
           "needs_owner": false,
           "summary": "What makes Tilly charming is spread across a long prose recipe a new agent will skim; most of it could be a checklist the validator prints.",
           "where": "tools/validate-scenario.mjs (--showcase), tools/lint/; .claude/skills/scenario-builder/SKILL.md 'The Showcase Recipe'",
-          "fix": "- Add a showcase checklist lint that prints pass, fail or manual for each recipe item.\n- Shorten the recipe to one line per item with its check.\n- Move the round-tagged traps under the item they belong to."
+          "fix": "- Add a showcase checklist lint that prints pass, fail or manual for each recipe item.\n- Shorten the recipe to one line per item with its check.\n- Move the round-tagged traps under the item they belong to.",
+          "status": "fixed",
+          "status_note": "Done: validate-scenario --showcase prints tools/lint/showcase-checklist.mjs (pass, fail, by eye with how); the recipe now opens by pointing at it."
         },
         {
           "title": "Scaffold a showcase generator, not just a JSON",

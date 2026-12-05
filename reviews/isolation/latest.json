@@ -626,7 +626,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: --showcase runs check-pixel-art.py and audio.py --check as errors; advkit.voice.level masters, re-measures and re-gains to within 0.5 LU (install_voice.py uses it); the voices and cough_pipe are on the table. The marsh painting stays an owner re-prompt (it fails the gate, as it should)."
         },
         {
           "title": "Show one hero at a time, enforced by the engine and checked in play",
@@ -654,7 +656,9 @@
           "prompt": "",
           "prompt_label": "",
           "attach": [],
-          "result": ""
+          "result": "",
+          "status": "fixed",
+          "status_note": "Done: speaker-portraits.mjs (portraits on some lines only: Ruiz, CO, Tank warn), face-size.mjs (a face under about 24 units warns unless every line of its character has a portrait), and the ART_GUIDE rule."
         },
         {
           "title": "A helper for idle life in still rooms",

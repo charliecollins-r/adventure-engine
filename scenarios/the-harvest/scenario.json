@@ -71,7 +71,26 @@
         "n": "123",
         "label": "points to earn"
       }
-    ]
+    ],
+    "lint": {
+      "characters": {
+        "keth": {
+          "names": [
+            "Keth-Vari"
+          ],
+          "objects": [
+            "caged_prisoner"
+          ],
+          "forbid": [
+            "four-armed",
+            "four arms",
+            "four hands",
+            "four-handed",
+            "of its four"
+          ]
+        }
+      }
+    }
   },
   "setting": {
     "dev_skip": [

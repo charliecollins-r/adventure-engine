@@ -550,6 +550,12 @@ def main():
     s['metadata']['description'] = ("A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. "
                                     "He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.")
     s['metadata']['difficulty'] = 'Hard'
+    # One character reads the same in every room (tools/lint/characters.mjs): the Keth-Vari is drawn with two arms
+    # (sprites/caged_prisoner.png) and described upstairs by its "long hands" and "long limbs", so no line may give
+    # it four. Its cage object is "Caged Creature", so it is named here; v6_keth names it by its id.
+    s['metadata'].setdefault('lint', {})['characters'] = {
+        'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
+                 'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
     st['narration'] = 'first_person'   # the engine's own lines in his voice too ("I can't go that way.")
     st['tutorial'] = {'style': 'nudge', 'steps': TUTORIAL}   # a quiet right-click badge; the tip boxes broke the mood
     # The wake-up line is his own thought once its clip is recorded: the first phase's opening message and the wake voice.

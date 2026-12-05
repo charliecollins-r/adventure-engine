@@ -10,8 +10,10 @@ import * as itemIconPath from './item-icon-path.mjs';
 import * as speakerPortraits from './speaker-portraits.mjs';
 import * as spriteLight from './sprite-light.mjs';
 import * as lookRange from './look-range.mjs';
+import * as characters from './characters.mjs';
+import * as faceSize from './face-size.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize };
 
 export function lint(s, ctx = {}) {
   const out = [];

@@ -229,7 +229,9 @@
           "needs_owner": false,
           "summary": "The Keth-Vari is long-handed upstairs and four-armed in the Warren; no check notices a character's words drifting between rooms.",
           "where": "tools/lint/ (new module)",
-          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase."
+          "fix": "Opt-in metadata.lint.characters: {keth: {forbid: ['four-armed', 'four hands']}}: warn on any line that names the character with a forbidden phrase.",
+          "status": "fixed",
+          "status_note": "Done (Dec 5 2026): tools/lint/characters.mjs with opt-in metadata.lint.characters; The Harvest declares the Keth-Vari's in build_intro_v2.py and the validator now flags the three Warren lines in vent_story_v6.py (v6_keth's description, Talk and Hand)."
         }
       ]
     }
