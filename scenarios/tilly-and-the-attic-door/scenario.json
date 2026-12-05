@@ -47,7 +47,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,500 build-script lines written by a person"
+        "label": "of ~2,600 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -58,6 +58,9 @@
     "lint": {
       "clues": {
         "color_lock": "drawing_seen=true"
+      },
+      "voice_pending": {
+        "Grandpa": "his voice is the owner's runbook step (grandpa_voice)"
       },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
@@ -96,7 +99,7 @@
         "The {object} is a very good listener. A very quiet one."
       ],
       "move": [
-        "I can't go in there, silly!",
+        "I can't walk through the {object}, silly! The way out is the round door.",
         "That's not a door. The door is the round one!"
       ],
       "use_item": [
@@ -142,7 +145,7 @@
         ]
       }
     },
-    "max_score": 20,
+    "max_score": 26,
     "score_format": "{score} of {max} stars!",
     "item_tip": "Ooh, my Items are on the right edge! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
@@ -683,7 +686,14 @@
     "yoyo_tried_crack": "false",
     "idea_said": "false",
     "raisin_eaten": "false",
-    "drawing_turned": "false"
+    "drawing_turned": "false",
+    "giggles": "0",
+    "giggle_ride": "false",
+    "giggle_chair": "false",
+    "giggle_raisin": "false",
+    "giggle_pet": "false",
+    "giggle_soldiers": "false",
+    "giggle_biscuit_drawing": "false"
   },
   "items": [
     {
@@ -1009,7 +1019,79 @@
                       "title": "Hooray, Tilly!",
                       "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
                       "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
                     }
                   ],
                   "else": [
@@ -1019,7 +1101,79 @@
                       "title": "Hooray, Tilly!",
                       "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
                       "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1121,7 +1275,79 @@
                       "title": "Hooray, Tilly!",
                       "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair.",
                       "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
                     }
                   ],
                   "else": [
@@ -1131,7 +1357,79 @@
                       "title": "Hooray, Tilly!",
                       "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me. Grandpa hands me the very first cocoa, with marshmallows on top, and a plate of cookies. Biscuit gets her own chair. And on the back of his drawing: \"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\"",
                       "voice": "audio/voice/win_cocoa.mp3",
-                      "image": "closeups/win_cocoa.webp"
+                      "image": "closeups/win_cocoa.webp",
+                      "epilogue": [
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "0"
+                            }
+                          ],
+                          "text": "Psst... six secret giggles are hiding in the attic. Can you find them?"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "1"
+                            }
+                          ],
+                          "text": "You found 1 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "2"
+                            }
+                          ],
+                          "text": "You found 2 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "3"
+                            }
+                          ],
+                          "text": "You found 3 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "4"
+                            }
+                          ],
+                          "text": "You found 4 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "5"
+                            }
+                          ],
+                          "text": "You found 5 of 6 secret giggles!"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "giggles",
+                              "value": "6"
+                            }
+                          ],
+                          "text": "You found all 6 secret giggles!"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1215,12 +1513,22 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"Grandpa! Is there a clue?\" \"Every good puzzle has a treasure chest, Tilly!\" he calls back."
+                      "text": "Grandpa! Is there a clue?"
                     }
                   ]
                 },
                 {
-                  "wait": 8.0,
+                  "wait": 3.4,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Every good puzzle has a treasure chest, Tilly!",
+                      "speaker": "Grandpa"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.8,
                   "effects": [
                     {
                       "type": "conditional_effect",
@@ -1445,6 +1753,33 @@
             {
               "type": "message",
               "text": "\"At ease, soldiers.\" They look very relieved."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_soldiers",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_soldiers",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_soldiers",
+                  "points": 1
+                }
+              ]
             }
           ]
         },
@@ -1461,7 +1796,42 @@
           "then": [
             {
               "type": "message",
-              "text": "My yo-yo can't pick up the magnet... but I can! I'll just take it."
+              "text": "I take the magnet. It tries to grab my hair clip!",
+              "voice": "audio/voice/toy_shelf_1.mp3"
+            },
+            {
+              "type": "play_pose",
+              "object": "tilly_reach_shelf",
+              "seconds": 4.5
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "magnet_on_shelf"
+                }
+              ]
+            },
+            {
+              "type": "add_item",
+              "item": "magnet"
+            },
+            {
+              "type": "set_state",
+              "object": "toy_shelf",
+              "state": "empty"
+            },
+            {
+              "type": "set_animation",
+              "object": "toy_shelf",
+              "value": ""
+            },
+            {
+              "type": "add_score",
+              "id": "magnet",
+              "points": 2
             }
           ]
         },
@@ -1625,6 +1995,33 @@
               "seconds": 6.2,
               "also": [
                 "pepper_gone"
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_ride",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_ride",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_ride",
+                  "points": 1
+                }
               ]
             }
           ]
@@ -1807,6 +2204,33 @@
                       "type": "set_flag",
                       "flag": "raisin_eaten",
                       "value": "true"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "giggle_raisin",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "giggle_raisin",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "giggles",
+                          "add": 1
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "giggle_raisin",
+                          "points": 1
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1824,7 +2248,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Biscuit opens one eye, looks at me, and closes it again. Very slowly."
+                      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly."
                     },
                     {
                       "type": "delay_then",
@@ -1840,7 +2264,7 @@
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 0.3,
+                          "seconds": 0.75,
                           "effects": [
                             {
                               "type": "play_sound",
@@ -1850,7 +2274,7 @@
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 2.0,
+                          "seconds": 3.0,
                           "effects": [
                             {
                               "type": "show_object",
@@ -1969,7 +2393,7 @@
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 0.3,
+                          "seconds": 0.75,
                           "effects": [
                             {
                               "type": "play_sound",
@@ -1979,7 +2403,7 @@
                         },
                         {
                           "type": "delay_then",
-                          "seconds": 2.0,
+                          "seconds": 3.0,
                           "effects": [
                             {
                               "type": "show_object",
@@ -2001,6 +2425,16 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/sparkle.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Did I hear something go clink up there? Getting warmer!",
+                      "speaker": "Grandpa"
                     }
                   ]
                 }
@@ -2381,6 +2815,33 @@
                       "type": "play_pose",
                       "object": "tilly_pet",
                       "seconds": 6.0
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "giggle_pet",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "giggle_pet",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "giggles",
+                          "add": 1
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "giggle_pet",
+                          "points": 1
+                        }
+                      ]
                     }
                   ]
                 },
@@ -2461,6 +2922,43 @@
             {
               "type": "message",
               "text": "I show Biscuit the balloons. She likes the red one best. Probably."
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_biscuit_drawing",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_biscuit_drawing",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_biscuit_drawing",
+                  "points": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can't walk through Biscuit, silly! The way out is the round door."
             }
           ]
         }
@@ -2651,6 +3149,33 @@
                 {
                   "object": "tilly_climb_down",
                   "seconds": 0.8
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "giggle_chair",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "giggle_chair",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "giggles",
+                  "add": 1
+                },
+                {
+                  "type": "add_score",
+                  "id": "giggle_chair",
+                  "points": 1
                 }
               ]
             }
@@ -3717,11 +4242,11 @@
     },
     {
       "id": "biscuit_peek",
-      "name": "Biscuit lifting her head to look",
-      "description": "Biscuit lifting her head to look.",
+      "name": "Biscuit opening her eyes to look",
+      "description": "Biscuit opening her eyes to look.",
       "position": {
-        "x": 860.6,
-        "y": 663.3
+        "x": 858,
+        "y": 660
       },
       "size": {
         "width": 10,
@@ -3733,17 +4258,24 @@
       },
       "sprite": {
         "file": "sprites/biscuit_peek.png",
-        "frame_width": 108,
-        "frame_height": 99,
-        "columns": 8,
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 12,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 0.5,
+        "scale": 0.19,
         "pass_through": true,
         "loop": false
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "shadow": {
+        "width": 70,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
     },
     {
       "id": "tilly_reach_shelf",
@@ -3780,8 +4312,8 @@
       "name": "Tilly scratching Biscuit behind the ears",
       "description": "Tilly scratching Biscuit behind the ears.",
       "position": {
-        "x": 796.4,
-        "y": 698.3
+        "x": 786.9,
+        "y": 704.2
       },
       "size": {
         "width": 10,
@@ -3798,12 +4330,19 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.3216,
+        "scale": 0.3023,
         "pass_through": true,
         "loop": false
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "shadow": {
+        "width": 50,
+        "height": 9,
+        "opacity": 0.75,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -2
+      }
     },
     {
       "id": "tilly_sit",
@@ -4129,7 +4668,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons!",
+        "prompt": "Copy Grandpa's balloons! Any yellow, any blue.",
         "keys": [
           {
             "value": "Red",
@@ -4262,6 +4801,29 @@
                       "type": "message",
                       "text": "Left to right, just like reading! Grandpa's going to be so proud.",
                       "voice": "audio/voice/door_proud.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": 0.4,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "walking_out",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "That's my puzzle-solver! The cocoa's on the stove!",
+                      "speaker": "Grandpa"
                     }
                   ]
                 }
@@ -4653,6 +5215,44 @@
                   "type": "message",
                   "text": "Ooh! What if I tie my magnet to my yo-yo?",
                   "voice": "audio/voice/idea_tie.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kettle",
+      "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "attic"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 60,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "walking_out",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/kettle.mp3"
                 }
               ]
             }

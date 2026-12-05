@@ -665,7 +665,13 @@ if (s.metadata?.audience === 'young') {
       { encoding: 'utf8', timeout: 120000 });
     let sum = null;
     try { sum = JSON.parse(readFileSync(join(tmp, 'sum.json'), 'utf8')); } catch { /* the search did not finish: no route to check */ }
-    const unv = sum?.routeUnvoiced || [];
+    // metadata.lint.voice_pending: {"Grandpa": "why"}: a speaker whose voice an owner step is still to record. His
+    // lines on the route are listed, not warned about (his subtitles ship now; the takes attach by text when they land)
+    const pending = s.metadata?.lint?.voice_pending || {};
+    const pendingText = new Set(said.filter((m) => m.speaker && pending[m.speaker] != null).map((m) => m.text));
+    const unvAll = sum?.routeUnvoiced || [];
+    const unv = unvAll.filter((t) => !pendingText.has(t));
+    if (unvAll.length > unv.length) console.log(`audience "young": ${unvAll.length - unv.length} unvoiced line(s) on the winning route by a speaker whose voice is pending (metadata.lint.voice_pending: ${Object.keys(pending).join(', ')})`);
     if (unv.length) warnings.push(`audience "young": ${unv.length} line(s) on the winning route have no voice (a child who can't read follows the voice; record them or reword to a recorded line): ${unv.slice(0, 3).map((t) => `"${String(t).slice(0, 50)}"`).join('; ')}${unv.length > 3 ? '; …' : ''} (all: node tools/softlock-search.mjs ${file} --goal win --hint-trail)`);
     else if (!sum && r.status !== 0) warnings.push('audience "young": could not replay the winning route to check its voices (the soft-lock search did not finish)');
   }

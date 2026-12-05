@@ -2714,6 +2714,10 @@ export class ScenarioEngine {
           break;
 
         case 'open_widget':
+          // a puzzle the player's last action would open after its words, once he has moved on (a new action hushed
+          // that action's talk), is dropped with the words: it would cover the room and swallow his next click.
+          // Never state (SCENARIO_SCHEMA → Skipping talk)
+          if (this.isHushed()) break;
           if (e.widget && this.scenario.puzzle_widgets?.some(w => w.id === e.widget)) {
             this._activeWidgetId = e.widget;
           }

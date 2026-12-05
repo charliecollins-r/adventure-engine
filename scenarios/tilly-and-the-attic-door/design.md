@@ -19,7 +19,7 @@ names the step.
 1. **Magnet fishing (combination).** A brass key glints in a crack between the floorboards, too deep for fingers.
    Take the horseshoe magnet from the toy shelf and the yo-yo from Pepper the rocking horse's ear, combine them into a
    Magnet on a String, use it on the crack: she kneels, fishes, and comes up with the Little Brass Key (a star on its
-   bow). Biscuit lifts her head at the CLINK, gives a sleepy "mrrp" and settles again (biscuit_peek). The idea of tying them together is the child's: after trying both at the crack
+   bow). Biscuit opens her eyes at the CLINK, gives a sleepy "mrrp" and shuts them again (biscuit_peek), and Grandpa calls up the stairs. The idea of tying them together is the child's: after trying both at the crack
    she says it only 20 s later (or after 45 s of holding both), and the hint ladder has it before that.
 2. **Star key, star chest.** Use the key on the star-painted toy chest: it opens, and the close-up shows what's inside.
 3. **Balloon code.** Grandpa's crayon drawing is pinned inside the lid: the round door with four balloons over it, red,
@@ -30,8 +30,9 @@ names the step.
    after the drawing says how to read it (left to right); it names the colours only after a miss at the lock.
 4. **The colour lock.** The door's panel has eight round buttons in six colours, laid out on the lock as they are
    painted (red, orange / yellow, yellow / green, blue / blue, purple); the two yellows and the two blues count the
-   same (their names say "either one" on hover). The lock's words are just "Copy Grandpa's balloons!". Press red,
-   yellow, blue, green. Once she holds the drawing, the lock shows it above the keys from the first try. Wrong tries
+   same, and the lock says so: "Copy Grandpa's balloons! Any yellow, any blue." (round 12; recolouring the twins would
+   need the wall panel repainted). Press red, yellow, blue, green. Once she holds the drawing, the lock shows it from
+   the first try (beside the keys on a landscape screen, so the whole panel fits a 1280x720 window). Wrong tries
    boop and reset, in a ladder: the first gets a word from her, the second (after the drawing) names the first
    balloon, the third points back up the chain, wherever she is in it; the ? climbs the same rungs before it gives
    all four colours. The lock never locks.

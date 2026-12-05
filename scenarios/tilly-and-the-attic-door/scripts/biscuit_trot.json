@@ -40,13 +40,14 @@
  "seconds": 3.75,
  "peek": {
   "file": "sprites/biscuit_peek.png",
-  "frame_width": 108,
-  "frame_height": 99,
-  "columns": 8,
+  "frame_width": 318,
+  "frame_height": 320,
+  "columns": 12,
   "fps": 4,
+  "scale": 0.19,
   "position": [
-   860.6,
-   663.3
+   858,
+   660
   ]
  },
  "pet": {
@@ -55,10 +56,10 @@
   "frame_height": 330,
   "columns": 12,
   "fps": 2,
-  "scale": 0.3216,
+  "scale": 0.3023,
   "position": [
-   796.4,
-   698.3
+   786.9,
+   704.2
   ]
  },
  "reach_shelf": {

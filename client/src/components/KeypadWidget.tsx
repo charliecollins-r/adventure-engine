@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeypadKey, PuzzleWidget, WidgetSubmitResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 
@@ -37,6 +37,29 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 
   const byValue = (v: string) => keys.find((k) => k.value === v);
 
+  // The whole panel always fits the window: with a reference picture on a landscape screen it sits beside the keys
+  // (stacked above them, a 1280x720 laptop cut off the title and the buttons), and whatever is still too big is
+  // scaled down to fit (a phone, a short window).
+  const panelRef = useRef<HTMLDivElement>(null);
+  const landscape = () => typeof window !== 'undefined' && window.innerWidth > window.innerHeight * 1.15;
+  const [wide, setWide] = useState(landscape);
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const p = panelRef.current;
+    if (!p) return;
+    const measure = () => {
+      setWide(landscape());
+      const s = Math.min(1, (window.innerHeight - 24) / Math.max(1, p.offsetHeight), (window.innerWidth - 24) / Math.max(1, p.offsetWidth));
+      setFit((f) => (Math.abs(f - s) < 0.005 ? f : s));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(p);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [referenceImage]);
+  const side = !!referenceImage && wide;
+
   const press = (k: KeypadKey) => {
     if (entry.length >= length) return;
     onKeyPress();
@@ -71,44 +94,62 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
       <span style={{ fontSize: size * 0.45 }}>{k?.label ?? k?.value}</span>
     );
 
+  const reference = referenceImage && (
+    <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+  );
+  const controls = (
+    <>
+      <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
+        {Array.from({ length }).map((_, i) => (
+          <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
+        ))}
+      </div>
+      <div style={styles.feedback}>{feedback ?? '\u00a0'}</div>
+
+      <div style={{ ...styles.grid, gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
+        {keys.map((k, i) => (
+          <button
+            key={`${k.value}-${i}`}
+            title={k.label ?? k.value}
+            aria-label={k.label ?? k.value}
+            data-key={k.value}
+            data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
+            style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
+              ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
+            onMouseEnter={() => setHovered(i)}
+            onMouseLeave={() => setHovered(null)}
+            onClick={() => press(k)}
+          >
+            {renderGlyph(k, 56)}
+          </button>
+        ))}
+      </div>
+
+      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
+      <div style={styles.actions}>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
+      </div>
+    </>
+  );
+
   return (
     <div style={styles.backdrop} onClick={onClose}>
-      <div data-keypad-look={wood ? 'wood' : 'console'} style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}) }} onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} data-keypad-look={wood ? 'wood' : 'console'} data-keypad-layout={side ? 'side' : 'stack'} data-keypad-fit={fit.toFixed(2)}
+        style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}), ...(fit < 1 ? { transform: `scale(${fit})` } : {}) }} onClick={(e) => e.stopPropagation()}>
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
         {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
-        {referenceImage && <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={styles.reference} />}
-
-        <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
-          {Array.from({ length }).map((_, i) => (
-            <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
-          ))}
-        </div>
-        <div style={styles.feedback}>{feedback ?? ' '}</div>
-
-        <div style={{ ...styles.grid, gridTemplateColumns: `repeat(${cfg.columns ?? 4}, 76px)` }}>
-          {keys.map((k, i) => (
-            <button
-              key={`${k.value}-${i}`}
-              title={k.label ?? k.value}
-              aria-label={k.label ?? k.value}
-              data-key={k.value}
-              data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
-              style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
-                ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(null)}
-              onClick={() => press(k)}
-            >
-              {renderGlyph(k, 56)}
-            </button>
-          ))}
-        </div>
-
-        <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
-        <div style={styles.actions}>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
-          <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
-        </div>
+        {side ? (
+          <div style={styles.sideRow}>
+            {reference}
+            <div style={styles.sideCol}>{controls}</div>
+          </div>
+        ) : (
+          <>
+            {reference}
+            {controls}
+          </>
+        )}
       </div>
     </div>
   );
@@ -116,6 +157,10 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
 
 const styles: Record<string, CSSProperties> = {
   reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
+  // beside the keys (a landscape window): bigger, since it has the panel's height to itself
+  referenceSide: { width: '300px', maxWidth: '34vw', margin: '0', alignSelf: 'center' },
+  sideRow: { display: 'flex', alignItems: 'center', gap: '28px' },
+  sideCol: { display: 'flex', flexDirection: 'column', alignItems: 'center' },
   actionIcon: { fontSize: '1.35em', lineHeight: 1, verticalAlign: '-0.12em', marginRight: '4px' },
   backdrop: {
     position: 'fixed', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.84)',

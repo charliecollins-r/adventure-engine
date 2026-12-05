@@ -14,6 +14,7 @@
   audio/sfx/squeak.mp3         Mr. Buttons' squeaky tummy when Tilly hugs him (a toy squeaker: a reedy pitch bend)
   audio/sfx/paw_pats.mp3       Biscuit's soft paws trotting after Tilly on the walk-out
   audio/sfx/stair_creak.mp3    the old attic stairs creaking under Tilly as she goes up through the round door
+  audio/sfx/kettle.mp3         Grandpa's kettle whistling downstairs, once, about a minute in (the ambient text's promise)
   audio/steps/wood_step_1..6.mp3  her footsteps on the bare floorboards (about -24 LUFS while they play)
 Run from the scenario folder: python3 scripts/make_sfx.py (needs NumPy and ffmpeg)."""
 import os, sys
@@ -127,3 +128,17 @@ os.makedirs('audio/steps', exist_ok=True)
 for i in range(1, 7):
     sfx.save_short(sfx.footstep('wood', variant=i, weight=0.72), f'audio/steps/wood_step_{i}.mp3', lufs=-24)
     print('wrote', f'steps/wood_step_{i}')
+
+# the kettle the ambient text promises ("Somewhere downstairs, a kettle whistles"), round 12: Grandpa's kettle coming
+# to the boil two floors down, once, about a minute in. A breathy whistle that swells and wavers up in pitch, through
+# the floorboards (sfx.distant, then duller still). Its own random draws, so every sound above keeps its bytes.
+def kettle(secs=2.6):
+    kr = np.random.default_rng(23)
+    tt = t(secs)
+    f = 1750 + 180 * np.clip(tt / secs, 0, 1) ** 1.5 + 14 * np.sin(2 * np.pi * 5.2 * tt)   # rising, a little vibrato
+    ph = np.cumsum(f) / SR
+    whistle = np.sin(2 * np.pi * ph) + 0.25 * np.sin(2 * np.pi * 2 * ph)
+    breath = band(kr.standard_normal(len(tt)), 1400, 2600)
+    env = np.clip(tt / 1.4, 0, 1) ** 2 * np.clip((secs - tt) / 0.35, 0, 1)                 # swells, then lifted off
+    return band(sfx.distant(band((whistle * 0.8 + breath * 0.5) * env, 900, 4000)), 500, 2400)
+out(kettle(), 'kettle', lufs=-22)   # heard about -28 at the effects' 0.5: far off, under her voice
