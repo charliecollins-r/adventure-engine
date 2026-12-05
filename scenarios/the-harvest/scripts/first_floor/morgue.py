@@ -149,7 +149,7 @@ human_body = obj("human_body", "Open Drawer",
 morgue_carcass_hook = obj("morgue_carcass_hook", "Carcass Hook",
     "A barbed bio-metal hook hanging from a rail over the drawers.",
     373, 237, 33, 60, visual={"color": "#5a5a4a", "label": "Hook", "animation": "glimmer"},
-    sprite=sprite_file("sprites/carcass_hook.png", scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
+    sprite=sprite("sprites/carcass_hook.png", 416, 748, scale=0.08, filter="saturate(0.6) hue-rotate(-12deg) brightness(0.9)"),
     interactions=[
         I("look", M("A heavy carcass hook on a rail over the drawers, for dragging bodies out. Barbed, and nasty with it.")),
         I("hand", [
@@ -181,7 +181,7 @@ alarm_hunter_morgue = obj("alarm_hunter_morgue", "Hunter Drone",
     "A hunter drone, answering the alarm.",
     780, 560, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
-    sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
+    sprite=sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.25),
     interactions=[
         I("look", M("It's already looking at me.", voice="audio/voice/drone_look.mp3")),
     ])

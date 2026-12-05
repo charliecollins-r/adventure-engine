@@ -104,7 +104,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
 │   ├── check-package-in-browser.cjs, check-talk-overlay-in-browser.cjs ← Playwright package checks
 │   ├── playthrough/              ← Shared review harness: play.cjs, tour.cjs, footsteps.cjs (steps vs walk frames), audio_facts.py, script_dump.py, walkthrough.py
-│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py; tests/)
+│   ├── advkit/                   ← Shared, tested Python build kit (scenario.py, sprites.py, keying.py, edits.py, pixgrid.py, floors.py, voice.py, wiring.py, refs.py, cover.py, anchors.py, runbook.py, walk.py; tests/)
 │   ├── chiptune.py, sfx.py       ← Music from JSON songs; stand-in effects and room beds
 │   ├── optimize-png.py           ← Pixel-identical PNG shrinker used by pack-scenario
 │   ├── process-chromakey-sprite.mjs, splice-sprites.mjs ← Sprite keying and splicing

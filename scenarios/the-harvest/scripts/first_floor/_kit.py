@@ -49,15 +49,6 @@ def deck_lighting(lighting, alarm=True, alarm_extra=()):
 _SCN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 
-_advkit_sprite_file = sprite_file
-
-
-def sprite_file(path, **kw):
-    """advkit's sprite_file() rooted at the scenario folder: the frame size is read from the picture (width // columns,
-    height // rows), never copied by hand. Same arguments as sprite() without the two sizes."""
-    return _advkit_sprite_file(path, root=_SCN, **kw)
-
-
 def sidecar(name):
     """A json an art script wrote next to its picture (scripts/<name>): where a cut-out sits, a line's ends, a wearable's
     anchors. Read at build time, so moving the art never means copying numbers by hand."""

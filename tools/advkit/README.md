@@ -15,22 +15,24 @@ from advkit import pixgrid as P        # pixel-art games: read every picture on 
 from advkit import floors, voice       # floors from a floor mask (made by script or painted); voice takes, attach, talk, report
 from advkit import refs                # true-size reference pictures for pose and object prompts
 from advkit import keying, edits, wiring   # soft chroma keys; mask edits merged back; death sounds and footsteps
+from advkit import walk                # a walking hero's numbers, pace first; feet measured on the sheet
 from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-exported
 ```
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`) |
-| `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness; `same_grid(raw, reference_raw, tol=0.03)` -> `(ok, period, ref_period)`, the install gate (a picture painted at another pixel size gets a re-prompt, never a grid override) |
+| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score`, `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`) |
+| `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
-| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly") |
+| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `talk()` lines that wait for each other, `report()` what lost its voice, clip `seconds()` |
 | `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
 | `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
 | `advkit/keying.py` | Soft chroma keys for painterly sheets on a flat blue or green screen: `screen_key(rgb, screen=, soft=(lo, width) or hard=, despill=, despill_where="all"/"edge", despill_lead=)` returns despilled colour and a 0..1 alpha; `rgba()`, `key_file(path)`, `drop_specks(img, min_px)` (`sprites.key_blue` stays the hard mask for pixel art) |
 | `advkit/edits.py` | A generated edit merged back into its painting, only where it was meant to change: `magenta(mask)`, `align()` (ORB + RANSAC on the parts that did not change, crop placement), `warp()`, `changed_near()` (what the model drew past the patch), `weight()`, `blend()`, and `merge()` in one call (grow, feather, sharpen, residual check); `region_from_mask()` |
+| `advkit/walk.py` | A walking hero's numbers, pace first (about 9 s across 960 units, changed 10% at a time): `numbers(drawn_footfall_units, columns=4, seconds_across=9.0, width=960)` -> `{walk_speed, frame_rate, slide_pct, footfall, steps_per_second, seconds_across}` (frame rate capped at `MAX_STEPS_PER_SECOND` 3.35 steps a second; `numbers(19.8)` is The Harvest's pilot, 107 at 6.7 fps), `measure(frames)` per frame of a keyed row (planted sole x, its move, its lift, the swinging foot's lift), `footfall(measures, plants=(0, 2), scale=)` the drawn footfall in game units |
 | `advkit/wiring.py` | Sounds declared at the moment that plays them: `with_death_sound(game_over, {title: clip})` (only a recorded clip, else the generic sting), `wire_deaths(scenario, rules)` over a whole file, `step_set()` and `set_footsteps(scenario, view_ids, steps)` for a floor that sounds different |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
@@ -49,8 +51,8 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `ADD(item)` `REM(item)` | `HAS(item)` `NHAS(item)` | `item(id, name, desc, look, icon=, icon_file=)` |
 | `SHOW(obj)` `HIDE(obj)` | `INV(view)` view_is, `NOT_IN(view)` | `combo(a, b, result, message, consumes=True, then=)` |
 | `VIEW(view, at=(x, y))` | `ANY(*c)` `ALL(*c)` | `H(text, when=, nudge=, voice=, nudge_voice=)` hint (voices may reuse a clip whose words match) |
-| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG |
-| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
+| `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)` |
+| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 | `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
 | `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
@@ -75,6 +77,10 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `pass_through` pose sprite in the player's place for 6.2 s, then it is put away, he is back and `then` runs.
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
   `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot). Prefer it for new work.
+- `CH(label, then, say=clip)` is a choice the hero says aloud: a `SEQ` whose first beat is his line (the label without
+  quotes, or `words=` for an action label like "[Just nod]") with the choice's state effects, and whose second beat
+  (`after_voice`) holds the answer, sounds and staging. `words=` without `say=` is a line not recorded yet. Without
+  either, `CH` is the plain choice it always was. The validator's choice-voice lint warns on a voiced game's silent choices.
 - `BEAT(..., at_voice=voice.marks()("floor_crack_4", "CLINK"))` fires a beat at a mark inside the previous beat's
   clip (or when it ends, if sooner): a clink on the word CLINK, a purr on Purr. `voice.marks()` reads
   `audio/voice/marks.json` (`{"clip": {"WORD": seconds}}`) and refuses a missing mark or one past the clip's end.

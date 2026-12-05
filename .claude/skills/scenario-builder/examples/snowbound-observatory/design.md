@@ -17,7 +17,7 @@ The professor's last logbook entry, readable only by lamplight, gives the new co
 
 **Time pressure**: the `warmth` meter (max 6, bar) drops on each one-time progress step, warns at 3 and 1, and kills at 0. HAND the stove refills it at any time, so no state is doomed (the death is a death, never a doom).
 
-**Fair death**: the iced ladder. LOOK warns ("one slip and I'd meet the floor from thirty feet"); HAND kills with a hint back to the door.
+**Fair death**: the iced ladder. LOOK warns ("one slip and I'd meet the floor from thirty feet"), and so does the first HAND (his boot skates off; `ladder_warned`); a HAND after a warning kills, with a hint back to the door.
 
 ## Image Descriptions & Generation Prompts
 

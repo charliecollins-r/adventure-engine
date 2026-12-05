@@ -206,23 +206,3 @@ class DepthAt(unittest.TestCase):
         scn = {"views": [{"id": "attic", **vert}]}
         self.assertAlmostEqual(depth_at((scn, "attic"), 700), 0.64 + 260 / 272 * 0.36)
         self.assertEqual(depth_at({"walk_area": {}}, 500), 1)
-
-
-class SpriteFile(unittest.TestCase):
-    def test_reads_the_frame_size_from_the_picture(self):
-        from PIL import Image
-        with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "sprites"))
-            Image.new("RGBA", (1357, 548)).save(os.path.join(d, "sprites", "growth.png"))
-            got = sprite_file("sprites/growth.png", columns=4, frame_rate=2, scale=0.22, root=d, filter="none")
-            # the same dict (and key order) as the hand-written sprite(); a width that isn't a multiple floors
-            want = sprite("sprites/growth.png", 339, 548, columns=4, frame_rate=2, scale=0.22, filter="none")
-            self.assertEqual(got, want)
-            self.assertEqual(list(got), list(want))
-            Image.new("RGBA", (120, 90)).save(os.path.join(d, "sprites", "grid.png"))
-            g = sprite_file("sprites/grid.png", columns=3, rows=2, root=d)
-            self.assertEqual((g["frame_width"], g["frame_height"], g["rows"]), (40, 45, 2))
-            with self.assertRaises(FileNotFoundError):
-                sprite_file("sprites/missing.png", root=d)
-            with self.assertRaises(ValueError):
-                sprite_file("sprites/grid.png", columns=0, root=d)

@@ -382,7 +382,7 @@ PATROLS = [
         "enter_sound": "patrol",
         "notice_seconds": 0.5,
         "warn_message": "A low hum and the tick of jointed legs. Something is coming this way.",
-        "sprite": sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.3),
+        "sprite": sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.3),
         "shadow": {"width": 64, "height": 13, "opacity": 0.55, "offset_y": 22, "color": "rgba(4,22,20,0.95)"},
         "stops": [
             {
@@ -447,7 +447,7 @@ PATROLS = [
         "nearby_sound": "patrol_far",
         "warn_message": "It's coming down the corridor. Vent. NOW.",
         "warn_cue": {"shake": 2.5, "color": [255, 30, 20]},
-        "sprite": sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.3),
+        "sprite": sprite("sprites/hunter_drone.png", 237, 600, columns=4, frame_rate=4, scale=0.3),
         "shadow": {"width": 70, "height": 14, "opacity": 0.6, "offset_y": 22, "color": "rgba(28,2,0,0.95)"},
         "stops": [
             {

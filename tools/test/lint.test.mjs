@@ -385,3 +385,25 @@ test('item coverage: held rooms from the grant, uncovered pairs, the one-room wa
   assert.ok(has(w, /names "nope"/));
   assert.ok(!has(w, /magnet → chest/));
 });
+
+test('choice voice: in a voiced game, a choice answered aloud before the hero says it warns; a voiced first line by the hero does not', async () => {
+  const cv = await import('../lint/choice-voice.mjs');
+  const sc = clone(BASE);
+  sc.character = { ...(sc.character || {}), name: 'Gus' };
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].voice = 'audio/voice/lamp.mp3';
+  const line = (text, extra = {}) => ({ type: 'message', text, voice: `audio/voice/${text.length}.mp3`, ...extra });
+  const dlg = (then) => ({ type: 'show_dialogue', prompt: '?', choices: [{ label: 'Ask about the way out.', then }] });
+  sc.objects.push(obj('keth', [{ verb: 'talk', when: [], then: [dlg([line('Down, where the walls are scratched.', { style: 'telepathic' })])] }]));
+  assert.ok(has(cv.check(sc), /choice voice: 1 dialogue choice.*keth › "Ask about the way out\." \(telepathic answers\)/));
+  // the hero says it first (in a sequence's first beat), the answer waits for his voice: quiet
+  sc.objects.at(-1).interactions[0].then = [dlg([{ type: 'sequence', in_view: true, beats: [
+    { effects: [line('Is there a way out?'), { type: 'set_flag', flag: 'asked', value: 'true' }] },
+    { after_voice: true, effects: [line('Down, where the walls are scratched.', { speaker: 'Keth' })] }] }])];
+  assert.deepEqual(cv.check(sc), []);
+  // a hero line with no voice does not count: the answer is still first aloud
+  sc.objects.at(-1).interactions[0].then = [dlg([{ type: 'message', text: 'Is there a way out?' }, line('Down.', { speaker: 'Keth' }), line('Fine.', { speaker: 'Keth' })])];
+  assert.ok(has(cv.check(sc), /\(Keth answers\)/));
+  // a game with mostly silent lines says nothing
+  sc.objects.push(obj('quiet', [{ verb: 'look', when: [], then: Array.from({ length: 6 }, () => ({ type: 'message', text: 'Hm.' })) }]));
+  assert.deepEqual(cv.check(sc), []);
+});

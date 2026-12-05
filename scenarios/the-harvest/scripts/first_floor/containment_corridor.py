@@ -118,8 +118,10 @@ floor_grating = {
 breach_panel_alarm = obj("breach_panel_alarm", "Status Panel",
     "A status panel pulsing red, one symbol repeating.",
     889, 442, 93, 91, color="transparent",
-    sprite=sprite_file(
+    sprite=sprite(
         "sprites/breach_panel_alarm.png",
+        134,
+        130,
         columns=2,
         frame_rate=1.4,
         scale=PAINTED, filter=LIT_BY_ITSELF,
@@ -130,14 +132,16 @@ breach_panel_alarm = obj("breach_panel_alarm", "Status Panel",
 breach_panel_green = obj("breach_panel_green", "Status Panel",
     "A status panel glowing a calm green, rows of alien symbols ticking over.",
     889, 442, 93, 91, color="transparent",
-    sprite=sprite_file("sprites/breach_panel_green.png", scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
+    sprite=sprite("sprites/breach_panel_green.png", 134, 130, scale=PAINTED, filter=LIT_BY_ITSELF, pass_through=True),
     interactions=[])
 
 breach_panel_override = obj("breach_panel_override", "Status Panel",
     "A status panel strobing orange, its repeating symbol crossed out.",
     889, 442, 93, 91, visible=False, color="transparent",
-    sprite=sprite_file(
+    sprite=sprite(
         "sprites/breach_panel_override.png",
+        134,
+        130,
         columns=2,
         frame_rate=4,
         scale=PAINTED, filter=LIT_BY_ITSELF,
@@ -180,7 +184,7 @@ black_cat = obj("black_cat", "Shadow Cat",
     "A small black cat with glowing purple-amber eyes. Nothing like it belongs on an alien harvester.",
     692, 578, 27, 46, visible=False, color="transparent", label="Cat",
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 1, "width": 60, "height": 8},
-    sprite=sprite_file("sprites/black-cat.png", columns=10, frame_rate=2, scale=0.19),
+    sprite=sprite("sprites/black-cat.png", 119, 184, columns=10, frame_rate=2, scale=0.19),
     walk_to=(668, 584, "right"),   # beside it, not on it: the cat stays in sight under his hand, then runs off past him
     interactions=[
         I("look", M("A black cat watches me with purple-amber eyes, its fur faintly shimmering like starlight. How did it get here?")),
@@ -313,7 +317,7 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
 vent_cover_open = obj("vent_cover_open", "Open Vent",
     "The grate lies askew beside a square hole. Red light and warm air pour up from the shaft.",
     442, 585, 110, 73, state="open", visible=False, color="rgba(160, 40, 30, 0.3)", label="Open vent",
-    sprite=sprite_file("sprites/vent_cover_open.png", scale=PAINTED, filter=LIT_BY_ITSELF),
+    sprite=sprite("sprites/vent_cover_open.png", 294, 86, scale=PAINTED, filter=LIT_BY_ITSELF),
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.")),
         I("move", [

@@ -229,6 +229,10 @@
             { "type": "message", "text": "A ladder to the catwalk, every rung glazed in ice. One slip and I'd meet the floor from thirty feet. The shutter's frozen shut anyway." },
             { "type": "set_flag", "flag": "ladder_warned", "value": "true" }
           ] },
+        { "verb": "hand", "when": [ { "type": "flag_not", "flag": "ladder_warned" } ], "then": [
+            { "type": "message", "text": "My boot skates off the first rung. That ice means it. I should take a proper look before I try that again." },
+            { "type": "set_flag", "flag": "ladder_warned", "value": "true" }
+          ] },
         { "verb": "hand", "then": [
             { "type": "game_over", "result": "lose", "title": "A Brief Ascent",
               "reason": "The rungs were glass. The floor was not. The dome door is the way out, not the shutter: find the professor's combination instead." }
