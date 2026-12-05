@@ -1507,7 +1507,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!"
+              "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!",
+              "voice": "audio/voice/shelf_key.mp3"
             }
           ]
         },
@@ -1518,7 +1519,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!"
+              "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!",
+              "voice": "audio/voice/shelf_drawing.mp3"
             }
           ]
         }
@@ -2582,7 +2584,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!"
+              "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!",
+              "voice": "audio/voice/window_rod.mp3"
             }
           ]
         }
@@ -2727,7 +2730,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back."
+              "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back.",
+              "voice": "audio/voice/armchair_rod.mp3"
             },
             {
               "type": "delay_then",
@@ -2826,7 +2830,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lights don't have keyholes. And that's way too high up, anyway!"
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
             }
           ]
         },
@@ -2837,7 +2842,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not."
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
             }
           ]
         },
@@ -2848,7 +2854,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
             }
           ]
         }
@@ -2932,7 +2939,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lights don't have keyholes. And that's way too high up, anyway!"
+              "text": "Lights don't have keyholes. And that's way too high up, anyway!",
+              "voice": "audio/voice/light_key.mp3"
             }
           ]
         },
@@ -2943,7 +2951,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not."
+              "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.",
+              "voice": "audio/voice/light_yoyo.mp3"
             }
           ]
         },
@@ -2954,7 +2963,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
+              "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...",
+              "voice": "audio/voice/light_drawing.mp3"
             }
           ]
         }

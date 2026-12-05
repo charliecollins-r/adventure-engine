@@ -84,7 +84,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 
-**80 lines, one take each. Prompt:**
+**73 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -114,61 +114,54 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 23. [cheerful, curious] My yo-yo can't pick up the magnet... but I can! I'll just take it.
 24. [cheerful, curious] I hold my magnet up to the tin soldiers. They wobble toward it! Ten-hut! But they're not a key.
 25. [cheerful, curious] I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!
-26. [cheerful, curious] The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!
-27. [cheerful, curious] I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!
-28. [cheerful, curious] Pepper, the rocking horse. She's the fastest horse that never goes anywhere.
-29. [cheerful, curious] Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!
-30. [cheerful, curious] I could hang my yo-yo back on Pepper's ear... but I think I need it.
-31. [cheerful, curious] Pepper doesn't have a keyhole. She has a saddle and a very nice tail.
-32. [cheerful, curious] I dangle my fishing rod in front of Pepper. She's a horse, not a fish!
-33. [cheerful, curious] Pepper looks at the balloons. Pepper is a horse. Pepper can't read.
-34. [cheerful, curious] Just a crack now. And a few very old, very wrinkly raisins. Hmm...
-35. [cheerful, curious] Biscuit opens one eye, looks at me, and closes it again. Very slowly.
-36. [cheerful, curious] No more raisins for me. Yuck!
-37. [cheerful, curious] The string goes down, but the key won't hold on to string. I need something that grabs metal.
-38. [cheerful, curious] If I drop Grandpa's drawing down there, the raisins will get it. Nope!
-39. [cheerful, curious] Back down the crack? No way! It took me ages to fish it out.
-40. [cheerful, curious] "Open sesame!" Hmm. That only works in stories.
-41. [cheerful, curious] The magnet sticks to the lock. Sticking isn't the same as opening.
-42. [cheerful, curious] Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.
-43. [cheerful, curious] My yo-yo can't open a lock. It can only go up and down.
-44. [cheerful, curious] Back in the lid? No way! I need it for the door.
-45. [cheerful, curious] I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat.
-46. [cheerful, curious] Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed.
-47. [cheerful, curious] Biscuit sniffs the magnet. It doesn't stick to cats. Good!
-48. [cheerful, curious] "Is this your key, Biscuit?" She sniffs it and closes her eyes. Not hers.
-49. [cheerful, curious] I show Biscuit the balloons. She likes the red one best. Probably.
-50. [cheerful, curious] It's stuck shut. Good. It's very wet out there.
-51. [cheerful, curious] "Rain, rain, go away." It doesn't listen either.
-52. [cheerful, curious] The window has no keyhole. And I don't want to go out in the rain!
-53. [cheerful, curious] The window frame is wood. My magnet just slides right off.
-54. [cheerful, curious] No yo-yo tricks near the glass. That's Grandpa's rule.
-55. [cheerful, curious] Rainy-day balloons! If I opened the window they'd float right away.
-56. [cheerful, curious] I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!
-57. [cheerful, curious] Grandpa's reading chair. It smells like peppermints and old books.
-58. [cheerful, curious] I could sit in it... but the door is the way out!
-59. [cheerful, curious] "Hi, chair." It's too comfy to answer.
-60. [cheerful, curious] No keyhole in Grandpa's chair. Just cookie crumbs.
-61. [cheerful, curious] I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal.
-62. [cheerful, curious] I yo-yo off the armrest. Up, down, up, down. Fun, but no clue.
-63. [cheerful, curious] Grandpa will want to see this! But first, his door.
-64. [cheerful, curious] I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back.
-65. [cheerful, curious] Grandpa's old lantern. It makes the whole attic glow like honey.
-66. [cheerful, curious] It's way up high. Grandpa says lanterns are for looking at, not for touching.
-67. [cheerful, curious] "Thank you for the light, lantern." It flickers. I think that's a yes.
-68. [cheerful, curious] I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!
-69. [cheerful, curious] I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule.
-70. [cheerful, curious] Lights don't have keyholes. And that's way too high up, anyway!
-71. [cheerful, curious] Throw my yo-yo up at the light? Grandpa would say, "Tilly!" Better not.
-72. [cheerful, curious] I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back...
-73. [cheerful, curious] A shiny little brass lamp. It's already on, so the attic stays cosy.
-74. [cheerful, curious] I can't reach it. It's up on the wall, keeping watch.
-75. [cheerful, curious] "Hi, little lamp." It just keeps glowing.
-76. [cheerful, curious] A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.
-77. [cheerful, curious] I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!
-78. [cheerful, curious] Pin it back in the lid? No way! I need it for the door.
-79. [cheerful, curious] I show Mr. Buttons the balloons. His button eye looks very impressed.
-80. [cheerful, curious] Balloons on a boat! Full sail! ...Okay, back in my Items it goes.
+26. [cheerful, curious] Pepper, the rocking horse. She's the fastest horse that never goes anywhere.
+27. [cheerful, curious] Pepper isn't metal, silly magnet. But my yo-yo up on her ear has a really long string!
+28. [cheerful, curious] I could hang my yo-yo back on Pepper's ear... but I think I need it.
+29. [cheerful, curious] Pepper doesn't have a keyhole. She has a saddle and a very nice tail.
+30. [cheerful, curious] I dangle my fishing rod in front of Pepper. She's a horse, not a fish!
+31. [cheerful, curious] Pepper looks at the balloons. Pepper is a horse. Pepper can't read.
+32. [cheerful, curious] Just a crack now. And a few very old, very wrinkly raisins. Hmm...
+33. [cheerful, curious] Biscuit opens one eye, looks at me, and closes it again. Very slowly.
+34. [cheerful, curious] No more raisins for me. Yuck!
+35. [cheerful, curious] The string goes down, but the key won't hold on to string. I need something that grabs metal.
+36. [cheerful, curious] If I drop Grandpa's drawing down there, the raisins will get it. Nope!
+37. [cheerful, curious] Back down the crack? No way! It took me ages to fish it out.
+38. [cheerful, curious] "Open sesame!" Hmm. That only works in stories.
+39. [cheerful, curious] The magnet sticks to the lock. Sticking isn't the same as opening.
+40. [cheerful, curious] Clack! The magnet sticks to the star lock. It holds on tight... but the lock stays shut.
+41. [cheerful, curious] My yo-yo can't open a lock. It can only go up and down.
+42. [cheerful, curious] Back in the lid? No way! I need it for the door.
+43. [cheerful, curious] I dangle the yo-yo in front of Biscuit. A paw bats it twice, then she goes back to her nap. Busy cat.
+44. [cheerful, curious] Biscuit's pink nose sniffs the magnet. Not a fish. She's not impressed.
+45. [cheerful, curious] Biscuit sniffs the magnet. It doesn't stick to cats. Good!
+46. [cheerful, curious] "Is this your key, Biscuit?" She sniffs it and closes her eyes. Not hers.
+47. [cheerful, curious] I show Biscuit the balloons. She likes the red one best. Probably.
+48. [cheerful, curious] It's stuck shut. Good. It's very wet out there.
+49. [cheerful, curious] "Rain, rain, go away." It doesn't listen either.
+50. [cheerful, curious] The window has no keyhole. And I don't want to go out in the rain!
+51. [cheerful, curious] The window frame is wood. My magnet just slides right off.
+52. [cheerful, curious] No yo-yo tricks near the glass. That's Grandpa's rule.
+53. [cheerful, curious] Rainy-day balloons! If I opened the window they'd float right away.
+54. [cheerful, curious] Grandpa's reading chair. It smells like peppermints and old books.
+55. [cheerful, curious] I could sit in it... but the door is the way out!
+56. [cheerful, curious] "Hi, chair." It's too comfy to answer.
+57. [cheerful, curious] No keyhole in Grandpa's chair. Just cookie crumbs.
+58. [cheerful, curious] I wave my magnet over the cushion. Just cookie crumbs. Crumbs aren't metal.
+59. [cheerful, curious] I yo-yo off the armrest. Up, down, up, down. Fun, but no clue.
+60. [cheerful, curious] Grandpa will want to see this! But first, his door.
+61. [cheerful, curious] Grandpa's old lantern. It makes the whole attic glow like honey.
+62. [cheerful, curious] It's way up high. Grandpa says lanterns are for looking at, not for touching.
+63. [cheerful, curious] "Thank you for the light, lantern." It flickers. I think that's a yes.
+64. [cheerful, curious] I hold my magnet up as high as I can. The lantern is metal, but it's way too far up!
+65. [cheerful, curious] I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule.
+66. [cheerful, curious] A shiny little brass lamp. It's already on, so the attic stays cosy.
+67. [cheerful, curious] I can't reach it. It's up on the wall, keeping watch.
+68. [cheerful, curious] "Hi, little lamp." It just keeps glowing.
+69. [cheerful, curious] A shiny brass lamp and a magnet! But it's too high up, and a lamp isn't a key.
+70. [cheerful, curious] I wave my fishing rod at the lamp. It just keeps glowing. No fish up there!
+71. [cheerful, curious] Pin it back in the lid? No way! I need it for the door.
+72. [cheerful, curious] I show Mr. Buttons the balloons. His button eye looks very impressed.
+73. [cheerful, curious] Balloons on a boat! Full sail! ...Okay, back in my Items it goes.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -299,16 +292,6 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "take": "audio/voice/source/r12/i_dangle_my_fishing.mp3",
   "clip": "i_dangle_my_fishing",
   "text": "I dangle my fishing rod at the soldiers. One leans over to look. At ease, soldiers!"
- },
- {
-  "take": "audio/voice/source/r12/the_soldiers_don_t.mp3",
-  "clip": "the_soldiers_don_t",
-  "text": "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!"
- },
- {
-  "take": "audio/voice/source/r12/i_show_the_soldiers.mp3",
-  "clip": "i_show_the_soldiers",
-  "text": "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!"
  },
  {
   "take": "audio/voice/source/r12/pepper_the_rocking_horse.mp3",
@@ -451,11 +434,6 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Rainy-day balloons! If I opened the window they'd float right away."
  },
  {
-  "take": "audio/voice/source/r12/i_dangle_my_fishing_3.mp3",
-  "clip": "i_dangle_my_fishing_3",
-  "text": "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!"
- },
- {
   "take": "audio/voice/source/r12/grandpa_s_reading_chair.mp3",
   "clip": "grandpa_s_reading_chair",
   "text": "Grandpa's reading chair. It smells like peppermints and old books."
@@ -491,11 +469,6 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "text": "Grandpa will want to see this! But first, his door."
  },
  {
-  "take": "audio/voice/source/r12/i_fish_down_the.mp3",
-  "clip": "i_fish_down_the",
-  "text": "I fish down the side of Grandpa's cushion... and catch a peppermint wrapper! I put it back."
- },
- {
   "take": "audio/voice/source/r12/grandpa_s_old_lantern.mp3",
   "clip": "grandpa_s_old_lantern",
   "text": "Grandpa's old lantern. It makes the whole attic glow like honey."
@@ -519,21 +492,6 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
   "take": "audio/voice/source/r12/i_could_swing_my.mp3",
   "clip": "i_could_swing_my",
   "text": "I could swing my fishing rod up at the lantern... Clink! No. Lanterns are for looking at. Grandpa's rule."
- },
- {
-  "take": "audio/voice/source/r12/lights_don_t_have.mp3",
-  "clip": "lights_don_t_have",
-  "text": "Lights don't have keyholes. And that's way too high up, anyway!"
- },
- {
-  "take": "audio/voice/source/r12/throw_my_yo_yo.mp3",
-  "clip": "throw_my_yo_yo",
-  "text": "Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not."
- },
- {
-  "take": "audio/voice/source/r12/i_hold_grandpa_s_2.mp3",
-  "clip": "i_hold_grandpa_s_2",
-  "text": "I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the back..."
  },
  {
   "take": "audio/voice/source/r12/a_shiny_little_brass.mp3",
