@@ -23,6 +23,10 @@
  *   its first frame at its anchor, with a half-see-through ghost of the hero standing at the walk_to of every object
  *   whose interaction plays it: one picture to judge whether the pose is his size and nothing jumps.
  *
+ * --stands: draw a ghost of the hero at every Hand/use stand spot (walk_to, or the engine's default: the floor point
+ *   nearest the thing's anchor), facing the way he will, with a line to the thing; red when the stand-spot lint flags it
+ *   (on a sprite, reaching from afar, his back to us as he speaks), and a STAND line per spot.
+ *
  * --floors <floors.json>: draw (and --check) the walk_area this sidecar holds for the view ({"<view>": {"floor": [...],
  *   "blocked": [...]}}, what advkit.floors writes) instead of the one in scenario.json: a new floor before it is wired in.
  * --mask <png>: tint the painted floor of a floor mask (magenta on the painting, or white-on-black) on the picture.
@@ -182,6 +186,35 @@ if (opt('--pose') && s.character) {
       console.log(`pose ${id}: anchor (${o.position.x}, ${o.position.y}), ${Math.round(sp.frame_height * k)} px tall; the hero at ${owner.id}'s walk_to (${w.x}, ${w.y}) is ${Math.round(hfh * hk)} px tall`);
     }
   }
+}
+// --stands: where he ends up for every Hand/use (the engine's getApproach, tools/lint/stand-spot.mjs): a ghost of him
+// facing the way he will, a line to the thing, and the stand-spot lint's verdict (red = on a sprite, far, or his back)
+if (process.argv.includes('--stands') && s.character && wa?.floor) {
+  const { viewStands, heroSet, figureShare } = await import('./lint/stand-spot.mjs');
+  const v2 = { ...view, walk_area: wa };
+  const hero = heroSet(s, v2), ch0 = s.character, set = ch0.sprite_sets[hero.name] || ch0.sprite_sets.idle || Object.values(ch0.sprite_sets)[0];
+  const sheet = await load(join(dirname(file), set.file));
+  const dirs = set.directions || ['down', 'left', 'right', 'up'];
+  const rows = viewStands(s, v2, file);
+  for (const r of rows) {
+    const { x, y, facing, heroH } = r.spot, k = heroH * SY / hero.fh;
+    const fw = hero.fw * k, fh = hero.fh * k;
+    const mirror = facing === 'left' && !dirs.includes('left');
+    const row = Math.max(0, dirs.indexOf(mirror ? 'right' : facing));
+    g.save(); g.globalAlpha = 0.55;
+    if (mirror) { g.translate(x, 0); g.scale(-1, 1); g.translate(-x, 0); }
+    g.drawImage(sheet, 0, row * hero.fh, hero.fw, hero.fh, x - fw / 2, y * SY - fh, fw, fh);
+    g.restore();
+    const bad = r.on.length || r.reach || r.back;
+    const o = objs[r.id], f = o.sprite ? { x: o.position.x, y: o.position.y - (o.sprite.frame_height * (o.sprite.scale ?? 1)) / SY / 2 } : { x: o.position.x + o.size.width / 2, y: o.position.y + o.size.height / 2 };
+    const col = bad ? '#ff2d55' : '#a3e635';
+    g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y * SY); g.lineTo(f.x, f.y * SY); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(x, y * SY, 4, 0, Math.PI * 2); g.fill();
+    label(`${r.id} ${facing}`, x - fw / 2, y * SY + 4, col);
+    const why = [r.on.length && `on ${r.on.join('+')}`, r.reach && `${r.reach.toFixed(1)} widths away`, r.back && 'his back to us as he speaks'].filter(Boolean);
+    console.log(`STAND  ${r.id}: (${Math.round(x)}, ${Math.round(y)}) facing ${facing}${o.walk_to ? '' : ' (no walk_to: the floor point nearest its anchor)'}${why.length ? ' -- ' + why.join('; ') : ''}`);
+  }
+  console.log(`${rows.length} stand spot(s), ${rows.filter((r) => r.on.length || r.reach || r.back).length} flagged (figure ${Math.round(figureShare(s, file) * 100)}% of his frame wide)`);
 }
 // --check: the floor by numbers (see the header)
 let checkProblems = null; const checkNotes = [];

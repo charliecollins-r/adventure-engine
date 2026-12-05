@@ -425,3 +425,121 @@ test('choice voice: in a voiced game, a choice answered aloud before the hero sa
   sc.objects.push(obj('quiet', [{ verb: 'look', when: [], then: Array.from({ length: 6 }, () => ({ type: 'message', text: 'Hm.' })) }]));
   assert.deepEqual(cv.check(sc), []);
 });
+
+// ── stand spots, words vs picture, vanish ───────────────────────────────────────
+const walkRoom = (sc) => {
+  sc.character = { name: 'Hero', frame_width: 40, frame_height: 90, scale: 1, sprite_sets: { idle: { directions: ['down', 'right', 'up'] } } };
+  Object.assign(sc.views[0], { character: { x: 480, y: 600, sprite_set: 'idle' }, walk_area: { floor: [[100, 500], [860, 500], [860, 700], [100, 700]] } });
+  return sc;
+};
+const hand = (then) => ({ verb: 'hand', when: [], then });
+
+test('stand spot: the port of walkable.ts finds the engine\'s floor points and facings', async () => {
+  const { createRequire } = await import('module');
+  const req = createRequire(join(ROOT, 'client', 'package.json'));
+  const out = join(mkdtempSync(join(tmpdir(), 'stand-')), 'walk.cjs');
+  req('esbuild').buildSync({ stdin: { contents: "export * from './walkable';", resolveDir: join(ROOT, 'client/src/engine'), loader: 'ts' },
+    bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+  const W = createRequire(out)(out);
+  const ss = await import('../lint/stand-spot.mjs');
+  const iso = JSON.parse(readFileSync(join(ROOT, 'scenarios/isolation/scenario.json'), 'utf8'));
+  let n = 0, seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const v of iso.views) {
+    if (!v.walk_area?.floor) continue;
+    for (let i = 0; i < 40; i++) {
+      const p = { x: rnd() * 960, y: rnd() * 720 };
+      assert.deepEqual(ss.nearestFloorPoint(v.walk_area, p), W.nearestFloorPoint(v.walk_area, p)); n++;
+      const dx = rnd() * 400 - 200, dy = rnd() * 400 - 200;
+      assert.equal(ss.facingFromDelta(dx, dy), W.facingFromDelta(dx, dy));
+      for (const dirs of [undefined, ['right', 'down'], ['down']]) assert.equal(ss.resolveFacing(ss.facingFromDelta(dx, dy), dirs, dx), W.resolveFacing(W.facingFromDelta(dx, dy), dirs, dx));
+    }
+  }
+  assert.ok(n > 100);
+});
+
+test('stand spot: on the cat, reaching from afar, and his back to us while he speaks', async () => {
+  const { check, standSpot } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const cat = { file: 'cat.png', frame_width: 30, frame_height: 30, columns: 4, rows: 1, scale: 1 };
+  sc.views[0].objects.push('cat', 'shelf', 'poster');
+  sc.objects.push(
+    obj('cat', [hand([{ type: 'message', text: 'Purr.' }])], { position: { x: 400, y: 600 }, sprite: cat }),   // no walk_to: he stands on it
+    obj('shelf', [hand([{ type: 'message', text: 'Dusty.' }])], { position: { x: 800, y: 560 }, size: { width: 30, height: 20 }, walk_to: { x: 300, y: 600 } }),
+    obj('poster', [hand([{ type: 'message', text: 'Old.' }])], { position: { x: 300, y: 300 }, size: { width: 60, height: 80 } }),
+  );
+  let ws = check(sc);
+  assert.ok(has(ws, /on top of a sprite.*cat \(400,600\) on cat/), ws.join('\n'));
+  assert.ok(has(ws, /reaching from afar.*shelf \(300,600\) \d+\.\d widths/));
+  assert.ok(has(ws, /back to us.*poster \(330,500\)/));
+  assert.equal(standSpot(sc, sc.views[0], sc.objects.find((o) => o.id === 'poster')).facing, 'up');
+  // fixed: beside the cat, the shelf's walk_to by it, and he turns to us before the poster line
+  const o = (id) => sc.objects.find((x) => x.id === id);
+  o('cat').walk_to = { x: 360, y: 600, facing: 'right' };
+  o('shelf').walk_to = { x: 790, y: 600, facing: 'up' };
+  o('poster').interactions[0].then.unshift({ type: 'set_character', facing: 'down' });
+  assert.deepEqual(check(sc), []);
+  // a turn after the line is too late; metadata.lint.stand_spot accepts a spot
+  o('poster').interactions[0].then.reverse();
+  assert.ok(has(check(sc), /back to us/));
+  sc.metadata.lint = { stand_spot: { poster: 'he reads it' } };
+  assert.deepEqual(check(sc), []);
+  assert.deepEqual(check(walkRoom(clone(BASE)), { prefix: 'yard' }), []);
+});
+
+test('words vs picture: a line that says the room changed, with nothing in the picture on its flag (--showcase only)', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('switch', 'glow');
+  sc.objects.push(
+    obj('switch', [{ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'lights_off', value: 'true' }] }]),
+    obj('glow', [], { initially_visible: true }),
+  );
+  sc.objects.find((o) => o.id === 'lamp').interactions = [
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'lights_off' }], then: [{ type: 'message', text: 'The lamp is dark now.' }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'A lamp.' }] },
+  ];
+  assert.deepEqual(check(sc), []);   // only under --showcase
+  assert.ok(has(check(sc, { showcase: true }), /words vs picture: 1 line.*hall: lamp look on lights_off says "dark"/));
+  // the picture follows: hide the glow as the flag is set, or a lighting variant on it
+  const sw = sc.objects.find((o) => o.id === 'switch');
+  sw.interactions[0].then.push({ type: 'hide_object', object: 'glow' });
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sw.interactions[0].then.pop();
+  sc.views[0].lighting_variants = [{ when: [{ type: 'flag_is', flag: 'lights_off' }], lighting: { enabled: true, darkness: 0.8, lights: [] } }];
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  delete sc.views[0].lighting_variants;
+  // a flag only a Look sets changes nothing; a word every line says is a description; the opt-outs
+  sw.interactions[0].verb = 'look';
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sw.interactions[0].verb = 'hand';
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].text = 'A dark lamp.';
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].text = 'A lamp.';
+  sc.metadata.lint = { change_words: ['blazing'] };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+  sc.metadata.lint = { words_picture: { lights_off: 'the narrator means the bulb' } };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
+test('vanish: an animated sprite a click hides pops out of existence unless something carries it off', async () => {
+  const { check } = await import('../lint/vanish.mjs');
+  const sc = clone(BASE);
+  const sprite = { file: 'cat.png', frame_width: 30, frame_height: 30, columns: 4, rows: 1, frame_rate: 4, scale: 1 };
+  sc.views[0].objects.push('cat', 'cat_run', 'gem');
+  const pet = [{ type: 'message', text: 'Purr.' }, { type: 'hide_object', object: 'cat' }];
+  sc.objects.push(obj('cat', [hand(pet)], { sprite }), obj('cat_run', [], { sprite: { ...sprite, pass_through: true }, initially_visible: false }),
+    obj('gem', [hand([{ type: 'add_item', item: 'gem' }, { type: 'hide_object', object: 'gem' }])], { sprite }));
+  assert.ok(has(check(sc), /vanish: 1 animated sprite.*cat \(hall, by cat hand\)/), check(sc).join('\n'));   // the gem is a pickup
+  pet.push({ type: 'move_object', object: 'cat', path: [[600, 600]], seconds: 1 });
+  assert.deepEqual(check(sc), []);
+  pet.pop(); pet.push({ type: 'show_object', object: 'cat_run' });                   // a swap to the running cat
+  assert.deepEqual(check(sc), []);
+  pet.pop(); pet.push({ type: 'set_view', view: 'yard' });                           // he leaves: not seen
+  assert.deepEqual(check(sc), []);
+  pet.pop(); sc.objects.find((o) => o.id === 'cat').sprite.columns = 1;               // a still picture: a state change
+  assert.deepEqual(check(sc), []);
+  sc.objects.find((o) => o.id === 'cat').sprite.columns = 4;
+  sc.metadata.lint = { vanish: { cat: 'it is a ghost' } };
+  assert.deepEqual(check(sc), []);
+});

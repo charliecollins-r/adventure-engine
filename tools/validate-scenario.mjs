@@ -604,7 +604,7 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
 // (e) the lint checks, one module each in tools/lint/ (tests: tools/test/lint.test.mjs): unknown keys and types,
 // exits that answer different verbs, a fair hunt, names the hero can't know yet (metadata.lint.reveals), poses that
 // don't fit where they play, look ranges (small details without one, big things with one)
-for (const w of lint(s, { prefix, file })) warnings.push(w);
+for (const w of lint(s, { prefix, file, showcase })) warnings.push(w);
 // (f) metadata.audience "young": no deaths, one smart click, hints that nudge first (SKILL → Ground Rules 14-15)
 if (s.metadata?.audience != null && !['young', 'all'].includes(s.metadata.audience)) errors.push(`metadata.audience "${s.metadata.audience}" must be "young" or "all"`);
 if (s.metadata?.audience === 'young') {
