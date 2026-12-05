@@ -6,6 +6,7 @@ import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolv
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView, VERB_CURSORS } from './GameView';
+import { clickActionKey, isNextLineClick } from '../clickAction';
 import { VERB_ICONS } from '../cursors';
 import { createPortal } from 'react-dom';
 import { useItemCursor } from '../itemCursor';
@@ -1472,19 +1473,20 @@ export function ScenarioPlayer({ scenario, onExit }: ScenarioPlayerProps) {
       if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
       const itemId = selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
+      // (and that click is its own action, not the hotspot's: clickAction.ts)
+      const pt = clickPointRef.current;
+      const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackLine(verb, 'self') : null;
       // The same click again while its lines are still being said is "next line", never the whole thing again
-      const action = `${objectId}|${verb}|${itemId ?? ''}`;
+      const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
       const a = voiceRef.current;
-      if (action === lastAction.current && (engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
+      if (isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
         skipTalk(true);
         return;
       }
       // Anything else is a new action: the rest of what the last one was saying is dropped (its effects still apply)
       cutTalk(action);
-      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him.
-      const pt = clickPointRef.current;
-      if (verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt)) {
-        const own = engine.fallbackLine(verb, 'self');
+      {
         if (own) {
           if (!itemId) markVerbUsed(activeVerb);
           setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own); bump(); return;

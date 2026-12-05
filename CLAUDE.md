@@ -62,7 +62,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   ├── App.tsx               ← ScenarioLoader → ScenarioPlayer (unloads a package when the game closes)
 │   │   ├── packageLoader.ts      ← Opens a .zip adventure package (fflate) or a bare scenario.json (+ test)
 │   │   ├── audioBus.ts, fullscreen.ts, itemCursor.ts, cursors.ts, pixelArt.ts
-│   │   ├── talkSignal.ts, talkOverlay.ts (+ test), subtitleBand.ts (+ test), screenPower.ts (+ test: a screen_feed's power-on warm-up)
+│   │   ├── talkSignal.ts, talkOverlay.ts (+ test), subtitleBand.ts (+ test), clickAction.ts (+ test: what counts as the same click), screenPower.ts (+ test: a screen_feed's power-on warm-up)
 │   │   └── App.css
 │   ├── public/
 │   │   ├── scenarios → ../../scenarios   ← Symlink: Vite serves scenario folders

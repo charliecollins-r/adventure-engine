@@ -83,8 +83,10 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await setVerb(g, 'look');
     await click(g, 150, 90);
     check(await waitFor(p, () => /Billions of them/.test(document.body.innerText), 8000), 'Look at the empty stars: he answers (sw_space)');
-    const me = await p.evaluate(() => { const c = window.__engine.getCharacterPosition?.() ?? window.__engine.getCharacterPlacement(); return { x: c.x, y: c.y }; });
-    await click(g, me.x, me.y - 40);
+    // click where he is drawn: the spacewalk's camera drifts (view camera_drift), so his engine position mapped
+    // without the camera can be 20+ px off his figure, and the click then lands on open space behind him
+    const me = await (await p.$('[data-character]')).boundingBox();
+    await p.mouse.click(me.x + me.width / 2, me.y + me.height * 0.45);
     check(await waitFor(p, () => /Beard's regrettable/.test(document.body.innerText), 8000), 'Look at the pilot himself: his own line (view fallbacks.self), not the hotspot behind him');
     await setVerb(g, 'hand');
     await click(g, 607, 338);
