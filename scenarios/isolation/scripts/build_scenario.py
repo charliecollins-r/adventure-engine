@@ -77,6 +77,24 @@ DAY = DayLoop(slots=("morning", "evening", "night"), schedule=("yard", "showers"
 MORNING, EVENING, NIGHT = (DAY.when(s)[0] for s in DAY.slots)
 YARD_DAY, SHOWER_DAY = (DAY.when(day=d)[0] for d in DAY.schedule)
 NOT_OUT = NF("went_out")
+def NOT(c):
+    """The opposite of one condition (flag, item, any/all), for visible_when pairs that must never both hold."""
+    t = c["type"]
+    if t in ("flag_is", "flag_not"):
+        return {**c, "type": "flag_not" if t == "flag_is" else "flag_is"}
+    if t in ("has_item", "not_has_item"):
+        return {**c, "type": "not_has_item" if t == "has_item" else "has_item"}
+    return {"type": "all_of" if t == "any_of" else "any_of", "conditions": [NOT(x) for x in c["conditions"]]}
+# Dunleavy is at the door window to be paid (owner, Dec 5 2026: "it needs to be very explicit that he's at the door,
+# instead of Shoes"): a yard-day morning before he goes out, not yet paid, with something to pay him with. His face
+# fills the glass instead of Shoes's (dunleavy_waiting, shoes_face: visible_when), and the door, the window, the slot
+# and the tray all take the payment.
+PAY_WITH = ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))
+PAY_DUE = [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), PAY_WITH]
+NOT_PAY_DUE = NOT(ALL(*PAY_DUE))
+DUNLEAVY_ASKS = "\"Mulvaney. You got something for me?\""   # his arrival line (silent: no take recorded yet)
+DUNLEAVY_ARRIVES = [M("No Shoes at the glass this morning. Dunleavy's face fills it, and he's looking right at me."),
+                    M(DUNLEAVY_ASKS, speaker="Dunleavy")]
 WATCHING = {"type": "cycle_is", "cycle": "camera_sweep", "phase": "watching"}
 KROLL_NEAR = {"type": "patrol_near", "patrol": "kroll_round"}
 LINES = ("fishing_line", "hook_line")
@@ -112,7 +130,7 @@ def _morning_lines(shakedown):
         *([] if shakedown else [IF([F("slip_day", "old")], [M("Six a.m. The count. A flashlight in the window, a grunt, gone. Then the slot clanks open and breakfast slides in.")])]),
         *([] if shakedown else [IF([F("sched", "showers")],
            [SEQ(kit.BEAT(M("\"Showers today, D-Block. That's not a question.\"", speaker="Kroll")), kit.BEAT(M("He'll come for me when I knock."), after_voice=True, wait=0.5))],
-           [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")])]),
+           [IF(PAY_DUE[2:], DUNLEAVY_ARRIVES, [M("Down the tier, Dunleavy's keys: yard day. If I want my hour outside, I knock on the door.")])])]),
         IF([F("slip_day", "new")], [M("A slip comes in with breakfast, stamped and initialled: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS, GOOD BEHAVIOUR REQUIRED. Approved in one night. Nobody reads the rule book.")]),
         *([M("Before the oatmeal's cold, the door bangs open: shakedown. Kroll strips the bunk, shakes the Bible by its spine, shines his light into the bowl."),
            M("\"Somebody walked off with a mirror, Mulvaney. I know it was you. I just can't prove it yet.\""), M("He never looks behind the bowl. Nobody does.")]
@@ -272,10 +290,14 @@ def said(ch, who="Gus"):
     return ch
 
 def shoes_return():
-    """Shoes gets his radio back and pays in stamps."""
-    return [M(SHOES_MAGIC, sfx="radio_sax", speaker="Shoes"),
-            M(SHOES_STAMPS, sfx="slot_clank", speaker="Shoes"),
-            REM("fixed_radio"), ADD("stamp_book"), SF("radio_returned"), SCORE("radio_fixed", 2), SCORE("stamps", 1)]
+    """Shoes gets his radio back and pays in stamps. If the stamps make Dunleavy due this very morning (he knows the
+    debt), Shoes rolls on and Dunleavy takes the window (PAY_DUE; read before the stamps change hands, so no later
+    line reads what a deed in the same talk changed)."""
+    lines = [M(SHOES_MAGIC, sfx="radio_sax", speaker="Shoes"), M(SHOES_STAMPS, sfx="slot_clank", speaker="Shoes"),
+             REM("fixed_radio"), ADD("stamp_book"), SF("radio_returned"), SCORE("radio_fixed", 2), SCORE("stamps", 1)]
+    due_after = [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), ANY(HAS("ruiz_marker"), F("knows_debt"))]
+    return [IF(due_after, [*copy.deepcopy(lines), M("Shoes rolls his cart on. Before the slot's even shut, Dunleavy steps up to the glass."),
+                           M(DUNLEAVY_ASKS, speaker="Dunleavy")], lines)]
 
 # ── the line under the door ──
 def send_order():
@@ -449,7 +471,8 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
     I("hand", M("I wave. He waves back with a ladle.")),
-], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60), walk_to=AT_DOOR))
+], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60), walk_to=AT_DOOR,
+    visible_when=[NOT_PAY_DUE]))   # Dunleavy's face takes the window while he's due to be paid (dunleavy_waiting)
 
 # the slot sits in the middle of the door: at the hours the door opens, a Hand on it is a knock on the door
 DOOR_HOURS = [copy.deepcopy(i) for i in the("cell_door")["interactions"] if i["verb"] == "hand" and i.get("when") and i["when"][0] in (MORNING, EVENING)]
@@ -899,7 +922,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "shoes_face"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for me, too."),
@@ -935,7 +958,7 @@ V["cell"] = view("cell", "Cell D-14", None, START,
     H("Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.", [HAS("fixed_radio"), F("order_sent")],
       "A working radio is worth something to its owner. Maybe to someone else, too."),
     H("Step-down approved: in the evening, after your hour out, use the door. Chow hall, three times only.", [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]),
-    H("Dunleavy runs the yard. On a yard-day morning, slip him the stamps or Ruiz's marker through the door, once you know what he owes.", [ANY(HAS("stamp_book"), HAS("ruiz_marker")), F("order_sent"), NF("bribed")],
+    H("Dunleavy runs the yard. On a yard-day morning his face is at your door window instead of Shoes's: give him the stamps or Ruiz's marker then, once you know what he owes.", [ANY(HAS("stamp_book"), HAS("ruiz_marker")), F("order_sent"), NF("bribed")],
       "You've got something a tired guard might want. Mornings, the guards come to your door."),
     H("Next yard day: the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.", [F("bribed"), NF("sock_got")],
       "Dunleavy's paid. Next yard day, Birdie's waiting for a signal. Mind the camera."),
@@ -964,9 +987,8 @@ V["cell"] = view("cell", "Cell D-14", None, START,
       [EVENING, F("sock_got"), ANY(HAS("dummy_head"), F("dummy_made"))],
       "Tonight's the night. Let the day end."),
     H("Mornings, use the door: yard or showers, depending on the day.", [MORNING, NOT_OUT, F("order_sent")]),
-    H("Yard-day morning: before you go out, pay Dunleavy through the door. Use the stamps or Ruiz's marker on it.",
-      [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))],
-      "Dunleavy's at your door on yard days, and you've got something he wants."),
+    H("That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
+      PAY_DUE, "Look who's at the door window this morning. You've got something he wants."),
     H("Shower day. The loose mirror's in there; bring the folded spork.", [MORNING, SHOWER_DAY, NOT_OUT, F("reply_read"), NF("mirror_taken")]),
     H("Yard day, and Dunleavy's paid. Out to the yard: the mirror at the pines while the camera looks away.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got")]),
     H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
@@ -1109,7 +1131,7 @@ V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     H("Fresh air. Preacher's in the next cage; talk to him. And watch that camera."),
     H("Nobody outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")]),
     H("Dunleavy has to look away. In the showers you'll learn what he needs.", [F("order_sent"), NF("bribed"), NF("knows_debt")], "Guards talk where they think nobody's listening."),
-    H("Dunleavy owes three hundred. Pay him on a yard-day morning, through the door: Shoes's stamps, or Ruiz's marker.", [F("order_sent"), NF("bribed"), F("knows_debt")]),
+    H("Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.", [F("order_sent"), NF("bribed"), F("knows_debt")]),
     H("You need a mirror for the signal. There's a loose one in the showers.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), NF("mirror_taken")]),
     H("Your mirror's behind the toilet in your cell. Bring it next yard day.", [F("bribed"), NHAS("steel_mirror"), NF("drone_dropped"), F("mirror_stashed")]),
     H("Preacher's reply is still in numbers. Read it at the Bible first.", [F("order_sent"), NF("reply_read")]),
@@ -1610,6 +1632,49 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
             sprite=sp(face, 5, 47, 8, 2, pass_through=True)))
 
+# Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
+# his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,
+# a hotspot as big as the glass, and every part of the door takes the payment. Shoes is back once Dunleavy's paid.
+_door = the("cell_door")["interactions"]
+PAYS = [copy.deepcopy(i) for i in _door if i["verb"] == "use_item" and YARD_DAY in (i.get("when") or [])
+        and i["item"] in ("stamp_book", "ruiz_marker")]
+assert len(PAYS) == 2, len(PAYS)
+for _i in PAYS:
+    _i["when"] = [c for c in _i["when"] if c != MORNING and c != YARD_DAY] + PAY_DUE
+YARD_KNOCK = next(copy.deepcopy(i) for i in _door if i["verb"] == "hand" and i.get("when") == [MORNING, YARD_DAY, NOT_OUT])
+_pay_with = {i["item"]: i["then"] for i in PAYS}
+add(obj("dunleavy_waiting", "Dunleavy", "Dunleavy, at the door window, waiting to be paid.", *SLIT_DAY, 10, 123, [
+    I("look", M("Not Shoes: Dunleavy, at the glass. He keeps glancing down the tier, then back at me. A man waiting to be paid.")),
+    *PAYS,
+    I("talk", [DLG(DUNLEAVY_ASKS, speaker="Dunleavy", choices=[
+        CH("Twenty stamps. A down payment.", copy.deepcopy(_pay_with["stamp_book"]), [HAS("stamp_book"), F("knows_debt")]),
+        CH("Ruiz says your debt's clear.", copy.deepcopy(_pay_with["ruiz_marker"]), [HAS("ruiz_marker")]),
+        CH("Just the yard.", copy.deepcopy(YARD_KNOCK["then"][-1]["choices"][0]["then"])),
+        CH("Not yet.", [M("\"Clock's ticking, Mulvaney.\"", speaker="Dunleavy")]),
+    ])]),
+    *same_as(I("hand", copy.deepcopy(YARD_KNOCK["then"])), "move"),
+    *[I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), item=x)
+      for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
+], color=PERSON, sprite=sp("face_dunleavy", 5, 47, 8, 2, hit_min=90), walk_to=AT_DOOR, visible_when=PAY_DUE))
+add(obj("dunleavy_waiting_body", "Dunleavy", "Dunleavy, through the food slot.", 832, 466.7, 36, 70, [
+    I("look", M("Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.")),
+    *copy.deepcopy(PAYS),
+], color=PERSON, sprite=sp("dunleavy_in_slot", 18, 53, pass_through=True), visible_with="dunleavy_waiting",
+    visible_when=[ST("tray", "full")]))
+# the rest of the door takes the payment too, first; while only Shoes is there it says so (not "nobody's there")
+def _shoes_not_dunleavy(item):
+    return [I("use_item", M("That's Shoes at the slot, not Dunleavy. Dunleavy's business waits for a yard-day morning, when he works the door."),
+              [MORNING, NOT_OUT, F("knows_debt")], item=item),
+            I("use_item", M("That's Shoes at the slot. He's the one paying me in stamps, not the other way round."), [MORNING, NOT_OUT], item=item)]
+NOT_SHOES = [I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), PAY_DUE, item=x)
+             for x in ("fixed_radio",)]
+for _oid in ("door_window", "food_slot", "tray", "shoes_face"):
+    _o = the(_oid)
+    _o["interactions"][:0] = ([copy.deepcopy(i) for i in PAYS] + copy.deepcopy(NOT_SHOES)
+                              + _shoes_not_dunleavy("stamp_book") + _shoes_not_dunleavy("ruiz_marker"))
+the("door_window")["interactions"].insert(0, I("look", [M("Through the wired glass: Dunleavy, not Shoes. He's waiting on me."), M(DUNLEAVY_ASKS, speaker="Dunleavy")],
+                                                PAY_DUE))
+
 # ── what's out there (the owner's pictures; each goes in once its file exists, nothing shows before) ──
 # Look shows a close-up of what's out there, then he says what he sees: the slit window (the marsh; backgrounds/raw/
 # window_<light>_raw.webp) and the door's wired glass (the tier; door_window_<light>_raw.webp), each read by
@@ -1788,7 +1853,7 @@ for _oid, _r in LOOK_RANGE.items():
 # (owner, Dec 5 2026: "you should have to go up to somebody to talk to him"). Game units from his feet to the
 # person's stand point (the floor nearest them); a hero in hiding talks from where he is (the bunk, the bowl).
 TALK_RANGE = 60
-for _oid in ("shoes_face", "chow_shoes", "chow_guard", "tank", "tank_stand", "tank_legs", "ruiz", "ruiz_legs",
+for _oid in ("shoes_face", "dunleavy_waiting", "chow_shoes", "chow_guard", "tank", "tank_stand", "tank_legs", "ruiz", "ruiz_legs",
              "dunleavy_smoke", "preacher_yard", "shower_dunleavy", "shower_kroll"):
     the(_oid)["talk_range"] = TALK_RANGE
 
@@ -1907,7 +1972,7 @@ scenario = {
         },
         # what time it is (the engine's status line)
         "status_line": [
-            *DAY.status_entries("morning", extra=[([NOT_OUT], "knock to go out")]),
+            *DAY.status_entries("morning", extra=[(PAY_DUE[1:], "Dunleavy's at the door"), ([NOT_OUT], "knock to go out")]),
             {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")], "text": "Evening · Chow: knock, {flag:chow_left} left"},
             {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
             # the day plan, so a wait never looks like a mistake (the panel's round 8): today's sched flips at the wake
