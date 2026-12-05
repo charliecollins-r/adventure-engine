@@ -29649,14 +29649,30 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Static crackles as I reach out."
-            },
-            {
-              "type": "message",
-              "text": "No. The light bites. I have counted its teeth.",
-              "style": "telepathic",
-              "voice": "audio/voice/keth_light.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Static crackles as I reach out.",
+                      "voice": "audio/voice/pilot_keth_static.mp3"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "No. The light bites. I have counted its teeth.",
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_light.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -29678,7 +29694,8 @@
             {
               "type": "message",
               "text": "Not yet, small one. Listen first.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_not_yet.mp3"
             }
           ]
         },
@@ -29699,7 +29716,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "\"Hello? Can you... understand me?\""
+                      "text": "\"Hello? Can you... understand me?\"",
+                      "voice": "audio/voice/pilot_keth_hello.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -29709,7 +29727,8 @@
                   ]
                 },
                 {
-                  "wait": 1.6,
+                  "wait": 0.4,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -29725,12 +29744,14 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Its voice isn't in the room. It's in my head, soft, like several people talking at once."
+                      "text": "Its voice isn't in the room. It's in my head, soft, like several people talking at once.",
+                      "voice": "audio/voice/pilot_keth_in_head.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 3.2,
+                  "wait": 0.4,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -29752,34 +29773,54 @@
                           "label": "\"We're both prisoners here, aren't we?\"",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Both caught. Both counted. But your cage has no door, small one. Run. Do what I cannot.",
-                              "style": "telepathic",
-                              "voice": "audio/voice/keth_run.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_spoken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "prisoner_spoken",
-                              "points": 2
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "discovery"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_talking",
-                              "value": "false"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_bond",
-                              "value": "empathy"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"We're both prisoners here, aren't we?\"",
+                                      "voice": "audio/voice/pilot_keth_prisoners.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_spoken",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "prisoner_spoken",
+                                      "points": 2
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_bond",
+                                      "value": "empathy"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Both caught. Both counted. But your cage has no door, small one. Run. Do what I cannot.",
+                                      "style": "telepathic",
+                                      "voice": "audio/voice/keth_run.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "discovery"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         },
@@ -29787,38 +29828,59 @@
                           "label": "\"Do you know a way out of here?\"",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Down, where the walls are scratched. Follow them to where the ship breathes out into the dark: a door onto the stars. I know the way. I cannot walk it.",
-                              "style": "telepathic"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_spoken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "prisoner_spoken",
-                              "points": 2
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "discovery"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_talking",
-                              "value": "false"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_bond",
-                              "value": "pragmatic"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "airlock_hinted",
-                              "value": "true"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Do you know a way out of here?\"",
+                                      "voice": "audio/voice/pilot_keth_way_out.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_spoken",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "prisoner_spoken",
+                                      "points": 2
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_bond",
+                                      "value": "pragmatic"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "airlock_hinted",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Down, where the walls are scratched. Follow them to where the ship breathes out into the dark: a door onto the stars. I know the way. I cannot walk it.",
+                                      "style": "telepathic",
+                                      "voice": "audio/voice/keth_way.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "discovery"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         },
@@ -29826,38 +29888,59 @@
                           "label": "\"What are they? The ones who put us here?\"",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
-                              "style": "telepathic"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_spoken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "prisoner_spoken",
-                              "points": 2
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "discovery"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_bond",
-                              "value": "knowledge"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "choir_nature_known",
-                              "value": "true"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_talking",
-                              "value": "false"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"What are they? The ones who put us here?\"",
+                                      "voice": "audio/voice/pilot_keth_what_are_they.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_spoken",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "prisoner_spoken",
+                                      "points": 2
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_bond",
+                                      "value": "knowledge"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "choir_nature_known",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
+                                      "style": "telepathic",
+                                      "voice": "audio/voice/keth_choir_named.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "discovery"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         },
@@ -29865,38 +29948,54 @@
                           "label": "[Say nothing. Just nod]",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I just nod."
-                            },
-                            {
-                              "type": "message",
-                              "text": "Quiet. Good. The quiet ones last longest here. Remember me.",
-                              "style": "telepathic",
-                              "voice": "audio/voice/keth_quiet.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_spoken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "prisoner_spoken",
-                              "points": 2
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "discovery"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_talking",
-                              "value": "false"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "prisoner_bond",
-                              "value": "silent"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "I just nod.",
+                                      "voice": "audio/voice/pilot_keth_nod.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_spoken",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "prisoner_spoken",
+                                      "points": 2
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "keth_talking",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "prisoner_bond",
+                                      "value": "silent"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Quiet. Good. The quiet ones last longest here. Remember me.",
+                                      "style": "telepathic",
+                                      "voice": "audio/voice/keth_quiet.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "discovery"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -29932,14 +30031,35 @@
                   "label": "\"Do you know a way out of here?\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Down, where the walls are scratched. Follow them to where the ship breathes out into the dark: a door onto the stars. I know the way. I cannot walk it.",
-                      "style": "telepathic"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "airlock_hinted",
-                      "value": "true"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Do you know a way out of here?\"",
+                              "voice": "audio/voice/pilot_keth_way_out.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "airlock_hinted",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Down, where the walls are scratched. Follow them to where the ship breathes out into the dark: a door onto the stars. I know the way. I cannot walk it.",
+                              "style": "telepathic",
+                              "voice": "audio/voice/keth_way.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -29954,14 +30074,35 @@
                   "label": "\"What are they? The ones who put us here?\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
-                      "style": "telepathic"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "choir_nature_known",
-                      "value": "true"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"What are they? The ones who put us here?\"",
+                              "voice": "audio/voice/pilot_keth_what_are_they.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "choir_nature_known",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "You named them already, in your head. The Choir. It is a good name. They are not on the ship. They are the ship. Every wall listens. Every vein sings.",
+                              "style": "telepathic",
+                              "voice": "audio/voice/keth_choir_named.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -29976,14 +30117,24 @@
                   "label": "\"Do you know the ducts? Is there a safe way through?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "purge_warned",
-                      "value": "true"
-                    },
-                    {
                       "type": "sequence",
                       "beats": [
                         {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Do you know the ducts? Is there a safe way through?\"",
+                              "voice": "audio/voice/pilot_keth_ducts.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "purge_warned",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "message",
@@ -30000,7 +30151,8 @@
                               "type": "message",
                               "text": "And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches.",
                               "style": "telepathic",
-                              "journal": true
+                              "journal": true,
+                              "voice": "audio/voice/keth_sleep_water.mp3"
                             }
                           ]
                         }
@@ -30040,25 +30192,45 @@
                   "label": "\"I'll find a way to open your cage. I promise.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Many have said this. I will believe you. Do not make me sorry, small one.",
-                      "style": "telepathic",
-                      "voice": "audio/voice/keth_promise.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "promised_freedom",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "promised_freedom",
-                      "points": 2
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "prisoner_bond",
-                      "value": "empathy"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"I'll find a way to open your cage. I promise.\"",
+                              "voice": "audio/voice/pilot_keth_promise.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "promised_freedom",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "promised_freedom",
+                              "points": 2
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "prisoner_bond",
+                              "value": "empathy"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Many have said this. I will believe you. Do not make me sorry, small one.",
+                              "style": "telepathic",
+                              "voice": "audio/voice/keth_promise.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -30073,28 +30245,44 @@
                   "label": "[Offer it the nutrient paste]",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down."
-                    },
-                    {
-                      "type": "message",
-                      "text": "Warm. Thank you. You have a friend in this place now.",
-                      "style": "telepathic",
-                      "voice": "audio/voice/keth_fed.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "prisoner_fed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "prisoner_fed",
-                      "points": 3
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "nutrient_paste_tube"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down.",
+                              "voice": "audio/voice/pilot_keth_paste.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "prisoner_fed",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "prisoner_fed",
+                              "points": 3
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "nutrient_paste_tube"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Warm. Thank you. You have a friend in this place now.",
+                              "style": "telepathic",
+                              "voice": "audio/voice/keth_fed.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -30113,10 +30301,30 @@
                   "label": "\"I have to go.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Go. I will be here. I am always here.",
-                      "style": "telepathic",
-                      "voice": "audio/voice/keth_go.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"I have to go.\"",
+                              "voice": "audio/voice/pilot_keth_go.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Go. I will be here. I am always here.",
+                              "style": "telepathic",
+                              "voice": "audio/voice/keth_go.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 }
@@ -30140,28 +30348,44 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down."
-            },
-            {
-              "type": "message",
-              "text": "Warm. Thank you. You have a friend in this place now.",
-              "style": "telepathic",
-              "voice": "audio/voice/keth_fed.mp3"
-            },
-            {
-              "type": "set_flag",
-              "flag": "prisoner_fed",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "prisoner_fed",
-              "points": 3
-            },
-            {
-              "type": "remove_item",
-              "item": "nutrient_paste_tube"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down.",
+                      "voice": "audio/voice/pilot_keth_paste.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "prisoner_fed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "prisoner_fed",
+                      "points": 3
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "nutrient_paste_tube"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Warm. Thank you. You have a friend in this place now.",
+                      "style": "telepathic",
+                      "voice": "audio/voice/keth_fed.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -34109,7 +34333,8 @@
                               "type": "message",
                               "text": "Kept. Your word, kept. Few ever have. I will not forget the wet one.",
                               "style": "telepathic",
-                              "journal": true
+                              "journal": true,
+                              "voice": "audio/voice/keth_kept.mp3"
                             }
                           ],
                           "else": [
@@ -34127,7 +34352,8 @@
                                   "type": "message",
                                   "text": "You fed me, and now you open the door. I will not forget the wet one.",
                                   "style": "telepathic",
-                                  "journal": true
+                                  "journal": true,
+                                  "voice": "audio/voice/keth_fed_door.mp3"
                                 }
                               ],
                               "else": [
@@ -76154,7 +76380,8 @@
             {
               "type": "message",
               "text": "You came back. Most do not.",
-              "style": "telepathic"
+              "style": "telepathic",
+              "voice": "audio/voice/keth_welcome.mp3"
             }
           ],
           "chain": true

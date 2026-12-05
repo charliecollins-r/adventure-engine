@@ -73,5 +73,18 @@
   "okafor_morgue_hand": "[low, sober] Okafor. The name in the lab wall. Day three was as far as he got. [quiet, noticing] His left hand is still curled shut around something.",
   "okafor_morgue_further": "[low, sober] Okafor. The name in the lab wall. Day three was as far as he got. [quiet, resolute] I'll get further. For both of us.",
   "shaft_bones_okafor": "[quiet, somber] Old, dry bones, and one finger worn down to the knuckle from scratching the map into these walls. [low] Not Okafor: he never got this far. Somebody before him, then, and somebody before them. [softly] I turn his ring over in my pocket. [quiet, resolute] Day seven is mine, and I'm not stopping here.",
-  "patrol_warn_stasis_v2": "[urgent, low] A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. [tense whisper] Out of its way, or back into my pod."
+  "patrol_warn_stasis_v2": "[urgent, low] A hum and fast-ticking legs from the far side of the hold: a hunter drone, searching for me, coming this way. [tense whisper] Out of its way, or back into my pod.",
+  "pilot_keth_hello": "[quiet, hesitant, low] Hello? Can you... understand me?",
+  "pilot_keth_in_head": "[hushed, unsettled] Its voice isn't in the room. It's in my head, soft, like several people talking at once.",
+  "pilot_keth_nod": "[quiet, low] I just nod.",
+  "pilot_keth_static": "[wincing, quiet] Static crackles as I reach out.",
+  "pilot_keth_paste": "[quiet, gentle] I push the paste through the gap at the barrier's base. [softly] It sniffs, then wolfs it down.",
+  "pilot_keth_prisoners": "[quiet, tired, sympathetic] We're both prisoners here, aren't we?",
+  "pilot_keth_way_out": "[low, careful] Do you know a way out of here?",
+  "pilot_keth_what_are_they": "[hushed, uneasy] What are they? The ones who put us here?",
+  "pilot_keth_ducts": "[low, practical] Do you know the ducts? Is there a safe way through?",
+  "pilot_keth_promise": "[quiet, earnest] I'll find a way to open your cage. I promise.",
+  "pilot_keth_go": "[quiet, apologetic] I have to go.",
+  "keth_not_yet": "[calm, ancient, breathy, gently] Not yet, small one. Listen first.",
+  "keth_sleep_water": "[calm, ancient, breathy] And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches."
 }
