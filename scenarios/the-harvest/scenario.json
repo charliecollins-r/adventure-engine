@@ -20953,13 +20953,21 @@
       ],
       "on_enter": [
         {
-          "type": "delay_then",
-          "seconds": 1.2,
-          "effects": [
+          "type": "sequence",
+          "in_view": false,
+          "beats": [
             {
-              "type": "set_flag",
-              "flag": "sw_door_swung",
-              "value": "true"
+              "effects": []
+            },
+            {
+              "wait": 1.2,
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "sw_door_swung",
+                  "value": "true"
+                }
+              ]
             }
           ]
         }

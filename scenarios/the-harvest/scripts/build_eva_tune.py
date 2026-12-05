@@ -1,6 +1,6 @@
 """The pilot tuning his helmet radio (the opening's first pose): the owner's Gemini frame on blue
 (intro/sprites/raw/eva_tune_raw.webp), keyed, despilled and trimmed into intro/sprites/eva_tune.png.
-build_intro_v2.py reads its size and scales it to the float sprite's height."""
+first_floor/opening.py reads its size and scales it to the float sprite's height."""
 from PIL import Image
 import numpy as np
 

@@ -2011,7 +2011,7 @@ Make the art for it: backgrounds a whole multiple of the game size (Isolation's 
 
 Restraint makes it beautiful: a shooting star every 6-12 seconds, a dozen twinkles, a handful of faint motes. More reads as a screensaver and pulls the eye from the hotspots. Pixel-art games (`setting.pixel_art`) draw particles in whole game pixels on the game's own grid, hard-edged, with opacity in four steps; painted games draw soft glows at twice the picture's size, sharp at 1920x1080. Players who ask for reduced motion (`prefers-reduced-motion`) get no shooting stars, sparks or flashes, and half the twinkles and motes, held still. The canvas runs on `requestAnimationFrame` and stops while the tab is hidden.
 
-The Harvest's spacewalk (`intro_spacewalk`, declared in `scripts/build_intro_v2.py`): a shooting star across the open sky at the upper left, the first 15 s in (after the opening fade), then every 6-12 s; the painted stars twinkle (`anchor: "bright"`); the night side's city lights shimmer warm and very faintly; a cloud at the terminator lights up now and then; six faint ice specks drift past in front.
+The Harvest's spacewalk (`intro_spacewalk`, declared in `scripts/first_floor/opening.py`): a shooting star across the open sky at the upper left, the first 15 s in (after the opening fade), then every 6-12 s; the painted stars twinkle (`anchor: "bright"`); the night side's city lights shimmer warm and very faintly; a cloud at the terminator lights up now and then; six faint ice specks drift past in front.
 
 ---
 
@@ -2785,7 +2785,7 @@ Skipping the intro cinematic (its skip button or Escape) skips the prologue too.
 
 **Teaching in the prologue.** Give tutorial tips `prologue: "only"` and a `when` naming the prologue's views, so they teach the verbs where they are needed (right-click on the spacewalk, Move to drift, Hand on the panel, Look inside). Repeat the basics as `prologue: "if_skipped"` tips for players who skip. Give the in-game tips a `when` that keeps them out of the prologue's views (`not_in_view`).
 
-**The Harvest's opening** (about 80 seconds; `scenarios/the-harvest/scripts/build_intro_v2.py` writes it):
+**The Harvest's opening** (about 80 seconds; `scenarios/the-harvest/scripts/first_floor/opening.py` writes it):
 - The cold open: the title, then Earth and LUMEN-7 fade up with the pilot's breathing, and one line of his voice-over.
 - The spacewalk (`intro_spacewalk`): the pilot drifts in his spacesuit (sprite set `eva`, with its own frame size, a `bob`, and a `smooth` walk with no footsteps). Relay Control calls (`style: "radio"`) and he answers (`style: "comms"`).
 - The panel close-up (`intro_panel_closeup`): the boards are gone.

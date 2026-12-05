@@ -2232,9 +2232,9 @@ builder, who can then rebuild every file with `make.py all`. Isolation is 4.6 MB
 ### A second example: The Harvest
 
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
-[`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `opening`, `maze`,
-`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in three parts that each
-patch it in place, by id: the first floor (`scripts/first_floor/`), the opening (`build_intro_v2.py`) and the 180-screen
+[`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
+`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in two parts that each
+patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the 180-screen
 vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
 "voice pass", death sounds, footsteps); they were folded into the generators, and a scenario should never need one.

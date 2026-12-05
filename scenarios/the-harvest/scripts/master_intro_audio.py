@@ -113,7 +113,7 @@ for src in sorted(glob.glob('audio/deaths/source/*.mp3')):
     measured = level(src, f'audio/deaths/{name}', -18, f'afade=t=out:st={max(0, dur - 0.4):.2f}:d=0.4')
     print(f'deaths/{name}: {measured:6.1f} -> -18 LUFS ({-18 - measured:+.1f} dB)')
 
-# The opening's voiced lines (intro/audio/v2/voice/: s* the pilot, w01 waking up, t* the tips; ids in build_intro_v2.py
+# The opening's voiced lines (intro/audio/v2/voice/: s* the pilot, w01 waking up, t* the tips; ids in first_floor/opening.py
 # LINES): originals in intro/audio/v2/voice/source/, mastered to -16 LUFS like the room narration.
 os.makedirs('intro/audio/v2/voice/source', exist_ok=True)
 for src in sorted(glob.glob('intro/audio/v2/voice/source/*.mp3')):

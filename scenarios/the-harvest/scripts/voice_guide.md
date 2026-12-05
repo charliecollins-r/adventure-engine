@@ -34,7 +34,7 @@ Lines are grouped by object ("where" says which, and which verb). Read an object
 
 ## Where the words live
 Every line is written in its generator, in these words: the first floor in `scripts/first_floor/`, the opening in
-`build_intro_v2.py`, the vent maze in `vent_story_v6.py` and `build_vent_maze_v6.py`. A reworded line loses its
+`first_floor/opening.py`, the vent maze in `vent_story_v6.py` and `build_vent_maze_v6.py`. A reworded line loses its
 clip until a new take with the new words is installed (`advkit.voice`; the first floor's `VO(clip)` picks it up on the
 next build). The Act 1 voice pass that once rewrote the built file by exact match (`retired/apply_voice_pass.py`,
 `retired/voice_pass.json`) has been folded into those sources (Dec 2026).

@@ -1,6 +1,8 @@
-"""Write The Harvest's new opening into scenario.json (idempotent; safe to re-run).
-
-    cd scenarios/the-harvest && python3 scripts/build_intro_v2.py
+"""The Harvest's opening: the source of truth for the spacewalk and the panel (views intro_spacewalk and
+intro_panel_closeup, objects sw_* and pn_*), the abduction cutscene, setting.prologue, the tutorial, setting.wake (the
+wake-up after the cutscene's dark), the first phase's opening line, the pilot's eva sprite sets and the flag it declares.
+A module like the rooms: it never reads scenario.json; build_first_floor.py assembles it with the rest of the first floor
+(python3 scripts/make.py first_floor, or scenario).
 
 The opening, about 80 seconds (design: the "First Impression" doc):
   1+2. The spacewalk (view intro_spacewalk, the prologue), playable from the first frame: it fades up close on his helmet
@@ -14,11 +16,15 @@ Voices: the pilot is the Silas voice (the same voice that narrates the rooms) wi
 to Control (message style "comms"); Relay Control is the Emily voice through the radio filter (style "radio").
 Audio lives in intro/audio/v2/ (mastered by master_intro_audio.py).
 """
-import json
-import os, re
+import json, os
 from PIL import Image
 
-PATH = 'scenario.json'
+from ._kit import _SCN   # the scenario folder: every file is looked up there, whatever the working directory
+
+
+def _at(path):
+    return os.path.join(_SCN, path)
+
 A = 'intro/audio/v2/'
 SPACE = 'intro_spacewalk'
 PANEL = 'intro_panel_closeup'
@@ -27,7 +33,7 @@ PANEL = 'intro_panel_closeup'
 # an ordinary shift (his radio, a bit of banter, a silent relay to fix); the only seeds are ones that sound like routine:
 # LUMEN-7's nine days of silence, and the android's star count, which pays off when the stars go out.
 # Relay's lines are r1-r6 (intro/audio/v2/r*.mp3, a new android voice); the pilot's new reply is p0. Each is voiced as
-# soon as its clip exists (re-run this script); until then it plays as a subtitle, with the radio squelch.
+# soon as its clip exists (rebuild: make.py first_floor); until then it plays as a subtitle, with the radio squelch.
 R1 = "Outrider, this is Relay Control. Your music is on the open channel. Again."
 P0 = "\u201cThat's not noise, Relay. That's morale.\u201d"
 R2 = "Noted. Morale is a maintenance item. LUMEN-7 has been silent for nine days. Please make it stop being silent."
@@ -51,7 +57,7 @@ SQUELCH = 'intro/audio/radio_squelch.mp3'   # the "chhh" of an incoming transmis
 def cline(text, lid, style=None, static=None, pause=0.4):
     """A cutscene line, voiced when its clip exists."""
     ln = {'text': text, 'pause': pause}
-    if os.path.exists(A + lid + '.mp3'): ln['voice'] = A + lid + '.mp3'
+    if os.path.exists(_at(A + lid + '.mp3')): ln['voice'] = A + lid + '.mp3'
     if style: ln['style'] = style
     if static is not None: ln['static'] = static
     return ln
@@ -85,8 +91,7 @@ HELMET = [START[0] + 4, round(START[1] - 118 * depth_at(START))]   # his helmet 
 # the drifting pilot (drill on his belt): the spacewalk, the cold open's last frame and the stars scene
 def _cell(path, columns):
     """(frame_width, frame_height) of a built sheet, so a rebuild of the art can't leave stale sizes here."""
-    from PIL import Image
-    w, h = Image.open(path).size
+    w, h = Image.open(_at(path)).size
     return w // columns, h
 # the pilot floating (scripts/build_eva_v3.py, the owner's v3 sheets): two near-identical poses, a slow breathing loop.
 # There's no swimming in orbit, so the same loop plays while he drifts to where you click.
@@ -109,7 +114,7 @@ STARS_END = {'zoom': 1.14, 'x': PANEL_SPOT[0] - 480 + 40, 'y': 40}   # where the
 def msg(text, voice=None, style=None, static=None, lock=False):
     m = {'type': 'message', 'text': text}
     if lock: m['lock_input'] = True       # the player must hear this one: clicks are ignored while it plays
-    if voice and os.path.exists(A + voice + '.mp3'): m['voice'] = A + voice + '.mp3'
+    if voice and os.path.exists(_at(A + voice + '.mp3')): m['voice'] = A + voice + '.mp3'
     if style: m['style'] = style
     if static is not None: m['static'] = static
     return m
@@ -118,10 +123,6 @@ def msg(text, voice=None, style=None, static=None, lock=False):
 def radio(text, lid, static=0.2, lock=False):
     """An incoming transmission from Relay: the squelch, then the line."""
     return [{'type': 'play_sound', 'sound': SQUELCH}, msg(text, lid, 'radio', static, lock)]
-
-
-def later(seconds, *effects):
-    return {'type': 'delay_then', 'seconds': round(seconds, 2), 'effects': list(effects)}
 
 
 def beat(*effects, wait=None, after_voice=False):
@@ -151,7 +152,7 @@ def obj(oid, name, desc, pos, size, interactions, **extra):
 
 
 # Every line the player can hear in the opening, by id. The clip for a line is intro/audio/v2/voice/<id>.mp3 (the Silas
-# voice); a line is wired to its clip as soon as the file exists, so re-run this script after adding clips.
+# voice); a line is wired to its clip as soon as the file exists, so rebuild (make.py first_floor) after adding clips.
 # s* = the pilot: his thoughts in the first person, or “quoted” words he says out loud; w01 = waking up; t* = the tutorial tips.
 VOICE_DIR = A + 'voice/'
 LINES = {
@@ -210,7 +211,7 @@ COMMS = {'s15'}   # said out loud to Control: the helmet-mic filter
 
 def voice_of(lid):
     f = VOICE_DIR + lid + '.mp3'
-    return f if os.path.exists(f) else None
+    return f if os.path.exists(_at(f)) else None
 
 
 def line(lid):
@@ -237,6 +238,11 @@ def tip(lid, done_when, **extra):
 
 
 # ── 4. The abduction ──────────────────────────────────────────────────────────
+# Its last scene is the dark: the pod crashes CRASH_AT s in, the scene holds AFTER_CRASH s more, then the wake-up
+# (setting.wake, below) holds WAKE_BLACK s of black before his eyes start to open.
+CRASH_AT = 2.6
+AFTER_CRASH = 1.2
+WAKE_BLACK = 0.4
 LOOK_UP = 7.0   # seconds into the stars shot: he looks up (the edge comes across from 3.4 s, the rumble from 4.5 s; his line ~12.4 s)
 ABDUCTION = [
     {   # the stars go out, seen from where he is: the same orbit picture as the spacewalk, the pilot at the panel
@@ -354,11 +360,11 @@ ABDUCTION = [
         'sound': A + 'heartbeat.mp3',
         'sounds': [{'file': A + 'glass.mp3', 'delay': 1.6},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
-                   {'file': A + 'crash.mp3', 'delay': 2.6}],
+                   {'file': A + 'crash.mp3', 'delay': CRASH_AT}],
         # owner: the crash was several seconds before his eyes opened. The scene ends 1.2 s after the impact and the
         # wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it.
         # Review round 5: the dark is shorter (the heartbeat, then the glass and the crash, no second radio call).
-        'hold': 3.8, 'tail': 0.3,
+        'hold': round(CRASH_AT + AFTER_CRASH, 2), 'tail': 0.3,
     },
 ]
 
@@ -487,7 +493,10 @@ PANEL_VIEW = {
     'background_key': PANEL, 'background_file': 'intro/backgrounds/intro_panel_gutted.webp',   # door removed, boards painted out (scripts/gut_panel.py)
     # the door and the pilot are sprites over the painting with its door removed: the door swings open as he pulls
     'objects': ['pn_space', 'pn_door_swing', 'pn_pilot_open', 'pn_pilot_turn', 'pn_boards', 'pn_door', 'pn_handrail', 'pn_earth'],
-    'on_enter': [later(1.2, {'type': 'set_flag', 'flag': 'sw_door_swung', 'value': 'true'})],
+    # the door swings open a moment after he arrives (a sequence beat; in_view false like the delay it replaced, so
+    # the flag is set even if he backs out at once: a state change never belongs in a beat a room exit can drop)
+    'on_enter': [{'type': 'sequence', 'in_view': False,
+                  'beats': [beat(), beat({'type': 'set_flag', 'flag': 'sw_door_swung', 'value': 'true'}, wait=1.2)]}],
     'enter_fade': 0.35,   # quick, so the door is seen swinging open
     'back_label': 'LUMEN-7',
     'ambient_text': "LUMEN-7's service panel, open. My breath fogs the bottom of my visor.",
@@ -500,7 +509,8 @@ PANEL_VIEW = {
 
 # The v3 rail sheets (scripts/build_eva_v3.py) share one cell, anchored on the end of the red placeholder bar his glove
 # held: that point goes on the painting's yellow-black handrail, at the hatch's lower left corner.
-RAIL = json.load(open('intro/sprites/eva_rail_v3.json')) if os.path.exists('intro/sprites/eva_rail_v3.json') else None
+with open(_at('intro/sprites/eva_rail_v3.json')) as _f:
+    RAIL = json.load(_f)
 # clipped from the front of his belt to a hardpoint on the hull below the handrail, in front of him (from below the
 # frame his own legs hid it)
 PANEL_TETHER = {'from': [585, 650], 'attach': [0.66, 0.6], 'sag': 26, **TETHER, 'width': 4}
@@ -560,58 +570,43 @@ for _scene in ABDUCTION:
             _scene.setdefault('sounds', []).append({'file': SQUELCH, 'cue': f'line:{_i + 1}', 'volume': 0.8})
 
 
-def main():
-    with open(PATH) as f:
-        s = json.load(f)
-    st = s['setting']
-    st.pop('intro_scenes', None)   # no opening cinematic: play starts on the spacewalk, with its enter_camera move
-    st['intro_title'] = False   # the title card plays after the abduction instead (a title_card scene)
-    st['cutscenes'] = {**st.get('cutscenes', {}), 'abduction': ABDUCTION}
-    st['prologue'] = {'view': SPACE}
-    # metadata.cover is hand-owned (the collage, covers/cover_collage.webp, from scripts/build_cover.py): not set here
-    s['metadata']['description'] = ("A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. "
-                                    "He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.")
-    s['metadata']['difficulty'] = 'Hard'
-    # One character reads the same in every room (tools/lint/characters.mjs): the Keth-Vari is drawn with two arms
-    # (sprites/caged_prisoner.png) and described upstairs by its "long hands" and "long limbs", so no line may give
-    # it four. Its cage object is "Caged Creature", so it is named here; v6_keth names it by its id.
-    s['metadata'].setdefault('lint', {})['characters'] = {
-        'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
-                 'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
-    st['narration'] = 'first_person'   # the engine's own lines in his voice too ("I can't go that way.")
-    st['tutorial'] = {'style': 'nudge', 'steps': TUTORIAL}   # a quiet right-click badge; the tip boxes broke the mood
-    # The wake-up line is his own thought once its clip is recorded: the first phase's opening message and the wake voice.
-    if voice_of('w01'):
-        s['phases'][0]['on_enter'][0]['text'] = LINES['w01']
-        st.setdefault('sounds', {})['intro_voice'] = voice_of('w01')
-    # floating still (drift frame 1), and a slow swim as he moves
-    s['character']['sprite_sets']['eva'] = {
+# ── What build_first_floor.py assembles ───────────────────────────────────────
+VIEWS = [SPACE_VIEW, PANEL_VIEW]
+OBJECTS = SPACE_OBJECTS + PANEL_OBJECTS
+CUTSCENES = {'abduction': ABDUCTION}
+
+# The wake-up in the Stasis Hold, straight after the abduction's dark (review round 5: the eyes open faster and he is
+# up sooner; was fade 5.5, stand_by 9.4).
+WAKE = {'hold_seconds': WAKE_BLACK, 'fade_seconds': 4.2, 'voice_delay': 0.5, 'stand_by': 6.8, 'blink': True, 'stand_from': 2.5}
+
+# setting keys the opening owns (merged into setting where each key already sits)
+SETTING = {
+    'wake': WAKE,
+    'tutorial': {'style': 'nudge', 'steps': TUTORIAL},   # a quiet right-click badge; the tip boxes broke the mood
+    'prologue': {'view': SPACE},
+    'narration': 'first_person',   # the engine's own lines in his voice too ("I can't go that way.")
+    'intro_title': False,   # the title card plays after the abduction instead (a title_card scene)
+}
+RETIRED_SETTING = ['intro_scenes']   # no opening cinematic: play starts on the spacewalk, with its enter_camera move
+
+# The wake-up line: his own groggy thought, the first phase's opening message (first_floor/game.py PHASES), voiced by
+# setting.sounds.intro_voice once w01.mp3 exists.
+WAKE_LINE = {'type': 'message', 'text': LINES['w01']}
+SOUNDS = {'intro_voice': voice_of('w01')} if voice_of('w01') else {}
+
+FLAGS = {'sw_panel_open': 'false'}   # read by the spacewalk's delayed star-count line
+
+# The pilot in his suit: floating still (drift frame 1), a slow swim as he moves, and the opening pose (a hand on his
+# helmet, tuning his radio: scripts/build_eva_tune.py), the same height as the float pose.
+_TUNE_W, _TUNE_H = Image.open(_at('intro/sprites/eva_tune.png')).size
+SPRITE_SETS = {
+    'eva': {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 0.7, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_FLOAT}
-    # the opening pose: a hand on his helmet, tuning his radio (scripts/build_eva_tune.py); the same height as the float pose
-    tw, th = Image.open('intro/sprites/eva_tune.png').size
-    s['character']['sprite_sets']['eva_tune'] = {
-        'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
-        'frame_width': tw, 'frame_height': th, 'scale': round(EVA_SCALE * 698 / th, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_TUNE}
-    s['character']['sprite_sets']['eva_drift'] = {
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_FLOAT},
+    'eva_drift': {
         'file': DRIFT['file'], 'columns': 2, 'rows': 1, 'frame_rate': 1.2, 'directions': ['right'],
-        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}, 'mouth': MOUTH_FLOAT}
-
-    s.setdefault('flags', {})['sw_panel_open'] = 'false'   # read by the spacewalk's delayed star-count line
-    new_views = [SPACE_VIEW, PANEL_VIEW]
-    ids = {v['id'] for v in new_views}
-    s['views'] = [v for v in s['views'] if v['id'] not in ids] + new_views
-    new_objs = SPACE_OBJECTS + PANEL_OBJECTS
-    oids = {o['id'] for o in new_objs}
-    s['objects'] = [o for o in s['objects'] if o['id'] not in oids] + new_objs
-
-    # canonical format: indent=2, [x, y] number pairs on one line
-    out = json.dumps(s, indent=2, ensure_ascii=False)
-    out = re.sub(r'\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]', r'[\1, \2]', out)
-    with open(PATH, 'w') as f:
-        f.write(out + '\n')
-    print(f'intro v2: {len(ABDUCTION)}-scene abduction cutscene, views {SPACE} + {PANEL}, {len(new_objs)} objects, {len(TUTORIAL)} tutorial tips')
-
-
-if __name__ == '__main__':
-    main()
+        'frame_width': DRIFT['frame_width'], 'frame_height': DRIFT['frame_height'], 'scale': EVA_SCALE, 'bob': {'amount': 4, 'period': 3}, 'mouth': MOUTH_FLOAT},
+    'eva_tune': {
+        'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
+        'frame_width': _TUNE_W, 'frame_height': _TUNE_H, 'scale': round(EVA_SCALE * 698 / _TUNE_H, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_TUNE},
+}
