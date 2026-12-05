@@ -6635,10 +6635,7 @@
           "end": 2.821
         }
       ]
-    }
-  },
-  "held": {
-    "_note": "Recorded and mastered (the clip is in audio/voice/), but kept out of voices.json until the generator can take it: c_shoes_face_radio is Gus's spoken choice \"Here's your radio. Fixed.\", and the talk it opens holds shoes_return(), whose branches each have Shoes's two voiced lines; _chain in build_scenario.py allows one voiced line per branch once the talk has two, so voicing the choice stops the build. Once shoes_return is its own talk (or a sequence of its own), move it back into lines.",
+    },
     "c_shoes_face_radio": {
       "text": "\"Here's your radio. Fixed.\"",
       "file": "audio/voice/c_shoes_face_radio.mp3",
