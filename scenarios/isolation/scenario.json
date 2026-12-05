@@ -4665,7 +4665,8 @@
         "mirror_gone",
         "mop_cart",
         "shower_fan",
-        "shower_guards"
+        "shower_dunleavy",
+        "shower_kroll"
       ],
       "on_enter": [
         {
@@ -28518,24 +28519,61 @@
       }
     },
     {
-      "id": "shower_guards",
-      "name": "Guards",
-      "description": "Dunleavy and Kroll, outside the bars.",
+      "id": "shower_dunleavy",
+      "name": "Dunleavy",
+      "description": "Dunleavy, outside the bars.",
       "position": {
-        "x": 870,
+        "x": 854,
         "y": 706.7
       },
       "size": {
-        "width": 180,
-        "height": 373
+        "width": 76,
+        "height": 288
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
-        "label": "Guards"
+        "label": "Dunleavy"
       },
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy, looking rested. Paid men sleep."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -28883,14 +28921,411 @@
         }
       ],
       "sprite": {
-        "file": "sprites/shower_guards.png",
-        "frame_width": 90,
-        "frame_height": 140,
-        "columns": 1,
+        "file": "sprites/shower_dunleavy.png",
+        "frame_width": 46,
+        "frame_height": 108,
+        "columns": 20,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 2,
         "scale": 2.0,
         "edge_ok": [
+          "left",
+          "right"
+        ]
+      },
+      "talk_range": 60
+    },
+    {
+      "id": "shower_kroll",
+      "name": "Kroll",
+      "description": "Kroll, outside the bars.",
+      "position": {
+        "x": 926,
+        "y": 706.7
+      },
+      "size": {
+        "width": 68,
+        "height": 293
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kroll, tapping his baton on his palm, staring at me like I owe him money."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Through the bars, Dunleavy and Kroll, too busy with each other to look my way. I keep my head down and my ears open."
+            },
+            {
+              "type": "message",
+              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
+              "speaker": "Kroll"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.1,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
+                  "speaker": "Dunleavy"
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way."
+            },
+            {
+              "type": "set_flag",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "debt",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knows_debt",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I keep my mouth shut and my ears open. Through the bars, Dunleavy and Kroll aren't looking my way."
+            },
+            {
+              "type": "message",
+              "text": "\"...three hundred, Dunleavy? To RUIZ? You know what Ruiz does to people who are late?\"",
+              "speaker": "Kroll"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.1,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "\"Friday. I'll have it Friday. I'll have it somehow.\"",
+                  "speaker": "Dunleavy"
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Three hundred dollars by Friday. A tired man who needs money is a man who might look the other way."
+            },
+            {
+              "type": "set_flag",
+              "flag": "knows_debt",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "debt",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
+              "speaker": "Kroll"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
+              "choices": [
+                {
+                  "label": "Done. Take me back.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me."
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "door_slam"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "time",
+                      "value": "evening"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "went_out",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "tray"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "shoes_face"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tray",
+                      "state": "eaten"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "cell",
+                      "sound": "door_clunk"
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Two minutes. Wash, don't talk.\"",
+                      "speaker": "Kroll"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "With Kroll standing right beside him? Not a chance."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/shower_kroll.png",
+        "frame_width": 34,
+        "frame_height": 110,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "edge_ok": [
+          "left",
           "right"
         ]
       },

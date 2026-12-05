@@ -1199,7 +1199,7 @@ add(obj("shower_fan", "Extractor Fan", "A fan behind bars, high on the wall.", 6
 
 V["showers"] = view("showers", "Shower Block", None, (560, 650),
     ["shower_fan_blades", "shower_drips", "shower_bars", "shower_head", "shower_drain", "soap_dish", "soap_on_dish",
-     "shower_mirror", "mirror_gone", "mop_cart", "shower_fan", "shower_guards"],
+     "shower_mirror", "mirror_gone", "mop_cart", "shower_fan", "shower_dunleavy", "shower_kroll"],
     on_enter=[IF([NF("knows_debt")], [M("Outside the bars, Dunleavy and Kroll are talking in low voices. Something about money.")])],
     hints=[
     H("Ten minutes alone in a stall, with the guards talking outside. Listen, and look around."),
@@ -1666,8 +1666,17 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("talk", M("\"Thank you!\" I whisper. It's already going.")),
 ], visible=False, color=PERSON,
         sprite=sp("drone_flyin", 325, 100, 32, 8, loop=False)))
-add(obj("shower_guards", "Guards", "Dunleavy and Kroll, outside the bars.", 870, 706.7, 180, 373, answers_like("shower_bars"), color=PERSON,
-        sprite=sp("shower_guards", 90, 140)))
+# Dunleavy and Kroll outside the bars, each his own sprite, idle loop and hotspot (build_props.py shower_guards; owner,
+# Dec 5 2026): a Look names the one you clicked; everything else answers like the bars (Hand/Talk: "Done?")
+add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 854, 706.7, 76, 288, [
+    I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
+    I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
+    *answers_like("shower_bars"),
+], color=PERSON, sprite=sp("shower_dunleavy", 46, 108, 20, 2)))
+add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 926, 706.7, 68, 293, [
+    I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
+    *answers_like("shower_bars"),
+], color=PERSON, sprite=sp("shower_kroll", 34, 110, 20, 2)))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
@@ -1762,7 +1771,7 @@ for _oid, _r in LOOK_RANGE.items():
 # person's stand point (the floor nearest them); a hero in hiding talks from where he is (the bunk, the bowl).
 TALK_RANGE = 60
 for _oid in ("shoes_face", "chow_shoes", "chow_guard", "tank", "tank_stand", "tank_legs", "ruiz", "ruiz_legs",
-             "dunleavy_smoke", "preacher_yard", "shower_guards"):
+             "dunleavy_smoke", "preacher_yard", "shower_dunleavy", "shower_kroll"):
     the(_oid)["talk_range"] = TALK_RANGE
 
 # Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
@@ -1775,7 +1784,7 @@ EDGE_OK = {
     "shoes_in_slot": ["top", "left", "right"],     # only what the slot's opening shows of him
     "kroll_in_slot": ["top", "left", "right"], "dunleavy_in_slot": ["top", "left", "right"],
     "drone_flyin": ["top", "right"],               # flies in and out past the frame
-    "shower_guards": ["right"],                    # the frame's right edge is the screen's
+    "shower_dunleavy": ["left", "right"], "shower_kroll": ["left", "right"],   # each cut to his own slice of the corridor
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
     "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
