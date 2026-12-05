@@ -47,7 +47,7 @@
       },
       {
         "n": "0",
-        "label": "of ~2,600 build-script lines written by a person"
+        "label": "of ~2,500 build-script lines written by a person"
       }
     ],
     "play_time": "5–15 min",
@@ -150,19 +150,6 @@
     "music": "audio/music_attic.mp3",
     "music_volume": 0.2,
     "music_when": [
-      {
-        "type": "any_of",
-        "conditions": [
-          {
-            "type": "has_item",
-            "item": "little_key"
-          },
-          {
-            "type": "flag_is",
-            "flag": "chest_visited"
-          }
-        ]
-      },
       {
         "type": "flag_not",
         "flag": "walking_out",
@@ -4110,8 +4097,8 @@
       "name": "The chest lid, its drawing taken",
       "description": "The chest lid, its drawing taken.",
       "position": {
-        "x": 492.0,
-        "y": 445.3
+        "x": 503.9,
+        "y": 443.4
       },
       "size": {
         "width": 10,
@@ -4123,8 +4110,8 @@
       },
       "sprite": {
         "file": "sprites/lid_lining.png",
-        "frame_width": 544,
-        "frame_height": 358,
+        "frame_width": 576,
+        "frame_height": 360,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

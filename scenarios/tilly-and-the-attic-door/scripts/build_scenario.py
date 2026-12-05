@@ -478,9 +478,9 @@ toy_boat = obj(
     ])
 
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
-# the chest lid with the drawing gone (build_lid_lining.py): its numbers are the ones that script prints
-lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 492.0, 445.3, visible=False,
-                  spr=sprite("sprites/lid_lining.png", 544, 358, 1, 1, 0, 0.7031, pass_through=True))
+# the chest lid with the drawing gone (the owner's repaint, merged by build_lid_lining.py): its numbers are the ones that script prints
+lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 503.9, 443.4, visible=False,
+                  spr=sprite("sprites/lid_lining.png", 576, 360, 1, 1, 0, 0.7031, pass_through=True))
 
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
            lantern, wall_lamp, balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
@@ -796,11 +796,10 @@ setting = {
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_attic.mp3",   # the owner's "Attic Door Adventure", looped (make_music.py)
     "music_volume": 0.2,   # owner: lower, under her voice
-    # owner: the music waits until she has fished the key out of the crack (the game's turn), not from the start; it
-    # fades as she walks out, so the win music (setting.sounds.win) plays on its own under the end card
-    "music_when": [{"type": "any_of", "conditions": [{"type": "has_item", "item": "little_key"},
-                                                      {"type": "flag_is", "flag": "chest_visited"}]},
-                   NF("walking_out")],
+    # owner, Dec 5 2026: from the very beginning, to set the mood (under the wake fade-in and her opening lines, at
+    # 0.2 it sits well under her voice); it fades as she walks out, so the win music (setting.sounds.win) plays on its
+    # own under the end card
+    "music_when": [NF("walking_out")],
     "wake": {"hold_seconds": 0.2, "fade_seconds": 3.5},   # owner: the attic fades in slowly out of black (3-4 s)
     "simple_verbs": True,
     "verb_nudge": False,

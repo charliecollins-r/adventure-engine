@@ -36,29 +36,7 @@ ElevenLabs, Eleven v4. Voice: a warm, gentle grandfather in his seventies with a
 
 **Then:** Drop the two takes into this chat (or name the ElevenLabs flow). The agent saves them at their take paths, adds them to scripts/voice_takes.json with fx for the distance, runs make.py audio, and wires the second line into the lock's solve sequence.
 
-## 2. Repaint the empty chest lid (where the drawing was)
-
-After Tilly unpins Grandpa's drawing, the lid behind it is code-filled planks (sprites/lid_lining.png); a painted lid would match the close-up.
-
-**Attach, in this order (Gemini, a Nano Banana edit):**
-
-1. The close-up with the drawing masked in magenta (`backgrounds/edit_masks/chest_closeup_drawing_masked.png`)
-
-   ![The close-up with the drawing masked in magenta](backgrounds/edit_masks/chest_closeup_drawing_masked.png)
-
-2. The original close-up painting (for style) (`backgrounds/chest_closeup.webp`)
-
-   ![The original close-up painting (for style)](backgrounds/chest_closeup.webp)
-
-**Prompt (Gemini, a Nano Banana edit):**
-
-```text
-Edit this painting. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the teddy bear, the sailboat, the lantern, the chest's rim, the stars outside the magenta). In the magenta area paint the inside of the toy chest's lid with nothing pinned to it: the same horizontal blue wooden planks, running sideways with the same plank seams continuing straight across from the planks on either side, the same visible gouache brushstrokes and the same soft warm lantern light from above, scattered with the same hand-painted five-pointed yellow stars at the same size and spacing as the stars around it, every star whole. No paper, no pins, no pin holes, no shadows of paper. Storybook gouache, 1990s Sierra King's Quest VI style, matching the painting exactly. No text, no numbers or labels.
-```
-
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_empty_lid.webp, merges only the masked area into sprites/lid_lining.png (advkit.sprites.merge_edit, align=True) and re-checks the seams in the game.
-
-## 3. A half-open lid frame for the chest opening
+## 2. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -80,7 +58,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 4. Her remaining silent lines, in one batch
+## 3. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 
